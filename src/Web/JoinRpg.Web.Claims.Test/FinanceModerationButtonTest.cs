@@ -98,6 +98,16 @@ public class FinanceModerationButtonTest : BunitContext
         cut.FindAll("dialog input[type=checkbox]").ShouldHaveSingleItem();
     }
 
+    /// <summary>Пояснение под полем комментария — через JoinDescription, а не Bootstrap-класс help-block (#6325).</summary>
+    [Fact]
+    public void CommentHelpRendersAsJoinDescription()
+    {
+        var cut = RenderButton();
+
+        cut.FindAll("dialog .join-description").Any(e => e.TextContent.Contains("Игрок увидит подтверждение")).ShouldBeTrue();
+        cut.FindAll(".help-block").ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task ApproveIsDefault_AndWorksWithoutText()
     {
