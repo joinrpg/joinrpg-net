@@ -1,3 +1,5 @@
+using JoinRpg.Services.Interfaces.Posting;
+
 namespace JoinRpg.Services.Interfaces.Notification;
 
 /// <summary>
@@ -8,6 +10,13 @@ namespace JoinRpg.Services.Interfaces.Notification;
 public interface ITelegramBotChatsService
 {
     Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Проверяет, может ли бот постить в чат: getChat (тип чата) + getChatMember
+    /// (статус бота и can_post_messages). В отличие от <see cref="GetBotChats"/> не зависит
+    /// от 24-часового окна апдейтов.
+    /// </summary>
+    Task<ChannelAccess> CheckChannelAccess(TelegramChatId chatId, CancellationToken cancellationToken);
 }
 
 public record TelegramBotChatsResult(bool Enabled, string? BotName, IReadOnlyCollection<TelegramBotChat> Chats)

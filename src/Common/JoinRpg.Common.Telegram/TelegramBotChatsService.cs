@@ -1,6 +1,8 @@
 using JoinRpg.Services.Interfaces.Notification;
+using JoinRpg.Services.Interfaces.Posting;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
+using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -37,9 +39,53 @@ internal class TelegramBotChatsService(TelegramBotClient client, IOptions<Telegr
     }
 
     private static string GetTitle(Chat chat) => chat.Title ?? chat.Username ?? chat.Id.ToString();
+
+    public async Task<ChannelAccess> CheckChannelAccess(TelegramChatId chatId, CancellationToken cancellationToken)
+    {
+        if (options.Value.BotId is not { } botId)
+        {
+            return ChannelAccess.Unknown("Telegram-бот не настроен");
+        }
+
+        try
+        {
+            // getChat нужен ради типа чата: can_post_messages существует только у каналов,
+            // у админа группы это поле в ответе отсутствует и десериализуется как false —
+            // без типа чата группа давала бы ложное «нет права постинга»
+            var chat = await client.GetChat(new ChatId(chatId.Value), cancellationToken);
+            var member = await client.GetChatMember(new ChatId(chatId.Value), botId, cancellationToken);
+            return MapAccess(chat, member);
+        }
+        catch (ApiRequestException exception) when (exception.ErrorCode is 400 or 403)
+        {
+            // 400 «chat not found» / «bot is not a member», 403 «бот выгнан» — доступа нет
+            return new ChannelAccess(ChannelAccessStatus.NotMember, exception.Message);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return ChannelAccess.Unknown(exception.Message);
+        }
+    }
+
+    private static ChannelAccess MapAccess(Chat chat, ChatMember member) => member switch
+    {
+        ChatMemberLeft or ChatMemberBanned => new ChannelAccess(ChannelAccessStatus.NotMember, null),
+        ChatMemberAdministrator admin =>
+            chat.Type == ChatType.Channel && !admin.CanPostMessages
+                ? new ChannelAccess(ChannelAccessStatus.NoPostingRights, null)
+                : ChannelAccess.HasAccess,
+        ChatMemberRestricted restricted =>
+            restricted.CanSendMessages
+                ? ChannelAccess.HasAccess
+                : new ChannelAccess(ChannelAccessStatus.NoPostingRights, null),
+        _ => ChannelAccess.HasAccess,
+    };
 }
 
 internal class StubTelegramBotChatsService : ITelegramBotChatsService
 {
     public Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken) => Task.FromResult(TelegramBotChatsResult.Disabled);
+
+    public Task<ChannelAccess> CheckChannelAccess(TelegramChatId chatId, CancellationToken cancellationToken)
+        => Task.FromResult(ChannelAccess.Unknown("Telegram-бот не настроен"));
 }
