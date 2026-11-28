@@ -1,3 +1,4 @@
+using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Web.AdminTools.Advertisement;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,10 @@ public class PostingChannelController(IPostingChannelClient client) : Controller
     [HttpGet]
     public async Task<ActionResult<AvailableChatsResponse>> GetAvailableChats()
         => Ok(await client.GetAvailableChats());
+
+    [HttpGet]
+    public async Task<ActionResult<ChannelAccessDto>> CheckAccess([FromQuery] int channelId)
+        => Ok(await client.CheckAccess(new PostingChannelIdentification(channelId)));
 
     [HttpPost]
     public async Task<ActionResult> CreateChannel([FromQuery] TelegramChatId chatId, [FromQuery] string name)

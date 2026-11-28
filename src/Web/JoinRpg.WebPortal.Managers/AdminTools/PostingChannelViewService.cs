@@ -2,6 +2,7 @@ using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Write.Interfaces;
 using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Services.Interfaces.Notification;
+using JoinRpg.Services.Interfaces.Posting;
 using JoinRpg.Web.AdminTools.Advertisement;
 
 namespace JoinRpg.WebPortal.Managers.AdminTools;
@@ -9,8 +10,25 @@ namespace JoinRpg.WebPortal.Managers.AdminTools;
 internal class PostingChannelViewService(
     ITelegramBotChatsService telegramBotChatsService,
     IPostingChannelRepository channelRepository,
-    IUnitOfWork unitOfWork) : IPostingChannelClient
+    IUnitOfWork unitOfWork,
+    IChannelControlServiceFactory channelControlServiceFactory) : IPostingChannelClient
 {
+    public async Task<ChannelAccessDto> CheckAccess(PostingChannelIdentification channelId)
+    {
+        var channel = await channelRepository.GetChannel(channelId);
+        if (channel is null)
+        {
+            return new ChannelAccessDto(nameof(ChannelAccessStatus.Unknown), "Канал не найден");
+        }
+        var controlService = channelControlServiceFactory.Create(channel.Settings);
+        if (controlService is null)
+        {
+            return new ChannelAccessDto(nameof(ChannelAccessStatus.Unknown), "Вид канала не поддерживается");
+        }
+        var access = await controlService.CheckAccess(CancellationToken.None);
+        return new ChannelAccessDto(access.Status.ToString(), access.Reason);
+    }
+
     public async Task<AvailableChatsResponse> GetAvailableChats()
     {
         var botChats = await telegramBotChatsService.GetBotChats(CancellationToken.None);

@@ -5,6 +5,7 @@ using JoinRpg.Services.Impl.Characters;
 using JoinRpg.Services.Impl.Claims;
 using JoinRpg.Services.Impl.Comments;
 using JoinRpg.Services.Impl.Finances;
+using JoinRpg.Services.Impl.Posting;
 using JoinRpg.Services.Impl.Projects;
 using JoinRpg.Services.Impl.Projects.Create;
 using JoinRpg.Services.Impl.Projects.Metadata;
@@ -13,6 +14,7 @@ using JoinRpg.Services.Impl.Search;
 using JoinRpg.Services.Interfaces.Avatars;
 using JoinRpg.Services.Interfaces.Drp;
 using JoinRpg.Services.Interfaces.Notification;
+using JoinRpg.Services.Interfaces.Posting;
 using JoinRpg.Services.Interfaces.ProjectAccess;
 using JoinRpg.Services.Interfaces.ProjectMetadata;
 using JoinRpg.Services.Interfaces.Projects;
@@ -100,6 +102,7 @@ public static class Services
             .AddTransient<UserFieldValidator>()
             .AddTransient<IUserMergeService, UserMergeService>()
             .AddTransient<UserMergeNotifier>()
+            .AddTransient<IChannelControlServiceFactory, ChannelControlServiceFactory>()
             .AddScoped<IJobImpersonator, RobotJobImpersonator>()
             ;
     }
