@@ -16,7 +16,11 @@ public class AdvertisementDashboardModel(
 
     public async Task OnGetAsync()
     {
-        Channels = [.. await channelRepository.GetAllChannels()];
-        Schedules = [.. await scheduleRepository.GetAllSchedules()];
+        // Острова с render-mode WebAssemblyPrerendered получают параметры через сериализацию,
+        // и Blazor записывает в них runtime-тип значения — компиляторный <>z__ReadOnlyArray
+        // от коллекционного выражения [..] на клиенте не резолвится, поэтому только публичные
+        // типы. Для Schedules (грид пока Static) это не обязательно, но снято на будущее.
+        Channels = (await channelRepository.GetAllChannels()).ToList();
+        Schedules = (await scheduleRepository.GetAllSchedules()).ToList();
     }
 }
