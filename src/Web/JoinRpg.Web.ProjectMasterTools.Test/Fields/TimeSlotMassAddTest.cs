@@ -111,6 +111,28 @@ public class TimeSlotMassAddTest : BunitContext
         cut.Find("input[name=StartTime]").GetAttribute("value").ShouldBe("10:00");
         cut.Find("input[name=EndTime]").GetAttribute("value").ShouldBe("22:00");
         cut.Find("input[type=date]").GetAttribute("value").ShouldBe("2026-07-10");
+        // #6325: пояснения оформляются через JoinDescription, а не Bootstrap-класс help-block.
+        cut.FindAll(".help-block").ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Пояснение «Конец — на следующий день» (конец раньше начала) оформляется через JoinDescription,
+    /// а не Bootstrap-класс help-block (#6325).
+    /// </summary>
+    [Fact]
+    public void EndsNextDayHelpRendersAsJoinDescription()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddSingleton<IProjectFieldOperationsClient>(new NotUsedClient());
+        Services.AddSingleton<ILogger<TimeSlotMassAddButton>>(new NullLogger<TimeSlotMassAddButton>());
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
+
+        var cut = Render<TimeSlotMassAddButton>(p => p.Add(x => x.Model, Model));
+
+        cut.Find("input[name=EndTime]").Change("08:00");
+
+        cut.FindAll(".join-description").Any(e => e.TextContent.Contains("Конец — на следующий день")).ShouldBeTrue();
+        cut.FindAll(".help-block").ShouldBeEmpty();
     }
 
     private class NotUsedClient : IProjectFieldOperationsClient

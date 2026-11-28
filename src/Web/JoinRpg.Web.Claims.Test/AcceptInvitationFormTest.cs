@@ -40,6 +40,9 @@ public class AcceptInvitationFormTest : BunitContext
             .Add(c => c.RequestedSensitiveData, new RequestedSensitiveDataView(Passport: true, RegistrationAddress: false, BirthDate: true)));
 
         cut.Markup.ShouldContain("Мастера игры просят доступ к паспортным данным и дате рождения из вашего профиля.");
+        // #6325: пояснение оформляется через JoinDescription, а не Bootstrap-класс help-block.
+        cut.FindAll(".join-description").Any(e => e.TextContent.Contains("паспортным данным")).ShouldBeTrue();
+        cut.FindAll(".help-block").ShouldBeEmpty();
     }
 
     [Fact]

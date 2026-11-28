@@ -28,7 +28,7 @@
         <JoinRpgTimePicker Name="@nameof(form.EndTime)" @bind-Value="form.EndTime" />
         @if (form.EndsNextDay)
         {
-            <div class="help-block">Конец — на следующий день</div>
+            <JoinDescription>Конец — на следующий день</JoinDescription>
         }
     </FormRowFor>
     <FormRowFor For="@(() => form.SlotMinutes)">

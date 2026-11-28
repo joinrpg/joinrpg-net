@@ -85,6 +85,16 @@ public class BadgeTemplateEditFormTest : BunitContext
             cut.FindAll(".join-printable-badge-line").Select(l => l.TextContent).First().ShouldBe("(удалённое поле)"));
     }
 
+    // Пояснение к строкам оформляется через JoinDescription, а не Bootstrap-класс help-block (#6325).
+    [Fact]
+    public void LinesHelp_RendersWithJoinDescriptionNotBootstrapHelpBlock()
+    {
+        var cut = RenderForm(ValidModel());
+
+        cut.FindAll(".join-description").Any(e => e.TextContent.Contains("Каждая строка выровнена по центру")).ShouldBeTrue();
+        cut.FindAll(".help-block").ShouldBeEmpty();
+    }
+
     [Fact]
     public void ShouldShowServerRefusal()
     {

@@ -31,7 +31,7 @@
                         {
                             <FormRowFor For="@(() => model.SensitiveDataAllowed)">
                                 <CheckboxInput @bind-Value="model.SensitiveDataAllowed" />
-                                <div class="help-block">@RequestedSensitiveData.ConsentDescription()</div>
+                                <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
                             </FormRowFor>
                         }
 
