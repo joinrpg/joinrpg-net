@@ -1,0 +1,53 @@
+@using JoinRpg.DomainTypes.Posting
+@inject IPostingChannelClient PostingChannelClient
+@inject ILogger<ChannelAccessBadge> Logger
+
+@if (failed)
+{
+    <JoinBadge Variation="VariationStyleEnum.Warning" Title="Не удалось выполнить проверку" Text="Ошибка проверки" />
+}
+else if (access is null)
+{
+    <JoinBadge Variation="VariationStyleEnum.Info" Title="" Text="Проверяется…" />
+}
+else
+{
+    <JoinBadge Variation="@VariationFor(access)" Title="@(access.Reason ?? "")" Text="@TextFor(access)" />
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public PostingChannelInfo Channel { get; set; } = default!;
+
+    private ChannelAccessDto? access;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            access = await PostingChannelClient.CheckAccess(Channel.ChannelId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка при проверке доступа бота к каналу {ChannelId}", Channel.ChannelId.Value);
+            failed = true;
+        }
+    }
+
+    // Статусы приходят строками из ChannelAccessDto — Services.Interfaces клиенту недоступны
+    private static VariationStyleEnum VariationFor(ChannelAccessDto access) => access.Status switch
+    {
+        "HasAccess" => VariationStyleEnum.Success,
+        "NotMember" or "NoPostingRights" => VariationStyleEnum.Danger,
+        _ => VariationStyleEnum.Warning,
+    };
+
+    private static string TextFor(ChannelAccessDto access) => access.Status switch
+    {
+        "HasAccess" => "Доступ есть",
+        "NotMember" or "NoPostingRights" => "Нет доступа",
+        _ => "Ошибка проверки",
+    };
+}

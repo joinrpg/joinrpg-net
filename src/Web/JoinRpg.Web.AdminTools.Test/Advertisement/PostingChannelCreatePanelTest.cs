@@ -1,5 +1,6 @@
 using Bunit;
 using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Web.AdminTools.Advertisement;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -107,5 +108,8 @@ public class PostingChannelCreatePanelTest : BunitContext
         }
 
         public Task CreateChannel(CreateChannelRequest request) => Task.CompletedTask;
+
+        public Task<ChannelAccessDto> CheckAccess(PostingChannelIdentification channelId)
+            => throw new NotSupportedException("Панель создания канала не проверяет доступ");
     }
 }

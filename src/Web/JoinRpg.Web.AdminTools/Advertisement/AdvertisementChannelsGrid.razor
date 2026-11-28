@@ -10,6 +10,7 @@
             <th>Игра</th>
             <th>Настройки</th>
             <th>Активен</th>
+            <th>Есть доступ</th>
         </tr>
     </HeadContent>
     <ItemTemplate>
@@ -28,6 +29,7 @@
             </td>
             <td>@DescribeSettings(channel.Settings)</td>
             <td>@(channel.IsActive ? "Да" : "Нет")</td>
+            <td><ChannelAccessBadge Channel="channel" /></td>
         </tr>
     </ItemTemplate>
 </JoinBorderedTable>
