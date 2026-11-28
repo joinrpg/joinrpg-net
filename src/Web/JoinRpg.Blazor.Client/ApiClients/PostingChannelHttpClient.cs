@@ -1,3 +1,4 @@
+using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Web.AdminTools.Advertisement;
 
 namespace JoinRpg.Blazor.Client.ApiClients;
@@ -7,6 +8,10 @@ public class PostingChannelHttpClient(HttpClient httpClient, CsrfTokenProvider c
     public async Task<AvailableChatsResponse> GetAvailableChats()
         => await (await httpClient.GetAsync("webapi/PostingChannel/GetAvailableChats"))
             .ReadFromJsonOrThrowProblem<AvailableChatsResponse>();
+
+    public async Task<ChannelAccessDto> CheckAccess(PostingChannelIdentification channelId)
+        => await (await httpClient.GetAsync($"webapi/PostingChannel/CheckAccess?channelId={channelId.Value}"))
+            .ReadFromJsonOrThrowProblem<ChannelAccessDto>();
 
     public async Task CreateChannel(CreateChannelRequest request)
     {
