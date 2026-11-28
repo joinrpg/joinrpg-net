@@ -25,6 +25,13 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // Пререндер выполняет lifecycle на сервере и ждёт async-задачи: проверка оттуда
+        // блокировала бы отдачу страницы вызовами Telegram API, а её результат всё равно
+        // выбрасывается — проверяет только интерактивный WASM
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
         try
         {
             access = await PostingChannelClient.CheckAccess(Channel.ChannelId);

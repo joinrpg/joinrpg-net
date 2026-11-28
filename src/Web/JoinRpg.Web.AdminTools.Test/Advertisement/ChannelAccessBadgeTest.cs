@@ -45,6 +45,20 @@ public class ChannelAccessBadgeTest : BunitContext
     }
 
     [Fact]
+    public void Badge_Prerender_DoesNotCallServer()
+    {
+        // При WebAssemblyPrerendered пререндер выполняет lifecycle на сервере: проверка
+        // доступа там недопустима (блокирует отдачу страницы вызовами Telegram API,
+        // а результат всё равно выбрасывается) — проверяет только интерактивный WASM
+        SetRendererInfo(new RendererInfo("Server", isInteractive: false));
+
+        var cut = RenderBadge();
+
+        cut.Markup.ShouldContain("Проверяется");
+        client.CheckAccessCalls.ShouldBe(0);
+    }
+
+    [Fact]
     public void Badge_HasAccess_ShowsSuccess()
     {
         client.CheckAccessHandler = () => Task.FromResult(new ChannelAccessDto("HasAccess", null));
@@ -95,7 +109,13 @@ public class ChannelAccessBadgeTest : BunitContext
     {
         public Func<Task<ChannelAccessDto>> CheckAccessHandler { get; set; } = () => Task.FromResult(new ChannelAccessDto("Unknown", null));
 
-        public Task<ChannelAccessDto> CheckAccess(PostingChannelIdentification channelId) => CheckAccessHandler();
+        public int CheckAccessCalls { get; private set; }
+
+        public Task<ChannelAccessDto> CheckAccess(PostingChannelIdentification channelId)
+        {
+            CheckAccessCalls++;
+            return CheckAccessHandler();
+        }
 
         public Task<AvailableChatsResponse> GetAvailableChats() => throw new NotSupportedException();
 

@@ -1,9 +1,14 @@
+using System.Text.Json.Serialization;
+
 namespace JoinRpg.DomainTypes.Posting;
 
 /// <summary>
 /// Настройки канала публикации. Закрытая иерархия: наследники только в этой сборке,
 /// поэтому switch по ней компилятор проверяет на исчерпываемость без default-ветки.
+/// Дискриминатор нужен для сериализации по базовому типу (параметры Blazor-островов).
 /// </summary>
+[JsonPolymorphic]
+[JsonDerivedType(typeof(TelegramChannelSettings), "telegram")]
 public closed record PostingChannelSettings;
 
 /// <summary>
