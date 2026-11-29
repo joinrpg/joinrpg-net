@@ -12,6 +12,8 @@
   замена Bootstrap 3 класса `help-block`. ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
 
 ### Изменено
+- `FormRow`, `FormRowFor`: разметка больше не использует классы Bootstrap 3 (`form-group`, `col-md-*`, `control-label`) — сетка строки и оформление подписи в собственном scoped CSS, компоненты работают без Bootstrap. Строка самодостаточна: отрицательные margin ±15px и выравнивание подписи вправо (раньше давал `.form-horizontal`) заданы в ней самой, обёртка не нужна. ([#6143](https://github.com/joinrpg/joinrpg-net/issues/6143), [#6144](https://github.com/joinrpg/joinrpg-net/issues/6144))
+- `FormHorizontal` устарел: помечен `Obsolete`, собственных стилей не имеет — оформление перенесено в `FormRow`. Обёртка сохранена для совместимости и будет удалена. ([#6145](https://github.com/joinrpg/joinrpg-net/issues/6145))
 - `EnumRadioButtonGroup`, `FormRow`, `FormRowFor`, `JoinMarkdownTextArea`: пояснения больше не получают Bootstrap-класс `help-block` — рендерятся через `JoinDescription` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
 
 ## 2026.9.786 — 2026-11-25

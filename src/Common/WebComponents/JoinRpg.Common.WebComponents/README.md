@@ -46,11 +46,12 @@ dotnet add package JoinRpg.Common.WebComponents
 ## Стили
 
 Bootstrap 3 пакет не приносит. На его CSS рассчитаны `JoinPanelWithList`,
-таблицы, `FormRow` и поля ввода (`list-group`, `table`, `form-group`,
-`col-md-*`, `form-control`, `control-label`). Без Bootstrap (и его JS) обходятся
+таблицы и поля ввода (`list-group`, `table`, `form-control`). Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
-`JoinInputNumber`, `JoinTextInput`, `JoinDescription`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
+`JoinInputNumber`, `JoinTextInput`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `TypedDropdownButton`, `JoinDialog`, `JoinMoveControl`, `EnumRadioButtonGroup`.
+`FormHorizontal` — устаревшая обёртка без собственных стилей (строка формы самодостаточна),
+будет удалена.
 
 ## Что зарегистрировать у себя
 
