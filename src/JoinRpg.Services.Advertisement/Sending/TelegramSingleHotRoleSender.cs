@@ -60,7 +60,7 @@ internal class TelegramSingleHotRoleSender(
             $"<strong>{WebUtility.HtmlEncode(characterName)}</strong>\n\n" +
             $"{characterDescription.ToHtmlString().Value}\n\n" +
             $"<a href=\"{addClaimUri}\">Подать заявку</a>\n\n" +
-            "<em>Сообщение от joinrpg</em>";
+            "<em>Бот JoinRpg (<a href=\"https://docs.joinrpg.ru/call_to_larp/\">что это/как попасть</a>?)</em>";
         return new TelegramHtmlString(text);
     }
 }

@@ -24,7 +24,7 @@ internal class TelegramNewlyOpenedProjectsDigestSender(
         var text =
             "<strong>На прошлой неделе открылись заявки:</strong>\n\n" +
             string.Join("\n", lines) + "\n\n" +
-            "<em>Сообщение от joinrpg</em>";
+            "<em>Бот JoinRpg (<a href=\"https://docs.joinrpg.ru/call_to_larp/\">что это/как попасть</a>?)</em>";
 
         return new TelegramHtmlString(text);
     }

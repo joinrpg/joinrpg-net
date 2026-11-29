@@ -11,4 +11,4 @@ https://kogda-igra.ru/game/1/
 
 <a href="https://joinrpg.ru/character/1/claim">Подать заявку</a>
 
-<em>Сообщение от joinrpg</em>
+<em>Бот JoinRpg (<a href="https://docs.joinrpg.ru/call_to_larp/">что это/как попасть</a>?)</em>
