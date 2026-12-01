@@ -110,15 +110,15 @@ else if (state == PageState.Confirmation)
             RedirectManager.RedirectToWithStatus("Account/Login", $"Error from external provider: {RemoteError}", HttpContext);
         }
 
-        var auth = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
-        if (auth.None)
-        {
-            Logger.LogInformation("Неудачная попытка войти через соцсеть, дополнительная информация {authFailure}", auth.Failure);
-            RedirectManager.RedirectTo("Account/Login");
-        }
-
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
+            var auth = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
+            if (auth.None)
+            {
+                Logger.LogInformation("Неудачная попытка войти через соцсеть, дополнительная информация {authFailure}", auth.Failure);
+                RedirectManager.RedirectTo("Account/Login");
+            }
+
             if (Action == LoginCallbackAction)
             {
                 await OnLoginCallbackAsync();
