@@ -4,6 +4,7 @@ using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Posting;
 using JoinRpg.Web.AdminTools.Advertisement;
 using JoinRpg.WebPortal.Managers.AdminTools;
+using Microsoft.AspNetCore.Http;
 
 namespace JoinRpg.WebPortal.Managers.Test.AdminTools;
 
@@ -97,32 +98,61 @@ public class PostingChannelViewServiceTest
     }
 
     [Fact]
-    public async Task CheckAccess_DelegatesToControlService()
+    public async Task CheckAccess_DelegatesToControlServiceWithRequestAbortedToken()
     {
         var controlService = new FakeChannelControlService(new ChannelAccess(ChannelAccessStatus.NoPostingRights, "нет права"));
-        var service = CreateViewService(CreateChannel(-100111, isActive: true), controlService);
+        using var cancellation = new CancellationTokenSource();
+        var service = CreateViewService(CreateChannel(-100111, isActive: true), controlService, requestAborted: cancellation.Token);
 
         var result = await service.CheckAccess(new PostingChannelIdentification(1));
 
         result.Status.ShouldBe(nameof(ChannelAccessStatus.NoPostingRights));
         result.Reason.ShouldBe("нет права");
+        controlService.CancellationToken.ShouldBe(cancellation.Token);
     }
 
-    private static PostingChannelViewService CreateViewService(PostingChannelInfo? channel, IChannelControlService? controlService) =>
-        new(
-            new FakeTelegramBotChatsService(),
-            new FakePostingChannelRepository(channel),
-            unitOfWork: null!, // CheckAccess не трогает UnitOfWork
-            new FakeChannelControlServiceFactory(controlService));
+    [Fact]
+    public async Task GetAvailableChats_UsesRequestAbortedToken()
+    {
+        var botChats = new FakeTelegramBotChatsService();
+        using var cancellation = new CancellationTokenSource();
+        var service = CreateViewService(channel: null, controlService: null, botChats, cancellation.Token);
 
+        _ = await service.GetAvailableChats();
+
+        botChats.CancellationToken.ShouldBe(cancellation.Token);
+    }
+
+    private static PostingChannelViewService CreateViewService(
+        PostingChannelInfo? channel,
+        IChannelControlService? controlService,
+        FakeTelegramBotChatsService? botChats = null,
+        CancellationToken requestAborted = default) =>
+        new(
+            botChats ?? new FakeTelegramBotChatsService(),
+            new FakePostingChannelRepository(channel),
+            unitOfWork: null!, // CheckAccess и GetAvailableChats не трогают UnitOfWork
+            new FakeChannelControlServiceFactory(controlService),
+            new HttpContextAccessor
+            {
+                HttpContext = new DefaultHttpContext { RequestAborted = requestAborted },
+            });
+
+#pragma warning disable CS0618 // Fake временного chat-адаптера до его удаления в следующей итерации
     private sealed class FakeTelegramBotChatsService : ITelegramBotChatsService
     {
+        public CancellationToken CancellationToken { get; private set; }
+
         public Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken)
-            => Task.FromResult(TelegramBotChatsResult.Disabled);
+        {
+            CancellationToken = cancellationToken;
+            return Task.FromResult(TelegramBotChatsResult.Disabled);
+        }
 
         public Task<ChannelAccess> CheckChannelAccess(TelegramChatId chatId, CancellationToken cancellationToken)
             => Task.FromResult(ChannelAccess.HasAccess);
     }
+#pragma warning restore CS0618
 
     private sealed class FakePostingChannelRepository(PostingChannelInfo? channel) : IPostingChannelRepository
     {
@@ -139,7 +169,13 @@ public class PostingChannelViewServiceTest
 
     private sealed class FakeChannelControlService(ChannelAccess access) : IChannelControlService
     {
-        public Task<ChannelAccess> CheckAccess(CancellationToken cancellationToken) => Task.FromResult(access);
+        public CancellationToken CancellationToken { get; private set; }
+
+        public Task<ChannelAccess> CheckAccess(CancellationToken cancellationToken)
+        {
+            CancellationToken = cancellationToken;
+            return Task.FromResult(access);
+        }
     }
 
     private static PostingChannelInfo CreateChannel(long chatId, bool isActive) =>

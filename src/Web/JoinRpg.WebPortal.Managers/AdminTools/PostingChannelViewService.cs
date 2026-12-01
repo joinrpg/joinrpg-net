@@ -4,15 +4,21 @@ using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Posting;
 using JoinRpg.Web.AdminTools.Advertisement;
+using Microsoft.AspNetCore.Http;
 
 namespace JoinRpg.WebPortal.Managers.AdminTools;
 
+#pragma warning disable CS0618 // Временный chat-адаптер нужен для BotName до следующей итерации
 internal class PostingChannelViewService(
     ITelegramBotChatsService telegramBotChatsService,
     IPostingChannelRepository channelRepository,
     IUnitOfWork unitOfWork,
-    IChannelControlServiceFactory channelControlServiceFactory) : IPostingChannelClient
+    IChannelControlServiceFactory channelControlServiceFactory,
+    IHttpContextAccessor httpContextAccessor) : IPostingChannelClient
+#pragma warning restore CS0618
 {
+    private CancellationToken RequestAborted => httpContextAccessor.HttpContext?.RequestAborted ?? CancellationToken.None;
+
     public async Task<ChannelAccessDto> CheckAccess(PostingChannelIdentification channelId)
     {
         var channel = await channelRepository.GetChannel(channelId);
@@ -25,20 +31,20 @@ internal class PostingChannelViewService(
         {
             return new ChannelAccessDto(nameof(ChannelAccessStatus.Unknown), "Вид канала не поддерживается");
         }
-        var access = await controlService.CheckAccess(CancellationToken.None);
+        var access = await controlService.CheckAccess(RequestAborted);
         return new ChannelAccessDto(access.Status.ToString(), access.Reason);
     }
 
     public async Task<AvailableChatsResponse> GetAvailableChats()
     {
-        var botChats = await telegramBotChatsService.GetBotChats(CancellationToken.None);
+        var botChats = await telegramBotChatsService.GetBotChats(RequestAborted);
         var existing = await channelRepository.GetAllChannels();
         return new AvailableChatsResponse(botChats.Enabled, botChats.BotName, FilterAvailable(botChats, existing));
     }
 
     public async Task CreateChannel(CreateChannelRequest request)
     {
-        var botChats = await telegramBotChatsService.GetBotChats(CancellationToken.None);
+        var botChats = await telegramBotChatsService.GetBotChats(RequestAborted);
         var existing = await channelRepository.GetAllChannels();
         EnsureCanCreate(request, botChats, existing);
         unitOfWork.GetPostingChannelWriteRepository().CreateChannel(

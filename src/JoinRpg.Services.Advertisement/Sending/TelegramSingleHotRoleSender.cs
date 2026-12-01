@@ -1,15 +1,17 @@
 using System.Globalization;
 using System.Net;
+using JoinRpg.Common.Telegram;
 using JoinRpg.Markdown;
 
 namespace JoinRpg.Services.Advertisement.Sending;
 
 internal class TelegramSingleHotRoleSender(
     TelegramChatId chatId,
-    ITelegramNotificationService telegramNotificationService,
+    ITelegramServiceFactory telegramServiceFactory,
+    ITelegramHtmlPreparer htmlPreparer,
     KogdaIgraOptions kogdaIgraOptions) : ISingleHotRoleSender
 {
-    public Task<SendingResult> Send(ProjectInfo project, DomainTypes.ProjectMetadata.ProjectDetails details, Character character, Uri addClaimUri)
+    public async Task<SendingResult> Send(ProjectInfo project, DomainTypes.ProjectMetadata.ProjectDetails details, Character character, Uri addClaimUri)
     {
         var nearestFutureCard = details.NearestFutureOkKogdaIgraCard
             ?? throw new InvalidOperationException($"У проекта {project.ProjectId} нет карточки КогдаИгры в будущем со статусом Ок");
@@ -24,7 +26,10 @@ internal class TelegramSingleHotRoleSender(
             kogdaIgraCardUri,
             addClaimUri);
 
-        return telegramNotificationService.SendTelegramNotification(chatId, message);
+        var prepared = htmlPreparer.Prepare(message.Contents);
+        var result = await telegramServiceFactory.GetSender().SendAsync(
+            new TelegramOutgoingMessage(chatId, prepared.Contents, TelegramTextFormat.Html));
+        return TelegramSendResultMapper.ToSendingResult(result);
     }
 
     // TODO[Localize]
@@ -36,7 +41,7 @@ internal class TelegramSingleHotRoleSender(
         Uri kogdaIgraCardUri,
         Uri addClaimUri)
     {
-        // Только <strong>/<em>/<a> переживают санитайзер Telegram (см. InitTelegramSanitizer в JoinRpg.Common.WebInfrastructure) —
+        // Только <strong>/<em>/<a> переживают ITelegramHtmlPreparer —
         // заголовки (<h1>-<h6>) и <small> им не поддерживаются и вырезаются целиком вместе с содержимым,
         // поэтому вместо них используем <strong>/<em> и обычные переносы строк.
         var masterGroupSuffix = string.IsNullOrWhiteSpace(kogdaIgraGame.MasterGroupName)

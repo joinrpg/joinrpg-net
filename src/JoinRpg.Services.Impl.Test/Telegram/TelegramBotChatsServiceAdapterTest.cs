@@ -7,6 +7,7 @@ using NeutralTelegramBotChat = JoinRpg.Common.Telegram.TelegramBotChat;
 
 namespace JoinRpg.Services.Impl.Test.Telegram;
 
+#pragma warning disable CS0618 // Тесты временного адаптера до его удаления в следующей итерации
 public class TelegramBotChatsServiceAdapterTest
 {
     [Fact]
@@ -53,6 +54,19 @@ public class TelegramBotChatsServiceAdapterTest
         exception.Message.ShouldContain("Unauthorized");
     }
 
+    [Fact]
+    public async Task GetBotChats_PassesCanceledTokenToChatService()
+    {
+        var chats = new FakeTelegramChatService(new TelegramRecentChatsDisabled());
+        var service = CreateService(chats);
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        _ = await service.GetBotChats(cancellation.Token);
+
+        chats.CancellationToken.ShouldBe(cancellation.Token);
+    }
+
     private static TelegramBotChatsServiceAdapter CreateService(ITelegramChatService chats)
         => new(
             new FakeTelegramServiceFactory(chats),
@@ -65,8 +79,13 @@ public class TelegramBotChatsServiceAdapterTest
 
     private sealed class FakeTelegramChatService(TelegramRecentChatsResult result) : ITelegramChatService
     {
+        public CancellationToken CancellationToken { get; private set; }
+
         public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult(result);
+        {
+            CancellationToken = cancellationToken;
+            return Task.FromResult(result);
+        }
 
         public Task<TelegramChatAccessResult> CheckAccessAsync(
             TelegramChatId chatId,
@@ -83,3 +102,4 @@ public class TelegramBotChatsServiceAdapterTest
         public ITelegramChatService GetChats(string? botKey = null) => chats;
     }
 }
+#pragma warning restore CS0618

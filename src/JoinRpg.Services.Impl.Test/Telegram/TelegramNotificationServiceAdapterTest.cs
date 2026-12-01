@@ -3,6 +3,7 @@ using JoinRpg.Services.Impl.Telegram;
 
 namespace JoinRpg.Services.Impl.Test.Telegram;
 
+#pragma warning disable CS0618 // Тесты временного адаптера до его удаления в следующей итерации
 public class TelegramNotificationServiceAdapterTest
 {
     private static readonly TelegramChatId ChatId = new(123);
@@ -116,6 +117,33 @@ public class TelegramNotificationServiceAdapterTest
     }
 
     [Fact]
+    public async Task GetMyUserName_PassesCanceledTokenToBotInfo()
+    {
+        var botInfo = new FakeTelegramBotInfoProvider(new TelegramBotInfoDisabled());
+        var service = CreateService(botInfo: botInfo);
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        _ = await service.GetMyUserName(cancellation.Token);
+
+        botInfo.CancellationToken.ShouldBe(cancellation.Token);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void FactoryAdapter_WithDefaultBotKey_PassesKeyToBothServices(string? botKey)
+    {
+        var factory = new FakeTelegramServiceFactory();
+        var adapter = new TelegramNotificationServiceFactoryAdapter(factory, new FakeTelegramHtmlPreparer(Contents));
+
+        _ = adapter.GetService(botKey).ShouldBeOfType<TelegramNotificationServiceAdapter>();
+
+        factory.SenderKeys.ShouldBe([botKey]);
+        factory.BotInfoKeys.ShouldBe([botKey]);
+    }
+
+    [Fact]
     public void FactoryAdapter_WithOtherBotKey_PassesKeyToBothServices()
     {
         var factory = new FakeTelegramServiceFactory();
@@ -169,8 +197,13 @@ public class TelegramNotificationServiceAdapterTest
 
     private sealed class FakeTelegramBotInfoProvider(TelegramBotInfoResult result) : ITelegramBotInfoProvider
     {
+        public CancellationToken CancellationToken { get; private set; }
+
         public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult(result);
+        {
+            CancellationToken = cancellationToken;
+            return Task.FromResult(result);
+        }
     }
 
     private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString result) : ITelegramHtmlPreparer
@@ -212,3 +245,4 @@ public class TelegramNotificationServiceAdapterTest
         public ITelegramChatService GetChats(string? botKey = null) => throw new NotSupportedException();
     }
 }
+#pragma warning restore CS0618

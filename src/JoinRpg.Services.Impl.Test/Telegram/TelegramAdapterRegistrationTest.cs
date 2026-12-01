@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Services.Impl.Test.Telegram;
 
+#pragma warning disable CS0618 // Тест регистрации временных адаптеров до их удаления в следующей итерации
 public class TelegramAdapterRegistrationTest
 {
     [Fact]
@@ -74,3 +75,4 @@ public class TelegramAdapterRegistrationTest
         public TelegramHtmlString Prepare(string html) => new(html);
     }
 }
+#pragma warning restore CS0618

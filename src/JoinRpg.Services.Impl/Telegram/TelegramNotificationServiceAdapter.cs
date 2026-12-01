@@ -3,6 +3,7 @@ using JoinRpg.Services.Interfaces.Notification;
 
 namespace JoinRpg.Services.Impl.Telegram;
 
+[Obsolete("Use JoinRpg.Common.Telegram.ITelegramSender; adapter will be removed next iteration")]
 internal sealed class TelegramNotificationServiceAdapter(
     ITelegramSender sender,
     ITelegramBotInfoProvider botInfoProvider,
@@ -49,6 +50,7 @@ internal sealed class TelegramNotificationServiceAdapter(
     };
 }
 
+[Obsolete("Use JoinRpg.Common.Telegram.ITelegramServiceFactory; adapter will be removed next iteration")]
 internal sealed class TelegramNotificationServiceFactoryAdapter(
     ITelegramServiceFactory telegramServiceFactory,
     ITelegramHtmlPreparer htmlPreparer) : ITelegramNotificationServiceFactory
