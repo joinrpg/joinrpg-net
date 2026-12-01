@@ -65,13 +65,16 @@
 
 - Portal — MVC cshtml со Blazor-островами (`Html.RenderComponentAsync`,
   `RenderMode.Static`/`WebAssemblyPrerendered`); IdPortal — Blazor SSR + WASM.
-- Общий код флоу живет в `Joinrpg.Web.Identity` (там уже `AddJoinExternalLogins`,
-  `ExternalLoginProfileExtractor`, `JoinUserManager`).
-- Общий UI живет в `JoinRpg.Common.WebComponents` (там уже `JoinButton` и пресеты) —
-  пакет публичный: изменения API = `PublicAPI.*.txt` + CHANGELOG.
+- Общий код флоу и общий UI живут в `Joinrpg.Web.Identity` (там уже
+  `AddJoinExternalLogins`, `ExternalLoginProfileExtractor`, `JoinUserManager`). Проект
+  не пакуется (`IsPackable=false` по умолчанию) — никакой NuGet-церемонии
+  (PublicAPI/CHANGELOG) не требуется.
+- **Код, разделяемый между Portal и IdPortal, — временный.** Долгосрочно IdPortal
+  выучится всему, что касается аккаунта, и всё из `Joinrpg.Web.Identity` целиком
+  мигрирует туда. Поэтому: никакого нового проекта «на вырост» — общий auth-мешок
+  собирается в одном месте, откуда его потом проще перенести одним куском.
 - UI-строки на русском; видимые строки — только в слое UI.
-- `JoinRpg.Common.WebComponents` — пакет; новый публичный компонент добавляет записи
-  в матрицу публикации не нужно (пакет существует), но нужен CHANGELOG.
+- Новый проект под общий код **не заводится** (см. Constraints: общий код временный).
 
 ## Approaches (выбранные решения)
 
@@ -97,17 +100,28 @@
 
 ## Design
 
-### 1. Общий компонент `ExternalLoginPicker` в JoinRpg.Common.WebComponents
+### 1. Общий компонент `ExternalLoginPicker` в Joinrpg.Web.Identity
 
 Переносится из IdPortal (`Components/Account/Shared/ExternalLoginPicker.razor`) в
-`JoinRpg.Common.WebComponents`, становится публичным:
+`Joinrpg.Web.Identity`, откуда используется обоими приложениями. Для этого проекту
+нужны два изменения:
+
+- SDK `Microsoft.NET.Sdk` → `Microsoft.NET.Sdk.Razor` (компонентный проект);
+- `ProjectReference` на `JoinRpg.Common.WebComponents` (нужен `JoinButton` с пресетом).
+  Цикла зависимостей нет (WebComponents зависит только от PrimitiveTypes). Плата:
+  `JoinRpg.IdPortal.OAuthServer`, ссылающийся на Identity, транзитивно получит
+  WebComponents — неиспользуемая зависимость, приемлемая для временного решения.
+  *(Мой вызов: слоение вывернуто наизнанку — Identity знает о UI-пакете. Это
+  осознанный компромисс ровно на время жизни общего кода, см. Constraints.)*
+
+Свойства компонента:
 
 - Параметры: `ReturnUrl` (string?) — страницы-хосты передают его явно; `Providers` — список
-  доступных провайдеров (DTO `ExternalLoginScheme(Name, DisplayName)` из самого пакета).
-  **Компонент не дёргает `SignInManager` сам**: `JoinRpg.Common.WebComponents` — публичный
-  browser-targeted пакет, который потребляют WASM-клиенты (`JoinRpg.Blazor.Client`,
-  `WebComponentBook.Client`); зависимость от Identity/DAL туда — ломающее изменение
-  опубликованного NuGet. Хосты получают схемы через
+  доступных провайдеров (DTO `ExternalLoginScheme(Name, DisplayName)` из того же проекта).
+  **Компонент не дёргает `SignInManager` сам**: он остается «глупым» (только разметка
+  формы и кнопки), а владение данными — у хостов. Это сохраняет компонент переносимым
+  при будущей миграции в IdPortal и не втягивает Identity-зависимости в рендер. Хосты
+  получают схемы через
   `SignInManager.GetExternalAuthenticationSchemesAsync()` и передают параметром
   (Portal — из `CreateLoginPageViewModelAsync`, IdPortal — на страницах). Хардкод
   `Vkontakte` при этом уходит: имя схемы сравнивается с константой.
@@ -177,7 +191,7 @@ returnUrl, CancellationToken)` возвращает размеченный union
 - IdPortal: `ExternalLogin.razor` вызывает сервис; результат маппится на редиректы.
   Для `ConfirmationRequired` и `Conflict` добавляются Blazor-страницы-аналоги:
   - `Account/ExternalLoginConfirmation` — форма с галочкой правил (текст правил
-    вынести в общий компонент `RegistrationRules` в JoinRpg.Common.WebComponents,
+    вынести в общий компонент `RegistrationRules` в `Joinrpg.Web.Identity`,
     Portal-частичное `_RegistrationRules.cshtml` его переиспользует через остров).
   - `Account/AccountConflict` — информационная страница конфликта.
   Обработка POST подтверждения — общий endpoint `Account/PerformExternalLoginConfirmation`
