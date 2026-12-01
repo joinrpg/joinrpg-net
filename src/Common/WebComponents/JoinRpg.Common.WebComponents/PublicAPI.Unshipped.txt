@@ -3,6 +3,8 @@ JoinRpg.Common.WebComponents.JoinDescription
 JoinRpg.Common.WebComponents.JoinDescription.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 JoinRpg.Common.WebComponents.JoinDescription.ChildContent.set -> void
 JoinRpg.Common.WebComponents.JoinDescription.JoinDescription() -> void
+JoinRpg.Common.WebComponents.JoinEditForm.Static.get -> bool
+JoinRpg.Common.WebComponents.JoinEditForm.Static.set -> void
 JoinRpg.Common.WebComponents.RegionBadge
 JoinRpg.Common.WebComponents.RegionBadge.Region.get -> JoinRpg.Common.PrimitiveTypes.Region
 JoinRpg.Common.WebComponents.RegionBadge.Region.set -> void
