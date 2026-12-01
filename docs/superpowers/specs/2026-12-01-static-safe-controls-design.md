@@ -113,9 +113,11 @@ XML-doc параметра: режим только для нативного/en
 
 ### README WebComponents — раздел «Статический SSR»
 
-Список статик-безопасных контролов: `JoinAlert`, `JoinButton`, `FormRow`/`FormHorizontal`/
-`FormRowFor`, `JoinErrorMessage`, `CheckboxInput`, `JoinTextInput`, `JoinEditForm Static`.
+Список статик-безопасных контролов: `JoinAlert`, `JoinButton`, `FormRow`/`FormRowFor`,
+`JoinErrorMessage`, `CheckboxInput`, `JoinTextInput`, `JoinEditForm Static`.
 Прямой ответ на вопрос issue «что можно использовать на статических страницах».
+(`FormHorizontal` из списка issue исключён: компонент `Obsolete` и будет удалён —
+рекомендовать его для новых страниц нельзя.)
 
 ### Конверсия страниц (приёмники, отдельные PR)
 
