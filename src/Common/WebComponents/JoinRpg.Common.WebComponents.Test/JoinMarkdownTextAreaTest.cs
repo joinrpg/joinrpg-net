@@ -39,7 +39,7 @@ public class JoinMarkdownTextAreaTest
             .Add(x => x.MaxLength, 3000)
             .Add(x => x.ShowCounter, true));
 
-        cut.Find(".text-muted").TextContent.ShouldBe("0/3000");
+        cut.Find(".join-textarea-counter").TextContent.ShouldBe("0/3000");
     }
 
     [Fact]

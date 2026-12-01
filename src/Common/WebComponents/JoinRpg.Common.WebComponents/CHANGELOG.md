@@ -16,6 +16,7 @@
 - `FormHorizontal` устарел: помечен `Obsolete`, собственных стилей не имеет — оформление перенесено в `FormRow`. Обёртка сохранена для совместимости и будет удалена. ([#6145](https://github.com/joinrpg/joinrpg-net/issues/6145))
 - `JoinRpgTimePicker`: поле больше не получает Bootstrap-класс `form-control` (оформление — собственный scoped CSS, компонент работает без Bootstrap). ([#6141](https://github.com/joinrpg/joinrpg-net/issues/6141))
 - `EnumRadioButtonGroup`, `FormRow`, `FormRowFor`, `JoinMarkdownTextArea`: пояснения больше не получают Bootstrap-класс `help-block` — рендерятся через `JoinDescription` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
+- `JoinTextArea`: поле больше не получает Bootstrap-класс `form-control`, счётчик длины — классы `text-muted small` (оформление — собственный scoped CSS, компонент работает без Bootstrap). `JoinMarkdownTextArea` через него тоже больше не зависит от Bootstrap. ([#6135](https://github.com/joinrpg/joinrpg-net/issues/6135), [#6139](https://github.com/joinrpg/joinrpg-net/issues/6139))
 
 ## 2026.9.786 — 2026-11-25
 
