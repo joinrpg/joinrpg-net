@@ -33,6 +33,7 @@ public static class IdentityConfigurator
             .AddTransient<IAccountEmailService<JoinIdentityUser>, AccountServiceEmailImpl>()
             .AddScoped<JoinUserManager>()
             .AddScoped<ExternalLoginProfileExtractor>()
+            .AddScoped<ExternalLoginFlowService>()
             .AddScoped<IUserAdminClient, UserAdminViewService>()
 
             .AddHttpContextAccessor()
