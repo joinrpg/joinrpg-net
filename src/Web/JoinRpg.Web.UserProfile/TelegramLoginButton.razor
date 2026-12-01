@@ -1,24 +1,27 @@
-@model string
+@preservewhitespace true
+
 @{
-    int LoginWidgetJsVersion = 22;
     string containerId = $"telegram-login-widget-{Guid.NewGuid():N}";
+    string warningId = $"telegram-vpn-warning-{Guid.NewGuid():N}";
 }
 
 <div id="@containerId">
     <script async src="https://telegram.org/js/telegram-widget.js?@LoginWidgetJsVersion"
-            data-telegram-login="@Model"
+            data-telegram-login="@BotName"
             data-size="small"
             data-userpic="false"
             data-request-access="write"
             data-auth-url="/manage/LinkTelegramLoginCallback"></script>
-    <p class="text-warning telegram-vpn-warning" style="display:none">
-        Эта кнопка может не отображаться, если телеграмм заблокирован в вашей стране. Реклама средств обхода блокировок запрещена законом.
-    </p>
+    <div id="@warningId" style="display:none">
+        <JoinAlert Variation="VariationStyleEnum.Warning">
+            Эта кнопка может не отображаться, если телеграмм заблокирован в вашей стране. Реклама средств обхода блокировок запрещена законом.
+        </JoinAlert>
+    </div>
 </div>
 <script>
     (function () {
-        var container = document.getElementById(@Html.Raw(Json.Serialize(containerId)));
-        var warning = container.querySelector('.telegram-vpn-warning');
+        var container = document.getElementById('@containerId');
+        var warning = document.getElementById('@warningId');
 
         var timer = setTimeout(function () {
             warning.style.display = '';
@@ -34,3 +37,11 @@
         observer.observe(container, { childList: true });
     })();
 </script>
+
+@code {
+    private const int LoginWidgetJsVersion = 22;
+
+    [Parameter]
+    [EditorRequired]
+    public string BotName { get; set; } = null!;
+}
