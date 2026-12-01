@@ -170,6 +170,7 @@ public class Startup(WebApplicationBuilder builder)
             .AddJoinManagers()
             .AddJoinNotificationLayerServices()
             .AddJoinNotificationJobs()
+            .AddJoinRpgTelegram(Configuration)
             .AddJoinTelegram()
             .AddJoinRpgTelegramHealthCheck()
             .AddJoinBlobStorage();

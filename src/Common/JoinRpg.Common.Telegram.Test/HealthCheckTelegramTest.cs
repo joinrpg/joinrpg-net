@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using JoinRpg.Common.WebInfrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
@@ -67,6 +68,34 @@ public class HealthCheckTelegramTest
         var registration = registrations.Single(x => x.Name == "Telegram client");
 
         registration.Tags.ShouldNotContain("ready");
+    }
+
+    [Fact]
+    public async Task PortalTelegramComposition_HealthCheckResolvesRealFactoryAndCallsGetMe()
+    {
+        var handler = CreateSuccessHandler();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Telegram:BotId"] = "123",
+            ["Telegram:BotSecret"] = "bot-secret",
+        }).Build();
+        var services = new ServiceCollection()
+            .AddLogging()
+            .AddJoinTelegram()
+            .AddJoinRpgTelegram(configuration)
+            .AddJoinRpgTelegramHealthCheck();
+        _ = services.AddHttpClient(TelegramHttpClientFactory.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => handler);
+        using var provider = services.BuildServiceProvider();
+        var healthCheckService = provider.GetRequiredService<HealthCheckService>();
+
+        var report = await healthCheckService.CheckHealthAsync();
+
+        report.Entries.Count.ShouldBe(1);
+        var result = report.Entries["Telegram client"];
+        result.Status.ShouldBe(HealthStatus.Healthy);
+        result.Description.ShouldNotBeNull().ShouldContain("joinrpg_bot");
+        handler.Requests.ShouldHaveSingleItem().RequestUri.ShouldNotBeNull().AbsolutePath.ShouldBe("/bot123:bot-secret/getMe");
     }
 
     [Fact]

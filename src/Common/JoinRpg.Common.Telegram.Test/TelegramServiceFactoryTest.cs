@@ -162,17 +162,25 @@ public class TelegramServiceFactoryTest
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values)
         => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
-    private sealed class FactoryFixture(string botKey)
+    private sealed class FactoryFixture
     {
+        public FactoryFixture(string botKey)
+        {
+            var services = new ServiceCollection()
+                .AddSingleton<ITelegramSender>(Sender)
+                .AddSingleton<ITelegramBotInfoProvider>(BotInfo)
+                .AddSingleton<ITelegramChatService>(Chats)
+                .BuildServiceProvider();
+            Factory = new TelegramServiceFactory(
+                Options.Create(new TelegramBotOptions { BotKey = botKey }),
+                services);
+        }
+
         public FakeTelegramSender Sender { get; } = new();
         public FakeTelegramBotInfoProvider BotInfo { get; } = new();
         public FakeTelegramChatService Chats { get; } = new();
 
-        public TelegramServiceFactory Factory => new(
-            Options.Create(new TelegramBotOptions { BotKey = botKey }),
-            Sender,
-            BotInfo,
-            Chats);
+        public TelegramServiceFactory Factory { get; }
     }
 
     private sealed class FakeTelegramSender : ITelegramSender
