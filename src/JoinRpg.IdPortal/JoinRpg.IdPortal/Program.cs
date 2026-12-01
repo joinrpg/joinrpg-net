@@ -37,6 +37,7 @@ app.MapJoinHealthChecks();
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+app.MapJoinExternalLoginEndpoints("/Account/ExternalLogin", callbackAction: "LoginCallback");
 
 app.Map("/user/{userId:int}", (int userId, IOptions<JoinRpgHostNamesOptions> options) => TypedResults.Redirect("https://" + options.Value.MainHost + "/user/" + userId));
 
