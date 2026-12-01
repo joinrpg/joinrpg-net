@@ -1,0 +1,92 @@
+/*
+ * Оформление таблицы — собственные стили, значения перенесены 1:1 из Bootstrap 3.4.0
+ * (.table, .table-bordered, .table-hover), но на своих классах: таблица не зависит от Bootstrap.
+ *
+ * Ячейки рендерит не этот компонент, а фрагменты TableHeader/TableBody родителя (и компоненты строк),
+ * поэтому правила для th/td/tr — через ::deep.
+ */
+
+/* border-collapse/border-spacing — из normalize (глобальное правило table в Bootstrap):
+   без них браузерный дефолт separate удвоил бы рамки ячеек. */
+.join-table {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 20px;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.join-table ::deep th,
+.join-table ::deep td {
+    padding: 8px;
+    line-height: 1.42857143;
+    vertical-align: top;
+    border-top: 1px solid #ddd;
+}
+
+.join-table ::deep th {
+    text-align: left;
+}
+
+.join-table ::deep thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #ddd;
+}
+
+/* Первая строка заголовка прижата к верху таблицы — верхняя рамка ей не нужна. */
+.join-table ::deep thead:first-child tr:first-child th,
+.join-table ::deep thead:first-child tr:first-child td {
+    border-top: 0;
+}
+
+/* Разделитель между группами строк, если tbody в таблице несколько. */
+.join-table ::deep tbody + tbody {
+    border-top: 2px solid #ddd;
+}
+
+.join-table--bordered {
+    border: 1px solid #ddd;
+}
+
+.join-table--bordered ::deep th,
+.join-table--bordered ::deep td {
+    border: 1px solid #ddd;
+}
+
+/* У ячеек заголовка рамка снизу толще — как в базовом правиле thead. */
+.join-table--bordered ::deep thead th,
+.join-table--bordered ::deep thead td {
+    border-bottom-width: 2px;
+}
+
+.join-table--hover ::deep tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+/*
+ * Прокрутка широкой таблицы. Значения перенесены 1:1 из Bootstrap 3.4.0 (.table-responsive),
+ * но на своём классе: обёртка не зависит от Bootstrap и его правил для .table-responsive > .table.
+ */
+.join-table-responsive {
+    min-height: 0.01%;
+    overflow-x: auto;
+}
+
+@media screen and (max-width: 767px) {
+    .join-table-responsive {
+        width: 100%;
+        margin-bottom: 15px;
+        overflow-y: hidden;
+        border: 1px solid #ddd;
+    }
+
+    .join-table-responsive > table {
+        margin-bottom: 0;
+    }
+
+    /* На узком экране текст в ячейках не переносится: таблица прокручивается, а не сжимается в столбики. */
+    .join-table-responsive > table ::deep th,
+    .join-table-responsive > table ::deep td {
+        white-space: nowrap;
+    }
+}

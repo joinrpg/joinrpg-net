@@ -1,0 +1,60 @@
+@if (Responsive)
+{
+    @* Широкая таблица прокручивается внутри обёртки, а не растягивает страницу. *@
+    <div class="join-table-responsive">
+        @RenderTable
+    </div>
+}
+else
+{
+    @RenderTable
+}
+
+@code {
+    /// <summary>
+    /// Ячейки одной строки заголовка; компонент оборачивает их в <c>&lt;tr&gt;</c>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? TableHeader { get; set; }
+
+    /// <summary>
+    /// Строки тела таблицы (<c>&lt;tr&gt;</c>).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? TableBody { get; set; }
+
+    /// <summary>
+    /// Обвести рамкой таблицу и все её ячейки.
+    /// </summary>
+    [Parameter]
+    public bool Bordered { get; set; }
+
+    /// <summary>
+    /// Подсвечивать строку тела таблицы под курсором.
+    /// </summary>
+    [Parameter]
+    public bool Hover { get; set; }
+
+    /// <summary>
+    /// Прокручивать таблицу по горизонтали, если она не помещается в ширину. По умолчанию включено.
+    /// </summary>
+    /// <remarks>
+    /// Выключать, когда в ячейках есть выпадающие меню с абсолютным позиционированием: прокручиваемая
+    /// обёртка их обрезает. Диалоги и <see cref="Tooltip"/> выводятся в top layer, им обёртка не мешает.
+    /// </remarks>
+    [Parameter]
+    public bool Responsive { get; set; } = true;
+
+    private string CssClass => "join-table"
+        + (Bordered ? " join-table--bordered" : "")
+        + (Hover ? " join-table--hover" : "");
+
+    private RenderFragment RenderTable => @<table class="@CssClass">
+        <thead>
+            <tr>@TableHeader</tr>
+        </thead>
+        <tbody>
+            @TableBody
+        </tbody>
+    </table>;
+}

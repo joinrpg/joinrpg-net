@@ -5,6 +5,18 @@ JoinRpg.Common.WebComponents.JoinDescription.ChildContent.set -> void
 JoinRpg.Common.WebComponents.JoinDescription.JoinDescription() -> void
 JoinRpg.Common.WebComponents.JoinEditForm.Static.get -> bool
 JoinRpg.Common.WebComponents.JoinEditForm.Static.set -> void
+JoinRpg.Common.WebComponents.JoinTable
+JoinRpg.Common.WebComponents.JoinTable.Bordered.get -> bool
+JoinRpg.Common.WebComponents.JoinTable.Bordered.set -> void
+JoinRpg.Common.WebComponents.JoinTable.Hover.get -> bool
+JoinRpg.Common.WebComponents.JoinTable.Hover.set -> void
+JoinRpg.Common.WebComponents.JoinTable.JoinTable() -> void
+JoinRpg.Common.WebComponents.JoinTable.Responsive.get -> bool
+JoinRpg.Common.WebComponents.JoinTable.Responsive.set -> void
+JoinRpg.Common.WebComponents.JoinTable.TableBody.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTable.TableBody.set -> void
+JoinRpg.Common.WebComponents.JoinTable.TableHeader.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTable.TableHeader.set -> void
 JoinRpg.Common.WebComponents.JoinTextInput.Type.get -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.JoinTextInput.Type.set -> void
 JoinRpg.Common.WebComponents.RegionBadge
@@ -25,4 +37,5 @@ static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.Pr
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetShortName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 ~override JoinRpg.Common.WebComponents.JoinDescription.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinTable.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.RegionBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
