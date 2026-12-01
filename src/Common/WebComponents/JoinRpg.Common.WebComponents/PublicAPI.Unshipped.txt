@@ -1,4 +1,24 @@
 #nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.EmptyContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.HeadContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.HeadContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.ItemTemplate.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.Items.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.JoinBorderedTable() -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.JoinTableSimple() -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.Responsive.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.Responsive.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableBody.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableBody.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableHeader.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableHeader.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.JoinTableSimple.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 JoinRpg.Common.WebComponents.JoinDescription
 JoinRpg.Common.WebComponents.JoinDescription.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 JoinRpg.Common.WebComponents.JoinDescription.ChildContent.set -> void

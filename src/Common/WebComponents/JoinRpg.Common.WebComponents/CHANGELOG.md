@@ -4,12 +4,16 @@
 
 ## Не выпущено
 
+### Ломающие изменения
+- Удалены `JoinTableSimple` и `JoinBorderedTable<TItem>` — заменены на `JoinTable` и `JoinItemsTable<TItem>` с настройками `Bordered`/`Hover`/`Responsive` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). Переход: `JoinTableSimple` → `JoinTable` (имена параметров совпадают); `JoinBorderedTable` → `JoinItemsTable` + `Bordered="true" Hover="true"`, содержимое `HeadContent` без обёртки `<tr>` — в `TableHeader`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
+
 ### Добавлено
 - `JoinEditForm`: параметр `Static` — режим статической SSR-формы: содержимое рендерится без гейта
   интерактивности, имена полей не префиксуются (биндинг `[SupplyParameterFromForm]`),
   `method="post"` принудительно. ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
 - `JoinTextInput`: параметр `Type` — тип поля (enum `TextInputType`: `Text`/`Email`/`Password`/`Hidden`,
   по умолчанию `Text`). ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
+- `JoinTable` — таблица с настройками `Bordered`, `Hover`, `Responsive` (прокрутка широкой таблицы); `JoinItemsTable<TItem>` — таблица по коллекции: `Items`, `ItemTemplate`, `EmptyContent`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
 - `RegionBadge` — бейдж региона КогдаИгры (`Region` из PrimitiveTypes): короткое имя («СПб»),
   полное имя — в подсказке. Имена для показа отдельно — `RegionDisplay`: `GetName()` — полное имя
   региона или имя макрорегиона, `GetShortName()` — короткое имя региона.

@@ -74,6 +74,17 @@ public class JoinItemsTableTest
     }
 
     [Fact]
+    public void NoItemsWithoutEmptyContent_RendersEmptyBody()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinItemsTable<string>>(p => p
+            .Add(x => x.Items, [])
+            .Add(x => x.ItemTemplate, Row));
+
+        cut.FindAll("tbody tr").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void TableBodySet_Throws()
     {
         using var ctx = new BunitContext();
