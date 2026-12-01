@@ -55,6 +55,21 @@ public class JoinRpgTimePickerTest
     }
 
     /// <summary>
+    /// Оформление поля — в scoped CSS компонента, опора на Bootstrap (class="form-control")
+    /// запрещена: без Bootstrap CSS поле должно выглядеть так же.
+    /// </summary>
+    [Fact]
+    public void Input_DoesNotUseBootstrapFormControlClass()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinRpgTimePicker>(p => p.Add(x => x.Name, "StartTime"));
+
+        var input = cut.Find("input");
+        input.HasAttribute("class").ShouldBeFalse();
+        input.HasAttribute("style").ShouldBeFalse();
+    }
+
+    /// <summary>
     /// В <c>EditForm</c> валидация перерисовывает сообщение об ошибке и состояние кнопки по событию
     /// <c>OnFieldChanged</c>. Без уведомления ввод времени не гасит ошибку — выглядит как «валидация
     /// не отпускает, хотя время ввёл».
