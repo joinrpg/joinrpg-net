@@ -12,7 +12,7 @@ public static class Registration
         _ = services.AddOptions<TelegramBotOptions>()
             .Bind(configuration.GetSection("Telegram"))
             .Validate(
-                options => TelegramBotOptions.Validate(options) is null,
+                options => TelegramBotOptionsValidator.Validate(options) is null,
                 "Telegram:BotId and Telegram:BotSecret must be configured together when Telegram:Enabled is not false.")
             .ValidateOnStart();
 

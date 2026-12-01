@@ -6,6 +6,7 @@ using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Notifications.Senders;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Services.Notifications.Test;
@@ -41,6 +42,36 @@ public class TelegramSenderJobServiceTests
             new NotificationAddress(chatId),
             Attempts: 0,
             new NotificationId(1));
+
+    [Fact]
+    public void Enabled_WithExplicitlyEnabledTransportAndNoLegacyBotName_ReturnsTrue()
+    {
+        using var provider = CreateProvider(
+            new TelegramLoginOptions { BotName = "", BotId = 1, BotSecret = "secret" },
+            new TelegramBotOptions { Enabled = true, BotId = 1, BotSecret = "secret" });
+
+        provider.GetRequiredService<TelegramSenderJobService>().Enabled.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Enabled_WithExplicitlyDisabledTransportAndLegacyBotName_ReturnsFalse()
+    {
+        using var provider = CreateProvider(
+            new TelegramLoginOptions { BotName = "legacy-bot", BotId = 1, BotSecret = "secret" },
+            new TelegramBotOptions { Enabled = false, BotId = 1, BotSecret = "secret" });
+
+        provider.GetRequiredService<TelegramSenderJobService>().Enabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Enabled_WithInferredTransportAndNoLegacyBotName_ReturnsTrue()
+    {
+        using var provider = CreateProvider(
+            new TelegramLoginOptions { BotName = "", BotId = 1, BotSecret = "secret" },
+            new TelegramBotOptions { BotId = 1, BotSecret = "secret" });
+
+        provider.GetRequiredService<TelegramSenderJobService>().Enabled.ShouldBeTrue();
+    }
 
     [Fact]
     public async Task SendAsync_SkipSignature_DoesNotResolveInitiatorDisplayName()
@@ -109,13 +140,27 @@ public class TelegramSenderJobServiceTests
         result.ShouldBe(SendingResult.CommonFailure() with { RetryAfter = retryAfter });
     }
 
+    private static ServiceProvider CreateProvider(
+        TelegramLoginOptions legacyOptions,
+        TelegramBotOptions transportOptions)
+        => new ServiceCollection()
+            .AddSingleton(Options.Create(legacyOptions))
+            .AddSingleton(Options.Create(transportOptions))
+            .AddSingleton<ITelegramServiceFactory>(new FakeTelegramServiceFactory(
+                new FakeTelegramSender(new TelegramSendSucceeded(456))))
+            .AddSingleton<ITelegramHtmlPreparer>(new FakeTelegramHtmlPreparer())
+            .AddSingleton<IUserRepository>(FakeUserRepository.WithUsers(Initiator))
+            .AddSingleton<INotificationEntityLinkRenderer>(new NullEntityLinkRenderer())
+            .AddTransient<TelegramSenderJobService>()
+            .BuildServiceProvider();
+
     private static TelegramSenderJobService CreateService(
         FakeTelegramServiceFactory factory,
         FakeTelegramHtmlPreparer preparer,
         IUserRepository? userRepository = null,
         INotificationEntityLinkRenderer? linkRenderer = null)
         => new(
-            Options.Create(new TelegramLoginOptions { BotName = "bot", BotId = 1, BotSecret = "secret" }),
+            Options.Create(new TelegramBotOptions { BotId = 1, BotSecret = "secret" }),
             factory,
             preparer,
             userRepository ?? FakeUserRepository.WithUsers(Initiator),

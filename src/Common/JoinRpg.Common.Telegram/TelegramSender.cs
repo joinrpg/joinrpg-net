@@ -35,6 +35,8 @@ internal sealed class TelegramSender : ITelegramSender
         TelegramOutgoingMessage message,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(message);
+        var parseMode = GetParseMode(message.Format);
         if (client is null)
         {
             return new TelegramSendDisabled();
@@ -46,7 +48,7 @@ internal sealed class TelegramSender : ITelegramSender
             var response = await client.SendMessage(
                 new ChatId(message.ChatId.Value),
                 message.Text,
-                GetParseMode(message.Format),
+                parseMode,
                 linkPreviewOptions: message.DisableLinkPreview ? LinkPreviewOptions.Disabled : null,
                 cancellationToken: cancellationToken);
             return new TelegramSendSucceeded(response.MessageId);

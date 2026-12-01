@@ -93,6 +93,70 @@ public class TelegramSenderTest
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SendAsync_WithNullMessage_ThrowsBeforeDisabledCheck(bool enabled)
+    {
+        var handler = CreateSuccessHandler();
+        var options = enabled
+            ? new TelegramBotOptions { BotId = 123, BotSecret = "bot-secret" }
+            : new TelegramBotOptions { Enabled = false };
+        var sender = CreateSender(handler, options);
+
+        _ = await Should.ThrowAsync<ArgumentNullException>(() => sender.SendAsync(null!));
+
+        handler.Requests.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SendAsync_WithUndefinedFormat_ThrowsBeforeDisabledCheck(bool enabled)
+    {
+        var handler = CreateSuccessHandler();
+        var options = enabled
+            ? new TelegramBotOptions { BotId = 123, BotSecret = "bot-secret" }
+            : new TelegramBotOptions { Enabled = false };
+        var sender = CreateSender(handler, options);
+        var message = new TelegramOutgoingMessage(
+            new TelegramChatId(ChatId),
+            MessageText,
+            (TelegramTextFormat)int.MaxValue);
+
+        _ = await Should.ThrowAsync<ArgumentOutOfRangeException>(() => sender.SendAsync(message));
+
+        handler.Requests.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(400, TelegramErrorKind.InvalidMessage)]
+    [InlineData(401, TelegramErrorKind.AuthenticationFailed)]
+    [InlineData(403, TelegramErrorKind.Forbidden)]
+    [InlineData(429, TelegramErrorKind.RateLimited)]
+    [InlineData(500, TelegramErrorKind.TemporaryUnavailable)]
+    [InlineData(502, TelegramErrorKind.TemporaryUnavailable)]
+    public async Task SendAsync_WithNonJsonErrorResponse_ClassifiesByHttpStatus(
+        int statusCode,
+        TelegramErrorKind expectedKind)
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(
+            new HttpResponseMessage((HttpStatusCode)statusCode)
+            {
+                Content = new StringContent("<html>Proxy response</html>"),
+            }));
+        var sender = CreateSender(handler);
+
+        var result = await sender.SendAsync(CreateMessage());
+
+        var error = result.ShouldBeOfType<TelegramSendFailed>().Error;
+        error.Kind.ShouldBe(expectedKind);
+        error.HttpStatusCode.ShouldBe(statusCode);
+        error.TelegramErrorCode.ShouldBeNull();
+        error.RetryAfter.ShouldBeNull();
+        handler.Requests.ShouldHaveSingleItem();
+    }
+
+    [Theory]
     [InlineData(400, "Bad Request: chat not found", TelegramErrorKind.ChatNotFound)]
     [InlineData(400, "Bad Request: CHAT NOT FOUND", TelegramErrorKind.ChatNotFound)]
     [InlineData(403, "Forbidden: bot was blocked by the user", TelegramErrorKind.RecipientBlocked)]
@@ -234,7 +298,7 @@ public class TelegramSenderTest
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, meterListener) =>
         {
-            if (instrument.Meter.Name == TelegramTelemetry.MeterName
+            if (instrument.Meter.Name == TelegramDiagnostics.MeterName
                 && instrument.Name is "telegram.send_duration_ms" or "telegram.send_errors")
             {
                 meterListener.EnableMeasurementEvents(instrument);

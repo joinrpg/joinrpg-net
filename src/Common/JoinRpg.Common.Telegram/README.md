@@ -193,7 +193,8 @@ offset и без подтверждения updates. Возвращаются г
 ## Health check и телеметрия
 
 Реализация пишет технические логи и метрики в meter `JoinRpg.Common.Telegram`, не требуя
-OpenTelemetry SDK. Текст сообщения, BotSecret, полный токен и пароль proxy в них не попадают.
+OpenTelemetry SDK. Его имя опубликовано как `TelegramDiagnostics.MeterName` в пакете контрактов.
+Текст сообщения, BotSecret, полный токен и пароль proxy в них не попадают.
 
 `AddJoinRpgTelegramHealthCheck()` находится в `JoinRpg.Common.WebInfrastructure` и регистрируется
 отдельно под именем `"Telegram client"`. Health check вызывает `GetMeAsync` через default-фабрику:

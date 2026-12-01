@@ -5,9 +5,7 @@ namespace JoinRpg.Common.Telegram;
 
 internal static class TelegramTelemetry
 {
-    internal const string MeterName = "JoinRpg.Common.Telegram";
-
-    private static readonly Meter Meter = new(MeterName);
+    private static readonly Meter Meter = new(TelegramDiagnostics.MeterName);
     private static readonly Histogram<double> SendDuration = Meter.CreateHistogram<double>("telegram.send_duration_ms", "ms");
     private static readonly Counter<int> SendErrors = Meter.CreateCounter<int>("telegram.send_errors");
 

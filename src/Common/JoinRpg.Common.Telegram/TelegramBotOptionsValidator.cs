@@ -1,15 +1,7 @@
 namespace JoinRpg.Common.Telegram;
 
-public class TelegramBotOptions
+internal static class TelegramBotOptionsValidator
 {
-    public long? BotId { get; set; }
-    public string? BotSecret { get; set; }
-    public string? BotKey { get; set; }
-    public bool? Enabled { get; set; }
-    public TelegramProxyOptions? Proxy { get; set; }
-
-    public bool IsEnabled => Enabled ?? (BotId is not null && !string.IsNullOrWhiteSpace(BotSecret));
-
     internal static string? Validate(TelegramBotOptions options)
     {
         if (options.Enabled == false)

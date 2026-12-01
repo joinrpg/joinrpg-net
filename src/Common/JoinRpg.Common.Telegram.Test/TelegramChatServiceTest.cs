@@ -200,6 +200,92 @@ public class TelegramChatServiceTest
     }
 
     [Theory]
+    [InlineData("group", true, TelegramChatAccessStatus.Allowed)]
+    [InlineData("group", false, TelegramChatAccessStatus.NoPostingRights)]
+    [InlineData("supergroup", true, TelegramChatAccessStatus.Allowed)]
+    [InlineData("supergroup", false, TelegramChatAccessStatus.NoPostingRights)]
+    public async Task CheckAccessAsync_GroupMember_UsesDefaultSendMessagesPermission(
+        string chatType,
+        bool canSendMessages,
+        TelegramChatAccessStatus expectedStatus)
+    {
+        var service = CreateAccessService(
+            "{\"id\":-222,\"type\":\"" + chatType + "\",\"title\":\"Группа\",\"permissions\":{\"can_send_messages\":"
+                + canSendMessages.ToString().ToLowerInvariant() + "}}",
+            ChatMember("member"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-222));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(expectedStatus));
+    }
+
+    [Fact]
+    public async Task CheckAccessAsync_GroupMemberWithoutDefaultPermissions_ReturnsNoPostingRights()
+    {
+        var service = CreateAccessService(
+            """{"id":-222,"type":"group","title":"Группа"}""",
+            ChatMember("member"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-222));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights));
+    }
+
+    [Fact]
+    public async Task CheckAccessAsync_ChannelMember_ReturnsNoPostingRights()
+    {
+        var service = CreateAccessService(
+            """{"id":-100111,"type":"channel","title":"Канал А"}""",
+            ChatMember("member"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-100111));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights));
+    }
+
+    [Fact]
+    public async Task CheckAccessAsync_ChannelCreator_ReturnsAllowed()
+    {
+        var service = CreateAccessService(
+            """{"id":-100111,"type":"channel","title":"Канал А"}""",
+            ChatMember("creator"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-100111));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed));
+    }
+
+    [Fact]
+    public async Task CheckAccessAsync_ChannelRestrictedMember_DoesNotUseGroupSendPermission()
+    {
+        var service = CreateAccessService(
+            """{"id":-100111,"type":"channel","title":"Канал А"}""",
+            ChatMember("restricted", ",\"is_member\":true,\"can_send_messages\":true"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-100111));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights));
+    }
+
+    [Fact]
+    public async Task CheckAccessAsync_RestrictedMemberWhoIsNotMember_ReturnsNotMember()
+    {
+        var service = CreateAccessService(
+            """{"id":-222,"type":"group","title":"Группа"}""",
+            ChatMember("restricted", ",\"is_member\":false,\"can_send_messages\":true"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-222));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NotMember));
+    }
+
+    [Theory]
     [InlineData(true, TelegramChatAccessStatus.Allowed)]
     [InlineData(false, TelegramChatAccessStatus.NoPostingRights)]
     public async Task CheckAccessAsync_RestrictedMember_UsesSendMessagesPermission(

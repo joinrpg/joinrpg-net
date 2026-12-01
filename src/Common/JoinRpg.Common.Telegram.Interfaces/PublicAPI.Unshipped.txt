@@ -49,6 +49,19 @@ JoinRpg.Common.Telegram.TelegramBotInfoSucceeded.BotInfo.init -> void
 JoinRpg.Common.Telegram.TelegramBotInfoSucceeded.Deconstruct(out JoinRpg.Common.Telegram.TelegramBotInfo! BotInfo) -> void
 JoinRpg.Common.Telegram.TelegramBotInfoSucceeded.Equals(JoinRpg.Common.Telegram.TelegramBotInfoSucceeded? other) -> bool
 JoinRpg.Common.Telegram.TelegramBotInfoSucceeded.TelegramBotInfoSucceeded(JoinRpg.Common.Telegram.TelegramBotInfo! BotInfo) -> void
+JoinRpg.Common.Telegram.TelegramBotOptions
+JoinRpg.Common.Telegram.TelegramBotOptions.BotId.get -> long?
+JoinRpg.Common.Telegram.TelegramBotOptions.BotId.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.BotKey.get -> string?
+JoinRpg.Common.Telegram.TelegramBotOptions.BotKey.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.BotSecret.get -> string?
+JoinRpg.Common.Telegram.TelegramBotOptions.BotSecret.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.Enabled.get -> bool?
+JoinRpg.Common.Telegram.TelegramBotOptions.Enabled.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.IsEnabled.get -> bool
+JoinRpg.Common.Telegram.TelegramBotOptions.Proxy.get -> JoinRpg.Common.Telegram.TelegramProxyOptions?
+JoinRpg.Common.Telegram.TelegramBotOptions.Proxy.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.TelegramBotOptions() -> void
 JoinRpg.Common.Telegram.TelegramChatAccessDisabled
 JoinRpg.Common.Telegram.TelegramChatAccessDisabled.Equals(JoinRpg.Common.Telegram.TelegramChatAccessDisabled? other) -> bool
 JoinRpg.Common.Telegram.TelegramChatAccessDisabled.TelegramChatAccessDisabled() -> void
@@ -75,6 +88,7 @@ JoinRpg.Common.Telegram.TelegramChatKind
 JoinRpg.Common.Telegram.TelegramChatKind.Channel = 0 -> JoinRpg.Common.Telegram.TelegramChatKind
 JoinRpg.Common.Telegram.TelegramChatKind.Group = 1 -> JoinRpg.Common.Telegram.TelegramChatKind
 JoinRpg.Common.Telegram.TelegramChatKind.Supergroup = 2 -> JoinRpg.Common.Telegram.TelegramChatKind
+JoinRpg.Common.Telegram.TelegramDiagnostics
 JoinRpg.Common.Telegram.TelegramError
 JoinRpg.Common.Telegram.TelegramError.<Clone>$() -> JoinRpg.Common.Telegram.TelegramError!
 JoinRpg.Common.Telegram.TelegramError.Deconstruct(out JoinRpg.Common.Telegram.TelegramErrorKind Kind, out int? HttpStatusCode, out int? TelegramErrorCode, out string? Description, out System.TimeSpan? RetryAfter) -> void
@@ -113,6 +127,14 @@ JoinRpg.Common.Telegram.TelegramOutgoingMessage.Format.init -> void
 JoinRpg.Common.Telegram.TelegramOutgoingMessage.TelegramOutgoingMessage(JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, string! Text, JoinRpg.Common.Telegram.TelegramTextFormat Format) -> void
 JoinRpg.Common.Telegram.TelegramOutgoingMessage.Text.get -> string!
 JoinRpg.Common.Telegram.TelegramOutgoingMessage.Text.init -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions
+JoinRpg.Common.Telegram.TelegramProxyOptions.Address.get -> string!
+JoinRpg.Common.Telegram.TelegramProxyOptions.Address.set -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions.Password.get -> string?
+JoinRpg.Common.Telegram.TelegramProxyOptions.Password.set -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions.TelegramProxyOptions() -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions.Username.get -> string?
+JoinRpg.Common.Telegram.TelegramProxyOptions.Username.set -> void
 JoinRpg.Common.Telegram.TelegramRecentChatsDisabled
 JoinRpg.Common.Telegram.TelegramRecentChatsDisabled.Equals(JoinRpg.Common.Telegram.TelegramRecentChatsDisabled? other) -> bool
 JoinRpg.Common.Telegram.TelegramRecentChatsDisabled.TelegramRecentChatsDisabled() -> void
@@ -155,6 +177,7 @@ abstract JoinRpg.Common.Telegram.TelegramBotInfoResult.<Clone>$() -> JoinRpg.Com
 abstract JoinRpg.Common.Telegram.TelegramChatAccessResult.<Clone>$() -> JoinRpg.Common.Telegram.TelegramChatAccessResult!
 abstract JoinRpg.Common.Telegram.TelegramRecentChatsResult.<Clone>$() -> JoinRpg.Common.Telegram.TelegramRecentChatsResult!
 abstract JoinRpg.Common.Telegram.TelegramSendResult.<Clone>$() -> JoinRpg.Common.Telegram.TelegramSendResult!
+const JoinRpg.Common.Telegram.TelegramDiagnostics.MeterName = "JoinRpg.Common.Telegram" -> string!
 override JoinRpg.Common.Telegram.TelegramBotChat.Equals(object? obj) -> bool
 override JoinRpg.Common.Telegram.TelegramBotChat.GetHashCode() -> int
 override JoinRpg.Common.Telegram.TelegramBotChat.ToString() -> string!

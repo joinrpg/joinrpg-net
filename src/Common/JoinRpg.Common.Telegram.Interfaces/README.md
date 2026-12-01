@@ -63,9 +63,13 @@ TelegramSendResult result = await sender.SendAsync(message, cancellationToken);
 `Unknown` — нет. `IsRetryable` не гарантирует отсутствие дубля после обрыва ответа. Отмена
 токеном вызывающего пробрасывается как `OperationCanceledException`.
 
-Конфигурация, регистрация и transport находятся в `JoinRpg.Common.Telegram`: секция `Telegram`
+Конфигурация и регистрация transport находятся в `JoinRpg.Common.Telegram`, а нейтральные
+`TelegramBotOptions` и `TelegramProxyOptions` — в этом пакете контрактов: секция `Telegram`
 содержит `BotId`, `BotSecret`, optional `BotKey`, `Enabled` и `Proxy`. Один вызов реализации
 делает не более одной попытки Bot API; очередь и повторы принадлежат приложению.
+
+`TelegramDiagnostics.MeterName` содержит общее имя meter `JoinRpg.Common.Telegram` для
+OpenTelemetry-регистраций без зависимости от реализации.
 
 ## HTML
 

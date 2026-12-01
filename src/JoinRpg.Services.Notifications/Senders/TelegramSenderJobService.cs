@@ -2,13 +2,12 @@ using System.Net;
 using JoinRpg.Common.Telegram;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Markdown;
-using JoinRpg.Services.Interfaces.Notification;
 using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Services.Notifications.Senders;
 
 internal class TelegramSenderJobService(
-    IOptions<TelegramLoginOptions> telegramLoginOptions,
+    IOptions<TelegramBotOptions> telegramOptions,
     ITelegramServiceFactory telegramServiceFactory,
     ITelegramHtmlPreparer htmlPreparer,
     IUserRepository userRepository,
@@ -19,7 +18,7 @@ internal class TelegramSenderJobService(
 
     public NotificationChannel InstanceChannel => Channel;
 
-    public bool Enabled => telegramLoginOptions.Value.Enabled;
+    public bool Enabled => telegramOptions.Value.IsEnabled;
 
     public async Task<SendingResult> SendAsync(TargetedNotificationMessageForRecipient message, CancellationToken stoppingToken)
     {

@@ -174,21 +174,41 @@ internal sealed class TelegramChatService : ITelegramChatService
 
     private static string GetTitle(Chat chat) => chat.Title ?? chat.Username ?? chat.Id.ToString();
 
-    private static TelegramChatAccessSucceeded MapAccess(Chat chat, ChatMember member) => member switch
+    private static TelegramChatAccessSucceeded MapAccess(ChatFullInfo chat, ChatMember member)
     {
-        ChatMemberLeft or ChatMemberBanned
-            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NotMember),
-        ChatMemberAdministrator administrator
-            when chat.Type == ChatType.Channel && !administrator.CanPostMessages
-            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights),
-        ChatMemberAdministrator
-            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
-        ChatMemberRestricted restricted
-            => new TelegramChatAccessSucceeded(restricted.CanSendMessages
-                ? TelegramChatAccessStatus.Allowed
-                : TelegramChatAccessStatus.NoPostingRights),
-        _ when member.Status is ChatMemberStatus.Member or ChatMemberStatus.Creator
-            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
-        _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
-    };
+        if (member is ChatMemberLeft or ChatMemberBanned or ChatMemberRestricted { IsMember: false })
+        {
+            return new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NotMember);
+        }
+
+        return chat.Type switch
+        {
+            ChatType.Channel => member switch
+            {
+                ChatMemberAdministrator administrator
+                    => new TelegramChatAccessSucceeded(PostingRights(administrator.CanPostMessages)),
+                _ when member.Status == ChatMemberStatus.Creator
+                    => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
+                _ when member.Status is ChatMemberStatus.Member or ChatMemberStatus.Restricted
+                    => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights),
+                _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
+            },
+            ChatType.Group or ChatType.Supergroup => member switch
+            {
+                ChatMemberRestricted restricted
+                    => new TelegramChatAccessSucceeded(PostingRights(restricted.CanSendMessages)),
+                ChatMemberAdministrator
+                    => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
+                _ when member.Status == ChatMemberStatus.Creator
+                    => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
+                _ when member.Status == ChatMemberStatus.Member
+                    => new TelegramChatAccessSucceeded(PostingRights(chat.Permissions?.CanSendMessages == true)),
+                _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
+            },
+            _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
+        };
+    }
+
+    private static TelegramChatAccessStatus PostingRights(bool canPost)
+        => canPost ? TelegramChatAccessStatus.Allowed : TelegramChatAccessStatus.NoPostingRights;
 }
