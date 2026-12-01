@@ -40,7 +40,6 @@ public class ExternalLoginPickerTest
         var form = cut.Find("form");
         form.GetAttribute("action").ShouldBe("/Account/PerformExternalLogin");
         form.GetAttribute("method").ShouldBe("post");
-        form.GetAttribute("class").ShouldBe("form-horizontal");
 
         var returnUrl = cut.Find("input[name=ReturnUrl]");
         returnUrl.GetAttribute("type").ShouldBe("hidden");

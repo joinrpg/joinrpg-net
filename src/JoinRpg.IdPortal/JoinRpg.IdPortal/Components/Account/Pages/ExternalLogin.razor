@@ -15,11 +15,11 @@
 {
     <h2>Конфликт аккаунтов</h2>
     <div>
-        <p class="alert alert-warning">
+        <JoinAlert Variation="VariationStyleEnum.Warning">
             Вы пытаетесь войти через <b>@conflictProvider</b>, но этот аккаунт @conflictProvider
             уже привязан к <b>другому</b> аккаунту на joinrpg.ru — не к тому, что зарегистрирован на почту
             <b>@conflictEmail</b>.
-        </p>
+        </JoinAlert>
         <p>
             Скорее всего, у вас на сайте случайно оказалось два разных аккаунта: один создан на эту почту,
             а второй давно привязан к вашему @conflictProvider. Самостоятельно объединить их
@@ -37,13 +37,13 @@ else if (state == PageState.Confirmation)
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" role="alert" />
         <RegistrationRules />
-        <p class="text-info">
+        <JoinAlert Variation="VariationStyleEnum.Info">
             Вы успешно вошли через <strong>@providerName</strong>.
             Теперь вам нужно подтвердить согласие с правилами и ваш аккаунт будет создан.
-        </p>
+        </JoinAlert>
         @if (formError is not null)
         {
-            <p class="text-danger">@formError</p>
+            <JoinAlert Variation="VariationStyleEnum.Danger">@formError</JoinAlert>
         }
         <div class="form-group">
             <label>
@@ -54,7 +54,7 @@ else if (state == PageState.Confirmation)
         </div>
         <div class="form-group">
             <div class="col-md-offset-2 col-md-10">
-                <button type="submit" class="btn btn-default">Зарегистрироваться</button>
+                <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Style="VariationStyleEnum.Success" />
             </div>
         </div>
         <InputText type="hidden" @bind-Value="Input!.ProviderName" />
@@ -107,7 +107,7 @@ else if (state == PageState.Confirmation)
     {
         if (RemoteError is not null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", $"Error from external provider: {RemoteError}", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", $"Ошибка от соцсети: {RemoteError}", HttpContext);
         }
 
         if (HttpMethods.IsGet(HttpContext.Request.Method))
@@ -127,6 +127,11 @@ else if (state == PageState.Confirmation)
 
             // We should only reach this page via the login callback, so redirect back to
             // the login page if we get here some other way.
+            RedirectManager.RedirectTo("Account/Login");
+        }
+        else if (state != PageState.Confirmation)
+        {
+            // Crafted POST без формы подтверждения: состояние страницы не восстановлено — показывать нечего.
             RedirectManager.RedirectTo("Account/Login");
         }
     }
@@ -183,6 +188,8 @@ else if (state == PageState.Confirmation)
             case ExternalLoginConfirmationResult.IdentityFailed identityFailed:
                 AddFormErrors(editContext, identityFailed.Result.Errors.Select(error => error.Description));
                 break;
+            default:
+                throw new InvalidOperationException($"Неожиданный результат подтверждения внешнего логина: {result.GetType().Name}");
         }
     }
 

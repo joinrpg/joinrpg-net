@@ -1,6 +1,7 @@
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.IdPortal;
 using JoinRpg.IdPortal.Components;
+using JoinRpg.IdPortal.Components.Account.Pages;
 using JoinRpg.IdPortal.OAuthServer;
 using Microsoft.Extensions.Options;
 
@@ -37,7 +38,7 @@ app.MapJoinHealthChecks();
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
-app.MapJoinExternalLoginEndpoints("/Account/ExternalLogin", callbackAction: "LoginCallback");
+app.MapJoinExternalLoginEndpoints("/Account/ExternalLogin", callbackAction: ExternalLogin.LoginCallbackAction);
 
 app.Map("/user/{userId:int}", (int userId, IOptions<JoinRpgHostNamesOptions> options) => TypedResults.Redirect("https://" + options.Value.MainHost + "/user/" + userId));
 
