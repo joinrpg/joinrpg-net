@@ -185,6 +185,13 @@ returnUrl, CancellationToken)` возвращает размеченный union
 (автоподтверждение email, автопривязка `AddLoginAsync`, AccountConflict) →
 `ExternalLoginProfileExtractor.TryExtractProfile`.
 
+Сервис **провайдер-агностичен**: он работает с `ExternalLoginInfo`
+(LoginProvider/ProviderKey/email-claims) и ничего не знает про ВК — при переносе
+VK-центричные тексты логов обобщаются на `loginInfo.LoginProvider`. Провайдер-специфика
+сидит только в `ExternalLoginProfileExtractor` (фото, bdate, vk-id) и в конфигурации
+(`AddJoinExternalLogins`): добавление нового OAuth-провайдера не потребует изменений
+в сервисе, endpoint'е и picker'е (picker для не-VK схем рисует кнопку по `DisplayName`).
+
 - Portal: `AccountController.ExternalLoginCallback` становится тонким — вызов сервиса
   и маппинг результата на существующие View (`Lockout`, `AccountConflict`,
   `ExternalLoginConfirmation`) или `RedirectToLocal`. ViewModel'и
