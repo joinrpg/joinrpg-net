@@ -137,8 +137,10 @@
   Состояние «Входим...» в статике недостижимо — приемлемо, сабмит и так уводит со
   страницы. *(Мой вызов против `WebAssemblyPrerendered`: форма логина не должна
   зависеть от загрузки WASM.)*
-- Форма постит на относительный `Account/PerformExternalLogin` с `<AntiforgeryToken />`
-  и hidden `ReturnUrl` (по одному полю на провайдера — как сейчас в Portal,
+- Форма постит **от корня** на `/Account/PerformExternalLogin` (root-relative: относительный
+  путь со страницы `/Account/Login` резолвится браузером в `/Account/Account/...` — так
+  кнопка на IdPortal сейчас постит в никуда) с `<AntiforgeryToken />`
+  и hidden `ReturnUrl` (по одной кнопке на провайдера — как сейчас в Portal,
   `name="provider"`).
 
 Использование:
@@ -197,16 +199,16 @@ VK-центричные тексты логов обобщаются на `login
   `ExternalLoginConfirmation`) или `RedirectToLocal`. ViewModel'и
   (`AccountConflictViewModel`, `ExternalLoginConfirmationViewModel`) остаются в
   Portal-складке веб-моделей.
-- IdPortal: `ExternalLogin.razor` вызывает сервис; результат маппится на редиректы.
-  Для `ConfirmationRequired` и `Conflict` добавляются Blazor-страницы-аналоги:
-  - `Account/ExternalLoginConfirmation` — форма с галочкой правил (текст правил
-    вынести в общий компонент `RegistrationRules` в `Joinrpg.Web.Identity`,
+- IdPortal: `ExternalLogin.razor` вызывает сервис; результат маппится на состояния
+  самой страницы `/Account/ExternalLogin` — как у Portal колбэк-экшен рендерит
+  разные View на одном URL:
+  - `ConfirmationRequired` → состояние с формой и галочкой правил (текст правил
+    вынесен в общий компонент `RegistrationRules` в `Joinrpg.Web.Identity`,
     Portal-частичное `_RegistrationRules.cshtml` его переиспользует через остров).
-  - `Account/AccountConflict` — информационная страница конфликта.
-  Обработка POST подтверждения — общий endpoint `Account/PerformExternalLoginConfirmation`
-  в том же маппере (создание пользователя, подтверждение email, вход, извлечение
-  профиля) либо логика в сервисе, вызываемом из страницы — конкретный механизм
-  оставлен билдеру плана.
+  - `AccountConflict` → состояние с текстом конфликта (аналог `AccountConflict.cshtml`).
+  Отдельные роуты не вводятся: POST подтверждения обрабатывается формой этой же
+  страницы через вызов `ConfirmExternalLoginAsync` (механизм — обработка в странице,
+  не отдельный endpoint).
 
 ### 4. Порядок работ (предложение для плана)
 
