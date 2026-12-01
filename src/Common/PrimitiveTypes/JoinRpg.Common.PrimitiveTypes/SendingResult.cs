@@ -23,6 +23,11 @@ public record struct SendingResult(bool Succeeded, bool Repeatable, bool Common)
     /// </summary>
     public string? Message { get; init; }
 
+    /// <summary>
+    /// Минимальная задержка перед следующей попыткой, если её указал внешний сервис.
+    /// </summary>
+    public TimeSpan? RetryAfter { get; init; }
+
     public static SendingResult Success() => new(true, false, false);
 
     public static SendingResult RepeatableFailure() => new(false, true, false);

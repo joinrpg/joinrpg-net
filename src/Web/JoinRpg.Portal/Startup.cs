@@ -1,5 +1,6 @@
 using System.Globalization;
 using Autofac;
+using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.BastiliaRatingClient;
 using JoinRpg.Common.KogdaIgraClient;
@@ -30,6 +31,8 @@ using JoinRpg.Services.Impl;
 using JoinRpg.Services.Impl.Accommodation;
 using JoinRpg.Services.Impl.Characters;
 using JoinRpg.Services.Impl.Projects;
+using JoinRpg.Services.Impl.Telegram;
+using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Services.Notifications;
 using JoinRpg.Services.Notifications.Senders;
@@ -58,6 +61,7 @@ public class Startup(WebApplicationBuilder builder)
             .Configure<JwtBearerOptions>(Configuration.GetSection("Jwt"))
             .Configure<NotificationsOptions>(Configuration.GetSection("Notifications"))
             .Configure<JoinRpgHostNamesOptions>(Configuration.GetSection("JoinRpgHostNames"))
+            .Configure<TelegramLoginWidgetOptions>(Configuration.GetSection("Telegram"))
             .Configure<TelegramLoginOptions>(Configuration.GetSection("Telegram"))
             .Configure<BudgetOptions>(Configuration.GetSection("Budget"))
             .Configure<BudgetMonthlyReportOptions>(Configuration.GetSection("BudgetMonthlyReport"))
@@ -171,7 +175,8 @@ public class Startup(WebApplicationBuilder builder)
             .AddJoinNotificationLayerServices()
             .AddJoinNotificationJobs()
             .AddJoinRpgTelegram(Configuration)
-            .AddJoinTelegram()
+            .AddJoinRpgTelegramAdapters()
+            .AddTransient<TelegramLoginValidator>()
             .AddJoinRpgTelegramHealthCheck()
             .AddJoinBlobStorage();
 

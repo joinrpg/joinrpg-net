@@ -60,7 +60,6 @@ public class HealthCheckTelegramTest
     public void AddJoinRpgTelegramHealthCheck_DoesNotAddReadyTag()
     {
         var services = new ServiceCollection()
-            .AddJoinTelegram()
             .AddJoinRpgTelegramHealthCheck();
         using var provider = services.BuildServiceProvider();
 
@@ -81,7 +80,6 @@ public class HealthCheckTelegramTest
         }).Build();
         var services = new ServiceCollection()
             .AddLogging()
-            .AddJoinTelegram()
             .AddJoinRpgTelegram(configuration)
             .AddJoinRpgTelegramHealthCheck();
         _ = services.AddHttpClient(TelegramHttpClientFactory.HttpClientName)

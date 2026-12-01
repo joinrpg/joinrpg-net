@@ -1,4 +1,3 @@
-using JoinRpg.Common.Telegram;
 using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.DomainTypes.Users;

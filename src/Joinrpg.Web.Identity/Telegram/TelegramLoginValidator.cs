@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 
-namespace JoinRpg.Common.Telegram;
+namespace Joinrpg.Web.Identity.Telegram;
 
 /// <summary>
 /// A helper class used to verify authorization data.
@@ -11,7 +11,7 @@ namespace JoinRpg.Common.Telegram;
 /// <remarks>
 /// Construct a new <see cref="TelegramLoginValidator"/> instance
 /// </remarks>
-public class TelegramLoginValidator(IOptions<TelegramLoginOptions> options)
+public class TelegramLoginValidator(IOptions<TelegramLoginWidgetOptions> options)
 {
     private static readonly DateTime _unixStart = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 

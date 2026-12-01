@@ -1,7 +1,7 @@
+using JoinRpg.Common.Telegram;
 using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Services.Impl.Posting;
-using JoinRpg.Services.Interfaces.Notification;
-using JoinRpg.Services.Interfaces.Posting;
+using JoinRpg.Services.Impl.Telegram;
 
 namespace JoinRpg.Services.Impl.Test.Posting;
 
@@ -10,29 +10,42 @@ public class ChannelControlServiceFactoryTest
     [Fact]
     public void Create_TelegramSettings_ReturnsTelegramControlService()
     {
-        var factory = new ChannelControlServiceFactory(new FakeTelegramBotChatsService());
+        var factory = new ChannelControlServiceFactory(new FakeTelegramServiceFactory());
 
         var service = factory.Create(new TelegramChannelSettings(new TelegramChatId(-100111)));
 
-        _ = service.ShouldBeOfType<JoinRpg.Common.Telegram.TelegramChannelControlService>();
+        _ = service.ShouldBeOfType<TelegramChannelControlService>();
     }
 
     [Fact]
     public void Create_ZeroChatId_ReturnsNull()
     {
-        var factory = new ChannelControlServiceFactory(new FakeTelegramBotChatsService());
+        var factory = new ChannelControlServiceFactory(new FakeTelegramServiceFactory());
 
         var service = factory.Create(new TelegramChannelSettings(new TelegramChatId(0)));
 
         service.ShouldBeNull();
     }
 
-    private sealed class FakeTelegramBotChatsService : ITelegramBotChatsService
+    private sealed class FakeTelegramServiceFactory : ITelegramServiceFactory
     {
-        public Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken)
-            => Task.FromResult(TelegramBotChatsResult.Disabled);
+        private readonly FakeTelegramChatService chats = new();
 
-        public Task<ChannelAccess> CheckChannelAccess(TelegramChatId chatId, CancellationToken cancellationToken)
-            => Task.FromResult(ChannelAccess.HasAccess);
+        public ITelegramSender GetSender(string? botKey = null) => throw new NotSupportedException();
+
+        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
+
+        public ITelegramChatService GetChats(string? botKey = null) => chats;
+    }
+
+    private sealed class FakeTelegramChatService : ITelegramChatService
+    {
+        public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<TelegramRecentChatsResult>(new TelegramRecentChatsDisabled());
+
+        public Task<TelegramChatAccessResult> CheckAccessAsync(
+            TelegramChatId chatId,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult<TelegramChatAccessResult>(new TelegramChatAccessDisabled());
     }
 }

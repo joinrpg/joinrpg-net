@@ -1,5 +1,5 @@
 using Joinrpg.Web.Identity;
-using JoinRpg.Common.Telegram;
+using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Users;
@@ -201,7 +201,7 @@ public class ManageController(
     }
 
     [HttpGet]
-    public async Task<ActionResult> SetupProfile([FromServices] IOptions<TelegramLoginOptions> options, bool checkContactsMessage = false, ManageMessageId? message = null, int? conflictUserId = null)
+    public async Task<ActionResult> SetupProfile([FromServices] IOptions<TelegramLoginWidgetOptions> options, bool checkContactsMessage = false, ManageMessageId? message = null, int? conflictUserId = null)
     {
         var user = await UserRepository.WithProfile(currentUserAccessor.UserId);
         var userInfo = await UserRepository.GetUserInfo(currentUserAccessor.UserIdentification) ?? throw new InvalidOperationException();

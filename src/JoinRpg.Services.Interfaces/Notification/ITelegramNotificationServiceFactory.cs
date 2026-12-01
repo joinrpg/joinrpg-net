@@ -1,9 +1,8 @@
 namespace JoinRpg.Services.Interfaces.Notification;
 
 /// <summary>
-/// Резолвит клиента отправки в Telegram по ключу бота.
-/// Точка расширения под будущий мультибот (ADR010 §5) — сегодня поддерживается только
-/// дефолтный бот приложения.
+/// Временный прикладной контракт, который разрешает отправку в Telegram по ключу бота
+/// через фабрику Common.Telegram.
 /// </summary>
 public interface ITelegramNotificationServiceFactory
 {

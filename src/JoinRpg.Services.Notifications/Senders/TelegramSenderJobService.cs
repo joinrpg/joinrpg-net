@@ -1,5 +1,4 @@
 using System.Net;
-using JoinRpg.Common.Telegram;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Markdown;
 using JoinRpg.Services.Interfaces.Notification;
