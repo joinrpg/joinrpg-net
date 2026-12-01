@@ -1,7 +1,10 @@
-﻿<div class="form-horizontal">
+@attribute [Obsolete("Оформление строки перенесено в FormRow — обёртка больше не нужна и будет удалена")]
+
+<div class="join-form-horizontal">
   @ChildContent
 </div>
 
 @code {
+    /// <summary>Тело формы. Оформление строк — в <see cref="FormRow"/>; обёртка сохранена для совместимости.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }
