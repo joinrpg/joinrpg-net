@@ -33,7 +33,7 @@
         {
             <JoinButton Preset="ButtonPreset.Add" Label="Добавить метод оплаты…" OnClick="Add" />
         }
-        <JoinTableSimple>
+        <JoinTable>
             <TableHeader>
                 <th>Название</th>
                 <th>Ответственный</th>
@@ -76,7 +76,7 @@
                     </tr>
                 }
             </TableBody>
-        </JoinTableSimple>
+        </JoinTable>
 
         <JoinFormDialog @ref="addDialog"
                         TViewModel="AddPaymentTypeViewModel"
