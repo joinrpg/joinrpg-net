@@ -1,4 +1,5 @@
 using JoinRpg.Services.Interfaces.Notification;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
@@ -10,6 +11,25 @@ namespace JoinRpg.Common.Telegram;
 
 public static class Registration
 {
+    public static IServiceCollection AddJoinRpgTelegram(this IServiceCollection services, IConfiguration configuration)
+    {
+        _ = services.AddOptions<TelegramBotOptions>()
+            .Bind(configuration.GetSection("Telegram"))
+            .Validate(
+                options => TelegramBotOptions.Validate(options) is null,
+                "Telegram:BotId and Telegram:BotSecret must be configured together when Telegram:Enabled is not false.")
+            .ValidateOnStart();
+
+        _ = services.AddHttpClient(TelegramHttpClientFactory.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(serviceProvider => TelegramHttpClientFactory.CreateHandler(
+                serviceProvider.GetRequiredService<IOptions<TelegramBotOptions>>().Value.Proxy,
+                serviceProvider.GetRequiredService<ILogger<TelegramServiceFactory>>()));
+
+        _ = services.AddTransient<ITelegramServiceFactory, TelegramServiceFactory>();
+
+        return services;
+    }
+
     public static IServiceCollection AddJoinTelegram(this IServiceCollection services)
     {
         _ = services

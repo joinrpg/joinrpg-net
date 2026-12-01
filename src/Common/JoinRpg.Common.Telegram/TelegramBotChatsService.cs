@@ -5,6 +5,7 @@ using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using LegacyTelegramBotChat = JoinRpg.Services.Interfaces.Notification.TelegramBotChat;
 
 namespace JoinRpg.Common.Telegram;
 
@@ -33,7 +34,7 @@ internal class TelegramBotChatsService(TelegramBotClient client, IOptions<Telegr
 
         var chats = lastStatusByChat.Values
             .Where(x => x.Status is ChatMemberStatus.Member or ChatMemberStatus.Administrator)
-            .Select(x => new TelegramBotChat(new TelegramChatId(x.Chat.Id), GetTitle(x.Chat)))
+            .Select(x => new LegacyTelegramBotChat(new TelegramChatId(x.Chat.Id), GetTitle(x.Chat)))
             .ToList();
         return new TelegramBotChatsResult(true, options.Value.BotName, chats);
     }

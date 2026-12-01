@@ -7,11 +7,14 @@
   <ItemGroup>
     <PackageReference Include="Autofac" />
     <PackageReference Include="Microsoft.AspNetCore.Components" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="Telegram.Bot" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\JoinRpg.Common.Telegram.Interfaces\JoinRpg.Common.Telegram.Interfaces.csproj" />
     <ProjectReference Include="..\..\JoinRpg.Markdown\JoinRpg.Markdown.csproj" />
     <ProjectReference Include="..\..\JoinRpg.Services.Interfaces\JoinRpg.Services.Interfaces.csproj" />
   </ItemGroup>
