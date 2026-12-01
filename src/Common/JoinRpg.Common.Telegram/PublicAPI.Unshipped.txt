@@ -1,0 +1,26 @@
+#nullable enable
+JoinRpg.Common.Telegram.Registration
+JoinRpg.Common.Telegram.TelegramBotOptions
+JoinRpg.Common.Telegram.TelegramBotOptions.BotId.get -> long?
+JoinRpg.Common.Telegram.TelegramBotOptions.BotId.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.BotKey.get -> string?
+JoinRpg.Common.Telegram.TelegramBotOptions.BotKey.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.BotSecret.get -> string?
+JoinRpg.Common.Telegram.TelegramBotOptions.BotSecret.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.Enabled.get -> bool?
+JoinRpg.Common.Telegram.TelegramBotOptions.Enabled.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.IsEnabled.get -> bool
+JoinRpg.Common.Telegram.TelegramBotOptions.Proxy.get -> JoinRpg.Common.Telegram.TelegramProxyOptions?
+JoinRpg.Common.Telegram.TelegramBotOptions.Proxy.set -> void
+JoinRpg.Common.Telegram.TelegramBotOptions.TelegramBotOptions() -> void
+JoinRpg.Common.Telegram.TelegramHttpClientFactory
+JoinRpg.Common.Telegram.TelegramProxyOptions
+JoinRpg.Common.Telegram.TelegramProxyOptions.Address.get -> string!
+JoinRpg.Common.Telegram.TelegramProxyOptions.Address.set -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions.Password.get -> string?
+JoinRpg.Common.Telegram.TelegramProxyOptions.Password.set -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions.TelegramProxyOptions() -> void
+JoinRpg.Common.Telegram.TelegramProxyOptions.Username.get -> string?
+JoinRpg.Common.Telegram.TelegramProxyOptions.Username.set -> void
+static JoinRpg.Common.Telegram.Registration.AddJoinRpgTelegram(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static JoinRpg.Common.Telegram.TelegramHttpClientFactory.Create(JoinRpg.Common.Telegram.TelegramProxyOptions? options) -> System.Net.Http.HttpClient?

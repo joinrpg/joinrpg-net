@@ -8,6 +8,9 @@
 - `AddJoinRpgTelegramHealthCheck()`: health check «Telegram client» через `ITelegramServiceFactory` и `GetMeAsync`; Healthy с username, Degraded при Disabled, Unhealthy при Failure. Тег `ready` не добавляется.
 - `AddJoinOpenTelemetry()` экспортирует meter `JoinRpg.Common.Telegram`.
 
+### Изменено
+- Регистрация `IJoinTelegramHtmlSanitizer` сохранена для совместимости, но сам контракт помечен устаревшим: для подготовки Telegram HTML использовать `ITelegramHtmlPreparer` из `JoinRpg.Common.Telegram`; старый адаптер будет удалён следующей итерацией.
+
 ## 2026.9.786 — 2026-11-25
 
 ### Добавлено

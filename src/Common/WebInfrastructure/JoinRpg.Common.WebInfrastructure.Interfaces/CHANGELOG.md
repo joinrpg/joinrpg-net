@@ -4,6 +4,9 @@
 
 ## Не выпущено
 
+### Изменено
+- `IJoinTelegramHtmlSanitizer` помечен `[Obsolete]`: использовать `ITelegramHtmlPreparer` из `JoinRpg.Common.Telegram`; старый контракт будет удалён следующей итерацией.
+
 ## 2026.9.786 — 2026-11-25
 
 ### Добавлено

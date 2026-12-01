@@ -1,0 +1,9 @@
+# Изменения JoinRpg.Common.Telegram
+
+Формат — по мотивам [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/).
+
+## Не выпущено
+
+### Добавлено
+- Первый выпуск: `AddJoinRpgTelegram`, фабрика одного default-бота по `botKey`, отправка без собственного retry, bot info, discovery и проверка доступа чатов, явная подготовка Telegram HTML, HTTP/SOCKS proxy, логи и метрики.
+- Runtime-зависимость Telegram.Bot сохранена, но её compile assets не передаются потребителям; публичный API использует только нейтральные контракты.

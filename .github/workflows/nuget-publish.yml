@@ -22,6 +22,8 @@ jobs:
           - JoinRpg.Common.PrimitiveTypes
           - JoinRpg.Common.PrimitiveTypes.SourceGenerator
           - JoinRpg.Common.KogdaIgraClient
+          - JoinRpg.Common.Telegram.Interfaces
+          - JoinRpg.Common.Telegram
           - JoinRpg.Common.WebComponents
           - JoinRpg.Common.EntityFrameworkCore
           # Добавить новые проекты сюда:

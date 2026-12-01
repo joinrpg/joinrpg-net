@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <Description>Telegram Bot API transport with message sending, bot information, recent chat discovery, access checks, explicit HTML preparation, logging and metrics.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -10,7 +12,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
     <PackageReference Include="Microsoft.Extensions.Http" />
-    <PackageReference Include="Telegram.Bot" />
+    <PackageReference Include="Telegram.Bot" PrivateAssets="compile" />
     <PackageReference Include="Vereyon.Web.HtmlSanitizer" />
   </ItemGroup>
 
