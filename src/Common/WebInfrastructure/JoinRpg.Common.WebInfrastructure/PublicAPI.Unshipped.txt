@@ -1,1 +1,3 @@
 #nullable enable
+JoinRpg.Common.WebInfrastructure.TelegramIntegrationRegistration
+static JoinRpg.Common.WebInfrastructure.TelegramIntegrationRegistration.AddJoinRpgTelegramHealthCheck(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

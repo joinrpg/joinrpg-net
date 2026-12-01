@@ -4,6 +4,10 @@
 
 ## Не выпущено
 
+### Добавлено
+- `AddJoinRpgTelegramHealthCheck()`: health check «Telegram client» через `ITelegramServiceFactory` и `GetMeAsync`; Healthy с username, Degraded при Disabled, Unhealthy при Failure. Тег `ready` не добавляется.
+- `AddJoinOpenTelemetry()` экспортирует meter `JoinRpg.Common.Telegram`.
+
 ## 2026.9.786 — 2026-11-25
 
 ### Добавлено

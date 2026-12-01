@@ -47,7 +47,8 @@
 
 ## Health check
 
-`HealthCheckTelegram` (регистрируется как `"Telegram client"`) вызывает `GetMyUserName` через
-`ITelegramNotificationService`: `Degraded`, если Telegram выключен (`BotName` пуст), `Healthy` — если бот
-отвечает. Проверка идёт через тот же `TelegramBotClient`, поэтому неверно настроенный `Proxy` тоже приведёт
-к ошибке в этом health check.
+`TelegramHealthCheck` находится в `JoinRpg.Common.WebInfrastructure` и регистрируется отдельно через
+`AddJoinRpgTelegramHealthCheck()` под именем `"Telegram client"`. Он вызывает `GetMeAsync` через
+`ITelegramServiceFactory`: `Degraded`, если Telegram выключен, `Healthy` — если бот отвечает, `Unhealthy` —
+при ошибке Bot API или транспорта. Тег `ready` не добавляется. `AddJoinTelegram()` health check больше не
+регистрирует.
