@@ -1,0 +1,71 @@
+@preservewhitespace true
+
+<JoinPanel>
+    <Header>
+        <h4 style="display:inline">@Model.LoginProvider.FriendlyName</h4>
+        @if (Model.ProviderLink != null)
+        {
+            <text>(<a href="@Model.ProviderLink.AbsoluteUri">@Model.ProviderLink.AbsoluteUri</a>)</text>
+        }
+    </Header>
+    <Body>
+        @if (Model.AllowLink)
+        {
+            <p>Нажмите кнопку, чтобы привязать аккаунт:</p>
+            @if (Model.LoginProvider == ProviderDescViewModel.Telegram)
+            {
+                <TelegramLoginButton BotName="@TelegramBotName" />
+            }
+            else
+            {
+                <form method="post" action="/Manage/LinkLogin" style="display:inline">
+                    <AntiforgeryToken />
+                    <input type="hidden" value="@Model.LoginProvider.ProviderId" name="provider" />
+                    <JoinButton Submit="true" Label="Подключить" />
+                </form>
+            }
+        }
+        @if (Model.NeedToReLink)
+        {
+            @if (Model.LoginProvider == ProviderDescViewModel.Telegram)
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">Нажмите кнопку «Войти через Telegram», чтобы подтвердить аккаунт и получить доступ к уведомлениям</JoinAlert>
+                <TelegramLoginButton BotName="@TelegramBotName" />
+            }
+            else
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">Нажмите кнопку «Подтвердить», чтобы подтвердить аккаунт</JoinAlert>
+                <form method="post" action="/Manage/LinkLogin" style="display:inline">
+                    <AntiforgeryToken />
+                    <input type="hidden" value="@Model.LoginProvider.ProviderId" name="provider" />
+                    <JoinButton Submit="true" Label="Подтвердить" />
+                </form>
+            }
+        }
+        @if (Model.AllowUnlink)
+        {
+            @if (Model.IsOnlyLoginMethod)
+            {
+                <JoinButton Disabled="true" DisabledTitle="Невозможно отвязать единственный способ входа" Label="Отключить" />
+            }
+            else
+            {
+                <form method="post" action="/Manage/RemoveLogin" style="display:inline">
+                    <AntiforgeryToken />
+                    <input type="hidden" value="@Model.LoginProvider.ProviderId" name="loginProvider" />
+                    <JoinButton Submit="true" Label="Отключить" />
+                </form>
+            }
+        }
+    </Body>
+</JoinPanel>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public UserLoginInfoViewModel Model { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public string TelegramBotName { get; set; } = null!;
+}
