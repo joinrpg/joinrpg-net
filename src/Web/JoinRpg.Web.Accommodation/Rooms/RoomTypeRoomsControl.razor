@@ -50,17 +50,15 @@
         </div>
     }
 
-    <div class="table-responsive rooms-rows" style="margin-top: 1em;">
-        <JoinBorderedTable Items="board.Rooms" Context="room">
-            <HeadContent>
-                <tr>
-                    <th style="min-width: 10em; width: 10em;">Комната</th>
-                    <th style="min-width: 10em; width: 10em;">Места</th>
-                    <th>Проживающие</th>
-                    <th style="min-width: 6em; width: 6em;"></th>
-                    <th style="min-width: 6em; width: 6em;"></th>
-                </tr>
-            </HeadContent>
+    <div class="rooms-rows" style="margin-top: 1em;">
+        <JoinItemsTable Items="board.Rooms" Context="room" Bordered="true" Hover="true">
+            <TableHeader>
+                <th style="min-width: 10em; width: 10em;">Комната</th>
+                <th style="min-width: 10em; width: 10em;">Места</th>
+                <th>Проживающие</th>
+                <th style="min-width: 6em; width: 6em;"></th>
+                <th style="min-width: 6em; width: 6em;"></th>
+            </TableHeader>
             <ItemTemplate>
                 <tr @key="room.RoomId" data-room-id="@room.RoomId.RoomId">
                     <td class="rooms-room-name">@room.Name</td>
@@ -103,7 +101,7 @@
                     <td colspan="5">(комнаты не добавлены)</td>
                 </tr>
             </EmptyContent>
-        </JoinBorderedTable>
+        </JoinItemsTable>
     </div>
 
     <RoomNameDialog @ref="nameDialog" />

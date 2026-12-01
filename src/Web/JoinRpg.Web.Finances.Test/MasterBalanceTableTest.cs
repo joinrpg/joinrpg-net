@@ -54,7 +54,7 @@ public class MasterBalanceTableTest : BunitContext
         detailsLink.ParentElement!.TextContent.ShouldContain("(подробнее)");
 
         // Таблица с рамками
-        cut.Find("table").ClassList.ShouldContain("table-bordered");
+        cut.Find("table").ClassList.ShouldContain("join-table--bordered");
     }
 
     [Fact]

@@ -1,15 +1,13 @@
-<JoinBorderedTable Items="items" Context="row">
-    <HeadContent>
-        <tr>
-            <th>Мастер</th>
-            <th>Денег на руках</th>
-            <th>Собрано взносов</th>
-            <th>Получено от других мастеров</th>
-            <th>Отправлено другим мастерам</th>
-            <th>Расходы</th>
-            <th>Запланировано</th>
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="items" Context="row" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Мастер</th>
+        <th>Денег на руках</th>
+        <th>Собрано взносов</th>
+        <th>Получено от других мастеров</th>
+        <th>Отправлено другим мастерам</th>
+        <th>Расходы</th>
+        <th>Запланировано</th>
+    </TableHeader>
     <ItemTemplate>
         @if (row.IsTotal)
         {
@@ -50,7 +48,7 @@
             <td colspan="7">Движений денег пока нет</td>
         </tr>
     </EmptyContent>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @code {
     /// <summary>Балансы мастеров по одной строке на мастера.</summary>

@@ -1,17 +1,15 @@
 @using JoinRpg.Common.WebComponents
 @using JoinRpg.DomainTypes.Advertisement
 
-<JoinBorderedTable Items="Model" Context="schedule">
-    <HeadContent>
-        <tr>
-            <th>Id</th>
-            <th>Канал</th>
-            <th>Способ</th>
-            <th>Дни</th>
-            <th>Активно</th>
-            <th>Фильтр по регионам</th>
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="Model" Context="schedule" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Id</th>
+        <th>Канал</th>
+        <th>Способ</th>
+        <th>Дни</th>
+        <th>Активно</th>
+        <th>Фильтр по регионам</th>
+    </TableHeader>
     <ItemTemplate>
         <tr>
             <td>@schedule.ScheduleId.Value</td>
@@ -22,7 +20,7 @@
             <td>@DescribeRegions(schedule)</td>
         </tr>
     </ItemTemplate>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @code {
     [Parameter]

@@ -1,12 +1,10 @@
-<JoinBorderedTable Items="Rows" Context="row">
-    <HeadContent>
-        <tr>
-            <th>Категория</th>
-            <th class="text-right">План (одобрено)</th>
-            <th class="text-right">Факт (одобрено)</th>
-            <th class="text-right">На рассмотрении</th>
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="Rows" Context="row" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Категория</th>
+        <th class="text-right">План (одобрено)</th>
+        <th class="text-right">Факт (одобрено)</th>
+        <th class="text-right">На рассмотрении</th>
+    </TableHeader>
     <ItemTemplate>
         <tr class="@(row.IsTotal ? "total" : null)">
             <td>@row.CategoryPath</td>
@@ -20,7 +18,7 @@
             <td colspan="4">Расходов пока нет</td>
         </tr>
     </EmptyContent>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @code {
     /// <summary>Строки по категориям; пустой список — строка-заглушка.</summary>

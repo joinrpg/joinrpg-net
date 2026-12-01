@@ -41,21 +41,19 @@
    хочется сразу после смены фильтра. Оба работают на одном событии. *@
 <JoinPager Page="gridPage.Page" TotalPages="gridPage.TotalPages" PageChanged="ChangePage" />
 
-<JoinBorderedTable Items="gridPage.Items" Context="item">
-    <HeadContent>
-        <tr>
-            <th>Персонаж</th>
-            <th>Игрок</th>
-            <th>Статус</th>
-            <th>Заявка обновлена</th>
-            <th>Ответственный мастер</th>
-            <th>Взнос</th>
-            @if (IsMaster)
-            {
-                <th>Проблемы</th>
-            }
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="gridPage.Items" Context="item" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Персонаж</th>
+        <th>Игрок</th>
+        <th>Статус</th>
+        <th>Заявка обновлена</th>
+        <th>Ответственный мастер</th>
+        <th>Взнос</th>
+        @if (IsMaster)
+        {
+            <th>Проблемы</th>
+        }
+    </TableHeader>
     <ItemTemplate>
 
         @if (item.Claims.Length == 0)
@@ -180,7 +178,7 @@
                 }
             }
     </ItemTemplate>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 <JoinPager Page="gridPage.Page" TotalPages="gridPage.TotalPages" PageChanged="ChangePage" />
 

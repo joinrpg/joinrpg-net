@@ -1,3 +1,7 @@
 .total td {
     font-weight: bold;
 }
+
+::deep td:has(> .price-value) {
+    text-align: right;
+}
