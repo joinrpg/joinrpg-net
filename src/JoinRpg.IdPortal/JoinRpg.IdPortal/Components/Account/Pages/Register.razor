@@ -46,9 +46,7 @@
     </div>
     <div class="col-lg-4 col-lg-offset-2">
         <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            <ExternalLoginPicker />
+            <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
         </section>
     </div>
 </div>
@@ -60,6 +58,14 @@
     private InputModel Input { get; set; } = default!;
 
     protected override void OnInitialized() => Input ??= new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var schemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
+        providers = [.. schemes.Select(s => new ExternalLoginScheme(s.Name, s.DisplayName))];
+    }
+
+    private IReadOnlyCollection<ExternalLoginScheme> providers = [];
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }

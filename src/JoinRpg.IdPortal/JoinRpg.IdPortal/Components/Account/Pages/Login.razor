@@ -21,7 +21,7 @@
             <StatusMessage Message="@errorMessage" />
             <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
                 <DataAnnotationsValidator />
-                <h2>Войти по email и паролю</h2>
+                <h4>Войти по email и паролю</h4>
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
@@ -47,7 +47,7 @@
         </section>
     </div>
     <div class="col-md-4">
-            <ExternalLoginPicker />
+            <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
     </div>
 </div>
 
@@ -72,7 +72,12 @@
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
         }
+
+        var schemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
+        providers = [.. schemes.Select(s => new ExternalLoginScheme(s.Name, s.DisplayName))];
     }
+
+    private IReadOnlyCollection<ExternalLoginScheme> providers = [];
 
     public async Task LoginUser()
     {
