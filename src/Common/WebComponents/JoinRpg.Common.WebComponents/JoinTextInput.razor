@@ -4,11 +4,11 @@
 }
 @if (Immediate)
 {
-    <input type="text" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" @attributes="AdditionalAttributes" />
+    <input type="@Type" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" @attributes="AdditionalAttributes" />
 }
 else
 {
-    <input type="text" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" @attributes="AdditionalAttributes" />
+    <input type="@Type" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" @attributes="AdditionalAttributes" />
 }
 @if (Required)
 {
@@ -53,6 +53,10 @@ else
     /// </summary>
     [Parameter]
     public bool Immediate { get; set; } = false;
+
+    /// <summary>Тип поля ввода (атрибут <c>type</c>): ожидаются <c>text</c>, <c>email</c>, <c>password</c>, <c>hidden</c>.</summary>
+    [Parameter]
+    public string Type { get; set; } = "text";
 
     /// <summary>
     /// Обрезать пробелы по краям: наружу (в <see cref="ValueChanged"/>) значение уходит уже обрезанным,
