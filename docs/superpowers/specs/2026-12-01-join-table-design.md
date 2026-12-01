@@ -10,7 +10,7 @@ Bootstrap 3.4.0, тесты на классы, README + CHANGELOG, демо в W
 `JoinTableSimple` рендерит `<table class="table">`, `JoinBorderedTable<TItem>` —
 `<table class="table table-bordered table-hover">`: без Bootstrap CSS таблицы не имеют
 ни разделителей строк, ни отступов ячеек. Оба компонента — публичный API пакета
-`JoinRpg.Common.WebComponents` (9 и 10 использований в репозитории).
+`JoinRpg.Common.WebComponents` (7 и 10 использований в разметке репозитория).
 
 Вместо точечного переноса стилей в два scoped CSS (дублирование ~30 общих строк)
 заводим два новых компонента с общим CSS и настройками, старые удаляем, все
@@ -56,7 +56,7 @@ issue там не нужен; миграция внешних потребите
   scoped CSS — 1:1 из Bootstrap 3.4.0 `.table` / `.table-bordered` / `.table-hover` /
   `.table-responsive`; классы `join-table`, `join-table--bordered`,
   `join-table--hover`, `join-table-responsive` (последнее имя уже существует).
-- Все 19 использований переписаны; `JoinTableSimple`/`JoinBorderedTable` удалены
+- Все 17 использований переписаны; `JoinTableSimple`/`JoinBorderedTable` удалены
   вместе с тестами и строками PublicAPI.
 - Демо обоих компонентов в WebComponentBook — на страницах «с Bootstrap» и
   `/no-bootstrap` (критерий готовности эпика).
@@ -117,7 +117,7 @@ public class JoinItemsTable<TItem> : JoinTable
 
 ### Миграция использований
 
-`JoinTableSimple` → `JoinTable` (9 файлов: RoomTypeListPage, MasterSubscribeList,
+`JoinTableSimple` → `JoinTable` (7 файлов: RoomTypeListPage, MasterSubscribeList,
 BadgeTemplateList, BadgeTemplateEditForm, FinanceFeeSettingsPanel,
 FinancePaymentTypesPanel, FieldValuesListControl и др.) — чистый rename, имена
 параметров (`TableHeader`/`TableBody`/`Responsive`) совпадают, включая
