@@ -1,3 +1,4 @@
+using System.Globalization;
 using Joinrpg.Web.Identity;
 using JoinRpg.Common.Telegram;
 using JoinRpg.Data.Interfaces;
@@ -5,6 +6,7 @@ using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.Helpers;
 using JoinRpg.Web.Models;
 using JoinRpg.Web.Models.UserProfile;
@@ -168,7 +170,7 @@ public class ManageController(
         return RedirectToAction("SetupProfile");
     }
 
-    public async Task<ActionResult> LinkTelegramLoginCallback([FromServices] ICustomLoginStore loginStore, [FromServices] TelegramLoginValidator loginValidator)
+    public async Task<ActionResult> LinkTelegramLoginCallback([FromServices] ICustomLoginStore loginStore, [FromServices] TelegramLoginValidator loginValidator, [FromServices] ITelegramNotificationService telegramNotificationService)
     {
 
         var dictionary = Request.Query.Select(x => x).ToDictionary(x => x.Key, x => x.Value.First() ?? "");
@@ -197,6 +199,26 @@ public class ManageController(
         logger.LogInformation("Привязали телеграмм аккаунт {telegramUserId}", telegramUserId);
 
         await externalLoginProfileExtractor.TryExtractTelegramProfile(user, dictionary, HttpContext.RequestAborted);
+
+        // Бот не может первым начать чат с пользователем: если пользователь не нажал «Start»,
+        // отправка вернёт постоянную ошибку. Привязка уже состоялась, поэтому неудачу отправки
+        // только логируем, а пользователя всё равно возвращаем на страницу профиля.
+        try
+        {
+            var sendingResult = await telegramNotificationService.SendTelegramNotification(
+                new TelegramChatId(long.Parse(telegramUserId, CultureInfo.InvariantCulture)),
+                new TelegramHtmlString("Привет! Твой аккаунт привязан успешно. Теперь я буду присылать тебе сообщения, если на сайте JoinRpg что-то произойдет"));
+            // Постоянные ошибки (например, пользователь не нажал «Start» у бота) сервис уже
+            // залогировал с деталями от Telegram — здесь дублировать нечего.
+            if (!sendingResult.Succeeded && sendingResult.Message is not null)
+            {
+                logger.LogWarning("Не удалось отправить приветственное сообщение в телеграм {telegramUserId}: {sendingMessage}", telegramUserId, sendingResult.Message);
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Ошибка при отправке приветственного сообщения в телеграм {telegramUserId}", telegramUserId);
+        }
         return RedirectToAction("SetupProfile");
     }
 
