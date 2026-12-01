@@ -1,0 +1,49 @@
+<h3>JoinTable</h3>
+
+<p>
+    Таблица со своими стилями, не зависит от Bootstrap. Заголовок задаётся ячейками
+    (<code>TableHeader</code>) — компонент сам оборачивает их в <code>&lt;tr&gt;</code>,
+    тело — строками <code>&lt;tr&gt;</code> в <code>TableBody</code>.
+</p>
+
+<h4>Простая</h4>
+<p>По умолчанию таблица прокручивается по горизонтали, если не помещается в ширину.</p>
+<JoinTable TableHeader="HeaderCells" TableBody="Rows" />
+
+<h4>Bordered</h4>
+<p>Рамка вокруг таблицы и всех её ячеек.</p>
+<JoinTable TableHeader="HeaderCells" TableBody="Rows" Bordered="true" />
+
+<h4>Hover</h4>
+<p>Строка тела таблицы подсвечивается под курсором.</p>
+<JoinTable TableHeader="HeaderCells" TableBody="Rows" Hover="true" />
+
+<h4>Responsive="false"</h4>
+<p>
+    Таблица без обёртки с горизонтальной прокруткой. Так её рисуют, когда в ячейках есть
+    выпадающие меню с абсолютным позиционированием, — прокручиваемая обёртка их обрезает.
+</p>
+<JoinTable TableHeader="HeaderCells" TableBody="Rows" Responsive="false" />
+
+@code {
+    private RenderFragment HeaderCells =>
+        @<text>
+            <th>Название</th>
+            <th>Мастер</th>
+            <th>Дата</th>
+        </text>;
+
+    private RenderFragment Rows =>
+        @<text>
+            <tr>
+                <td>Туман над Вязью</td>
+                <td>Анна Соколова</td>
+                <td>12 июля</td>
+            </tr>
+            <tr>
+                <td>Кодекс пепла</td>
+                <td>Дмитрий Орлов</td>
+                <td>26 июля</td>
+            </tr>
+        </text>;
+}
