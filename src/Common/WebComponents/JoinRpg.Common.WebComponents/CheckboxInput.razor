@@ -4,6 +4,10 @@
     поэтому отмеченная галочка постит ["true", "false"], снятая — ["false"]. Так правка галочки доходит до сервера
     и без JS — пока остров пререндерен, а WASM ещё не загрузился.
     Отключённый checkbox не постится, поэтому тогда hidden несёт текущее значение, а не false.
+
+    Статик-безопасен: в статическом SSR обработчик @onchange не рендерится, а пара checkbox+hidden
+    постится нативно, поэтому контрол пригоден для статических форм (в т.ч. внутри JoinEditForm Static).
+    Для постинга нужен @bind-Value: ValueExpression даёт имя поля.
 *@
 <input type="checkbox" id="@inputId" name="@EffectiveName" value="true" @onchange="UpdateValue" checked="@internalValue" @attributes="AdditionalAttributes"/>
 <input type="hidden" name="@EffectiveName" value="@(IsDisabled && internalValue ? "true" : "false")" />
