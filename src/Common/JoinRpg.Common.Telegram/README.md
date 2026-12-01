@@ -1,19 +1,23 @@
 # JoinRpg.Common.Telegram
 
-Интеграция с Telegram Bot API: отправка уведомлений и валидация Telegram Login Widget.
-Используется библиотека [Telegram.Bot](https://github.com/TelegramBots/Telegram.Bot).
+Нейтральная интеграция с Telegram Bot API: отправка сообщений, получение информации о боте,
+поиск недавних чатов и проверка доступа. Используется библиотека
+[Telegram.Bot](https://github.com/TelegramBots/Telegram.Bot), но её типы не входят в публичные контракты.
 
-## Настройки
+## Подключение и настройки
 
-Настройки биндятся из секции `Telegram` в `appsettings.json` (класс `TelegramLoginOptions`),
-подключение — через `services.AddJoinTelegram()` (`Registration.cs`).
+Зарегистрируйте сервисы и привяжите `TelegramBotOptions` к секции `Telegram`:
+
+```csharp
+services.AddJoinRpgTelegram(builder.Configuration);
+```
 
 ```json
 "Telegram": {
-  "BotName": "",
-  "BotId": "",
-  "BotSecret": "",
-  "AllowedTimeOffset": "00:00:30",
+  "BotId": 123456,
+  "BotSecret": "bot-secret",
+  "BotKey": "default",
+  "Enabled": true,
   "Proxy": {
     "Address": "socks5://proxy.example.com:1080",
     "Username": "",
@@ -24,16 +28,30 @@
 
 | Параметр | Обязателен | Описание |
 |---|---|---|
-| `BotName` | нет | Имя бота (`@username` без `@`). Используется в Telegram Login Widget. Пока пусто — Telegram-интеграция считается выключенной (`Enabled == false`), уведомления шлёт заглушка `StubTelegramNotificationService`, а не реальный бот. |
-| `BotId` | да, если `BotName` задан | Numeric id бота, первая часть токена (`{BotId}:{BotSecret}`). |
-| `BotSecret` | да, если `BotName` задан | Секретная часть токена бота, выданная BotFather. |
-| `AllowedTimeOffset` | нет (по умолчанию 30 секунд) | Насколько старым может быть `auth_date` в ответе Login Widget, чтобы попытка входа считалась валидной. |
-| `Proxy` | нет | Настройки proxy для исходящих запросов к Telegram Bot API (см. ниже). Если не задано — используется прямое подключение. |
+| `BotId` | при включённой интеграции | Numeric id бота, первая часть токена (`{BotId}:{BotSecret}`). |
+| `BotSecret` | при включённой интеграции | Секретная часть токена бота, выданная BotFather. |
+| `BotKey` | нет | Ключ настроенного default-бота для именованного доступа через фабрику. |
+| `Enabled` | нет | `false` отключает интеграцию, `true` требует оба credential. Если не задано, полностью заданные credentials включают интеграцию, полностью отсутствующие — отключают, частичные дают ошибку конфигурации. |
+| `Proxy` | нет | Настройки proxy для исходящих запросов к Telegram Bot API. Если не задано — используется прямое подключение. |
 
-### Proxy
+## Основные контракты
 
-Если Telegram Bot API недоступен напрямую (например, из-за блокировок), можно направить весь трафик бота
-через HTTP или SOCKS5 proxy — секция `Telegram:Proxy` (класс `TelegramProxyOptions`).
+`ITelegramServiceFactory` возвращает `ITelegramSender`, `ITelegramBotInfoProvider` и `ITelegramChatService`.
+`null` или пустой `botKey` означает default-бота; непустой ключ должен совпадать с `Telegram:BotKey`,
+иначе фабрика выбрасывает `ArgumentException`.
+
+`ITelegramSender.SendAsync` принимает `TelegramOutgoingMessage` и возвращает отдельные результаты Success,
+Disabled или Failure с классификацией ошибки и optional `RetryAfter`. Отключённый сервис не выполняет HTTP-запрос.
+Для HTML вызовите `ITelegramHtmlPreparer.Prepare` над финальным сообщением до отправки: sender не выполняет
+скрытую очистку или сокращение текста.
+
+`ITelegramChatService.GetRecentChatsAsync` возвращает только недавно обнаруженные чаты из окна updates Telegram
+(около 24 часов), а не полную историю. `CheckAccessAsync` проверяет текущий доступ бота к конкретному чату.
+
+## Proxy
+
+Если Telegram Bot API недоступен напрямую, можно направить трафик бота через HTTP или SOCKS5 proxy —
+секция `Telegram:Proxy` (класс `TelegramProxyOptions`).
 
 | Параметр | Обязателен | Описание |
 |---|---|---|
@@ -41,14 +59,18 @@
 | `Username` | нет | Логин для аутентификации на proxy. |
 | `Password` | нет | Пароль для аутентификации на proxy (используется только если задан `Username`). |
 
-Реализация — `TelegramHttpClientFactory.Create(TelegramProxyOptions?)`: строит `HttpClient` с `WebProxy`,
-который передаётся в конструктор `TelegramBotClient`. Если `Proxy` не задан, `TelegramBotClient` создаётся
-с `HttpClient` по умолчанию (`httpClient: null`) — прямое подключение, как раньше.
+`AddJoinRpgTelegram` настраивает named `HttpClient` и primary handler через `TelegramHttpClientFactory`.
+Создавать `TelegramBotClient` или передавать proxy в него вручную не требуется.
 
 ## Health check
 
 `TelegramHealthCheck` находится в `JoinRpg.Common.WebInfrastructure` и регистрируется отдельно через
 `AddJoinRpgTelegramHealthCheck()` под именем `"Telegram client"`. Он вызывает `GetMeAsync` через
 `ITelegramServiceFactory`: `Degraded`, если Telegram выключен, `Healthy` — если бот отвечает, `Unhealthy` —
-при ошибке Bot API или транспорта. Тег `ready` не добавляется. `AddJoinTelegram()` health check больше не
-регистрирует.
+при ошибке Bot API или транспорта. Тег `ready` не добавляется.
+
+## Telegram Login Widget в JoinRpg
+
+Login Widget не входит в этот пакет. `TelegramLoginValidator`, `TelegramAuthorizationResult` и
+`TelegramLoginWidgetOptions` находятся в `Joinrpg.Web.Identity/Telegram`; их `BotName`, `BotId`, `BotSecret`
+и `AllowedTimeOffset` привязываются к секции `Telegram` в `JoinRpg.Portal`.
