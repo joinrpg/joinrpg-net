@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text;
 using JoinRpg.Common.PrimitiveTypes;
-using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Posting;
 using Telegram.Bot;
+using LegacyTelegramBotChat = JoinRpg.Services.Interfaces.Notification.TelegramBotChat;
 
 namespace JoinRpg.Common.Telegram.Test;
 
@@ -21,7 +21,7 @@ public class TelegramBotChatsServiceTest
 
         result.Enabled.ShouldBeTrue();
         result.BotName.ShouldBe("testbot");
-        result.Chats.ShouldBe([new TelegramBotChat(new TelegramChatId(-100111), "Канал А")]);
+        result.Chats.ShouldBe([new LegacyTelegramBotChat(new TelegramChatId(-100111), "Канал А")]);
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class TelegramBotChatsServiceTest
 
         var result = await service.GetBotChats(CancellationToken.None);
 
-        result.Chats.ShouldBe([new TelegramBotChat(new TelegramChatId(-100222), "Группа Б")]);
+        result.Chats.ShouldBe([new LegacyTelegramBotChat(new TelegramChatId(-100222), "Группа Б")]);
     }
 
     [Fact]
@@ -70,8 +70,8 @@ public class TelegramBotChatsServiceTest
         var result = await service.GetBotChats(CancellationToken.None);
 
         result.Chats.ShouldBe([
-            new TelegramBotChat(new TelegramChatId(-333), "Группа"),
-            new TelegramBotChat(new TelegramChatId(-100444), "Супергруппа"),
+            new LegacyTelegramBotChat(new TelegramChatId(-333), "Группа"),
+            new LegacyTelegramBotChat(new TelegramChatId(-100444), "Супергруппа"),
         ]);
     }
 
@@ -85,8 +85,8 @@ public class TelegramBotChatsServiceTest
         var result = await service.GetBotChats(CancellationToken.None);
 
         result.Chats.ShouldBe([
-            new TelegramBotChat(new TelegramChatId(-100555), "mychannel"),
-            new TelegramBotChat(new TelegramChatId(-100666), "-100666"),
+            new LegacyTelegramBotChat(new TelegramChatId(-100555), "mychannel"),
+            new LegacyTelegramBotChat(new TelegramChatId(-100666), "-100666"),
         ]);
     }
 
