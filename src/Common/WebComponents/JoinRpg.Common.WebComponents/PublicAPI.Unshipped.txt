@@ -5,6 +5,14 @@ JoinRpg.Common.WebComponents.JoinDescription.ChildContent.set -> void
 JoinRpg.Common.WebComponents.JoinDescription.JoinDescription() -> void
 JoinRpg.Common.WebComponents.JoinEditForm.Static.get -> bool
 JoinRpg.Common.WebComponents.JoinEditForm.Static.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.EmptyContent.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.ItemTemplate.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.JoinItemsTable() -> void
 JoinRpg.Common.WebComponents.JoinTable
 JoinRpg.Common.WebComponents.JoinTable.Bordered.get -> bool
 JoinRpg.Common.WebComponents.JoinTable.Bordered.set -> void
@@ -33,6 +41,7 @@ JoinRpg.Common.WebComponents.TextInputType.Email = 1 -> JoinRpg.Common.WebCompon
 JoinRpg.Common.WebComponents.TextInputType.Hidden = 3 -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.TextInputType.Password = 2 -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.TextInputType.Text = 0 -> JoinRpg.Common.WebComponents.TextInputType
+override JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.OnParametersSet() -> void
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.MacroRegion macroRegion) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetShortName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
