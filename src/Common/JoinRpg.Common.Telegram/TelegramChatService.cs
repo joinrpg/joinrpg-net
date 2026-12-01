@@ -1,0 +1,194 @@
+using System.Runtime.ExceptionServices;
+using Microsoft.Extensions.Options;
+using Telegram.Bot;
+using Telegram.Bot.Exceptions;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+
+namespace JoinRpg.Common.Telegram;
+
+internal sealed class TelegramChatService : ITelegramChatService
+{
+    private readonly TelegramBotClient? client;
+    private readonly long botId;
+
+    public TelegramChatService(
+        IOptions<TelegramBotOptions> options,
+        IHttpClientFactory httpClientFactory)
+    {
+        if (!options.Value.IsEnabled)
+        {
+            return;
+        }
+
+        botId = options.Value.BotId
+            ?? throw new InvalidOperationException("Telegram BotId must be configured when the bot is enabled.");
+        var httpClient = httpClientFactory.CreateClient(TelegramHttpClientFactory.HttpClientName);
+        var clientOptions = new TelegramBotClientOptions($"{options.Value.BotId}:{options.Value.BotSecret}")
+        {
+            RetryCount = 0,
+        };
+        client = new TelegramBotClient(clientOptions, httpClient);
+    }
+
+    /// <summary>
+    /// Returns chats from the currently available update window, not a complete or persistent chat history.
+    /// Telegram retains updates for about 24 hours and returns at most 100 matching updates per call.
+    /// Updates are not acknowledged.
+    /// </summary>
+    public async Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
+    {
+        if (client is null)
+        {
+            return new TelegramRecentChatsDisabled();
+        }
+
+        try
+        {
+            var updates = await client.GetUpdates(
+                allowedUpdates: [UpdateType.MyChatMember],
+                cancellationToken: cancellationToken);
+            var latestByChat = new Dictionary<long, (TelegramBotChat Chat, ChatMemberStatus Status)>();
+            foreach (var update in updates)
+            {
+                if (update.MyChatMember is not { } memberUpdate
+                    || GetKind(memberUpdate.Chat.Type) is not { } kind)
+                {
+                    continue;
+                }
+
+                var chat = memberUpdate.Chat;
+                latestByChat[chat.Id] = (
+                    new TelegramBotChat(new TelegramChatId(chat.Id), GetTitle(chat), kind),
+                    memberUpdate.NewChatMember.Status);
+            }
+
+            var chats = latestByChat.Values
+                .Where(item => item.Status is ChatMemberStatus.Member or ChatMemberStatus.Administrator)
+                .Select(item => item.Chat)
+                .ToList();
+            return new TelegramRecentChatsSucceeded(chats);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (OperationCanceledException exception)
+        {
+            return new TelegramRecentChatsFailed(TelegramErrorMapper.FromTransportException(exception));
+        }
+        catch (ApiRequestException exception)
+        {
+            return new TelegramRecentChatsFailed(TelegramErrorMapper.FromApiException(exception));
+        }
+        catch (RequestException exception) when (
+            exception.InnerException is OperationCanceledException && cancellationToken.IsCancellationRequested)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
+        catch (RequestException exception) when (
+            exception.InnerException is OperationCanceledException or HttpRequestException or TimeoutException)
+        {
+            return new TelegramRecentChatsFailed(TelegramErrorMapper.FromTransportException(exception.InnerException));
+        }
+        catch (RequestException exception) when (exception.HttpStatusCode is null && exception.InnerException is not null)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
+        catch (RequestException exception)
+        {
+            return new TelegramRecentChatsFailed(TelegramErrorMapper.FromRequestException(exception));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
+        {
+            return new TelegramRecentChatsFailed(TelegramErrorMapper.FromTransportException(exception));
+        }
+    }
+
+    public async Task<TelegramChatAccessResult> CheckAccessAsync(
+        TelegramChatId chatId,
+        CancellationToken cancellationToken = default)
+    {
+        if (client is null)
+        {
+            return new TelegramChatAccessDisabled();
+        }
+
+        try
+        {
+            var chat = await client.GetChat(new ChatId(chatId.Value), cancellationToken);
+            var member = await client.GetChatMember(new ChatId(chatId.Value), botId, cancellationToken);
+            return MapAccess(chat, member);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (OperationCanceledException exception)
+        {
+            return new TelegramChatAccessFailed(TelegramErrorMapper.FromTransportException(exception));
+        }
+        catch (ApiRequestException exception) when (TelegramErrorMapper.IsMembershipError(exception))
+        {
+            return new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NotMember);
+        }
+        catch (ApiRequestException exception)
+        {
+            return new TelegramChatAccessFailed(TelegramErrorMapper.FromApiException(exception));
+        }
+        catch (RequestException exception) when (
+            exception.InnerException is OperationCanceledException && cancellationToken.IsCancellationRequested)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
+        catch (RequestException exception) when (
+            exception.InnerException is OperationCanceledException or HttpRequestException or TimeoutException)
+        {
+            return new TelegramChatAccessFailed(TelegramErrorMapper.FromTransportException(exception.InnerException));
+        }
+        catch (RequestException exception) when (exception.HttpStatusCode is null && exception.InnerException is not null)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
+        catch (RequestException exception)
+        {
+            return new TelegramChatAccessFailed(TelegramErrorMapper.FromRequestException(exception));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
+        {
+            return new TelegramChatAccessFailed(TelegramErrorMapper.FromTransportException(exception));
+        }
+    }
+
+    private static TelegramChatKind? GetKind(ChatType chatType) => chatType switch
+    {
+        ChatType.Channel => TelegramChatKind.Channel,
+        ChatType.Group => TelegramChatKind.Group,
+        ChatType.Supergroup => TelegramChatKind.Supergroup,
+        _ => null,
+    };
+
+    private static string GetTitle(Chat chat) => chat.Title ?? chat.Username ?? chat.Id.ToString();
+
+    private static TelegramChatAccessSucceeded MapAccess(Chat chat, ChatMember member) => member switch
+    {
+        ChatMemberLeft or ChatMemberBanned
+            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NotMember),
+        ChatMemberAdministrator administrator
+            when chat.Type == ChatType.Channel && !administrator.CanPostMessages
+            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights),
+        ChatMemberAdministrator
+            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
+        ChatMemberRestricted restricted
+            => new TelegramChatAccessSucceeded(restricted.CanSendMessages
+                ? TelegramChatAccessStatus.Allowed
+                : TelegramChatAccessStatus.NoPostingRights),
+        _ when member.Status is ChatMemberStatus.Member or ChatMemberStatus.Creator
+            => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
+        _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
+    };
+}

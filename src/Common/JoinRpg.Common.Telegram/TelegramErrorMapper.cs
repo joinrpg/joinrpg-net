@@ -4,6 +4,8 @@ namespace JoinRpg.Common.Telegram;
 
 internal static class TelegramErrorMapper
 {
+    internal static bool IsMembershipError(ApiRequestException exception) => exception.ErrorCode is 400 or 403;
+
     internal static TelegramError FromApiException(ApiRequestException exception)
     {
         var kind = exception.ErrorCode switch

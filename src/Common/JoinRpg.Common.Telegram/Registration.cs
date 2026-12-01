@@ -26,6 +26,7 @@ public static class Registration
 
         _ = services.AddTransient<ITelegramSender, TelegramSender>();
         _ = services.AddTransient<ITelegramBotInfoProvider, TelegramBotInfoProvider>();
+        _ = services.AddTransient<ITelegramChatService, TelegramChatService>();
         _ = services.AddTransient<ITelegramServiceFactory, TelegramServiceFactory>();
 
         return services;

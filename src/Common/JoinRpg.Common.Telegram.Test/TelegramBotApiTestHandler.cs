@@ -5,19 +5,25 @@ namespace JoinRpg.Common.Telegram.Test;
 
 internal sealed class TelegramBotApiTestHandler : HttpMessageHandler
 {
-    private readonly Func<CancellationToken, Task<HttpResponseMessage>> responseFactory;
+    private readonly Func<TelegramBotApiRequest, CancellationToken, Task<HttpResponseMessage>> responseFactory;
 
     public TelegramBotApiTestHandler(HttpStatusCode statusCode, string json)
-        : this(_ => Task.FromResult(CreateJsonResponse(statusCode, json)))
+        : this((_, _) => Task.FromResult(CreateJsonResponse(statusCode, json)))
     {
     }
 
     public TelegramBotApiTestHandler(Exception exception)
-        : this(_ => Task.FromException<HttpResponseMessage>(exception))
+        : this((_, _) => Task.FromException<HttpResponseMessage>(exception))
     {
     }
 
     public TelegramBotApiTestHandler(Func<CancellationToken, Task<HttpResponseMessage>> responseFactory)
+        : this((_, cancellationToken) => responseFactory(cancellationToken))
+    {
+    }
+
+    public TelegramBotApiTestHandler(
+        Func<TelegramBotApiRequest, CancellationToken, Task<HttpResponseMessage>> responseFactory)
     {
         this.responseFactory = responseFactory;
     }
@@ -31,9 +37,10 @@ internal sealed class TelegramBotApiTestHandler : HttpMessageHandler
         var content = request.Content is null
             ? null
             : await request.Content.ReadAsStringAsync(cancellationToken);
-        Requests.Add(new TelegramBotApiRequest(request.Method, request.RequestUri, content));
+        var apiRequest = new TelegramBotApiRequest(request.Method, request.RequestUri, content);
+        Requests.Add(apiRequest);
 
-        return await responseFactory(cancellationToken);
+        return await responseFactory(apiRequest, cancellationToken);
     }
 
     public static HttpResponseMessage CreateJsonResponse(HttpStatusCode statusCode, string json)
