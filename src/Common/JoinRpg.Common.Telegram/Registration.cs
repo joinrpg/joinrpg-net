@@ -21,10 +21,12 @@ public static class Registration
             .ValidateOnStart();
 
         _ = services.AddHttpClient(TelegramHttpClientFactory.HttpClientName)
+            .RemoveAllLoggers()
             .ConfigurePrimaryHttpMessageHandler(serviceProvider => TelegramHttpClientFactory.CreateHandler(
                 serviceProvider.GetRequiredService<IOptions<TelegramBotOptions>>().Value.Proxy,
                 serviceProvider.GetRequiredService<ILogger<TelegramServiceFactory>>()));
 
+        _ = services.AddTransient<ITelegramSender, TelegramSender>();
         _ = services.AddTransient<ITelegramServiceFactory, TelegramServiceFactory>();
 
         return services;
