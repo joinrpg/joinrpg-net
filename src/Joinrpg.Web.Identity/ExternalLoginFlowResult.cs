@@ -4,7 +4,7 @@ namespace Joinrpg.Web.Identity;
 /// Результат обработки колбэка внешнего логина (<c>AccountController.ExternalLoginCallback</c>).
 /// Контроллер (а в перспективе — страница IdPortal) маппит его в ответ пользователю.
 /// </summary>
-public abstract record ExternalLoginFlowResult
+public closed record ExternalLoginFlowResult
 {
     /// <summary>Вход выполнен. <see cref="User"/> может быть null, если пользователь не нашёлся по привязке.</summary>
     public sealed record SignedIn(JoinIdentityUser? User) : ExternalLoginFlowResult;

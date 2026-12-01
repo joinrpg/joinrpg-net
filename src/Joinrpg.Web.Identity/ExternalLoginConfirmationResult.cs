@@ -4,7 +4,7 @@ namespace Joinrpg.Web.Identity;
 /// Результат подтверждения создания аккаунта по внешнему логину
 /// (<c>AccountController.ExternalLoginConfirmation</c>).
 /// </summary>
-public abstract record ExternalLoginConfirmationResult
+public closed record ExternalLoginConfirmationResult
 {
     /// <summary>Аккаунт создан, логин привязан, вход выполнен.</summary>
     public sealed record SignedIn(JoinIdentityUser User) : ExternalLoginConfirmationResult;
