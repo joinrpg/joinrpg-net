@@ -33,7 +33,7 @@ else if (state == PageState.Confirmation)
     <h2>Регистрация</h2>
     <h3>Завершение регистрации через @providerName</h3>
 
-    <EditForm Model="Input" method="post" OnValidSubmit="ConfirmExternalLogin" FormName="external-login-confirmation">
+    <JoinEditForm Static Model="Input" OnValidSubmit="ConfirmExternalLogin" FormName="external-login-confirmation">
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" role="alert" />
         <RegistrationRules />
@@ -47,7 +47,7 @@ else if (state == PageState.Confirmation)
         }
         <div class="form-group">
             <label>
-                <InputCheckbox @bind-Value="Input!.RulesApproved" />
+                <CheckboxInput @bind-Value="Input!.RulesApproved" />
                 Согласен с правилами
             </label>
             <ValidationMessage For="() => Input!.RulesApproved" class="text-danger" />
@@ -57,8 +57,8 @@ else if (state == PageState.Confirmation)
                 <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Style="VariationStyleEnum.Success" />
             </div>
         </div>
-        <InputText type="hidden" @bind-Value="Input!.ProviderName" />
-    </EditForm>
+        <JoinTextInput Type="TextInputType.Hidden" Name="ProviderName" Value="@(Input!.ProviderName ?? providerName ?? "")" />
+    </JoinEditForm>
 }
 
 @code {
@@ -167,9 +167,8 @@ else if (state == PageState.Confirmation)
     public async Task ConfirmExternalLogin(EditContext editContext)
     {
         formError = null;
-        if (Input is null || !Input.RulesApproved)
+        if (Input is null)
         {
-            AddFormErrors(editContext, ["Согласитесь с правилами, чтобы продолжить"]);
             return;
         }
 
@@ -213,6 +212,7 @@ else if (state == PageState.Confirmation)
     {
         public string? ProviderName { get; set; }
 
+        [BooleanRequired(ErrorMessage = "Согласитесь с правилами, чтобы продолжить")]
         public bool RulesApproved { get; set; }
     }
 }
