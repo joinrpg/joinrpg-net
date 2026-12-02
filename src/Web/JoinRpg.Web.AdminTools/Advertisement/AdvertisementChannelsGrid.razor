@@ -2,17 +2,15 @@
 @using JoinRpg.Web.ProjectCommon.Projects
 @inject IProjectUriLocator ProjectUriLocator
 
-<JoinBorderedTable Items="Model" Context="channel">
-    <HeadContent>
-        <tr>
-            <th>Id</th>
-            <th>Название</th>
-            <th>Игра</th>
-            <th>Настройки</th>
-            <th>Активен</th>
-            <th>Есть доступ</th>
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="Model" Context="channel" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Id</th>
+        <th>Название</th>
+        <th>Игра</th>
+        <th>Настройки</th>
+        <th>Активен</th>
+        <th>Есть доступ</th>
+    </TableHeader>
     <ItemTemplate>
         <tr>
             <td>@channel.ChannelId.Value</td>
@@ -32,7 +30,7 @@
             <td><ChannelAccessBadge Channel="channel" /></td>
         </tr>
     </ItemTemplate>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @code {
     [Parameter]

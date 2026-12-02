@@ -24,15 +24,13 @@
     <JoinAlert Variation="VariationStyleEnum.Danger">@bindError</JoinAlert>
 }
 
-<JoinBorderedTable Items="Projects" Context="project">
-    <HeadContent>
-        <tr>
-            <th>Проект</th>
-            <th>Обновлено</th>
-            <th>КогдаИгра</th>
-            <th>&nbsp;</th>
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="Projects" Context="project" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Проект</th>
+        <th>Обновлено</th>
+        <th>КогдаИгра</th>
+        <th>&nbsp;</th>
+    </TableHeader>
     <ItemTemplate>
         <tr>
             <td><ProjectLink Model="project" /></td>
@@ -64,7 +62,7 @@
             </td>
         </tr>
     </ItemTemplate>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @if (model is not null)
 {

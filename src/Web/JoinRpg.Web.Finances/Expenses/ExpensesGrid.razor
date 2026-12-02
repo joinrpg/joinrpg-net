@@ -1,23 +1,21 @@
 @using System.Globalization
 
-<JoinBorderedTable Items="Expenses" Context="expense">
-    <HeadContent>
-        <tr>
-            <th>Категория</th>
-            <th>Название</th>
-            @if (ShowMaster)
-            {
-                <th>Мастер</th>
-            }
-            <th>Стоимость</th>
-            <th>Состояние</th>
-            <th>Дата</th>
-            @if (RowActions is not null)
-            {
-                <th>Действия</th>
-            }
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="Expenses" Context="expense" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Категория</th>
+        <th>Название</th>
+        @if (ShowMaster)
+        {
+            <th>Мастер</th>
+        }
+        <th>Стоимость</th>
+        <th>Состояние</th>
+        <th>Дата</th>
+        @if (RowActions is not null)
+        {
+            <th>Действия</th>
+        }
+    </TableHeader>
     <ItemTemplate>
         <tr>
             <td><span class="@StrikeClass(expense)">@expense.CategoryPath</span></td>
@@ -55,7 +53,7 @@
             <td colspan="@(5 + (ShowMaster ? 1 : 0) + (RowActions is null ? 0 : 1))">Расходов пока нет</td>
         </tr>
     </EmptyContent>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @code {
     private static readonly CultureInfo RussianCulture = CultureInfo.GetCultureInfo("ru-RU");
