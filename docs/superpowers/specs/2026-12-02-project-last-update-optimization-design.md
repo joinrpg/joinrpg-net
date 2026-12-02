@@ -124,11 +124,13 @@ Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
 - `Claims (ProjectId, LastUpdateDateTime)`
 
 Индексы обслуживают `EXISTS`-проверки (пп. 3–4) и точечные `MAX` (п. 1): seek вместо скана
-строк проекта. Имена — по конвенции `IX_<Table>_ProjectId_<DateColumn>`; перед написанием
-миграции сверить фактические имена колонок с сущностями EF6.
+строк проекта. Имена — по конвенции `IX_<Table>_ProjectId_<DateColumn>`; имена колонок сверены
+с продом: `Comments.LastEditTime`, `Characters.UpdatedAt`, `CharacterGroups.UpdatedAt`,
+`PlotFolders.ModifiedDateTime`, `PlotElements.ModifiedDateTime`, `Claims.LastUpdateDateTime`.
+Существующие одиночные `IX_ProjectId` не трогаем (на них завязаны FK).
 
-`docs/db-schema.md` сверяется с реальной схемой тестом `DbSchemaDocumentationScenario` —
-после миграции документ обновить (прогон теста через `--filter`, см. AGENTS.md).
+`docs/db-schema.md` не меняется: `DbSchemaDocumentationScenario` сверяет только таблицы
+и колонки, индексы в документе не отражаются.
 
 ## Что остаётся на усмотрение исполнителя
 
@@ -150,5 +152,8 @@ Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
 
 ## PR
 
-Один PR: переписывание запросов + миграция индексов + обновление `db-schema.md` + тесты.
+Несколько независимых PR (пожелание пользователя): миграция индексов отдельно; рекламные
+выборки отдельно; горячие списки + `GetLastUpdateDates` отдельно; stale/blocked и
+КИ-пропуски — поверх примитива из PR горячих списков. Нарезка и порядок —
+в плане реализации (`docs/superpowers/plans/2026-12-02-project-last-update-optimization.md`).
 Миграция обратно совместима (только добавление индексов), порядок выкатки не важен.
