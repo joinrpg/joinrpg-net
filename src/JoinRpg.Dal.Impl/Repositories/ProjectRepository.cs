@@ -295,6 +295,18 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
             .Where(ProjectPredicates.Status(ProjectLifecycleStatus.ActiveClaimsOpen))
             .Where(ProjectPredicates.Public());
 
+    // Проект обновлялся с момента threshold, если свежая строка есть хотя бы в одной из шести
+    // таблиц активности. EXISTS вместо агрегации MAX по всем таблицам (#6352): MAX >= t
+    // эквивалентно EXISTS(строка >= t), включая проекты совсем без строк активности.
+    private Expression<Func<Project, bool>> UpdatedSince(DateTime threshold) =>
+        p =>
+            p.Claims.Any(c => c.LastUpdateDateTime >= threshold)
+            || p.Characters.Any(c => c.UpdatedAt >= threshold)
+            || p.CharacterGroups.Any(g => g.UpdatedAt >= threshold)
+            || p.PlotFolders.Any(pf => pf.ModifiedDateTime >= threshold)
+            || Ctx.Set<PlotElement>().Any(pe => pe.ProjectId == p.ProjectId && pe.ModifiedDateTime >= threshold)
+            || Ctx.Set<Comment>().Any(cm => cm.ProjectId == p.ProjectId && cm.LastEditTime >= threshold);
+
     private static ProjectAdvertisementCandidate ToAdvertisementCandidate(int projectId, string projectName, int activeClaimsCount, int advertisementCount) =>
         new(new ProjectIdentification(projectId), new ProjectName(projectName), activeClaimsCount, advertisementCount);
 
@@ -312,8 +324,7 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         }
 
         var query = from project in projects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-                    where update.LastUpdated >= staleThreshold
+                    where UpdatedSince(staleThreshold).Invoke(project)
                     select new
                     {
                         project.ProjectId,
@@ -343,8 +354,7 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         }
 
         var query = from project in projects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-                    where update.LastUpdated >= staleThreshold
+                    where UpdatedSince(staleThreshold).Invoke(project)
                     select new
                     {
                         project.ProjectId,
