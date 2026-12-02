@@ -7,6 +7,8 @@ namespace JoinRpg.Common.WebComponents.Test;
 /// Обёртка формы: в статическом рендере содержимое не рендерится вовсе (иначе форма с
 /// префиксными именами полей постилась бы нативно и ломала бы биндинг), в интерактивном —
 /// поля получают имена с префиксом FormName, обработчики EditForm пробрасываются.
+/// Режим Static (для статических SSR-страниц): форма рендерится без гейта и без префиксов,
+/// method="post" принудительно.
 /// </summary>
 public class JoinEditFormTest
 {
@@ -83,5 +85,65 @@ public class JoinEditFormTest
         cut.Find("form").Submit();
 
         submitted.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void StaticMode_NonInteractiveRender_RendersFormWithoutGate()
+    {
+        using var ctx = NewContext(interactive: false);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "login")
+            .Add(x => x.Static, true)
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddChildContent("<p>форма</p>"));
+
+        cut.Markup.ShouldContain("<form");
+        cut.Markup.ShouldContain("форма");
+        cut.Markup.ShouldNotContain("Идет загрузка");
+    }
+
+    [Fact]
+    public void StaticMode_ChildInputNameNotPrefixed()
+    {
+        using var ctx = NewContext(interactive: false);
+        var model = new FormModel();
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "login")
+            .Add(x => x.Static, true)
+            .Add(x => x.EditContext, new EditContext(model))
+            .AddChildContent<JoinTextInput>(f => f
+                .Add(x => x.Value, model.Name)
+                .Add(x => x.ValueChanged, _ => { })
+                .Add(x => x.ValueExpression, () => model.Name)));
+
+        cut.Find("input").GetAttribute("name").ShouldBe("Name");
+    }
+
+    [Fact]
+    public void StaticMode_MethodPostForcedEvenWhenCallerPassesGet()
+    {
+        using var ctx = NewContext(interactive: false);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "login")
+            .Add(x => x.Static, true)
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddUnmatched("method", "get")
+            .AddChildContent("<p>форма</p>"));
+
+        cut.Find("form").GetAttribute("method").ShouldBe("post");
+    }
+
+    [Fact]
+    public void StaticMode_InteractiveRender_RendersWithoutGate()
+    {
+        using var ctx = NewContext(interactive: true);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "login")
+            .Add(x => x.Static, true)
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddChildContent("<p>форма</p>"));
+
+        cut.Markup.ShouldContain("<form");
+        cut.Markup.ShouldContain("форма");
     }
 }

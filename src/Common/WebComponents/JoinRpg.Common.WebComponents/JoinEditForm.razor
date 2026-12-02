@@ -7,16 +7,32 @@
     Содержимое гейтится JoinInteractiveGate: префиксные имена безопасны только когда форма
     не постится нативно — пререндеренная форма с ними сломала бы биндинг. Поэтому форма
     показывается только при работающей Blazor-интерактивности, как уже принято у CreateProjectPanel.
+
+    Режим Static — для статических SSR-страниц (нативный/enhanced постинг с
+    [SupplyParameterFromForm]): гейт и префиксы снимаются (префиксные имена такой биндинг
+    сломали бы), method="post" рендерится принудительно. В интерактивных островах не
+    использовать — там префиксы защищают от ложного автодополнения.
 *@
-<JoinInteractiveGate Message="@GateMessage">
+@if (Static)
+{
     <EditForm FormName="@FormName" Model="@Model" EditContext="@EditContext"
               OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
-              @attributes="AdditionalAttributes">
-        <CascadingValue Value="inputNameScope" IsFixed="true">
-            @ChildContent
-        </CascadingValue>
+              @attributes="StaticAttributes">
+        @ChildContent
     </EditForm>
-</JoinInteractiveGate>
+}
+else
+{
+    <JoinInteractiveGate Message="@GateMessage">
+        <EditForm FormName="@FormName" Model="@Model" EditContext="@EditContext"
+                  OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
+                  @attributes="AdditionalAttributes">
+            <CascadingValue Value="inputNameScope" IsFixed="true">
+                @ChildContent
+            </CascadingValue>
+        </EditForm>
+    </JoinInteractiveGate>
+}
 
 @code {
     /// <summary>Имя формы. Используется и EditForm'ом, и как префикс имён полей ввода.</summary>
@@ -38,7 +54,15 @@
     [Parameter]
     public EventCallback<EditContext> OnInvalidSubmit { get; set; }
 
-    /// <summary>Текст заглушки на время пререндера. null — стандартный текст загрузки.</summary>
+    /// <summary>
+    /// Режим статической SSR-формы: содержимое рендерится без гейта интерактивности, имена полей
+    /// не префиксуются (биндинг через [SupplyParameterFromForm]), method="post" принудительно.
+    /// Только для нативного/enhanced постинга; в интерактивных островах не использовать.
+    /// </summary>
+    [Parameter]
+    public bool Static { get; set; }
+
+    /// <summary>Текст заглушки на время пререндера. null — стандартный текст загрузки. В режиме <see cref="Static"/> игнорируется.</summary>
     [Parameter]
     public string? GateMessage { get; set; }
 
@@ -50,6 +74,19 @@
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private InputNameScope inputNameScope = null!;
+
+    /// <summary>Атрибуты статической формы: method="post" принудительно, даже если caller передал другой.</summary>
+    private Dictionary<string, object> StaticAttributes
+    {
+        get
+        {
+            var attrs = AdditionalAttributes is null
+                ? new Dictionary<string, object>()
+                : new Dictionary<string, object>(AdditionalAttributes);
+            attrs["method"] = "post";
+            return attrs;
+        }
+    }
 
     protected override void OnParametersSet() => inputNameScope = new(FormName);
 }

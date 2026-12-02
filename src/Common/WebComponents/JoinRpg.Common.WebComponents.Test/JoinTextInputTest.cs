@@ -272,4 +272,39 @@ public class JoinTextInputTest
 
         cut.Find("input").GetAttribute("name").ShouldBe("Name");
     }
+
+    [Theory]
+    [InlineData(TextInputType.Email, "email")]
+    [InlineData(TextInputType.Password, "password")]
+    [InlineData(TextInputType.Hidden, "hidden")]
+    public void Type_RendersTypeAttribute(TextInputType type, string expected)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Type, type));
+
+        cut.Find("input").GetAttribute("type").ShouldBe(expected);
+    }
+
+    [Fact]
+    public void DefaultType_RendersText()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p.Add(x => x.Value, ""));
+
+        cut.Find("input").GetAttribute("type").ShouldBe("text");
+    }
+
+    [Fact]
+    public void Type_AppliesInImmediateBranch()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Immediate, true)
+            .Add(x => x.Type, TextInputType.Password));
+
+        cut.Find("input").GetAttribute("type").ShouldBe("password");
+    }
 }

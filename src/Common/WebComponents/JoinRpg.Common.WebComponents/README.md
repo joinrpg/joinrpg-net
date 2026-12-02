@@ -53,6 +53,16 @@ Bootstrap 3 пакет не приносит. На его CSS рассчитан
 `FormHorizontal` — устаревшая обёртка без собственных стилей (строка формы самодостаточна),
 будет удалена.
 
+## Статический SSR
+
+Статические страницы (без `@rendermode`, формы постятся нативно или enhanced, биндинг через
+`[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton`, `FormRow`,
+`FormRowFor`, `JoinErrorMessage`, `CheckboxInput`, `JoinTextInput` и `JoinEditForm` с
+`Static="true"` (рендерится без гейта интерактивности и без префиксов имён полей,
+`method="post"` принудительно). Остальные поля ввода на статических страницах не проверялись.
+`JoinEditForm` без `Static` требует интерактивности: его содержимое за `JoinInteractiveGate`
+и на статической странице не отрендерится.
+
 ## Что зарегистрировать у себя
 
 - `IUriLocator<UserLinkViewModel>` (`IUriLocator<T>` — из PrimitiveTypes) — ссылка на профиль пользователя.
