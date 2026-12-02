@@ -15,7 +15,7 @@ public class GetUserInfoMethodTest
 {
     private static readonly UserIdentification UserId1 = new UserIdentification(1);
 
-    private static UserInfo BuildUserInfo(
+    private static UserInfoExtended BuildUserInfo(
         string email = "test@example.com",
         bool emailConfirmed = true,
         string? bornName = "Иван",
@@ -26,7 +26,7 @@ public class GetUserInfoMethodTest
         TelegramSocialLink? telegram = null,
         DateOnly? birthDate = null)
     {
-        return new UserInfo(
+        return new UserInfoExtended(
             UserId: UserId1,
             Social: new UserSocialNetworks(telegram, null, null, null, ContactsAccessType.OnlyForMasters),
             ActiveClaims: [],
@@ -82,7 +82,7 @@ public class GetUserInfoMethodTest
 
     private static async Task<Dictionary<string, object?>> GetOkResult(
         ClaimsPrincipal principal,
-        UserInfo userInfo,
+        UserInfoExtended userInfo,
         IOptions<JoinRpgHostNamesOptions>? options = null,
         string avatarUrl = "https://example.com/avatar.png")
     {
@@ -93,7 +93,7 @@ public class GetUserInfoMethodTest
 
     private static async Task<Results<ForbidHttpResult, Ok<Dictionary<string, object?>>>> CallUserInfo(
         ClaimsPrincipal principal,
-        UserInfo userInfo,
+        UserInfoExtended userInfo,
         string avatarUrl = "https://example.com/avatar.png",
         IOptions<JoinRpgHostNamesOptions>? options = null)
     {

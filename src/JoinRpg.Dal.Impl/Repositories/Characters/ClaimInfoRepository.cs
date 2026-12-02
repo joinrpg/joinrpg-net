@@ -79,7 +79,7 @@ internal class ClaimInfoRepository(
     }
 
     /// <summary>Профили игроков заявок — одним запросом, а не по заявке.</summary>
-    private async Task<Dictionary<UserIdentification, UserInfo>> LoadPlayers(IReadOnlyCollection<ClaimInCharacter> claims)
+    private async Task<Dictionary<UserIdentification, UserInfoExtended>> LoadPlayers(IReadOnlyCollection<ClaimInCharacter> claims)
     {
         IReadOnlyCollection<UserIdentification> playerIds = [.. claims.Select(c => c.Claim.PlayerId).Distinct()];
 

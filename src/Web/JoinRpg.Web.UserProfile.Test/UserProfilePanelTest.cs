@@ -81,7 +81,7 @@ public class UserProfilePanelTest : IDisposable
         footer.QuerySelector("a").ShouldBeNull();
     }
 
-    private static UserInfo Player() => new(
+    private static UserInfoExtended Player() => new(
         new UserIdentification(42),
         new UserSocialNetworks(null, null, null, null, ContactsAccessType.OnlyForMasters),
         ActiveClaims: [],

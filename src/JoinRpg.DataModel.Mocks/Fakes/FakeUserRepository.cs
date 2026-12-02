@@ -17,7 +17,7 @@ namespace JoinRpg.DataModel.Mocks.Fakes;
 /// именно в том, что обращения быть не должно, — <see cref="MustNotBeCalled(string)"/>: он
 /// объяснит в сообщении, почему.
 /// </remarks>
-/// <param name="userInfos">Источник <see cref="UserInfo"/> по идентификатору; <c>null</c> для неизвестного пользователя.</param>
+/// <param name="userInfos">Источник <see cref="UserInfoExtended"/> по идентификатору; <c>null</c> для неизвестного пользователя.</param>
 /// <param name="users">Источник EF-сущностей <see cref="User"/> для <see cref="GetById"/>.</param>
 /// <param name="admins">Что отдавать на <see cref="GetAdminUserInfoHeaders"/>.</param>
 /// <param name="mustNotBeCalledReason">Почему обращения быть не должно — попадёт в сообщение исключения.</param>
@@ -25,7 +25,7 @@ namespace JoinRpg.DataModel.Mocks.Fakes;
 /// <param name="beforeAvatarsLoad">Что дождаться перед ответом <see cref="LoadAvatars"/> — чтобы придержать
 /// запрос (проверка конкурентности) или уронить его (сбой БД).</param>
 public sealed class FakeUserRepository(
-    Func<UserIdentification, UserInfo?>? userInfos = null,
+    Func<UserIdentification, UserInfoExtended?>? userInfos = null,
     Func<int, User?>? users = null,
     IReadOnlyCollection<UserInfoHeader>? admins = null,
     string? mustNotBeCalledReason = null,
@@ -47,7 +47,7 @@ public sealed class FakeUserRepository(
     /// Фейк поверх фиксированного набора пользователей: знает ровно их, а на любого другого
     /// отвечает «пользователь не найден» (а не падает).
     /// </summary>
-    public static FakeUserRepository WithUsers(params UserInfo[] userInfos)
+    public static FakeUserRepository WithUsers(params UserInfoExtended[] userInfos)
     {
         var byId = userInfos.ToDictionary(u => u.UserId);
         return new FakeUserRepository(userId => byId.GetValueOrDefault(userId));
@@ -71,23 +71,23 @@ public sealed class FakeUserRepository(
     /// </summary>
     public IReadOnlyList<IReadOnlyCollection<AvatarIdentification>> AvatarRequests => avatarRequests;
 
-    public Task<UserInfo?> GetUserInfo(UserIdentification userId)
+    public Task<UserInfoExtended?> GetUserInfo(UserIdentification userId)
     {
         CallCount++;
         return Task.FromResult(Resolve(userId));
     }
 
-    public Task<IReadOnlyCollection<UserInfo>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
+    public Task<IReadOnlyCollection<UserInfoExtended>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {
         CallCount++;
-        return Task.FromResult<IReadOnlyCollection<UserInfo>>([.. userIds.Select(Resolve).OfType<UserInfo>()]);
+        return Task.FromResult<IReadOnlyCollection<UserInfoExtended>>([.. userIds.Select(Resolve).OfType<UserInfoExtended>()]);
     }
 
     public Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds)
     {
         CallCount++;
         return Task.FromResult<IReadOnlyCollection<UserInfoHeader>>(
-            [.. userIds.Select(Resolve).OfType<UserInfo>().Select(user => user.ToUserInfoHeader())]);
+            [.. userIds.Select(Resolve).OfType<UserInfoExtended>().Select(user => user.ToUserInfoHeader())]);
     }
 
     public Task<IReadOnlyDictionary<UserIdentification, PhoneNumber>> GetPhoneNumbers(
@@ -95,7 +95,7 @@ public sealed class FakeUserRepository(
     {
         CallCount++;
         return Task.FromResult<IReadOnlyDictionary<UserIdentification, PhoneNumber>>(
-            userIds.Select(Resolve).OfType<UserInfo>()
+            userIds.Select(Resolve).OfType<UserInfoExtended>()
                 .Select(user => (user.UserId, Phone: PhoneNumber.FromOptional(user.PhoneNumber)))
                 .Where(x => x.Phone is not null)
                 .ToDictionary(x => x.UserId, x => x.Phone!));
@@ -136,7 +136,7 @@ public sealed class FakeUserRepository(
     public Task<UserIdentification?> FindByTelegram(string telegramUsername) => throw NotConfigured("поиск по телеграму");
     public Task<UserIdentification?> FindByEmail(string email) => throw NotConfigured("поиск по email");
 
-    private UserInfo? Resolve(UserIdentification userId)
+    private UserInfoExtended? Resolve(UserIdentification userId)
         => (userInfos ?? throw NotConfigured("данные пользователей"))(userId);
 
     private NotSupportedException NotConfigured(string what)

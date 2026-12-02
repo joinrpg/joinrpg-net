@@ -7,13 +7,13 @@ namespace JoinRpg.Domain.Test.AddClaim;
 
 /// <summary>
 /// Правило «в проекте допустима только одна утверждённая заявка» считается по
-/// <see cref="UserInfo.ActiveClaims"/>, а не по заявкам всего проекта из EF-графа.
+/// <see cref="UserInfoExtended.ActiveClaims"/>, а не по заявкам всего проекта из EF-графа.
 /// </summary>
 public class OnlyOneCharacterRuleTest
 {
     private MockedProject Mock { get; } = new MockedProject();
 
-    private UserInfo WithClaims(params UserClaimInfo[] claims)
+    private UserInfoExtended WithClaims(params UserClaimInfo[] claims)
         => Mock.PlayerInfo with { ActiveClaims = claims };
 
     private ClaimIdentification ClaimIn(ProjectIdentification projectId, int claimId)

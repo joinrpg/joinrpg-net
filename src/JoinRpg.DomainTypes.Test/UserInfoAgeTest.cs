@@ -4,8 +4,8 @@ namespace JoinRpg.DomainTypes.Test;
 
 public class UserInfoAgeTest
 {
-    private static UserInfo BuildUserInfo(DateOnly? birthDate)
-        => new UserInfo(
+    private static UserInfoExtended BuildUserInfo(DateOnly? birthDate)
+        => new UserInfoExtended(
             UserId: new UserIdentification(1),
             Social: new UserSocialNetworks(null, null, null, null, ContactsAccessType.OnlyForMasters),
             ActiveClaims: [],

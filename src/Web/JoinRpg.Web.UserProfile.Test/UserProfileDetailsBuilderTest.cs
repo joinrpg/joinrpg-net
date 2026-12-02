@@ -36,7 +36,7 @@ public class UserProfileDetailsBuilderTest
         card.Avatar.ShouldNotBeNull().Uri.ShouldBe(new Uri("https://www.gravatar.com/avatar/x"));
     }
 
-    private static UserInfo User(UserAvatarSource? avatar) => new(
+    private static UserInfoExtended User(UserAvatarSource? avatar) => new(
         new UserIdentification(42),
         new UserSocialNetworks(null, null, null, null, ContactsAccessType.OnlyForMasters),
         ActiveClaims: [],

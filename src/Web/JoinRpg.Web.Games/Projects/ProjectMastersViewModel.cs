@@ -28,7 +28,7 @@ public record ProjectMastersViewModel(
         ProjectInfo project,
         UserIdentification? viewerId,
         IReadOnlyDictionary<UserIdentification, ProjectMasterProfileViewModel> profiles,
-        IReadOnlyDictionary<UserIdentification, UserInfo> users,
+        IReadOnlyDictionary<UserIdentification, UserInfoExtended> users,
         UserProfileDetailsBuilder cardBuilder)
         // Профиль есть у каждого действующего мастера. Нет его (или пользователя) только у того, кого добавили
         // между двумя чтениями, — такой появится при следующей загрузке страницы.

@@ -19,7 +19,7 @@ public class ProjectMastersViewModelTest
         [mock.MasterInfo.UserId] = new ProjectMasterProfileViewModel("Главный мастер", null),
     };
 
-    private Dictionary<UserIdentification, UserInfo> Users => new()
+    private Dictionary<UserIdentification, UserInfoExtended> Users => new()
     {
         [mock.MasterInfo.UserId] = mock.MasterInfo,
     };
@@ -53,7 +53,7 @@ public class ProjectMastersViewModelTest
             Social = mock.MasterInfo.Social with { SocialNetworksAccess = ContactsAccessType.Public },
         };
 
-        var card = ProjectMastersViewModel.Build(mock.ProjectInfo, viewerId: null, Profiles, new Dictionary<UserIdentification, UserInfo> { [master.UserId] = master }, CardBuilder)
+        var card = ProjectMastersViewModel.Build(mock.ProjectInfo, viewerId: null, Profiles, new Dictionary<UserIdentification, UserInfoExtended> { [master.UserId] = master }, CardBuilder)
             .Masters.ShouldHaveSingleItem();
 
         card.Details.HasSocialAccess.ShouldBeTrue();
@@ -70,7 +70,7 @@ public class ProjectMastersViewModelTest
 
     [Fact]
     public void MasterWithoutLoadedUser_IsSkipped()
-        => ProjectMastersViewModel.Build(mock.ProjectInfo, viewerId: null, Profiles, new Dictionary<UserIdentification, UserInfo>(), CardBuilder)
+        => ProjectMastersViewModel.Build(mock.ProjectInfo, viewerId: null, Profiles, new Dictionary<UserIdentification, UserInfoExtended>(), CardBuilder)
             .Masters.ShouldBeEmpty();
 
     private static UserProfileDetailsBuilder CardBuilder => new(new FakeAvatarUriResolver());

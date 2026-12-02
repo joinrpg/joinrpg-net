@@ -14,11 +14,11 @@ public class MasterCardAccessReasonTest
     private readonly MockedProject mock = new();
 
     private MastersListViewModel ListFor(
-        UserInfo master,
+        UserInfoExtended master,
         ICurrentUserAccessor viewer,
         ProjectInfo? projectInfo = null)
         => new([], viewer, projectInfo ?? mock.ProjectInfo, [],
-            new Dictionary<UserIdentification, UserInfo> { [master.UserId] = master },
+            new Dictionary<UserIdentification, UserInfoExtended> { [master.UserId] = master },
             new UserProfileDetailsBuilder(new FakeAvatarUriResolver()));
 
     private static ICurrentUserAccessor OtherMaster => new FakeCurrentUserAccessor(new UserIdentification(100500));
@@ -60,7 +60,7 @@ public class MasterCardAccessReasonTest
         => ListFor(mock.MasterInfo, OtherMaster).MoveItems.GetType().Assembly
             .ShouldNotBe(typeof(MastersListViewModel).Assembly);
 
-    /// <summary>Карточка в проекте (перегрузка билдера с ProjectInfo) тоже получает аватарку из UserInfo.</summary>
+    /// <summary>Карточка в проекте (перегрузка билдера с ProjectInfo) тоже получает аватарку из UserInfoExtended.</summary>
     [Fact]
     public void MasterCard_HasAvatarFromUserInfo()
     {
