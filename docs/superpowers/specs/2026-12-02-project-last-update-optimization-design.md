@@ -154,6 +154,5 @@ Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
 
 Несколько независимых PR (пожелание пользователя): миграция индексов отдельно; рекламные
 выборки отдельно; горячие списки + `GetLastUpdateDates` отдельно; stale/blocked и
-КИ-пропуски — поверх примитива из PR горячих списков. Нарезка и порядок —
-в плане реализации (`docs/superpowers/plans/2026-12-02-project-last-update-optimization.md`).
+КИ-пропуски — поверх примитива из PR горячих списков.
 Миграция обратно совместима (только добавление индексов), порядок выкатки не важен.
