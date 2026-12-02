@@ -16,6 +16,17 @@ public interface IClaimsRepository : IDisposable
 
     Task<IReadOnlyCollection<Claim>> GetClaimsForPlayer(ProjectIdentification projectId, UserIdentification userId, ClaimStatusSpec status);
 
+    /// <summary>
+    /// Есть ли у игрока свежая (созданная не раньше <paramref name="createdAfter"/>) активная
+    /// заявка, поданная им самим, на этого персонажа — или на персонажа, созданного из него
+    /// (автоприём в том же запросе переезжает заявку со шаблона на созданного из него персонажа).
+    /// </summary>
+    /// <remarks>
+    /// Приглашения мастера (<see cref="ClaimStatus.AddedByMaster"/>) не считаются: их создал не
+    /// игрок. Защита от повторной отправки формы заявки (#6346).
+    /// </remarks>
+    Task<bool> HasRecentPlayerClaimOnCharacter(CharacterIdentification characterId, UserIdentification playerId, DateTime createdAfter);
+
     Task<IReadOnlyCollection<ClaimWithPlayer>> GetClaimHeadersWithPlayer(IReadOnlyCollection<ClaimIdentification> claimIds);
     Task<IReadOnlyCollection<Claim>> GetClaimsForMaster(int projectId, int userId, ClaimStatusSpec status);
 

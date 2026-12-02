@@ -1110,6 +1110,7 @@ public class UnifiedGridViewServiceTest
         public Task<IReadOnlyCollection<Claim>> GetClaimsForPlayer(UserIdentification userId, ClaimStatusSpec status) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<MyClaimShortInfo>> GetMyActiveClaimsInActiveProjects(UserIdentification userId) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<Claim>> GetClaimsForPlayer(ProjectIdentification projectId, UserIdentification userId, ClaimStatusSpec status) => throw new NotSupportedException();
+        public Task<bool> HasRecentPlayerClaimOnCharacter(CharacterIdentification characterId, UserIdentification playerId, DateTime createdAfter) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<ClaimWithPlayer>> GetClaimHeadersWithPlayer(IReadOnlyCollection<ClaimIdentification> claimIds) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<Claim>> GetClaimsForMaster(int projectId, int userId, ClaimStatusSpec status) => throw new NotSupportedException();
         public Task<Claim?> GetClaim(ClaimIdentification claimId) => throw new NotSupportedException();
