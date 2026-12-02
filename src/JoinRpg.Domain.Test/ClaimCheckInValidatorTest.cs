@@ -23,7 +23,7 @@ public class ClaimCheckInValidatorTest
     /// </summary>
     private ProjectInfo PassportRequested() => WithRequirement(s => s with { RequirePassport = MandatoryStatus.Recommended });
 
-    private ClaimCheckInValidator MakeValidator(ProjectInfo projectInfo, bool sensitiveDataAllowed = false, UserInfo? player = null, int? fee = null)
+    private ClaimCheckInValidator MakeValidator(ProjectInfo projectInfo, bool sensitiveDataAllowed = false, UserInfoExtended? player = null, int? fee = null)
     {
         var claim = Mock.CreateApprovedClaim(Mock.Character, Mock.Player);
         claim.PlayerAllowedSenstiveData = sensitiveDataAllowed;

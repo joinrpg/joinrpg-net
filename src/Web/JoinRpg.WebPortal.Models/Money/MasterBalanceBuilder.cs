@@ -21,7 +21,7 @@ public static class MasterBalanceBuilder
             .ToArray();
 
     public static IReadOnlyCollection<MasterBalanceViewModel> ToMasterBalanceViewModels(
-        IReadOnlyCollection<UserInfo> masters,
+        IReadOnlyCollection<UserInfoExtended> masters,
         IReadOnlyCollection<FinanceOperation> masterOperations,
         IReadOnlyCollection<MoneyTransfer> masterTransfers,
         IReadOnlyCollection<ExpenseInfo> expenses,

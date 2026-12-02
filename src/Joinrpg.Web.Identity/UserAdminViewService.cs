@@ -35,7 +35,7 @@ public class UserAdminViewService(
         _ = await externalLoginProfileExtractor.RemoveLogin(user, UserExternalLogin.VkProvider);
     }
 
-    private static bool IsVkOnlyLoginMethod(UserInfo userInfo)
+    private static bool IsVkOnlyLoginMethod(UserInfoExtended userInfo)
         => userInfo.Social.Vk?.CanLogin == true && userInfo.HasSingleLoginMethod;
 
     public async Task SetAdminFlag(UserIdentification userId, bool value)

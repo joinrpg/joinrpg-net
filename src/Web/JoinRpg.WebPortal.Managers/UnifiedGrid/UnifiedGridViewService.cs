@@ -115,7 +115,7 @@ internal class UnifiedGridViewService(
         Dictionary<ClaimIdentification, IReadOnlyCollection<ClaimProblem>>? Problems,
 
         /// <summary>Профили игроков результата — <c>null</c>, пока фильтру они были не нужны.</summary>
-        IReadOnlyDictionary<UserIdentification, UserInfo>? Players,
+        IReadOnlyDictionary<UserIdentification, UserInfoExtended>? Players,
 
         /// <summary>Метаданные проекта — нужны сборке строк (права на редактирование ролей).</summary>
         ProjectInfo ProjectInfo);
@@ -155,7 +155,7 @@ internal class UnifiedGridViewService(
         }
 
         Dictionary<ClaimIdentification, IReadOnlyCollection<ClaimProblem>>? problems = null;
-        IReadOnlyDictionary<UserIdentification, UserInfo>? players = null;
+        IReadOnlyDictionary<UserIdentification, UserInfoExtended>? players = null;
         if (filter.OnlyWithProblems)
         {
             // Фильтру проблемы нужны по всему результату, а валидатору — профили игроков. Профили
@@ -276,12 +276,12 @@ internal class UnifiedGridViewService(
     /// Профили игроков показанных заявок одним запросом — они нужны и валидатору проблем, и
     /// <see cref="ClaimInfo"/> выгрузки.
     /// </summary>
-    private async Task<IReadOnlyDictionary<UserIdentification, UserInfo>> LoadPlayers(IReadOnlyCollection<GridRow> rows)
+    private async Task<IReadOnlyDictionary<UserIdentification, UserInfoExtended>> LoadPlayers(IReadOnlyCollection<GridRow> rows)
     {
         IReadOnlyCollection<UserIdentification> playerIds = [.. rows.SelectMany(row => row.Claims.Select(claim => claim.PlayerId)).Distinct()];
         if (playerIds.Count == 0)
         {
-            return new Dictionary<UserIdentification, UserInfo>();
+            return new Dictionary<UserIdentification, UserInfoExtended>();
         }
 
         return (await userRepository.GetRequiredUserInfos(playerIds))
@@ -295,7 +295,7 @@ internal class UnifiedGridViewService(
     /// </summary>
     private Dictionary<ClaimIdentification, IReadOnlyCollection<ClaimProblem>> Validate(
         IReadOnlyCollection<GridRow> rows,
-        IReadOnlyDictionary<UserIdentification, UserInfo> players)
+        IReadOnlyDictionary<UserIdentification, UserInfoExtended> players)
     {
         var claims = rows.SelectMany(row => row.Claims.Select(claim => new ClaimInCharacter(row.Character, claim))).ToList();
         if (claims.Count == 0)

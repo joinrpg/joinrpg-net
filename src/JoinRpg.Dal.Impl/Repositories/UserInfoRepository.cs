@@ -104,7 +104,7 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
             .ToListAsync();
     }
 
-    public async Task<UserInfo?> GetUserInfo(UserIdentification userId) => (await GetUserInfosByPredicate(user => user.UserId == userId.Value)).SingleOrDefault();
+    public async Task<UserInfoExtended?> GetUserInfo(UserIdentification userId) => (await GetUserInfosByPredicate(user => user.UserId == userId.Value)).SingleOrDefault();
 
     public async Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds)
     {
@@ -152,13 +152,13 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
         return [.. list.Select(x => x.ToUserInfoHeader())];
     }
 
-    async Task<IReadOnlyCollection<UserInfo>> IUserRepository.GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
+    async Task<IReadOnlyCollection<UserInfoExtended>> IUserRepository.GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {
         var ids = userIds.Select(x => x.Value).ToList();
         return await GetUserInfosByPredicate(user => ids.Contains(user.UserId));
     }
 
-    public async Task<IReadOnlyCollection<UserInfo>> GetUserInfosByPredicate(Expression<Func<User, bool>> predicate)
+    public async Task<IReadOnlyCollection<UserInfoExtended>> GetUserInfosByPredicate(Expression<Func<User, bool>> predicate)
     {
         var activeclaimsPredicate = ClaimPredicates.GetClaimStatusPredicate(ClaimStatusSpec.Active);
         var userQuery =
@@ -192,7 +192,7 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
                 user.Extra.BirthDate,
                 // Паспорт и адрес регистрации UserInfo объявляет как свои свойства, и по ним
                 // UserInfo.GetMissingItems() считает незаполненность профиля — значит проекция
-                // обязана их отдавать, иначе у любого репозиторного UserInfo они всегда null
+                // обязана их отдавать, иначе у любого репозиторного UserInfoExtended они всегда null
                 // и паспорт/адрес вечно «не заполнены». Отсечение по доступу к чувствительным
                 // данным живёт выше — в UserProfileProblemsCalculator (sensitiveDataAccessAllowed)
                 // и claim.PlayerAllowedSenstiveData. В дешёвую проекцию для отображения
@@ -221,7 +221,7 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
             BornName.FromOptional(result.BornName),
             SurName.FromOptional(result.SurName),
             FatherName.FromOptional(result.FatherName));
-        return new UserInfo(
+        return new UserInfoExtended(
             new UserIdentification(result.UserId),
             new UserSocialNetworks(telegram, LiveJournalId.FromOptional(result.Livejournal), result.AllRpgInfoId, vk, result.SocialNetworksAccess),
             result.Claims.Select(c => new UserClaimInfo(new ClaimIdentification(c.ProjectId, c.ClaimId), c.ClaimStatus)).ToList(),

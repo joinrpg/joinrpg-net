@@ -3,7 +3,7 @@ using JoinRpg.DomainTypes.Characters.Claims;
 namespace JoinRpg.DomainTypes.Users;
 
 /// <summary>
-/// Заявка пользователя в составе <see cref="UserInfo"/> — идентификатор и статус, без полей и
+/// Заявка пользователя в составе <see cref="UserInfoExtended"/> — идентификатор и статус, без полей и
 /// финансов.
 /// </summary>
 /// <remarks>

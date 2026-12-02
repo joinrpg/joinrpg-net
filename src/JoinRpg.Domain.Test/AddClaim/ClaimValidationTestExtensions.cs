@@ -28,7 +28,7 @@ internal static class ClaimValidationTestExtensions
     /// через <c>WithChangedStatus</c>, а правила берут проект отдельным параметром.
     /// </param>
     public static IReadOnlyCollection<ClaimForbiddenReason> ValidateIfCanAddClaim(
-        this Character claimSource, MockedProject mock, UserInfo? userInfo, ProjectInfo projectInfo, ClaimOperation operation)
+        this Character claimSource, MockedProject mock, UserInfoExtended? userInfo, ProjectInfo projectInfo, ClaimOperation operation)
         => ClaimValidator.Validate(
             mock.GetCharacterInfo(claimSource), userInfo, movedClaim: null, projectInfo, operation);
 
@@ -46,7 +46,7 @@ internal static class ClaimValidationTestExtensions
     /// поэтому он живёт здесь — собирать агрегат из мока и звать общий валидатор.
     /// </remarks>
     public static IReadOnlyCollection<ClaimForbiddenReason> ValidateIfCanMoveClaim(
-        this Character claimSource, MockedProject mock, Claim claim, UserInfo userInfo, ProjectInfo projectInfo)
+        this Character claimSource, MockedProject mock, Claim claim, UserInfoExtended userInfo, ProjectInfo projectInfo)
         => ClaimValidator.Validate(
             mock.GetCharacterInfo(claimSource),
             userInfo,

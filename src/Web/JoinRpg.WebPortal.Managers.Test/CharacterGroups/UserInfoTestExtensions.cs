@@ -7,17 +7,17 @@ using JoinRpg.DomainTypes.Users;
 namespace JoinRpg.WebPortal.Managers.Test.CharacterGroups;
 
 /// <summary>
-/// Строит <see cref="UserInfo"/> из EF-сущности мока. Неэффективно, если у пользователя
-/// не загружены проекты, — в продакшен-коде UserInfo грузится из репозитория одним запросом.
+/// Строит <see cref="UserInfoExtended"/> из EF-сущности мока. Неэффективно, если у пользователя
+/// не загружены проекты, — в продакшен-коде UserInfoExtended грузится из репозитория одним запросом.
 /// </summary>
 internal static class UserInfoTestExtensions
 {
-    public static UserInfo GetUserInfo(this User user)
+    public static UserInfoExtended GetUserInfo(this User user)
     {
         var telegram = TelegramSocialLink.FromUserData(user.ExternalLogins.SingleOrDefault(x => x.Provider == UserExternalLogin.TelegramProvider)?.Key, PrefferedName.FromOptional(user.Extra?.Telegram));
         var vk = VkSocialLink.FromUserData(user.ExternalLogins.SingleOrDefault(x => x.Provider == UserExternalLogin.VkProvider)?.Key, user.Extra?.Vk, user.Extra?.VkVerified ?? false);
 
-        return new UserInfo(
+        return new UserInfoExtended(
             user.GetId(),
             new UserSocialNetworks(telegram, LiveJournalId.FromOptional(user.Extra?.Livejournal), user.Allrpg?.Sid, vk, user.Extra?.SocialNetworksAccess ?? ContactsAccessType.Public),
             // Поле называется ActiveClaims — фильтр по активности тут был потерян.

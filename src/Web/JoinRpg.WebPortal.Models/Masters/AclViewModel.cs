@@ -39,7 +39,7 @@ public class AclViewModel
     public bool CanGrantRights => Badges.Single(b => b.Permission == Permission.CanGrantRights).Value;
 
     // For Add/Edit pages: needs full User entity for detailed profile display
-    public AclViewModel(ProjectInfo projectInfo, UserInfo targetUser, ICurrentUserAccessor currentUserAccessor, UserProfileDetailsBuilder cardBuilder)
+    public AclViewModel(ProjectInfo projectInfo, UserInfoExtended targetUser, ICurrentUserAccessor currentUserAccessor, UserProfileDetailsBuilder cardBuilder)
     {
         UserDetails = cardBuilder.Build(targetUser, projectInfo, currentUserAccessor.UserIdentificationOrDefault, currentUserAccessor.IsAdmin);
         ProjectId = projectInfo.ProjectId;
@@ -49,7 +49,7 @@ public class AclViewModel
     }
 
     // For master list and manage pages
-    public AclViewModel(ProjectMasterInfo master, UserInfo masterUser, int claimsCount, ProjectInfo projectInfo, ICurrentUserAccessor currentUserAccessor, UserProfileDetailsBuilder cardBuilder)
+    public AclViewModel(ProjectMasterInfo master, UserInfoExtended masterUser, int claimsCount, ProjectInfo projectInfo, ICurrentUserAccessor currentUserAccessor, UserProfileDetailsBuilder cardBuilder)
     {
         UserDetails = cardBuilder.Build(masterUser, projectInfo, currentUserAccessor.UserIdentificationOrDefault, currentUserAccessor.IsAdmin);
         UserId = master.UserId.Value;

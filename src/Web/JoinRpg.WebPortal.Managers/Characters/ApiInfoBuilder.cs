@@ -33,7 +33,7 @@ public class ApiInfoBuilder
             claim.Player.DisplayName.DisplayName,
             ToPlayerContacts(claim.Player));
 
-    public static PlayerContacts ToPlayerContacts(UserInfo player)
+    public static PlayerContacts ToPlayerContacts(UserInfoExtended player)
     {
         return new PlayerContacts(player.Email, player.PhoneNumber,
                                                 // Контракт PlayerContacts обещает отдавать только

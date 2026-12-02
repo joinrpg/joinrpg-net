@@ -5,7 +5,7 @@ namespace JoinRpg.Web.UserProfile;
 
 public static class UserLoginInfoViewModelBuilder
 {
-    public static IEnumerable<UserLoginInfoViewModel> GetSocialLogins(this UserInfo user)
+    public static IEnumerable<UserLoginInfoViewModel> GetSocialLogins(this UserInfoExtended user)
     {
         yield return GetModel(ProviderDescViewModel.Vk, user.Social.Vk);
 

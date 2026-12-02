@@ -86,21 +86,21 @@ public partial class NotificationServiceImpl(
 
     private async Task<NotificationRow[]> GetNotificationsForUsers(
         IReadOnlyCollection<NotificationRecepient> recepients,
-        Func<UserInfo, IReadOnlyCollection<NotificationChannel>> enabledChannelsSelector)
+        Func<UserInfoExtended, IReadOnlyCollection<NotificationChannel>> enabledChannelsSelector)
     {
         var recDict = recepients.ToDictionary(r => r.UserId, r => r);
         var r = await userRepository.GetRequiredUserInfos([.. recepients.Select(r => r.UserId)]);
 
         return [.. r.Select(user => ToNotificationRow(user, recDict))];
 
-        NotificationRow ToNotificationRow(UserInfo user, Dictionary<UserIdentification, NotificationRecepient> recDict)
+        NotificationRow ToNotificationRow(UserInfoExtended user, Dictionary<UserIdentification, NotificationRecepient> recDict)
         {
             var enabledChannels = enabledChannelsSelector(user);
             return new NotificationRow(recDict[user.UserId], user.DisplayName, [.. GetChannels(user).Where(c => enabledChannels.Contains(c.Channel))], user.Email);
         }
     }
 
-    private IEnumerable<NotificationAddress> GetChannels(UserInfo user)
+    private IEnumerable<NotificationAddress> GetChannels(UserInfoExtended user)
     {
         yield return NotificationAddress.Ui();
         if (user.Social.Telegram?.ChatId is TelegramChatId chatId)

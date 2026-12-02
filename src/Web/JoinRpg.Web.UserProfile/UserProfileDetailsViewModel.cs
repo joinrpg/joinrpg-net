@@ -42,16 +42,16 @@ public class UserProfileDetailsViewModel
     public bool IsMine => Reason == AccessReasonView.ItsMe;
 
     // Конструкторы закрыты: карточку строит только UserProfileDetailsBuilder.
-    internal UserProfileDetailsViewModel(UserInfo user, UserInfo? currentUser)
+    internal UserProfileDetailsViewModel(UserInfoExtended user, UserInfoExtended? currentUser)
         : this(user, user.GetAccess(currentUser), currentUser?.IsAdmin ?? false) { }
 
     /// <summary>
     /// Карточка, которую смотрит мастер проекта: доступ к контактам — по проекту, свой профиль — «Это мой профиль».
     /// </summary>
-    internal UserProfileDetailsViewModel(UserInfo user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
+    internal UserProfileDetailsViewModel(UserInfoExtended user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
     : this(user, user.GetAccess(currentProject, currentUserId), viewAsAdmin) { }
 
-    private UserProfileDetailsViewModel(UserInfo user, UserProfileAccessReason accessReason, bool viewAsAdmin)
+    private UserProfileDetailsViewModel(UserInfoExtended user, UserProfileAccessReason accessReason, bool viewAsAdmin)
     {
         User = new UserLinkViewModel(user.ToUserInfoHeader());
         Reason = (AccessReasonView)accessReason;
@@ -84,7 +84,7 @@ public class UserProfileDetailsViewModel
     /// «Совершеннолетний» или точный возраст — то же самое, что видят мастера в профиле игрока.
     /// Используется и здесь, и на странице настроек профиля, чтобы пользователь видел ту же пометку.
     /// </summary>
-    public static string? FormatAgeMarker(UserInfo user, DateOnly today)
+    public static string? FormatAgeMarker(UserInfoExtended user, DateOnly today)
     {
         if (user.GetAgeOn(today) is not int age)
         {

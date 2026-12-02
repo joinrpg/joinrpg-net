@@ -31,7 +31,7 @@ public class MastersListViewModel
         ICurrentUserAccessor currentUser,
         ProjectInfo projectInfo,
         IReadOnlyCollection<ProjectMasterProfileDto> profiles,
-        IReadOnlyDictionary<UserIdentification, UserInfo> masterUsers,
+        IReadOnlyDictionary<UserIdentification, UserInfoExtended> masterUsers,
         UserProfileDetailsBuilder cardBuilder)
     {
         Masters = [.. projectInfo.Masters.Select(master => new AclViewModel(

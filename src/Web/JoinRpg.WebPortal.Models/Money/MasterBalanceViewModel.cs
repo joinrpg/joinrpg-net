@@ -8,7 +8,7 @@ namespace JoinRpg.Web.Models;
 public class MasterBalanceViewModel
 {
     [Display(Name = "Мастер")]
-    public UserInfo Master { get; }
+    public UserInfoExtended Master { get; }
 
     [Display(Name = "Денег на руках")]
     public decimal Total { get; }
@@ -32,7 +32,7 @@ public class MasterBalanceViewModel
     public int ProjectId { get; }
 
     public MasterBalanceViewModel(
-        UserInfo master,
+        UserInfoExtended master,
         ProjectInfo projectInfo,
         IReadOnlyCollection<FinanceOperation> masterOperations,
         IReadOnlyCollection<MoneyTransfer> masterTransfers,

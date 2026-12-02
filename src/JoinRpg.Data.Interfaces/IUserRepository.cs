@@ -29,9 +29,9 @@ public interface IUserRepository
     /// </summary>
     Task<IReadOnlyCollection<UserAvatar>> LoadAvatars(IReadOnlyCollection<AvatarIdentification> avatarIds);
 
-    Task<UserInfo?> GetUserInfo(UserIdentification userId);
+    Task<UserInfoExtended?> GetUserInfo(UserIdentification userId);
 
-    Task<IReadOnlyCollection<UserInfo>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds);
+    Task<IReadOnlyCollection<UserInfoExtended>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds);
 
     Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds);
 
@@ -46,11 +46,11 @@ public interface IUserRepository
     Task<IReadOnlyDictionary<UserIdentification, PhoneNumber>> GetPhoneNumbers(
         IReadOnlyCollection<UserIdentification> userIds);
 
-    async Task<UserInfo> GetRequiredUserInfo(UserIdentification userId)
+    async Task<UserInfoExtended> GetRequiredUserInfo(UserIdentification userId)
     {
         return await GetUserInfo(userId) ?? throw new JoinRpgEntityNotFoundException(userId, "user");
     }
-    async Task<IReadOnlyCollection<UserInfo>> GetRequiredUserInfos(IReadOnlyCollection<UserIdentification> userIds)
+    async Task<IReadOnlyCollection<UserInfoExtended>> GetRequiredUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {
         var result = await GetUserInfos(userIds);
         if (result.Count != userIds.Count)

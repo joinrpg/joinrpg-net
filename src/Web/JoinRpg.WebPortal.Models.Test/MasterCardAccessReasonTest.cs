@@ -12,14 +12,14 @@ public class MasterCardAccessReasonTest
 {
     private readonly MockedProject mock = new();
 
-    // В UserInfo мастера ActiveProjects — его действующие мастерства в активных проектах; мок их не заполняет.
-    private UserInfo ActiveGameMaster => mock.MasterInfo with { ActiveProjects = [mock.ProjectInfo.ProjectId] };
+    // В UserInfoExtended мастера ActiveProjects — его действующие мастерства в активных проектах; мок их не заполняет.
+    private UserInfoExtended ActiveGameMaster => mock.MasterInfo with { ActiveProjects = [mock.ProjectInfo.ProjectId] };
 
     // У мастера архивной игры её в ActiveProjects нет.
-    private UserInfo ArchivedGameMaster => mock.MasterInfo with { ActiveProjects = [] };
+    private UserInfoExtended ArchivedGameMaster => mock.MasterInfo with { ActiveProjects = [] };
 
-    private MastersListViewModel ListFor(UserInfo master, ICurrentUserAccessor viewer)
-        => new([], viewer, mock.ProjectInfo, [], new Dictionary<UserIdentification, UserInfo> { [master.UserId] = master }, new UserProfileDetailsBuilder(new FakeAvatarUriResolver()));
+    private MastersListViewModel ListFor(UserInfoExtended master, ICurrentUserAccessor viewer)
+        => new([], viewer, mock.ProjectInfo, [], new Dictionary<UserIdentification, UserInfoExtended> { [master.UserId] = master }, new UserProfileDetailsBuilder(new FakeAvatarUriResolver()));
 
     private static ICurrentUserAccessor OtherMaster => new FakeCurrentUserAccessor(new UserIdentification(100500));
 
@@ -57,7 +57,7 @@ public class MasterCardAccessReasonTest
         => ListFor(ActiveGameMaster, OtherMaster).MoveItems.GetType().Assembly
             .ShouldNotBe(typeof(MastersListViewModel).Assembly);
 
-    /// <summary>Карточка в проекте (перегрузка билдера с ProjectInfo) тоже получает аватарку из UserInfo.</summary>
+    /// <summary>Карточка в проекте (перегрузка билдера с ProjectInfo) тоже получает аватарку из UserInfoExtended.</summary>
     [Fact]
     public void MasterCard_HasAvatarFromUserInfo()
     {
