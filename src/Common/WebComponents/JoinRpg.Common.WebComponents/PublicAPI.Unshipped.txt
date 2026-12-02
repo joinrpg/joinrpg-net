@@ -5,7 +5,7 @@ JoinRpg.Common.WebComponents.JoinDescription.ChildContent.set -> void
 JoinRpg.Common.WebComponents.JoinDescription.JoinDescription() -> void
 JoinRpg.Common.WebComponents.JoinEditForm.Static.get -> bool
 JoinRpg.Common.WebComponents.JoinEditForm.Static.set -> void
-JoinRpg.Common.WebComponents.JoinTextInput.Type.get -> string!
+JoinRpg.Common.WebComponents.JoinTextInput.Type.get -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.JoinTextInput.Type.set -> void
 JoinRpg.Common.WebComponents.RegionBadge
 JoinRpg.Common.WebComponents.RegionBadge.Region.get -> JoinRpg.Common.PrimitiveTypes.Region
@@ -16,6 +16,11 @@ JoinRpg.Common.WebComponents.RegionBadge.Size.set -> void
 JoinRpg.Common.WebComponents.RegionBadge.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
 JoinRpg.Common.WebComponents.RegionBadge.Variation.set -> void
 JoinRpg.Common.WebComponents.RegionDisplay
+JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Email = 1 -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Hidden = 3 -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Password = 2 -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Text = 0 -> JoinRpg.Common.WebComponents.TextInputType
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.MacroRegion macroRegion) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetShortName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!

@@ -92,11 +92,11 @@ XML-doc параметра: режим только для нативного/en
 в интерактивных островах Portal не использовать (там префиксы — защита от автодополнения,
 см. дизайн 2026-11-14).
 
-### `JoinTextInput.Type` (новый параметр, `string`, default `"text"`)
+### `JoinTextInput.Type` (новый параметр, enum `TextInputType`, default `Text`)
 
-Рендерится как `type="@Type"`. Ожидаемые значения: `text`, `email`, `password`, `hidden`.
-Список не валидируем — HTML разруливает сам. `Type` сочетается с остальными параметрами без
-особых случаев: для `hidden` caller просто не передаёт `Placeholder`/`Required`.
+Новый enum `TextInputType` (`Text`/`Email`/`Password`/`Hidden`) — по конвенции пакета без
+суффикса (`MessageDialogType`, `JoinIconType`); рендерится в нижнем регистре как `type="..."`.
+Список намеренно узкий: компонент — текстовое поле, а не универсальный input.
 
 Для парольных полей при конверсии страниц использовать `Trim="false"` (дефолтный `Trim=true`
 в интерактиве обрезал бы пароль; в статике безвреден, но фиксируем правильный паттерн).
@@ -122,11 +122,11 @@ XML-doc параметра: режим только для нативного/en
 ### Конверсия страниц (приёмники, отдельные PR)
 
 - `ExternalLogin.razor` (форма подтверждения): `EditForm` → `JoinEditForm Static`,
-  `InputCheckbox` → `CheckboxInput`, скрытое поле провайдера → `JoinTextInput Type="hidden"`.
+  `InputCheckbox` → `CheckboxInput`, скрытое поле провайдера → `JoinTextInput Type="TextInputType.Hidden"`.
   Ручную проверку `RulesApproved` заменить на `[BooleanRequired(ErrorMessage = "...")]`
   (атрибут уже есть в WebComponents; `DataAnnotationsValidator` отработает его на сервере
   при постинге) — сообщение на русском по правилам репо.
-- `Login.razor`/`Register.razor`: `JoinTextInput Type="email"/"password" Trim="false"`,
+- `Login.razor`/`Register.razor`: `JoinTextInput Type="TextInputType.Email"/"TextInputType.Password" Trim="false"`,
   `id` и `autocomplete` — через `AdditionalAttributes` (label `for` продолжает работать).
   Layout (`form-floating`) не меняем.
 
@@ -137,7 +137,7 @@ XML-doc параметра: режим только для нативного/en
   - имя поля ребёнка без префикса (`Email`, не `Login.Email`);
   - `method="post"` присутствует;
   - `Static=false` — существующие тесты не меняются (гейт + префикс).
-- bUnit `JoinTextInputTest`: `Type=password/email/hidden` рендерится; default `text`.
+- bUnit `JoinTextInputTest`: `Type=Password/Email/Hidden` рендерится в нижнем регистре; default `Text` → `text`.
 - bUnit `CheckboxInputTest`: статик-рендер (неинтерактивный рендерер) — та же пара
   checkbox+hidden.
 - IdPortal.Test: существующие сценарии (`LoginScenario`, `ForgotPasswordScenario` и др.)

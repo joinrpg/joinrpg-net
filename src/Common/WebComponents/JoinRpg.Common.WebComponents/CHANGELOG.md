@@ -8,8 +8,8 @@
 - `JoinEditForm`: параметр `Static` — режим статической SSR-формы: содержимое рендерится без гейта
   интерактивности, имена полей не префиксуются (биндинг `[SupplyParameterFromForm]`),
   `method="post"` принудительно. ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
-- `JoinTextInput`: параметр `Type` (`text`/`email`/`password`/`hidden`, по умолчанию `text`).
-  ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
+- `JoinTextInput`: параметр `Type` — тип поля (enum `TextInputType`: `Text`/`Email`/`Password`/`Hidden`,
+  по умолчанию `Text`). ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
 - `RegionBadge` — бейдж региона КогдаИгры (`Region` из PrimitiveTypes): короткое имя («СПб»),
   полное имя — в подсказке. Имена для показа отдельно — `RegionDisplay`: `GetName()` — полное имя
   региона или имя макрорегиона, `GetShortName()` — короткое имя региона.
