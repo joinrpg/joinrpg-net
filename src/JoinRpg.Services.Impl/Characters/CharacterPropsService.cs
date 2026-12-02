@@ -323,6 +323,11 @@ internal class CharacterPropsService(
                     ClaimValidator.EnsureCanAddClaim(handle.CharacterInfo, player, operation);
                 }
 
+                if (operation == ClaimOperation.AddByPlayer)
+                {
+                    await EnsureNoRecentDuplicateClaim(characterId, playerId, now);
+                }
+
                 var ctx = new ClaimCreationContext<TArgs>(
                     handle.Character, handle.CharacterInfo, handle.ProjectInfo, now, currentUserAccessor,
                     player, handle.Add, handle.LoadOtherClaim, fieldSaveHelper, arguments);
@@ -381,4 +386,43 @@ internal class CharacterPropsService(
 
     private static void EnsureActiveIfRequired(ProjectInfo projectInfo, ProjectActiveRequirement activeRequirement)
         => activeRequirement.EnsureSatisfiedBy(projectInfo);
+
+    /// <summary>
+    /// Окно, в которое заявка того же игрока на того же персонажа считается повторной отправкой
+    /// формы, а не второй заявкой (#6346).
+    /// </summary>
+    private static readonly TimeSpan DuplicateClaimWindow = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// Защита от повторной отправки формы заявки (#6346). На шаблон в проекте без
+    /// <c>StrictlyOneCharacter</c> правило «заявка уже подана» намеренно не действует (вторая
+    /// заявка — ещё одна роль, см. <see cref="ClaimValidator"/>), поэтому дубль от двойного клика
+    /// или повторной отправки отсекается здесь, по свежести существующей заявки.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Смотрятся активные заявки игрока на этого персонажа и на персонажей, созданных из него:
+    /// при автоприёме заявка со шаблона в том же запросе переезжает на созданного из него
+    /// персонажа (<c>ApproveCore</c>), и повторная отправка через несколько секунд находила бы
+    /// шаблон пустым.
+    /// </para>
+    /// <para>
+    /// Приглашение мастера (<see cref="ClaimStatus.AddedByMaster"/>) дублём не считается: его
+    /// создал не игрок, и оно не должно мешать игроку подать собственную заявку.
+    /// </para>
+    /// <para>
+    /// Строго параллельные запросы это не закрывает: оба могут пройти проверку до коммита друг
+    /// друга, — осознанное ограничение, боевой инцидент был последовательным (18 секунд между
+    /// заявками).
+    /// </para>
+    /// </remarks>
+    private async Task EnsureNoRecentDuplicateClaim(
+        CharacterIdentification characterId, UserIdentification playerId, DateTime now)
+    {
+        if (await unitOfWork.GetClaimsRepository()
+            .HasRecentPlayerClaimOnCharacter(characterId, playerId, now - DuplicateClaimWindow))
+        {
+            throw new ClaimAlreadyPresentException();
+        }
+    }
 }

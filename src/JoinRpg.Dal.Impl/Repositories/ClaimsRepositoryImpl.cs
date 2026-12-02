@@ -326,6 +326,22 @@ internal class ClaimsRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ct
         return GetClaimsImpl(predicateBuilder);
     }
 
+    public Task<bool> HasRecentPlayerClaimOnCharacter(CharacterIdentification characterId, UserIdentification playerId, DateTime createdAfter)
+    {
+        var predicate = PredicateBuilder.New<Claim>()
+            .And(ClaimPredicates.GetForUser(playerId))
+            .And(ClaimPredicates.GetForProject(characterId.ProjectId))
+            .And(ClaimPredicates.GetClaimStatusPredicate(ClaimStatusSpec.Active))
+            .And(claim => claim.ClaimStatus != ClaimStatus.AddedByMaster)
+            .And(claim => claim.CreateDate >= createdAfter)
+            // Вторая половина условия — про автоприём: заявка со шаблона в том же запросе
+            // переезжает на созданного из него персонажа, и по CharacterId она бы не нашлась.
+            .And(claim => claim.CharacterId == characterId.CharacterId
+                || claim.Character.OriginalCharacterSlot.CharacterId == characterId.CharacterId);
+
+        return Ctx.ClaimSet.AsExpandable().AnyAsync(predicate);
+    }
+
     public async Task<IReadOnlyCollection<ClaimWithPlayer>> GetClaimHeadersWithPlayer(IReadOnlyCollection<CharacterGroupIdentification> characterGroupsIds, ClaimStatusSpec spec)
     {
         var query = Ctx.ClaimSet
