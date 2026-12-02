@@ -1,7 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
+using Telegram.Bot.Requests;
+using Telegram.Bot.Requests.Abstractions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -118,7 +122,7 @@ internal sealed class TelegramChatService : ITelegramChatService
 
         try
         {
-            var chat = await client.GetChat(new ChatId(chatId.Value), cancellationToken);
+            var chat = await client.SendRequest<ChatAccessInfo>(new GetChatForAccessRequest(new ChatId(chatId.Value)), cancellationToken);
             var member = await client.GetChatMember(new ChatId(chatId.Value), botId, cancellationToken);
             return MapAccess(chat, member);
         }
@@ -174,7 +178,7 @@ internal sealed class TelegramChatService : ITelegramChatService
 
     private static string GetTitle(Chat chat) => chat.Title ?? chat.Username ?? chat.Id.ToString();
 
-    private static TelegramChatAccessSucceeded MapAccess(ChatFullInfo chat, ChatMember member)
+    private static TelegramChatAccessSucceeded MapAccess(ChatAccessInfo chat, ChatMember member)
     {
         if (member is ChatMemberLeft or ChatMemberBanned or ChatMemberRestricted { IsMember: false })
         {
@@ -202,13 +206,38 @@ internal sealed class TelegramChatService : ITelegramChatService
                 _ when member.Status == ChatMemberStatus.Creator
                     => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Allowed),
                 _ when member.Status == ChatMemberStatus.Member
-                    => new TelegramChatAccessSucceeded(PostingRights(chat.Permissions?.CanSendMessages == true)),
+                    => new TelegramChatAccessSucceeded(PostingRights(chat.Permissions?.CanSendMessages)),
                 _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
             },
             _ => new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown),
         };
     }
 
-    private static TelegramChatAccessStatus PostingRights(bool canPost)
-        => canPost ? TelegramChatAccessStatus.Allowed : TelegramChatAccessStatus.NoPostingRights;
+    private sealed class GetChatForAccessRequest : GetChatRequest, IRequest<ChatAccessInfo>
+    {
+        [SetsRequiredMembers]
+        public GetChatForAccessRequest(ChatId chatId) => ChatId = chatId;
+    }
+
+    private sealed class ChatAccessInfo
+    {
+        [JsonPropertyName("type")]
+        public required ChatType Type { get; init; }
+
+        [JsonPropertyName("permissions")]
+        public ChatPermissionsInfo? Permissions { get; init; }
+    }
+
+    private sealed class ChatPermissionsInfo
+    {
+        [JsonPropertyName("can_send_messages")]
+        public bool? CanSendMessages { get; init; }
+    }
+
+    private static TelegramChatAccessStatus PostingRights(bool? canPost) => canPost switch
+    {
+        true => TelegramChatAccessStatus.Allowed,
+        false => TelegramChatAccessStatus.NoPostingRights,
+        null => TelegramChatAccessStatus.Unknown,
+    };
 }

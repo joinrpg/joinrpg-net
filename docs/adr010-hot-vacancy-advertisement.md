@@ -57,9 +57,11 @@ MVP (`JoinRpg.Services.Advertisement` + `JoinRpg.Services.Advertisement.Test`) �
   реализованы. Anti-repeat роли (шаг «не повторять роль в канале») —
   реализован и работает: `AlreadySentForSchedule` считается по реальному логу.
 - ❌ **§5 Секрет бота и безопасность** — не реализовано. Каналы используют общего бота из
-  конфигурации приложения (`TelegramLoginOptions`/`TelegramBotClient`, тот же, что и для личных
-  уведомлений); `chatId` теперь лежит в `SettingsJson` канала в БД, но секрета бота в настройках
-  нет — отдельного хранения/шифрования секрета по-прежнему нет. Джоба зарегистрирована как
+  конфигурации приложения (`TelegramBotOptions`, тот же, что и для личных уведомлений);
+  отправители получают `ITelegramSender` через `ITelegramServiceFactory`, а `TelegramBotClient`
+  инкапсулирован в `JoinRpg.Common.Telegram`. `TelegramLoginOptions.BotName` остаётся только для
+  временного UI discovery. `chatId` теперь лежит в `SettingsJson` канала в БД, но секрета бота в
+  настройках нет — отдельного хранения/шифрования секрета по-прежнему нет. Джоба зарегистрирована как
   обычная ежедневная (`AddJob<AdvertisementJob>` из `JoinRpg.Common.WebInfrastructure.Interfaces`,
   `[JobDelay(9)]` = 09:00 UTC / 12:00 МСК), выполняется под роботом-админом — этот пункт §5
   реализован.

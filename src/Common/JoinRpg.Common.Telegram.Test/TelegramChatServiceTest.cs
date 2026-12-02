@@ -221,7 +221,7 @@ public class TelegramChatServiceTest
     }
 
     [Fact]
-    public async Task CheckAccessAsync_GroupMemberWithoutDefaultPermissions_ReturnsNoPostingRights()
+    public async Task CheckAccessAsync_GroupMemberWithoutDefaultPermissions_ReturnsUnknown()
     {
         var service = CreateAccessService(
             """{"id":-222,"type":"group","title":"Группа"}""",
@@ -230,7 +230,20 @@ public class TelegramChatServiceTest
 
         var result = await service.CheckAccessAsync(new TelegramChatId(-222));
 
-        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.NoPostingRights));
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown));
+    }
+
+    [Fact]
+    public async Task CheckAccessAsync_GroupMemberWithEmptyDefaultPermissions_ReturnsUnknown()
+    {
+        var service = CreateAccessService(
+            """{"id":-222,"type":"group","title":"Группа","permissions":{}}""",
+            ChatMember("member"),
+            out _);
+
+        var result = await service.CheckAccessAsync(new TelegramChatId(-222));
+
+        result.ShouldBe(new TelegramChatAccessSucceeded(TelegramChatAccessStatus.Unknown));
     }
 
     [Fact]
