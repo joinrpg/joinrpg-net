@@ -310,24 +310,6 @@ public class AccountController(
     [AllowAnonymous]
     public ActionResult ResetPasswordConfirmation() => View();
 
-    //
-    // POST: /Account/ExternalLogin
-    [HttpPost]
-    [AllowAnonymous]
-
-    public ActionResult ExternalLogin(string provider, string returnUrl)
-    {
-        var redirectUrl = Url.Action(
-            "ExternalLoginCallback",
-            "Account",
-            new { ReturnUrl = returnUrl },
-            protocol: Request.Scheme //Ensure that it will request HTTPS if required
-            );
-
-        var authenticationProperties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
-        return Challenge(authenticationProperties, provider);
-    }
-
     [AllowAnonymous]
     public async Task<ActionResult> ExternalLoginCallback(string returnUrl)
     {

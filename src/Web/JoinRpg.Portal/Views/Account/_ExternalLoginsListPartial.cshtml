@@ -1,38 +1,8 @@
-﻿@model JoinRpg.Web.Models.ExternalLoginListViewModel
-
-<h4>Cоциальные сети</h4>
-<hr />
-@{
-    var loginProviders = Model.ExternalLogins;
-    if (!loginProviders.Any())
-    {
-        <div>
-            <p>
-                К сожалению, логин через социальные сети выключен.
-            </p>
-        </div>
-    }
-    else
-    {
-        using (Html.BeginForm("ExternalLogin", "Account", new {ReturnUrl = Model.ReturnUrl}))
-        {
-            @Html.AntiForgeryToken()
-            <div id="socialLoginList">
-                <p>
-                    @foreach (var p in loginProviders)
-                    {
-                        var style = "btn-default";
-                        if (p.AuthenticationType == "Vkontakte")
-                        {
-                            style = "btn-primary";
-                        }
-                        
-
-                        <button type="submit" class="btn @style" id="@p.AuthenticationType" name="provider" value="@p.AuthenticationType" title="Log in using your @p.Caption account">@p.AuthenticationType</button>
-                    }
-                </p>
-
-            </div>
-        }
-    }
-}
+﻿@using Joinrpg.Web.Identity
+@model JoinRpg.Web.Models.ExternalLoginListViewModel
+@(await Html.RenderComponentAsync<ExternalLoginPicker>(RenderMode.Static, new {
+    ReturnUrl = Model.ReturnUrl,
+    Providers = Model.ExternalLogins
+        .Select(l => new ExternalLoginScheme(l.AuthenticationType, l.Caption))
+        .ToList(),
+}))

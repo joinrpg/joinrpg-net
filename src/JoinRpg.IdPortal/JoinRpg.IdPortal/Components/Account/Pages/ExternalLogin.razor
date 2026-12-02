@@ -1,35 +1,87 @@
 @page "/Account/ExternalLogin"
 
-@using System.ComponentModel.DataAnnotations
-@using System.Security.Claims
-@using System.Text
-@using System.Text.Encodings.Web
-@using JoinRpg.Common.WebInfrastructure
+@using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
-@using Microsoft.Extensions.Options
 
-
-@inject SignInManager<JoinIdentityUser> SignInManager
-@inject JoinUserManager UserManager
-@inject IUserStore<JoinIdentityUser> UserStore
-@inject NavigationManager NavigationManager
+@inject ExternalLoginFlowService ExternalLoginFlowService
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<ExternalLogin> Logger
-@inject IOptions<JoinRpgHostNamesOptions> Options
 
-<PageTitle>Register</PageTitle>
+<PageTitle>@Title</PageTitle>
 
 <StatusMessage />
 
+@if (state == PageState.Conflict)
+{
+    <h2>Конфликт аккаунтов</h2>
+    <div>
+        <JoinAlert Variation="VariationStyleEnum.Warning">
+            Вы пытаетесь войти через <b>@conflictProvider</b>, но этот аккаунт @conflictProvider
+            уже привязан к <b>другому</b> аккаунту на joinrpg.ru — не к тому, что зарегистрирован на почту
+            <b>@conflictEmail</b>.
+        </JoinAlert>
+        <p>
+            Скорее всего, у вас на сайте случайно оказалось два разных аккаунта: один создан на эту почту,
+            а второй давно привязан к вашему @conflictProvider. Самостоятельно объединить их
+            нельзя — <a href="mailto:support@joinrpg.ru">обратитесь в техподдержку</a>, укажите оба email,
+            которыми вы пользуетесь на сайте, и мы разберёмся.
+        </p>
+    </div>
+}
+else if (state == PageState.Confirmation)
+{
+    <h2>Регистрация</h2>
+    <h3>Завершение регистрации через @providerName</h3>
+
+    <JoinEditForm Static Model="Input" OnValidSubmit="ConfirmExternalLogin" FormName="external-login-confirmation">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" role="alert" />
+        <RegistrationRules />
+        <JoinAlert Variation="VariationStyleEnum.Info">
+            Вы успешно вошли через <strong>@providerName</strong>.
+            Теперь вам нужно подтвердить согласие с правилами и ваш аккаунт будет создан.
+        </JoinAlert>
+        @if (formError is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@formError</JoinAlert>
+        }
+        <div class="form-group">
+            <label>
+                <CheckboxInput @bind-Value="Input!.RulesApproved" />
+                Согласен с правилами
+            </label>
+            <ValidationMessage For="() => Input!.RulesApproved" class="text-danger" />
+        </div>
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Style="VariationStyleEnum.Success" />
+            </div>
+        </div>
+        <JoinTextInput Type="TextInputType.Hidden" Name="ProviderName" Value="@(Input!.ProviderName ?? providerName ?? "")" />
+    </JoinEditForm>
+}
 
 @code {
     public const string LoginCallbackAction = "LoginCallback";
 
-    private ExternalLoginInfo? externalLoginInfo;
+    private PageState state;
+    private string? providerName;
+    private string? conflictProvider;
+    private string? conflictEmail;
+    private string? formError;
+
+    private string Title => state switch
+    {
+        PageState.Conflict => "Конфликт аккаунтов",
+        PageState.Confirmation => "Регистрация",
+        _ => "Внешний вход",
+    };
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel? Input { get; set; }
 
     [SupplyParameterFromQuery]
     private string? RemoteError { get; set; }
@@ -40,25 +92,33 @@
     [SupplyParameterFromQuery]
     private string? Action { get; set; }
 
-    private string? ProviderDisplayName => externalLoginInfo?.ProviderDisplayName;
+    protected override void OnInitialized()
+    {
+        if (Input is { ProviderName: not null })
+        {
+            // POST формы подтверждения: восстанавливаем состояние страницы из присланных полей.
+            providerName = Input.ProviderName;
+            state = PageState.Confirmation;
+        }
+        Input ??= new();
+    }
 
     protected override async Task OnInitializedAsync()
     {
         if (RemoteError is not null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", $"Error from external provider: {RemoteError}", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", $"Ошибка от соцсети: {RemoteError}", HttpContext);
         }
-
-        var info = await SignInManager.GetExternalLoginInfoAsync();
-        if (info is null)
-        {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information.", HttpContext);
-        }
-
-        externalLoginInfo = info;
 
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
+            var auth = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
+            if (auth.None)
+            {
+                Logger.LogInformation("Неудачная попытка войти через соцсеть, дополнительная информация {authFailure}", auth.Failure);
+                RedirectManager.RedirectTo("Account/Login");
+            }
+
             if (Action == LoginCallbackAction)
             {
                 await OnLoginCallbackAsync();
@@ -69,36 +129,91 @@
             // the login page if we get here some other way.
             RedirectManager.RedirectTo("Account/Login");
         }
+        else if (state != PageState.Confirmation)
+        {
+            // Crafted POST без формы подтверждения: состояние страницы не восстановлено — показывать нечего.
+            RedirectManager.RedirectTo("Account/Login");
+        }
     }
 
     private async Task OnLoginCallbackAsync()
     {
-        if (externalLoginInfo is null)
+        var result = await ExternalLoginFlowService.HandleExternalLoginCallbackAsync(ReturnUrl, HttpContext.RequestAborted);
+        switch (result)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information.", HttpContext);
+            case ExternalLoginFlowResult.SignedIn:
+                RedirectManager.RedirectTo(ReturnUrl);
+                break;
+            case ExternalLoginFlowResult.LockedOut or ExternalLoginFlowResult.UnexpectedError:
+                RedirectManager.RedirectTo("Account/Lockout");
+                break;
+            case ExternalLoginFlowResult.Failed:
+                RedirectManager.RedirectToWithStatus("Account/Login", "Вход через соцсеть не удался, попробуйте ещё раз", HttpContext);
+                break;
+            case ExternalLoginFlowResult.AccountConflict conflict:
+                conflictProvider = conflict.LoginProviderDisplayName;
+                conflictEmail = conflict.Email;
+                state = PageState.Conflict;
+                break;
+            case ExternalLoginFlowResult.ConfirmationRequired confirmation:
+                providerName = confirmation.LoginProviderName;
+                state = PageState.Confirmation;
+                break;
+            default:
+                throw new InvalidOperationException($"Неожиданный результат внешнего логина: {result.GetType().Name}");
+        }
+    }
+
+    public async Task ConfirmExternalLogin(EditContext editContext)
+    {
+        formError = null;
+        if (Input is null)
+        {
+            return;
         }
 
-        // Sign in the user with this external login provider if the user already has a login.
-        var result = await SignInManager.ExternalLoginSignInAsync(
-            externalLoginInfo.LoginProvider,
-            externalLoginInfo.ProviderKey,
-            isPersistent: true,
-            bypassTwoFactor: true);
-
-        if (result.Succeeded)
+        var result = await ExternalLoginFlowService.ConfirmExternalLoginAsync(ReturnUrl, HttpContext.RequestAborted);
+        switch (result)
         {
-            Logger.LogInformation(
-                "{Name} logged in with {LoginProvider} provider.",
-                externalLoginInfo.Principal.Identity?.Name,
-                externalLoginInfo.LoginProvider);
-            RedirectManager.RedirectTo(ReturnUrl);
+            case ExternalLoginConfirmationResult.SignedIn:
+                RedirectManager.RedirectTo(ReturnUrl);
+                break;
+            case ExternalLoginConfirmationResult.ExternalLoginMissing:
+                RedirectManager.RedirectToWithStatus("Account/Login", "Сессия входа истекла, попробуйте войти ещё раз", HttpContext);
+                break;
+            case ExternalLoginConfirmationResult.EmailMissing:
+                formError = "Невозможно создать аккаунт, если в соцсети не указан ваш email. Создайте аккаунт обычным способом, а потом привяжите к нему соцсеть";
+                break;
+            case ExternalLoginConfirmationResult.IdentityFailed identityFailed:
+                AddFormErrors(editContext, identityFailed.Result.Errors.Select(error => error.Description));
+                break;
+            default:
+                throw new InvalidOperationException($"Неожиданный результат подтверждения внешнего логина: {result.GetType().Name}");
         }
-        else if (result.IsLockedOut)
-        {
-            RedirectManager.RedirectTo("Account/Lockout");
-        }
+    }
 
-        // Пока не поддерживаем никакие другие сценарии, кроме входа.
-        RedirectManager.RedirectTo("https://" + Options.Value.MainHost + "/Account/Login");
+    private void AddFormErrors(EditContext editContext, IEnumerable<string> messages)
+    {
+        var messageStore = new ValidationMessageStore(editContext);
+        foreach (var message in messages)
+        {
+            messageStore.Add(new FieldIdentifier(Input!, nameof(InputModel.RulesApproved)), message);
+        }
+    }
+
+    private enum PageState
+    {
+        None,
+        Conflict,
+        Confirmation,
+    }
+
+    private sealed class InputModel
+    {
+        public string? ProviderName { get; set; }
+
+        [BooleanRequired(ErrorMessage = "Согласитесь с правилами, чтобы продолжить")]
+        public bool RulesApproved { get; set; }
     }
 }
+

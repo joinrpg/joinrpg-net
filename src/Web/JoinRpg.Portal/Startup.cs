@@ -270,6 +270,7 @@ public class Startup(WebApplicationBuilder builder)
         _ = app.MapRazorComponents<Components.App>().AddInteractiveWebAssemblyRenderMode();
 
         _ = app.MapControllers().WithStaticAssets();
+        app.MapJoinExternalLoginEndpoints("/Account/ExternalLoginCallback");
         app.MapJoinMcp();
         _ = app.MapAreaControllerRoute("Admin_default", "Admin", "Admin/{controller}/{action=Index}/{id?}");
         _ = app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
