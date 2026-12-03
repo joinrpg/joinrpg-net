@@ -100,6 +100,21 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
       => Ctx.Set<ProjectAcl>()
         .AnyAsync(acl => acl.ProjectId == projectId.Value && acl.Token == token && acl.Status == ProjectAclStatus.Active);
 
+    public async Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
+        IReadOnlyCollection<ProjectIdentification> projectIds)
+    {
+        if (projectIds.Count == 0)
+        {
+            return new Dictionary<ProjectIdentification, DateOnly>();
+        }
+
+        var ids = projectIds.Select(id => id.Value).ToArray();
+        var rows = await GetProjectWithLastUpdateQuery(ids).ToListAsync();
+        return rows.ToDictionary(
+            row => new ProjectIdentification(row.ProjectId),
+            row => DateOnly.FromDateTime(row.LastUpdated));
+    }
+
     public async Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(
         DateTime inActiveSince)
     {
@@ -203,14 +218,14 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         public required DateTime LastUpdated { get; set; }
     }
 
-    private IQueryable<ProjectUpdateDateDto> GetProjectWithLastUpdateQuery()
+    private IQueryable<ProjectUpdateDateDto> GetProjectWithLastUpdateQuery(IReadOnlyCollection<int>? projectIds = null)
     {
-        var commentQuery = GetLastUpdateQuery<Comment>(comment => comment.LastEditTime);
-        var characterQuery = GetLastUpdateQuery<Character>(character => character.UpdatedAt);
-        var characterGroupQuery = GetLastUpdateQuery<CharacterGroup>(group => group.UpdatedAt);
-        var plotQuery = GetLastUpdateQuery<PlotFolder>(pf => pf.ModifiedDateTime);
-        var plotElementQuery = GetLastUpdateQuery<PlotElement>(pe => pe.ModifiedDateTime);
-        var claimQuery = GetLastUpdateQuery<Claim>(pfs => pfs.LastUpdateDateTime);
+        var commentQuery = GetLastUpdateQuery<Comment>(comment => comment.LastEditTime, projectIds);
+        var characterQuery = GetLastUpdateQuery<Character>(character => character.UpdatedAt, projectIds);
+        var characterGroupQuery = GetLastUpdateQuery<CharacterGroup>(group => group.UpdatedAt, projectIds);
+        var plotQuery = GetLastUpdateQuery<PlotFolder>(pf => pf.ModifiedDateTime, projectIds);
+        var plotElementQuery = GetLastUpdateQuery<PlotElement>(pe => pe.ModifiedDateTime, projectIds);
+        var claimQuery = GetLastUpdateQuery<Claim>(pfs => pfs.LastUpdateDateTime, projectIds);
 
         return
             from updated in
@@ -230,9 +245,17 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
     }
 
     private IQueryable<ProjectUpdateDateDto> GetLastUpdateQuery<T>(
-        Expression<Func<T, DateTime>> lastUpdateExpression) where T : class, IProjectEntity
+        Expression<Func<T, DateTime>> lastUpdateExpression,
+        IReadOnlyCollection<int>? projectIds) where T : class, IProjectEntity
     {
-        return from entity in Ctx.Set<T>().AsExpandable()
+        var entities = Ctx.Set<T>().AsExpandable();
+        if (projectIds is not null)
+        {
+            // Фильтр до группировки (#6352): агрегируем только строки нужных проектов,
+            // а не всю таблицу.
+            entities = entities.Where(e => projectIds.Contains(e.ProjectId));
+        }
+        return from entity in entities
                group entity by entity.ProjectId
             into gr
                select new ProjectUpdateDateDto
@@ -280,10 +303,12 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         var projection = GetProjectListProjection();
         var predicate = KogdaIgraMissingGamesPredicate.GetPredicate(DateTime.Now);
 
+        // Join с агрегацией дат пока остаётся: предикату нужна точная LastUpdated.
+        // Уйдёт в следующем PR серии #6352 (двухфазный вариант).
         var query = from project in AllProjects
                     join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
                     where predicate.Invoke(project, update.LastUpdated)
-                    select projection.Invoke(project, update);
+                    select projection.Invoke(project);
 
         var result = await query.ToListAsync();
 
@@ -380,9 +405,8 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         var projection = GetProjectListProjection();
 
         var query = from project in AllProjects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
                     where filterPredicate.Invoke(project)
-                    select projection.Invoke(project, update);
+                    select projection.Invoke(project);
 
         var result = await query.ToListAsync();
 
@@ -398,7 +422,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
                     x.PublishPlot,
                     new(x.ProjectName),
                     x.ActiveClaimsCount,
-                    DateOnly.FromDateTime(x.LastUpdated),
                     KiLinks:
                         (x.DisableKogdaIgraMapping, kiGames.Count) switch
                         {
@@ -409,10 +432,10 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
                     );
     }
 
-    private static Expression<Func<Project, ProjectUpdateDateDto, ProjectListProjection>> GetProjectListProjection()
+    private static Expression<Func<Project, ProjectListProjection>> GetProjectListProjection()
     {
         var activeClaimPredicate = ClaimPredicates.GetClaimStatusPredicate(ClaimStatusSpec.Active);
-        return (project, update) => new ProjectListProjection
+        return project => new ProjectListProjection
         {
             ProjectId = project.ProjectId,
             ProjectName = project.ProjectName,
@@ -420,7 +443,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
             PublishPlot = project.Details.PublishPlot,
             Active = project.Active,
             IsBlocked = project.IsBlocked,
-            LastUpdated = update.LastUpdated,
             ActiveClaimsCount = project.Claims.Count(claim => activeClaimPredicate.Invoke(claim)),
             KogdaIgraGames = project.KogdaIgraGames.Where(x => x.Active),
             DisableKogdaIgraMapping = project.Details.DisableKogdaIgraMapping
@@ -490,7 +512,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         public required bool PublishPlot { get; set; }
         public required bool Active { get; set; }
         public required bool IsBlocked { get; set; }
-        public required DateTime LastUpdated { get; set; }
         public required int ActiveClaimsCount { get; set; }
         public required IEnumerable<KogdaIgraGame> KogdaIgraGames { get; set; }
         public required bool DisableKogdaIgraMapping { get; set; }

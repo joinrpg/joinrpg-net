@@ -414,9 +414,9 @@ public class RestoredFinanceOperationsScenario(JoinApplicationFactory factory)
     private Task<DateOnly> GetProjectLastUpdatedAsync(UserIdentification masterId, ProjectIdentification projectId)
         => factory.Services.RunAsAsync(masterId, async sp =>
         {
-            var projects = await sp.GetRequiredService<IUnitOfWork>().GetProjectRepository()
-                .GetProjectsBySpecification(ProjectListSpecification.AllProjectsWithMasterAccess(masterId));
-            return projects.Single(p => p.ProjectId == projectId).LastUpdatedAt;
+            var dates = await sp.GetRequiredService<IUnitOfWork>().GetProjectRepository()
+                .GetLastUpdateDates(new[] { projectId });
+            return dates[projectId];
         });
 
     /// <summary>
