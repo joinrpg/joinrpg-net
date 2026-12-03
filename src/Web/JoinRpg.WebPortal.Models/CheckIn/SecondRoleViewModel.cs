@@ -7,16 +7,22 @@ namespace JoinRpg.Web.Models.CheckIn;
 
 public class SecondRoleViewModel
 {
-    public SecondRoleViewModel(ClaimInfo claimInfo, ICurrentUserAccessor currentUser, UserProfileDetailsBuilder cardBuilder)
+    /// <param name="player">
+    /// Полный профиль игрока со связями — карточке нужен доступ по проекту
+    /// (<see cref="UserInfoExtended.GetAccess(ProjectInfo, UserIdentification?)"/>), а
+    /// <see cref="ClaimInfo.Player"/> несёт профиль без связей (лёгкий <see cref="UserInfo"/>, #6350).
+    /// </param>
+    public SecondRoleViewModel(ClaimInfo claimInfo, UserInfoExtended player, ICurrentUserAccessor currentUser, UserProfileDetailsBuilder cardBuilder)
     {
         ArgumentNullException.ThrowIfNull(claimInfo);
+        ArgumentNullException.ThrowIfNull(player);
 
         var projectInfo = claimInfo.ProjectInfo;
         // Ответственный заявки — всегда действующий мастер: снять мастера с проекта нельзя, пока
         // за ним числятся заявки (ProjectAccessService.RemoveAccess передаёт их другому).
         Master = new UserLinkViewModel(projectInfo.GetMasterById(claimInfo.Claim.ResponsibleMasterId).UserInfo);
         Navigation = CharacterNavigationViewModel.FromClaim(claimInfo.Character, claimInfo.ClaimId, currentUser.UserIdentification, CharacterNavigationPage.None);
-        PlayerDetails = cardBuilder.Build(claimInfo.Player, projectInfo, currentUser.UserIdentificationOrDefault, currentUser.IsAdmin);
+        PlayerDetails = cardBuilder.Build(player, projectInfo, currentUser.UserIdentificationOrDefault, currentUser.IsAdmin);
         ClaimId = claimInfo.ClaimId.ClaimId;
         ProjectId = projectInfo.ProjectId.Value;
     }

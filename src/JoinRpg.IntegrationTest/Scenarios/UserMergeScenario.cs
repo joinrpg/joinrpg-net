@@ -114,7 +114,7 @@ public class UserMergeScenario(JoinApplicationFactory factory) : IClassFixture<J
         // Агрегаты после слияния читаются: никаких висячих ссылок.
         var projectInfo = await scope.ServiceProvider.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(bMasterProject);
         projectInfo.HasMasterAccess(a).ShouldBeTrue();
-        (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfo(a)).ShouldNotBeNull();
+        (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfoExtended(a)).ShouldNotBeNull();
     }
 
     [Fact]

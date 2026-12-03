@@ -37,7 +37,9 @@ public record ProjectMastersViewModel(
             [.. project.PublicMasters
                 .Where(master => profiles.ContainsKey(master.UserId) && users.ContainsKey(master.UserId))
                 .Select(master => new ProjectMasterCardViewModel(
-                    cardBuilder.Build(users[master.UserId], currentUser: null),
+                    // Страница публичная: карточка всем показывается как анониму (NoAccess, без прав
+                    // администратора) — ровно то, что давал GetAccess(null) до перехода на лёгкий UserInfo (#6350).
+                    cardBuilder.Build(users[master.UserId], UserProfileAccessReason.NoAccess, viewAsAdmin: false),
                     profiles[master.UserId].Role,
                     profiles[master.UserId].Description))],
             project.HasMasterAccess(viewerId));

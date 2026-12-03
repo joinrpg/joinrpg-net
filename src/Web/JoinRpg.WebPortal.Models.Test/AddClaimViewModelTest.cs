@@ -17,7 +17,7 @@ public class AddClaimViewModelTest
     /// Вьюмодель строится поверх агрегата (ADR013), поэтому собирать его надо после всех правок
     /// персонажа и проекта — он привязан к текущему экземпляру <see cref="ProjectInfo"/>.
     /// </summary>
-    private AddClaimViewModel CreateViewModel(Character character, UserInfo? userInfo = null)
+    private AddClaimViewModel CreateViewModel(Character character, UserInfoExtended? userInfo = null)
         => AddClaimViewModel.Create(
             Mock.GetCharacterInfo(character),
             userInfo ?? Mock.PlayerInfo,

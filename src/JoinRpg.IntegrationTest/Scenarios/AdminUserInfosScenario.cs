@@ -9,7 +9,7 @@ using JoinRpg.IntegrationTest.TestInfrastructure;
 namespace JoinRpg.IntegrationTest.Scenarios;
 
 /// <summary>
-/// Полные <c>UserInfo</c> всех админов загружаются: так получателей добирает
+/// Профили всех админов загружаются пачкой: так получателей добирает
 /// <c>NotificationServiceImpl</c> для уведомлений «всем админам».
 /// </summary>
 /// <remarks>

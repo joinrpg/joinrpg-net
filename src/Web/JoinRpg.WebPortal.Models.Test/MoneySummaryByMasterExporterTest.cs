@@ -8,9 +8,10 @@ using JoinRpg.Web.Models.Exporters;
 
 namespace JoinRpg.WebPortal.Models.Test;
 
-// Регрессия на переход MasterBalanceViewModel.Master с User (EF-сущность) на UserInfo:
-// ComplexElementMemberColumn собирает Expression через несколько .Compile() (см. CombineGetters),
-// поэтому ошибка в выражении не всплывёт при dotnet build — только в рантайме на ExtractValue.
+// Регрессия на переход MasterBalanceViewModel.Master с User (EF-сущность) на доменный профиль
+// (UserInfoExtended, теперь лёгкий UserInfo): ComplexElementMemberColumn собирает Expression через
+// несколько .Compile() (см. CombineGetters), поэтому ошибка в выражении не всплывёт при dotnet build —
+// только в рантайме на ExtractValue.
 public class MoneySummaryByMasterExporterTest
 {
     private sealed class StubUriService : IUriService
@@ -19,8 +20,8 @@ public class MoneySummaryByMasterExporterTest
         public Uri GetUri(ILinkable link) => new("/stub", UriKind.Relative);
     }
 
-    private static UserInfo BuildUserInfo(TelegramSocialLink? telegram, string? phoneNumber)
-        => new UserInfo(
+    private static UserInfoExtended BuildUserInfo(TelegramSocialLink? telegram, string? phoneNumber)
+        => new UserInfoExtended(
             UserId: new UserIdentification(1),
             Social: new UserSocialNetworks(telegram, null, null, null, ContactsAccessType.OnlyForMasters),
             ActiveClaims: [],
@@ -35,7 +36,7 @@ public class MoneySummaryByMasterExporterTest
             PhoneNumber: phoneNumber,
             HasPassword: false);
 
-    private static MasterBalanceViewModel BuildBalance(UserInfo master)
+    private static MasterBalanceViewModel BuildBalance(UserInfoExtended master)
         => new MasterBalanceViewModel(master, new MockedProject().ProjectInfo,
             masterOperations: Array.Empty<FinanceOperation>(),
             masterTransfers: Array.Empty<MoneyTransfer>());

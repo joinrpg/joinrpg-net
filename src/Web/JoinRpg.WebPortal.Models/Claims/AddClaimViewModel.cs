@@ -45,7 +45,7 @@ public class AddClaimViewModel : IProjectIdAware
 
     public static AddClaimViewModel Create(
         CharacterInfo character,
-        UserInfo userInfo,
+        UserInfoExtended userInfo,
         ProjectDetails projectDetails,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> fieldUsers)
         => new AddClaimViewModel { CharacterId = character.Id.CharacterId }
@@ -64,7 +64,7 @@ public class AddClaimViewModel : IProjectIdAware
     /// </param>
     public AddClaimViewModel Fill(
         CharacterInfo claimSource,
-        UserInfo userInfo,
+        UserInfoExtended userInfo,
         ProjectDetails projectDetails,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> fieldUsers,
         Dictionary<int, string?>? overrideValues = null)

@@ -25,7 +25,7 @@ internal abstract record ClaimCreationContext(
     ProjectInfo ProjectInfo,
     DateTime Now,
     ICurrentUserAccessor CurrentUser,
-    UserInfo Player,
+    UserInfoExtended Player,
     Action<object> AddEntity,
     Func<ClaimIdentification, Task<Claim>> LoadOtherClaimCore,
     FieldSaveHelper FieldSaveHelper)
@@ -131,7 +131,7 @@ internal sealed record ClaimCreationContext<TArgs>(
     ProjectInfo ProjectInfo,
     DateTime Now,
     ICurrentUserAccessor CurrentUser,
-    UserInfo Player,
+    UserInfoExtended Player,
     Action<object> AddEntity,
     Func<ClaimIdentification, Task<Claim>> LoadOtherClaimCore,
     FieldSaveHelper FieldSaveHelper,

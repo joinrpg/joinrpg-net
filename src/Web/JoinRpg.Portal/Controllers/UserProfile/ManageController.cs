@@ -206,7 +206,7 @@ public class ManageController(
         // Привязка уже состоялась, поэтому неудачу постановки в очередь только логируем.
         try
         {
-            var userInfo = await UserRepository.GetUserInfo(currentUserAccessor.UserIdentification)
+            var userInfo = await UserRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification)
                 ?? throw new InvalidOperationException();
             await notificationService.QueueDirectNotification(
                 new NotificationEvent(
@@ -229,7 +229,7 @@ public class ManageController(
     public async Task<ActionResult> SetupProfile([FromServices] IOptions<TelegramLoginOptions> options, bool checkContactsMessage = false, ManageMessageId? message = null, int? conflictUserId = null)
     {
         var user = await UserRepository.WithProfile(currentUserAccessor.UserId);
-        var userInfo = await UserRepository.GetUserInfo(currentUserAccessor.UserIdentification) ?? throw new InvalidOperationException();
+        var userInfo = await UserRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification) ?? throw new InvalidOperationException();
         var lastClaim = checkContactsMessage ? user.Claims.OrderByDescending(c => c.CreateDate).FirstOrDefault() : null;
         var claimBeforeThat = checkContactsMessage ? user.Claims.OrderByDescending(c => c.CreateDate).Skip(1).FirstOrDefault() : null;
         if (claimBeforeThat != null && claimBeforeThat.CreateDate.AddMonths(3) > DateTime.Now && lastClaim != null)

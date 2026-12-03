@@ -28,7 +28,7 @@ namespace JoinRpg.WebPortal.Models.Test;
 public class UserFieldPrivacyTest
 {
     /// <summary>Посторонний, которого мастер вписал в поле: контакты заполнены, к проекту отношения нет.</summary>
-    private static readonly UserInfo MentionedUser = new(
+    private static readonly UserInfoExtended MentionedUser = new(
         new UserIdentification(7),
         Social: new UserSocialNetworks(
             new TelegramSocialLink(new TelegramChatId(77777), new PrefferedName("secret_telegram"), isVerified: false),
@@ -49,7 +49,7 @@ public class UserFieldPrivacyTest
         HasPassword: false);
 
     /// <summary>
-    /// ADR017 §6: упоминание в поле не входит в расчёт <see cref="UserInfo.GetAccess(UserInfo?)"/>
+    /// ADR017 §6: упоминание в поле не входит в расчёт <see cref="UserInfoExtended.GetAccess(UserInfoExtended?)"/>
     /// и входить не должно. Мастер проекта, открывший поле со ссылкой, контактов упомянутого
     /// не получает.
     /// </summary>
@@ -97,7 +97,7 @@ public class UserFieldPrivacyTest
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users =
             new Dictionary<UserIdentification, UserInfoHeader>
             {
-                // В резолв уходит заведомо UserInfoHeader, а не UserInfo: другого пути к показу нет.
+                // В резолв уходит заведомо UserInfoHeader, а не UserInfoExtended: другого пути к показу нет.
                 [MentionedUser.UserId] = MentionedUser.ToUserInfoHeader(),
             };
 
@@ -113,7 +113,7 @@ public class UserFieldPrivacyTest
         userLink.DisplayName.ShouldBe(MentionedUser.DisplayName.DisplayName);
 
         // Весь публичный состав модели ссылки — целиком. Новое свойство (Email, PhoneNumber,
-        // Social, «а давайте ещё UserInfo целиком») уронит этот тест, и это ровно то, чего мы
+        // Social, «а давайте ещё UserInfoExtended целиком») уронит этот тест, и это ровно то, чего мы
         // хотим: ADR017 §6 разрешает показывать только имя и ссылку на профиль.
         // Slug — не контакт, а человекочитаемый идентификатор того же публичного профиля
         // (#6302): профиль по нему открыт анонимам так же, как /user/{id}.

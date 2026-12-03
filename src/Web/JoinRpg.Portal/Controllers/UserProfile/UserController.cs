@@ -25,7 +25,7 @@ public class UserController(IUserRepository userRepository, ICurrentUserAccessor
             return NotFound();
         }
 
-        var user = await userRepository.GetUserInfo(userId);
+        var user = await userRepository.GetUserInfoExtended(userId);
         if (user is null)
         {
             return NotFound();
@@ -43,7 +43,7 @@ public class UserController(IUserRepository userRepository, ICurrentUserAccessor
         // Непубличные проекты в профиле видны только администраторам сайта
         var visibleUserProjects = currentUserAccessor.IsAdmin ? userProjects : userProjects.Where(p => p.IsPublicProject).ToArray();
 
-        var currentUser = User.Identity?.IsAuthenticated == true ? await userRepository.GetUserInfo(currentUserAccessor.UserIdentification) : null;
+        var currentUser = User.Identity?.IsAuthenticated == true ? await userRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification) : null;
 
         var userProfileViewModel = new UserProfileViewModel()
         {

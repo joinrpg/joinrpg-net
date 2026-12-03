@@ -119,7 +119,7 @@ public class FinancesController(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         var transfers =
             await financeReportRepository.GetMoneyTransfersForMaster(projectId, masterId);
-        var user = await UserRepository.GetRequiredUserInfo(new UserIdentification(masterId));
+        var user = await UserRepository.GetRequiredUserInfoExtended(new UserIdentification(masterId));
 
         var operations = project.FinanceOperations
             .Where(fo => fo.State == FinanceOperationState.Approved)

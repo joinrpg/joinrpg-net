@@ -578,7 +578,7 @@ internal class ClaimServiceImpl(
             return;
         }
 
-        var responsibleMaster = await UserRepository.GetRequiredUserInfo(claimInfo.Claim.ResponsibleMasterId);
+        var responsibleMaster = await UserRepository.GetRequiredUserInfoExtended(claimInfo.Claim.ResponsibleMasterId);
 
         impersonateAccessor.StartImpersonate(responsibleMaster.UserId, responsibleMaster.DisplayName, responsibleMaster.SelectedAvatarId, responsibleMaster.IsAdmin);
         try
@@ -973,7 +973,7 @@ internal class ClaimServiceImpl(
                 if (ctx.ProjectInfo.ClaimSettings.StrictlyOneCharacter)
                 {
                     // Профиль игрока нужен только этому правилу — без StrictlyOneCharacter его не грузим.
-                    var userInfo = await UserRepository.GetRequiredUserInfo(ctx.CharacterClaimInfo.PlayerId);
+                    var userInfo = await UserRepository.GetRequiredUserInfoExtended(ctx.CharacterClaimInfo.PlayerId);
                     ClaimValidator.EnsureCanRestoreClaim(
                         new UserClaimInfo(ctx.CharacterClaimInfo.ClaimId, ctx.CharacterClaimInfo.Status),
                         userInfo,
@@ -1020,7 +1020,7 @@ internal class ClaimServiceImpl(
                 // похода в ICharacterInfoRepository за правилами переноса больше нет.
                 var (target, targetInfo) = await ctx.LoadOtherCharacter(ctx.Request.CharacterId);
 
-                var userInfo = await UserRepository.GetRequiredUserInfo(ctx.CharacterClaimInfo.PlayerId);
+                var userInfo = await UserRepository.GetRequiredUserInfoExtended(ctx.CharacterClaimInfo.PlayerId);
 
                 // Правила считаются по доменному снимку заявки (ctx.CharacterClaimInfo), а не по трекаемой
                 // EF-сущности: снимок сделан до мутаций, так что в этой точке он с ней совпадает.

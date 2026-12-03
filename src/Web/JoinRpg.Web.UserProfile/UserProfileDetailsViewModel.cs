@@ -41,19 +41,19 @@ public class UserProfileDetailsViewModel
 
     public bool IsMine => Reason == AccessReasonView.ItsMe;
 
-    // Конструкторы не публичные: карточку строит только UserProfileDetailsBuilder.
-    internal UserProfileDetailsViewModel(UserInfo user, UserInfo? currentUser)
+    // Конструкторы закрыты: карточку строит только UserProfileDetailsBuilder.
+    internal UserProfileDetailsViewModel(UserInfoExtended user, UserInfoExtended? currentUser)
         : this(user, user.GetAccess(currentUser), currentUser?.IsAdmin ?? false) { }
 
     /// <summary>
     /// Карточка, которую смотрит мастер проекта: доступ к контактам — по проекту, свой профиль — «Это мой профиль».
     /// </summary>
-    internal UserProfileDetailsViewModel(UserInfo user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
+    internal UserProfileDetailsViewModel(UserInfoExtended user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
     : this(user, user.GetAccess(currentProject, currentUserId), viewAsAdmin) { }
 
     /// <summary>
     /// Карточка с уже вычисленной причиной доступа — для списков, которые считают её без связей
-    /// <see cref="UserInfo"/> (страница управления мастерами, #6350).
+    /// <see cref="UserInfoExtended"/> (страница управления мастерами, #6350).
     /// </summary>
     internal UserProfileDetailsViewModel(UserInfo user, UserProfileAccessReason accessReason, bool viewAsAdmin)
     {

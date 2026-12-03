@@ -2,6 +2,7 @@ using JoinRpg.Common.WebComponents;
 using JoinRpg.Domain;
 using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces;
 using JoinRpg.Web.CheckIn;
 using JoinRpg.Web.Claims;
@@ -18,9 +19,15 @@ public class CheckInClaimViewModelBuilder(
     UserProfileDetailsBuilder cardBuilder)
 {
     /// <param name="claimInfo">Заявка вместе с персонажем и профилем игрока (ADR021).</param>
-    public CheckInClaimViewModel Build(ClaimInfo claimInfo)
+    /// <param name="player">
+    /// Полный профиль игрока со связями — карточке нужен доступ по проекту
+    /// (<see cref="UserInfoExtended.GetAccess(ProjectInfo, UserIdentification?)"/>), а
+    /// <see cref="ClaimInfo.Player"/> несёт профиль без связей (лёгкий <see cref="UserInfo"/>, #6350).
+    /// </param>
+    public CheckInClaimViewModel Build(ClaimInfo claimInfo, UserInfoExtended player)
     {
         ArgumentNullException.ThrowIfNull(claimInfo);
+        ArgumentNullException.ThrowIfNull(player);
 
         var projectInfo = claimInfo.ProjectInfo;
         var claim = claimInfo.Claim;
@@ -34,7 +41,7 @@ public class CheckInClaimViewModelBuilder(
             ProjectId = claimInfo.ClaimId.ProjectId.Value,
             ClaimId = claimInfo.ClaimId.ClaimId,
             Master = new UserLinkViewModel(responsibleMaster.UserId, responsibleMaster.Name.DisplayName, ViewMode.Show),
-            PlayerDetails = cardBuilder.Build(claimInfo.Player, projectInfo, currentUserAccessor.UserIdentificationOrDefault, currentUserAccessor.IsAdmin),
+            PlayerDetails = cardBuilder.Build(player, projectInfo, currentUserAccessor.UserIdentificationOrDefault, currentUserAccessor.IsAdmin),
             ClaimStatus = (ClaimStatusView)claim.Status,
             CheckInTime = claim.CheckInDate,
             CheckedInAlready = !validator.NotCheckedInAlready,

@@ -29,8 +29,12 @@ public interface IUserRepository
     /// </summary>
     Task<IReadOnlyCollection<UserAvatar>> LoadAvatars(IReadOnlyCollection<AvatarIdentification> avatarIds);
 
-    Task<UserInfo?> GetUserInfo(UserIdentification userId);
+    Task<UserInfoExtended?> GetUserInfoExtended(UserIdentification userId);
 
+    /// <summary>
+    /// Профили пользователей пачкой — без связей (заявок и доступов к проектам), для списков.
+    /// Полный <see cref="UserInfoExtended"/> со связями грузится по одному через <see cref="GetUserInfoExtended"/>.
+    /// </summary>
     Task<IReadOnlyCollection<UserInfo>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds);
 
     Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds);
@@ -46,9 +50,9 @@ public interface IUserRepository
     Task<IReadOnlyDictionary<UserIdentification, PhoneNumber>> GetPhoneNumbers(
         IReadOnlyCollection<UserIdentification> userIds);
 
-    async Task<UserInfo> GetRequiredUserInfo(UserIdentification userId)
+    async Task<UserInfoExtended> GetRequiredUserInfoExtended(UserIdentification userId)
     {
-        return await GetUserInfo(userId) ?? throw new JoinRpgEntityNotFoundException(userId, "user");
+        return await GetUserInfoExtended(userId) ?? throw new JoinRpgEntityNotFoundException(userId, "user");
     }
     async Task<IReadOnlyCollection<UserInfo>> GetRequiredUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {

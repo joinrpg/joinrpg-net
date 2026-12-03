@@ -20,7 +20,7 @@ public static class ClaimValidator
     /// <param name="movedClaim">Переносимая заявка — только для операций переноса.</param>
     public static IReadOnlyCollection<ClaimForbiddenReason> Validate(
         IClaimTarget target,
-        UserInfo? userInfo,
+        UserInfoExtended? userInfo,
         UserClaimInfo? movedClaim,
         ProjectInfo projectInfo,
         ClaimOperation operation)
@@ -55,10 +55,10 @@ public static class ClaimValidator
     public static bool IsAvailableForPlayer(IClaimTarget target, ProjectInfo projectInfo)
         => Validate(target, userInfo: null, movedClaim: null, projectInfo, ClaimOperation.DisplayForPlayer).Count == 0;
 
-    /// <inheritdoc cref="Validate(IClaimTarget, UserInfo?, UserClaimInfo?, ProjectInfo, ClaimOperation)" />
+    /// <inheritdoc cref="Validate(IClaimTarget, UserInfoExtended?, UserClaimInfo?, ProjectInfo, ClaimOperation)" />
     public static IReadOnlyCollection<ClaimForbiddenReason> Validate(
         CharacterInfo character,
-        UserInfo? userInfo,
+        UserInfoExtended? userInfo,
         UserClaimInfo? movedClaim,
         ClaimOperation operation)
         => Validate(character, userInfo, movedClaim, character.ProjectInfo, operation);
@@ -69,7 +69,7 @@ public static class ClaimValidator
 
     private static IEnumerable<AddClaimForbideReason> ValidateImpl(
         IClaimTarget target,
-        UserInfo? userInfo,
+        UserInfoExtended? userInfo,
         UserClaimInfo? movedClaim,
         ProjectInfo projectInfo,
         ClaimOperation operation)
@@ -154,13 +154,13 @@ public static class ClaimValidator
     /// <summary>
     /// У игрока уже есть утверждённая заявка в этом проекте — не считая той, которую переносим.
     /// </summary>
-    private static bool HasOtherApprovedClaim(UserInfo userInfo, ProjectInfo projectInfo, UserClaimInfo? movedClaim)
+    private static bool HasOtherApprovedClaim(UserInfoExtended userInfo, ProjectInfo projectInfo, UserClaimInfo? movedClaim)
         => userInfo.ActiveClaims.Any(claim =>
             claim.ProjectId == projectInfo.ProjectId
             && claim.IsApproved
             && claim.ClaimId != movedClaim?.ClaimId);
 
-    private static IEnumerable<AddClaimForbideReason> ValidateContacts(ProjectInfo projectInfo, UserInfo userInfo)
+    private static IEnumerable<AddClaimForbideReason> ValidateContacts(ProjectInfo projectInfo, UserInfoExtended userInfo)
     {
         // На этапе подачи/переноса заявки согласия на чувствительные данные ещё не существует —
         // claim.PlayerAllowedSenstiveData появляется только у уже созданной заявки, а спрашивать
@@ -212,7 +212,7 @@ public static class ClaimValidator
     /// тот, кто выполняет операцию.
     /// </param>
     public static void EnsureCanAddClaim(
-        IClaimTarget target, UserInfo userInfo, ProjectInfo projectInfo, ClaimOperation operation)
+        IClaimTarget target, UserInfoExtended userInfo, ProjectInfo projectInfo, ClaimOperation operation)
         => ThrowIfForbidden(
             Validate(target, userInfo, movedClaim: null, projectInfo, operation),
             movedClaim: null,
@@ -223,7 +223,7 @@ public static class ClaimValidator
     /// </summary>
     /// <param name="userInfo">Игрок, которому принадлежит переносимая заявка.</param>
     public static void EnsureCanMoveClaim(
-        IClaimTarget target, UserClaimInfo movedClaim, UserInfo userInfo, ProjectInfo projectInfo)
+        IClaimTarget target, UserClaimInfo movedClaim, UserInfoExtended userInfo, ProjectInfo projectInfo)
         => ThrowIfForbidden(
             Validate(target, userInfo, movedClaim, projectInfo, ClaimOperation.MoveByMaster),
             movedClaim,
@@ -240,7 +240,7 @@ public static class ClaimValidator
     /// это касается точно так же.
     /// </remarks>
     /// <param name="userInfo">Игрок, которому принадлежит восстанавливаемая заявка.</param>
-    public static bool CanRestoreClaim(UserClaimInfo restoredClaim, UserInfo userInfo, ProjectInfo projectInfo)
+    public static bool CanRestoreClaim(UserClaimInfo restoredClaim, UserInfoExtended userInfo, ProjectInfo projectInfo)
         => !(projectInfo.ClaimSettings.StrictlyOneCharacter
             && HasOtherApprovedClaim(userInfo, projectInfo, restoredClaim));
 
@@ -249,7 +249,7 @@ public static class ClaimValidator
     /// </summary>
     /// <inheritdoc cref="CanRestoreClaim" path="/remarks"/>
     /// <inheritdoc cref="CanRestoreClaim" path="/param"/>
-    public static void EnsureCanRestoreClaim(UserClaimInfo restoredClaim, UserInfo userInfo, ProjectInfo projectInfo)
+    public static void EnsureCanRestoreClaim(UserClaimInfo restoredClaim, UserInfoExtended userInfo, ProjectInfo projectInfo)
     {
         if (!CanRestoreClaim(restoredClaim, userInfo, projectInfo))
         {
@@ -257,14 +257,14 @@ public static class ClaimValidator
         }
     }
 
-    /// <inheritdoc cref="EnsureCanAddClaim(IClaimTarget, UserInfo, ProjectInfo, ClaimOperation)" />
+    /// <inheritdoc cref="EnsureCanAddClaim(IClaimTarget, UserInfoExtended, ProjectInfo, ClaimOperation)" />
     public static void EnsureCanAddClaim(
-        CharacterInfo character, UserInfo userInfo, ClaimOperation operation)
+        CharacterInfo character, UserInfoExtended userInfo, ClaimOperation operation)
         => EnsureCanAddClaim(character, userInfo, character.ProjectInfo, operation);
 
-    /// <inheritdoc cref="EnsureCanMoveClaim(IClaimTarget, UserClaimInfo, UserInfo, ProjectInfo)" />
+    /// <inheritdoc cref="EnsureCanMoveClaim(IClaimTarget, UserClaimInfo, UserInfoExtended, ProjectInfo)" />
     public static void EnsureCanMoveClaim(
-        CharacterInfo character, UserClaimInfo movedClaim, UserInfo userInfo)
+        CharacterInfo character, UserClaimInfo movedClaim, UserInfoExtended userInfo)
         => EnsureCanMoveClaim(character, movedClaim, userInfo, character.ProjectInfo);
 
     private static void ThrowIfForbidden(
