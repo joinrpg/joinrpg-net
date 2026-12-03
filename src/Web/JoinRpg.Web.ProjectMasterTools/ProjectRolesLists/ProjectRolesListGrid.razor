@@ -1,15 +1,22 @@
 @inject IProjectRolesListClient Client
 @inject ILogger<ProjectRolesListGrid> logger
-@inject NavigationManager NavigationManager
+@* Пробелы между названием и бейджем — значимые, без директивы Blazor их вырезает. *@
+@preservewhitespace true
 @if (_model is null)
 {
   <JoinLoadingMessage />
   return;
 }
 
-<JoinPanelWithList Items="@_model.Items">
+<JoinPanelWithList
+  Items="@_model.Items"
+  ItemKey="item => item.RolesList"
+  ReadOnlyReason="@(_model.HasEditAccess ? null : "Только просмотр: управлять сетками ролей можно с правом редактировать ролевку.")">
   <Header>Сетки ролей</Header>
-  <Body>
+  <HeaderActions>
+    <JoinButton Preset="ButtonPreset.Add" Link="@($"/{ProjectId.Value}/tools/roleslist/edit")" Label="Добавить сетку" />
+  </HeaderActions>
+  <Description>
     <p>
       Сетки ролей позволяют мастерам и игрокам просматривать список персонажей и заявок в виде таблицы с настраиваемыми колонками.
     </p>
@@ -17,23 +24,28 @@
     {
         <JoinAlert Variation="VariationStyleEnum.Danger">@_error</JoinAlert>
     }
-    @if (_model.HasEditAccess)
+  </Description>
+  <ItemContent Context="item">
+    <a href="@ViewLink(item)">@item.RolesList.Name</a>
+    @if (item.IsDefault)
     {
-        <JoinButton Preset="ButtonPreset.Add" OnClick='() => NavigationManager.NavigateTo($"/{ProjectId.Value}/tools/roleslist/edit")' Title="Добавить сетку ролей" Label="Добавить сетку"/>
+      <JoinBadge Variation="VariationStyleEnum.Info">По умолчанию</JoinBadge>
     }
-    else
+    @if (item.CharacterGroup != null)
     {
-        <JoinButton Preset="ButtonPreset.Add" Disabled="true" Title="Для управления настройками нужны права редактировать ролевку" Label="Добавить сетку"/>
+      <div>Группа: <CharacterGroupLink Model="item.CharacterGroup" /></div>
     }
-  </Body>
-  <ItemTemplate>
-    <ProjectRolesListRow
-      Model="@context"
-      OnRemoveCallback="OnRemoveRow"
-      OnSetDefaultCallback="OnSetDefaultRow"
-      HasEditAccess="@_model.HasEditAccess"
-      @key="@context.RolesList" />
-  </ItemTemplate>
+  </ItemContent>
+  <ItemActions Context="item">
+    <JoinButton Preset="ButtonPreset.Edit" Link="@EditLink(item)" Label="" Title="@($"Редактировать сетку «{item.RolesList.Name}»")" />
+    @if (!item.IsDefault)
+    {
+      @* Без автопрогресса: при ошибке строка не пересоздаётся, и кнопка застряла бы «в процессе». *@
+      <JoinButton Preset="ButtonPreset.None" OnClick="() => OnSetDefaultRow(item)" AutoProgress="false" Label="Сделать по умолчанию" />
+      <JoinButton Preset="ButtonPreset.Delete" OnClick="() => OnRemoveRow(item)" Label="" Title="@($"Удалить сетку «{item.RolesList.Name}»")" />
+    }
+  </ItemActions>
+  <EmptyContent>Сеток ролей пока нет.</EmptyContent>
 </JoinPanelWithList>
 
 @code {
@@ -45,6 +57,12 @@
     [Parameter]
     [EditorRequired]
     public ProjectIdentification ProjectId { get; set; }
+
+    private static string ViewLink(ProjectRolesListItemViewModel item)
+        => $"/{item.RolesList.ProjectRolesListId!.ProjectId.Value}/roleslist/{item.RolesList.ProjectRolesListId!.ProjectRolesListId}";
+
+    private static string EditLink(ProjectRolesListItemViewModel item)
+        => $"/{item.RolesList.ProjectRolesListId!.ProjectId.Value}/tools/roleslist/edit/{item.RolesList.ProjectRolesListId!.ProjectRolesListId}";
 
     protected async override Task OnInitializedAsync()
     {

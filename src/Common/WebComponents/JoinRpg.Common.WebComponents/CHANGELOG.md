@@ -5,6 +5,7 @@
 ## Не выпущено
 
 ### Ломающие изменения
+- `JoinPanelWithList<TItem>` пересобран как карточка списка правил: в шапке название (`Header`, обязательный), счётчик записей и действия (`HeaderActions`); под ней пояснение (`Description`); строку компонент раскладывает сам — `ItemContent` слева, `ItemActions` справа. Новое: `AddForm` — форма добавления первой строкой списка, `EmptyContent` — заглушка пустого списка (по умолчанию «Список пуст»), `ReadOnlyReason` — плашка «только просмотр» вместо всех действий, `ItemKey` — `@key` строки. Оформление — собственный scoped CSS, классы Bootstrap 3 (`panel`, `list-group`) не используются. Переход: `Body` → `Description` (кнопку «Добавить» — в `HeaderActions`), `ItemTemplate` → `ItemContent` + `ItemActions`, `Variation` удалён; вместо неактивных кнопок без прав — `ReadOnlyReason`. ([#6130](https://github.com/joinrpg/joinrpg-net/issues/6130))
 - Удалены `JoinTableSimple` и `JoinBorderedTable<TItem>` — заменены на `JoinTable` и `JoinItemsTable<TItem>` с настройками `Bordered`/`Hover`/`Responsive` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). Переход: `JoinTableSimple` → `JoinTable` (имена параметров совпадают); `JoinBorderedTable` → `JoinItemsTable` + `Bordered="true" Hover="true"`, содержимое `HeadContent` без обёртки `<tr>` — в `TableHeader`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
 
 ### Добавлено

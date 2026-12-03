@@ -7,6 +7,4 @@
     ViewData["Title"] = "Сетки ролей";
 }
 
-<h3>@ViewData["Title"]</h3>
-
 @(await Html.RenderComponentAsync<ProjectRolesListGrid>(RenderMode.WebAssemblyPrerendered, new {Model.ProjectId}))

@@ -9,6 +9,13 @@
 *REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
 *REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.Items.set -> void
 *REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.JoinBorderedTable() -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Body.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Body.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemTemplate.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Variation.set -> void
 *REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple
 *REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.JoinTableSimple() -> void
 *REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.Responsive.get -> bool
@@ -33,6 +40,23 @@ JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.ItemTemplate.set -> void
 JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
 JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.set -> void
 JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.JoinItemsTable() -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.AddForm.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.AddForm.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Description.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Description.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.EmptyContent.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.HeaderActions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.HeaderActions.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemActions.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemActions.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemContent.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemContent.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemKey.get -> System.Func<TItem, object!>?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemKey.set -> void
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ReadOnlyReason.get -> string?
+JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ReadOnlyReason.set -> void
 JoinRpg.Common.WebComponents.JoinTable
 JoinRpg.Common.WebComponents.JoinTable.Bordered.get -> bool
 JoinRpg.Common.WebComponents.JoinTable.Bordered.set -> void

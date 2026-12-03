@@ -1,0 +1,127 @@
+/*
+  Карточка со списком — собственные стили, без классов Bootstrap. Рамка и фон шапки — фасеты
+  панели default из общей палитры (css/variations.css), плашка «только просмотр» — фасеты
+  алерта warning, форма добавления — фасеты алерта info.
+*/
+.join-panel-with-list {
+  margin-bottom: 20px;
+  background-color: #fff;
+  border: 1px solid var(--join-variation-default-panel-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.join-panel-with-list__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--join-variation-default-panel-border);
+}
+
+.join-panel-with-list__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.join-panel-with-list__count {
+  display: inline-block;
+  min-width: 10px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+  text-align: center;
+  background-color: var(--join-variation-default-label-bg);
+  border-radius: 10px;
+}
+
+/* Действия прижаты вправо; на узком экране переносятся под название. */
+.join-panel-with-list__header-actions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.join-panel-with-list__description {
+  padding: 12px 16px;
+  color: #666;
+  background-color: #fafafa;
+  border-bottom: 1px solid #eee;
+}
+
+/* Последний элемент пояснения (абзац или алерт с ошибкой) — без нижнего отступа, его даёт padding блока. */
+.join-panel-with-list__description ::deep > :last-child {
+  margin-bottom: 0;
+}
+
+/* Подпись к счётчику — только для скринридера. */
+.join-panel-with-list__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.join-panel-with-list__read-only {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--join-variation-warning-alert-color);
+  background-color: var(--join-variation-warning-alert-bg);
+  border-bottom: 1px solid var(--join-variation-warning-alert-border);
+}
+
+.join-panel-with-list__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.join-panel-with-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.join-panel-with-list__add-form {
+  padding: 12px 16px;
+  background-color: var(--join-variation-info-alert-bg);
+  border-bottom: 1px solid var(--join-variation-info-alert-border);
+}
+
+.join-panel-with-list__empty {
+  padding: 20px 16px;
+  color: #767676;
+  text-align: center;
+}
+
+/* Нижняя граница последней строки совпала бы с рамкой карточки. */
+.join-panel-with-list__list > li:last-child {
+  border-bottom: 0;
+}
+
+/* Содержимое занимает остаток строки; когда места нет — действия уходят на следующую строку. */
+.join-panel-with-list__content {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.join-panel-with-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}

@@ -31,10 +31,10 @@ public class CaptainRulesListTest : BunitContext
         client.FailWith = new ServerProblemException("Проект заблокирован, изменения запрещены");
         var cut = RenderWithOneRule();
 
-        cut.FindAll("button").First(b => b.TextContent.Contains("Удалить доступ капитана")).Click();
+        cut.Find("button[aria-label='Удалить доступ капитана в группе Гриффиндор']").Click();
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Проект заблокирован, изменения запрещены"));
-        cut.FindAll("div.rule-list-row").Count.ShouldBe(1);
+        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -43,11 +43,11 @@ public class CaptainRulesListTest : BunitContext
         client.FailWith = new HttpRequestException("Response status code does not indicate success: 502 (Bad Gateway).");
         var cut = RenderWithOneRule();
 
-        cut.FindAll("button").First(b => b.TextContent.Contains("Удалить доступ капитана")).Click();
+        cut.Find("button[aria-label='Удалить доступ капитана в группе Гриффиндор']").Click();
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось удалить правило"));
         cut.Markup.ShouldNotContain("Bad Gateway");
-        cut.FindAll("div.rule-list-row").Count.ShouldBe(1);
+        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
     }
 
     private IRenderedComponent<CaptainRulesList> RenderWithOneRule()

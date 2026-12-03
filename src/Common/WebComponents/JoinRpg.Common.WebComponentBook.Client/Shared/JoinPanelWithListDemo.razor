@@ -1,0 +1,73 @@
+<h3>JoinPanelWithList</h3>
+
+<p>
+    Карточка со списком правил или настроек: в шапке — название, счётчик и действие
+    (<code>HeaderActions</code>), под ней — пояснение (<code>Description</code>). Строку компонент
+    раскладывает сам: <code>ItemContent</code> слева, <code>ItemActions</code> справа. Форма добавления
+    (<code>AddForm</code>) встаёт первой строкой списка, пока она не <code>null</code>.
+</p>
+
+<h4>Редактирование</h4>
+<JoinPanelWithList Items="Rules" ItemKey="rule => rule" AddForm="@(adding ? AddRuleForm : null)">
+    <Header>Ответственные мастера</Header>
+    <HeaderActions>
+        <JoinButton Preset="ButtonPreset.Add" Label="Добавить правило" Disabled="adding" AutoProgress="false" OnClick="() => adding = true" />
+    </HeaderActions>
+    <Description>
+        <p>Правила срабатывают сверху вниз — первое сработавшее назначает заявке ответственного мастера.</p>
+    </Description>
+    <ItemContent Context="rule">Если заявка принадлежит группе @rule.Group, назначить мастера @rule.Master</ItemContent>
+    <ItemActions Context="rule">
+        <JoinButton Preset="ButtonPreset.Delete" Label="" Title="Удалить правило" OnClick="() => Rules.Remove(rule)" />
+    </ItemActions>
+</JoinPanelWithList>
+
+<h4>Только просмотр</h4>
+<p>Если задан <code>ReadOnlyReason</code>, вместо всех действий показывается плашка с причиной.</p>
+<JoinPanelWithList Items="Rules" ReadOnlyReason="Только просмотр: управлять правилами может администратор заявок.">
+    <Header>Ответственные мастера</Header>
+    <HeaderActions>
+        <JoinButton Preset="ButtonPreset.Add" Label="Добавить правило" />
+    </HeaderActions>
+    <ItemContent Context="rule">Если заявка принадлежит группе @rule.Group, назначить мастера @rule.Master</ItemContent>
+    <ItemActions Context="rule">
+        <JoinButton Preset="ButtonPreset.Delete" Label="" Title="Удалить правило" />
+    </ItemActions>
+</JoinPanelWithList>
+
+<h4>Пустой список</h4>
+<JoinPanelWithList Items="NoRules">
+    <Header>Капитаны команд</Header>
+    <ItemContent Context="rule">@rule.Group</ItemContent>
+    <EmptyContent>Капитанов пока нет.</EmptyContent>
+</JoinPanelWithList>
+
+@code {
+    private sealed record Rule(string Group, string Master);
+
+    private readonly List<Rule> Rules =
+    [
+        new("Гриффиндор", "Анна Соколова"),
+        new("Ученики Хогвартса", "Дмитрий Орлов"),
+    ];
+
+    private static readonly IReadOnlyList<Rule> NoRules = [];
+
+    private bool adding;
+
+    private RenderFragment AddRuleForm => @<div>
+        Здесь форма добавления.
+        <JoinButton Preset="ButtonPreset.Add" OnClick="AddRule" />
+        <JoinButton Preset="ButtonPreset.Cancel" OnClick="() => adding = false" />
+    </div>;
+
+    private int added;
+
+    // Ключ строки — сама запись (record сравнивается по значению), поэтому каждая новая должна отличаться.
+    private void AddRule()
+    {
+        added++;
+        Rules.Insert(0, new($"Слизерин {added}", "Мария Лес"));
+        adding = false;
+    }
+}
