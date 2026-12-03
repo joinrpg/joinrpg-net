@@ -70,6 +70,7 @@ public class ProjectApiViewServiceTests
         public Task<Guid?> GetMasterExportToken(ProjectIdentification projectId, UserIdentification userId) => throw new NotImplementedException();
         public Task<bool> IsActiveMasterExportToken(ProjectIdentification projectId, Guid token) => throw new NotImplementedException();
         public Task<ICollection<Character>> GetCharacterByGroups(IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds) => throw new NotImplementedException();
+        public Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(IReadOnlyCollection<ProjectIdentification> projectIds) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(DateTime inActiveSince) => throw new NotImplementedException();
         public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetBlockedProjects() => throw new NotImplementedException();
         public Task<IReadOnlyCollection<FormerMasterCandidate>> GetFormerMasterCandidates() => throw new NotImplementedException();

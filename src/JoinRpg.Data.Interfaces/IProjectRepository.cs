@@ -44,6 +44,13 @@ public interface IProjectRepository : IDisposable
     Task<ICollection<Character>> GetCharacterByGroups(IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds);
 
     /// <summary>
+    /// Даты последнего обновления для указанных проектов. Проекты без строк активности
+    /// в словарь не попадают (семантика inner join).
+    /// </summary>
+    Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
+        IReadOnlyCollection<ProjectIdentification> projectIds);
+
+    /// <summary>
     /// Get projects not active since
     /// </summary>
     /// <returns></returns>
