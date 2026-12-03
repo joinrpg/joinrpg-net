@@ -103,56 +103,83 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
     public async Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
         IReadOnlyCollection<ProjectIdentification> projectIds)
     {
-        if (projectIds.Count == 0)
+        var dateTimes = await GetLastUpdateDateTimes(projectIds.Select(id => id.Value).ToArray());
+        return dateTimes.ToDictionary(
+            pair => new ProjectIdentification(pair.Key),
+            pair => DateOnly.FromDateTime(pair.Value));
+    }
+
+    // Точные даты последнего обновления только для указанных проектов (#6352).
+    // Проекты без строк активности в словарь не попадают (семантика inner join).
+    private async Task<Dictionary<int, DateTime>> GetLastUpdateDateTimes(int[] projectIds)
+    {
+        if (projectIds.Length == 0)
         {
-            return new Dictionary<ProjectIdentification, DateOnly>();
+            return [];
         }
 
-        var ids = projectIds.Select(id => id.Value).ToArray();
-        var rows = await GetProjectWithLastUpdateQuery(ids).ToListAsync();
-        return rows.ToDictionary(
-            row => new ProjectIdentification(row.ProjectId),
-            row => DateOnly.FromDateTime(row.LastUpdated));
+        var rows = await GetProjectWithLastUpdateQuery(projectIds).ToListAsync();
+        return rows.ToDictionary(row => row.ProjectId, row => row.LastUpdated);
     }
 
     public async Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(
         DateTime inActiveSince)
     {
-        var allQuery =
-            from project in AllProjects
-            join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-            // Заблокированный проект (ADR023) не заброшен: его восстанавливают, джоба закрытия его не трогает.
-            where update.LastUpdated < inActiveSince && project.Active && !project.IsBlocked
-            orderby update.LastUpdated ascending
-            select new ProjectWithUpdateDateDto
-            {
-                ProjectName = project.ProjectName,
-                LastUpdated = update.LastUpdated,
-                ProjectId = project.ProjectId,
-            };
+        // Фаза 1: активные незаблокированные проекты без свежей активности — NOT EXISTS
+        // вместо агрегации MAX по шести таблицам целиком (#6352).
+        // Заблокированный проект (ADR023) не заброшен: его восстанавливают, джоба закрытия его не трогает.
+        var candidates = await AllProjects
+            .Where(p => p.Active && !p.IsBlocked)
+            .Where(p => !UpdatedSince(inActiveSince).Invoke(p))
+            .Select(p => new { p.ProjectId, p.ProjectName })
+            .ToListAsync();
 
-        return await allQuery.ToListAsync();
+        // Фаза 2: точные даты только для кандидатов. Между фазами проект может получить
+        // свежую активность — тогда LastUpdated будет >= inActiveSince; потребители это
+        // переживают (джоба закрытия перепроверяет дату через ProjectStaleDateCalculator).
+        var lastUpdated = await GetLastUpdateDateTimes(candidates.Select(c => c.ProjectId).ToArray());
+
+        return [.. candidates
+            .Where(c => lastUpdated.ContainsKey(c.ProjectId))
+            .Select(c => new ProjectWithUpdateDateDto
+            {
+                ProjectId = c.ProjectId,
+                ProjectName = c.ProjectName,
+                LastUpdated = lastUpdated[c.ProjectId],
+            })
+            .OrderBy(x => x.LastUpdated)];
     }
 
     public async Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetBlockedProjects()
     {
-        var allQuery =
-            from project in AllProjects
-            join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-            where project.IsBlocked
-            orderby project.ProjectName ascending
-            select new ProjectWithUpdateDateDto
+        // Фаза 1: заблокированные проекты с датой КогдаИгры (#6352).
+        // Сортировка по имени — в SQL (collation БД), как в прежнем однозапросном варианте.
+        var candidates = await AllProjects
+            .Where(p => p.IsBlocked)
+            .OrderBy(p => p.ProjectName)
+            .Select(p => new
             {
-                ProjectName = project.ProjectName,
-                LastUpdated = update.LastUpdated,
-                ProjectId = project.ProjectId,
+                p.ProjectId,
+                p.ProjectName,
                 // Берём дату наиболее поздней активной карточки КогдаИгры; null = не привязана.
                 KogdaIgraGameDate = Ctx.Set<KogdaIgraGame>()
-                    .Where(ki => ki.Active && ki.Projects.Any(p => p.ProjectId == project.ProjectId))
+                    .Where(ki => ki.Active && ki.Projects.Any(kp => kp.ProjectId == p.ProjectId))
                     .Max(ki => (DateTime?)ki.Begin),
-            };
+            })
+            .ToListAsync();
 
-        return await allQuery.ToListAsync();
+        // Фаза 2: точные даты только для кандидатов.
+        var lastUpdated = await GetLastUpdateDateTimes(candidates.Select(c => c.ProjectId).ToArray());
+
+        return [.. candidates
+            .Where(c => lastUpdated.ContainsKey(c.ProjectId))
+            .Select(c => new ProjectWithUpdateDateDto
+            {
+                ProjectId = c.ProjectId,
+                ProjectName = c.ProjectName,
+                LastUpdated = lastUpdated[c.ProjectId],
+                KogdaIgraGameDate = c.KogdaIgraGameDate,
+            })];
     }
 
     public async Task<IReadOnlyCollection<FormerMasterCandidate>> GetFormerMasterCandidates()
