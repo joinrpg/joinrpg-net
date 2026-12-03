@@ -11,7 +11,7 @@ public class MoneyInfoTotalViewModel(ProjectInfo project,
     IReadOnlyCollection<ExpenseInfo> expenses,
     PaymentTypeSummaryViewModel[] payments,
     ICurrentUserAccessor currentUserId,
-    IReadOnlyCollection<UserInfoExtended> masters)
+    IReadOnlyCollection<UserInfo> masters)
 {
     public int ProjectId { get; } = project.ProjectId;
 

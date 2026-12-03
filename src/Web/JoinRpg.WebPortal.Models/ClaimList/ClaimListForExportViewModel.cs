@@ -48,11 +48,11 @@ public record class ClaimListItemForExportViewModel(
     // «игрока» — чтобы не дублировать заголовок частого поля проекта «Дата рождения».
     [property: Display(Name = "Дата рождения игрока")] DateOnly? BirthDate,
     IReadOnlyCollection<FieldWithValue> FieldValues,
-    // Доменный UserInfoExtended вместо EF-сущности User: выгрузке нужны имя, почта и контакты, и все они
+    // Доменный UserInfo вместо EF-сущности User: выгрузке нужны имя, почта и контакты, и все они
     // приезжают загруженными пачкой, без ленивых навигаций на каждую строку.
     // Display нужен затем, что имя свойства становится префиксом заголовков колонок игрока
     // в выгрузке, а мастеру не на что смотреть в «FullPlayer».
-    [property: Display(Name = "Игрок")] UserInfoExtended FullPlayer
+    [property: Display(Name = "Игрок")] UserInfo FullPlayer
     ) : ILinkable
 {
     #region Implementation of ILinkable

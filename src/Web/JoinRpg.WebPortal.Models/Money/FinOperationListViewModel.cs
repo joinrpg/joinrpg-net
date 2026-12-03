@@ -16,7 +16,7 @@ namespace JoinRpg.Web.Models.Money;
 public record FinOperationListData(
     IReadOnlyDictionary<ClaimIdentification, ClaimWithPlayer> Claims,
     IReadOnlyDictionary<UserIdentification, UserInfoHeader> Authors,
-    IReadOnlyDictionary<UserIdentification, UserInfoExtended>? PlayerProfiles = null);
+    IReadOnlyDictionary<UserIdentification, UserInfo>? PlayerProfiles = null);
 
 public class FinOperationListViewModel(
     ProjectInfo projectInfo,

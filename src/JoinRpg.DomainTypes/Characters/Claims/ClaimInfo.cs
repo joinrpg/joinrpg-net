@@ -33,7 +33,7 @@ public record class ClaimInfo
     /// не могут молча исчезнуть оттого, что его поленились загрузить. Кому профиль не нужен,
     /// берут <see cref="ClaimInCharacter"/>.
     /// </remarks>
-    public UserInfoExtended Player { get; }
+    public UserInfo Player { get; }
 
     /// <summary>Персонаж, на которого подана заявка.</summary>
     public CharacterInfo Character => ClaimInCharacter.Character;
@@ -85,7 +85,7 @@ public record class ClaimInfo
         }
     }
 
-    public ClaimInfo(ClaimInCharacter claimInCharacter, UserInfoExtended player)
+    public ClaimInfo(ClaimInCharacter claimInCharacter, UserInfo player)
     {
         ArgumentNullException.ThrowIfNull(claimInCharacter);
         ArgumentNullException.ThrowIfNull(player);

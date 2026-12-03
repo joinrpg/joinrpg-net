@@ -43,7 +43,7 @@ public class FinOperationListItemViewModel : ILinkable
     /// Полный профиль игрока с контактами — только для выгрузки; при показе страницы не загружается.
     /// </summary>
     [Display(Name = "Игрок")]
-    public UserInfoExtended? PlayerProfile { get; }
+    public UserInfo? PlayerProfile { get; }
 
     LinkType ILinkable.LinkType => LinkType.Claim;
 
@@ -66,7 +66,7 @@ public class FinOperationListItemViewModel : ILinkable
         FinanceOperation fo,
         ClaimWithPlayer claim,
         UserInfoHeader markingMaster,
-        UserInfoExtended? playerProfile,
+        UserInfo? playerProfile,
         IUriService uriService,
         ProjectInfo projectInfo,
         UserIdentification? currentUser)

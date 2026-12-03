@@ -33,7 +33,7 @@ public class UserMergeBlockedProjectScenario(JoinApplicationFactory factory) : I
             _ = await Should.ThrowAsync<UserMergeConflictException>(
                 factory.Services.RunAsAsync(a, sp => sp.GetRequiredService<IUserMergeService>().Merge(a, b), isAdmin: true));
             using var scope = factory.Services.CreateScope();
-            (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfo(b)).ShouldNotBeNull();
+            (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfoExtended(b)).ShouldNotBeNull();
         });
 
         (await GetPreview(a, b)).CanMerge.ShouldBeTrue();

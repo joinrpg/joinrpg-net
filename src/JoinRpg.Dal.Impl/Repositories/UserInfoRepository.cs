@@ -104,7 +104,7 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
             .ToListAsync();
     }
 
-    public async Task<UserInfoExtended?> GetUserInfo(UserIdentification userId) => (await GetUserInfosByPredicate(user => user.UserId == userId.Value)).SingleOrDefault();
+    public async Task<UserInfoExtended?> GetUserInfoExtended(UserIdentification userId) => (await GetUserInfosByPredicate(user => user.UserId == userId.Value)).SingleOrDefault();
 
     public async Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds)
     {
@@ -152,9 +152,12 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
         return [.. list.Select(x => x.ToUserInfoHeader())];
     }
 
-    async Task<IReadOnlyCollection<UserInfoExtended>> IUserRepository.GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
+    async Task<IReadOnlyCollection<UserInfo>> IUserRepository.GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {
         var ids = userIds.Select(x => x.Value).ToList();
+        // Пока поверх той же проекции, что и GetUserInfoExtended (UserInfoExtended является UserInfo,
+        // коллекция ковариантна): оптимизация запроса — следующий шаг (#6350). Связи из результата
+        // потребители не читают, но проекция их по-прежнему выбирает.
         return await GetUserInfosByPredicate(user => ids.Contains(user.UserId));
     }
 

@@ -18,7 +18,7 @@ public record UserProfileProjectProblem(UserProfileItemType ItemType, ProblemSev
 public static class UserProfileProblemsCalculator
 {
     public static IReadOnlyCollection<UserProfileProjectProblem> GetProblems(
-        UserInfoExtended userInfo,
+        UserInfo userInfo,
         ProjectProfileRequirementSettings requirementSettings,
         bool sensitiveDataAccessAllowed = true)
         => GetProblems(userInfo.GetMissingItems(), requirementSettings, sensitiveDataAccessAllowed);

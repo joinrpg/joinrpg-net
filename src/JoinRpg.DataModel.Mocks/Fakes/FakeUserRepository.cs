@@ -71,16 +71,17 @@ public sealed class FakeUserRepository(
     /// </summary>
     public IReadOnlyList<IReadOnlyCollection<AvatarIdentification>> AvatarRequests => avatarRequests;
 
-    public Task<UserInfoExtended?> GetUserInfo(UserIdentification userId)
+    public Task<UserInfoExtended?> GetUserInfoExtended(UserIdentification userId)
     {
         CallCount++;
         return Task.FromResult(Resolve(userId));
     }
 
-    public Task<IReadOnlyCollection<UserInfoExtended>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
+    public Task<IReadOnlyCollection<UserInfo>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {
         CallCount++;
-        return Task.FromResult<IReadOnlyCollection<UserInfoExtended>>([.. userIds.Select(Resolve).OfType<UserInfoExtended>()]);
+        // Источник отдаёт UserInfoExtended — он является UserInfo, для батч-выдачи связи не нужны.
+        return Task.FromResult<IReadOnlyCollection<UserInfo>>([.. userIds.Select(Resolve).OfType<UserInfoExtended>()]);
     }
 
     public Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds)

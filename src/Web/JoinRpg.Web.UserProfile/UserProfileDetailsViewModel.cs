@@ -55,7 +55,7 @@ public class UserProfileDetailsViewModel
     /// Карточка с уже вычисленной причиной доступа — для списков, которые считают её без связей
     /// <see cref="UserInfoExtended"/> (страница управления мастерами, #6350).
     /// </summary>
-    internal UserProfileDetailsViewModel(UserInfoExtended user, UserProfileAccessReason accessReason, bool viewAsAdmin)
+    internal UserProfileDetailsViewModel(UserInfo user, UserProfileAccessReason accessReason, bool viewAsAdmin)
     {
         User = new UserLinkViewModel(user.ToUserInfoHeader());
         Reason = (AccessReasonView)accessReason;
@@ -88,7 +88,7 @@ public class UserProfileDetailsViewModel
     /// «Совершеннолетний» или точный возраст — то же самое, что видят мастера в профиле игрока.
     /// Используется и здесь, и на странице настроек профиля, чтобы пользователь видел ту же пометку.
     /// </summary>
-    public static string? FormatAgeMarker(UserInfoExtended user, DateOnly today)
+    public static string? FormatAgeMarker(UserInfo user, DateOnly today)
     {
         if (user.GetAgeOn(today) is not int age)
         {

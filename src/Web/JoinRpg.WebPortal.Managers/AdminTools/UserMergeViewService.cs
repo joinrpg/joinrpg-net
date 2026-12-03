@@ -45,7 +45,7 @@ internal class UserMergeViewService(
     public Task Merge(UserIdentification primary, UserIdentification secondary)
         => userMergeService.Merge(primary, secondary);
 
-    private static UserMergeAccountViewModel ToAccount(UserInfoExtended user)
+    private static UserMergeAccountViewModel ToAccount(UserInfo user)
         => new(new UserLinkViewModel(user.UserId, user.DisplayName.DisplayName, ViewMode.Show), user.Email.Value);
 
     private async Task<UserMergeConflictViewModel> ToViewModel(UserMergeConflict conflict) => conflict switch

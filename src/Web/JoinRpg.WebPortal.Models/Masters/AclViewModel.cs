@@ -61,7 +61,7 @@ public class AclViewModel
     /// Строка таблицы мастеров с готовой причиной доступа к профилю: её считает вызывающий
     /// (<see cref="JoinRpg.Web.Models.Masters.MastersListViewModel"/>), не читая связи <paramref name="masterUser"/>.
     /// </summary>
-    public AclViewModel(ProjectMasterInfo master, UserInfoExtended masterUser, int claimsCount, ProjectInfo projectInfo, UserProfileAccessReason accessReason, bool viewAsAdmin, UserProfileDetailsBuilder cardBuilder)
+    public AclViewModel(ProjectMasterInfo master, UserInfo masterUser, int claimsCount, ProjectInfo projectInfo, UserProfileAccessReason accessReason, bool viewAsAdmin, UserProfileDetailsBuilder cardBuilder)
     {
         UserDetails = cardBuilder.Build(masterUser, accessReason, viewAsAdmin);
         UserId = master.UserId.Value;

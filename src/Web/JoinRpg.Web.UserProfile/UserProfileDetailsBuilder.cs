@@ -20,11 +20,11 @@ public class UserProfileDetailsBuilder(IAvatarUriResolver avatarUriResolver)
     public UserProfileDetailsViewModel Build(UserInfoExtended user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
         => new(user, currentProject, currentUserId, viewAsAdmin) { Avatar = GetAvatar(user) };
 
-    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfoExtended, UserProfileAccessReason, bool)"/>
-    public UserProfileDetailsViewModel Build(UserInfoExtended user, UserProfileAccessReason accessReason, bool viewAsAdmin)
+    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfo, UserProfileAccessReason, bool)"/>
+    public UserProfileDetailsViewModel Build(UserInfo user, UserProfileAccessReason accessReason, bool viewAsAdmin)
         => new(user, accessReason, viewAsAdmin) { Avatar = GetAvatar(user) };
 
-    private AvatarInfo? GetAvatar(UserInfoExtended user)
+    private AvatarInfo? GetAvatar(UserInfo user)
         => user.SelectedAvatar is { } avatar
             ? new AvatarInfo(avatarUriResolver.GetAvatarUri(avatar.CachedUri, avatar.OriginalUri), CardAvatarSize)
             : null;

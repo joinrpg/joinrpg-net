@@ -195,8 +195,8 @@ internal sealed class PscbFakeUserRepository : IUserRepository
     public Task<IReadOnlyCollection<User>> GetUsersWithAvatars(IReadOnlyCollection<UserIdentification> userIds) => throw new NotImplementedException();
     public Task<UserAvatar> LoadAvatar(AvatarIdentification userAvatarId) => throw new NotImplementedException();
     public Task<IReadOnlyCollection<UserAvatar>> LoadAvatars(IReadOnlyCollection<AvatarIdentification> avatarIds) => throw new NotImplementedException();
-    public Task<UserInfoExtended?> GetUserInfo(UserIdentification userId) => throw new NotImplementedException();
-    public Task<IReadOnlyCollection<UserInfoExtended>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds) => throw new NotImplementedException();
+    public Task<UserInfoExtended?> GetUserInfoExtended(UserIdentification userId) => throw new NotImplementedException();
+    public Task<IReadOnlyCollection<UserInfo>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds) => throw new NotImplementedException();
     public Task<IReadOnlyDictionary<UserIdentification, PhoneNumber>> GetPhoneNumbers(IReadOnlyCollection<UserIdentification> userIds) => throw new NotImplementedException();
     public Task<IReadOnlyCollection<UserInfoHeader>> GetAdminUserInfoHeaders() => throw new NotImplementedException();
     public Task<UserIdentification?> FindByVk(string vkId) => throw new NotImplementedException();

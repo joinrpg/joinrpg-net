@@ -30,8 +30,8 @@ public class GameSubscribeController(
     {
         var subscribeViewModel = await subscribeClient.GetSubscribeForMaster(projectId, masterId);
 
-        var user = await userRepository.GetUserInfo(masterId) ?? throw new JoinRpgEntityNotFoundException(masterId, "user");
-        var currentUser = await userRepository.GetUserInfo(currentUserAccessor.UserIdentification);
+        var user = await userRepository.GetUserInfoExtended(masterId) ?? throw new JoinRpgEntityNotFoundException(masterId, "user");
+        var currentUser = await userRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification);
 
 
         var userDetails = cardBuilder.Build(user, currentUser);

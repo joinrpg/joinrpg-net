@@ -137,7 +137,7 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     /// <remarks>
     /// <para>
     /// Колонки собираются вручную, а не через <c>ComplexElementMemberColumn</c>: части имени
-    /// и контакты в <see cref="UserInfoExtended"/> — опциональные value-типы, а дерево выражений не
+    /// и контакты в <see cref="UserInfo"/> — опциональные value-типы, а дерево выражений не
     /// допускает в себе <c>?.</c>.
     /// </para>
     /// <para>
@@ -148,7 +148,7 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     /// </para>
     /// </remarks>
     [Pure]
-    protected IEnumerable<ITableColumn> UserColumn(Expression<Func<TRow, UserInfoExtended?>> func, ProjectInfo projectInfo)
+    protected IEnumerable<ITableColumn> UserColumn(Expression<Func<TRow, UserInfo?>> func, ProjectInfo projectInfo)
     {
         if (projectInfo.ProjectStatus == ProjectLifecycleStatus.Archived)
         {
@@ -194,7 +194,7 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     protected ITableColumn ShortUserColumn(Expression<Func<TRow, UserLinkViewModel?>> func, string? name = null) => ComplexElementMemberColumn(func, u => u.DisplayName, name);
 
     /// <summary>
-    /// Та же колонка, что и версия для <see cref="ProjectMasterInfo"/>, но поверх <see cref="UserInfoExtended"/>.
+    /// Та же колонка, что и версия для <see cref="ProjectMasterInfo"/>, но поверх <see cref="UserInfo"/>.
     /// </summary>
     /// <remarks>
     /// Собирается руками по той же причине, что и версия для <see cref="ProjectMasterInfo"/>:
@@ -202,7 +202,7 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     /// «.DisplayName». Видно это на архивном проекте: от игрока там остаётся ровно эта колонка.
     /// </remarks>
     [Pure]
-    protected ITableColumn ShortUserColumn(Expression<Func<TRow, UserInfoExtended?>> func, string? name = null)
+    protected ITableColumn ShortUserColumn(Expression<Func<TRow, UserInfo?>> func, string? name = null)
     {
         name ??= CombineName(func.AsPropertyAccess());
         var getter = func.Compile();
@@ -210,7 +210,7 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     }
 
     /// <summary>
-    /// Та же колонка, что и версия для <see cref="UserInfoExtended"/>, но поверх <see cref="UserInfoHeader"/> —
+    /// Та же колонка, что и версия для <see cref="UserInfo"/>, но поверх <see cref="UserInfoHeader"/> —
     /// например, владельца способа оплаты из метаданных проекта.
     /// </summary>
     [Pure]

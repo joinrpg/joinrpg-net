@@ -38,7 +38,7 @@ public class UserInfoSensitiveDataScenario(JoinApplicationFactory factory) : ICl
         using var scope = factory.Services.CreateScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var userInfo = await userRepository.GetUserInfo(userId);
+        var userInfo = await userRepository.GetUserInfoExtended(userId);
         userInfo.ShouldNotBeNull();
         userInfo.PassportData.ShouldBe(PassportData);
         userInfo.RegistrationAddress.ShouldBe(RegistrationAddress);
@@ -66,7 +66,7 @@ public class UserInfoSensitiveDataScenario(JoinApplicationFactory factory) : ICl
         using var scope = factory.Services.CreateScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var userInfo = await userRepository.GetUserInfo(userId);
+        var userInfo = await userRepository.GetUserInfoExtended(userId);
         userInfo.ShouldNotBeNull();
         userInfo.PassportData.ShouldBeNull();
         userInfo.RegistrationAddress.ShouldBeNull();
@@ -92,7 +92,7 @@ public class UserInfoSensitiveDataScenario(JoinApplicationFactory factory) : ICl
         using var scope = factory.Services.CreateScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var userInfo = await userRepository.GetUserInfo(userId);
+        var userInfo = await userRepository.GetUserInfoExtended(userId);
         userInfo.ShouldNotBeNull();
 
         var missingItems = userInfo.GetMissingItems();

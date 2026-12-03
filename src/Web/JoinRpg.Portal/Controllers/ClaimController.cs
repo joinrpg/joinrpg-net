@@ -53,7 +53,7 @@ public class ClaimController(
             return NotFound();
         }
 
-        var userInfo = await UserRepository.GetRequiredUserInfo(currentUserAccessor.UserIdentification);
+        var userInfo = await UserRepository.GetRequiredUserInfoExtended(currentUserAccessor.UserIdentification);
         var projectDetails = await projectMetadataRepository.GetProjectDetails(characterId.ProjectId);
 
         return View("Add", AddClaimViewModel.Create(
@@ -96,7 +96,7 @@ public class ClaimController(
         {
             AddModelException(exception);
             var projectId = new ProjectIdentification(viewModel.ProjectId);
-            var userInfo = await UserRepository.GetRequiredUserInfo(currentUserAccessor.UserIdentification);
+            var userInfo = await UserRepository.GetRequiredUserInfoExtended(currentUserAccessor.UserIdentification);
             var source = await characterInfoRepository.GetCharacterInfo(
                 new CharacterIdentification(projectId, viewModel.CharacterId));
             var projectDetails = await projectMetadataRepository.GetProjectDetails(projectId);
@@ -137,6 +137,10 @@ public class ClaimController(
         var claimInfo = await claimInfoRepository.GetClaimInfoOrDefault(claim.GetId())
             ?? throw new InvalidOperationException($"Claim {claim.GetId()} is not found in character aggregate");
         var projectInfo = claimInfo.ProjectInfo;
+
+        // ClaimInfo.Player — лёгкий профиль без связей (#6350), а блоку «другие заявки игрока»
+        // и карточке нужны его активные заявки — догружаем полный профиль одиночным запросом.
+        var playerInfo = await UserRepository.GetRequiredUserInfoExtended(claimInfo.Player.UserId);
 
         // Модель строится при любом статусе и даже при выключенном поселении, если тип выбран:
         // панель рисуется только у утверждённой заявки (Edit.cshtml), но тип и комната из неё нужны
@@ -180,6 +184,7 @@ public class ClaimController(
         var claimViewModel = new ClaimViewModel(currentUserAccessor,
             claim,
             claimInfo,
+            playerInfo,
             otherClaimsHeaders,
             discussionModel,
             plots,

@@ -83,7 +83,7 @@ public class FinanceReportViewService(
         IReadOnlyCollection<FinanceOperation> Operations,
         IReadOnlyCollection<MoneyTransfer> Transfers,
         IReadOnlyCollection<ExpenseInfo> Expenses,
-        IReadOnlyCollection<UserInfoExtended> Masters);
+        IReadOnlyCollection<UserInfo> Masters);
 }
 
 /// <summary>Балансы мастеров для выгрузки: файл называется именем проекта.</summary>

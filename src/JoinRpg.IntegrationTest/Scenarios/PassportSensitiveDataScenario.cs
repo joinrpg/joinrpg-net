@@ -87,7 +87,7 @@ public class PassportSensitiveDataScenario(JoinApplicationFactory factory) : ICl
             var character = await characterInfoRepository.GetCharacterInfo(characterId);
             var problemContext = new ClaimInfo(
                 new ClaimInCharacter(character, claimId),
-                await userRepository.GetRequiredUserInfo(playerId));
+                await userRepository.GetRequiredUserInfoExtended(playerId));
 
             var problems = problemValidator.Validate(problemContext).ToList();
 

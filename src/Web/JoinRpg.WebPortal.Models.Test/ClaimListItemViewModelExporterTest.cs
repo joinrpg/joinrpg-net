@@ -25,8 +25,8 @@ namespace JoinRpg.WebPortal.Models.Test;
 /// вычисляются тем же кодом, который их производит.
 /// </para>
 /// <para>
-/// Колонки игрока здесь — перегрузка <c>UserColumn(UserInfoExtended?)</c>: заявка отдаёт игрока
-/// как <c>UserInfoExtended</c>. Её заголовки сознательно человеческие
+/// Колонки игрока здесь — перегрузка <c>UserColumn(UserInfo?)</c>: заявка отдаёт игрока
+/// как <c>UserInfo</c>. Её заголовки сознательно человеческие
 /// («Игрок.Фамилия» вместо «FullPlayer.SurName»), а префикс берётся из Display
 /// свойства <c>FullPlayer</c>.
 /// </para>

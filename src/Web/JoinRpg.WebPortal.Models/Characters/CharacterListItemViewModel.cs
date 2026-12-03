@@ -92,7 +92,7 @@ public class CharacterListItemViewModel : ILinkable
     public int? ApprovedClaimId { get; }
 
     [Display(Name = "Игрок")]
-    public UserInfoExtended? Player { get; set; }
+    public UserInfo? Player { get; set; }
 
     [ReadOnly(true), DisplayName("Входит в группы")]
     public CharacterParentGroupsViewModel Groups { get; }

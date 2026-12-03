@@ -315,7 +315,7 @@ internal class CharacterPropsService(
 
                 // Правила считаются для игрока, на которого оформляется заявка, а не для того, кто
                 // выполняет операцию.
-                var player = await unitOfWork.GetUsersRepository().GetRequiredUserInfo(playerId);
+                var player = await unitOfWork.GetUsersRepository().GetRequiredUserInfoExtended(playerId);
 
                 if (operation.ValidatesClaimTarget())
                 {

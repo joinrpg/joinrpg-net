@@ -285,7 +285,7 @@ internal static class ProjectRoleGridViewModelBuilder
     }
 
     private static UserContacts? BuildContacts(
-        UserInfoExtended player,
+        UserInfo player,
         PlayerColumnMode contactsColumn,
         ProjectInfo projectInfo)
     {
@@ -308,7 +308,7 @@ internal static class ProjectRoleGridViewModelBuilder
             return null;
         }
 
-        // Ссылки на соцсети уже собраны в UserInfoExtended (там же, где их строит репозиторий,
+        // Ссылки на соцсети уже собраны в профиле (там же, где их строит репозиторий,
         // а в тестах — UserInfoTestExtensions), поэтому здесь ничего разбирать не надо.
         // Email — непубличный контакт, показывается только в режиме All.
         // Нет ни одного контакта — null (см. PlayerCellViewModel.Contacts).

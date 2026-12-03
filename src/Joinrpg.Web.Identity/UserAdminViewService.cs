@@ -14,7 +14,7 @@ public class UserAdminViewService(
 {
     public async Task<UserAdminPanelViewModel> GetAdminPanel(UserIdentification userId)
     {
-        var userInfo = await userRepository.GetRequiredUserInfo(userId);
+        var userInfo = await userRepository.GetRequiredUserInfoExtended(userId);
         var hasVkLink = userInfo.Social.Vk is not null;
         var isVkOnlyLoginMethod = IsVkOnlyLoginMethod(userInfo);
 
@@ -23,7 +23,7 @@ public class UserAdminViewService(
 
     public async Task RemoveVkLink(UserIdentification userId)
     {
-        var userInfo = await userRepository.GetRequiredUserInfo(userId);
+        var userInfo = await userRepository.GetRequiredUserInfoExtended(userId);
         if (IsVkOnlyLoginMethod(userInfo))
         {
             throw new InvalidOperationException("Невозможно удалить единственный способ входа");
@@ -35,7 +35,7 @@ public class UserAdminViewService(
         _ = await externalLoginProfileExtractor.RemoveLogin(user, UserExternalLogin.VkProvider);
     }
 
-    private static bool IsVkOnlyLoginMethod(UserInfoExtended userInfo)
+    private static bool IsVkOnlyLoginMethod(UserInfo userInfo)
         => userInfo.Social.Vk?.CanLogin == true && userInfo.HasSingleLoginMethod;
 
     public async Task SetAdminFlag(UserIdentification userId, bool value)

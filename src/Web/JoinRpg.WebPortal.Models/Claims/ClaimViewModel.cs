@@ -110,6 +110,11 @@ public class ClaimViewModel
     /// проживанию.
     /// </param>
     /// <param name="claimInfo">Заявка вместе с персонажем и профилем игрока (ADR021).</param>
+    /// <param name="playerInfo">
+    /// Полный профиль игрока со связями: предупреждениям о других заявках и карточке нужны его
+    /// <see cref="UserInfoExtended.ActiveClaims"/>, а <see cref="ClaimInfo.Player"/> несёт профиль
+    /// без связей (лёгкий <see cref="UserInfo"/>, #6350) — страница догружает его одиночным запросом.
+    /// </param>
     /// <param name="discussion">Обсуждение заявки, уже собранное для текущего пользователя (ADR026).</param>
     /// <param name="claimFee">Блок взноса, уже собранный для текущего пользователя.</param>
     /// <param name="otherClaimsHeaders">
@@ -119,6 +124,7 @@ public class ClaimViewModel
     public ClaimViewModel(ICurrentUserAccessor currentUser,
         Claim claim,
       ClaimInfo claimInfo,
+      UserInfoExtended playerInfo,
       IReadOnlyCollection<ClaimWithPlayer> otherClaimsHeaders,
       DiscussionViewModel discussion,
       IReadOnlyCollection<PlotTextDto> plotElements,
@@ -131,17 +137,22 @@ public class ClaimViewModel
     {
         ArgumentNullException.ThrowIfNull(claim);
         ArgumentNullException.ThrowIfNull(claimInfo);
+        ArgumentNullException.ThrowIfNull(playerInfo);
         ArgumentNullException.ThrowIfNull(discussion);
         if (claim.GetId() != claimInfo.ClaimId)
         {
             throw new ArgumentException(
                 $"Claim entity {claim.GetId()} does not match claim info {claimInfo.ClaimId}", nameof(claimInfo));
         }
+        if (playerInfo.UserId != claimInfo.Claim.PlayerId)
+        {
+            throw new ArgumentException(
+                $"Profile of user {playerInfo.UserId} is passed for claim {claimInfo.ClaimId} of player {claimInfo.Claim.PlayerId}", nameof(playerInfo));
+        }
 
         var projectInfo = claimInfo.ProjectInfo;
         var characterInfo = claimInfo.Character;
         var claimData = claimInfo.Claim;
-        var playerInfo = claimInfo.Player;
 
         ClaimIdentification = claimInfo.ClaimId;
         AllowToSetGroups = projectInfo.GroupTree.AllowToSetGroups;

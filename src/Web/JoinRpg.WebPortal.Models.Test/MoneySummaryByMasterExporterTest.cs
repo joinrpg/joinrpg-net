@@ -8,9 +8,10 @@ using JoinRpg.Web.Models.Exporters;
 
 namespace JoinRpg.WebPortal.Models.Test;
 
-// Регрессия на переход MasterBalanceViewModel.Master с User (EF-сущность) на UserInfoExtended:
-// ComplexElementMemberColumn собирает Expression через несколько .Compile() (см. CombineGetters),
-// поэтому ошибка в выражении не всплывёт при dotnet build — только в рантайме на ExtractValue.
+// Регрессия на переход MasterBalanceViewModel.Master с User (EF-сущность) на доменный профиль
+// (UserInfoExtended, теперь лёгкий UserInfo): ComplexElementMemberColumn собирает Expression через
+// несколько .Compile() (см. CombineGetters), поэтому ошибка в выражении не всплывёт при dotnet build —
+// только в рантайме на ExtractValue.
 public class MoneySummaryByMasterExporterTest
 {
     private sealed class StubUriService : IUriService

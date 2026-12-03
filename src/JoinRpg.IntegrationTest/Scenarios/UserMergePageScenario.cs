@@ -145,7 +145,7 @@ public class UserMergePageScenario(JoinApplicationFactory factory) : IClassFixtu
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var scope = factory.Services.CreateScope();
-        (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfo(b)).ShouldBeNull();
+        (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfoExtended(b)).ShouldBeNull();
     }
 
     private async Task<ProjectIdentification> MakeBothMasters(UserIdentification a, UserIdentification b)
@@ -169,7 +169,7 @@ public class UserMergePageScenario(JoinApplicationFactory factory) : IClassFixtu
     private async Task ShouldExist(UserIdentification userId)
     {
         using var scope = factory.Services.CreateScope();
-        (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfo(userId)).ShouldNotBeNull();
+        (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetUserInfoExtended(userId)).ShouldNotBeNull();
     }
 
     private static string PreviewUrl(string primary, string secondary)
