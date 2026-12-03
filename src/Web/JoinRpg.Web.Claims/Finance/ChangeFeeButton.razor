@@ -31,13 +31,11 @@
             <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
         }
 
-        <EditForm Model="@form">
-            <FormHorizontal>
-                <FormRowFor For="() => form.Fee">
-                    <JoinTextInput @bind-Value="form.Fee" Variants="@feeVariants" />
-                </FormRowFor>
-            </FormHorizontal>
-        </EditForm>
+        <FormHorizontal>
+            <FormRowFor For="() => form.Fee">
+                <JoinTextInput @bind-Value="form.Fee" Variants="@feeVariants" />
+            </FormRowFor>
+        </FormHorizontal>
     </ChildContent>
 </JoinDialog>
 

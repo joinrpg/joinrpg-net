@@ -38,6 +38,13 @@
         -->
         <WarningsAsErrors>$(WarningsAsErrors);CS8604</WarningsAsErrors>
 
+        <!--
+        RZ10012 (тег похож на компонент, но не резолвится) — error: неразрешённый компонент
+        рендерится литеральным тегом, то есть тихо ломается в рантайме. Так <AntiforgeryToken />
+        без @using ушёл на dev пустым тегом, и форма внешнего логина постилась без токена (#6360).
+        -->
+        <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
+
         <ImplicitUsings>enable</ImplicitUsings>
 
         <!--
