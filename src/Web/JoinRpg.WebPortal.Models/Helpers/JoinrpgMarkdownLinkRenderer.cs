@@ -225,7 +225,7 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
             }
 
             // Группы — по возрастанию id, внутри группы — сохранённый порядок персонажей:
-            // так же, как раньше обходился EF-граф проекта.
+            // EF-граф проекта, по которому шли раньше, на практике отдавал группы в порядке PK.
             IReadOnlyCollection<CharacterLinkEntry> ch = [
                 ..group.AllChildGroupsIncludingThis
                     .OrderBy(g => g.CharacterGroupId)
