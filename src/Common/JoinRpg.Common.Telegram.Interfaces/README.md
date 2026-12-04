@@ -26,8 +26,7 @@ dotnet add package JoinRpg.Common.Telegram.Interfaces
 
 ```csharp
 ITelegramSender sender = telegramServiceFactory.GetSender();
-ITelegramBotInfoProvider botInfo = telegramServiceFactory.GetBotInfo("default");
-ITelegramChatService chats = telegramServiceFactory.GetChats(botKey);
+ITelegramBotInfoProvider botInfo = telegramServiceFactory.GetBotInfo(botKey);
 ```
 
 Сигнатуры фабрики:
@@ -35,8 +34,11 @@ ITelegramChatService chats = telegramServiceFactory.GetChats(botKey);
 ```csharp
 ITelegramSender GetSender(string? botKey = null);
 ITelegramBotInfoProvider GetBotInfo(string? botKey = null);
-ITelegramChatService GetChats(string? botKey = null);
 ```
+
+`ITelegramSender` только отправляет. `ITelegramBotInfoProvider` даёт сведения о боте и его чатах:
+`getMe`, недавние чаты и права публикации. `GetRecentChatsAsync` использует `getUpdates` и поэтому
+несовместим с webhook и long polling того же бота.
 
 `null` или пустой ключ выбирает default-бота. Непустой ключ сравнивается с `Telegram:BotKey`
 ordinal case-sensitive; при несовпадении реализация выбрасывает `ArgumentException` до сетевого
@@ -83,7 +85,7 @@ Preparer не обрабатывает PlainText и MarkdownV2.
 `ITelegramBotInfoProvider.GetMeAsync` возвращает `TelegramBotInfoSucceeded`,
 `TelegramBotInfoDisabled` или `TelegramBotInfoFailed`.
 
-`ITelegramChatService.CheckAccessAsync` возвращает `Allowed`, `NotMember`, `NoPostingRights` или
+`ITelegramBotInfoProvider.CheckAccessAsync` возвращает `Allowed`, `NotMember`, `NoPostingRights` или
 `Unknown` внутри `TelegramChatAccessSucceeded`; Disabled и ошибка транспорта имеют отдельные
 типы результата.
 

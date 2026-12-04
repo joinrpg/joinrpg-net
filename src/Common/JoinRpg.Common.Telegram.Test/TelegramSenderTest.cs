@@ -346,7 +346,7 @@ public class TelegramSenderTest
         _ = services.AddHttpClient(TelegramHttpClientFactory.HttpClientName)
             .ConfigurePrimaryHttpMessageHandler(() => handler);
         using var provider = services.BuildServiceProvider();
-        var sender = provider.GetRequiredService<ITelegramSender>();
+        var sender = provider.GetRequiredService<ITelegramServiceFactory>().GetSender();
 
         var result = await sender.SendAsync(CreateMessage());
 

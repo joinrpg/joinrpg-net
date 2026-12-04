@@ -204,6 +204,14 @@ public class TelegramNotificationServiceAdapterTest
             CancellationToken = cancellationToken;
             return Task.FromResult(result);
         }
+
+        public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<TelegramChatAccessResult> CheckAccessAsync(
+            TelegramChatId chatId,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
 
     private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString result) : ITelegramHtmlPreparer
@@ -241,8 +249,6 @@ public class TelegramNotificationServiceAdapterTest
             BotInfoKeys.Add(botKey);
             return botInfo;
         }
-
-        public ITelegramChatService GetChats(string? botKey = null) => throw new NotSupportedException();
     }
 }
 #pragma warning restore CS0618

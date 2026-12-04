@@ -8,24 +8,6 @@ namespace JoinRpg.Common.Telegram.Test;
 public class TelegramHttpClientFactoryTest
 {
     [Fact]
-    public void Create_WithNullOptions_ReturnsNull()
-    {
-        var result = TelegramHttpClientFactory.Create(null);
-
-        result.ShouldBeNull();
-    }
-
-    [Fact]
-    public void Create_WithAddressOnly_ReturnsHttpClient()
-    {
-        var options = new TelegramProxyOptions { Address = "http://proxy.example.com:8080" };
-
-        using var result = TelegramHttpClientFactory.Create(options);
-
-        result.ShouldNotBeNull();
-    }
-
-    [Fact]
     public void CreateHandler_WithHttpAddressAndCredentials_ConfiguresPrimaryHandler()
     {
         var options = new TelegramProxyOptions
@@ -67,11 +49,11 @@ public class TelegramHttpClientFactoryTest
     }
 
     [Fact]
-    public void Create_WithInvalidAddress_ThrowsUriFormatException()
+    public void CreateHandler_WithInvalidAddress_ThrowsUriFormatException()
     {
         var options = new TelegramProxyOptions { Address = "not a uri" };
 
-        _ = Should.Throw<UriFormatException>(() => TelegramHttpClientFactory.Create(options));
+        _ = Should.Throw<UriFormatException>(() => TelegramHttpClientFactory.CreateHandler(options));
     }
 
     [Fact]

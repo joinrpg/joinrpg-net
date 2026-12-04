@@ -4,13 +4,13 @@ using JoinRpg.Services.Interfaces.Posting;
 namespace JoinRpg.Services.Impl.Telegram;
 
 /// <summary>
-/// Контроль доступа бота к Telegram-каналу публикации поверх общего сервиса чатов.
+/// Контроль доступа бота к Telegram-каналу публикации поверх общего сервиса сведений о боте.
 /// </summary>
-public class TelegramChannelControlService(TelegramChatId chatId, ITelegramChatService telegramChatService) : IChannelControlService
+public class TelegramChannelControlService(TelegramChatId chatId, ITelegramBotInfoProvider telegramBotInfoProvider) : IChannelControlService
 {
     public async Task<ChannelAccess> CheckAccess(CancellationToken cancellationToken)
     {
-        var result = await telegramChatService.CheckAccessAsync(chatId, cancellationToken);
+        var result = await telegramBotInfoProvider.CheckAccessAsync(chatId, cancellationToken);
         return result switch
         {
             TelegramChatAccessSucceeded succeeded => MapStatus(succeeded.Status),

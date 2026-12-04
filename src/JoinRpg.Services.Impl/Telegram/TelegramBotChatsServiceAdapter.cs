@@ -5,14 +5,14 @@ using LegacyTelegramBotChat = JoinRpg.Services.Interfaces.Notification.TelegramB
 
 namespace JoinRpg.Services.Impl.Telegram;
 
-[Obsolete("Use JoinRpg.Common.Telegram.ITelegramChatService; adapter will be removed next iteration")]
+[Obsolete("Use JoinRpg.Common.Telegram.ITelegramBotInfoProvider; adapter will be removed next iteration")]
 internal sealed class TelegramBotChatsServiceAdapter(
     ITelegramServiceFactory telegramServiceFactory,
     IOptions<TelegramLoginOptions> options) : ITelegramBotChatsService
 {
     public async Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken)
     {
-        var result = await telegramServiceFactory.GetChats().GetRecentChatsAsync(cancellationToken);
+        var result = await telegramServiceFactory.GetBotInfo().GetRecentChatsAsync(cancellationToken);
         return result switch
         {
             TelegramRecentChatsSucceeded succeeded => new TelegramBotChatsResult(

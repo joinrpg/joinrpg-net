@@ -5,7 +5,7 @@ namespace JoinRpg.Services.Interfaces.Notification;
 /// <c>my_chat_member</c>, которые Telegram хранит около 24 часов, поэтому видны только
 /// недавно добавленные чаты (ADR010, создание канала рекламы из админки).
 /// </summary>
-[Obsolete("Use JoinRpg.Common.Telegram.ITelegramChatService; adapter will be removed next iteration")]
+[Obsolete("Use JoinRpg.Common.Telegram.ITelegramBotInfoProvider; adapter will be removed next iteration")]
 public interface ITelegramBotChatsService
 {
     Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken);

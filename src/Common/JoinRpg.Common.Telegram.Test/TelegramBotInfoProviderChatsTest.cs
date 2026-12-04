@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Common.Telegram.Test;
 
-public class TelegramChatServiceTest
+public class TelegramBotInfoProviderChatsTest
 {
     private const long BotId = 123456;
     private static readonly TelegramBotOptions EnabledOptions = new() { BotId = BotId, BotSecret = "bot-secret" };
@@ -419,7 +419,7 @@ public class TelegramChatServiceTest
     }
 
     [Fact]
-    public void AddJoinRpgTelegram_WithoutFakeServices_ResolvesFactoryAndAllDefaultContracts()
+    public void AddJoinRpgTelegram_ResolvesFactoryAndAllDefaultContracts()
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -436,7 +436,6 @@ public class TelegramChatServiceTest
 
         factory.GetSender().ShouldBeOfType<TelegramSender>();
         factory.GetBotInfo().ShouldBeOfType<TelegramBotInfoProvider>();
-        factory.GetChats().ShouldBeOfType<TelegramChatService>();
     }
 
     private static string Updates(params string[] updates)
@@ -455,7 +454,7 @@ public class TelegramChatServiceTest
             + "\",\"user\":{\"id\":123456,\"is_bot\":true,\"first_name\":\"Bot\"}"
             + additionalProperties + "}";
 
-    private static TelegramChatService CreateAccessService(
+    private static TelegramBotInfoProvider CreateAccessService(
         string chatJson,
         string memberJson,
         out TelegramBotApiTestHandler handler)
@@ -469,10 +468,10 @@ public class TelegramChatServiceTest
         return CreateService(handler);
     }
 
-    private static TelegramChatService CreateService(string responseJson)
+    private static TelegramBotInfoProvider CreateService(string responseJson)
         => CreateService(new TelegramBotApiTestHandler(HttpStatusCode.OK, responseJson));
 
-    private static TelegramChatService CreateService(
+    private static TelegramBotInfoProvider CreateService(
         HttpMessageHandler handler,
         TelegramBotOptions? options = null)
     {
@@ -481,7 +480,7 @@ public class TelegramChatServiceTest
             BaseAddress = new Uri("https://api.telegram.org"),
             Timeout = TimeSpan.FromSeconds(10),
         };
-        return new TelegramChatService(
+        return new TelegramBotInfoProvider(
             Options.Create(options ?? EnabledOptions),
             new SingleHttpClientFactory(httpClient));
     }

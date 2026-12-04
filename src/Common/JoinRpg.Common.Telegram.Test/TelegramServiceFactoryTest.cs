@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Common.Telegram.Test;
@@ -10,33 +11,22 @@ public class TelegramServiceFactoryTest
     [InlineData(null)]
     [InlineData("")]
     [InlineData("default")]
-    public void GetSender_WithDefaultBotKey_ReturnsDefaultSender(string? botKey)
+    public void GetSender_WithDefaultBotKey_ReturnsSender(string? botKey)
     {
-        var fixture = new FactoryFixture("default");
+        var factory = CreateFactory("default");
 
-        fixture.Factory.GetSender(botKey).ShouldBeSameAs(fixture.Sender);
+        _ = factory.GetSender(botKey).ShouldBeOfType<TelegramSender>();
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("default")]
-    public void GetBotInfo_WithDefaultBotKey_ReturnsDefaultBotInfo(string? botKey)
+    public void GetBotInfo_WithDefaultBotKey_ReturnsBotInfo(string? botKey)
     {
-        var fixture = new FactoryFixture("default");
+        var factory = CreateFactory("default");
 
-        fixture.Factory.GetBotInfo(botKey).ShouldBeSameAs(fixture.BotInfo);
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("default")]
-    public void GetChats_WithDefaultBotKey_ReturnsDefaultChats(string? botKey)
-    {
-        var fixture = new FactoryFixture("default");
-
-        fixture.Factory.GetChats(botKey).ShouldBeSameAs(fixture.Chats);
+        _ = factory.GetBotInfo(botKey).ShouldBeOfType<TelegramBotInfoProvider>();
     }
 
     [Theory]
@@ -45,25 +35,17 @@ public class TelegramServiceFactoryTest
     [InlineData(" default")]
     public void GetSender_WithNonMatchingBotKey_ThrowsArgumentException(string botKey)
     {
-        var fixture = new FactoryFixture("default");
+        var factory = CreateFactory("default");
 
-        _ = Should.Throw<ArgumentException>(() => fixture.Factory.GetSender(botKey));
+        _ = Should.Throw<ArgumentException>(() => factory.GetSender(botKey));
     }
 
     [Fact]
     public void GetBotInfo_WithNonMatchingBotKey_ThrowsArgumentException()
     {
-        var fixture = new FactoryFixture("default");
+        var factory = CreateFactory("default");
 
-        _ = Should.Throw<ArgumentException>(() => fixture.Factory.GetBotInfo("other"));
-    }
-
-    [Fact]
-    public void GetChats_WithNonMatchingBotKey_ThrowsArgumentException()
-    {
-        var fixture = new FactoryFixture("default");
-
-        _ = Should.Throw<ArgumentException>(() => fixture.Factory.GetChats("other"));
+        _ = Should.Throw<ArgumentException>(() => factory.GetBotInfo("other"));
     }
 
     [Fact]
@@ -130,27 +112,13 @@ public class TelegramServiceFactoryTest
     }
 
     [Fact]
-    public void AddJoinRpgTelegram_RegistersDefaultServiceFactory()
+    public void AddJoinRpgTelegram_DoesNotRegisterBotServicesBypassingFactory()
     {
-        var configuration = BuildConfiguration(new Dictionary<string, string?>
-        {
-            ["Telegram:BotKey"] = "default",
-        });
-        var sender = new FakeTelegramSender();
-        var botInfo = new FakeTelegramBotInfoProvider();
-        var chats = new FakeTelegramChatService();
-        var services = new ServiceCollection()
-            .AddJoinRpgTelegram(configuration)
-            .AddSingleton<ITelegramSender>(sender)
-            .AddSingleton<ITelegramBotInfoProvider>(botInfo)
-            .AddSingleton<ITelegramChatService>(chats);
+        using var provider = BuildProvider(new Dictionary<string, string?>());
 
-        using var provider = services.BuildServiceProvider();
-
-        var factory = provider.GetRequiredService<ITelegramServiceFactory>();
-        factory.GetSender().ShouldBeSameAs(sender);
-        factory.GetBotInfo().ShouldBeSameAs(botInfo);
-        factory.GetChats().ShouldBeSameAs(chats);
+        provider.GetService<ITelegramSender>().ShouldBeNull();
+        provider.GetService<ITelegramBotInfoProvider>().ShouldBeNull();
+        _ = provider.GetRequiredService<ITelegramServiceFactory>();
     }
 
     private static ServiceProvider BuildProvider(Dictionary<string, string?> values)
@@ -162,49 +130,15 @@ public class TelegramServiceFactoryTest
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values)
         => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
-    private sealed class FactoryFixture
+    private static TelegramServiceFactory CreateFactory(string botKey)
+        => new(
+            Options.Create(new TelegramBotOptions { BotKey = botKey, Enabled = false }),
+            new ThrowingHttpClientFactory(),
+            NullLoggerFactory.Instance);
+
+    // Выключенный бот не создаёт HttpClient: фабрика лишь выбирает бота и собирает сервис.
+    private sealed class ThrowingHttpClientFactory : IHttpClientFactory
     {
-        public FactoryFixture(string botKey)
-        {
-            var services = new ServiceCollection()
-                .AddSingleton<ITelegramSender>(Sender)
-                .AddSingleton<ITelegramBotInfoProvider>(BotInfo)
-                .AddSingleton<ITelegramChatService>(Chats)
-                .BuildServiceProvider();
-            Factory = new TelegramServiceFactory(
-                Options.Create(new TelegramBotOptions { BotKey = botKey }),
-                services);
-        }
-
-        public FakeTelegramSender Sender { get; } = new();
-        public FakeTelegramBotInfoProvider BotInfo { get; } = new();
-        public FakeTelegramChatService Chats { get; } = new();
-
-        public TelegramServiceFactory Factory { get; }
-    }
-
-    private sealed class FakeTelegramSender : ITelegramSender
-    {
-        public Task<TelegramSendResult> SendAsync(
-            TelegramOutgoingMessage message,
-            CancellationToken cancellationToken = default)
-            => throw new NotSupportedException();
-    }
-
-    private sealed class FakeTelegramBotInfoProvider : ITelegramBotInfoProvider
-    {
-        public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
-            => throw new NotSupportedException();
-    }
-
-    private sealed class FakeTelegramChatService : ITelegramChatService
-    {
-        public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
-            => throw new NotSupportedException();
-
-        public Task<TelegramChatAccessResult> CheckAccessAsync(
-            PrimitiveTypes.TelegramChatId chatId,
-            CancellationToken cancellationToken = default)
-            => throw new NotSupportedException();
+        public HttpClient CreateClient(string name) => throw new NotSupportedException();
     }
 }

@@ -16,6 +16,6 @@ public class ChannelControlServiceFactory(ITelegramServiceFactory telegramServic
     {
         // chatId = 0 — некорректные настройки, проверять доступ некуда
         TelegramChannelSettings { ChatId.Id: 0 } => null,
-        TelegramChannelSettings telegram => new TelegramChannelControlService(telegram.ChatId, telegramServiceFactory.GetChats()),
+        TelegramChannelSettings telegram => new TelegramChannelControlService(telegram.ChatId, telegramServiceFactory.GetBotInfo()),
     };
 }

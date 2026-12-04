@@ -253,19 +253,30 @@ public class HealthCheckTelegramTest
         }
 
         public ITelegramSender GetSender(string? botKey = null) => throw new NotSupportedException();
-
-        public ITelegramChatService GetChats(string? botKey = null) => throw new NotSupportedException();
     }
 
-    private sealed class StubTelegramBotInfoProvider(TelegramBotInfoResult result) : ITelegramBotInfoProvider
+    private abstract class GetMeOnlyBotInfoProvider : ITelegramBotInfoProvider
     {
-        public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
+        public abstract Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default);
+
+        public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<TelegramChatAccessResult> CheckAccessAsync(
+            PrimitiveTypes.TelegramChatId chatId,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+    }
+
+    private sealed class StubTelegramBotInfoProvider(TelegramBotInfoResult result) : GetMeOnlyBotInfoProvider
+    {
+        public override Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
             => Task.FromResult(result);
     }
 
-    private sealed class HangingTelegramBotInfoProvider : ITelegramBotInfoProvider
+    private sealed class HangingTelegramBotInfoProvider : GetMeOnlyBotInfoProvider
     {
-        public async Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
+        public override async Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
         {
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
             throw new UnreachableException();

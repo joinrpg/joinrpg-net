@@ -29,17 +29,18 @@ public class ChannelControlServiceFactoryTest
 
     private sealed class FakeTelegramServiceFactory : ITelegramServiceFactory
     {
-        private readonly FakeTelegramChatService chats = new();
+        private readonly FakeTelegramBotInfoProvider botInfo = new();
 
         public ITelegramSender GetSender(string? botKey = null) => throw new NotSupportedException();
 
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
-
-        public ITelegramChatService GetChats(string? botKey = null) => chats;
+        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => botInfo;
     }
 
-    private sealed class FakeTelegramChatService : ITelegramChatService
+    private sealed class FakeTelegramBotInfoProvider : ITelegramBotInfoProvider
     {
+        public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<TelegramBotInfoResult>(new TelegramBotInfoDisabled());
+
         public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<TelegramRecentChatsResult>(new TelegramRecentChatsDisabled());
 

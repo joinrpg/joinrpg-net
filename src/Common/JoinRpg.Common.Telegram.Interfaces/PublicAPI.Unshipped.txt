@@ -1,16 +1,14 @@
 #nullable enable
 JoinRpg.Common.Telegram.ITelegramBotInfoProvider
+JoinRpg.Common.Telegram.ITelegramBotInfoProvider.CheckAccessAsync(JoinRpg.Common.PrimitiveTypes.TelegramChatId! chatId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JoinRpg.Common.Telegram.TelegramChatAccessResult!>!
 JoinRpg.Common.Telegram.ITelegramBotInfoProvider.GetMeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JoinRpg.Common.Telegram.TelegramBotInfoResult!>!
-JoinRpg.Common.Telegram.ITelegramChatService
-JoinRpg.Common.Telegram.ITelegramChatService.CheckAccessAsync(JoinRpg.Common.PrimitiveTypes.TelegramChatId! chatId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JoinRpg.Common.Telegram.TelegramChatAccessResult!>!
-JoinRpg.Common.Telegram.ITelegramChatService.GetRecentChatsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JoinRpg.Common.Telegram.TelegramRecentChatsResult!>!
+JoinRpg.Common.Telegram.ITelegramBotInfoProvider.GetRecentChatsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JoinRpg.Common.Telegram.TelegramRecentChatsResult!>!
 JoinRpg.Common.Telegram.ITelegramHtmlPreparer
 JoinRpg.Common.Telegram.ITelegramHtmlPreparer.Prepare(string! html) -> JoinRpg.Common.PrimitiveTypes.TelegramHtmlString!
 JoinRpg.Common.Telegram.ITelegramSender
 JoinRpg.Common.Telegram.ITelegramSender.SendAsync(JoinRpg.Common.Telegram.TelegramOutgoingMessage! message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JoinRpg.Common.Telegram.TelegramSendResult!>!
 JoinRpg.Common.Telegram.ITelegramServiceFactory
 JoinRpg.Common.Telegram.ITelegramServiceFactory.GetBotInfo(string? botKey = null) -> JoinRpg.Common.Telegram.ITelegramBotInfoProvider!
-JoinRpg.Common.Telegram.ITelegramServiceFactory.GetChats(string? botKey = null) -> JoinRpg.Common.Telegram.ITelegramChatService!
 JoinRpg.Common.Telegram.ITelegramServiceFactory.GetSender(string? botKey = null) -> JoinRpg.Common.Telegram.ITelegramSender!
 JoinRpg.Common.Telegram.TelegramBotChat
 JoinRpg.Common.Telegram.TelegramBotChat.<Clone>$() -> JoinRpg.Common.Telegram.TelegramBotChat!

@@ -226,7 +226,7 @@ public class TelegramHtmlPreparerTest
             text,
             TelegramTextFormat.Html);
 
-        var result = await provider.GetRequiredService<ITelegramSender>().SendAsync(message);
+        var result = await provider.GetRequiredService<ITelegramServiceFactory>().GetSender().SendAsync(message);
 
         result.ShouldBe(new TelegramSendSucceeded(456));
         var request = handler.Requests.ShouldHaveSingleItem();

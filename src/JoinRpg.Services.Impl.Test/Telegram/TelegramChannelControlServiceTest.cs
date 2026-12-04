@@ -17,7 +17,7 @@ public class TelegramChannelControlServiceTest
         TelegramChatAccessStatus telegramStatus,
         ChannelAccessStatus expectedStatus)
     {
-        var chats = new FakeTelegramChatService(new TelegramChatAccessSucceeded(telegramStatus));
+        var chats = new FakeTelegramBotInfoProvider(new TelegramChatAccessSucceeded(telegramStatus));
         var service = new TelegramChannelControlService(ChatId, chats);
 
         var result = await service.CheckAccess(CancellationToken.None);
@@ -29,7 +29,7 @@ public class TelegramChannelControlServiceTest
     [Fact]
     public async Task CheckAccess_Disabled_MapsToUnknownNotSuccess()
     {
-        var chats = new FakeTelegramChatService(new TelegramChatAccessDisabled());
+        var chats = new FakeTelegramBotInfoProvider(new TelegramChatAccessDisabled());
         var service = new TelegramChannelControlService(ChatId, chats);
 
         var result = await service.CheckAccess(CancellationToken.None);
@@ -41,7 +41,7 @@ public class TelegramChannelControlServiceTest
     [Fact]
     public async Task CheckAccess_Failure_MapsToUnknownWithDescription()
     {
-        var chats = new FakeTelegramChatService(new TelegramChatAccessFailed(
+        var chats = new FakeTelegramBotInfoProvider(new TelegramChatAccessFailed(
             new TelegramError(TelegramErrorKind.TemporaryUnavailable, 500, null, "Server unavailable", null)));
         var service = new TelegramChannelControlService(ChatId, chats);
 
@@ -51,9 +51,12 @@ public class TelegramChannelControlServiceTest
         result.Reason.ShouldBe("Server unavailable");
     }
 
-    private sealed class FakeTelegramChatService(TelegramChatAccessResult result) : ITelegramChatService
+    private sealed class FakeTelegramBotInfoProvider(TelegramChatAccessResult result) : ITelegramBotInfoProvider
     {
         public TelegramChatId? ChatId { get; private set; }
+
+        public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
 
         public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
             => throw new NotSupportedException();

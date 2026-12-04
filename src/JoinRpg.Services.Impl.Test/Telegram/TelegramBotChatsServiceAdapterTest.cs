@@ -13,7 +13,7 @@ public class TelegramBotChatsServiceAdapterTest
     [Fact]
     public async Task GetBotChats_Success_MapsBotNameAndChats()
     {
-        var chats = new FakeTelegramChatService(new TelegramRecentChatsSucceeded([
+        var chats = new FakeTelegramBotInfoProvider(new TelegramRecentChatsSucceeded([
             new NeutralTelegramBotChat(new TelegramChatId(-100), "Channel", TelegramChatKind.Channel),
             new NeutralTelegramBotChat(new TelegramChatId(-200), "Group", TelegramChatKind.Group),
         ]));
@@ -32,7 +32,7 @@ public class TelegramBotChatsServiceAdapterTest
     [Fact]
     public async Task GetBotChats_Disabled_MapsToDisabledEvenWhenBotNameExists()
     {
-        var chats = new FakeTelegramChatService(new TelegramRecentChatsDisabled());
+        var chats = new FakeTelegramBotInfoProvider(new TelegramRecentChatsDisabled());
         var service = CreateService(chats);
 
         var result = await service.GetBotChats(CancellationToken.None);
@@ -44,7 +44,7 @@ public class TelegramBotChatsServiceAdapterTest
     [Fact]
     public async Task GetBotChats_Failure_ThrowsWithTelegramDescription()
     {
-        var chats = new FakeTelegramChatService(new TelegramRecentChatsFailed(
+        var chats = new FakeTelegramBotInfoProvider(new TelegramRecentChatsFailed(
             new TelegramError(TelegramErrorKind.AuthenticationFailed, 401, 401, "Unauthorized", null)));
         var service = CreateService(chats);
 
@@ -57,7 +57,7 @@ public class TelegramBotChatsServiceAdapterTest
     [Fact]
     public async Task GetBotChats_PassesCanceledTokenToChatService()
     {
-        var chats = new FakeTelegramChatService(new TelegramRecentChatsDisabled());
+        var chats = new FakeTelegramBotInfoProvider(new TelegramRecentChatsDisabled());
         var service = CreateService(chats);
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
@@ -67,7 +67,7 @@ public class TelegramBotChatsServiceAdapterTest
         chats.CancellationToken.ShouldBe(cancellation.Token);
     }
 
-    private static TelegramBotChatsServiceAdapter CreateService(ITelegramChatService chats)
+    private static TelegramBotChatsServiceAdapter CreateService(ITelegramBotInfoProvider chats)
         => new(
             new FakeTelegramServiceFactory(chats),
             Options.Create(new TelegramLoginOptions
@@ -77,9 +77,12 @@ public class TelegramBotChatsServiceAdapterTest
                 BotSecret = "secret",
             }));
 
-    private sealed class FakeTelegramChatService(TelegramRecentChatsResult result) : ITelegramChatService
+    private sealed class FakeTelegramBotInfoProvider(TelegramRecentChatsResult result) : ITelegramBotInfoProvider
     {
         public CancellationToken CancellationToken { get; private set; }
+
+        public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
 
         public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
         {
@@ -93,13 +96,11 @@ public class TelegramBotChatsServiceAdapterTest
             => throw new NotSupportedException();
     }
 
-    private sealed class FakeTelegramServiceFactory(ITelegramChatService chats) : ITelegramServiceFactory
+    private sealed class FakeTelegramServiceFactory(ITelegramBotInfoProvider botInfo) : ITelegramServiceFactory
     {
         public ITelegramSender GetSender(string? botKey = null) => throw new NotSupportedException();
 
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
-
-        public ITelegramChatService GetChats(string? botKey = null) => chats;
+        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => botInfo;
     }
 }
 #pragma warning restore CS0618

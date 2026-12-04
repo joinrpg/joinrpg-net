@@ -36,13 +36,10 @@ public class TelegramAdapterRegistrationTest
     {
         private readonly ITelegramSender sender = new FakeTelegramSender();
         private readonly ITelegramBotInfoProvider botInfo = new FakeTelegramBotInfoProvider();
-        private readonly ITelegramChatService chats = new FakeTelegramChatService();
 
         public ITelegramSender GetSender(string? botKey = null) => sender;
 
         public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => botInfo;
-
-        public ITelegramChatService GetChats(string? botKey = null) => chats;
     }
 
     private sealed class FakeTelegramSender : ITelegramSender
@@ -57,10 +54,7 @@ public class TelegramAdapterRegistrationTest
     {
         public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<TelegramBotInfoResult>(new TelegramBotInfoDisabled());
-    }
 
-    private sealed class FakeTelegramChatService : ITelegramChatService
-    {
         public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<TelegramRecentChatsResult>(new TelegramRecentChatsDisabled());
 

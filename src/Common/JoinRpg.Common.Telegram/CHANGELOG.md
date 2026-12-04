@@ -6,6 +6,7 @@
 
 ### Добавлено
 - Первый выпуск: `AddJoinRpgTelegram`, фабрика одного default-бота по `botKey`, отправка без собственного retry, bot info, discovery и проверка доступа чатов, явная подготовка Telegram HTML, HTTP/SOCKS proxy, логи и метрики.
+- В DI регистрируются только `ITelegramServiceFactory` и `ITelegramHtmlPreparer`; sender и bot info создаёт фабрика, поэтому выбор бота по `botKey` нельзя обойти прямым внедрением.
 - Runtime-зависимость Telegram.Bot сохранена, но её compile assets не передаются потребителям; публичный API использует только нейтральные контракты.
 
 ### Изменено

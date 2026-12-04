@@ -57,13 +57,16 @@ services.AddJoinRpgTelegram(builder.Configuration);
 var factory = serviceProvider.GetRequiredService<ITelegramServiceFactory>();
 ITelegramSender sender = factory.GetSender();
 ITelegramBotInfoProvider botInfo = factory.GetBotInfo("default");
-ITelegramChatService chats = factory.GetChats();
 ```
 
-Все три метода принимают `string? botKey = null`. `null` или пустая строка выбирает default-бота;
+Оба метода принимают `string? botKey = null`. `null` или пустая строка выбирает default-бота;
 непустой ключ должен ordinal case-sensitive совпадать с `Telegram:BotKey`, иначе фабрика выбрасывает
 `ArgumentException` до сетевого вызова. В первой версии настроен один бот; неизвестный ключ не
 подменяется default-ботом.
+
+`AddJoinRpgTelegram` регистрирует в DI только `ITelegramServiceFactory` и `ITelegramHtmlPreparer`:
+`ITelegramSender` и `ITelegramBotInfoProvider` напрямую не внедряются, чтобы выбор бота нельзя было
+обойти. В тестах потребителей подменяйте фабрику.
 
 ## Отправка
 
@@ -160,7 +163,7 @@ if (result is TelegramBotInfoSucceeded succeeded)
 ## Недавние чаты и права публикации
 
 ```csharp
-TelegramRecentChatsResult recent = await factory.GetChats().GetRecentChatsAsync(cancellationToken);
+TelegramRecentChatsResult recent = await factory.GetBotInfo().GetRecentChatsAsync(cancellationToken);
 if (recent is TelegramRecentChatsSucceeded succeeded)
 {
     foreach (TelegramBotChat chat in succeeded.Chats)
@@ -169,7 +172,7 @@ if (recent is TelegramRecentChatsSucceeded succeeded)
     }
 }
 
-TelegramChatAccessResult access = await factory.GetChats().CheckAccessAsync(chatId, cancellationToken);
+TelegramChatAccessResult access = await factory.GetBotInfo().CheckAccessAsync(chatId, cancellationToken);
 if (access is TelegramChatAccessSucceeded accessSucceeded)
 {
     TelegramChatAccessStatus status = accessSucceeded.Status;

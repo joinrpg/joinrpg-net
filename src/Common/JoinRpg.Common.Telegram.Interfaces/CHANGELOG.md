@@ -5,5 +5,5 @@
 ## Не выпущено
 
 ### Добавлено
-- Первый выпуск: нейтральные контракты фабрики по `botKey`, отправки сообщений, bot info, discovery и проверки доступа чатов, явной подготовки HTML; структурные результаты и ошибки с `RetryAfter`, без типов Telegram.Bot.
+- Первый выпуск: нейтральные контракты фабрики по `botKey`, отправки сообщений (`ITelegramSender`), сведений о боте и его чатах (`ITelegramBotInfoProvider`: `getMe`, discovery, проверка доступа), явной подготовки HTML; структурные результаты и ошибки с `RetryAfter`, без типов Telegram.Bot.
 - Нейтральные `TelegramBotOptions`/`TelegramProxyOptions` и общий `TelegramDiagnostics.MeterName`, доступный потребителям телеметрии без ссылки на реализацию.

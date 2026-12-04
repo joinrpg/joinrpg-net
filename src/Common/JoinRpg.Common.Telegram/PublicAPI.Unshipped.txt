@@ -1,5 +1,3 @@
 #nullable enable
 JoinRpg.Common.Telegram.Registration
-JoinRpg.Common.Telegram.TelegramHttpClientFactory
 static JoinRpg.Common.Telegram.Registration.AddJoinRpgTelegram(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static JoinRpg.Common.Telegram.TelegramHttpClientFactory.Create(JoinRpg.Common.Telegram.TelegramProxyOptions? options) -> System.Net.Http.HttpClient?

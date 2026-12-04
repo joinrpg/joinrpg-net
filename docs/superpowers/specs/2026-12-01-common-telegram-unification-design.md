@@ -167,7 +167,6 @@ public interface ITelegramServiceFactory
 {
     ITelegramSender GetSender(string? botKey = null);
     ITelegramBotInfoProvider GetBotInfo(string? botKey = null);
-    ITelegramChatService GetChats(string? botKey = null);
 }
 ```
 
@@ -177,6 +176,9 @@ public interface ITelegramServiceFactory
 - В первой версии настроен один бот, но все новые потребители получают сервисы через эту фабрику. При
   появлении мультибота сигнатуры прикладных вызовов не изменятся.
 - Фабрика не кэширует прикладные состояния и не создаёт скрытые дополнительные HTTP-клиенты.
+- Фабрика сама создаёт sender и bot info из options бота и `IHttpClientFactory`. Эти сервисы не
+  регистрируются в DI напрямую: иначе потребитель мог бы внедрить их в обход `botKey`, а фабрика не
+  смогла бы попросить у контейнера сервис конкретного бота.
 - `ITelegramHtmlPreparer` не зависит от бота и регистрируется отдельно.
 
 ### Отправка
@@ -252,17 +254,22 @@ public enum TelegramTextFormat
 
 Техническое описание не считается локализованной UI-строкой. Приложения сами формируют русские сообщения.
 
-### Bot info
+### Bot info, discovery чатов и права публикации
 
-Отдельный `ITelegramBotInfoProvider` с `GetMeAsync(CancellationToken)` возвращает собственный результат:
-`TelegramBotInfo` (id, username) при успехе, Disabled либо тот же `TelegramError`. Он не входит в
-`ITelegramSender`, чтобы send-only fake не реализовывал ненужный метод.
+Сведения о боте и его чатах объединены в `ITelegramBotInfoProvider`. Он отделён от
+`ITelegramSender`, чтобы send-only fake не реализовывал ненужные методы. Отдельного сервиса чатов нет:
+все три метода — запросы сведений, а не отправка. Discovery при этом не безобиден: он читает общую очередь
+updates и сохраняет `allowed_updates=[my_chat_member]` как настройку бота, поэтому несовместим с
+webhook/polling — это явно указано в XML-документации метода.
 
-### Discovery чатов и права публикации
+`GetMeAsync(CancellationToken)` возвращает собственный результат: `TelegramBotInfo` (id, username) при
+успехе, Disabled либо тот же `TelegramError`.
 
 ```csharp
-public interface ITelegramChatService
+public interface ITelegramBotInfoProvider
 {
+    Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default);
+
     Task<TelegramRecentChatsResult> GetRecentChatsAsync(
         CancellationToken cancellationToken = default);
 
@@ -394,8 +401,8 @@ Health registration `AddJoinRpgTelegramHealthCheck()` находится в WebI
 - Все send-потребители постепенно переводятся на новый sender; временный адаптер позволяет не менять
   уведомления, рекламу и бюджетный отчёт одним большим PR.
 - `TelegramChannelControlService` остаётся постоянным доменным адаптером: он переводит нейтральный
-  `ITelegramChatService` в `IChannelControlService` и потому **не помечается Obsolete**. Старая реализация
-  прямых Bot API-вызовов заменяется общим сервисом чатов.
+  `ITelegramBotInfoProvider.CheckAccessAsync` в `IChannelControlService` и потому **не помечается Obsolete**. Старая реализация
+  прямых Bot API-вызовов заменяется общим `ITelegramBotInfoProvider`.
 - Cancellation пробрасывается через `TelegramSenderJobService` и другие вызовы вместо `CancellationToken.None`.
 - HTML-preparer вызывается над финальным сообщением до отправки. Старый скрытый вызов `SanitizeHtml` из
   transport удаляется.
@@ -433,7 +440,8 @@ legacy channel-код не должен сохранять параллельн�
   сетевой сбой, timeout, caller cancellation и неожиданное исключение.
 - Options/DI: Disabled, полные/частичные credentials, proxy, отсутствие секретов в логах, один default bot.
 - Фабрика: null/пустой и совпадающий `botKey`, несовпадающий/неизвестный ключ с исключением до HTTP,
-  получение всех трёх типов сервисов и сохранение ключа через временный JoinRpg-адаптер.
+  получение обоих типов сервисов, отсутствие их прямой регистрации в DI и сохранение ключа через
+  временный JoinRpg-адаптер.
 - Чаты: точные параметры `getUpdates` без offset, фильтрация private/other updates, последний статус,
   дедупликация, fallback названия; `getChat`/`getChatMember`, права канала/группы, NotMember, Disabled,
   transport failure и cancellation.

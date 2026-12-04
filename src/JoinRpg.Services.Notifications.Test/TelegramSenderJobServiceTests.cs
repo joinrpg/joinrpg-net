@@ -192,8 +192,6 @@ public class TelegramSenderJobServiceTests
         }
 
         public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
-
-        public ITelegramChatService GetChats(string? botKey = null) => throw new NotSupportedException();
     }
 
     private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString? result = null) : ITelegramHtmlPreparer

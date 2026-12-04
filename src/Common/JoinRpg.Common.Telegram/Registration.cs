@@ -22,9 +22,6 @@ public static class Registration
                 serviceProvider.GetRequiredService<IOptions<TelegramBotOptions>>().Value.Proxy,
                 serviceProvider.GetRequiredService<ILogger<TelegramServiceFactory>>()));
 
-        _ = services.AddTransient<ITelegramSender, TelegramSender>();
-        _ = services.AddTransient<ITelegramBotInfoProvider, TelegramBotInfoProvider>();
-        _ = services.AddTransient<ITelegramChatService, TelegramChatService>();
         _ = services.AddTransient<ITelegramServiceFactory, TelegramServiceFactory>();
         _ = services.AddSingleton<ITelegramHtmlPreparer, TelegramHtmlPreparer>();
 

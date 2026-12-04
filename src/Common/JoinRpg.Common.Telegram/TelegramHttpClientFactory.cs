@@ -3,21 +3,11 @@ using Microsoft.Extensions.Logging;
 
 namespace JoinRpg.Common.Telegram;
 
-public static class TelegramHttpClientFactory
+internal static class TelegramHttpClientFactory
 {
-    internal const string HttpClientName = "JoinRpg.Common.Telegram";
+    public const string HttpClientName = "JoinRpg.Common.Telegram";
 
-    public static HttpClient? Create(TelegramProxyOptions? options)
-    {
-        if (options is null)
-        {
-            return null;
-        }
-
-        return new HttpClient(CreateHandler(options));
-    }
-
-    internal static HttpClientHandler CreateHandler(TelegramProxyOptions? options, ILogger? logger = null)
+    public static HttpClientHandler CreateHandler(TelegramProxyOptions? options, ILogger? logger = null)
     {
         var handler = new HttpClientHandler();
         if (options is null)
