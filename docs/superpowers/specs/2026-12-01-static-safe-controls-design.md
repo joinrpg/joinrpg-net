@@ -4,6 +4,13 @@
 Статус: одобрено
 Issue: joinrpg/joinrpg-net#6341
 
+> **Поправка (2026-12-04).** Исходная посылка «биндер ищет `Email` или `Input.Email`» неверна:
+> `[SupplyParameterFromForm] Input` связывает только `Input.Email`. Реализация по этому дизайну
+> рендерила голые имена, и вход/регистрация в IdPortal перестали работать. Исправлено: в режиме
+> `Static` форма каскадирует `InputNameScope.ExpressionPath` — имя поля = полный путь выражения
+> привязки, как у штатного `InputText`. Места ниже, где сказано про «снятие префиксов» и «сырые
+> имена», исправлены.
+
 ## Почему
 
 Страницы `/Account/*` IdPortal — статический Blazor SSR (без `@rendermode`), формы постятся
@@ -16,8 +23,9 @@ Common.WebComponents, но формовые контролы считались 
   (`RendererInfo.IsInteractive`), на статической странице форма не рендерится вовсе. Гейт
   существует потому, что каскадируемый `InputNameScope` префиксует имена полей
   (`{FormName}.{Property}`), а префиксные имена ломают `[SupplyParameterFromForm]`-биндинг
-  (биндер ищет `Email` или `Input.Email`, но не `external-login-confirmation.RulesApproved`).
-  Гейт и префиксы — пара: статик-режим должен снимать оба.
+  (биндер ищет `Input.Email` — путь от параметра, — но не `external-login-confirmation.RulesApproved`
+  и не голое `Email`). Гейт и префиксы — пара: статик-режим снимает гейт и заменяет префикс
+  формы путём выражения привязки.
 - **`CheckboxInput`** — уже статик-безопасен для постинга: пара checkbox(`value="true"`) +
   hidden(`false`) — классическая MVC-схема, созданная именно для постинга без JS (комментарий
   в файле). `@onchange` в статическом SSR не рендерится — инертен, не вреден. Статически не
@@ -64,7 +72,7 @@ PR #6340 (ветка `vk-login-unify`), затем `Login.razor`/`Register.razor
 Рассмотрены три, выбран **A** (пользователь):
 
 - **A. Режим `Static` на существующих контролах.** `JoinEditForm.Static` снимает гейт и
-  префиксы; `JoinTextInput` += `Type`; `CheckboxInput` — только тесты/документация. Один API;
+  заменяет префиксы путём привязки; `JoinTextInput` += `Type`; `CheckboxInput` — только тесты/документация. Один API;
   страница может позже стать интерактивной снятием флага (в интерактивном режиме имена в
   биндинге не участвуют — работает EditContext).
 - **B. Отдельный `JoinStaticForm`.** Не трогает `JoinEditForm`, но дублирует всю
@@ -80,8 +88,9 @@ PR #6340 (ветка `vk-login-unify`), затем `Login.razor`/`Register.razor
 `Static = true`:
 
 - Содержимое рендерится без `JoinInteractiveGate` — форма доступна в статическом SSR.
-- `InputNameScope` **не** каскадируется: поля сохраняют «сырые» имена свойств
-  (`Email`, `RulesApproved`), которые биндятся через `[SupplyParameterFromForm]`.
+- Каскадируется `InputNameScope.ExpressionPath`: имя поля — полный путь выражения привязки
+  (`Input.Email`, `Input.RulesApproved`), как у `InputText`; только так поле свяжется
+  через `[SupplyParameterFromForm]`. Явный `Name` должен содержать путь сам (`Input.ProviderName`).
 - `method="post"` рендерится принудительно (атрибут после `@attributes`, перекрывает
   переданный caller'ом): статик-форма с GET — почти всегда ошибка. Задокументировать.
 - `FormName` остаётся обязательным (требование статического SSR к EditForm).
@@ -134,7 +143,7 @@ XML-doc параметра: режим только для нативного/en
 
 - bUnit `JoinEditFormTest` (умеет `SetRendererInfo(isInteractive: false)`):
   - `Static` + неинтерактивный рендерер → `<form>` рендерится, заглушки нет;
-  - имя поля ребёнка без префикса (`Email`, не `Login.Email`);
+  - имя поля ребёнка — путь привязки (`Input.Email`, не `Login.Email` и не `Email`);
   - `method="post"` присутствует;
   - `Static=false` — существующие тесты не меняются (гейт + префикс).
 - bUnit `JoinTextInputTest`: `Type=Password/Email/Hidden` рендерится в нижнем регистре; default `Text` → `text`.

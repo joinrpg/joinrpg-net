@@ -7,7 +7,7 @@
 
     Статик-безопасен: в статическом SSR обработчик @onchange не рендерится, а пара checkbox+hidden
     постится нативно, поэтому контрол пригоден для статических форм (в т.ч. внутри JoinEditForm Static).
-    Для постинга нужен @bind-Value: ValueExpression даёт имя поля.
+    Для постинга нужен @bind-Value: ValueExpression даёт имя поля (в JoinEditForm Static — полный путь, Input.RulesApproved).
 *@
 <input type="checkbox" id="@inputId" name="@EffectiveName" value="true" @onchange="UpdateValue" checked="@internalValue" @attributes="AdditionalAttributes"/>
 <input type="hidden" name="@EffectiveName" value="@(IsDisabled && internalValue ? "true" : "false")" />
@@ -42,7 +42,7 @@
     [CascadingParameter]
     private InputNameScope? NameScope { get; set; }
 
-    private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, FieldIdentifier);
+    private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, FieldIdentifier, ValueExpression);
 
     protected internal FieldIdentifier FieldIdentifier { get; set; }
 

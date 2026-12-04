@@ -9,8 +9,8 @@
 
 ### Добавлено
 - `JoinEditForm`: параметр `Static` — режим статической SSR-формы: содержимое рендерится без гейта
-  интерактивности, имена полей не префиксуются (биндинг `[SupplyParameterFromForm]`),
-  `method="post"` принудительно. ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
+  интерактивности, имя поля — полный путь привязки (`Input.Email`, как у `InputText`; по нему
+  связывает поля `[SupplyParameterFromForm]`), `method="post"` принудительно. ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
 - `JoinTextInput`: параметр `Type` — тип поля (enum `TextInputType`: `Text`/`Email`/`Password`/`Hidden`,
   по умолчанию `Text`). ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
 - `JoinTable` — таблица с настройками `Bordered`, `Hover`, `Responsive` (прокрутка широкой таблицы); `JoinItemsTable<TItem>` — таблица по коллекции: `Items`, `ItemTemplate`, `EmptyContent`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))

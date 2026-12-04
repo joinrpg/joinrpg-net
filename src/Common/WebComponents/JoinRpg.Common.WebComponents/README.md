@@ -58,8 +58,12 @@ Bootstrap 3 пакет не приносит. На его CSS рассчитан
 Статические страницы (без `@rendermode`, формы постятся нативно или enhanced, биндинг через
 `[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton`, `FormRow`,
 `FormRowFor`, `JoinErrorMessage`, `CheckboxInput`, `JoinTextInput` и `JoinEditForm` с
-`Static="true"` (рендерится без гейта интерактивности и без префиксов имён полей,
-`method="post"` принудительно). Остальные поля ввода на статических страницах не проверялись.
+`Static="true"` (рендерится без гейта интерактивности, `method="post"` принудительно). Внутри
+такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,
+как у штатного `InputText`: только так `[SupplyParameterFromForm] Input` его свяжет. Явный `Name`
+(например, у `JoinTextInput`) должен содержать этот путь сам. Путь выводится только из цепочки
+свойств: привязка через индексатор (`Input.Items[0].Name`) не поддерживается. Остальные поля ввода на статических
+страницах не проверялись.
 `JoinEditForm` без `Static` требует интерактивности: его содержимое за `JoinInteractiveGate`
 и на статической странице не отрендерится.
 

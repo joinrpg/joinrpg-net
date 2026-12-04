@@ -68,7 +68,7 @@
     [CascadingParameter]
     private InputNameScope? NameScope { get; set; }
 
-    private string? EffectiveName => InputNameScope.Resolve(explicitName: null, NameScope, FieldIdentifier);
+    private string? EffectiveName => InputNameScope.Resolve(explicitName: null, NameScope, FieldIdentifier, ValueExpression);
 
     private FieldIdentifier FieldIdentifier { get; set; }
     private string internalValue = "";

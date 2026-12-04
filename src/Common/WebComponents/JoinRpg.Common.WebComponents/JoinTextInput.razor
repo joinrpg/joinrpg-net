@@ -108,7 +108,7 @@ else
         _ => "text",
     };
 
-    private string? InputName => InputNameScope.Resolve(Name, NameScope, FieldIdentifier);
+    private string? InputName => InputNameScope.Resolve(Name, NameScope, FieldIdentifier, ValueExpression);
 
     private string internalValue = "";
     private string? inputId;

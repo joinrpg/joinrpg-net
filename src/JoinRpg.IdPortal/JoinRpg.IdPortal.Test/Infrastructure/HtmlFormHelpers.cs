@@ -45,6 +45,21 @@ public static class HtmlFormHelpers
         return result;
     }
 
+    /// <summary>
+    /// Заполняет поле, как пользователь в браузере: только если форма его отрендерила. Простое присваивание
+    /// по индексу молча добавило бы поле, которого на странице нет, и спрятало бы сломанное имя поля
+    /// (так после #6340 тесты не заметили, что вход постит Email вместо Input.Email).
+    /// </summary>
+    public static void Fill(this Dictionary<string, string?> fields, string name, string? value)
+    {
+        if (!fields.ContainsKey(name))
+        {
+            throw new InvalidOperationException(
+                $"В форме нет поля «{name}», есть: {string.Join(", ", fields.Keys)}");
+        }
+        fields[name] = value;
+    }
+
     public static string? GetAntiForgeryToken(this HtmlDocument doc)
     {
         var node = doc.DocumentNode.SelectSingleNode("//input[@name='__RequestVerificationToken']");
