@@ -67,7 +67,7 @@ internal sealed class InputNameScope
         if (node is not (null or ConstantExpression))
         {
             throw new ArgumentException(
-                $"Имя поля статической формы выводится только из цепочки свойств, а не из «{valueExpression}». Задайте Name явно.",
+                $"Имя поля статической формы выводится только из цепочки свойств (без индексаторов), а не из «{valueExpression}».",
                 nameof(valueExpression));
         }
         return string.Join('.', members);
