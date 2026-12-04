@@ -56,12 +56,7 @@ public class CharacterController(
 
         var plots = await characterPlotViewService.GetPlotsForCharacter(character.GetId());
 
-        // Загрузка данных для рендерера — дорогая (персонажи проекта с заявками и игроками, #4992),
-        // поэтому платим за неё только когда вводные реально показываются: пустой список — значит
-        // доступа к сюжету нет и разворачивать нечего.
-        var linkRenderer = plots.Count > 0
-            ? await linkRendererFactory.Load(new ProjectIdentification(character.ProjectId))
-            : JoinrpgMarkdownLinkRendererFactory.NoDirectives;
+        var linkRenderer = await linkRendererFactory.Load(new ProjectIdentification(character.ProjectId), plots);
 
         var characterInfo = await characterInfoRepository.GetCharacterInfo(character.GetId());
 

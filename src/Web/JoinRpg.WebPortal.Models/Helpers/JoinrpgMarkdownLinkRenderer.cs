@@ -1,5 +1,4 @@
-using JoinRpg.DataModel;
-using JoinRpg.Domain;
+using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Helpers;
 using JoinRpg.Markdown;
@@ -10,7 +9,7 @@ namespace JoinRpg.Web.Models.Helpers;
 
 public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
 {
-    private Project Project { get; }
+    private readonly IReadOnlyDictionary<int, CharacterLinkEntry> characters;
 
     public string[] LinkTypesToMatch { get; }
 
@@ -18,16 +17,17 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
     private readonly ProjectInfo projectInfo;
 
     private delegate void RenderFunc(HtmlRenderer renderer, string match, int index, string extra);
-    private delegate void CharRenderFunc(HtmlRenderer renderer, Character character, string extra);
-    private delegate void CharGroupRenderFunc(HtmlRenderer renderer, CharacterGroupInfo characterGroup, IReadOnlyCollection<Character> characters, string extra);
+    private delegate void CharRenderFunc(HtmlRenderer renderer, CharacterLinkEntry character, string extra);
+    private delegate void CharGroupRenderFunc(HtmlRenderer renderer, CharacterGroupInfo characterGroup, IReadOnlyCollection<CharacterLinkEntry> characters, string extra);
 
     /// <remarks>
     /// Создаётся только через <see cref="JoinrpgMarkdownLinkRendererFactory"/>: выбор способа
-    /// загрузки данных живёт там, а не у вызывающих.
+    /// загрузки данных живёт там, а не у вызывающих. <paramref name="characters"/> — только те
+    /// персонажи, на которых ссылаются директивы рендерируемых текстов.
     /// </remarks>
-    internal JoinrpgMarkdownLinkRenderer(Project project, ProjectInfo projectInfo)
+    internal JoinrpgMarkdownLinkRenderer(ProjectInfo projectInfo, IReadOnlyCollection<CharacterLinkEntry> characters)
     {
-        Project = project;
+        this.characters = characters.ToDictionary(c => c.Id.CharacterId);
         this.projectInfo = projectInfo;
         matches = new Dictionary
           <string, RenderFunc>
@@ -43,7 +43,7 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
         LinkTypesToMatch = [.. matches.Keys.Select(k => k[1..]).OrderByDescending(c => c.Length)];
     }
 
-    private void GroupListFunc(HtmlRenderer renderer, CharacterGroupInfo group, IReadOnlyCollection<Character> ch, string extra)
+    private void GroupListFunc(HtmlRenderer renderer, CharacterGroupInfo group, IReadOnlyCollection<CharacterLinkEntry> ch, string extra)
     {
         GroupHeader(renderer, group, extra);
         bool sep = false;
@@ -79,7 +79,7 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
         }
     }
 
-    private void GroupName(HtmlRenderer renderer, CharacterGroupInfo characterGroup, IReadOnlyCollection<Character> characters, string extra) => GroupLinkImpl(renderer, characterGroup, extra);
+    private void GroupName(HtmlRenderer renderer, CharacterGroupInfo characterGroup, IReadOnlyCollection<CharacterLinkEntry> characters, string extra) => GroupLinkImpl(renderer, characterGroup, extra);
 
     private static void GroupLinkImpl(HtmlRenderer renderer, CharacterGroupInfo group, string extra)
     {
@@ -94,7 +94,7 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
         }
     }
 
-    private void CharacterImpl(HtmlRenderer renderer, Character character, string extra)
+    private void CharacterImpl(HtmlRenderer renderer, CharacterLinkEntry character, string extra)
     {
         if (renderer.EnableHtmlForInline)
         {
@@ -116,25 +116,25 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
         }
     }
 
-    private static string GetPlayerString(Character character, ProjectInfo projectInfo, bool showContacts)
+    private static string GetPlayerString(CharacterLinkEntry character, ProjectInfo projectInfo, bool showContacts)
     {
         if (projectInfo.ProjectStatus == ProjectLifecycleStatus.Archived)
         {
             // Для архивных проектов не показывать контакты
             showContacts = false;
         }
-        return (character.CharacterType, character.ApprovedClaim?.Player) switch
+        return (character.CharacterType, character.ApprovedPlayer) switch
         {
             (CharacterType.NonPlayer, _) => "NPC",
             (CharacterType.Slot, _) => "шаблон",
             (CharacterType.Player, null) => "нет игрока",
-            (CharacterType.Player, User player) when showContacts => GetPlayerContacts(player),
-            (CharacterType.Player, User player) when !showContacts => player.GetDisplayName(),
+            (CharacterType.Player, PlayerContactsEntry player) when showContacts => GetPlayerContacts(player),
+            (CharacterType.Player, PlayerContactsEntry player) when !showContacts => player.DisplayName.DisplayName,
             _ => throw new NotImplementedException(),
         };
     }
 
-    internal static string GetPlayerContacts(User player)
+    internal static string GetPlayerContacts(PlayerContactsEntry player)
     {
         static string? GetContactLink(string contactName, Link? link)
         {
@@ -147,18 +147,18 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
 
         string?[] contacts = [
                 GetContactLink("Email", UserSocialLink.GetEmailUri(player.Email)),
-                GetContactLink("ВК", UserSocialLink.GetVKUri(player.Extra?.Vk)),
-                GetContactLink("Телеграм", UserSocialLink.GetTelegramUri(player.Extra?.Telegram))
+                GetContactLink("ВК", UserSocialLink.GetVKUri(player.Vk)),
+                GetContactLink("Телеграм", UserSocialLink.GetTelegramUri(player.Telegram))
                 ];
 
-        return $"{player.GetDisplayName()} ({contacts.JoinIfNotNullOrWhitespace(", ")})";
+        return $"{player.DisplayName.DisplayName} ({contacts.JoinIfNotNullOrWhitespace(", ")})";
     }
 
-    private static void CharacterLinkImpl(HtmlRenderer renderer, Character character, string extra)
+    private static void CharacterLinkImpl(HtmlRenderer renderer, CharacterLinkEntry character, string extra)
     {
         if (renderer.EnableHtmlForInline)
         {
-            renderer.Write($"<a href =\"/{character.ProjectId}/character/{character.CharacterId}\">");
+            renderer.Write($"<a href =\"/{character.Id.ProjectId.Value}/character/{character.Id.CharacterId}\">");
         }
         renderer.Write(extra == "" ? character.CharacterName : extra);
         if (renderer.EnableHtmlForInline)
@@ -224,12 +224,14 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
                 return;
             }
 
-            var groupsIds = group.AllChildGroupsIncludingThis;
-
-            IReadOnlyCollection<Character> ch = [
-                ..Project.CharacterGroups.Where(g => groupsIds.Contains(g.GetId())).SelectMany(g =>  g.GetOrderedCharacters().Where(chr => chr.IsActive)).Distinct()
+            // Группы — по возрастанию id, внутри группы — сохранённый порядок персонажей:
+            // так же, как раньше обходился EF-граф проекта.
+            IReadOnlyCollection<CharacterLinkEntry> ch = [
+                ..group.AllChildGroupsIncludingThis
+                    .OrderBy(g => g.CharacterGroupId)
+                    .SelectMany(g => GetOrderedActiveCharacters(g, projectInfo.GetGroupById(g.CharacterGroupId).ChildCharactersOrdering))
+                    .Distinct()
                     ];
-
 
             inner(renderer, group, ch, extra);
         };
@@ -239,8 +241,7 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
     {
         return (renderer, match, index, extra) =>
         {
-            var character = Project.Characters.SingleOrDefault(c => c.CharacterId == index);
-            if (character == null)
+            if (!characters.TryGetValue(index, out var character))
             {
                 Fail(renderer, match, index, extra);
             }
@@ -249,5 +250,18 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
                 inner(renderer, character, extra);
             }
         };
+    }
+
+    private IEnumerable<CharacterLinkEntry> GetOrderedActiveCharacters(CharacterGroupIdentification groupId, string? ordering)
+    {
+        var inGroup = characters.Values
+            .Where(c => c.IsActive && c.DirectGroupIds.Contains(groupId))
+            .Select(c => new OrderableCharacter(c));
+        return VirtualOrderContainerFacade.Create(inGroup, ordering).OrderedItems.Select(o => o.Character);
+    }
+
+    private sealed record class OrderableCharacter(CharacterLinkEntry Character) : IOrderableEntity
+    {
+        public int Id => Character.Id.CharacterId;
     }
 }

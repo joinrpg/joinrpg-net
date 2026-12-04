@@ -1,5 +1,6 @@
 using JoinRpg.Common.PrimitiveTypes;
 using Markdig;
+using Markdig.Renderers;
 using Microsoft.AspNetCore.Components;
 
 namespace JoinRpg.Markdown;
@@ -12,6 +13,8 @@ namespace JoinRpg.Markdown;
 /// </summary>
 public static class MarkDownRendererFacade
 {
+    private static readonly string[] entityLinkPrefixes = ["персонаж", "контакты", "группа", "список", "сеткаролей", "экспериментальнаятаблица"];
+
     private static readonly MarkdownPipeline markdownPipeline = CreatePipeline();
 
     private static MarkdownPipeline CreatePipeline()
@@ -21,7 +24,7 @@ public static class MarkDownRendererFacade
             .UseMediaLinks()
             .UseAutoLinks()
             .UsePipeTables()
-            .UseEntityLinker(["персонаж", "контакты", "группа", "список", "сеткаролей", "экспериментальнаятаблица"])
+            .UseEntityLinker(entityLinkPrefixes)
             .Build();
     }
 
@@ -73,6 +76,30 @@ public static class MarkDownRendererFacade
             return result[..^1];
         }
         return result;
+    }
+
+    /// <summary>
+    /// Директивы (<c>%персонаж12</c>, <c>%список3</c> и т.п.), которые встретятся при рендере текста.
+    /// </summary>
+    /// <remarks>
+    /// Разбор — тем же пайплайном, что и рендер, поэтому правила совпадают (директива только
+    /// после пробела, номер больше нуля и т.д.). Нужен, чтобы до рендера загрузить только те
+    /// данные, на которые текст действительно ссылается (#6351).
+    /// </remarks>
+    public static IReadOnlyCollection<EntityLink> ExtractEntityLinks(this MarkdownString? markdownString)
+    {
+        var collector = new CollectingLinkRenderer();
+        _ = PerformRender(markdownString, collector, Markdig.Markdown.ToPlainText);
+        return collector.Links;
+    }
+
+    private sealed class CollectingLinkRenderer : ILinkRenderer
+    {
+        public List<EntityLink> Links { get; } = [];
+
+        public string[] LinkTypesToMatch => entityLinkPrefixes;
+
+        public void Render(HtmlRenderer renderer, string match, int index, string extra) => Links.Add(new EntityLink(match, index));
     }
 
     private static string PerformRender(MarkdownString? markdownString, ILinkRenderer? linkRenderer,

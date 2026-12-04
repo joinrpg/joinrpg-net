@@ -15,7 +15,6 @@ internal sealed class FakeProjectRepository : IProjectRepository
     public void Dispose() { }
 
     public Task<Project> GetProjectAsync(int project) => throw new NotSupportedException();
-    public Task<Project> GetProjectForMarkdownRendering(ProjectIdentification projectId) => throw new NotSupportedException();
     public Task<CharacterGroup?> GetGroupAsync(CharacterGroupIdentification characterGroupId) => throw new NotSupportedException();
     public Task<CharacterGroup?> LoadGroupWithTreeAsync(int projectId, int? characterGroupId = null) => throw new NotSupportedException();
     public Task<IList<CharacterGroup>> LoadGroups(IReadOnlyCollection<CharacterGroupIdentification> groupIds) => throw new NotSupportedException();

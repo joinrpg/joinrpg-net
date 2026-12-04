@@ -7,25 +7,6 @@ public interface IProjectRepository : IDisposable
     [Obsolete("Используйте IProjectMetadataRepository.GetProjectMetadata")]
     Task<Project> GetProjectAsync(int project);
 
-    /// <summary>
-    /// Отдаёт EF-граф проекта, который нужен <c>JoinrpgMarkdownLinkRenderer</c> для директив
-    /// вида <c>%персонаж</c>, <c>%группа</c>, <c>%список</c>: персонажей проекта с их заявками,
-    /// игроками утверждённых заявок (их контакты печатает <c>%список</c>/<c>%контакты</c>) и группы.
-    /// Без него рендеринг грузит их лениво, по одному на персонажа (#4992).
-    /// </summary>
-    /// <remarks>
-    /// Метод существует только потому, что рендерер markdown завязан на EF-сущность <c>Project</c>,
-    /// и уйдёт вместе с этой завязкой — см. #4923.
-    ///
-    /// Единственный вызывающий — <c>JoinrpgMarkdownLinkRendererFactory</c>. Напрямую из
-    /// контроллеров и вьюмоделей звать его не нужно: они получают готовый <c>ILinkRenderer</c>,
-    /// а знание о том, какие данные рендереру нужны, живёт в фабрике.
-    ///
-    /// Раньше эту загрузку молча делал <c>IPlotRepository.GetPlotFolderAsync</c> — из-за чего её
-    /// платили и те страницы сюжетов, которым она не нужна.
-    /// </remarks>
-    Task<Project> GetProjectForMarkdownRendering(ProjectIdentification projectId);
-
     Task<CharacterGroup?> GetGroupAsync(CharacterGroupIdentification characterGroupId);
 
     Task<CharacterGroup?> LoadGroupWithTreeAsync(int projectId, int? characterGroupId = null);

@@ -1,53 +1,72 @@
 using JoinRpg.Data.Interfaces;
+using JoinRpg.Data.Interfaces.Characters;
+using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.Markdown;
 
 namespace JoinRpg.Web.Models.Helpers;
 
 /// <summary>
 /// Единственное место, которое знает, какие данные нужны <see cref="JoinrpgMarkdownLinkRenderer"/>,
-/// и как их загрузить. До неё каждый вызывающий грузил EF-граф проекта сам и передавал во вьюмодель
-/// сущность <c>Project</c> — способы разъезжались, а вьюмодели сюжетов из-за этого зависели от EF.
+/// и как их загрузить.
 /// </summary>
 /// <remarks>
-/// <see cref="Load"/> — дорогой запрос (все персонажи проекта с заявками и игроками утверждённых
-/// заявок), поэтому звать его нужно только там, где текст вводных действительно рендерится.
-/// Следующий шаг — сканировать текст на директивы и грузить граф только при попадании; тогда эта
-/// цена останется у считанных проектов, которые директивами реально пользуются.
-///
-/// Фабрика — точка, через которую пойдёт отвязка рендерера от EF-сущности <c>Project</c> (#4923):
-/// менять источник данных придётся здесь, а не в каждом контроллере.
+/// Рендерер синхронный, поэтому данные грузятся заранее: <see cref="Load"/> сначала собирает
+/// директивы из текстов страницы и грузит только тех персонажей, на которых они ссылаются.
+/// Раньше ради этого грузился EF-граф всего проекта с заявками и игроками — на больших проектах
+/// это был один из самых тяжёлых запросов (#6351).
 /// </remarks>
 public class JoinrpgMarkdownLinkRendererFactory(
-    IProjectRepository projectRepository,
+    ICharacterInfoRepository characterInfoRepository,
     IProjectMetadataRepository projectMetadataRepository)
 {
     /// <summary>
     /// Рендерер, который не разворачивает ничего. Для страниц, где рендерить нечего — чтобы не
-    /// платить за загрузку графа и не тащить вниз nullable-рендерер.
+    /// тащить вниз nullable-рендерер.
     /// </summary>
     public static ILinkRenderer NoDirectives => DoNothingLinkRenderer.Instance;
 
-    /// <summary>
-    /// Кэш на время запроса: в отличие от <see cref="IProjectMetadataRepository"/>, репозитории
-    /// проекта ничего не кэшируют, и два рендеринга на одной странице означали бы два тяжёлых
-    /// запроса.
-    /// </summary>
-    private readonly Dictionary<ProjectIdentification, ILinkRenderer> loaded = [];
+    /// <summary>Рендерер для текстов вводных персонажа или заявки.</summary>
+    public Task<ILinkRenderer> Load(ProjectIdentification projectId, IEnumerable<PlotTextDto> plots)
+        => Load(projectId, plots.Select(plot => (MarkdownString?)plot.Content));
+
+    /// <summary>Рендерер для текстов вводных из папок сюжетов.</summary>
+    public Task<ILinkRenderer> Load(ProjectIdentification projectId, IEnumerable<PlotFolderDetailsDto> folders)
+        => Load(projectId, folders.SelectMany(folder => folder.Elements).Select(element => element.CurrentVersion.Content));
+
+    /// <summary>Рендерер для текста одной вводной.</summary>
+    public Task<ILinkRenderer> Load(PlotElementDetailsDto element)
+        => Load(element.Id.ProjectId, [element.CurrentVersion.Content]);
 
     /// <summary>
-    /// Грузит EF-граф проекта и собирает рендерер. Дорого — см. remarks класса.
+    /// Собирает рендерер для <paramref name="texts"/>. Рендерить им можно только эти тексты:
+    /// персонажи, на которых ссылаются другие, не загружены.
     /// </summary>
-    public async Task<ILinkRenderer> Load(ProjectIdentification projectId)
+    public async Task<ILinkRenderer> Load(ProjectIdentification projectId, IEnumerable<MarkdownString?> texts)
     {
-        if (loaded.TryGetValue(projectId, out var cached))
+        var links = texts.SelectMany(text => text.ExtractEntityLinks()).ToList();
+        if (links.Count == 0)
         {
-            return cached;
+            return NoDirectives;
         }
 
-        var project = await projectRepository.GetProjectForMarkdownRendering(projectId);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var renderer = new JoinrpgMarkdownLinkRenderer(project, projectInfo);
-        loaded[projectId] = renderer;
-        return renderer;
+
+        CharacterIdentification[] characterIds = [.. links
+            .Where(link => link.Match is "%персонаж" or "%контакты")
+            .Select(link => new CharacterIdentification(projectId, link.Index))
+            .Distinct()];
+
+        CharacterGroupIdentification[] groupIds = [.. links
+            .Where(link => link.Match == "%список")
+            .Select(link => projectInfo.GroupTree.GetGroupByIdOrDefault(new CharacterGroupIdentification(projectId, link.Index)))
+            .OfType<CharacterGroupInfo>()
+            .SelectMany(group => group.AllChildGroupsIncludingThis)
+            .Distinct()];
+
+        IReadOnlyCollection<CharacterLinkEntry> characters = characterIds.Length == 0 && groupIds.Length == 0
+            ? []
+            : await characterInfoRepository.GetCharactersForLinks(projectId, characterIds, groupIds);
+
+        return new JoinrpgMarkdownLinkRenderer(projectInfo, characters);
     }
 }
