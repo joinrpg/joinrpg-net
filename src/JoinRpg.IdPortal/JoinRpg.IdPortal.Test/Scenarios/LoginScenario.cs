@@ -16,8 +16,8 @@ public class LoginScenario(IdPortalApplicationFactory factory)
 
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUserEmail;
-        fields["Input.Password"] = IdPortalApplicationFactory.TestUserPassword;
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
+        fields.Fill("Input.Password", IdPortalApplicationFactory.TestUserPassword);
 
         var loginResponse = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(fields!));
 
@@ -34,8 +34,8 @@ public class LoginScenario(IdPortalApplicationFactory factory)
         var loginPage = await client.GetAsync("/Account/Login");
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUserEmail;
-        fields["Input.Password"] = "WrongPassword!";
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
+        fields.Fill("Input.Password", "WrongPassword!");
 
         var loginResponse = await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
 
@@ -52,8 +52,8 @@ public class LoginScenario(IdPortalApplicationFactory factory)
         var loginPage = await client.GetAsync("/Account/Login");
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUnconfirmedUserEmail;
-        fields["Input.Password"] = IdPortalApplicationFactory.TestUserPassword;
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUnconfirmedUserEmail);
+        fields.Fill("Input.Password", IdPortalApplicationFactory.TestUserPassword);
 
         var loginResponse = await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
 

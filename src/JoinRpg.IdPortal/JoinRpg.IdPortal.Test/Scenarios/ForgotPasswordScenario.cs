@@ -16,7 +16,7 @@ public class ForgotPasswordScenario(IdPortalApplicationFactory factory)
 
         var doc = await page.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUserEmail;
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
 
         var response = await client.PostAsync("/Account/ForgotPassword", new FormUrlEncodedContent(fields!));
 
@@ -40,7 +40,7 @@ public class ForgotPasswordScenario(IdPortalApplicationFactory factory)
         var forgotPage = await client.GetAsync("/Account/ForgotPassword");
         var doc = await forgotPage.AsHtmlDocument();
         var forgotFields = doc.GetFormFields();
-        forgotFields["Input.Email"] = IdPortalApplicationFactory.TestResetUserEmail;
+        forgotFields.Fill("Input.Email", IdPortalApplicationFactory.TestResetUserEmail);
 
         await client.PostAsync(doc.GetFormAction("/Account/ForgotPassword"), new FormUrlEncodedContent(forgotFields!));
 
@@ -59,9 +59,9 @@ public class ForgotPasswordScenario(IdPortalApplicationFactory factory)
 
         var resetDoc = await resetPage.AsHtmlDocument();
         var resetFields = resetDoc.GetFormFields();
-        resetFields["Input.Email"] = IdPortalApplicationFactory.TestResetUserEmail;
-        resetFields["Input.Password"] = newPassword;
-        resetFields["Input.ConfirmPassword"] = newPassword;
+        resetFields.Fill("Input.Email", IdPortalApplicationFactory.TestResetUserEmail);
+        resetFields.Fill("Input.Password", newPassword);
+        resetFields.Fill("Input.ConfirmPassword", newPassword);
 
         var resetResponse = await client.PostAsync(resetDoc.GetFormAction(resetPageUrl), new FormUrlEncodedContent(resetFields!));
 
@@ -77,8 +77,8 @@ public class ForgotPasswordScenario(IdPortalApplicationFactory factory)
         var loginPage = await loginClient.GetAsync("/Account/Login");
         var loginDoc = await loginPage.AsHtmlDocument();
         var loginFields = loginDoc.GetFormFields();
-        loginFields["Input.Email"] = IdPortalApplicationFactory.TestResetUserEmail;
-        loginFields["Input.Password"] = newPassword;
+        loginFields.Fill("Input.Email", IdPortalApplicationFactory.TestResetUserEmail);
+        loginFields.Fill("Input.Password", newPassword);
 
         var loginResponse = await loginClient.PostAsync(loginDoc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(loginFields!));
         loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);

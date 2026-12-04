@@ -9,16 +9,19 @@
     показывается только при работающей Blazor-интерактивности, как уже принято у CreateProjectPanel.
 
     Режим Static — для статических SSR-страниц (нативный/enhanced постинг с
-    [SupplyParameterFromForm]): гейт и префиксы снимаются (префиксные имена такой биндинг
-    сломали бы), method="post" рендерится принудительно. В интерактивных островах не
-    использовать — там префиксы защищают от ложного автодополнения.
+    [SupplyParameterFromForm]): гейт снимается, method="post" рендерится принудительно, а вместо
+    префикса формы поля получают полный путь выражения привязки (Input.Email) — только такое имя
+    биндер свяжет с параметром Input. В интерактивных островах не использовать — там префиксы
+    защищают от ложного автодополнения.
 *@
 @if (Static)
 {
     <EditForm FormName="@FormName" Model="@Model" EditContext="@EditContext"
               OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
               @attributes="StaticAttributes">
-        @ChildContent
+        <CascadingValue Value="InputNameScope.ExpressionPath" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
     </EditForm>
 }
 else
@@ -56,7 +59,8 @@ else
 
     /// <summary>
     /// Режим статической SSR-формы: содержимое рендерится без гейта интерактивности, имена полей
-    /// не префиксуются (биндинг через [SupplyParameterFromForm]), method="post" принудительно.
+    /// не префиксуются именем формы, а получают полный путь выражения привязки (<c>Input.Email</c>) —
+    /// по нему связывает поля [SupplyParameterFromForm]; method="post" принудительно.
     /// Только для нативного/enhanced постинга; в интерактивных островах не использовать.
     /// </summary>
     [Parameter]
@@ -88,5 +92,5 @@ else
         }
     }
 
-    protected override void OnParametersSet() => inputNameScope = new(FormName);
+    protected override void OnParametersSet() => inputNameScope = InputNameScope.Prefixed(FormName);
 }

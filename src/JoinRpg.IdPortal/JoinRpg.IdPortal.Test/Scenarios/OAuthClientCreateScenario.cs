@@ -135,8 +135,8 @@ public class OAuthClientCreateScenario(IdPortalApplicationFactory factory)
         var loginPage = await client.GetAsync("/Account/Login");
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestAdminEmail;
-        fields["Input.Password"] = IdPortalApplicationFactory.TestAdminPassword;
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestAdminEmail);
+        fields.Fill("Input.Password", IdPortalApplicationFactory.TestAdminPassword);
 
         await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
         return client;

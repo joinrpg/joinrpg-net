@@ -57,7 +57,7 @@ else if (state == PageState.Confirmation)
                 <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Style="VariationStyleEnum.Success" />
             </div>
         </div>
-        <JoinTextInput Type="TextInputType.Hidden" Name="ProviderName" Value="@(Input!.ProviderName ?? providerName ?? "")" />
+        <JoinTextInput Type="TextInputType.Hidden" Name="Input.ProviderName" Value="@(Input!.ProviderName ?? providerName ?? "")" />
     </JoinEditForm>
 }
 
