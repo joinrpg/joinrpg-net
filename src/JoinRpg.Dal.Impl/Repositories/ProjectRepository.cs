@@ -327,17 +327,42 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
 
     private async Task<ProjectShortInfo[]> GetKogdaIgraMissingGames()
     {
+        var now = DateTime.Now;
+
+        // Фаза 1 (#6352): SQL-часть предиката + дата конца последней активной КИ-игры,
+        // без агрегации дат по таблицам активности.
+        var candidates = await AllProjects
+            .Where(KogdaIgraMissingGamesPredicate.SqlPart(now))
+            .Select(p => new
+            {
+                p.ProjectId,
+                MaxActiveGameEnd = p.KogdaIgraGames.Where(g => g.Active).Max(g => (DateTime?)g.End),
+            })
+            .ToListAsync();
+
+        // Фаза 2: точные даты активности только для кандидатов; проекты без строк активности
+        // отпадают (семантика inner join прежнего запроса).
+        var lastUpdated = await GetLastUpdateDateTimes(candidates.Select(c => c.ProjectId).ToArray());
+
+        var ids = candidates
+            .Where(c => lastUpdated.ContainsKey(c.ProjectId))
+            .Where(c => c.MaxActiveGameEnd is null
+                || KogdaIgraMissingGamesPredicate.NeedsBindingAfterGame(lastUpdated[c.ProjectId], c.MaxActiveGameEnd.Value))
+            .Select(c => c.ProjectId)
+            .ToArray();
+
+        if (ids.Length == 0)
+        {
+            return [];
+        }
+
         var projection = GetProjectListProjection();
-        var predicate = KogdaIgraMissingGamesPredicate.GetPredicate(DateTime.Now);
-
-        // Join с агрегацией дат пока остаётся: предикату нужна точная LastUpdated.
-        // Уйдёт в следующем PR серии #6352 (двухфазный вариант).
-        var query = from project in AllProjects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-                    where predicate.Invoke(project, update.LastUpdated)
-                    select projection.Invoke(project);
-
-        var result = await query.ToListAsync();
+        var result = await AllProjects
+            // SqlPart перепроверяем: между фазами проект мог получить актуальную КИ-привязку.
+            .Where(KogdaIgraMissingGamesPredicate.SqlPart(now))
+            .Where(p => ids.Contains(p.ProjectId))
+            .Select(p => projection.Invoke(p))
+            .ToListAsync();
 
         return [.. result.Select(BuildProjectShortInfo)];
     }
