@@ -1,10 +1,5 @@
 name: Build and publish
 
-# Имя workflow статично, поэтому различаем прогоны через run-name: на master видно коммит,
-# в остальных случаях — ветку или тег. Required check в branch protection — это имя джоба
-# "Build and publish", run-name его не затрагивает.
-run-name: ${{ github.ref == 'refs/heads/master' && format('Build and publish — master ({0})', github.sha) || format('Build and publish — {0}', github.head_ref || github.ref_name) }}
-
 on:
   pull_request:
   merge_group:
@@ -265,13 +260,15 @@ jobs:
           done
         done
 
-  # Обязательная проверка в branch protection называется "Build and publish" — это имя этого джоба.
+  # Обязательная проверка в branch protection называется "Build and publish" — это имя этого джоба на PR и в merge queue.
   # Он собирает результаты остальных; skipped (verify-publish на master, publish на PR) не считается ошибкой.
   # Отменённый publish — тоже не ошибка: так очередь пропускает промежуточные коммиты master (#5906).
   # Ручная отмена publish поэтому тоже оставит эту проверку зелёной. Сам прогон при этом завершается
   # как cancelled, и deploy_dev_auto для него ничего не деплоит.
+  # На push в master джоб называется иначе, чтобы сборку мастера было видно по имени проверки.
+  # На PR и в merge queue github.ref не master, поэтому required check сохраняет прежнее имя.
   build:
-    name: Build and publish
+    name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'Build and publish (master)' || 'Build and publish' }}
     needs: [format, test, verify-publish, publish]
     if: always()
     runs-on: ubuntu-24.04
