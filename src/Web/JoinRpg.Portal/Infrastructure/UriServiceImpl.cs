@@ -381,6 +381,10 @@ internal class UriServiceImpl(
         new(GetBaseDomain(), linkGenerator.GetPathByAction("Edit", "Game", new { ProjectId = projectId.Value },
             fragment: new FragmentString("#settings-fields")));
 
+    Uri IProjectFieldUriLocator.GetContactSettingsUri(ProjectIdentification projectId) =>
+        new(GetBaseDomain(), linkGenerator.GetPathByAction("Edit", "Game", new { ProjectId = projectId.Value },
+            fragment: new FragmentString("#settings-contacts")));
+
     private record Linkable(LinkType LinkType, int? ProjectId, string? Identification) : ILinkable
     {
         public Linkable(LinkType linkType, IProjectEntityId projectEntityId) : this(linkType, projectEntityId.ProjectId, projectEntityId.Id.ToString())

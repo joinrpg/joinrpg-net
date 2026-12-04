@@ -197,5 +197,6 @@ public class ProjectSettingsPanelsTest : BunitContext
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
         public Uri GetFieldSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 }

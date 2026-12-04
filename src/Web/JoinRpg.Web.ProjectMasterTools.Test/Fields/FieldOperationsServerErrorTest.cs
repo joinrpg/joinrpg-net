@@ -232,6 +232,7 @@ public class FieldOperationsServerErrorTest : BunitContext
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => new("https://localhost/field/variant/create");
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => new("https://localhost/field/variant/edit");
         public Uri GetFieldSettingsUri(ProjectIdentification projectId) => new("https://localhost/field/settings");
+        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 
     private class NotUsedMoveClient : IMoveClient

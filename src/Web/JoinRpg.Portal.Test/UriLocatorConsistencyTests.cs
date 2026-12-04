@@ -83,6 +83,7 @@ public class UriLocatorConsistencyTests(IntegrationTestPortalFactory factory)
         ["GetCreateVariantUri", (Func<IProjectFieldUriLocator, Uri>)(l => l.GetCreateVariantUri(FieldId))],
         ["GetEditVariantUri", (Func<IProjectFieldUriLocator, Uri>)(l => l.GetEditVariantUri(VariantId))],
         ["GetFieldSettingsUri", (Func<IProjectFieldUriLocator, Uri>)(l => l.GetFieldSettingsUri(ProjectId))],
+        ["GetContactSettingsUri", (Func<IProjectFieldUriLocator, Uri>)(l => l.GetContactSettingsUri(ProjectId))],
     ];
 
     [Theory]
