@@ -8,4 +8,7 @@ public interface IProjectFieldUriLocator
 
     /// <summary>Настройки полей проекта: поле-имя и поле-описание персонажа.</summary>
     Uri GetFieldSettingsUri(ProjectIdentification projectId);
+
+    /// <summary>Настройки проекта: какие данные профиля игрока обязательны.</summary>
+    Uri GetContactSettingsUri(ProjectIdentification projectId);
 }

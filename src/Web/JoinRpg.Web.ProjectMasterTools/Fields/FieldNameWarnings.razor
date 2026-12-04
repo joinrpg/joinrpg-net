@@ -1,0 +1,96 @@
+@using JoinRpg.DomainTypes.ProjectMetadata
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IProjectFieldUriLocator UriLocator
+@inject IJSRuntime Js
+@inject ILogger<FieldNameWarnings> Logger
+@preservewhitespace true
+
+@* Подсказки к названию поля на MVC-форме создания/редактирования поля: дублирует ли поле профиль
+   и не собирает ли медданные (#6369). Само поле ввода серверное — с валидацией и без потери набранного
+   до старта WASM; остров только слушает его через JS. *@
+@if (sensitiveData.IsEmpty)
+{
+    return;
+}
+
+<div class="field-name-warnings">
+@if (sensitiveData.ProfileDuplicates.Count > 0)
+{
+    <JoinAlert Variation="VariationStyleEnum.Warning">
+        Возможно, поле дублирует информацию, которая уже заполнена игроком в профиле.
+        Вы можете настроить обязательность заполнения профиля в
+        <a href="@UriLocator.GetContactSettingsUri(ProjectId)">Настройках проекта</a>
+        так же, как вы настраиваете обязательность заполнения полей заявки.
+        Поля, содержащие персональные данные игроков, могут быть удалены администрацией сайта в любой момент.
+    </JoinAlert>
+}
+
+@if (sensitiveData.Medical)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">
+        Похоже, поле собирает медицинские данные. Их сбор незаконен: это особая категория персональных данных.
+        Администрация сайта может в любой момент удалить такие поля вместе со всеми ответами
+        (<HelpLink Link="medical_info/index.html" Message="объяснение" />).
+        Пищевые ограничения и аллергии для работы кухни собирать можно.
+    </JoinAlert>
+}
+
+@if (sensitiveData.PersonalDataConsent)
+{
+    <JoinAlert Variation="VariationStyleEnum.Warning">
+        Не нужно добавлять галочку «согласен на обработку персональных данных», сам факт отправки заявки
+        означает согласие на обработку. <a href="/privacy">Подробнее</a>
+    </JoinAlert>
+}
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProjectIdentification ProjectId { get; set; } = null!;
+
+    /// <summary>Название поля на момент рендера страницы — для пререндера.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>id серверного поля ввода названия.</summary>
+    [Parameter]
+    public string InputId { get; set; } = "field_Name";
+
+    private FieldNameSensitiveData sensitiveData = FieldNameSensitiveDataClassifier.Classify("");
+    private DotNetObjectReference<FieldNameWarnings>? selfRef;
+
+    protected override void OnParametersSet() => sensitiveData = FieldNameSensitiveDataClassifier.Classify(Name ?? "");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+        try
+        {
+            selfRef = DotNetObjectReference.Create(this);
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "/_content/JoinRpg.Web.ProjectMasterTools/field-name-warnings.js");
+            await module.InvokeVoidAsync("subscribe", InputId, selfRef);
+        }
+        catch (Exception ex)
+        {
+            // Без подписки остаются подсказки к исходному названию — форма работает и так.
+            Logger.LogError(ex, "Не удалось подписаться на поле названия {InputId}", InputId);
+        }
+    }
+
+    [JSInvokable]
+    public void OnNameChanged(string? name)
+    {
+        sensitiveData = FieldNameSensitiveDataClassifier.Classify(name ?? "");
+        StateHasChanged();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        selfRef?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

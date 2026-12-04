@@ -9,8 +9,6 @@
 
 @await Html.PartialAsync("_FieldNavigation", Model.Navigation)
 
-<component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldPersonalDataWarning)" render-mode="Static" />
-
 @using (Html.BeginForm())
 {
   @* Префикс имён полей: без него name="Name" браузерное автодополнение принимает за персональное поле. *@
@@ -26,6 +24,10 @@
       <div class="col-md-9">
         @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
         @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+        <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldNameWarnings)"
+                   param-ProjectId="new ProjectIdentification(Model.ProjectId)"
+                   param-Name="Model.Name"
+                   render-mode="WebAssemblyPrerendered" />
       </div>
     </div>
 

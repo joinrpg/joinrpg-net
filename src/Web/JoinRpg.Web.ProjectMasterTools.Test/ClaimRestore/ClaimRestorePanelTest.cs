@@ -957,5 +957,6 @@ public class ClaimRestorePanelTest : BunitContext
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => new("/field", UriKind.Relative);
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => new("/field", UriKind.Relative);
         public Uri GetFieldSettingsUri(ProjectIdentification projectId) => new("/project/settings#settings-fields", UriKind.Relative);
+        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 }

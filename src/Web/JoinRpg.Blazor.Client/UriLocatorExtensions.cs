@@ -108,6 +108,9 @@ public static class UriLocatorExtensions
         Uri IProjectFieldUriLocator.GetFieldSettingsUri(ProjectIdentification projectId) =>
             new($"/{projectId.Value}/project/settings#settings-fields", UriKind.Relative);
 
+        Uri IProjectFieldUriLocator.GetContactSettingsUri(ProjectIdentification projectId) =>
+            new($"/{projectId.Value}/project/settings#settings-contacts", UriKind.Relative);
+
         Uri IScheduleUriLocator.GetScheduleUri(ProjectIdentification projectId) =>
             new($"/{projectId.Value}/schedule", UriKind.Relative);
 
