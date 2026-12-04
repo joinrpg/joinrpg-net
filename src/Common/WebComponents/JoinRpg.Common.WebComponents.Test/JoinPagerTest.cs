@@ -71,7 +71,7 @@ public class JoinPagerTest
         using var ctx = new BunitContext();
         var cut = Render(ctx, 20, 5);
 
-        cut.Find("li.active").TextContent.Trim().ShouldBe("5");
+        cut.Find("li.join-pager__item--active").TextContent.Trim().ShouldBe("5");
         cut.FindAll("a[aria-label='Следующая страница']").ShouldBeEmpty();
         cut.Find("a[aria-label='Предыдущая страница']").ShouldNotBeNull();
     }
@@ -82,7 +82,7 @@ public class JoinPagerTest
         using var ctx = new BunitContext();
         var cut = Render(ctx, 0, 5);
 
-        cut.Find("li.active").TextContent.Trim().ShouldBe("1");
+        cut.Find("li.join-pager__item--active").TextContent.Trim().ShouldBe("1");
         cut.FindAll("a[aria-label='Предыдущая страница']").ShouldBeEmpty();
     }
 
@@ -92,7 +92,7 @@ public class JoinPagerTest
         using var ctx = new BunitContext();
         var cut = Render(ctx, 3, 5);
 
-        var active = cut.Find("li.active");
+        var active = cut.Find("li.join-pager__item--active");
         active.TextContent.Trim().ShouldBe("3");
         active.QuerySelector("a").ShouldBeNull();
     }
@@ -103,7 +103,7 @@ public class JoinPagerTest
         using var ctx = new BunitContext();
         var cut = Render(ctx, 1, 5);
 
-        cut.FindAll("li")[0].ClassList.ShouldContain("disabled");
+        cut.FindAll("li")[0].ClassList.ShouldContain("join-pager__item--disabled");
         cut.FindAll("li")[0].QuerySelector("a").ShouldBeNull();
     }
 
@@ -113,7 +113,7 @@ public class JoinPagerTest
         using var ctx = new BunitContext();
         var cut = Render(ctx, 5, 5);
 
-        cut.FindAll("li")[^1].ClassList.ShouldContain("disabled");
+        cut.FindAll("li")[^1].ClassList.ShouldContain("join-pager__item--disabled");
         cut.FindAll("li")[^1].QuerySelector("a").ShouldBeNull();
     }
 
