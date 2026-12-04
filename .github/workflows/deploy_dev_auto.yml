@@ -1,7 +1,7 @@
 name: Deploy to dev automatically after build
 on:
   workflow_run:
-    workflows: [Build and publish]
+    workflows: [Master build]
     types: [completed]
     branches: [master]
 
@@ -9,7 +9,7 @@ jobs:
   # Деплоим ровно ту версию, которую опубликовала запустившая нас сборка, а не latest:
   # при пачке пушей в master latest к этому моменту может принадлежать другой сборке (#5906).
   version:
-    # Только push в master: «Build and publish» идёт и на PR, а у PR из форка head_branch тоже может быть master.
+    # Только push в master: «Master build» идёт и на тегах релизов.
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master' }}
     runs-on: ubuntu-24.04
     permissions:

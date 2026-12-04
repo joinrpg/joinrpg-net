@@ -11,4 +11,4 @@ Maintainer: @leotsarev. leo@joinrpg.ru
 Схема базы данных со всеми таблицами, колонками и связями — [docs/db-schema.md](docs/db-schema.md)
 (mermaid-диаграммы по доменам, GitHub рендерит их прямо на странице).
 
-![example branch parameter](https://github.com/joinrpg/joinrpg-net/actions/workflows/build_and_publish.yml/badge.svg)
+![example branch parameter](https://github.com/joinrpg/joinrpg-net/actions/workflows/master.yml/badge.svg)
