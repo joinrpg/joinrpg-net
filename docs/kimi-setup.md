@@ -40,6 +40,18 @@ decision = "allow"
 pattern = "Bash(dotnet ef*)"
 
 [[permission.rules]]
+decision = "ask"
+pattern = "Bash(gh pr merge:*)"
+
+[[permission.rules]]
+decision = "ask"
+pattern = "Bash(gh pr -R:*)"
+
+[[permission.rules]]
+decision = "ask"
+pattern = "Bash(gh pr --repo:*)"
+
+[[permission.rules]]
 decision = "allow"
 pattern = "Bash(gh pr:*)"
 
@@ -61,7 +73,10 @@ pattern = "FetchURL"
 ```
 
 Отличия от claude-версии: `WebFetch` в kimi-code называется `FetchURL`, правила пишутся в TOML,
-а не в JSON. Дополнительные личные правила (доступ к прод-логам и скриптам Selectel) описаны
+а не в JSON. Правила `ask` для `gh pr merge` (и для `gh pr -R`/`--repo`, где флаг стоит до
+подкоманды и прячет merge) идут перед `allow` для `gh pr:*`, чтобы сработать и при порядке
+«первое совпадение побеждает». Дополнительные личные правила (доступ к прод-логам и скриптам
+Selectel) описаны
 в скиллах `.agents/skills/prod-logs/` и `.agents/skills/selectel-readonly/`.
 
 ## Симлинки `.claude/` → `.agents/`

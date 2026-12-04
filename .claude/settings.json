@@ -13,6 +13,11 @@
       "mcp__cwm-roslyn-navigator__*",
       "WebFetch",
       "WebSearch"
+    ],
+    "ask": [
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr -R:*)",
+      "Bash(gh pr --repo:*)"
     ]
   }
 }
