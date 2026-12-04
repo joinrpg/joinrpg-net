@@ -21,6 +21,7 @@
   замена Bootstrap 3 класса `help-block`. ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
 
 ### Изменено
+- `JoinPager`: разметка больше не использует классы Bootstrap 3 (`pagination`, `active`, `disabled`) — оформление в собственном scoped CSS, компонент работает без Bootstrap и выглядит как прежде (значения перенесены из Bootstrap 3). Переход: если у вас есть свои стили по `.pagination`, `li.active` или `li.disabled` переключателя — поправьте селекторы на `.join-pager`, `.join-pager__item--active`, `.join-pager__item--disabled`. ([#6133](https://github.com/joinrpg/joinrpg-net/issues/6133))
 - `FormRow`, `FormRowFor`: разметка больше не использует классы Bootstrap 3 (`form-group`, `col-md-*`, `control-label`) — сетка строки и оформление подписи в собственном scoped CSS, компоненты работают без Bootstrap. Строка самодостаточна: отрицательные margin ±15px и выравнивание подписи вправо (раньше давал `.form-horizontal`) заданы в ней самой, обёртка не нужна. ([#6143](https://github.com/joinrpg/joinrpg-net/issues/6143), [#6144](https://github.com/joinrpg/joinrpg-net/issues/6144))
 - `FormHorizontal` устарел: помечен `Obsolete`, собственных стилей не имеет — оформление перенесено в `FormRow`. Обёртка сохранена для совместимости и будет удалена. ([#6145](https://github.com/joinrpg/joinrpg-net/issues/6145))
 - `JoinRpgTimePicker`: поле больше не получает Bootstrap-класс `form-control` (оформление — собственный scoped CSS, компонент работает без Bootstrap). ([#6141](https://github.com/joinrpg/joinrpg-net/issues/6141))

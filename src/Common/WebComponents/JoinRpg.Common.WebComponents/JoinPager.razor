@@ -2,13 +2,13 @@
 @if (TotalPages > 1)
 {
     <nav aria-label="Страницы">
-        <ul class="pagination">
+        <ul class="join-pager">
             @PageItem(Current - 1, "«", "Предыдущая страница", disabled: Current <= 1)
             @foreach (var page in VisiblePages())
             {
                 if (page is null)
                 {
-                    <li class="disabled"><span>…</span></li>
+                    <li class="join-pager__item join-pager__item--disabled"><span class="join-pager__link">…</span></li>
                 }
                 else
                 {
@@ -43,14 +43,14 @@
 
     // У стрелок имя для скринридера — из aria-label: сам символ «« читается как кавычка.
     private RenderFragment PageItem(int page, string text, string title, bool disabled = false, bool active = false)
-        => @<li class="@(active ? "active" : disabled ? "disabled" : null)">
+        => @<li class="join-pager__item @(active ? "join-pager__item--active" : disabled ? "join-pager__item--disabled" : null)">
             @if (disabled || active)
             {
-                <span aria-label="@title" aria-current="@(active ? "page" : null)">@text</span>
+                <span class="join-pager__link" aria-label="@title" aria-current="@(active ? "page" : null)">@text</span>
             }
             else
             {
-                <a href="" aria-label="@title" title="@title" @onclick="() => PageChanged.InvokeAsync(page)" @onclick:preventDefault>@text</a>
+                <a class="join-pager__link" href="" aria-label="@title" title="@title" @onclick="() => PageChanged.InvokeAsync(page)" @onclick:preventDefault>@text</a>
             }
         </li>;
 

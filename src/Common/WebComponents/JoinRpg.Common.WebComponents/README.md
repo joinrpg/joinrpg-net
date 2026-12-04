@@ -49,7 +49,7 @@ Bootstrap 3 пакет не приносит. На его CSS рассчитан
 (`list-group`). Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
-`TypedDropdownButton`, `JoinDialog`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`.
+`TypedDropdownButton`, `JoinDialog`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 `FormHorizontal` — устаревшая обёртка без собственных стилей (строка формы самодостаточна),
 будет удалена.
 
