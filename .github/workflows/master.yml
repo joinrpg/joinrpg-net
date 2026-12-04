@@ -1,0 +1,17 @@
+name: Master build
+
+# Сборка master и тегов релизов — отдельный workflow, чтобы её было видно в Actions отдельно от PR.
+# Тело сборки общее с PR — build_and_publish.yml; проверки на коммите называются "Master / <джоб>".
+# deploy_dev_auto слушает этот workflow по имени.
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - v**
+
+jobs:
+  build:
+    name: Master
+    uses: ./.github/workflows/build_and_publish.yml
+    secrets: inherit

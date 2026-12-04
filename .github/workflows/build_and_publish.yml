@@ -1,15 +1,15 @@
 name: Build and publish
 
+# Push в master и теги запускает master.yml, вызывая этот workflow через workflow_call:
+# так сборка master — отдельный workflow в Actions, а её проверки называются "Master / ...".
+# В вызванном workflow контекст github — от вызывающего (event_name == 'push', ref master или тег),
+# поэтому условия джобов ниже работают одинаково при прямом запуске и при вызове.
 on:
   pull_request:
   merge_group:
     branches:
       - master
-  push:
-    branches:
-      - master
-    tags:
-      - v**
+  workflow_call:
   workflow_dispatch:
 
 env:
@@ -260,15 +260,13 @@ jobs:
           done
         done
 
-  # Обязательная проверка в branch protection называется "Build and publish" — это имя этого джоба на PR и в merge queue.
+  # Обязательная проверка в branch protection называется "Build and publish" — это имя этого джоба.
   # Он собирает результаты остальных; skipped (verify-publish на master, publish на PR) не считается ошибкой.
   # Отменённый publish — тоже не ошибка: так очередь пропускает промежуточные коммиты master (#5906).
   # Ручная отмена publish поэтому тоже оставит эту проверку зелёной. Сам прогон при этом завершается
   # как cancelled, и deploy_dev_auto для него ничего не деплоит.
-  # На push в master джоб называется иначе, чтобы сборку мастера было видно по имени проверки.
-  # На PR и в merge queue github.ref не master, поэтому required check сохраняет прежнее имя.
   build:
-    name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'Build and publish (master)' || 'Build and publish' }}
+    name: Build and publish
     needs: [format, test, verify-publish, publish]
     if: always()
     runs-on: ubuntu-24.04
