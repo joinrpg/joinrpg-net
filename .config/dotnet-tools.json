@@ -10,7 +10,7 @@
       "rollForward": false
     },
     "cwm.roslynnavigator": {
-      "version": "0.8.0",
+      "version": "0.15.0",
       "commands": [
         "cwm-roslyn-navigator"
       ],
