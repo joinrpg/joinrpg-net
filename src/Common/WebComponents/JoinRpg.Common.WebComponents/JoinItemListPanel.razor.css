@@ -3,7 +3,9 @@
   панели default из общей палитры (css/variations.css), плашка «только просмотр» — фасеты
   алерта warning, форма добавления — фасеты алерта info.
 */
-.join-panel-with-list {
+/* Отступ сверху — от меню проекта: карточка обычно первая на странице, заголовка над ней нет. */
+.join-item-list-panel {
+  margin-top: 20px;
   margin-bottom: 20px;
   background-color: #fff;
   border: 1px solid var(--join-variation-default-panel-border);
@@ -11,7 +13,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-.join-panel-with-list__header {
+.join-item-list-panel__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -20,14 +22,14 @@
   border-bottom: 1px solid var(--join-variation-default-panel-border);
 }
 
-.join-panel-with-list__title {
+.join-item-list-panel__title {
   margin: 0;
   font-size: 20px;
   font-weight: 500;
   line-height: 1.2;
 }
 
-.join-panel-with-list__count {
+.join-item-list-panel__count {
   display: inline-block;
   min-width: 10px;
   padding: 2px 8px;
@@ -41,14 +43,14 @@
 }
 
 /* Действия прижаты вправо; на узком экране переносятся под название. */
-.join-panel-with-list__header-actions {
+.join-item-list-panel__header-actions {
   margin-left: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.join-panel-with-list__description {
+.join-item-list-panel__description {
   padding: 12px 16px;
   color: #666;
   background-color: #fafafa;
@@ -56,12 +58,12 @@
 }
 
 /* Последний элемент пояснения (абзац или алерт с ошибкой) — без нижнего отступа, его даёт padding блока. */
-.join-panel-with-list__description ::deep > :last-child {
+.join-item-list-panel__description ::deep > :last-child {
   margin-bottom: 0;
 }
 
 /* Подпись к счётчику — только для скринридера. */
-.join-panel-with-list__sr-only {
+.join-item-list-panel__sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -73,7 +75,7 @@
   border: 0;
 }
 
-.join-panel-with-list__read-only {
+.join-item-list-panel__read-only {
   padding: 8px 16px;
   font-size: 13px;
   color: var(--join-variation-warning-alert-color);
@@ -81,13 +83,13 @@
   border-bottom: 1px solid var(--join-variation-warning-alert-border);
 }
 
-.join-panel-with-list__list {
+.join-item-list-panel__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.join-panel-with-list__item {
+.join-item-list-panel__item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -96,32 +98,60 @@
   border-bottom: 1px solid #eee;
 }
 
-.join-panel-with-list__add-form {
+.join-item-list-panel__add-form {
   padding: 12px 16px;
   background-color: var(--join-variation-info-alert-bg);
   border-bottom: 1px solid var(--join-variation-info-alert-border);
 }
 
-.join-panel-with-list__empty {
+.join-item-list-panel__empty {
   padding: 20px 16px;
   color: #767676;
   text-align: center;
 }
 
 /* Нижняя граница последней строки совпала бы с рамкой карточки. */
-.join-panel-with-list__list > li:last-child {
+.join-item-list-panel__list > li:last-child {
   border-bottom: 0;
 }
 
 /* Содержимое занимает остаток строки; когда места нет — действия уходят на следующую строку. */
-.join-panel-with-list__content {
+.join-item-list-panel__content {
   flex: 1 1 240px;
   min-width: 0;
 }
 
-.join-panel-with-list__actions {
+.join-item-list-panel__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-left: auto;
+}
+
+/* Действия — в <fieldset> (блокируется до загрузки WebAssembly): без браузерных рамки и отступов. */
+.join-item-list-panel__header-actions,
+.join-item-list-panel__actions {
+  min-width: 0;
+  margin-block: 0;
+  margin-inline-end: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Кнопка в заблокированном fieldset неактивна (:disabled), но атрибута disabled у неё нет —
+   оформление неактивной кнопки JoinButton на неё не распространяется, повторяем его здесь. */
+.join-item-list-panel__header-actions:disabled ::deep button,
+.join-item-list-panel__header-actions:disabled ::deep button:hover,
+.join-item-list-panel__header-actions:disabled ::deep button:focus,
+.join-item-list-panel__header-actions:disabled ::deep button:active,
+.join-item-list-panel__actions:disabled ::deep button,
+.join-item-list-panel__actions:disabled ::deep button:hover,
+.join-item-list-panel__actions:disabled ::deep button:focus,
+.join-item-list-panel__actions:disabled ::deep button:active {
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: none;
+  /* Переменные JoinButton: без них при наведении фон сменился бы, и кнопка выглядела бы живой. */
+  background-color: var(--join-btn-bg);
+  border-color: var(--join-btn-border);
 }

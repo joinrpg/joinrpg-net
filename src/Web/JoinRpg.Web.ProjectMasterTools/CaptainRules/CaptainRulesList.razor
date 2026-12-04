@@ -1,12 +1,14 @@
 @inject ICaptainRuleClient Client
 @inject ILogger<CaptainRulesList> logger
+@* Пробелы между текстом правила и ссылками — значимые, без директивы Blazor их вырезает. *@
+@preservewhitespace true
 @if (_model is null)
 {
   <JoinLoadingMessage />
   return;
 }
 
-<JoinPanelWithList
+<JoinItemListPanel
   Items="@_model.Items"
   ItemKey="item => item.Rule"
   AddForm="@(Adding ? AddCaptainForm : null)"
@@ -26,13 +28,13 @@
     }
   </Description>
   <ItemContent Context="rule">
-    Для всех заявок группы @rule.GroupName считать капитаном <UserLink Model="@rule.PlayerLink" />
+    Для всех заявок группы <CharacterGroupLink Model="@rule.Group" /> считать капитаном <UserLink Model="@rule.PlayerLink" />
   </ItemContent>
   <ItemActions Context="rule">
-    <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить доступ капитана в группе {rule.GroupName}")" OnClick="() => OnRemoveRow(rule)" />
+    <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить доступ капитана в группе {rule.Group.Name}")" OnClick="() => OnRemoveRow(rule)" />
   </ItemActions>
   <EmptyContent>Капитанов пока нет.</EmptyContent>
-</JoinPanelWithList>
+</JoinItemListPanel>
 
 @code {
     private CaptainRuleListViewModel? _model;
@@ -94,7 +96,10 @@
 
         _model!.Items.Insert(
           0,
-          new CaptainRuleViewModel(rule, addedModel.Group.Name, addedModel.Claim.ToUserLinkViewModel())
+          new CaptainRuleViewModel(
+            rule,
+            new CharacterGroupLinkSlimViewModel(addedModel.Group.CharacterGroupId, addedModel.Group.Name, addedModel.Group.IsPublic, IsActive: true),
+            addedModel.Claim.ToUserLinkViewModel())
       );
 
         try

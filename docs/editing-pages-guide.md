@@ -100,7 +100,7 @@ public async Task<ProjectRolesListViewModel> Create(ProjectIdentification projec
 
 ## 5. Blazor-компоненты: список + форма + строка с откатом
 
-- `*Grid.razor` — список на `JoinPanelWithList`: кнопка добавления в `HeaderActions`, строка — `ItemContent`
+- `*Grid.razor` — список на `JoinItemListPanel`: кнопка добавления в `HeaderActions`, строка — `ItemContent`
   и `ItemActions` (кнопка удаления), форма добавления — в `AddForm` (первой строкой списка, пока открыта).
   Без прав — не неактивные кнопки, а `ReadOnlyReason`: компонент сам скроет все действия и покажет причину.
 - `*Form.razor` — форма добавления/редактирования.

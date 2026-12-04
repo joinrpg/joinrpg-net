@@ -4,49 +4,59 @@
     слева, действия справа (на узком экране — под содержимым). Форма добавления встаёт первой
     строкой списка — туда, где появится новая запись. Без прав на редактирование вместо действий
     показывается одна плашка с причиной.
+
+    Действия обёрнуты в <fieldset disabled>, пока рендерер не интерактивен: пререндеренная кнопка
+    выглядит живой, но до загрузки WebAssembly её @onclick никто не обработает — клик бы молча
+    потерялся. Ссылки (<a>), лежащие прямо в действиях, fieldset не блокирует — они работают и до
+    загрузки; ссылки внутри выпадающего меню (JoinDotsMenu) недоступны, пока заблокирована кнопка меню.
+
+    Компонент рассчитан на интерактивные острова: в статическом SSR рендерер не интерактивен никогда,
+    и кнопки действий (в том числе submit статических форм) остались бы неактивными навсегда.
 *@
 @typeparam TItem
-<section class="join-panel-with-list">
-    <header class="join-panel-with-list__header">
-        <h3 class="join-panel-with-list__title">@Header</h3>
-        <span class="join-panel-with-list__count"><span class="join-panel-with-list__sr-only">Записей: </span>@Items.Count</span>
+<section class="join-item-list-panel">
+    <header class="join-item-list-panel__header">
+        <h3 class="join-item-list-panel__title">@Header</h3>
+        <span class="join-item-list-panel__count"><span class="join-item-list-panel__sr-only">Записей: </span>@Items.Count</span>
         @if (HeaderActions is not null && ReadOnlyReason is null)
         {
-            <div class="join-panel-with-list__header-actions">@HeaderActions</div>
+            <fieldset class="join-item-list-panel__header-actions" role="presentation" disabled="@NotInteractive">@HeaderActions</fieldset>
         }
     </header>
     @if (Description is not null)
     {
-        <div class="join-panel-with-list__description">@Description</div>
+        <div class="join-item-list-panel__description">@Description</div>
     }
     @if (ReadOnlyReason is not null)
     {
-        <div class="join-panel-with-list__read-only">@ReadOnlyReason</div>
+        <div class="join-item-list-panel__read-only">@ReadOnlyReason</div>
     }
-    <ul class="join-panel-with-list__list">
+    <ul class="join-item-list-panel__list">
         @if (AddForm is not null && ReadOnlyReason is null)
         {
-            <li class="join-panel-with-list__add-form">@AddForm</li>
+            <li class="join-item-list-panel__add-form">@AddForm</li>
         }
         @foreach (var item in Items)
         {
-            <li class="join-panel-with-list__item" @key="ItemKey?.Invoke(item)">
-                <div class="join-panel-with-list__content">@ItemContent(item)</div>
+            <li class="join-item-list-panel__item" @key="ItemKey?.Invoke(item)">
+                <div class="join-item-list-panel__content">@ItemContent(item)</div>
                 @if (ItemActions is not null && ReadOnlyReason is null)
                 {
-                    <div class="join-panel-with-list__actions">@ItemActions(item)</div>
+                    <fieldset class="join-item-list-panel__actions" role="presentation" disabled="@NotInteractive">@ItemActions(item)</fieldset>
                 }
             </li>
         }
         @if (Items.Count == 0 && (AddForm is null || ReadOnlyReason is not null))
         {
-            <li class="join-panel-with-list__empty">@(EmptyContent ?? DefaultEmptyContent)</li>
+            <li class="join-item-list-panel__empty">@(EmptyContent ?? DefaultEmptyContent)</li>
         }
     </ul>
 </section>
 
 @code {
     private static readonly RenderFragment DefaultEmptyContent = @<text>Список пуст</text>;
+
+    private bool NotInteractive => !RendererInfo.IsInteractive;
 
     /// <summary>Название списка в шапке карточки.</summary>
     [Parameter, EditorRequired] public RenderFragment Header { get; set; } = null!;

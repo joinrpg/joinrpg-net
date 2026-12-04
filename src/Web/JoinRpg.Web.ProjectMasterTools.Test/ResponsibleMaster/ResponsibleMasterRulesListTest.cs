@@ -2,7 +2,9 @@ using Bunit;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
+using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectMasterTools.ResponsibleMaster;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -18,8 +20,11 @@ public class ResponsibleMasterRulesListTest : BunitContext
     public ResponsibleMasterRulesListTest()
     {
         Services.AddSingleton<IResponsibleMasterRuleClient>(client);
-        Services.AddSingleton<IUriLocator<UserLinkViewModel>>(new FakeUserLinkLocator());
+        Services.AddSingleton<IUriLocator<UserLinkViewModel>>(new FakeUriLocator());
+        Services.AddSingleton<IUriLocator<CharacterGroupIdentification>>(new FakeUriLocator());
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        // После регистрации сервисов: SetRendererInfo уже читает контейнер.
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     [Fact]
@@ -31,7 +36,7 @@ public class ResponsibleMasterRulesListTest : BunitContext
         cut.Find("button[aria-label='Удалить правило для группы Гриффиндор']").Click();
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Проект в архиве, изменения запрещены"));
-        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -44,13 +49,16 @@ public class ResponsibleMasterRulesListTest : BunitContext
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось удалить правило"));
         cut.Markup.ShouldNotContain("Bad Gateway");
-        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     private IRenderedComponent<ResponsibleMasterRulesList> RenderWithOneRule()
     {
         var model = new ResponsibleMasterRuleListViewModel(
-            [new ResponsibleMasterRuleViewModel(Id: 5, "Гриффиндор", UserLinkViewModel.Hidden)],
+            [new ResponsibleMasterRuleViewModel(
+                Id: 5,
+                new CharacterGroupLinkSlimViewModel(new CharacterGroupIdentification(new ProjectIdentification(123), 5), "Гриффиндор", IsPublic: true, IsActive: true),
+                UserLinkViewModel.Hidden)],
             HasEditAccess: true);
         return Render<ResponsibleMasterRulesList>(parameters => parameters
             .Add(p => p.ProjectId, 123)
@@ -71,8 +79,10 @@ public class ResponsibleMasterRulesListTest : BunitContext
             => throw new NotImplementedException();
     }
 
-    private sealed class FakeUserLinkLocator : IUriLocator<UserLinkViewModel>
+    private sealed class FakeUriLocator : IUriLocator<UserLinkViewModel>, IUriLocator<CharacterGroupIdentification>
     {
         public Uri GetUri(UserLinkViewModel target) => new("https://joinrpg.ru/user/" + target.UserId?.Value);
+
+        public Uri GetUri(CharacterGroupIdentification target) => new("https://joinrpg.ru/group/" + target.CharacterGroupId);
     }
 }

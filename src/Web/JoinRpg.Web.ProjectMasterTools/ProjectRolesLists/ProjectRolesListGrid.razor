@@ -8,7 +8,7 @@
   return;
 }
 
-<JoinPanelWithList
+<JoinItemListPanel
   Items="@_model.Items"
   ItemKey="item => item.RolesList"
   ReadOnlyReason="@(_model.HasEditAccess ? null : "Только просмотр: управлять сетками ролей можно с правом редактировать ролевку.")">
@@ -46,7 +46,7 @@
     }
   </ItemActions>
   <EmptyContent>Сеток ролей пока нет.</EmptyContent>
-</JoinPanelWithList>
+</JoinItemListPanel>
 
 @code {
     private ProjectRolesListViewModel? _model;

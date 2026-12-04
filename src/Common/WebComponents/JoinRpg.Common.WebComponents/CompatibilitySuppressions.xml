@@ -10,49 +10,14 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:JoinRpg.Common.WebComponents.JoinPanelWithList`1</Target>
+    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
     <Target>T:JoinRpg.Common.WebComponents.JoinTableSimple</Target>
-    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
-    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:JoinRpg.Common.WebComponents.JoinPanelWithList`1.get_Body</Target>
-    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
-    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:JoinRpg.Common.WebComponents.JoinPanelWithList`1.get_ItemTemplate</Target>
-    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
-    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:JoinRpg.Common.WebComponents.JoinPanelWithList`1.get_Variation</Target>
-    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
-    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:JoinRpg.Common.WebComponents.JoinPanelWithList`1.set_Body(Microsoft.AspNetCore.Components.RenderFragment)</Target>
-    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
-    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:JoinRpg.Common.WebComponents.JoinPanelWithList`1.set_ItemTemplate(Microsoft.AspNetCore.Components.RenderFragment{`0})</Target>
-    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
-    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:JoinRpg.Common.WebComponents.JoinPanelWithList`1.set_Variation(System.Nullable{JoinRpg.Common.WebComponents.VariationStyleEnum})</Target>
     <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
     <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>

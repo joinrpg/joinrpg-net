@@ -5,7 +5,7 @@ using JoinRpg.Web.ProjectCommon.Claims;
 
 namespace JoinRpg.Web.ProjectMasterTools.CaptainRules;
 
-public record CaptainRuleViewModel(CaptainAccessRule Rule, string GroupName, UserLinkViewModel PlayerLink);
+public record CaptainRuleViewModel(CaptainAccessRule Rule, CharacterGroupLinkSlimViewModel Group, UserLinkViewModel PlayerLink);
 
 public record CaptainRuleListViewModel(List<CaptainRuleViewModel> Items, bool HasEditAccess);
 

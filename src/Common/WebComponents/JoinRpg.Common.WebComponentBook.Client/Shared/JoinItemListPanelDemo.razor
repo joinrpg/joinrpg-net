@@ -1,4 +1,4 @@
-<h3>JoinPanelWithList</h3>
+<h3>JoinItemListPanel</h3>
 
 <p>
     Карточка со списком правил или настроек: в шапке — название, счётчик и действие
@@ -8,7 +8,7 @@
 </p>
 
 <h4>Редактирование</h4>
-<JoinPanelWithList Items="Rules" ItemKey="rule => rule" AddForm="@(adding ? AddRuleForm : null)">
+<JoinItemListPanel Items="Rules" ItemKey="rule => rule" AddForm="@(adding ? AddRuleForm : null)">
     <Header>Ответственные мастера</Header>
     <HeaderActions>
         <JoinButton Preset="ButtonPreset.Add" Label="Добавить правило" Disabled="adding" AutoProgress="false" OnClick="() => adding = true" />
@@ -20,11 +20,11 @@
     <ItemActions Context="rule">
         <JoinButton Preset="ButtonPreset.Delete" Label="" Title="Удалить правило" OnClick="() => Rules.Remove(rule)" />
     </ItemActions>
-</JoinPanelWithList>
+</JoinItemListPanel>
 
 <h4>Только просмотр</h4>
 <p>Если задан <code>ReadOnlyReason</code>, вместо всех действий показывается плашка с причиной.</p>
-<JoinPanelWithList Items="Rules" ReadOnlyReason="Только просмотр: управлять правилами может администратор заявок.">
+<JoinItemListPanel Items="Rules" ReadOnlyReason="Только просмотр: управлять правилами может администратор заявок.">
     <Header>Ответственные мастера</Header>
     <HeaderActions>
         <JoinButton Preset="ButtonPreset.Add" Label="Добавить правило" />
@@ -33,14 +33,14 @@
     <ItemActions Context="rule">
         <JoinButton Preset="ButtonPreset.Delete" Label="" Title="Удалить правило" />
     </ItemActions>
-</JoinPanelWithList>
+</JoinItemListPanel>
 
 <h4>Пустой список</h4>
-<JoinPanelWithList Items="NoRules">
+<JoinItemListPanel Items="NoRules">
     <Header>Капитаны команд</Header>
     <ItemContent Context="rule">@rule.Group</ItemContent>
     <EmptyContent>Капитанов пока нет.</EmptyContent>
-</JoinPanelWithList>
+</JoinItemListPanel>
 
 @code {
     private sealed record Rule(string Group, string Master);

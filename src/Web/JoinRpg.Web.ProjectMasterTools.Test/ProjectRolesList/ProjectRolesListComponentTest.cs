@@ -2,6 +2,7 @@ using Bunit;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectMasterTools.ProjectRolesLists;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -19,6 +20,8 @@ public class ProjectRolesListComponentTest : BunitContext
     {
         Services.AddSingleton<IProjectRolesListClient>(_client);
         Services.AddSingleton<ILogger<ProjectRolesListGrid>>(new NullLogger<ProjectRolesListGrid>());
+        // После регистрации сервисов: SetRendererInfo уже читает контейнер.
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     [Fact(Skip = "Need to fix loading message test")]
@@ -46,8 +49,8 @@ public class ProjectRolesListComponentTest : BunitContext
             parameters => parameters.Add(p => p.ProjectId, _projectId));
 
         // Assert
-        cut.FindAll("li.join-panel-with-list__item").ShouldBeEmpty();
-        cut.Find("li.join-panel-with-list__empty").TextContent.ShouldContain("Сеток ролей пока нет");
+        cut.FindAll("li.join-item-list-panel__item").ShouldBeEmpty();
+        cut.Find("li.join-item-list-panel__empty").TextContent.ShouldContain("Сеток ролей пока нет");
     }
 
     [Fact]
@@ -78,8 +81,8 @@ public class ProjectRolesListComponentTest : BunitContext
             .Add(p => p.InitialModel, model));
 
         // Assert
-        cut.Find(".join-panel-with-list__read-only").TextContent.ShouldContain("Только просмотр");
-        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
+        cut.Find(".join-item-list-panel__read-only").TextContent.ShouldContain("Только просмотр");
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
         cut.FindAll(".join-btn").ShouldBeEmpty();
     }
 
@@ -92,7 +95,7 @@ public class ProjectRolesListComponentTest : BunitContext
         ClickButton(cut, "Удалить сетку «Все роли»");
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Проект заблокирован, изменения запрещены"));
-        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -105,7 +108,7 @@ public class ProjectRolesListComponentTest : BunitContext
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось удалить сетку ролей"));
         cut.Markup.ShouldNotContain("Bad Gateway");
-        cut.FindAll("li.join-panel-with-list__item").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -139,7 +142,7 @@ public class ProjectRolesListComponentTest : BunitContext
             .Add(p => p.InitialModel, OneListModel(hasEditAccess: true, isDefault: true)));
 
         cut.Find("a[aria-label='Редактировать сетку «Все роли»']").ShouldNotBeNull();
-        cut.FindAll("li.join-panel-with-list__item button").ShouldBeEmpty();
+        cut.FindAll("li.join-item-list-panel__item button").ShouldBeEmpty();
     }
 
     private IRenderedComponent<ProjectRolesListGrid> RenderWithOneList()

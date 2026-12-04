@@ -8,7 +8,7 @@
   return;
 }
 
-<JoinPanelWithList
+<JoinItemListPanel
   Items="@_model.Items"
   ItemKey="item => item.Id"
   AddForm="@(Adding ? AddRuleForm : null)"
@@ -29,13 +29,13 @@
     }
   </Description>
   <ItemContent Context="rule">
-    @if (rule.IsSpecial)
+    @if (rule.Group is { } group)
     {
-      <text>Если варианты исчерпаны, </text>
+      <text>Если заявка принадлежит группе <CharacterGroupLink Model="group" />, </text>
     }
     else
     {
-      <text>Если заявка принадлежит группе @rule.GroupName, </text>
+      <text>Если варианты исчерпаны, </text>
     }
     назначить мастера <UserLink Model="@rule.MasterLink" />
     @if (rule.IsSpecial)
@@ -46,10 +46,10 @@
   <ItemActions Context="rule">
     @if (!rule.IsSpecial)
     {
-      <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить правило для группы {rule.GroupName}")" OnClick="() => OnRemoveRow(rule)" />
+      <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить правило для группы {rule.Group?.Name}")" OnClick="() => OnRemoveRow(rule)" />
     }
   </ItemActions>
-</JoinPanelWithList>
+</JoinItemListPanel>
 
 @code {
     private ResponsibleMasterRuleListViewModel? _model;
@@ -112,7 +112,7 @@
           0,
           new ResponsibleMasterRuleViewModel(
             model.Group.CharacterGroupId.CharacterGroupId,
-            model.Group.Name,
+            new CharacterGroupLinkSlimViewModel(model.Group.CharacterGroupId, model.Group.Name, model.Group.IsPublic, IsActive: true),
             model.Master.ToUserLinkViewModel()
           ));
 
