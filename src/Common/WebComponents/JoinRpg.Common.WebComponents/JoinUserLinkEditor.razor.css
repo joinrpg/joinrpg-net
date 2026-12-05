@@ -10,3 +10,7 @@
     margin-top: -2px;
     margin-bottom: 6px;
 }
+
+.join-user-link-editor-error {
+    color: var(--join-variation-danger-text);
+}

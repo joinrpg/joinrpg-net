@@ -8,7 +8,8 @@
  * active-hover-* (active:hover/active:focus). У алертов свои фасеты alert-color/alert-bg/
  * alert-border (.alert-* в Bootstrap 3: тёмный текст на светлом фоне, в отличие от
  * белого текста кнопок и бейджей). Фасеты панелей: panel-border, panel-heading-bg,
- * panel-heading-color.
+ * panel-heading-color. Фасет text — цветной текст на обычном фоне (.text-* в Bootstrap 3):
+ * цвет иконок, сообщения об ошибках.
  */
 :root {
   --join-variation-default-color: #333;
@@ -50,6 +51,9 @@
   --join-variation-primary-panel-heading-bg: #337ab7;
   --join-variation-primary-panel-heading-color: #fff;
 
+  /* Текст: .text-primary. */
+  --join-variation-primary-text: #337ab7;
+
   --join-variation-success-color: #fff;
   --join-variation-success-bg: #5cb85c;
   --join-variation-success-border: #4cae4c;
@@ -67,6 +71,9 @@
   --join-variation-success-panel-border: #d6e9c6;
   --join-variation-success-panel-heading-bg: #dff0d8;
   --join-variation-success-panel-heading-color: #3c763d;
+
+  /* Текст: .text-success. */
+  --join-variation-success-text: #3c763d;
 
   --join-variation-info-color: #fff;
   --join-variation-info-bg: #5bc0de;
@@ -86,6 +93,9 @@
   --join-variation-info-panel-heading-bg: #d9edf7;
   --join-variation-info-panel-heading-color: #31708f;
 
+  /* Текст: .text-info. */
+  --join-variation-info-text: #31708f;
+
   --join-variation-warning-color: #fff;
   --join-variation-warning-bg: #f0ad4e;
   --join-variation-warning-border: #eea236;
@@ -104,6 +114,9 @@
   --join-variation-warning-panel-heading-bg: #fcf8e3;
   --join-variation-warning-panel-heading-color: #8a6d3b;
 
+  /* Текст: .text-warning. */
+  --join-variation-warning-text: #8a6d3b;
+
   --join-variation-danger-color: #fff;
   --join-variation-danger-bg: #d9534f;
   --join-variation-danger-border: #d43f3a;
@@ -121,4 +134,7 @@
   --join-variation-danger-panel-border: #ebccd1;
   --join-variation-danger-panel-heading-bg: #f2dede;
   --join-variation-danger-panel-heading-color: #a94442;
+
+  /* Текст: .text-danger. */
+  --join-variation-danger-text: #a94442;
 }
