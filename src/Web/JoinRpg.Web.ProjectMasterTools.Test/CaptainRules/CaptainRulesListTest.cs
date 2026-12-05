@@ -3,7 +3,9 @@ using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectMasterTools.CaptainRules;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,8 +23,11 @@ public class CaptainRulesListTest : BunitContext
     public CaptainRulesListTest()
     {
         Services.AddSingleton<ICaptainRuleClient>(client);
-        Services.AddSingleton<IUriLocator<UserLinkViewModel>>(new FakeUserLinkLocator());
+        Services.AddSingleton<IUriLocator<UserLinkViewModel>>(new FakeUriLocator());
+        Services.AddSingleton<IUriLocator<CharacterGroupIdentification>>(new FakeUriLocator());
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        // После регистрации сервисов: SetRendererInfo уже читает контейнер.
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     [Fact]
@@ -31,10 +36,10 @@ public class CaptainRulesListTest : BunitContext
         client.FailWith = new ServerProblemException("Проект заблокирован, изменения запрещены");
         var cut = RenderWithOneRule();
 
-        cut.FindAll("button").First(b => b.TextContent.Contains("Удалить доступ капитана")).Click();
+        cut.Find("button[aria-label='Удалить доступ капитана в группе Гриффиндор']").Click();
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Проект заблокирован, изменения запрещены"));
-        cut.FindAll("div.rule-list-row").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -43,18 +48,21 @@ public class CaptainRulesListTest : BunitContext
         client.FailWith = new HttpRequestException("Response status code does not indicate success: 502 (Bad Gateway).");
         var cut = RenderWithOneRule();
 
-        cut.FindAll("button").First(b => b.TextContent.Contains("Удалить доступ капитана")).Click();
+        cut.Find("button[aria-label='Удалить доступ капитана в группе Гриффиндор']").Click();
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось удалить правило"));
         cut.Markup.ShouldNotContain("Bad Gateway");
-        cut.FindAll("div.rule-list-row").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     private IRenderedComponent<CaptainRulesList> RenderWithOneRule()
     {
         var rule = new CaptainAccessRule(new CharacterGroupIdentification(ProjectId, 5), new UserIdentification(42), CanApprove: false);
         var model = new CaptainRuleListViewModel(
-            [new CaptainRuleViewModel(rule, "Гриффиндор", UserLinkViewModel.Hidden)],
+            [new CaptainRuleViewModel(
+                rule,
+                new CharacterGroupLinkSlimViewModel(rule.CharacterGroup, "Гриффиндор", IsPublic: true, IsActive: true),
+                UserLinkViewModel.Hidden)],
             HasEditAccess: true);
         return Render<CaptainRulesList>(parameters => parameters
             .Add(p => p.ProjectId, ProjectId)
@@ -72,8 +80,10 @@ public class CaptainRulesListTest : BunitContext
         public Task<CaptainRuleListViewModel> GetList(ProjectIdentification projectId) => throw new NotImplementedException();
     }
 
-    private sealed class FakeUserLinkLocator : IUriLocator<UserLinkViewModel>
+    private sealed class FakeUriLocator : IUriLocator<UserLinkViewModel>, IUriLocator<CharacterGroupIdentification>
     {
         public Uri GetUri(UserLinkViewModel target) => new("https://joinrpg.ru/user/" + target.UserId?.Value);
+
+        public Uri GetUri(CharacterGroupIdentification target) => new("https://joinrpg.ru/group/" + target.CharacterGroupId);
     }
 }

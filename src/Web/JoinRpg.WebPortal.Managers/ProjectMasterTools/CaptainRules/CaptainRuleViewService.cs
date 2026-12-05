@@ -3,6 +3,7 @@ using JoinRpg.Data.Interfaces;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectMasterTools.CaptainRules;
 
 namespace JoinRpg.WebPortal.Managers.ProjectMasterTools.CaptainRules;
@@ -25,7 +26,7 @@ internal class CaptainRuleViewService(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
 
         var ruleViewModels = rules.Select(rule =>
-                new CaptainRuleViewModel(rule, projectInfo.GroupTree.GetGroupById(rule.CharacterGroup).Name, new UserLinkViewModel(users[rule.Player])))
+                new CaptainRuleViewModel(rule, new CharacterGroupLinkSlimViewModel(projectInfo.GroupTree.GetGroupById(rule.CharacterGroup)), new UserLinkViewModel(users[rule.Player])))
             .ToList();
 
         return new CaptainRuleListViewModel(

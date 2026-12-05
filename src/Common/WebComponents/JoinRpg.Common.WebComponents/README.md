@@ -45,9 +45,8 @@ dotnet add package JoinRpg.Common.WebComponents
 
 ## Стили
 
-Bootstrap 3 пакет не приносит. На его CSS рассчитан `JoinPanelWithList`
-(`list-group`). Без Bootstrap (и его JS) обходятся
-`JoinPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
+Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
+`JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `TypedDropdownButton`, `JoinDialog`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 `FormHorizontal` — устаревшая обёртка без собственных стилей (строка формы самодостаточна),

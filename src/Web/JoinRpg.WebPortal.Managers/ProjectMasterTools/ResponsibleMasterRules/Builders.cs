@@ -1,4 +1,5 @@
 using JoinRpg.Common.WebComponents;
+using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectMasterTools.ResponsibleMaster;
 
 namespace JoinRpg.WebPortal.Managers.ProjectMasterTools.ResponsibleMasterRules;
@@ -10,6 +11,6 @@ internal static class Builders
         ProjectMasterInfo master)
         => new(
             Id: group.Id.CharacterGroupId,
-            GroupName: group.Name,
+            Group: new CharacterGroupLinkSlimViewModel(group),
             MasterLink: new UserLinkViewModel(master.UserInfo));
 }
