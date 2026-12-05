@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace JoinRpg.Portal.Infrastructure.Authentication;
+namespace Joinrpg.Web.Identity;
 
 public interface IRecaptchaVerificator
 {

@@ -1,7 +1,6 @@
 using Joinrpg.Web.Identity;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Interfaces;
-using JoinRpg.Portal.Infrastructure.Authentication;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.Helpers;
 using JoinRpg.Web.Models;
@@ -21,6 +20,7 @@ public class AccountController(
     IOptions<RecaptchaOptions> recaptchaOptions,
     IRecaptchaVerificator recaptchaVerificator,
     ExternalLoginFlowService externalLoginFlowService,
+    AccountRegistrationService registrationService,
     ILogger<AccountController> logger
     ) : Common.JoinMvcControllerBase
 {
@@ -73,7 +73,7 @@ public class AccountController(
             if (!await userManager.IsEmailConfirmedAsync(user))
             {
                 logger.LogInformation("Пользователь {user} все еще не подтвердил почту, отошлем ему письмо повторно", user.UserName);
-                await SendConfirmationEmail(user);
+                await registrationService.SendConfirmationEmailAsync(user, returnUrl: null);
                 return View("EmailUnconfirmed");
             }
         }
@@ -152,44 +152,31 @@ public class AccountController(
             }
         }
 
-        var currentUser = await userManager.FindByNameAsync(model.Email);
+        // Portal пока не знает, куда вернуть пользователя после подтверждения
+        var registration = await registrationService.RegisterAsync(model.Email, model.Password, returnUrl: null);
 
-        if (currentUser != null)
+        switch (registration)
         {
-            ModelState.AddModelError("",
-                "Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»");
-            var loginModel = await CreateLoginPageViewModelAsync("");
-            loginModel.Login.Email = model.Email;
-            return View("Login", loginModel);
+            case RegistrationResult.AlreadyRegistered alreadyRegistered:
+                ModelState.AddModelError("",
+                    "Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»");
+                var loginModel = await CreateLoginPageViewModelAsync("");
+                loginModel.Login.Email = alreadyRegistered.Email;
+                return View("Login", loginModel);
+
+            case RegistrationResult.Failed failed:
+                ModelState.AddErrors(failed.Result);
+                model.IsRecaptchaConfigured = isRecaptchaConfigured;
+                model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
+                return View(model);
+
+            case RegistrationResult.Created:
+                //We don't want to sign in user until he has email confirmed
+                return View("RegisterSuccess");
+
+            default:
+                throw new InvalidOperationException($"Неожиданный результат регистрации: {registration.GetType().Name}");
         }
-
-        var user = new JoinIdentityUser { UserName = model.Email.Trim() };
-        var result = await userManager.CreateAsync(user, model.Password);
-        if (!result.Succeeded)
-        {
-            ModelState.AddErrors(result);
-            model.IsRecaptchaConfigured = isRecaptchaConfigured;
-            model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-            return View(model);
-        }
-
-        //We don't want to sign in user until he has email confirmed 
-        //await SignInManager.SignInAsync(user, isPersistent:false, rememberBrowser:false);
-
-        await SendConfirmationEmail(user);
-
-        return View("RegisterSuccess");
-    }
-
-    private async Task SendConfirmationEmail(JoinIdentityUser user)
-    {
-        var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
-        var callbackUrl = Url.Action("ConfirmEmail",
-            "Account",
-            new { userId = user.Id, code },
-            protocol: Request.Scheme) ?? throw new InvalidOperationException();
-
-        await emailService.ConfirmEmail(user, callbackUrl);
     }
 
     //
@@ -201,20 +188,10 @@ public class AccountController(
         {
             return NotFound();
         }
-        var user = await userManager.FindRequiredByIdAsync(new UserIdentification(userId.Value));
-        var result = await userManager.ConfirmEmailAsync(user, code);
-        if (result.Succeeded)
-        {
-            return View("ConfirmEmail");
-        }
-        else
-        {
-            foreach (var err in result.Errors)
-            {
-                logger.LogWarning("Ошибка при подтверждении email (Code={accountErrorCode}: {description}", err.Code, err.Description);
-            }
-            return View("ConfirmEmailFailed");
-        }
+
+        return await registrationService.ConfirmEmailAsync(userId.Value, code)
+            ? View("ConfirmEmail")
+            : View("ConfirmEmailFailed");
     }
 
     //

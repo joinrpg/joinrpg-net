@@ -1,4 +1,4 @@
-namespace JoinRpg.Portal.Infrastructure.Authentication;
+namespace Joinrpg.Web.Identity;
 
 public class RecaptchaOptions
 {
