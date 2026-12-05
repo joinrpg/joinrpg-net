@@ -23,12 +23,4 @@ internal static class HtmlSanitizers
         return JoinHtmlSanitizerLocator.GetRemoveAllSanitizer();
 #pragma warning restore CS0618
     }
-
-    /// <returns>An instance of <see cref="IJoinTelegramHtmlSanitizer"/> which has to be disposed right after use.</returns>
-    public static IJoinTelegramHtmlSanitizer GetTelegram()
-    {
-#pragma warning disable CS0618 // JoinHtmlSanitizerLocator — временный механизм связи для статических вызовов
-        return JoinHtmlSanitizerLocator.GetTelegramSanitizer();
-#pragma warning restore CS0618
-    }
 }

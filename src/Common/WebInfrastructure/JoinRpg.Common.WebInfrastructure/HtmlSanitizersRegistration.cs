@@ -15,12 +15,12 @@ public static class HtmlSanitizersRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
 
+#pragma warning disable CS0618 // Telegram-санитайзер и locator — временная совместимость до следующей итерации
         _ = services
             .AddTransient<IJoinSimpleHtmlSanitizer>(_ => new JoinSimpleHtmlSanitizer(HtmlSanitizers.SimpleSanitizers))
             .AddTransient<IJoinRemoveAllHtmlSanitizer>(_ => new JoinRemoveAllHtmlSanitizer(HtmlSanitizers.RemoveAllSanitizers))
             .AddTransient<IJoinTelegramHtmlSanitizer>(_ => new JoinTelegramHtmlSanitizer(HtmlSanitizers.TelegramSanitizers));
 
-#pragma warning disable CS0618 // JoinHtmlSanitizerLocator — временный механизм связи, инициализируется здесь централизованно
         JoinHtmlSanitizerLocator.Initialize(
             static () => new JoinSimpleHtmlSanitizer(HtmlSanitizers.SimpleSanitizers),
             static () => new JoinRemoveAllHtmlSanitizer(HtmlSanitizers.RemoveAllSanitizers),

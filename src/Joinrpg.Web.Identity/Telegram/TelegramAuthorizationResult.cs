@@ -1,4 +1,4 @@
-namespace JoinRpg.Common.Telegram;
+namespace Joinrpg.Web.Identity.Telegram;
 
 public enum TelegramAuthorizationResult
 {

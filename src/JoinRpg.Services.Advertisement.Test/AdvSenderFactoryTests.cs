@@ -1,9 +1,17 @@
+using JoinRpg.Common.Telegram;
+
 namespace JoinRpg.Services.Advertisement.Test;
 
 public class AdvSenderFactoryTests
 {
-    private static AdvSenderFactory CreateFactory() =>
-        new(new FakeTelegramNotificationService(), Options.Create(new KogdaIgraOptions { HostName = new Uri("https://kogda-igra.ru") }), new FakeProjectUriLocator());
+    private static AdvSenderFactory CreateFactory(
+        FakeTelegramServiceFactory? telegramServiceFactory = null,
+        FakeTelegramHtmlPreparer? htmlPreparer = null) =>
+        new(
+            telegramServiceFactory ?? new FakeTelegramServiceFactory(),
+            htmlPreparer ?? new FakeTelegramHtmlPreparer(),
+            Options.Create(new KogdaIgraOptions { HostName = new Uri("https://kogda-igra.ru") }),
+            new FakeProjectUriLocator());
 
     [Fact]
     public void Create_TelegramSettingsWithChatId_ReturnsSender()
@@ -51,12 +59,91 @@ public class AdvSenderFactoryTests
         factory.CreateNewlyOpenedProjectsDigestSender(channel).ShouldBeNull();
     }
 
-    private sealed class FakeTelegramNotificationService : ITelegramNotificationService
+    [Fact]
+    public async Task DigestSender_PreparesFinalHtmlAndUsesDefaultBot()
     {
-        public Task<SendingResult> SendTelegramNotification(TelegramChatId chatId, TelegramHtmlString contents) =>
-            Task.FromResult(SendingResult.Success());
+        var telegramServiceFactory = new FakeTelegramServiceFactory();
+        var htmlPreparer = new FakeTelegramHtmlPreparer(new TelegramHtmlString("prepared"));
+        var factory = CreateFactory(telegramServiceFactory, htmlPreparer);
+        var sender = factory.CreateNewlyOpenedProjectsDigestSender(CreateTelegramChannel());
 
-        public Task<string?> GetMyUserName(CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+        var result = await sender!.Send([]);
+
+        result.Succeeded.ShouldBeTrue();
+        htmlPreparer.Input.ShouldBe(
+            "<strong>На прошлой неделе открылись заявки:</strong>\n\n\n\n" +
+            "<em>Бот JoinRpg (<a href=\"https://docs.joinrpg.ru/call_to_larp/\">что это/как попасть</a>?)</em>");
+        telegramServiceFactory.LastSenderKey.ShouldBeNull();
+        telegramServiceFactory.Sender.Message!.ChatId.ShouldBe(new TelegramChatId(-100));
+        telegramServiceFactory.Sender.Message.Text.ShouldBe("prepared");
+        telegramServiceFactory.Sender.Message.Format.ShouldBe(TelegramTextFormat.Html);
+    }
+
+    [Fact]
+    public async Task DigestSender_Disabled_MapsToSkipped()
+    {
+        var telegramServiceFactory = new FakeTelegramServiceFactory(new TelegramSendDisabled());
+        var sender = CreateFactory(telegramServiceFactory).CreateNewlyOpenedProjectsDigestSender(CreateTelegramChannel());
+
+        var result = await sender!.Send([]);
+
+        result.ShouldBe(SendingResult.Skipped());
+        result.Succeeded.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task DigestSender_RateLimited_MapsToCommonFailureWithRetryAfter()
+    {
+        var retryAfter = TimeSpan.FromSeconds(17);
+        var telegramServiceFactory = new FakeTelegramServiceFactory(new TelegramSendFailed(
+            new TelegramError(TelegramErrorKind.RateLimited, 429, 429, "Too Many Requests", retryAfter)));
+        var sender = CreateFactory(telegramServiceFactory).CreateNewlyOpenedProjectsDigestSender(CreateTelegramChannel());
+
+        var result = await sender!.Send([]);
+
+        result.ShouldBe(SendingResult.CommonFailure() with { RetryAfter = retryAfter });
+    }
+
+    private static PostingChannelInfo CreateTelegramChannel() =>
+        new(new PostingChannelIdentification(1), Name: "Test", BoundProjectId: null,
+            new TelegramChannelSettings(new TelegramChatId(-100)));
+
+    private sealed class FakeTelegramSender(TelegramSendResult result) : ITelegramSender
+    {
+        public TelegramOutgoingMessage? Message { get; private set; }
+
+        public Task<TelegramSendResult> SendAsync(
+            TelegramOutgoingMessage message,
+            CancellationToken cancellationToken = default)
+        {
+            Message = message;
+            return Task.FromResult(result);
+        }
+    }
+
+    private sealed class FakeTelegramServiceFactory(TelegramSendResult? result = null) : ITelegramServiceFactory
+    {
+        public FakeTelegramSender Sender { get; } = new(result ?? new TelegramSendSucceeded(456));
+        public TelegramBotKey? LastSenderKey { get; private set; } = "not called";
+
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null)
+        {
+            LastSenderKey = botKey;
+            return Sender;
+        }
+
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => throw new NotSupportedException();
+    }
+
+    private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString? result = null) : ITelegramHtmlPreparer
+    {
+        public string? Input { get; private set; }
+
+        public TelegramHtmlString Prepare(string html)
+        {
+            Input = html;
+            return result ?? new TelegramHtmlString(html);
+        }
     }
 
     private sealed class FakeProjectUriLocator : IUriLocator<ProjectIdentification>

@@ -45,4 +45,6 @@ internal sealed class JoinSimpleHtmlSanitizer(ObjectPool<HtmlSanitizer> pool) : 
 
 internal sealed class JoinRemoveAllHtmlSanitizer(ObjectPool<HtmlSanitizer> pool) : PooledHtmlSanitizer(pool), IJoinRemoveAllHtmlSanitizer;
 
+#pragma warning disable CS0618 // Временный Telegram-санитайзер остаётся до следующей итерации
 internal sealed class JoinTelegramHtmlSanitizer(ObjectPool<HtmlSanitizer> pool) : PooledHtmlSanitizer(pool), IJoinTelegramHtmlSanitizer;
+#pragma warning restore CS0618

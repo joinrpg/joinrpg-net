@@ -17,4 +17,5 @@ public interface IJoinSimpleHtmlSanitizer : IJoinHtmlSanitizer;
 public interface IJoinRemoveAllHtmlSanitizer : IJoinHtmlSanitizer;
 
 /// <summary>Санитайзер для Telegram: только inline-разметка, блочные теги выбрасываются.</summary>
+[Obsolete("Use JoinRpg.Common.Telegram.ITelegramHtmlPreparer; adapter will be removed next iteration")]
 public interface IJoinTelegramHtmlSanitizer : IJoinHtmlSanitizer;

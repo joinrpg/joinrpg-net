@@ -1,15 +1,24 @@
 using System.Net;
+using Microsoft.Extensions.Logging;
 
 namespace JoinRpg.Common.Telegram;
 
-public static class TelegramHttpClientFactory
+internal static class TelegramHttpClientFactory
 {
-    public static HttpClient? Create(TelegramProxyOptions? options)
+    public const string HttpClientName = "JoinRpg.Common.Telegram";
+
+    public static HttpClientHandler CreateHandler(TelegramProxyOptions? options, ILogger? logger = null)
     {
+        var handler = new HttpClientHandler();
         if (options is null)
         {
-            return null;
+            return handler;
         }
+
+        logger?.LogInformation(
+            "Configuring Telegram proxy {ProxyAddress} with user {ProxyUsername}",
+            options.Address,
+            options.Username);
 
         var webProxy = new WebProxy(new Uri(options.Address));
         if (!string.IsNullOrEmpty(options.Username))
@@ -17,6 +26,8 @@ public static class TelegramHttpClientFactory
             webProxy.Credentials = new NetworkCredential(options.Username, options.Password);
         }
 
-        return new HttpClient(new HttpClientHandler { Proxy = webProxy, UseProxy = true });
+        handler.Proxy = webProxy;
+        handler.UseProxy = true;
+        return handler;
     }
 }

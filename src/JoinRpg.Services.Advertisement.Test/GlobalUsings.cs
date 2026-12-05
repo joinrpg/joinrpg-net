@@ -6,7 +6,6 @@ global using JoinRpg.DomainTypes.Advertisement;
 global using JoinRpg.DomainTypes.Posting;
 global using JoinRpg.DomainTypes.ProjectMetadata;
 global using JoinRpg.Services.Advertisement.Sending;
-global using JoinRpg.Services.Interfaces.Notification;
 global using Microsoft.Extensions.Options;
 global using Shouldly;
 global using Xunit;

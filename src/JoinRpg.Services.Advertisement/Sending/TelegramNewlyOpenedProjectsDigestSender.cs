@@ -1,17 +1,22 @@
 using System.Globalization;
 using System.Net;
+using JoinRpg.Common.Telegram;
 
 namespace JoinRpg.Services.Advertisement.Sending;
 
 internal class TelegramNewlyOpenedProjectsDigestSender(
     TelegramChatId chatId,
-    ITelegramNotificationService telegramNotificationService,
+    ITelegramSender telegramSender,
+    ITelegramHtmlPreparer htmlPreparer,
     IUriLocator<ProjectIdentification> projectUriLocator) : INewlyOpenedProjectsDigestSender
 {
-    public Task<SendingResult> Send(IReadOnlyList<(ProjectAdvertisementCandidate Project, KogdaIgraGameData Game)> entries)
+    public async Task<SendingResult> Send(IReadOnlyList<(ProjectAdvertisementCandidate Project, KogdaIgraGameData Game)> entries)
     {
         var message = BuildMessage(entries, p => projectUriLocator.GetUri(p.ProjectId));
-        return telegramNotificationService.SendTelegramNotification(chatId, message);
+        var prepared = htmlPreparer.Prepare(message.Contents);
+        var result = await telegramSender.SendAsync(
+            new TelegramOutgoingMessage(chatId, prepared.Contents, TelegramTextFormat.Html));
+        return TelegramSendResultMapper.ToSendingResult(result);
     }
 
     // TODO[Localize]

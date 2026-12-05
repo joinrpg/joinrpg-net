@@ -11,6 +11,7 @@
     <PackageReference Include="xunit" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\JoinRpg.Common.Telegram.Interfaces\JoinRpg.Common.Telegram.Interfaces.csproj" />
     <ProjectReference Include="..\JoinRpg.Common.Telegram\JoinRpg.Common.Telegram.csproj" />
     <ProjectReference Include="..\WebInfrastructure\JoinRpg.Common.WebInfrastructure\JoinRpg.Common.WebInfrastructure.csproj" />
   </ItemGroup>

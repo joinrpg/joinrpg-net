@@ -58,6 +58,12 @@ public class TypedEntityIdConfigurationBindingTests
     public void Missing_value_stays_null()
         => Read(Bind(new() { ["Folder"] = "5-7" }), "Project").ShouldBeNull();
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Empty_value_binds_as_null(string value)
+        => Read(Bind(new() { ["Project"] = value }), "Project").ShouldBeNull();
+
     [Fact]
     public void Invalid_value_fails_binding()
         => Should.Throw<InvalidOperationException>(() => Bind(new() { ["Project"] = "abc" }));

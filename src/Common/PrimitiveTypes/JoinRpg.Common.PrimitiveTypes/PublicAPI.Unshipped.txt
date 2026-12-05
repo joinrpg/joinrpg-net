@@ -183,6 +183,8 @@ JoinRpg.Common.PrimitiveTypes.Region.ZaporozhskayaOblast = 85 -> JoinRpg.Common.
 JoinRpg.Common.PrimitiveTypes.Region.ZhambylskayaOblast = 122 -> JoinRpg.Common.PrimitiveTypes.Region
 JoinRpg.Common.PrimitiveTypes.Region.ZhitomirskayaOblast = 83 -> JoinRpg.Common.PrimitiveTypes.Region
 JoinRpg.Common.PrimitiveTypes.RegionMapping
+JoinRpg.Common.PrimitiveTypes.SendingResult.RetryAfter.get -> System.TimeSpan?
+JoinRpg.Common.PrimitiveTypes.SendingResult.RetryAfter.init -> void
 static JoinRpg.Common.PrimitiveTypes.RegionMapping.GetRegions(this JoinRpg.Common.PrimitiveTypes.MacroRegion macroRegion) -> System.Collections.Generic.IReadOnlyList<JoinRpg.Common.PrimitiveTypes.Region>!
 static JoinRpg.Common.PrimitiveTypes.RegionMapping.ToMacroRegion(this JoinRpg.Common.PrimitiveTypes.Region region) -> JoinRpg.Common.PrimitiveTypes.MacroRegion
 static JoinRpg.Common.PrimitiveTypes.RegionMapping.ToRegion(int? subRegionId) -> JoinRpg.Common.PrimitiveTypes.Region?

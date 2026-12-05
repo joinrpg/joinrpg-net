@@ -1,7 +1,7 @@
+using JoinRpg.Common.Telegram;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Impl.Finances;
 using JoinRpg.Services.Interfaces;
-using JoinRpg.Services.Interfaces.Notification;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -31,56 +31,72 @@ public class BudgetMonthlyReportJobTest
     ]);
 
     [Fact]
-    public async Task RunOnce_Daily_Not16th_SendsReport()
+    public async Task RunOnce_Daily_Not16th_PreparesAndSendsFinalReport()
     {
         var widgetService = new FakeBudgetWidgetService(Report);
-        var telegramService = new FakeTelegramService();
-        var job = CreateJob(widgetService, telegramService, BudgetMonthlyReportSchedule.Daily, Not16th);
+        var telegramService = new FakeTelegramServiceFactory();
+        var htmlPreparer = new FakeTelegramHtmlPreparer(new TelegramHtmlString("prepared"));
+        var job = CreateJob(widgetService, telegramService, BudgetMonthlyReportSchedule.Daily, Not16th, htmlPreparer);
 
         await job.RunOnce(CancellationToken.None);
 
         widgetService.WasCalled.ShouldBeTrue();
-        telegramService.LastChatId.ShouldBe(new TelegramChatId(TestChatId));
-        telegramService.LastMessage.ShouldNotBeNull();
-        telegramService.LastMessage!.Contents.ShouldContain("За октябрь 2026:");
-        telegramService.LastMessage.Contents.ShouldContain("За весь 2026 год:");
+        telegramService.Sender.Message!.ChatId.ShouldBe(new TelegramChatId(TestChatId));
+        htmlPreparer.Input.ShouldNotBeNull().ShouldContain("За октябрь 2026:");
+        htmlPreparer.Input.ShouldContain("За весь 2026 год:");
+        telegramService.Sender.Message.Text.ShouldBe("prepared");
+        telegramService.Sender.Message.Format.ShouldBe(TelegramTextFormat.Html);
     }
 
     [Fact]
     public async Task RunOnce_Monthly_Not16th_SendsNothing()
     {
         var widgetService = new FakeBudgetWidgetService(Report);
-        var telegramService = new FakeTelegramService();
+        var telegramService = new FakeTelegramServiceFactory();
         var job = CreateJob(widgetService, telegramService, BudgetMonthlyReportSchedule.Monthly, Not16th);
 
         await job.RunOnce(CancellationToken.None);
 
         widgetService.WasCalled.ShouldBeFalse();
-        telegramService.LastMessage.ShouldBeNull();
+        telegramService.Sender.Message.ShouldBeNull();
     }
 
     [Fact]
     public async Task RunOnce_Monthly_16th_SendsReport()
     {
         var widgetService = new FakeBudgetWidgetService(Report);
-        var telegramService = new FakeTelegramService();
+        var telegramService = new FakeTelegramServiceFactory();
         var job = CreateJob(widgetService, telegramService, BudgetMonthlyReportSchedule.Monthly, Day16th);
 
         await job.RunOnce(CancellationToken.None);
 
-        telegramService.LastMessage.ShouldNotBeNull();
-        telegramService.LastMessage!.Contents.ShouldContain("За октябрь 2026:");
-        telegramService.LastMessage.Contents.ShouldContain("За весь 2026 год:");
+        telegramService.Sender.Message.ShouldNotBeNull();
+        telegramService.Sender.Message.Text.ShouldContain("За октябрь 2026:");
+        telegramService.Sender.Message.Text.ShouldContain("За весь 2026 год:");
+    }
+
+    [Fact]
+    public async Task RunOnce_PassesCancellationTokenToSender()
+    {
+        var telegramService = new FakeTelegramServiceFactory();
+        var job = CreateJob(new FakeBudgetWidgetService(Report), telegramService, BudgetMonthlyReportSchedule.Daily, Not16th);
+        using var cancellation = new CancellationTokenSource();
+
+        await job.RunOnce(cancellation.Token);
+
+        telegramService.Sender.CancellationToken.ShouldBe(cancellation.Token);
     }
 
     private static BudgetMonthlyReportJob CreateJob(
         FakeBudgetWidgetService widgetService,
-        FakeTelegramService telegramService,
+        FakeTelegramServiceFactory telegramService,
         BudgetMonthlyReportSchedule schedule,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        FakeTelegramHtmlPreparer? htmlPreparer = null)
         => new(
             widgetService,
             telegramService,
+            htmlPreparer ?? new FakeTelegramHtmlPreparer(),
             Options.Create(new BudgetOptions { Project = new ProjectIdentification(183) }),
             Options.Create(new BudgetMonthlyReportOptions { TelegramChatId = new TelegramChatId(TestChatId), Schedule = schedule }),
             new FixedTimeProvider(now),
@@ -97,20 +113,39 @@ public class BudgetMonthlyReportJobTest
         }
     }
 
-    private sealed class FakeTelegramService : ITelegramNotificationService
+    private sealed class FakeTelegramSender : ITelegramSender
     {
-        public TelegramChatId? LastChatId { get; private set; }
+        public TelegramOutgoingMessage? Message { get; private set; }
+        public CancellationToken CancellationToken { get; private set; }
 
-        public TelegramHtmlString? LastMessage { get; private set; }
-
-        public Task<SendingResult> SendTelegramNotification(TelegramChatId chatId, TelegramHtmlString contents)
+        public Task<TelegramSendResult> SendAsync(
+            TelegramOutgoingMessage message,
+            CancellationToken cancellationToken = default)
         {
-            LastChatId = chatId;
-            LastMessage = contents;
-            return Task.FromResult(SendingResult.Success());
+            Message = message;
+            CancellationToken = cancellationToken;
+            return Task.FromResult<TelegramSendResult>(new TelegramSendSucceeded(456));
         }
+    }
 
-        public Task<string?> GetMyUserName(CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+    private sealed class FakeTelegramServiceFactory : ITelegramServiceFactory
+    {
+        public FakeTelegramSender Sender { get; } = new();
+
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null) => Sender;
+
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => throw new NotSupportedException();
+    }
+
+    private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString? result = null) : ITelegramHtmlPreparer
+    {
+        public string? Input { get; private set; }
+
+        public TelegramHtmlString Prepare(string html)
+        {
+            Input = html;
+            return result ?? new TelegramHtmlString(html);
+        }
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
