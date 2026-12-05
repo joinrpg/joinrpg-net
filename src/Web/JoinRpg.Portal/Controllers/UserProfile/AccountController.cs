@@ -1,4 +1,5 @@
 using Joinrpg.Web.Identity;
+using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces.Notification;
@@ -17,10 +18,9 @@ public class AccountController(
     JoinUserManager userManager,
     JoinSignInManager signInManager,
     IAccountEmailService<JoinIdentityUser> emailService,
-    IOptions<RecaptchaOptions> recaptchaOptions,
-    IRecaptchaVerificator recaptchaVerificator,
     ExternalLoginFlowService externalLoginFlowService,
     AccountRegistrationService registrationService,
+    IOptions<JoinRpgHostNamesOptions> hostNames,
     ILogger<AccountController> logger
     ) : Common.JoinMvcControllerBase
 {
@@ -103,95 +103,25 @@ public class AccountController(
     }
 
     //
-    // GET: /Account/Register
+    // GET/POST: /Account/Register — регистрация живёт в IdPortal; старые ссылки и закладки ведут туда
     [AllowAnonymous]
-    public ActionResult Register()
-    {
-        var isRecaptchaConfigured = recaptchaVerificator.IsRecaptchaConfigured();
-        return View
-            (
-                new RegisterViewModel()
-                {
-                    IsRecaptchaConfigured = isRecaptchaConfigured,
-                    RecaptchaPublicKey = recaptchaOptions.Value.PublicKey,
-                }
-            );
-    }
+    [AcceptVerbs("GET", "POST")]
+    // Только редирект, состояние не меняется; старая форма из давно открытой вкладки иначе получила бы 400
+    [IgnoreAntiforgeryToken]
+    public ActionResult Register(string? returnUrl)
+        => Redirect(IdPortalLinks.BuildRegisterLinkFromMainHost(returnUrl, hostNames.Value));
 
     //
-    // POST: /Account/Register
-    [HttpPost]
+    // GET: /Account/ConfirmEmail — ссылки из писем, отправленных до переезда регистрации в IdPortal
     [AllowAnonymous]
-    public async Task<ActionResult> Register(RegisterViewModel model, [FromForm(Name = "g-recaptcha-response")] string recaptchaToken)
-    {
-        var isRecaptchaConfigured = recaptchaVerificator.IsRecaptchaConfigured();
-
-        if (!ModelState.IsValid)
-        {
-            model.IsRecaptchaConfigured = isRecaptchaConfigured;
-            model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-            return View(model);
-        }
-
-        //this can be null i.e. under proxy or from localhost.
-        //TODO IISIntegration, etc
-        var clientIp = HttpContext.Connection.RemoteIpAddress;
-
-        if (isRecaptchaConfigured)
-        {
-            var isRecaptchaValid =
-                !string.IsNullOrWhiteSpace(recaptchaToken) &&
-                await recaptchaVerificator.ValidateToken(recaptchaToken, clientIp);
-
-            if (!isRecaptchaValid)
-            {
-                ModelState.AddModelError("captcha", "Невозможно верифицировать ReCAPTCHA. Если эта ошибка повторяется, пожалуйста, обратитесь в техподдержку.");
-                model.IsRecaptchaConfigured = isRecaptchaConfigured;
-                model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-                return View(model);
-            }
-        }
-
-        // Portal пока не знает, куда вернуть пользователя после подтверждения
-        var registration = await registrationService.RegisterAsync(model.Email, model.Password, returnUrl: null);
-
-        switch (registration)
-        {
-            case RegistrationResult.AlreadyRegistered alreadyRegistered:
-                ModelState.AddModelError("",
-                    "Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»");
-                var loginModel = await CreateLoginPageViewModelAsync("");
-                loginModel.Login.Email = alreadyRegistered.Email;
-                return View("Login", loginModel);
-
-            case RegistrationResult.Failed failed:
-                ModelState.AddErrors(failed.Result);
-                model.IsRecaptchaConfigured = isRecaptchaConfigured;
-                model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-                return View(model);
-
-            case RegistrationResult.Created:
-                //We don't want to sign in user until he has email confirmed
-                return View("RegisterSuccess");
-
-            default:
-                throw new InvalidOperationException($"Неожиданный результат регистрации: {registration.GetType().Name}");
-        }
-    }
-
-    //
-    // GET: /Account/ConfirmEmail
-    [AllowAnonymous]
-    public async Task<ActionResult> ConfirmEmail(int? userId, string code)
+    public ActionResult ConfirmEmail(int? userId, string? code)
     {
         if (userId == null || code == null)
         {
             return NotFound();
         }
 
-        return await registrationService.ConfirmEmailAsync(userId.Value, code)
-            ? View("ConfirmEmail")
-            : View("ConfirmEmailFailed");
+        return Redirect(IdPortalLinks.BuildConfirmEmailLink(userId.Value, code, returnUrl: null, hostNames.Value));
     }
 
     //

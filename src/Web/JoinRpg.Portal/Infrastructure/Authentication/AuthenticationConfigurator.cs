@@ -19,7 +19,7 @@ internal static class AuthenticationConfigurator
     {
 
         _ = services.AddJoinIdentity()
-            .AddJoinAccountRegistration<PortalEmailConfirmationLinkBuilder>();
+            .AddJoinAccountRegistration();
 
         _ = services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
