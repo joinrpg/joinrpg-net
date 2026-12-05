@@ -45,7 +45,7 @@ services.AddJoinRpgTelegram(builder.Configuration);
 | `BotSecret` | при включённой интеграции | Секретная часть токена, выданная BotFather. Не выводится в логи. |
 | `BotKey` | нет | Ключ настроенного default-бота для именованного доступа через фабрику. |
 | `Enabled` | нет | `false` отключает интеграцию; `true` требует оба credential. Без значения полные credentials включают интеграцию, полностью отсутствующие отключают, частичные дают ошибку конфигурации. |
-| `Proxy` | нет | HTTP/SOCKS proxy; без секции используется прямое подключение. |
+| `Proxy` | нет | HTTP/SOCKS proxy; без секции явного proxy нет, действуют системные настройки (`HTTPS_PROXY`, `ALL_PROXY`). |
 
 В `Proxy` обязателен `Address` (`http://host:port`, `socks4://host:port` или
 `socks5://host:port`). Optional `Username` и `Password` задают аутентификацию proxy; пароль

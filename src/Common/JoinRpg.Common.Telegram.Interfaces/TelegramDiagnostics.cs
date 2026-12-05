@@ -1,8 +1,8 @@
 namespace JoinRpg.Common.Telegram;
 
-/// <summary>Provides shared Telegram diagnostics names without referencing the transport implementation.</summary>
+/// <summary>Имена диагностики Telegram-транспорта, доступные без ссылки на реализацию.</summary>
 public static class TelegramDiagnostics
 {
-    /// <summary>The meter name used by the Telegram transport.</summary>
+    /// <summary>Имя meter Telegram-транспорта — для регистрации в OpenTelemetry.</summary>
     public const string MeterName = "JoinRpg.Common.Telegram";
 }
