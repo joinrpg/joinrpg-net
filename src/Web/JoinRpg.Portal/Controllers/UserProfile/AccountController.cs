@@ -189,7 +189,7 @@ public class AccountController(
             return NotFound();
         }
 
-        return await registrationService.ConfirmEmailAsync(userId.Value, code)
+        return await registrationService.ConfirmEmailAsync(new UserIdentification(userId.Value), code)
             ? View("ConfirmEmail")
             : View("ConfirmEmailFailed");
     }
