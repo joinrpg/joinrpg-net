@@ -47,6 +47,20 @@ public class RegisterScenario(IdPortalApplicationFactory factory)
     }
 
     [Fact]
+    public async Task LoginPage_RegisterLink_KeepsReturnUrlAndSkipsEnhancedNavigation()
+    {
+        var client = CreateClient();
+
+        var doc = await (await client.GetAsync("/Account/Login?returnUrl=%2Fconnect%2Fauthorize%3Fx%3D1")).AsHtmlDocument();
+        var link = doc.DocumentNode.SelectSingleNode("//a[normalize-space(text())='Регистрация']").ShouldNotBeNull();
+
+        WebUtility.HtmlDecode(link.GetAttributeValue("href", ""))
+            .ShouldBe("Account/Register?returnUrl=%2Fconnect%2Fauthorize%3Fx%3D1");
+        // Иначе enhanced navigation не выполнит скрипт reCAPTCHA на странице регистрации
+        link.GetAttributeValue("data-enhance-nav", "").ShouldBe("false");
+    }
+
+    [Fact]
     public async Task Register_NewEmail_RequiresConfirmationBeforeLogin()
     {
         var email = NewEmail();

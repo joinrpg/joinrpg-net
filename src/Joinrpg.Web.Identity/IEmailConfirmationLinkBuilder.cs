@@ -2,7 +2,7 @@ namespace Joinrpg.Web.Identity;
 
 /// <summary>
 /// Строит абсолютную ссылку на страницу подтверждения email для письма после регистрации.
-/// Реализация своя у каждого хоста (Portal, IdPortal).
+/// Реализация одна — ссылка на IdPortal (<see cref="EmailConfirmationLinkBuilder"/>).
 /// </summary>
 public interface IEmailConfirmationLinkBuilder
 {
