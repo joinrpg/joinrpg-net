@@ -1,65 +1,125 @@
 @page "/Account/Register"
 
 @using System.ComponentModel.DataAnnotations
-@using System.Text
-@using System.Text.Encodings.Web
+@using JoinRpg.Common.WebInfrastructure
 @using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
+@using Microsoft.Extensions.Options
 
-@inject JoinUserManager UserManager
-@inject IUserStore<JoinIdentityUser> UserStore
+@inject AccountRegistrationService RegistrationService
+@inject IRecaptchaVerificator RecaptchaVerificator
+@inject IOptions<RecaptchaOptions> RecaptchaOptions
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
 @inject SignInManager<JoinIdentityUser> SignInManager
-@inject IEmailSender<JoinIdentityUser> EmailSender
-@inject ILogger<Register> Logger
-@inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Register</PageTitle>
+<PageTitle>Регистрация</PageTitle>
 
-<h1>Register</h1>
+<h2>Регистрация</h2>
 
 <div class="row">
-    <div class="col-lg-6">
-        <StatusMessage Message="@Message" />
-        <JoinEditForm Static Model="Input" OnValidSubmit="RegisterUser" FormName="register">
-            <DataAnnotationsValidator />
-            <h2>Create a new account.</h2>
-            <hr />
-            <ValidationSummary class="text-danger" role="alert" />
-            <div class="form-floating mb-3">
-                <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" Placeholder="name@example.com" />
-                <label for="Input.Email">Email</label>
-                <ValidationMessage For="() => Input.Email" class="text-danger" />
-            </div>
-            <div class="form-floating mb-3">
-                <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.Password" Trim="false" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" Placeholder="password" />
-                <label for="Input.Password">Password</label>
-                <ValidationMessage For="() => Input.Password" class="text-danger" />
-            </div>
-            <div class="form-floating mb-3">
-                <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.ConfirmPassword" Trim="false" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" Placeholder="password" />
-                <label for="Input.ConfirmPassword">Confirm Password</label>
-                <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
-            </div>
-            <div class="d-grid">
-                <JoinButton Submit="true" Label="Register" Style="VariationStyleEnum.Primary" Size="SizeStyleEnum.Large" />
-            </div>
-        </JoinEditForm>
-    </div>
-    <div class="col-lg-4 col-lg-offset-2">
+    <div class="col-md-8">
         <section>
-            <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
+            @if (alreadyRegisteredEmail is not null)
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">
+                    Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»
+                    <br />
+                    <a href="@LoginLink">Войти</a>
+                    | <a href="Account/ForgotPassword">Забыли пароль?</a>
+                    | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
+                </JoinAlert>
+            }
+            <JoinEditForm Static Model="Input" OnValidSubmit="RegisterUser" FormName="register">
+                <DataAnnotationsValidator />
+                <h4>Создать аккаунт</h4>
+
+                <RegistrationRules />
+
+                <hr />
+                <ValidationSummary class="text-danger" role="alert" />
+                <div class="form-floating mb-3">
+                    <label for="Input.Email" class="form-label">Email</label>
+                    <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" Placeholder="name@example.com" />
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <label for="Input.Password" class="form-label">Пароль</label>
+                    <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.Password" Trim="false" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" />
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <label for="Input.ConfirmPassword" class="form-label">Еще раз?</label>
+                    <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.ConfirmPassword" Trim="false" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" />
+                    <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                </div>
+                <div class="form-group">
+                    <label>
+                        <CheckboxInput @bind-Value="Input.RulesApproved" />
+                        Согласен с правилами
+                    </label>
+                    <ValidationMessage For="() => Input.RulesApproved" class="text-danger" />
+                </div>
+                @if (isRecaptchaConfigured)
+                {
+                    @* data-callback вызывается, когда капча пройдена; data-expired-callback — когда она устарела *@
+                    <div class="form-group">
+                        <div class="g-recaptcha"
+                             data-sitekey="@RecaptchaOptions.Value.PublicKey"
+                             data-callback="joinReCaptchaPassed"
+                             data-expired-callback="joinReCaptchaExpired"></div>
+                    </div>
+                }
+                <div>
+                    <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Style="VariationStyleEnum.Success" id="btnRegister" />
+                </div>
+            </JoinEditForm>
         </section>
+    </div>
+    <div class="col-md-4">
+        <ExternalLoginPicker Providers="providers" ReturnUrl="@IdPortalReturnUrl" />
     </div>
 </div>
 
+@if (isRecaptchaConfigured)
+{
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @* Кнопка заблокирована, пока капча не пройдена: иначе сервер ответит ошибкой капчи, а не попросит её пройти *@
+    <script>
+        function joinReCaptchaPassed() { document.getElementById('btnRegister').disabled = false; }
+        function joinReCaptchaExpired() { document.getElementById('btnRegister').disabled = true; }
+        joinReCaptchaExpired();
+    </script>
+}
+
 @code {
-    private IEnumerable<IdentityError>? identityErrors;
+    private const string CaptchaFailedMessage =
+        "Невозможно верифицировать ReCAPTCHA. Если эта ошибка повторяется, пожалуйста, обратитесь в техподдержку.";
+
+    private bool isRecaptchaConfigured;
+    private string? alreadyRegisteredEmail;
+    private IReadOnlyCollection<ExternalLoginScheme> providers = [];
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
 
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
 
-    protected override void OnInitialized() => Input ??= new();
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? SafeReturnUrl => ReturnUrlValidator.Validate(ReturnUrl, HostNames.Value);
+
+    private string LoginLink => ReturnUrlValidator.BuildLoginLink(ReturnUrl, HostNames.Value);
+
+    // Внешний вход возвращает на IdPortal — абсолютный URL на MainHost ему не годится
+    private string? IdPortalReturnUrl => ReturnUrlValidator.GetIdPortalLocalReturnUrl(ReturnUrl, HostNames.Value);
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+        isRecaptchaConfigured = RecaptchaVerificator.IsRecaptchaConfigured();
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -67,75 +127,73 @@
         providers = [.. schemes.Select(s => new ExternalLoginScheme(s.Name, s.DisplayName))];
     }
 
-    private IReadOnlyCollection<ExternalLoginScheme> providers = [];
-
-    [SupplyParameterFromQuery]
-    private string? ReturnUrl { get; set; }
-
-    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
-
     public async Task RegisterUser(EditContext editContext)
     {
-        var user = new JoinIdentityUser() { UserName = Input.Email.Trim() } ;
-
-        await UserStore.SetUserNameAsync(user, Input.Email.Trim(), CancellationToken.None);
-        var emailStore = GetEmailStore();
-        await emailStore.SetEmailAsync(user, Input.Email.Trim(), CancellationToken.None);
-        var result = await UserManager.CreateAsync(user, Input.Password);
-
-        if (!result.Succeeded)
+        if (isRecaptchaConfigured && !await IsRecaptchaValid())
         {
-            identityErrors = result.Errors;
+            AddFormErrors(editContext, [CaptchaFailedMessage]);
             return;
         }
 
-        Logger.LogInformation("User created a new account with password.");
+        var registration = await RegistrationService.RegisterAsync(Input.Email, Input.Password, SafeReturnUrl);
 
-        var userId = await UserManager.GetUserIdAsync(user);
-        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
-        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
-            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
-            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code, ["returnUrl"] = ReturnUrl });
-
-        await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
-
-        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        switch (registration)
         {
-            RedirectManager.RedirectTo(
-                "Account/RegisterConfirmation",
-                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
+            case RegistrationResult.Created:
+                RedirectManager.RedirectTo("Account/RegisterConfirmation");
+                break;
+            case RegistrationResult.AlreadyRegistered alreadyRegistered:
+                alreadyRegisteredEmail = alreadyRegistered.Email;
+                break;
+            case RegistrationResult.Failed failed:
+                AddFormErrors(editContext, failed.Result.Errors.Select(error => error.Description));
+                break;
+            default:
+                throw new InvalidOperationException($"Неожиданный результат регистрации: {registration.GetType().Name}");
         }
-
-        await SignInManager.SignInAsync(user, isPersistent: false);
-        RedirectManager.RedirectTo(ReturnUrl);
     }
 
-    private IUserEmailStore<JoinIdentityUser> GetEmailStore()
+    private async Task<bool> IsRecaptchaValid()
     {
-        if (!UserManager.SupportsUserEmail)
+        var form = await HttpContext.Request.ReadFormAsync(HttpContext.RequestAborted);
+        var token = form["g-recaptcha-response"].ToString();
+
+        // RemoteIpAddress может быть null, например за прокси
+        return !string.IsNullOrWhiteSpace(token)
+            && await RecaptchaVerificator.ValidateToken(token, HttpContext.Connection.RemoteIpAddress);
+    }
+
+    private void AddFormErrors(EditContext editContext, IEnumerable<string> messages)
+    {
+        var messageStore = new ValidationMessageStore(editContext);
+        foreach (var message in messages)
         {
-            throw new NotSupportedException("The default UI requires a user store with email support.");
+            // Ошибка уровня формы: её показывает ValidationSummary
+            messageStore.Add(new FieldIdentifier(Input, string.Empty), message);
         }
-        return (IUserEmailStore<JoinIdentityUser>)UserStore;
+        editContext.NotifyValidationStateChanged();
     }
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Поле Email обязательно для заполнения")]
+        [EmailAddress(ErrorMessage = "Некорректный email")]
         [Display(Name = "Email")]
         public string Email { get; set; } = "";
 
-        [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [Required(ErrorMessage = "Поле Пароль обязательно для заполнения")]
+        [StringLength(100, ErrorMessage = "{0} должен быть не короче {2} символов", MinimumLength = 8)]
         [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [Display(Name = "Пароль")]
         public string Password { get; set; } = "";
 
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [Display(Name = "Еще раз?")]
+        [Compare(nameof(Password), ErrorMessage = "Пароли не совпадают")]
         public string ConfirmPassword { get; set; } = "";
+
+        [BooleanRequired(ErrorMessage = "Согласитесь с правилами, чтобы продолжить")]
+        [Display(Name = "Согласен с правилами")]
+        public bool RulesApproved { get; set; }
     }
 }

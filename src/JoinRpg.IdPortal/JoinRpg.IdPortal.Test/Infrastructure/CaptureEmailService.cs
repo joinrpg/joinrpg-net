@@ -15,10 +15,25 @@ public class CaptureEmailService : IAccountEmailService<JoinIdentityUser>
         return Task.CompletedTask;
     }
 
+    /// <summary>Ссылки подтверждения email по адресатам — последняя на каждого.</summary>
+    private readonly Dictionary<string, string> confirmEmailUrls = new(StringComparer.OrdinalIgnoreCase);
+
     public Task ConfirmEmail(JoinIdentityUser user, string callbackUrl)
     {
         LastConfirmEmailUrl = callbackUrl;
+        lock (confirmEmailUrls)
+        {
+            confirmEmailUrls[user.UserName] = callbackUrl;
+        }
         return Task.CompletedTask;
+    }
+
+    public string? GetConfirmEmailUrl(string email)
+    {
+        lock (confirmEmailUrls)
+        {
+            return confirmEmailUrls.GetValueOrDefault(email);
+        }
     }
 
     public Task PasswordChangedEmail(JoinIdentityUser user)
