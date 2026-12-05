@@ -56,14 +56,13 @@ public class JoinrpgMarkdownLinkRendererFactory(
             .Select(link => new CharacterIdentification(projectId, link.Index))
             .Distinct()];
 
-        CharacterGroupIdentification[] groupIds = [.. links
+        // Номер группы в тексте может быть любым: несуществующие отбрасываем, иначе дерево бросит.
+        var groupIds = projectInfo.GroupTree.GetChildGroupIdsIncludingThis(links
             .Where(link => link.Match == "%список")
-            .Select(link => projectInfo.GroupTree.GetGroupByIdOrDefault(new CharacterGroupIdentification(projectId, link.Index)))
-            .OfType<CharacterGroupInfo>()
-            .SelectMany(group => group.AllChildGroupsIncludingThis)
-            .Distinct()];
+            .Select(link => new CharacterGroupIdentification(projectId, link.Index))
+            .Where(projectInfo.GroupTree.Contains));
 
-        IReadOnlyCollection<CharacterLinkEntry> characters = characterIds.Length == 0 && groupIds.Length == 0
+        IReadOnlyCollection<CharacterLinkEntry> characters = characterIds.Length == 0 && groupIds.Count == 0
             ? []
             : await characterInfoRepository.GetCharactersForLinks(projectId, characterIds, groupIds);
 

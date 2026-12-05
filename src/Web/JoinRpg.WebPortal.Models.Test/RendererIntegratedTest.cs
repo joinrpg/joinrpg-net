@@ -148,6 +148,14 @@ public class RendererIntegratedTest
     }
 
     [Fact]
+    public async Task RenderListOfUnknownGroupKeepsDirective()
+    {
+        var projectMock = new MockedProject();
+
+        (await RenderText(projectMock, "%список999")).ShouldEndWith("%список999");
+    }
+
+    [Fact]
     public async Task NoDirectivesGivesDoNothingRenderer()
     {
         var projectMock = new MockedProject();
