@@ -217,7 +217,7 @@ public class JoinrpgMarkdownLinkRenderer : ILinkRenderer
     {
         return (renderer, match, index, extra) =>
         {
-            CharacterGroupInfo group = projectInfo.GetGroupById(index);
+            var group = projectInfo.GroupTree.GetGroupByIdOrDefault(new CharacterGroupIdentification(projectInfo.ProjectId, index));
             if (group == null)
             {
                 Fail(renderer, match, index, extra);

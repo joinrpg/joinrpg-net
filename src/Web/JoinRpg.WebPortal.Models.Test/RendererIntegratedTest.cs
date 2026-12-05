@@ -147,12 +147,14 @@ public class RendererIntegratedTest
         text.ShouldNotContain(outside.CharacterName);
     }
 
-    [Fact]
-    public async Task RenderListOfUnknownGroupKeepsDirective()
+    [Theory]
+    [InlineData("%список999")]
+    [InlineData("%группа999")]
+    public async Task RenderUnknownGroupKeepsDirective(string directive)
     {
         var projectMock = new MockedProject();
 
-        (await RenderText(projectMock, "%список999")).ShouldEndWith("%список999");
+        (await RenderText(projectMock, directive)).ShouldBe(directive);
     }
 
     [Fact]
