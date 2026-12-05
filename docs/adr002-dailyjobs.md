@@ -22,11 +22,9 @@ services.AddJob<AdvertisementJob>();
 
 ## Планировщик
 
-Один hosted service на все джобы — `MidnightJobsScheduler`, регистрируется в composition root хоста (в Portal — `AddJoinJobs`):
-
-```csharp
-services.AddMidnightJobs(); // JoinRpg.Common.WebInfrastructure
-```
+Один hosted service на все джобы — `MidnightJobsScheduler`. Его регистрирует `AddMidnightJobs()` из `JoinRpg.Common.WebInfrastructure`,
+а её вызывает `AddJoinWebPlatform` — у каждого хоста платформы. Отдельно подключать планировщик не нужно: забытый вызов
+раньше молча выключал все джобы хоста. В хосте без джоб планировщик сразу завершается.
 
 На старте (после `WaitForAppStartup`) планировщик находит все зарегистрированные джобы по маркерам `IEnumerable<RegisteredJob>` — порядок вызовов `AddJob` относительно прочих регистраций не важен — и для каждой ведёт свой цикл: спит до примерно полуночи UTC плюс `JobDelay` (если атрибута нет — дефолтные 5 секунд), плюс случайный jitter 0–5 секунд, чтобы экземпляры не стартовали в ровный час; затем запускает джобу.
 
@@ -41,6 +39,7 @@ services.AddMidnightJobs(); // JoinRpg.Common.WebInfrastructure
 - Если контейнер будет штатно выключаться во время работы джобы, у неё 30 секунд, чтобы доделать свою работу
 
 Джобы работают под роботом-администратором: раннер включает имперсонацию через `IJobImpersonator` (реализация `RobotJobImpersonator` в `JoinRpg.Services.Impl`) и снимает её после выполнения джобы.
+Если хост своей реализации не зарегистрировал, `AddMidnightJobs` подставляет пустую (`NoopJobImpersonator`, через `TryAdd`): джобы выполняются без пользователя.
 
 ## Как выключить джобу конфигом
 
@@ -73,4 +72,18 @@ DailyJobs__Disabled__2=UpdatePaymentStatusJob
 После включения джоба отработает на ближайшем плановом запуске (полночь UTC плюс `JobDelay`), за пропущенные дни — согласно своей идемпотентности.
 Если плановое время сегодня ещё не наступило и сервис его ждёт, джоба отработает уже сегодня. Немедленно запустить можно вручную с `/Admin/Jobs` (запуск через `IJobRunner` под роботом, без записи в `DailyJobRuns`).
 
-Джобы регистрируются своими модулями через `AddJob<T>()` (см. выше); планировщик подключает хост (`AddMidnightJobs` в `AddJoinJobs` Portal). В IdPortal джоб нет.
+Джобы регистрируются своими модулями через `AddJob<T>()` (см. выше); планировщик подключает `AddJoinWebPlatform`. В IdPortal джоб нет.
+
+## Бесконечные джобы
+
+Для фоновой работы, которая крутится всё время жизни хоста (разбор очереди уведомлений, публикация метрик), —
+`IContinuousJob.ExecuteAsync(stoppingToken)`. Регистрация — `services.AddContinuousJob<T>()` в своём модуле
+(контракт и регистрация — в `JoinRpg.Common.WebInfrastructure.Interfaces`). Модулю не нужна ссылка на реализацию
+WebInfrastructure и обвязка `BackgroundService`.
+
+Запускает их `ContinuousJobsHost` (`AddContinuousJobs()`, тоже вызывается из `AddJoinWebPlatform`): после `WaitForAppStartup`
+находит джобы по маркерам `RegisteredContinuousJob` и запускает каждую. Отличия от ежедневных:
+- джоба — синглтон, состояние между итерациями можно хранить в полях; scope'ы она создаёт сама;
+- работает на каждой реплике, без журнала запусков и без имперсонации;
+- исключение джобы логируется как Critical и не роняет хост (в .NET 11 упавший `BackgroundService` останавливает приложение)
+  и соседние джобы; упавшая джоба больше не запускается.
