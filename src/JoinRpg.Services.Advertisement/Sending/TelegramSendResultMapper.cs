@@ -22,6 +22,5 @@ internal static class TelegramSendResultMapper
                 => SendingResult.CommonFailure() with { RetryAfter = failed.Error.RetryAfter },
             _ => throw new ArgumentOutOfRangeException(nameof(result), failed.Error.Kind, "Unknown Telegram error kind."),
         },
-        _ => throw new ArgumentOutOfRangeException(nameof(result)),
     };
 }

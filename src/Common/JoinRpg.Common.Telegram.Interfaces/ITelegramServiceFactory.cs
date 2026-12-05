@@ -7,8 +7,8 @@ namespace JoinRpg.Common.Telegram;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>botKey</c> выбирает бота. <see langword="null"/> или пустая строка — бот по умолчанию.
-/// Непустой ключ сравнивается с <see cref="TelegramBotOptions.BotKey"/> ordinal, с учётом регистра.
+/// <see cref="TelegramBotKey"/> выбирает бота; <see langword="null"/> — бот по умолчанию. Ключ сравнивается
+/// с <see cref="TelegramBotOptions.BotKey"/>.
 /// </para>
 /// <para>
 /// Сейчас поддерживается один бот. Ключ уже есть в сигнатурах, чтобы при переходе на несколько ботов
@@ -22,12 +22,12 @@ namespace JoinRpg.Common.Telegram;
 public interface ITelegramServiceFactory
 {
     /// <summary>Возвращает сервис отправки сообщений от имени выбранного бота.</summary>
-    /// <param name="botKey">Ключ бота; <see langword="null"/> или пустая строка — бот по умолчанию.</param>
-    /// <exception cref="ArgumentException">Непустой <paramref name="botKey"/> не совпадает ни с одним настроенным ботом.</exception>
-    ITelegramSender GetSender(string? botKey = null);
+    /// <param name="botKey">Ключ бота; <see langword="null"/> — бот по умолчанию.</param>
+    /// <exception cref="ArgumentException"><paramref name="botKey"/> не совпадает ни с одним настроенным ботом.</exception>
+    ITelegramSender GetSender(TelegramBotKey? botKey = null);
 
     /// <summary>Возвращает сервис сведений о выбранном боте и его чатах.</summary>
-    /// <param name="botKey">Ключ бота; <see langword="null"/> или пустая строка — бот по умолчанию.</param>
-    /// <exception cref="ArgumentException">Непустой <paramref name="botKey"/> не совпадает ни с одним настроенным ботом.</exception>
-    ITelegramBotInfoProvider GetBotInfo(string? botKey = null);
+    /// <param name="botKey">Ключ бота; <see langword="null"/> — бот по умолчанию.</param>
+    /// <exception cref="ArgumentException"><paramref name="botKey"/> не совпадает ни с одним настроенным ботом.</exception>
+    ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null);
 }

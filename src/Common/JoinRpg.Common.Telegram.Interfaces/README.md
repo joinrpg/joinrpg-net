@@ -26,23 +26,28 @@ dotnet add package JoinRpg.Common.Telegram.Interfaces
 
 ```csharp
 ITelegramSender sender = telegramServiceFactory.GetSender();
-ITelegramBotInfoProvider botInfo = telegramServiceFactory.GetBotInfo(botKey);
+ITelegramBotInfoProvider botInfo = telegramServiceFactory.GetBotInfo(TelegramBotKey.Parse("main"));
 ```
 
 Сигнатуры фабрики:
 
 ```csharp
-ITelegramSender GetSender(string? botKey = null);
-ITelegramBotInfoProvider GetBotInfo(string? botKey = null);
+ITelegramSender GetSender(TelegramBotKey? botKey = null);
+ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null);
 ```
 
 `ITelegramSender` только отправляет. `ITelegramBotInfoProvider` даёт сведения о боте и его чатах:
 `getMe`, недавние чаты и права публикации. `GetRecentChatsAsync` использует `getUpdates` и поэтому
 несовместим с webhook и long polling того же бота.
 
-`null` или пустой ключ выбирает default-бота. Непустой ключ сравнивается с `Telegram:BotKey`
-ordinal case-sensitive; при несовпадении реализация выбрасывает `ArgumentException` до сетевого
-вызова. Первая версия поддерживает одного бота, но новый код должен получать сервисы через фабрику,
+`TelegramBotKey` создаётся через `Parse` или неявное приведение из строки: они обрезают пробелы и
+отклоняют пустую строку (позиционный конструктор этого не делает). `null` выбирает default-бота; ключ
+сравнивается с `Telegram:BotKey` ordinal case-sensitive, при несовпадении реализация выбрасывает
+`ArgumentException` до сетевого вызова. Идентификатор бота (`TelegramBotOptions.BotId`,
+`TelegramBotInfo.Id`) — `TelegramChatId` из PrimitiveTypes: бот в Telegram — обычный пользователь.
+
+Результаты (`TelegramSendResult` и другие) — closed-иерархии: switch по ним компилятор проверяет на
+исчерпываемость без ветки `_`. Первая версия поддерживает одного бота, но новый код должен получать сервисы через фабрику,
 чтобы последующий переход на несколько ботов не менял прикладные сигнатуры.
 
 ## Отправка и ошибки

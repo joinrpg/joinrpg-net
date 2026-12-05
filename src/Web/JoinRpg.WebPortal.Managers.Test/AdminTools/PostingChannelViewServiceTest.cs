@@ -1,3 +1,4 @@
+using JoinRpg.Common.Telegram;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.DomainTypes.Posting;
 using JoinRpg.Services.Interfaces.Notification;
@@ -5,13 +6,17 @@ using JoinRpg.Services.Interfaces.Posting;
 using JoinRpg.Web.AdminTools.Advertisement;
 using JoinRpg.WebPortal.Managers.AdminTools;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
 
 namespace JoinRpg.WebPortal.Managers.Test.AdminTools;
 
 public class PostingChannelViewServiceTest
 {
-    private static readonly TelegramBotChatsResult BotChats = new(true, "testbot",
-        [new TelegramBotChat(new TelegramChatId(-100111), "Канал А"), new TelegramBotChat(new TelegramChatId(-100222), "Канал Б")]);
+    private static readonly IReadOnlyCollection<TelegramBotChat> BotChats =
+    [
+        new TelegramBotChat(new TelegramChatId(-100111), "Канал А", TelegramChatKind.Channel),
+        new TelegramBotChat(new TelegramChatId(-100222), "Канал Б", TelegramChatKind.Channel),
+    ];
 
     [Fact]
     public void FilterAvailable_ExcludesChatOfActiveChannel()
@@ -35,7 +40,7 @@ public class PostingChannelViewServiceTest
     {
         var refusal = Should.Throw<PostingChannelActionRefusedException>(() =>
             PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100111), "Канал"),
-                TelegramBotChatsResult.Disabled, []));
+                botChats: null, []));
 
         refusal.Message.ShouldBe("Telegram-бот не настроен");
     }
@@ -114,22 +119,61 @@ public class PostingChannelViewServiceTest
     [Fact]
     public async Task GetAvailableChats_UsesRequestAbortedToken()
     {
-        var botChats = new FakeTelegramBotChatsService();
+        var botInfo = new FakeBotInfoProvider(new TelegramRecentChatsDisabled());
         using var cancellation = new CancellationTokenSource();
-        var service = CreateViewService(channel: null, controlService: null, botChats, cancellation.Token);
+        var service = CreateViewService(channel: null, controlService: null, botInfo, cancellation.Token);
 
         _ = await service.GetAvailableChats();
 
-        botChats.CancellationToken.ShouldBe(cancellation.Token);
+        botInfo.CancellationToken.ShouldBe(cancellation.Token);
+    }
+
+    [Fact]
+    public async Task GetAvailableChats_Disabled_ReturnsDisabledWithoutBotName()
+    {
+        var service = CreateViewService(channel: null, controlService: null, new FakeBotInfoProvider(new TelegramRecentChatsDisabled()));
+
+        var result = await service.GetAvailableChats();
+
+        result.Enabled.ShouldBeFalse();
+        result.BotName.ShouldBeNull();
+        result.Chats.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task GetAvailableChats_Succeeded_ReturnsBotNameAndChats()
+    {
+        var service = CreateViewService(channel: null, controlService: null, new FakeBotInfoProvider(new TelegramRecentChatsSucceeded(BotChats)));
+
+        var result = await service.GetAvailableChats();
+
+        result.Enabled.ShouldBeTrue();
+        result.BotName.ShouldBe("testbot");
+        result.Chats.ShouldBe([
+            new AvailableChatDto(new TelegramChatId(-100111), "Канал А"),
+            new AvailableChatDto(new TelegramChatId(-100222), "Канал Б"),
+        ]);
+    }
+
+    [Fact]
+    public async Task GetAvailableChats_Failed_Throws()
+    {
+        var error = new TelegramError(TelegramErrorKind.TemporaryUnavailable, 502, null, "Bad Gateway", null);
+        var service = CreateViewService(channel: null, controlService: null, new FakeBotInfoProvider(new TelegramRecentChatsFailed(error)));
+
+        var exception = await Should.ThrowAsync<InvalidOperationException>(service.GetAvailableChats());
+
+        exception.Message.ShouldContain("Bad Gateway");
     }
 
     private static PostingChannelViewService CreateViewService(
         PostingChannelInfo? channel,
         IChannelControlService? controlService,
-        FakeTelegramBotChatsService? botChats = null,
+        FakeBotInfoProvider? botInfo = null,
         CancellationToken requestAborted = default) =>
         new(
-            botChats ?? new FakeTelegramBotChatsService(),
+            new FakeTelegramServiceFactory(botInfo ?? new FakeBotInfoProvider(new TelegramRecentChatsDisabled())),
+            Options.Create(new TelegramLoginOptions { BotName = "testbot", BotId = 1, BotSecret = "secret" }),
             new FakePostingChannelRepository(channel),
             unitOfWork: null!, // CheckAccess и GetAvailableChats не трогают UnitOfWork
             new FakeChannelControlServiceFactory(controlService),
@@ -138,21 +182,29 @@ public class PostingChannelViewServiceTest
                 HttpContext = new DefaultHttpContext { RequestAborted = requestAborted },
             });
 
-#pragma warning disable CS0618 // Fake временного chat-адаптера до его удаления в следующей итерации
-    private sealed class FakeTelegramBotChatsService : ITelegramBotChatsService
+    private sealed class FakeTelegramServiceFactory(ITelegramBotInfoProvider botInfo) : ITelegramServiceFactory
+    {
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null) => throw new NotSupportedException();
+
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => botInfo;
+    }
+
+    private sealed class FakeBotInfoProvider(TelegramRecentChatsResult recentChats) : ITelegramBotInfoProvider
     {
         public CancellationToken CancellationToken { get; private set; }
 
-        public Task<TelegramBotChatsResult> GetBotChats(CancellationToken cancellationToken)
+        public Task<TelegramRecentChatsResult> GetRecentChatsAsync(CancellationToken cancellationToken = default)
         {
             CancellationToken = cancellationToken;
-            return Task.FromResult(TelegramBotChatsResult.Disabled);
+            return Task.FromResult(recentChats);
         }
 
-        public Task<ChannelAccess> CheckChannelAccess(TelegramChatId chatId, CancellationToken cancellationToken)
-            => Task.FromResult(ChannelAccess.HasAccess);
+        public Task<TelegramBotInfoResult> GetMeAsync(CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<TelegramChatAccessResult> CheckAccessAsync(TelegramChatId chatId, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
-#pragma warning restore CS0618
 
     private sealed class FakePostingChannelRepository(PostingChannelInfo? channel) : IPostingChannelRepository
     {

@@ -6,7 +6,7 @@ namespace JoinRpg.Services.Advertisement.Sending;
 
 internal class TelegramNewlyOpenedProjectsDigestSender(
     TelegramChatId chatId,
-    ITelegramServiceFactory telegramServiceFactory,
+    ITelegramSender telegramSender,
     ITelegramHtmlPreparer htmlPreparer,
     IUriLocator<ProjectIdentification> projectUriLocator) : INewlyOpenedProjectsDigestSender
 {
@@ -14,7 +14,7 @@ internal class TelegramNewlyOpenedProjectsDigestSender(
     {
         var message = BuildMessage(entries, p => projectUriLocator.GetUri(p.ProjectId));
         var prepared = htmlPreparer.Prepare(message.Contents);
-        var result = await telegramServiceFactory.GetSender().SendAsync(
+        var result = await telegramSender.SendAsync(
             new TelegramOutgoingMessage(chatId, prepared.Contents, TelegramTextFormat.Html));
         return TelegramSendResultMapper.ToSendingResult(result);
     }

@@ -124,15 +124,15 @@ public class AdvSenderFactoryTests
     private sealed class FakeTelegramServiceFactory(TelegramSendResult? result = null) : ITelegramServiceFactory
     {
         public FakeTelegramSender Sender { get; } = new(result ?? new TelegramSendSucceeded(456));
-        public string? LastSenderKey { get; private set; } = "not called";
+        public TelegramBotKey? LastSenderKey { get; private set; } = "not called";
 
-        public ITelegramSender GetSender(string? botKey = null)
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null)
         {
             LastSenderKey = botKey;
             return Sender;
         }
 
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => throw new NotSupportedException();
     }
 
     private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString? result = null) : ITelegramHtmlPreparer

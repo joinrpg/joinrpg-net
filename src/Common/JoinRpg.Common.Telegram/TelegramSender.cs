@@ -23,7 +23,7 @@ internal sealed class TelegramSender : ITelegramSender
         if (options.Value.IsEnabled)
         {
             var httpClient = httpClientFactory.CreateClient(TelegramHttpClientFactory.HttpClientName);
-            var clientOptions = new TelegramBotClientOptions($"{options.Value.BotId}:{options.Value.BotSecret}")
+            var clientOptions = new TelegramBotClientOptions($"{options.Value.BotId?.Value}:{options.Value.BotSecret}")
             {
                 RetryCount = 0,
             };

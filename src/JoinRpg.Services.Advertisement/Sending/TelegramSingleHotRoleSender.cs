@@ -7,7 +7,7 @@ namespace JoinRpg.Services.Advertisement.Sending;
 
 internal class TelegramSingleHotRoleSender(
     TelegramChatId chatId,
-    ITelegramServiceFactory telegramServiceFactory,
+    ITelegramSender telegramSender,
     ITelegramHtmlPreparer htmlPreparer,
     KogdaIgraOptions kogdaIgraOptions) : ISingleHotRoleSender
 {
@@ -27,7 +27,7 @@ internal class TelegramSingleHotRoleSender(
             addClaimUri);
 
         var prepared = htmlPreparer.Prepare(message.Contents);
-        var result = await telegramServiceFactory.GetSender().SendAsync(
+        var result = await telegramSender.SendAsync(
             new TelegramOutgoingMessage(chatId, prepared.Contents, TelegramTextFormat.Html));
         return TelegramSendResultMapper.ToSendingResult(result);
     }

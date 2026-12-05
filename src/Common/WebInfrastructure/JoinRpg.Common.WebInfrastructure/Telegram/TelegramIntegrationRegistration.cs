@@ -5,10 +5,11 @@ namespace JoinRpg.Common.WebInfrastructure;
 /// <summary>
 /// Регистрация ASP.NET Core health check для общей Telegram-интеграции.
 /// </summary>
-public static class TelegramIntegrationRegistration
+internal static class TelegramIntegrationRegistration
 {
     /// <summary>
-    /// Добавляет проверку «Telegram client» без тега <c>ready</c>.
+    /// Добавляет проверку «Telegram client» без тега <c>ready</c>. Хост без <c>AddJoinRpgTelegram</c>
+    /// получает Healthy («Not configured»). Вызывается из <c>AddJoinWebPlatform</c>.
     /// </summary>
     public static IServiceCollection AddJoinRpgTelegramHealthCheck(this IServiceCollection services)
     {

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebInfrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,7 +26,7 @@ public class HealthCheckTelegramTest
     [Fact]
     public async Task WorkingTelegramIsHealthy()
     {
-        var result = await RunCheck(new TelegramBotInfoSucceeded(new TelegramBotInfo(123456, "joinrpg_bot")));
+        var result = await RunCheck(new TelegramBotInfoSucceeded(new TelegramBotInfo(new TelegramChatId(123456), "joinrpg_bot")));
 
         result.Status.ShouldBe(HealthStatus.Healthy);
         result.Description.ShouldNotBeNull().ShouldContain("joinrpg_bot");
@@ -67,6 +68,22 @@ public class HealthCheckTelegramTest
         var registration = registrations.Single(x => x.Name == "Telegram client");
 
         registration.Tags.ShouldNotContain("ready");
+    }
+
+    [Fact]
+    public async Task HostWithoutTelegram_IsHealthyNotConfigured()
+    {
+        // Чек регистрируется всем хостам платформы (AddJoinWebPlatform), даже без AddJoinRpgTelegram
+        using var provider = new ServiceCollection()
+            .AddLogging()
+            .AddJoinRpgTelegramHealthCheck()
+            .BuildServiceProvider();
+
+        var report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync();
+
+        var result = report.Entries["Telegram client"];
+        result.Status.ShouldBe(HealthStatus.Healthy);
+        result.Description.ShouldBe("Not configured");
     }
 
     [Fact]
@@ -137,7 +154,7 @@ public class HealthCheckTelegramTest
 
         var result = await provider.GetMeAsync();
 
-        result.ShouldBe(new TelegramBotInfoSucceeded(new TelegramBotInfo(123456, "joinrpg_bot")));
+        result.ShouldBe(new TelegramBotInfoSucceeded(new TelegramBotInfo(new TelegramChatId(123456), "joinrpg_bot")));
         var request = handler.Requests.ShouldHaveSingleItem();
         request.RequestUri.ShouldNotBeNull().AbsolutePath.ShouldBe("/bot123:bot-secret/getMe");
     }
@@ -228,7 +245,7 @@ public class HealthCheckTelegramTest
             Timeout = TimeSpan.FromSeconds(10),
         };
         return new TelegramBotInfoProvider(
-            Options.Create(options ?? new TelegramBotOptions { BotId = 123, BotSecret = "bot-secret" }),
+            Options.Create(options ?? new TelegramBotOptions { BotId = new TelegramChatId(123), BotSecret = "bot-secret" }),
             new SingleHttpClientFactory(httpClient));
     }
 
@@ -243,7 +260,7 @@ public class HealthCheckTelegramTest
 
     private sealed class DefaultOnlyFactory(ITelegramBotInfoProvider botInfoProvider) : ITelegramServiceFactory
     {
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null)
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null)
         {
             if (botKey is not null)
             {
@@ -252,7 +269,7 @@ public class HealthCheckTelegramTest
             return botInfoProvider;
         }
 
-        public ITelegramSender GetSender(string? botKey = null) => throw new NotSupportedException();
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null) => throw new NotSupportedException();
     }
 
     private abstract class GetMeOnlyBotInfoProvider : ITelegramBotInfoProvider

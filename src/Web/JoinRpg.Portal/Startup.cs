@@ -31,7 +31,6 @@ using JoinRpg.Services.Impl;
 using JoinRpg.Services.Impl.Accommodation;
 using JoinRpg.Services.Impl.Characters;
 using JoinRpg.Services.Impl.Projects;
-using JoinRpg.Services.Impl.Telegram;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Services.Notifications;
@@ -175,9 +174,7 @@ public class Startup(WebApplicationBuilder builder)
             .AddJoinNotificationLayerServices()
             .AddJoinNotificationJobs()
             .AddJoinRpgTelegram(Configuration)
-            .AddJoinRpgTelegramAdapters()
             .AddTransient<TelegramLoginValidator>()
-            .AddJoinRpgTelegramHealthCheck()
             .AddJoinBlobStorage();
 
         services.AddJoinAdvertisement();

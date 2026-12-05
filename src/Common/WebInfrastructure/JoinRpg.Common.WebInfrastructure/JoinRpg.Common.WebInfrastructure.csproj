@@ -32,6 +32,8 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="JoinRpg.Common.WebInfrastructure.Test" />
+        <!-- Тесты Telegram health check собирают его с реальной фабрикой из JoinRpg.Common.Telegram -->
+        <InternalsVisibleTo Include="JoinRpg.Common.Telegram.Test" />
     </ItemGroup>
 
     <ItemGroup>

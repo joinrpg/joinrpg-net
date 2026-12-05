@@ -12,22 +12,21 @@ internal sealed class TelegramServiceFactory(
     IHttpClientFactory httpClientFactory,
     ILoggerFactory loggerFactory) : ITelegramServiceFactory
 {
-    public ITelegramSender GetSender(string? botKey = null)
+    public ITelegramSender GetSender(TelegramBotKey? botKey = null)
     {
         EnsureDefaultBot(botKey);
         return new TelegramSender(options, httpClientFactory, loggerFactory.CreateLogger<TelegramSender>());
     }
 
-    public ITelegramBotInfoProvider GetBotInfo(string? botKey = null)
+    public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null)
     {
         EnsureDefaultBot(botKey);
         return new TelegramBotInfoProvider(options, httpClientFactory);
     }
 
-    private void EnsureDefaultBot(string? botKey)
+    private void EnsureDefaultBot(TelegramBotKey? botKey)
     {
-        if (!string.IsNullOrEmpty(botKey)
-            && !string.Equals(botKey, options.Value.BotKey, StringComparison.Ordinal))
+        if (botKey is not null && botKey != options.Value.BotKey)
         {
             throw new ArgumentException("The requested Telegram bot key does not match the configured default bot.", nameof(botKey));
         }

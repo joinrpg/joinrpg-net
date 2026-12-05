@@ -18,7 +18,6 @@ public class TelegramChannelControlService(TelegramChatId chatId, ITelegramBotIn
             TelegramChatAccessDisabled => ChannelAccess.Unknown("Telegram-бот не настроен"),
             TelegramChatAccessFailed failed => ChannelAccess.Unknown(
                 failed.Error.Description ?? failed.Error.Kind.ToString()),
-            _ => throw new ArgumentOutOfRangeException(nameof(result)),
         };
     }
 

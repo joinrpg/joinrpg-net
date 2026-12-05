@@ -31,9 +31,9 @@ public class ChannelControlServiceFactoryTest
     {
         private readonly FakeTelegramBotInfoProvider botInfo = new();
 
-        public ITelegramSender GetSender(string? botKey = null) => throw new NotSupportedException();
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null) => throw new NotSupportedException();
 
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => botInfo;
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => botInfo;
     }
 
     private sealed class FakeTelegramBotInfoProvider : ITelegramBotInfoProvider

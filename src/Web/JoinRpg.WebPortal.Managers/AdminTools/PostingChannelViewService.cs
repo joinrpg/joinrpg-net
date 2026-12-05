@@ -1,3 +1,4 @@
+using JoinRpg.Common.Telegram;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Write.Interfaces;
 using JoinRpg.DomainTypes.Posting;
@@ -8,14 +9,13 @@ using Microsoft.AspNetCore.Http;
 
 namespace JoinRpg.WebPortal.Managers.AdminTools;
 
-#pragma warning disable CS0618 // Временный chat-адаптер нужен для BotName до следующей итерации
 internal class PostingChannelViewService(
-    ITelegramBotChatsService telegramBotChatsService,
+    ITelegramServiceFactory telegramServiceFactory,
+    IOptions<TelegramLoginOptions> telegramLoginOptions,
     IPostingChannelRepository channelRepository,
     IUnitOfWork unitOfWork,
     IChannelControlServiceFactory channelControlServiceFactory,
     IHttpContextAccessor httpContextAccessor) : IPostingChannelClient
-#pragma warning restore CS0618
 {
     private CancellationToken RequestAborted => httpContextAccessor.HttpContext?.RequestAborted ?? CancellationToken.None;
 
@@ -37,14 +37,18 @@ internal class PostingChannelViewService(
 
     public async Task<AvailableChatsResponse> GetAvailableChats()
     {
-        var botChats = await telegramBotChatsService.GetBotChats(RequestAborted);
+        var botChats = await GetBotChats();
+        if (botChats is null)
+        {
+            return new AvailableChatsResponse(Enabled: false, BotName: null, []);
+        }
         var existing = await channelRepository.GetAllChannels();
-        return new AvailableChatsResponse(botChats.Enabled, botChats.BotName, FilterAvailable(botChats, existing));
+        return new AvailableChatsResponse(Enabled: true, telegramLoginOptions.Value.BotName, FilterAvailable(botChats, existing));
     }
 
     public async Task CreateChannel(CreateChannelRequest request)
     {
-        var botChats = await telegramBotChatsService.GetBotChats(RequestAborted);
+        var botChats = await GetBotChats();
         var existing = await channelRepository.GetAllChannels();
         EnsureCanCreate(request, botChats, existing);
         unitOfWork.GetPostingChannelWriteRepository().CreateChannel(
@@ -53,19 +57,33 @@ internal class PostingChannelViewService(
         await unitOfWork.SaveChangesAsync();
     }
 
+    /// <returns>Недавние чаты бота; <see langword="null"/>, если бот выключен.</returns>
+    private async Task<IReadOnlyCollection<TelegramBotChat>?> GetBotChats()
+    {
+        var result = await telegramServiceFactory.GetBotInfo().GetRecentChatsAsync(RequestAborted);
+        return result switch
+        {
+            TelegramRecentChatsSucceeded succeeded => succeeded.Chats,
+            TelegramRecentChatsDisabled => null,
+            TelegramRecentChatsFailed failed => throw new InvalidOperationException(
+                $"Telegram chat discovery failed: {failed.Error.Description ?? failed.Error.Kind.ToString()}"),
+        };
+    }
+
     internal static IReadOnlyCollection<AvailableChatDto> FilterAvailable(
-        TelegramBotChatsResult botChats, IReadOnlyCollection<PostingChannelInfo> existing)
+        IReadOnlyCollection<TelegramBotChat> botChats, IReadOnlyCollection<PostingChannelInfo> existing)
     {
         var usedChatIds = GetUsedChatIds(existing);
-        return [.. botChats.Chats
+        return [.. botChats
             .Where(chat => !usedChatIds.Contains(chat.ChatId))
             .Select(chat => new AvailableChatDto(chat.ChatId, chat.Title))];
     }
 
+    /// <param name="botChats">Недавние чаты бота; <see langword="null"/>, если бот выключен.</param>
     internal static void EnsureCanCreate(
-        CreateChannelRequest request, TelegramBotChatsResult botChats, IReadOnlyCollection<PostingChannelInfo> existing)
+        CreateChannelRequest request, IReadOnlyCollection<TelegramBotChat>? botChats, IReadOnlyCollection<PostingChannelInfo> existing)
     {
-        if (!botChats.Enabled)
+        if (botChats is null)
         {
             throw new PostingChannelActionRefusedException("Telegram-бот не настроен");
         }
@@ -77,7 +95,7 @@ internal class PostingChannelViewService(
         {
             throw new PostingChannelActionRefusedException("Этот чат уже занят каналом рекламы");
         }
-        if (botChats.Chats.All(chat => chat.ChatId != request.ChatId))
+        if (botChats.All(chat => chat.ChatId != request.ChatId))
         {
             throw new PostingChannelActionRefusedException("Бот не состоит в этом чате или событие старше 24 часов — добавьте бота в чат и откройте диалог заново");
         }

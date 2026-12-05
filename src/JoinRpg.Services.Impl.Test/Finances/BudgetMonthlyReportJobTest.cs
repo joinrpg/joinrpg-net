@@ -132,9 +132,9 @@ public class BudgetMonthlyReportJobTest
     {
         public FakeTelegramSender Sender { get; } = new();
 
-        public ITelegramSender GetSender(string? botKey = null) => Sender;
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null) => Sender;
 
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => throw new NotSupportedException();
     }
 
     private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString? result = null) : ITelegramHtmlPreparer

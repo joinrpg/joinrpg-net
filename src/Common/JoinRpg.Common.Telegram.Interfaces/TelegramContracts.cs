@@ -96,12 +96,7 @@ public enum TelegramErrorKind
 /// Результат <see cref="ITelegramSender.SendAsync"/>. Закрытая иерархия:
 /// <see cref="TelegramSendSucceeded"/>, <see cref="TelegramSendDisabled"/> или <see cref="TelegramSendFailed"/>.
 /// </summary>
-public abstract record TelegramSendResult
-{
-    private protected TelegramSendResult()
-    {
-    }
-}
+public closed record TelegramSendResult;
 
 /// <summary>Сообщение отправлено.</summary>
 /// <param name="MessageId">Идентификатор сообщения в чате.</param>
@@ -115,20 +110,15 @@ public sealed record TelegramSendDisabled : TelegramSendResult;
 public sealed record TelegramSendFailed(TelegramError Error) : TelegramSendResult;
 
 /// <summary>Сведения о боте из <c>getMe</c>.</summary>
-/// <param name="Id">Числовой идентификатор бота.</param>
+/// <param name="Id">Идентификатор бота.</param>
 /// <param name="Username">Username бота без <c>@</c>.</param>
-public sealed record TelegramBotInfo(long Id, string Username);
+public sealed record TelegramBotInfo(TelegramChatId Id, string Username);
 
 /// <summary>
 /// Результат <see cref="ITelegramBotInfoProvider.GetMeAsync"/>. Закрытая иерархия:
 /// <see cref="TelegramBotInfoSucceeded"/>, <see cref="TelegramBotInfoDisabled"/> или <see cref="TelegramBotInfoFailed"/>.
 /// </summary>
-public abstract record TelegramBotInfoResult
-{
-    private protected TelegramBotInfoResult()
-    {
-    }
-}
+public closed record TelegramBotInfoResult;
 
 /// <summary>Сведения о боте получены.</summary>
 /// <param name="BotInfo">Идентификатор и username бота.</param>
@@ -165,12 +155,7 @@ public enum TelegramChatKind
 /// <see cref="TelegramRecentChatsSucceeded"/>, <see cref="TelegramRecentChatsDisabled"/> или
 /// <see cref="TelegramRecentChatsFailed"/>.
 /// </summary>
-public abstract record TelegramRecentChatsResult
-{
-    private protected TelegramRecentChatsResult()
-    {
-    }
-}
+public closed record TelegramRecentChatsResult;
 
 /// <summary>Discovery выполнен.</summary>
 /// <param name="Chats">Найденные чаты, по одному на чат; может быть пустым.</param>
@@ -204,12 +189,7 @@ public enum TelegramChatAccessStatus
 /// <see cref="TelegramChatAccessSucceeded"/>, <see cref="TelegramChatAccessDisabled"/> или
 /// <see cref="TelegramChatAccessFailed"/>.
 /// </summary>
-public abstract record TelegramChatAccessResult
-{
-    private protected TelegramChatAccessResult()
-    {
-    }
-}
+public closed record TelegramChatAccessResult;
 
 /// <summary>Проверка выполнена.</summary>
 /// <param name="Status">Статус доступа бота к чату.</param>

@@ -16,7 +16,7 @@ internal class AdvSenderFactory(
             return null;
         }
 
-        return new TelegramSingleHotRoleSender(chatId, telegramServiceFactory, htmlPreparer, kogdaIgraOptions.Value);
+        return new TelegramSingleHotRoleSender(chatId, telegramServiceFactory.GetSender(), htmlPreparer, kogdaIgraOptions.Value);
     }
 
     public INewlyOpenedProjectsDigestSender? CreateNewlyOpenedProjectsDigestSender(PostingChannelInfo channel)
@@ -26,7 +26,7 @@ internal class AdvSenderFactory(
             return null;
         }
 
-        return new TelegramNewlyOpenedProjectsDigestSender(chatId, telegramServiceFactory, htmlPreparer, projectUriLocator);
+        return new TelegramNewlyOpenedProjectsDigestSender(chatId, telegramServiceFactory.GetSender(), htmlPreparer, projectUriLocator);
     }
 
     private static TelegramChatId? TryGetTelegramChatId(PostingChannelInfo channel) =>

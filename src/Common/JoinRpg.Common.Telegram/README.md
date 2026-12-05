@@ -56,11 +56,11 @@ services.AddJoinRpgTelegram(builder.Configuration);
 ```csharp
 var factory = serviceProvider.GetRequiredService<ITelegramServiceFactory>();
 ITelegramSender sender = factory.GetSender();
-ITelegramBotInfoProvider botInfo = factory.GetBotInfo("default");
+ITelegramBotInfoProvider botInfo = factory.GetBotInfo(TelegramBotKey.Parse("default"));
 ```
 
-Оба метода принимают `string? botKey = null`. `null` или пустая строка выбирает default-бота;
-непустой ключ должен ordinal case-sensitive совпадать с `Telegram:BotKey`, иначе фабрика выбрасывает
+Оба метода принимают `TelegramBotKey? botKey = null`. `null` выбирает default-бота; ключ должен
+ordinal case-sensitive совпадать с `Telegram:BotKey`, иначе фабрика выбрасывает
 `ArgumentException` до сетевого вызова. В первой версии настроен один бот; неизвестный ключ не
 подменяется default-ботом.
 
@@ -199,8 +199,9 @@ offset и без подтверждения updates. Возвращаются г
 OpenTelemetry SDK. Его имя опубликовано как `TelegramDiagnostics.MeterName` в пакете контрактов.
 Текст сообщения, BotSecret, полный токен и пароль proxy в них не попадают.
 
-`AddJoinRpgTelegramHealthCheck()` находится в `JoinRpg.Common.WebInfrastructure` и регистрируется
-отдельно под именем `"Telegram client"`. Health check вызывает `GetMeAsync` через default-фабрику:
-`Healthy` при успехе, `Degraded` при Disabled, `Unhealthy` при ошибке. Тег `ready` по умолчанию не
+Health check `"Telegram client"` регистрирует `AddJoinWebPlatform` из `JoinRpg.Common.WebInfrastructure`
+у всех хостов платформы. Health check вызывает `GetMeAsync` через default-фабрику: `Healthy` при успехе,
+`Degraded` при Disabled, `Unhealthy` при ошибке; хост без `AddJoinRpgTelegram` получает
+`Healthy` («Not configured»). Тег `ready` по умолчанию не
 добавляется. `AddJoinOpenTelemetry()` подключает meter к общей телеметрии; WebInfrastructure не
 ссылается на реализацию Telegram.

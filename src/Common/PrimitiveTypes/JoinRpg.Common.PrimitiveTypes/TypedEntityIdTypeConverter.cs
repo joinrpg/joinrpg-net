@@ -20,6 +20,11 @@ public sealed class TypedEntityIdTypeConverter<T> : TypeConverter where T : clas
         {
             return base.ConvertFrom(context, culture, value);
         }
+        // Пустое значение в конфигурации ("BotId": "") — это «не задано», как для long?, а не ошибка формата
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
         return T.TryParse(text.AsSpan(), culture, out var result)
             ? result
             : throw new FormatException($"Could not parse '{text}' as {typeof(T).Name}.");

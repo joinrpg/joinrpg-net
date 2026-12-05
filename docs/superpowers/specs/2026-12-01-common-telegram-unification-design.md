@@ -30,7 +30,7 @@ polling есть только в Bastilia, а Telegram Login Widget — толь
 - Разовый discovery недавних чатов через `my_chat_member` без подтверждения updates.
 - Получение `getChat`/`getChatMember` и нейтральная проверка возможности бота публиковать в чат/канал.
 - Единая фабрика сервисов с `botKey`: уже в первой версии потребители используют контракт, совместимый
-  с будущим мультиботом; несовпадающий непустой ключ отклоняется.
+  с будущим мультиботом; несовпадающий ключ отклоняется.
 - Поддержка существующих `BotId`/`BotSecret`, HTTP/SOCKS proxy и учётных данных proxy.
 
 ## Не-цели
@@ -165,13 +165,15 @@ Composition root приложений → Telegram + WebInfrastructure
 ```csharp
 public interface ITelegramServiceFactory
 {
-    ITelegramSender GetSender(string? botKey = null);
-    ITelegramBotInfoProvider GetBotInfo(string? botKey = null);
+    ITelegramSender GetSender(TelegramBotKey? botKey = null);
+    ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null);
 }
 ```
 
-- Null/пустой ключ выбирает единственного настроенного бота по умолчанию.
-- Непустой ключ сравнивается с `TelegramBotOptions.BotKey` ordinal case-sensitive. При несовпадении фабрика
+- `TelegramBotKey` — типизированная непустая строка (`[TypedStringValue]`), привязывается из конфигурации.
+  Идентификатор бота — уже существующий `TelegramChatId`: бот в Telegram — обычный пользователь.
+- Null выбирает единственного настроенного бота по умолчанию.
+- Ключ сравнивается с `TelegramBotOptions.BotKey` ordinal case-sensitive. При несовпадении фабрика
   выбрасывает `ArgumentException` до сетевого вызова; неизвестный ключ не подменяется default-ботом.
 - В первой версии настроен один бот, но все новые потребители получают сервисы через эту фабрику. При
   появлении мультибота сигнатуры прикладных вызовов не изменятся.
@@ -344,7 +346,7 @@ public interface ITelegramHtmlPreparer
 
 - `BotId` и `BotSecret` сохраняются отдельно и объединяются только на границе `Telegram.Bot`;
 - `BotKey` задаёт непустой ключ настроенного default-бота, если потребитель хочет использовать именованный
-  доступ; null/пустой ключ в вызове фабрики означает этого default-бота;
+  доступ; null в вызове фабрики означает этого default-бота;
 - `Proxy` сохраняет Address, Username, Password и существующие HTTP/SOCKS-схемы;
 - `BotName`, `AllowedTimeOffset` и настройки Login Widget не входят в transport options;
 - `Enabled` имеет трёхсостоятельную семантику: явно false — Disabled; явно true — credentials обязательны;
@@ -358,11 +360,12 @@ public interface ITelegramHtmlPreparer
 - настраивает named/typed `HttpClient` и proxy через primary handler;
 - не добавляет Polly, resilience handler или собственный retry;
 - регистрирует `ITelegramServiceFactory` и один публичный default bot; внутри named options/client name
-  не смешиваются между ботами, а фабрика строго проверяет непустой `botKey`;
+  не смешиваются между ботами, а фабрика строго проверяет `botKey`;
 - сервисы возвращают Disabled без сетевого вызова при выключенной интеграции;
 - не логирует BotSecret, полный токен и пароль proxy.
 
-Health registration `AddJoinRpgTelegramHealthCheck()` находится в WebInfrastructure. Health check получает
+Health check регистрирует `AddJoinWebPlatform` из WebInfrastructure у всех хостов платформы. Если хост не
+вызвал `AddJoinRpgTelegram` (фабрики в DI нет), чек отвечает Healthy («Not configured»). Иначе он получает
 `ITelegramBotInfoProvider` через `ITelegramServiceFactory` с default-ключом:
 
 - Healthy — `getMe` успешен;
@@ -386,20 +389,17 @@ Health registration `AddJoinRpgTelegramHealthCheck()` находится в WebI
 ## Адаптация JoinRpg
 
 - Старые `ITelegramNotificationService`, `ITelegramNotificationServiceFactory` и `ITelegramBotChatsService`
-  остаются временными прикладными контрактами. **Контракты и их временные реализации-адаптеры помечаются
-  `[Obsolete]`** с указанием нового типа и планом удалить их в следующей итерации после перевода потребителей.
-  Это относится только к переходным адаптерам, а не к постоянным доменным контрактам.
-- Адаптер `ITelegramNotificationServiceFactory` делегирует получение sender в `ITelegramServiceFactory`,
-  передавая `botKey` без отбрасывания. Несовпадающий непустой ключ по-прежнему приводит к исключению.
-  Новые потребители сразу используют `ITelegramServiceFactory`, а не создают ещё один слой совместимости.
+  удалены вместе с адаптерами: все потребители переведены на `ITelegramServiceFactory`, в том числе
+  `PostingChannelViewService` (discovery чатов через `ITelegramBotInfoProvider.GetRecentChatsAsync`, имя бота
+  по-прежнему из `TelegramLoginOptions.BotName`).
 - Success → `SendingResult.Success`; Disabled → `SendingResult.Skipped`; ChatNotFound/RecipientBlocked/Forbidden
   и InvalidMessage → неповторяемый результат; TemporaryUnavailable/RateLimited → общий повторяемый сбой.
 - В `SendingResult` добавляется optional `RetryAfter`. Очередь использует его как минимальную задержку
   следующей попытки/cooldown, не отменяя существующие jitter и ограничение попыток. Для 429 задержка не должна
   быть короче ответа Telegram.
 - AuthenticationFailed обрабатывается как общая неисправность конфигурации, а не как ошибка конкретного чата.
-- Все send-потребители постепенно переводятся на новый sender; временный адаптер позволяет не менять
-  уведомления, рекламу и бюджетный отчёт одним большим PR.
+- Send-потребители (уведомления, реклама, бюджетный отчёт) используют новый sender. Объекты, живущие дольше
+  одного вызова (отправители рекламы), получают готовый `ITelegramSender` из фабрики в конструкторе.
 - `TelegramChannelControlService` остаётся постоянным доменным адаптером: он переводит нейтральный
   `ITelegramBotInfoProvider.CheckAccessAsync` в `IChannelControlService` и потому **не помечается Obsolete**. Старая реализация
   прямых Bot API-вызовов заменяется общим `ITelegramBotInfoProvider`.
@@ -439,15 +439,16 @@ legacy channel-код не должен сохранять параллельн�
 - Ошибки: chat not found, blocked, остальные 403, невалидный HTML/400, 401, 429 с `RetryAfter`, 5xx,
   сетевой сбой, timeout, caller cancellation и неожиданное исключение.
 - Options/DI: Disabled, полные/частичные credentials, proxy, отсутствие секретов в логах, один default bot.
-- Фабрика: null/пустой и совпадающий `botKey`, несовпадающий/неизвестный ключ с исключением до HTTP,
-  получение обоих типов сервисов, отсутствие их прямой регистрации в DI и сохранение ключа через
-  временный JoinRpg-адаптер.
+- Фабрика: null и совпадающий `botKey`, несовпадающий/неизвестный ключ с исключением до HTTP,
+  получение обоих типов сервисов, отсутствие их прямой регистрации в DI, привязка типизированных
+  `BotId`/`BotKey` из конфигурации.
 - Чаты: точные параметры `getUpdates` без offset, фильтрация private/other updates, последний статус,
   дедупликация, fallback названия; `getChat`/`getChatMember`, права канала/группы, NotMember, Disabled,
   transport failure и cancellation.
 - HTML: XSS, allowlist, ссылки, block/newline conversion, entities, вложенные теги, длина ровно 4096,
   превышение лимита, emoji/surrogate pairs и невозможность обрезанного тега/URL.
-- Health: Healthy/Degraded/Unhealthy и отсутствие `ready` по умолчанию.
+- Health: Healthy/Degraded/Unhealthy, Healthy «Not configured» у хоста без Telegram и отсутствие `ready`
+  по умолчанию.
 - JoinRpg: mapping `SendingResult`, учёт `RetryAfter` очередью и проброс cancellation.
 - Bastilia: mapping `NewsSendResult`, ручной retry, cancellation и существующие message snapshots.
 - NuGet: pack обоих пакетов, PublicAPI, отсутствие Telegram.Bot в API и проверка runtime/compile assets на
@@ -462,8 +463,7 @@ legacy channel-код не должен сохранять параллельн�
 - README `Telegram.Interfaces` описывает контракты и фабрику по `botKey`; README `Telegram` — установку,
   конфигурацию, отправку, чаты/права, HTML, ошибки, retry ownership и ограничения discovery.
 - CHANGELOG новых пакетов содержит первоначальное добавление; изменённые PrimitiveTypes и WebInfrastructure
-  получают записи о новом API/deprecated API и поведении. Все временные адаптеры перечисляются с отметкой
-  Obsolete и целевой заменой, чтобы следующая итерация удалила их явно.
+  получают записи о новом API/deprecated API и поведении.
 - Публичные API новых пакетов начинаются в `PublicAPI.Unshipped.txt`.
 - Старый Telegram-проект нельзя объявить packable до удаления ссылок на непубликуемые проекты.
 

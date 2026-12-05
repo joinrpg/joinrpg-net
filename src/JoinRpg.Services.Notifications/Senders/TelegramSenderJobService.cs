@@ -43,7 +43,6 @@ internal class TelegramSenderJobService(
             TelegramSendSucceeded => SendingResult.Success(),
             TelegramSendDisabled => SendingResult.Skipped(),
             TelegramSendFailed failed => MapFailure(failed.Error),
-            _ => throw new ArgumentOutOfRangeException(nameof(result)),
         };
     }
 

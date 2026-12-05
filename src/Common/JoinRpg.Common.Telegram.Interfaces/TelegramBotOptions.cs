@@ -1,3 +1,5 @@
+using JoinRpg.Common.PrimitiveTypes;
+
 namespace JoinRpg.Common.Telegram;
 
 /// <summary>
@@ -11,8 +13,11 @@ namespace JoinRpg.Common.Telegram;
 /// </remarks>
 public class TelegramBotOptions
 {
-    /// <summary>Числовой идентификатор бота — часть токена до двоеточия.</summary>
-    public long? BotId { get; set; }
+    /// <summary>
+    /// Идентификатор бота — часть токена до двоеточия. Бот в Telegram — пользователь, поэтому это обычный
+    /// <see cref="TelegramChatId"/>. В конфигурации задаётся числом.
+    /// </summary>
+    public TelegramChatId? BotId { get; set; }
 
     /// <summary>Секретная часть токена бота — после двоеточия.</summary>
     public string? BotSecret { get; set; }
@@ -21,7 +26,7 @@ public class TelegramBotOptions
     /// Ключ, по которому бот выбирается в <see cref="ITelegramServiceFactory"/>. Если не задан, к боту
     /// можно обратиться только с пустым ключом.
     /// </summary>
-    public string? BotKey { get; set; }
+    public TelegramBotKey? BotKey { get; set; }
 
     /// <summary>
     /// Явное включение или выключение бота. Если не задано, бот включён, когда заданы и

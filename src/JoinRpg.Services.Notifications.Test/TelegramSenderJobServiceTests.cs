@@ -47,8 +47,8 @@ public class TelegramSenderJobServiceTests
     public void Enabled_WithExplicitlyEnabledTransportAndNoLegacyBotName_ReturnsTrue()
     {
         using var provider = CreateProvider(
-            new TelegramLoginOptions { BotName = "", BotId = 1, BotSecret = "secret" },
-            new TelegramBotOptions { Enabled = true, BotId = 1, BotSecret = "secret" });
+            new TelegramLoginOptions { BotName = "", BotId = new TelegramChatId(1), BotSecret = "secret" },
+            new TelegramBotOptions { Enabled = true, BotId = new TelegramChatId(1), BotSecret = "secret" });
 
         provider.GetRequiredService<TelegramSenderJobService>().Enabled.ShouldBeTrue();
     }
@@ -57,8 +57,8 @@ public class TelegramSenderJobServiceTests
     public void Enabled_WithExplicitlyDisabledTransportAndLegacyBotName_ReturnsFalse()
     {
         using var provider = CreateProvider(
-            new TelegramLoginOptions { BotName = "legacy-bot", BotId = 1, BotSecret = "secret" },
-            new TelegramBotOptions { Enabled = false, BotId = 1, BotSecret = "secret" });
+            new TelegramLoginOptions { BotName = "legacy-bot", BotId = new TelegramChatId(1), BotSecret = "secret" },
+            new TelegramBotOptions { Enabled = false, BotId = new TelegramChatId(1), BotSecret = "secret" });
 
         provider.GetRequiredService<TelegramSenderJobService>().Enabled.ShouldBeFalse();
     }
@@ -67,8 +67,8 @@ public class TelegramSenderJobServiceTests
     public void Enabled_WithInferredTransportAndNoLegacyBotName_ReturnsTrue()
     {
         using var provider = CreateProvider(
-            new TelegramLoginOptions { BotName = "", BotId = 1, BotSecret = "secret" },
-            new TelegramBotOptions { BotId = 1, BotSecret = "secret" });
+            new TelegramLoginOptions { BotName = "", BotId = new TelegramChatId(1), BotSecret = "secret" },
+            new TelegramBotOptions { BotId = new TelegramChatId(1), BotSecret = "secret" });
 
         provider.GetRequiredService<TelegramSenderJobService>().Enabled.ShouldBeTrue();
     }
@@ -160,7 +160,7 @@ public class TelegramSenderJobServiceTests
         IUserRepository? userRepository = null,
         INotificationEntityLinkRenderer? linkRenderer = null)
         => new(
-            Options.Create(new TelegramBotOptions { BotId = 1, BotSecret = "secret" }),
+            Options.Create(new TelegramBotOptions { BotId = new TelegramChatId(1), BotSecret = "secret" }),
             factory,
             preparer,
             userRepository ?? FakeUserRepository.WithUsers(Initiator),
@@ -183,15 +183,15 @@ public class TelegramSenderJobServiceTests
 
     private sealed class FakeTelegramServiceFactory(FakeTelegramSender sender) : ITelegramServiceFactory
     {
-        public string? LastSenderKey { get; private set; } = "not called";
+        public TelegramBotKey? LastSenderKey { get; private set; } = "not called";
 
-        public ITelegramSender GetSender(string? botKey = null)
+        public ITelegramSender GetSender(TelegramBotKey? botKey = null)
         {
             LastSenderKey = botKey;
             return sender;
         }
 
-        public ITelegramBotInfoProvider GetBotInfo(string? botKey = null) => throw new NotSupportedException();
+        public ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null) => throw new NotSupportedException();
     }
 
     private sealed class FakeTelegramHtmlPreparer(TelegramHtmlString? result = null) : ITelegramHtmlPreparer

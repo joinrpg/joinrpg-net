@@ -25,10 +25,10 @@ internal sealed class TelegramBotInfoProvider : ITelegramBotInfoProvider
             return;
         }
 
-        botId = options.Value.BotId
+        botId = options.Value.BotId?.Value
             ?? throw new InvalidOperationException("Telegram BotId must be configured when the bot is enabled.");
         var httpClient = httpClientFactory.CreateClient(TelegramHttpClientFactory.HttpClientName);
-        var clientOptions = new TelegramBotClientOptions($"{options.Value.BotId}:{options.Value.BotSecret}")
+        var clientOptions = new TelegramBotClientOptions($"{botId}:{options.Value.BotSecret}")
         {
             RetryCount = 0,
         };
@@ -47,7 +47,7 @@ internal sealed class TelegramBotInfoProvider : ITelegramBotInfoProvider
             var user = await client.GetMe(cancellationToken);
             var username = user.Username
                 ?? throw new InvalidOperationException("Telegram getMe response did not contain bot username.");
-            return new TelegramBotInfoSucceeded(new TelegramBotInfo(user.Id, username));
+            return new TelegramBotInfoSucceeded(new TelegramBotInfo(new TelegramChatId(user.Id), username));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

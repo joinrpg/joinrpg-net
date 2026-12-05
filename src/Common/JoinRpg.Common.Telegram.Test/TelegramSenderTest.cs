@@ -99,7 +99,7 @@ public class TelegramSenderTest
     {
         var handler = CreateSuccessHandler();
         var options = enabled
-            ? new TelegramBotOptions { BotId = 123, BotSecret = "bot-secret" }
+            ? new TelegramBotOptions { BotId = new TelegramChatId(123), BotSecret = "bot-secret" }
             : new TelegramBotOptions { Enabled = false };
         var sender = CreateSender(handler, options);
 
@@ -115,7 +115,7 @@ public class TelegramSenderTest
     {
         var handler = CreateSuccessHandler();
         var options = enabled
-            ? new TelegramBotOptions { BotId = 123, BotSecret = "bot-secret" }
+            ? new TelegramBotOptions { BotId = new TelegramChatId(123), BotSecret = "bot-secret" }
             : new TelegramBotOptions { Enabled = false };
         var sender = CreateSender(handler, options);
         var message = new TelegramOutgoingMessage(
@@ -279,7 +279,7 @@ public class TelegramSenderTest
         var logger = new ListLogger<TelegramSender>();
         var sender = CreateSender(
             handler,
-            new TelegramBotOptions { BotId = 123, BotSecret = botSecret },
+            new TelegramBotOptions { BotId = new TelegramChatId(123), BotSecret = botSecret },
             logger);
 
         _ = await sender.SendAsync(CreateMessage());
@@ -406,7 +406,7 @@ public class TelegramSenderTest
             Timeout = timeout ?? TimeSpan.FromSeconds(10),
         };
         return new TelegramSender(
-            Options.Create(options ?? new TelegramBotOptions { BotId = 123, BotSecret = "bot-secret" }),
+            Options.Create(options ?? new TelegramBotOptions { BotId = new TelegramChatId(123), BotSecret = "bot-secret" }),
             new SingleHttpClientFactory(httpClient),
             logger ?? NullLogger<TelegramSender>.Instance);
     }

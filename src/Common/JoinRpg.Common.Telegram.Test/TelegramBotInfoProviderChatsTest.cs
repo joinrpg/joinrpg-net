@@ -10,7 +10,7 @@ namespace JoinRpg.Common.Telegram.Test;
 public class TelegramBotInfoProviderChatsTest
 {
     private const long BotId = 123456;
-    private static readonly TelegramBotOptions EnabledOptions = new() { BotId = BotId, BotSecret = "bot-secret" };
+    private static readonly TelegramBotOptions EnabledOptions = new() { BotId = new TelegramChatId(BotId), BotSecret = "bot-secret" };
 
     [Fact]
     public async Task GetRecentChatsAsync_RequestsOnlyMyChatMemberWithoutOffset()
