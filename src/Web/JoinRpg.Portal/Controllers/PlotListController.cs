@@ -84,7 +84,7 @@ public class PlotListController(
     {
         var folders = await plotRepository.GetActivePlotFolders(projectId);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var linkRenderer = await linkRendererFactory.Load(projectId);
+        var linkRenderer = await linkRendererFactory.Load(projectId, folders);
         return View(
             new PlotFolderFullListViewModel(
                 folders,
@@ -99,7 +99,7 @@ public class PlotListController(
     {
         var folders = await plotRepository.GetActivePlotFolders(projectId);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var linkRenderer = await linkRendererFactory.Load(projectId);
+        var linkRenderer = await linkRendererFactory.Load(projectId, folders);
         return View("FlatList",
             new PlotFolderFullListViewModel(folders, linkRenderer, currentUser, projectInfo, true));
     }

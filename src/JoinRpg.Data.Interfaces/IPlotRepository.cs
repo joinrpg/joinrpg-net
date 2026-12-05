@@ -18,8 +18,8 @@ public interface IPlotRepository : IDisposable
     /// Тексты остальных версий не выбираются: страницам они не нужны, а у больших папок история
     /// правок составляет основной объём данных.
     ///
-    /// Если нужен ещё и рендеринг markdown, граф проекта берётся отдельно —
-    /// <c>IProjectRepository.GetProjectForMarkdownRendering</c>.
+    /// Если нужен ещё и рендеринг markdown, рендерер собирает <c>JoinrpgMarkdownLinkRendererFactory</c>
+    /// по текстам этой папки.
     /// </remarks>
     Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId);
 

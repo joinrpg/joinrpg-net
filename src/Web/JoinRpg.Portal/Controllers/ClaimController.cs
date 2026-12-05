@@ -191,9 +191,7 @@ public class ClaimController(
             claimValidator,
             claimFee,
             accommodationModel,
-            plots.Count > 0
-                ? await linkRendererFactory.Load(new ProjectIdentification(claim.ProjectId))
-                : JoinrpgMarkdownLinkRendererFactory.NoDirectives,
+            await linkRendererFactory.Load(new ProjectIdentification(claim.ProjectId), plots),
             await UserRepository.LoadFieldUserLinks(claim, projectInfo),
             cardBuilder);
 

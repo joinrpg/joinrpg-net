@@ -2,6 +2,7 @@ using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Interfaces;
+using JoinRpg.Helpers;
 using LinqKit;
 
 namespace JoinRpg.Dal.Impl.Repositories;
@@ -71,6 +72,78 @@ internal class CharacterInfoRepository(MyDbContext ctx, IProjectMetadataReposito
                 row.IsAcceptingClaims),
             ClaimIdentification.FromOptional(projectId, row.ApprovedClaimId),
             [.. row.ActiveClaimPlayerIds.Select(id => new UserIdentification(id))]))];
+    }
+
+    public async Task<IReadOnlyCollection<CharacterLinkEntry>> GetCharactersForLinks(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<CharacterIdentification> characterIds,
+        IReadOnlyCollection<CharacterGroupIdentification> activeInGroupIds)
+    {
+        // Чужие проекту id ничего не найдут: запрос ниже ограничен projectId.
+        var characterIntIds = characterIds.Select(c => c.CharacterId).ToArray();
+
+        // Пустые части в предикат не попадают: EF6 не сокращает ветки дерева выражений,
+        // и «пустой Contains OR ...» ушёл бы в SQL целиком.
+        var predicate = PredicateBuilder.New<Character>(false);
+        if (characterIntIds.Length > 0)
+        {
+            predicate = predicate.Or(character => characterIntIds.Contains(character.CharacterId));
+        }
+        if (activeInGroupIds.Count > 0)
+        {
+            predicate = predicate.Or(
+                PredicateBuilder.New(CharacterPredicates.ByGroup(activeInGroupIds))
+                    .And(CharacterPredicates.ByStatus(CharacterStatusSpec.Active)));
+        }
+        if (!predicate.IsStarted)
+        {
+            return [];
+        }
+        Expression<Func<Character, bool>> filter = predicate;
+
+        var query =
+            from character in ctx.Set<Character>().AsNoTracking().AsExpandable()
+            where character.ProjectId == projectId.Value
+            where filter.Invoke(character)
+            let player = character.ApprovedClaim!.Player
+            select new
+            {
+                character.CharacterId,
+                character.CharacterName,
+                character.IsActive,
+                character.CharacterType,
+                character.ParentGroupsImpl.ListIds,
+                PlayerUserId = (int?)player.UserId,
+                player.PrefferedName,
+                player.BornName,
+                player.SurName,
+                player.FatherName,
+                player.Email,
+                player.Extra!.Vk,
+                player.Extra.Telegram,
+            };
+
+        var rows = await query.ToListAsync();
+
+        return [.. rows.Select(row => new CharacterLinkEntry(
+            new CharacterIdentification(projectId, row.CharacterId),
+            row.CharacterName,
+            row.IsActive,
+            row.CharacterType,
+            [.. (row.ListIds?.ParseToIntList() ?? []).Select(id => new CharacterGroupIdentification(projectId, id))],
+            row.PlayerUserId is null
+                ? null
+                : new PlayerContactsEntry(
+                    new UserDisplayName(
+                        new UserFullName(
+                            PrefferedName.FromOptional(row.PrefferedName),
+                            BornName.FromOptional(row.BornName),
+                            SurName.FromOptional(row.SurName),
+                            FatherName.FromOptional(row.FatherName)),
+                        new Email(row.Email)),
+                    row.Email,
+                    row.Vk,
+                    row.Telegram)))];
     }
 
     public async Task<CharacterInfo?> GetCharacterInfoOrDefault(CharacterIdentification characterId)

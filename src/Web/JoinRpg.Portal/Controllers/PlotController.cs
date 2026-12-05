@@ -67,7 +67,7 @@ public class PlotController(
             return NotFound();
         }
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectId));
-        var linkRenderer = await linkRendererFactory.Load(new(projectId));
+        var linkRenderer = await linkRendererFactory.Load(new(projectId), [folder]);
         return View(new EditPlotFolderViewModel(folder, linkRenderer, currentUserAccessor, uriService, projectInfo));
     }
 
@@ -89,7 +89,7 @@ public class PlotController(
                 return NotFound();
             }
             var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(viewModel.ProjectId));
-            var linkRenderer = await linkRendererFactory.Load(new(viewModel.ProjectId));
+            var linkRenderer = await linkRendererFactory.Load(new(viewModel.ProjectId), [folder]);
             viewModel.Fill(folder, linkRenderer, currentUserAccessor, uriService, projectInfo);
             return View(viewModel);
         }
@@ -203,7 +203,7 @@ public class PlotController(
             return NotFound();
         }
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectId));
-        var linkRenderer = await linkRendererFactory.Load(new(projectId));
+        var linkRenderer = await linkRendererFactory.Load(new(projectId), [folder]);
         return View(new EditPlotFolderViewModel(folder, linkRenderer, currentUserAccessor, uriService, projectInfo));
     }
 
@@ -309,7 +309,7 @@ public class PlotController(
         return View(new PlotElementListItemViewModel(
             element,
             AccessArgumentsFactory.CreatePlot(projectInfo, currentUserAccessor),
-            renderer: await linkRendererFactory.Load(projectId),
+            renderer: await linkRendererFactory.Load(element),
             printMode: printMode,
             projectInfo: projectInfo));
     }
