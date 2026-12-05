@@ -10,11 +10,17 @@
  *
  * Bootstrap задаёт box-sizing глобально; здесь он задан явно: колонки имеют
  * padding 15px, и без border-box сумма flex-basis превысила бы 100%.
+ *
+ * Шрифт строки тоже задан явно — как у body в Bootstrap 3 (14px, line-height 1.42857143).
+ * Колонка подписи — 1/6 ширины, и при базовом шрифте браузера 16px подписи в ней переносятся
+ * на 2–3 строки, а длинные слова вылезают за колонку; поля ввода пакета и так 14px.
  */
 .join-form-row {
     display: flex;
     flex-wrap: wrap;
     margin: 0 -15px 15px;
+    font-size: 14px;
+    line-height: 1.42857143;
 }
 
 /* Атрибут hidden приходит через CaptureUnmatchedValues: авторский display выше

@@ -1,0 +1,21 @@
+/*
+ * Вариант группы радиокнопок. Значения перенесены из Bootstrap 3.4.0 (глобальные стили
+ * body, label и input[type="radio"]), чтобы группа выглядела так же, но без опоры на
+ * Bootstrap: межстрочный интервал, жирная подпись и отступ под ней разводят варианты
+ * и их пояснения.
+ */
+.join-enum-radio {
+    line-height: 1.42857143;
+}
+
+.join-enum-radio label {
+    display: inline-block;
+    max-width: 100%;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.join-enum-radio input[type="radio"] {
+    margin: 4px 0 0;
+    line-height: normal;
+}

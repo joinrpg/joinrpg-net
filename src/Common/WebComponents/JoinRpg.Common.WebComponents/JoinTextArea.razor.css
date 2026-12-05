@@ -32,8 +32,10 @@ textarea[readonly] {
     background-color: #eee;
 }
 
-/* Счётчик «текущая/максимальная длина» — как .text-muted.small в Bootstrap 3.4.0. */
+/* Счётчик «текущая/максимальная длина» — как .text-muted.small в Bootstrap 3.4.0;
+   нижний отступ — как у label в Bootstrap 3, чтобы счётчик не прилипал к следующему элементу. */
 .join-textarea-counter {
     color: #777;
     font-size: 85%;
+    margin-bottom: 5px;
 }
