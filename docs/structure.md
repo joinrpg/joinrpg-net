@@ -57,7 +57,7 @@
 ### Core
 - `JoinRpg.Interfaces` — кросс-слойные интерфейсы (пользователь, уведомления)
 - `JoinRpg.Domain` — доменная логика (методы-расширения над DataModel). Устаревший проект. Вместо использования сущностей БД с методами расширения в доменной логике, надо использовать доменные объекты в `JoinRpg.PrimitiveTypes`
-- `JoinRpg.Web.Identity` — реализация ASP.NET Core Identity (`MyUserStore`, `CurrentUserAccessor`, `ExternalLoginProfileExtractor`). На проект ссылаются оба портала, поэтому здесь же их общий код, которому не место в NuGet-пакетах: `SiteBanners/` — показ и закрытие баннера сайта ([ADR034](adr034-site-banners.md))
+- `JoinRpg.Web.Identity` — реализация ASP.NET Core Identity (`MyUserStore`, `CurrentUserAccessor`, `ExternalLoginProfileExtractor`). На проект ссылаются оба портала, поэтому здесь же их общий код, которому не место в NuGet-пакетах: регистрация по email/паролю (`AccountRegistrationService`, капча), ссылки на страницы IdPortal (`IdPortalLinks`), `SiteBanners/` — показ и закрытие баннера сайта ([ADR034](adr034-site-banners.md))
 - `JoinRpg.Web.UserProfile` — ViewModel профиля/соцсетей и билдер над доменным `UserInfo` (`ProviderDescViewModel`, `UserLoginInfoViewModel`, `UserLoginInfoViewModelBuilder`), без зависимости на `JoinRpg.DataModel`; используется и Portal, и IdPortal
 - `JoinRpg.BlobStorage` — аватарная политика поверх общего файлового хранилища: лимит размера, whitelist image-типов, именование файлов, резолв публичного URI (`AvatarUriResolver`). Сама S3-инфраструктура (клиент `IAmazonS3`, загрузка `IFileS3Uploader` с ретраями, скачивание `IFileDownloader`, health check «S3 storage», регистрация `AddJoinS3Storage` внутри `AddJoinWebPlatform`) живёт в `JoinRpg.Common.WebInfrastructure`, контракты и `S3StorageOptions` — в `JoinRpg.Common.WebInfrastructure.Interfaces`. При создании `AmazonS3Config`/`AmazonSimpleEmailServiceV2Config` (см. `AmazonS3Registration` в Common.WebInfrastructure и Postbox в `JoinRpg.Services.Notifications`) обязательно `RequestChecksumCalculation`/`ResponseChecksumValidation = WHEN_REQUIRED` — Yandex Object Storage и Postbox не поддерживают проактивные CRC32/CRC64-чексуммы, включённые по умолчанию в AWSSDK.S3/AWSSDK.SimpleEmailV2 начиная с 3.7.412.0 (см. [aws-sdk-net#3610](https://github.com/aws/aws-sdk-net/issues/3610)). Не убирать эту настройку как "лишнюю" при будущих апгрейдах SDK
 
@@ -102,7 +102,7 @@
 - `JoinRpg.Mcp` — MCP-сервер joinrpg.ru для интеграции с ИИ-инструментами
 
 ### IdPortal (портал аккаунтов)
-- `JoinRpg.IdPortal` — отдельное ASP.NET Core приложение для управления аккаунтами
+- `JoinRpg.IdPortal` — отдельное ASP.NET Core приложение для управления аккаунтами. Регистрация по email/паролю и письма подтверждения email живут только здесь: Portal на `/Account/Register` редиректит в IdPortal, ссылки строит `IdPortalLinks` из `JoinRpg.Web.Identity`. Код из письма проверяет то приложение, которое его выпустило (имена приложений Data Protection разные), поэтому `/Account/ConfirmEmail` в Portal временно принимает коды из писем, отправленных до переезда
 - `JoinRpg.IdPortal.Client` — Blazor WebAssembly клиент IdPortal
 
 ### WebComponentBook (каталог компонентов)

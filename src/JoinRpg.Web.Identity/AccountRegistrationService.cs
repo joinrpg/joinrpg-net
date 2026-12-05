@@ -6,7 +6,8 @@ using Microsoft.Extensions.Logging;
 namespace JoinRpg.Web.Identity;
 
 /// <summary>
-/// Регистрация по email/паролю и подтверждение email: общий сценарий для Portal и IdPortal.
+/// Регистрация по email/паролю и подтверждение email. Работает в IdPortal; Portal временно вызывает
+/// только <see cref="ConfirmEmailAsync"/> — для кодов, которые выпустил сам до переезда регистрации (#6378).
 /// Капча, валидация формы и показ результата остаются у вызывающего.
 /// </summary>
 public class AccountRegistrationService(

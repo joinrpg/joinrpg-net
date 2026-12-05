@@ -38,7 +38,7 @@
                 <JoinFormRow>
                     <JoinButton Submit="true" Preset="ButtonPreset.Login" />
                     | <a href="Account/ForgotPassword">Забыли пароль?</a>
-                    | <a href="https://@(Options.Value.MainHost)/Account/Register">Регистрация</a>
+                    | <a href="@RegisterLink">Регистрация</a>
                     | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
                 </JoinFormRow>
             </JoinEditForm>
@@ -64,6 +64,10 @@
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
+
+    private string RegisterLink => ReturnUrlValidator.Validate(ReturnUrl, Options.Value) is { } returnUrl
+        ? $"Account/Register?returnUrl={Uri.EscapeDataString(returnUrl)}"
+        : "Account/Register";
 
     protected override async Task OnInitializedAsync()
     {

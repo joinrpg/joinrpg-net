@@ -52,7 +52,7 @@ public static class Startup
             .AddJoinIdentity()
             .AddJoinSiteBanner()
             .AddJoinRecaptcha(builder.Configuration)
-            .AddJoinAccountRegistration<IdPortalEmailConfirmationLinkBuilder>()
+            .AddJoinAccountRegistration()
             .AddJoinBlobStorage()
             .AddJoinNotificationLayerServices()
             .AddNotificationsDal(builder.Configuration, builder.Environment)

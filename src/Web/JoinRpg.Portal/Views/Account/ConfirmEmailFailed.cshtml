@@ -1,3 +1,7 @@
+@using JoinRpg.Common.WebInfrastructure
+@using JoinRpg.Web.Identity
+@using Microsoft.Extensions.Options
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
 @{
     ViewBag.Title = "Не удалось подтвердить Email";
 }
@@ -7,6 +11,7 @@
     <p>
         Ссылка для подтверждения email недействительна: она уже была использована или срок её действия истёк.
         <br />
-        Попробуйте @(Html.ActionLink("войти", "Login", "Account", routeValues: null, htmlAttributes: new { id = "loginLink" })) — если email всё ещё не подтверждён, мы вышлем новое письмо.
+        Попробуйте @(Html.ActionLink("войти", "Login", "Account", routeValues: null, htmlAttributes: new { id = "loginLink" }))
+        или <a href="@IdPortalLinks.BuildResendEmailConfirmationLink(HostNames.Value)">запросите письмо ещё раз</a>.
     </p>
 </div>

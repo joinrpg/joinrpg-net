@@ -47,6 +47,18 @@ public class RegisterScenario(IdPortalApplicationFactory factory)
     }
 
     [Fact]
+    public async Task LoginPage_RegisterLink_KeepsReturnUrl()
+    {
+        var client = CreateClient();
+
+        var doc = await (await client.GetAsync("/Account/Login?returnUrl=%2Fconnect%2Fauthorize%3Fx%3D1")).AsHtmlDocument();
+        var link = doc.DocumentNode.SelectSingleNode("//a[normalize-space(text())='Регистрация']").ShouldNotBeNull();
+
+        WebUtility.HtmlDecode(link.GetAttributeValue("href", ""))
+            .ShouldBe("Account/Register?returnUrl=%2Fconnect%2Fauthorize%3Fx%3D1");
+    }
+
+    [Fact]
     public async Task Register_NewEmail_RequiresConfirmationBeforeLogin()
     {
         var email = NewEmail();
