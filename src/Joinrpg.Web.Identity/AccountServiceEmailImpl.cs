@@ -28,7 +28,7 @@ internal class AccountServiceEmailImpl(INotificationService messageService, IVir
     {
         var text = $@"Добрый день, %recepient.name%!
 
-Добро пожаловать на JoinRpg.Ru. Пожалуйста, подтвердите свой аккаунт, кликнув по сссылке:
+Добро пожаловать на JoinRpg.Ru. Пожалуйста, подтвердите свой аккаунт, кликнув по ссылке:
 
 {callbackUrl}
 
