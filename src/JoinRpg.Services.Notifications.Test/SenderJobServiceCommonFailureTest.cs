@@ -1,3 +1,4 @@
+using JoinRpg.Common.WebInfrastructure.Job;
 using JoinRpg.Data.Write.Interfaces.Notifications;
 using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.Services.Notifications.Senders;
@@ -30,7 +31,7 @@ public class SenderJobServiceCommonFailureTest
             o.MaxCooldownPause = TimeSpan.Zero;
             o.EmptyPause = TimeSpan.FromMilliseconds(10);
         });
-        builder.Services.AddSenderJob<CommonFailureSenderJob>();
+        builder.Services.AddSenderJob<CommonFailureSenderJob>().AddContinuousJobs();
 
         using var host = builder.Build();
         await host.StartAsync();

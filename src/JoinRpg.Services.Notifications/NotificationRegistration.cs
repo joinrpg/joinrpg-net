@@ -1,3 +1,4 @@
+using JoinRpg.Common.WebInfrastructure.Job;
 using JoinRpg.Services.Notifications.Senders;
 using JoinRpg.Services.Notifications.Senders.PostboxEmail;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +25,7 @@ public static class NotificationRegistration
             .AddSenderJob<UiSenderJobService>()
             .AddSenderJob<PostboxSenderJobService>()
             .AddSenderJob<TelegramSenderJobService>()
-            .AddHostedService<NotificationQueueMetricsPublisher>()
+            .AddContinuousJob<NotificationQueueMetricsPublisher>()
             ;
     }
 
@@ -34,7 +35,7 @@ public static class NotificationRegistration
         return serviceCollection
             .AddScoped<TSenderJob>()
             .AddScoped<ISenderJob>(sp => sp.GetRequiredService<TSenderJob>())
-            .AddHostedService<SenderJobService<TSenderJob>>();
+            .AddContinuousJob<SenderJobService<TSenderJob>>();
     }
 
     private class PostboxOptionsValidator : IValidateOptions<PostboxOptions>

@@ -1,9 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
-using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.Common.WebInfrastructure.Job;
 using JoinRpg.Data.Write.Interfaces.Notifications;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -15,9 +14,8 @@ namespace JoinRpg.Services.Notifications;
 internal class NotificationQueueMetricsPublisher(
     IServiceProvider serviceProvider,
     ILogger<NotificationQueueMetricsPublisher> logger,
-    IOptions<NotificationWorkerOptions> workerOptions,
-    IHostApplicationLifetime hostApplicationLifetime
-    ) : BackgroundService
+    IOptions<NotificationWorkerOptions> workerOptions
+    ) : IContinuousJob
 {
     private readonly NotificationWorkerOptions WorkerOptions = workerOptions.Value;
 
@@ -31,10 +29,8 @@ internal class NotificationQueueMetricsPublisher(
             () => queueLengths.Select(kv => new Measurement<int>(kv.Value, new KeyValuePair<string, object?>("channel", kv.Key.ToString()))),
             description: "Number of notification messages currently queued for sending, per channel.");
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await hostApplicationLifetime.WaitForAppStartup(stoppingToken);
-
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -48,7 +44,7 @@ internal class NotificationQueueMetricsPublisher(
                     queueLengths[channel] = lengths.GetValueOrDefault(channel);
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 throw;
             }
