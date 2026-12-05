@@ -4,6 +4,13 @@
 
 ## Не выпущено
 
+### Добавлено
+- `AddContinuousJobs()`: хост бесконечных джоб из `AddContinuousJob<T>()` (пакет `JoinRpg.Common.WebInfrastructure.Interfaces`) — запускает их после старта приложения; исключение джобы логирует как Critical и не роняет хост. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
+
+### Изменено
+- `AddJoinWebPlatform` сам вызывает `AddMidnightJobs()` и `AddContinuousJobs()`: джобы модулей больше не выключаются молча из-за забытого вызова в хосте. Явный вызов из хоста теперь не нужен; повторный `AddMidnightJobs()` ничего не делает (раньше задвоил бы список `DailyJobs:Disabled`). ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
+- `AddMidnightJobs()` регистрирует пустой `IJobImpersonator` через `TryAdd`: хост без своей имперсонации получает джобы без пользователя, своя реализация хоста её перекрывает. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
+
 ## 2026.9.786 — 2026-11-25
 
 ### Добавлено

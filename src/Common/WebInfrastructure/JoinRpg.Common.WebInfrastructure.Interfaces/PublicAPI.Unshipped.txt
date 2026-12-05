@@ -1,1 +1,19 @@
 #nullable enable
+JoinRpg.Common.WebInfrastructure.Job.IContinuousJob
+JoinRpg.Common.WebInfrastructure.Job.IContinuousJob.ExecuteAsync(System.Threading.CancellationToken stoppingToken) -> System.Threading.Tasks.Task!
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.Deconstruct(out System.Type! JobType) -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.JobType.get -> System.Type!
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.JobType.init -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.RegisteredContinuousJob(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob! original) -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.RegisteredContinuousJob(System.Type! JobType) -> void
+override JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.Equals(object? obj) -> bool
+override JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.GetHashCode() -> int
+override JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.ToString() -> string!
+static JoinRpg.Common.WebInfrastructure.Job.JobRegistration.AddContinuousJob<TJob>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.operator !=(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? left, JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? right) -> bool
+static JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.operator ==(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? left, JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? right) -> bool
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.<Clone>$() -> JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob!
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.EqualityContract.get -> System.Type!
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.Equals(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? other) -> bool
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.PrintMembers(System.Text.StringBuilder! builder) -> bool

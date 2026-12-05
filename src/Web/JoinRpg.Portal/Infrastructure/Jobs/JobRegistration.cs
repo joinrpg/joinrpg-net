@@ -10,7 +10,6 @@ public static class JobRegistration
     public static void AddJoinJobs(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddJobsDal(configuration, environment);
-        services.AddMidnightJobs();
         services
             .AddJob<UpdatePaymentStatusJob>()
             ;

@@ -1,9 +1,8 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
-using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.Common.WebInfrastructure.Job;
 using JoinRpg.Data.Write.Interfaces.Notifications;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -11,9 +10,8 @@ namespace JoinRpg.Services.Notifications.Senders;
 
 internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
     ILogger<TSender> logger, // Чтобы логи писались с тем же контекстом, что и изнутри джобы
-    IOptions<NotificationWorkerOptions> workerOptions,
-    IHostApplicationLifetime hostApplicationLifetime
-    ) : BackgroundService
+    IOptions<NotificationWorkerOptions> workerOptions
+    ) : IContinuousJob
         where TSender : class, ISenderJob
 {
     private static readonly string JobName = typeof(TSender).FullName!;
@@ -60,10 +58,8 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
     // Вызываем статическое свойство интерфейса. Волшебство! Но в процессе JIT компиляции превратится в константу.
     private static NotificationChannel GetChannel<TInnerSender>() where TInnerSender : ISenderJob => TInnerSender.Channel;
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await hostApplicationLifetime.WaitForAppStartup(stoppingToken);
-
         bool isEnabled;
         try
         {
@@ -71,7 +67,6 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
         }
         catch (Exception ex)
         {
-            // Не даём исключению уронить хост: в .NET 11 упавший BackgroundService останавливает приложение целиком.
             // Fail-closed: если состояние отправителя неизвестно, джобу не запускаем.
             logger.LogCritical(ex, "Не удалось проверить, включена ли отправка SenderJobService<{senderJobName}>; джоба не запускается", JobName);
             return;
@@ -79,7 +74,6 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
 
         if (!isEnabled)
         {
-            // Завершаемся штатно: OperationCanceledException не от stoppingToken хост считает падением службы и останавливается целиком.
             logger.LogInformation("Отправка SenderJobService<{senderJobName}> отключена, джоба не запускается", JobName);
             return;
         }
@@ -119,7 +113,9 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
             {
                 await RunIteration(stoppingToken);
             }
-            catch (OperationCanceledException)
+            // Чужая отмена (например, таймаут HTTP-клиента) — обычная ошибка итерации, а не остановка:
+            // иначе джоба выйдет из цикла и канал на этой реплике замолчит до рестарта.
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 throw;
             }
@@ -171,7 +167,8 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
 
                 sendingResult = await sender.SendAsync(nextMessage, stoppingToken);
             }
-            catch (OperationCanceledException)
+            // Таймаут отправителя без остановки хоста — повторяемая ошибка сообщения, как любое другое исключение.
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 throw;
             }

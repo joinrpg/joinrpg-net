@@ -9,7 +9,7 @@ namespace JoinRpg.Services.Notifications.Test;
 public class SenderJobServiceDisabledSenderTest
 {
     [Fact]
-    public async Task DisabledSender_WithNonEmptyQueue_DoesNotStopHost()
+    public async Task DisabledSender_WithNonEmptyQueue_CompletesWithoutTouchingQueue()
     {
         var repository = new FakeNotificationRepository();
         repository.Enqueue(new TargetedNotificationMessageForRecipient(
@@ -23,18 +23,13 @@ public class SenderJobServiceDisabledSenderTest
         builder.Services.AddSenderJob<DisabledSenderJob>();
 
         using var host = builder.Build();
-        await host.StartAsync();
 
-        var job = host.Services.GetServices<IHostedService>().OfType<SenderJobService<DisabledSenderJob>>().Single();
-        await job.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5));
+        var job = host.Services.GetRequiredService<SenderJobService<DisabledSenderJob>>();
+        await job.ExecuteAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
 
-        job.ExecuteTask.IsCompletedSuccessfully.ShouldBeTrue();
-        host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.IsCancellationRequested.ShouldBeFalse();
         repository.MarkEnqueuedCalls.ShouldBeEmpty();
         repository.MarkSendingFailedCalls.ShouldBeEmpty();
         repository.MarkSendingSucceededCalls.ShouldBeEmpty();
-
-        await host.StopAsync();
     }
 
     private sealed class DisabledSenderJob : ISenderJob

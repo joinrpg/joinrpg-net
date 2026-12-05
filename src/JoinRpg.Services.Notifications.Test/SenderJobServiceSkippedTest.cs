@@ -1,3 +1,4 @@
+using JoinRpg.Common.WebInfrastructure.Job;
 using JoinRpg.Data.Write.Interfaces.Notifications;
 using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.Services.Notifications.Senders;
@@ -25,7 +26,7 @@ public class SenderJobServiceSkippedTest
             o.MaxCooldownPause = TimeSpan.Zero;
             o.EmptyPause = TimeSpan.FromMilliseconds(10);
         });
-        builder.Services.AddSenderJob<SkippedSenderJob>();
+        builder.Services.AddSenderJob<SkippedSenderJob>().AddContinuousJobs();
 
         using var host = builder.Build();
         await host.StartAsync();

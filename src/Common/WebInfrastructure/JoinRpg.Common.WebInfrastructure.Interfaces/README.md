@@ -27,13 +27,31 @@ services.AddJob<AdvertisementJob>();
 
 `AddJob` регистрирует сам класс, раннер (создаётся фабрикой `IJobRunnerFactory`, реализация —
 в WebInfrastructure) и маркер `RegisteredJob`. Планировщик (полночь UTC, at-most-once в сутки,
-журнал через `IJobRepository`) — `AddMidnightJobs` из пакета `JoinRpg.Common.WebInfrastructure`:
+журнал через `IJobRepository`) — `AddMidnightJobs` из пакета `JoinRpg.Common.WebInfrastructure`, его вызывает `AddJoinWebPlatform`:
 он сам находит все зарегистрированные джобы по маркерам при старте, порядок вызовов `AddJob`
 не важен.
 
 Джоба обязана быть идемпотентной: если она вчера не отработала, сегодня должна доделать за вчера.
 Выключение конфигом — секция `DailyJobs:Disabled` (короткое или полное имя класса), см.
 `JobsOptions`.
+
+## Бесконечная джоба
+
+Фоновая работа на всё время жизни хоста (очередь, опрос, метрики) — без своего `BackgroundService`:
+
+```csharp
+class QueueWorker : IContinuousJob
+{
+    public async Task ExecuteAsync(CancellationToken stoppingToken) { /* цикл до отмены */ }
+}
+
+services.AddContinuousJob<QueueWorker>();
+```
+
+Джоба — синглтон; запускается на каждой реплике после старта приложения, без журнала и имперсонации.
+Хост (`AddContinuousJobs`) — в пакете `JoinRpg.Common.WebInfrastructure`, подключается `AddJoinWebPlatform`;
+исключение джобы он логирует как Critical и не роняет приложение; упавшая джоба больше не запускается.
+Конфигом (`DailyJobs:Disabled`) бесконечные джобы не выключаются — выключатель, если нужен, джоба читает сама.
 
 ## HTML-санитайзеры (HtmlSanitize)
 
@@ -59,7 +77,8 @@ markdown переведут на DI).
 - `AddJob<TJob>()` — регистрация.
 - `IJobRunner` — запуск джобы в переданном scope под имперсонацией (для админской страницы и тестов); реализация раннера — в `JoinRpg.Common.WebInfrastructure`.
 - `IJobRunnerFactory` — фабрика раннеров; реализацию регистрирует `AddMidnightJobs`.
-- `IJobImpersonator` — под кем выполняются джобы; реализует хост-приложение (в Joinrpg Portal — робот-администратор).
+- `IJobImpersonator` — под кем выполняются джобы; реализует хост-приложение (в Joinrpg Portal — робот-администратор), без неё имперсонация пустая.
+- `IContinuousJob` + `AddContinuousJob<TJob>()` + `RegisteredContinuousJob` — бесконечная джоба, регистрация и маркер.
 - `IJobRepository` + `JobId` — журнал «один запуск в сутки» (уникальный индекс JobName + DayOfRun).
 - `JobsOptions` + `RegisteredJob` — настройка `DailyJobs:Disabled` и маркер зарегистрированной джобы.
 
