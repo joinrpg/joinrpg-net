@@ -2,7 +2,7 @@
 @inject ILogger<EnumRadioButtonGroup<TValue>> logger
 @foreach (var enumValue in Values ?? Enum.GetValues<TValue>())
 {
-    <div>
+    <div class="join-enum-radio">
         <label>
             <input type="radio" value="@enumValue" checked="@(enumValue.Equals(SelectedValue))" @onchange="UpdateSelected" name="@name" />
             &nbsp;@enumValue.GetDisplayName()

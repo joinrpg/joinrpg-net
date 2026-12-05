@@ -1,0 +1,8 @@
+/*
+ * Ссылка, видимая только мастерам (ViewMode.ShowAsPrivate), — подсветка фоном.
+ * Цвет — как у .world-object-hidden в site.css портала, которым подсвечены прочие
+ * скрытые от игроков объекты, но без опоры на стили хоста.
+ */
+.join-user--private {
+    background-color: #dfe4e6;
+}

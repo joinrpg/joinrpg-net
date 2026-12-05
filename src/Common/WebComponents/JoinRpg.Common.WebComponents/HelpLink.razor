@@ -1,6 +1,7 @@
-<a href="https://docs.joinrpg.ru/@Link"><JoinIcon Icon="JoinIconType.Help" Title="@Title" />@if (!string.IsNullOrEmpty(Message))
+<a class="join-help-link" href="https://docs.joinrpg.ru/@Link"><JoinIcon Icon="JoinIconType.Help" Title="@Title" />@if (!string.IsNullOrEmpty(Message))
 {
-    <text>&nbsp;@Message</text>
+    @* Отступ от иконки — margin, а не &nbsp;: пробел внутри ссылки подчёркивается. *@
+    <span class="join-help-link__text">@Message</span>
 }</a>
 
 @code
