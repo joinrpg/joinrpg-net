@@ -1,0 +1,40 @@
+@using JoinRpg.Common.PrimitiveTypes
+
+<h3>Ссылки-контакты</h3>
+
+<p>
+    <code>ContactLink</code> и обёртки над ним для контактов пользователя: иконка или префикс, затем
+    ссылка. С <code>Collapse="true"</code> почта и Telegram сворачиваются в иконку с подсказкой.
+    Неподтверждённые Telegram и ВК помечены значком.
+</p>
+
+<ul>
+    <li>EmailLink: <EmailLink Contact="@(new Email("player@example.com"))" /></li>
+    <li>EmailLink, свёрнутая: <EmailLink Contact="@(new Email("player@example.com"))" Collapse="true" /></li>
+    <li>PhoneLink: <PhoneLink Contact="@(new PhoneNumber("+7 (916) 123-45-67, после 18:00"))" /></li>
+    <li>TelegramLink: <TelegramLink Contact="@(new TelegramSocialLink(new TelegramChatId(12345), new PrefferedName("king_arthur")))" /></li>
+    <li>TelegramLink, не подтверждён: <TelegramLink Contact="@(new TelegramSocialLink(null, new PrefferedName("king_arthur"), isVerified: false))" /></li>
+    <li>TelegramLink, свёрнутая: <TelegramLink Link="king_arthur" Collapse="true" /></li>
+    <li>VkLink: <VkLink Contact="@(new VkSocialLink(123456, new PrefferedName("king.arthur"), isVerified: true))" /></li>
+    <li>VkLink, не подтверждён: <VkLink Contact="@(new VkSocialLink(123456))" /></li>
+    <li>LiveJournalLink: <LiveJournalLink Contact="@(new LiveJournalId("king-arthur"))" /></li>
+    <li>ContactLink без ссылки: <ContactLink Icon="JoinIconType.Home" Prefix="Город:">Камелот</ContactLink></li>
+</ul>
+
+<h3>UserLink</h3>
+<p>Ссылка на профиль пользователя в разных режимах показа (<code>ViewMode</code>).</p>
+<ul>
+    <li>Обычная: <UserLink Model="@(new UserLinkViewModel(new UserIdentification(1), "Анна Соколова", ViewMode.Show))" /></li>
+    <li>Видна только мастерам: <UserLink Model="@(new UserLinkViewModel(new UserIdentification(2), "Дмитрий Орлов", ViewMode.ShowAsPrivate))" /></li>
+    <li>Скрыта: <UserLink Model="@UserLinkViewModel.Hidden" /></li>
+    <li>Пользователь удалён: <UserLink Model="@UserLinkViewModel.Deleted" /></li>
+    <li>Без иконки: <UserLink Model="@(new UserLinkViewModel(new UserIdentification(1), "Анна Соколова", ViewMode.Show))" ShowIcon="false" /></li>
+</ul>
+
+<h3>HelpLink</h3>
+<p>Ссылка на раздел документации docs.joinrpg.ru — с текстом или одной иконкой с подсказкой.</p>
+<p>
+    <HelpLink Link="" Message="Документация" />
+    &nbsp;·&nbsp;
+    Поля заявки <HelpLink Link="" Title="Как настроить поля заявки" />
+</p>

@@ -16,6 +16,8 @@ public class Program
         builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
         builder.Services.AddSingleton<IUserLinkResolveClient, DemoUserLinkResolveClient>();
         builder.Services.AddSingleton<IUriLocator<UserLinkViewModel>, DemoUserLinkLocator>();
+        builder.Services.AddSingleton<DemoMoveClient>();
+        builder.Services.AddSingleton<IMoveClient>(sp => sp.GetRequiredService<DemoMoveClient>());
         _ = builder.Services.AddJoinRpgWebComponents();
 
         await builder.Build().RunAsync();

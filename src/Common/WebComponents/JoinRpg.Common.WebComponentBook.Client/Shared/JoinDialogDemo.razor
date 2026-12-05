@@ -1,0 +1,125 @@
+@using System.ComponentModel.DataAnnotations
+@using JoinRpg.Common.WebComponents.Dialog
+
+<h3>JoinMessageDialog</h3>
+
+<p>
+    Модальное сообщение на нативном <code>&lt;dialog&gt;</code>. Заголовок, иконку и кнопки по
+    умолчанию выбирает <code>Type</code>; их можно переопределить параметрами <code>Caption</code> и
+    <code>Buttons</code>.
+</p>
+
+<JoinButtonGroup>
+    @foreach (var (type, title) in typeTitles)
+    {
+        <JoinButton Label="@title" AutoProgress="false" OnClick="@(() => ShowMessageAsync(type))" />
+    }
+</JoinButtonGroup>
+
+@foreach (var (type, title) in typeTitles)
+{
+    <JoinMessageDialog @ref="messageDialogs[type]" Type="@type">
+        Диалог «<b>@title</b>» (<code>MessageDialogType.@type</code>): так выглядит текст в диалоге.
+    </JoinMessageDialog>
+}
+
+<h4>Свои заголовок и кнопки</h4>
+<JoinButton Label="Показать диалог со своими кнопками" AutoProgress="false" OnClick="ShowCustomAsync" />
+
+<JoinMessageDialog @ref="customDialog"
+                   Type="MessageDialogType.Confirmation"
+                   Caption="Выход из игры"
+                   Buttons="customButtons">
+    Персонаж погиб. Что дальше?
+</JoinMessageDialog>
+
+@if (lastResult is not null)
+{
+    <p>Результат <code>ShowModalAsync</code>: <code>@lastResult</code>.</p>
+}
+
+<h3>JoinFormDialog</h3>
+
+<p>
+    Диалог с формой: <code>JoinEditForm</code> и <code>DataAnnotationsValidator</code> внутри. Кнопка
+    подтверждения неактивна, пока модель не проходит валидацию.
+</p>
+
+<JoinButton Label="Показать форму в диалоге" AutoProgress="false" OnClick="ShowFormAsync" />
+
+<JoinFormDialog @ref="formDialog"
+                Caption="Новая локация"
+                FormName="DialogDemoForm"
+                SubmitButtonPreset="ButtonPreset.Create"
+                Model="@formModel">
+    <FormRowFor For="@(() => formModel.Name)">
+        <JoinTextInput @bind-Value="formModel.Name" />
+    </FormRowFor>
+    <FormRowFor For="@(() => formModel.Description)">
+        <JoinMarkdownTextArea @bind-Value="formModel.Description" Rows="3" />
+    </FormRowFor>
+    <FormRowFor For="@(() => formModel.Hidden)">
+        <CheckboxInput @bind-Value="formModel.Hidden" />
+    </FormRowFor>
+</JoinFormDialog>
+
+@if (formResult is not null)
+{
+    <p>@formResult</p>
+}
+
+@code {
+    private static readonly (MessageDialogType Type, string Title)[] typeTitles =
+    [
+        (MessageDialogType.None, "Без иконки"),
+        (MessageDialogType.Confirmation, "Подтверждение"),
+        (MessageDialogType.Information, "Информация"),
+        (MessageDialogType.Success, "Успех"),
+        (MessageDialogType.Alert, "Предупреждение"),
+        (MessageDialogType.Fail, "Ошибка"),
+    ];
+
+    private static readonly DialogButton[] customButtons =
+    [
+        new("again", "Новый персонаж", icon: JoinIconType.Add, style: VariationStyleEnum.Success),
+        new("ghost", "Остаться призраком"),
+        new(ButtonPreset.Cancel, cancel: true),
+    ];
+
+    private readonly Dictionary<MessageDialogType, JoinMessageDialog> messageDialogs = [];
+    private JoinMessageDialog customDialog = null!;
+    private string? lastResult;
+
+    private JoinFormDialog<DemoDialogModel> formDialog = null!;
+    private readonly DemoDialogModel formModel = new();
+    private string? formResult;
+
+    private async Task ShowMessageAsync(MessageDialogType type)
+    {
+        lastResult = await messageDialogs[type].ShowModalAsync();
+    }
+
+    private async Task ShowCustomAsync()
+    {
+        lastResult = await customDialog.ShowModalAsync();
+    }
+
+    private async Task ShowFormAsync()
+    {
+        var result = await formDialog.ShowModalAsync();
+        formResult = result is null ? "Диалог отменён." : $"Создана локация «{result.Name}».";
+    }
+
+    private sealed class DemoDialogModel
+    {
+        [Required(ErrorMessage = "Укажите название")]
+        [Display(Name = "Название")]
+        public string Name { get; set; } = "";
+
+        [Display(Name = "Описание", Description = "Его увидят игроки.")]
+        public string Description { get; set; } = "";
+
+        [Display(Name = "Скрыть от игроков")]
+        public bool Hidden { get; set; }
+    }
+}

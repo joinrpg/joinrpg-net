@@ -1,0 +1,30 @@
+<h3>JoinPanel</h3>
+
+<p>
+    Панель с необязательными заголовком (<code>Header</code>), телом (<code>Body</code> или
+    <code>ChildContent</code>) и подвалом (<code>Footer</code>). Цвет рамки и заголовка задаёт
+    <code>Variation</code>.
+</p>
+
+<JoinPanel>
+    <Header>Заголовок панели</Header>
+    <Body>Тело панели: обычный текст и <a href="https://joinrpg.ru" target="_blank">ссылка</a>.</Body>
+    <Footer>Подвал панели</Footer>
+</JoinPanel>
+
+<JoinPanel>
+    Панель без заголовка и подвала — содержимое передано как <code>ChildContent</code>.
+</JoinPanel>
+
+@foreach (var variation in variations)
+{
+    <JoinPanel Variation="@variation">
+        <Header>Variation = @(variation?.ToString() ?? "null")</Header>
+        <Body>Содержимое панели.</Body>
+    </JoinPanel>
+}
+
+@code {
+    private static readonly VariationStyleEnum?[] variations =
+        [null, .. Enum.GetValues<VariationStyleEnum>()];
+}

@@ -1,0 +1,37 @@
+<h3>JoinTextArea</h3>
+
+<p>
+    Многострочное поле ввода. Умеет ограничение длины со счётчиком (<code>MaxLength</code> +
+    <code>ShowCounter</code>), режим только для чтения и кнопку копирования содержимого.
+</p>
+
+<label>
+    Обычное поле:
+    <JoinTextArea @bind-Value="text" Placeholder="Введите текст" />
+</label>
+<p>Значение: «@text».</p>
+
+<label>
+    Со счётчиком (не больше 100 символов):
+    <JoinTextArea @bind-Value="limited" MaxLength="100" ShowCounter="true" Rows="2" />
+</label>
+
+<label>
+    Только для чтения, с кнопкой копирования:
+    <JoinTextArea Value="@readOnlyText" ReadOnly="true" HasCopyButton="true" Rows="2" />
+</label>
+
+<h3>JoinMarkdownTextArea</h3>
+<p><code>JoinTextArea</code> с подсказкой о Markdown-разметке под полем.</p>
+
+<label>
+    Описание:
+    <JoinMarkdownTextArea @bind-Value="markdown" />
+</label>
+
+@code {
+    private string text = "";
+    private string limited = "";
+    private readonly string readOnlyText = "Ключ доступа: 0f8e3c2a-7b1d-4e5f-9a6b-1c2d3e4f5a6b";
+    private string markdown = "**Полужирный** и _курсив_";
+}
