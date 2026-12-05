@@ -34,11 +34,11 @@
         IconClassNames = Type switch
         {
             MessageDialogType.None => null,
-            MessageDialogType.Confirmation => "btn-info",
-            MessageDialogType.Information => "btn-info",
-            MessageDialogType.Success => "btn-success",
-            MessageDialogType.Alert => "btn-warning",
-            MessageDialogType.Fail => "btn-danger",
+            MessageDialogType.Confirmation => "join-message-icon--info",
+            MessageDialogType.Information => "join-message-icon--info",
+            MessageDialogType.Success => "join-message-icon--success",
+            MessageDialogType.Alert => "join-message-icon--warning",
+            MessageDialogType.Fail => "join-message-icon--danger",
             _ => throw new ArgumentOutOfRangeException()
         };
     }

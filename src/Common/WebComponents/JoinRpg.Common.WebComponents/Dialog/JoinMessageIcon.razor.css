@@ -11,6 +11,27 @@
     cursor: default;
 }
 
+/* Цвет кружка — как у кнопки той же вариации (раньше давали классы btn-* Bootstrap 3). */
+.join-message-icon--info {
+    color: var(--join-variation-info-color);
+    background-color: var(--join-variation-info-bg);
+}
+
+.join-message-icon--success {
+    color: var(--join-variation-success-color);
+    background-color: var(--join-variation-success-bg);
+}
+
+.join-message-icon--warning {
+    color: var(--join-variation-warning-color);
+    background-color: var(--join-variation-warning-bg);
+}
+
+.join-message-icon--danger {
+    color: var(--join-variation-danger-color);
+    background-color: var(--join-variation-danger-bg);
+}
+
 .join-message-icon ::deep .join-icon {
     /* Иконка занимает примерно две трети кружка. */
     font-size: 0.65em;

@@ -19,15 +19,16 @@ dotnet add package JoinRpg.Common.WebComponents
 
 2. Статический CSS пакета — в layout, одной ссылкой (scoped-бандл подключается отдельно,
    как обычно). Включает общую палитру вариаций (`--join-variation-*`, без неё `JoinBadge`,
-   `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel` теряют фон) и иконки:
+   `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel`, иконка `JoinMessageDialog`
+   теряют фон, а `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет) и иконки:
 
    ```html
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
    ```
 
    `css/roboto.css` — для `PrintableBadge` (бейджи печатаются Roboto) или если сайту нужен этот
-   шрифт. `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужен
-   только один из них.
+   шрифт. `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужна
+   только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 
 3. Скрипт (подсказки `Tooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
    `TypedDropdownButton`, `TypedSelector`, раскрытие `JoinCollapsePanel`). Blazor загружает его
@@ -48,7 +49,7 @@ dotnet add package JoinRpg.Common.WebComponents
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
-`TypedDropdownButton`, `JoinDialog`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
+`TypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 `FormHorizontal` — устаревшая обёртка без собственных стилей (строка формы самодостаточна),
 будет удалена.
 

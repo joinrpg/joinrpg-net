@@ -57,10 +57,17 @@ public static class JoinIconMarkup
     {
         // Цвет — часть смысла иконки, а не оформление на месте использования:
         // нужен другой цвет — заводите новое значение JoinIconType.
-        // BootstrapStyle для null отдаёт text-default, чего у иконок сегодня нигде нет.
-        return definition.Variation is null
-            ? "join-icon"
-            : "join-icon " + BootstrapStyle.Build("text", definition.Variation, size: null);
+        // Цвета модификаторов — в join-icons.css, Bootstrap-классы text-* не нужны.
+        return definition.Variation switch
+        {
+            null or VariationStyleEnum.None => "join-icon",
+            VariationStyleEnum.Primary => "join-icon join-icon--primary",
+            VariationStyleEnum.Success => "join-icon join-icon--success",
+            VariationStyleEnum.Info => "join-icon join-icon--info",
+            VariationStyleEnum.Warning => "join-icon join-icon--warning",
+            VariationStyleEnum.Danger => "join-icon join-icon--danger",
+            _ => throw new ArgumentException("Incorrect variation", nameof(definition)),
+        };
     }
 
     /// <summary>
