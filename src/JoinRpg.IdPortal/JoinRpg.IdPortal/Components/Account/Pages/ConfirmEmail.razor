@@ -1,23 +1,41 @@
 @page "/Account/ConfirmEmail"
 
-@using System.Text
-@using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
+@using JoinRpg.Common.WebInfrastructure
+@using Microsoft.Extensions.Options
 
+@inject AccountRegistrationService RegistrationService
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
 
-@inject JoinUserManager UserManager
-@inject IdentityRedirectManager RedirectManager
+@if (confirmed)
+{
+    <PageTitle>Подтверждение Email</PageTitle>
 
-<PageTitle>Confirm email</PageTitle>
+    <h2>Подтверждение Email</h2>
+    <div>
+        <p>
+            Спасибо, что подтвердили свой email.
+            <br />
+            <a href="@LoginLink" id="loginLink">Нажмите здесь, чтобы войти</a>.
+        </p>
+    </div>
+}
+else
+{
+    <PageTitle>Не удалось подтвердить Email</PageTitle>
 
-<h1>Confirm email</h1>
-<StatusMessage Message="@statusMessage" />
+    <h2>Не удалось подтвердить Email</h2>
+    <div>
+        <p>
+            Ссылка для подтверждения email недействительна: она уже была использована или срок её действия истёк.
+            <br />
+            Попробуйте <a href="@LoginLink" id="loginLink">войти</a> или
+            <a href="Account/ResendEmailConfirmation">запросите письмо ещё раз</a>.
+        </p>
+    </div>
+}
 
 @code {
-    private string? statusMessage;
-
-    [CascadingParameter]
-    private HttpContext HttpContext { get; set; } = default!;
+    private bool confirmed;
 
     [SupplyParameterFromQuery]
     private string? UserId { get; set; }
@@ -25,24 +43,15 @@
     [SupplyParameterFromQuery]
     private string? Code { get; set; }
 
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        if (UserId is null || Code is null)
-        {
-            RedirectManager.RedirectTo("");
-        }
-
-        var user = await UserManager.FindByIdAsync(UserId);
-        if (user is null)
-        {
-            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-            statusMessage = $"Error loading user with ID {UserId}";
-        }
-        else
-        {
-            var code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(Code));
-            var result = await UserManager.ConfirmEmailAsync(user, code);
-            statusMessage = result.Succeeded ? "Thank you for confirming your email." : "Error confirming your email.";
-        }
+        confirmed = int.TryParse(UserId, out var userId)
+            && !string.IsNullOrEmpty(Code)
+            && await RegistrationService.ConfirmEmailAsync(userId, Code);
     }
+
+    private string LoginLink => ReturnUrlValidator.BuildLoginLink(ReturnUrl, HostNames.Value);
 }

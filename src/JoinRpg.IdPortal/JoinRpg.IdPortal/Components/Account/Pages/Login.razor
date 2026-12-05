@@ -40,8 +40,9 @@
                   <br />
                   <JoinButton Submit="true" Preset="ButtonPreset.Login" />
                     | <a href="Account/ForgotPassword">Забыли пароль?</a>
-                    | <a href="https://@(Options.Value.MainHost)/Account/Register">Регистрация</a>
-                    @* | <a href="Account/ResendEmailConfirmation">Resend email confirmation</a>*@
+                    @* Без enhanced navigation: иначе скрипт reCAPTCHA на странице регистрации не выполнится *@
+                    | <a href="@RegisterLink" data-enhance-nav="false">Регистрация</a>
+                    | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
                 </div>
             </JoinEditForm>
         </section>
@@ -64,6 +65,10 @@
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
+
+    private string RegisterLink => ReturnUrlValidator.Validate(ReturnUrl, Options.Value) is { } returnUrl
+        ? $"Account/Register?returnUrl={Uri.EscapeDataString(returnUrl)}"
+        : "Account/Register";
 
     protected override async Task OnInitializedAsync()
     {

@@ -52,7 +52,7 @@ public class Startup(WebApplicationBuilder builder)
 
     public void ConfigureServices(IJoinServiceCollection services)
     {
-        _ = services.Configure<RecaptchaOptions>(Configuration.GetSection("Recaptcha"))
+        _ = services
             .Configure<S3StorageOptions>(Configuration.GetSection("S3BlobStorage"))
             .Configure<JwtSecretOptions>(Configuration.GetSection("Jwt"))
             .Configure<JwtBearerOptions>(Configuration.GetSection("Jwt"))

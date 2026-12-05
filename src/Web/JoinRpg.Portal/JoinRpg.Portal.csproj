@@ -15,7 +15,6 @@
     <PackageReference Include="AspNetCore.HealthChecks.SqlServer" />
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
     <PackageReference Include="Autofac.Extensions.DependencyInjection" />
-    <PackageReference Include="BitArmory.ReCaptcha" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.Aspnetcore.Components.Webassembly.Server" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />

@@ -2,8 +2,11 @@
 @using Microsoft.AspNetCore.Identity
 @using Joinrpg.Web.Identity
 @using JoinRpg.Portal.Infrastructure.Authentication
+@using JoinRpg.Common.WebInfrastructure
+@using Microsoft.Extensions.Options
 
 @inject ICurrentUserAccessor currentUserAccessor
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
 
 @if (currentUserAccessor.UserIdOrDefault.HasValue)
 {
@@ -35,8 +38,12 @@
 }
 else
 {
+    @* Со страниц самого аккаунта (вход, сброс пароля) возвращаться после регистрации незачем *@
+    var registerReturnUrl = string.Equals(ViewContext.RouteData.Values["controller"] as string, "Account", StringComparison.OrdinalIgnoreCase)
+        ? null
+        : $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
 <ul class="nav navbar-nav navbar-right">
-    <li><a asp-controller="Account" asp-action="Register">Регистрация</a></li>
+    <li><a href="@IdPortalLinks.BuildRegisterLinkFromMainHost(registerReturnUrl, HostNames.Value)">Регистрация</a></li>
     <li><a asp-controller="Account" asp-action="Login">Войти</a></li>
     <li><a href="https://docs.joinrpg.ru"><join-icon icon="Help" /> Справочник</a></li>
 </ul>

@@ -1,3 +1,4 @@
+using BitArmory.ReCaptcha;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.AdminTools;
@@ -43,6 +44,28 @@ public static class IdentityConfigurator
             .AddScoped<IImpersonateAccessor>(s => s.GetRequiredService<CurrentUserAccessor>())
 
             .AddTransient<IAvatarLoader, AvatarCachedLoader>();
+    }
+
+    /// <summary>
+    /// Регистрация по email/паролю (<see cref="AccountRegistrationService"/>). Ссылка из письма
+    /// подтверждения ведёт на IdPortal (<c>JoinRpgHostNames:IdHost</c>) из любого хоста.
+    /// </summary>
+    public static IServiceCollection AddJoinAccountRegistration(this IServiceCollection services)
+    {
+        return services
+            .AddScoped<IEmailConfirmationLinkBuilder, EmailConfirmationLinkBuilder>()
+            .AddScoped<AccountRegistrationService>();
+    }
+
+    /// <summary>
+    /// reCAPTCHA формы регистрации. Ключи — в секции <c>Recaptcha</c>; значение <c>_</c> выключает капчу.
+    /// </summary>
+    public static IServiceCollection AddJoinRecaptcha(this IServiceCollection services, IConfiguration configuration)
+    {
+        return services
+            .Configure<RecaptchaOptions>(configuration.GetSection("Recaptcha"))
+            .AddSingleton(_ => new ReCaptchaService())
+            .AddTransient<IRecaptchaVerificator, RecaptchaVerificator>();
     }
 
     private static void ConfigureValidation(this PasswordOptions password)

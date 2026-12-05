@@ -1,39 +1,40 @@
 @page "/Account/ResendEmailConfirmation"
 
 @using System.ComponentModel.DataAnnotations
-@using System.Text
-@using System.Text.Encodings.Web
-@using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
 
 @inject JoinUserManager UserManager
-@inject IEmailSender<JoinIdentityUser> EmailSender
-@inject NavigationManager NavigationManager
-@inject IdentityRedirectManager RedirectManager
+@inject AccountRegistrationService RegistrationService
 
-<PageTitle>Resend email confirmation</PageTitle>
+<PageTitle>Повторная отправка письма</PageTitle>
 
-<h1>Resend email confirmation</h1>
-<h2>Enter your email.</h2>
-<hr />
-<StatusMessage Message="@message" />
+<h2>Не пришло письмо подтверждения?</h2>
+
 <div class="row">
-    <div class="col-md-4">
-        <EditForm Model="Input" FormName="resend-email-confirmation" OnValidSubmit="OnValidSubmitAsync" method="post">
+    <div class="col-md-6">
+        @if (sent)
+        {
+            @* Одинаковый ответ, есть такой email или нет: по нему нельзя узнать, кто зарегистрирован *@
+            <JoinAlert Variation="VariationStyleEnum.Success">
+                Если такой email зарегистрирован и ещё не подтверждён, мы отправили на него новое письмо —
+                откройте его и нажмите на ссылку. Если письма нет, проверьте папку «Спам».
+            </JoinAlert>
+        }
+        <JoinEditForm Static Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="resend-email-confirmation">
             <DataAnnotationsValidator />
+            <p>Укажите email, с которым вы регистрировались, и мы пришлём письмо для подтверждения ещё раз.</p>
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
-                <InputText type="email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="email" aria-required="true" placeholder="name@example.com" />
                 <label for="Input.Email" class="form-label">Email</label>
+                <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="email" aria-required="true" Placeholder="name@example.com" />
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Resend</button>
-        </EditForm>
+            <JoinButton Submit="true" Label="Отправить письмо" Style="VariationStyleEnum.Primary" />
+        </JoinEditForm>
     </div>
 </div>
 
 @code {
-    private string? message;
+    private bool sent;
 
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
@@ -42,29 +43,19 @@
 
     private async Task OnValidSubmitAsync()
     {
-        Input.Email = Input.Email!.Trim();
-        var user = await UserManager.FindByEmailAsync(Input.Email);
-        if (user is null)
+        var user = await UserManager.FindByNameAsync(Input.Email.Trim());
+        if (user is not null && !await UserManager.IsEmailConfirmedAsync(user))
         {
-            message = "Verification email sent. Please check your email.";
-            return;
+            await RegistrationService.SendConfirmationEmailAsync(user, returnUrl: null);
         }
 
-        var userId = await UserManager.GetUserIdAsync(user);
-        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
-        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
-            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
-            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code });
-        await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
-
-        message = "Verification email sent. Please check your email.";
+        sent = true;
     }
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Поле Email обязательно для заполнения")]
+        [EmailAddress(ErrorMessage = "Некорректный email")]
         public string Email { get; set; } = "";
     }
 }

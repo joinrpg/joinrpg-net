@@ -18,7 +18,8 @@ internal static class AuthenticationConfigurator
         IConfigurationSection authSection)
     {
 
-        _ = services.AddJoinIdentity();
+        _ = services.AddJoinIdentity()
+            .AddJoinAccountRegistration();
 
         _ = services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 

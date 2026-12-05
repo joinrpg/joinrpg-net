@@ -15,5 +15,6 @@
         <ProjectReference Include="..\JoinRpg.Services.Interfaces\JoinRpg.Services.Interfaces.csproj" />
         <ProjectReference Include="..\Web\JoinRpg.Web.AdminTools\JoinRpg.Web.AdminTools.csproj" />
       <PackageReference Include="AspNet.Security.OAuth.Vkontakte" />
+      <PackageReference Include="BitArmory.ReCaptcha" />
     </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 using Joinrpg.Web.Identity;
+using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Interfaces;
-using JoinRpg.Portal.Infrastructure.Authentication;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.Helpers;
 using JoinRpg.Web.Models;
@@ -18,9 +18,9 @@ public class AccountController(
     JoinUserManager userManager,
     JoinSignInManager signInManager,
     IAccountEmailService<JoinIdentityUser> emailService,
-    IOptions<RecaptchaOptions> recaptchaOptions,
-    IRecaptchaVerificator recaptchaVerificator,
     ExternalLoginFlowService externalLoginFlowService,
+    AccountRegistrationService registrationService,
+    IOptions<JoinRpgHostNamesOptions> hostNames,
     ILogger<AccountController> logger
     ) : Common.JoinMvcControllerBase
 {
@@ -73,7 +73,7 @@ public class AccountController(
             if (!await userManager.IsEmailConfirmedAsync(user))
             {
                 logger.LogInformation("Пользователь {user} все еще не подтвердил почту, отошлем ему письмо повторно", user.UserName);
-                await SendConfirmationEmail(user);
+                await registrationService.SendConfirmationEmailAsync(user, returnUrl: null);
                 return View("EmailUnconfirmed");
             }
         }
@@ -103,118 +103,25 @@ public class AccountController(
     }
 
     //
-    // GET: /Account/Register
+    // GET/POST: /Account/Register — регистрация живёт в IdPortal; старые ссылки и закладки ведут туда
     [AllowAnonymous]
-    public ActionResult Register()
-    {
-        var isRecaptchaConfigured = recaptchaVerificator.IsRecaptchaConfigured();
-        return View
-            (
-                new RegisterViewModel()
-                {
-                    IsRecaptchaConfigured = isRecaptchaConfigured,
-                    RecaptchaPublicKey = recaptchaOptions.Value.PublicKey,
-                }
-            );
-    }
+    [AcceptVerbs("GET", "POST")]
+    // Только редирект, состояние не меняется; старая форма из давно открытой вкладки иначе получила бы 400
+    [IgnoreAntiforgeryToken]
+    public ActionResult Register(string? returnUrl)
+        => Redirect(IdPortalLinks.BuildRegisterLinkFromMainHost(returnUrl, hostNames.Value));
 
     //
-    // POST: /Account/Register
-    [HttpPost]
+    // GET: /Account/ConfirmEmail — ссылки из писем, отправленных до переезда регистрации в IdPortal
     [AllowAnonymous]
-    public async Task<ActionResult> Register(RegisterViewModel model, [FromForm(Name = "g-recaptcha-response")] string recaptchaToken)
-    {
-        var isRecaptchaConfigured = recaptchaVerificator.IsRecaptchaConfigured();
-
-        if (!ModelState.IsValid)
-        {
-            model.IsRecaptchaConfigured = isRecaptchaConfigured;
-            model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-            return View(model);
-        }
-
-        //this can be null i.e. under proxy or from localhost.
-        //TODO IISIntegration, etc
-        var clientIp = HttpContext.Connection.RemoteIpAddress;
-
-        if (isRecaptchaConfigured)
-        {
-            var isRecaptchaValid =
-                !string.IsNullOrWhiteSpace(recaptchaToken) &&
-                await recaptchaVerificator.ValidateToken(recaptchaToken, clientIp);
-
-            if (!isRecaptchaValid)
-            {
-                ModelState.AddModelError("captcha", "Невозможно верифицировать ReCAPTCHA. Если эта ошибка повторяется, пожалуйста, обратитесь в техподдержку.");
-                model.IsRecaptchaConfigured = isRecaptchaConfigured;
-                model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-                return View(model);
-            }
-        }
-
-        var currentUser = await userManager.FindByNameAsync(model.Email);
-
-        if (currentUser != null)
-        {
-            ModelState.AddModelError("",
-                "Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»");
-            var loginModel = await CreateLoginPageViewModelAsync("");
-            loginModel.Login.Email = model.Email;
-            return View("Login", loginModel);
-        }
-
-        var user = new JoinIdentityUser { UserName = model.Email.Trim() };
-        var result = await userManager.CreateAsync(user, model.Password);
-        if (!result.Succeeded)
-        {
-            ModelState.AddErrors(result);
-            model.IsRecaptchaConfigured = isRecaptchaConfigured;
-            model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-            return View(model);
-        }
-
-        //We don't want to sign in user until he has email confirmed 
-        //await SignInManager.SignInAsync(user, isPersistent:false, rememberBrowser:false);
-
-        await SendConfirmationEmail(user);
-
-        return View("RegisterSuccess");
-    }
-
-    private async Task SendConfirmationEmail(JoinIdentityUser user)
-    {
-        var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
-        var callbackUrl = Url.Action("ConfirmEmail",
-            "Account",
-            new { userId = user.Id, code },
-            protocol: Request.Scheme) ?? throw new InvalidOperationException();
-
-        await emailService.ConfirmEmail(user, callbackUrl);
-    }
-
-    //
-    // GET: /Account/ConfirmEmail
-    [AllowAnonymous]
-    public async Task<ActionResult> ConfirmEmail(int? userId, string code)
+    public ActionResult ConfirmEmail(int? userId, string? code)
     {
         if (userId == null || code == null)
         {
             return NotFound();
         }
-        var user = await userManager.FindRequiredByIdAsync(new UserIdentification(userId.Value));
-        var result = await userManager.ConfirmEmailAsync(user, code);
-        if (result.Succeeded)
-        {
-            return View("ConfirmEmail");
-        }
-        else
-        {
-            foreach (var err in result.Errors)
-            {
-                logger.LogWarning("Ошибка при подтверждении email (Code={accountErrorCode}: {description}", err.Code, err.Description);
-            }
-            return View("ConfirmEmailFailed");
-        }
+
+        return Redirect(IdPortalLinks.BuildConfirmEmailLink(userId.Value, code, returnUrl: null, hostNames.Value));
     }
 
     //
