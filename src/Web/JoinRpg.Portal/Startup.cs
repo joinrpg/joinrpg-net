@@ -1,5 +1,6 @@
 using System.Globalization;
 using Autofac;
+using Joinrpg.Web.Identity;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.BastiliaRatingClient;
 using JoinRpg.Common.KogdaIgraClient;
@@ -52,7 +53,7 @@ public class Startup(WebApplicationBuilder builder)
 
     public void ConfigureServices(IJoinServiceCollection services)
     {
-        _ = services.Configure<RecaptchaOptions>(Configuration.GetSection("Recaptcha"))
+        _ = services.AddJoinRecaptcha(Configuration)
             .Configure<S3StorageOptions>(Configuration.GetSection("S3BlobStorage"))
             .Configure<JwtSecretOptions>(Configuration.GetSection("Jwt"))
             .Configure<JwtBearerOptions>(Configuration.GetSection("Jwt"))
