@@ -3,7 +3,7 @@ using BitArmory.ReCaptcha;
 using Microsoft.Extensions.Options;
 
 
-namespace JoinRpg.Portal.Infrastructure.Authentication;
+namespace Joinrpg.Web.Identity;
 
 public class RecaptchaVerificator : IRecaptchaVerificator
 {
