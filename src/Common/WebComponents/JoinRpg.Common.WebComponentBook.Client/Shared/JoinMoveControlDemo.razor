@@ -1,0 +1,34 @@
+@inject DemoMoveClient MoveClient
+
+<h3>JoinMoveControl</h3>
+
+<p>
+    Кнопки перемещения элемента списка: вверх, вниз и в любую позицию через диалог. Порядок меняет
+    сервер (<code>IMoveClient</code>); в каталоге его заменяет фейк, который всегда отвечает успехом.
+</p>
+
+<ul style="list-style: none; padding: 0;">
+    @foreach (var item in items)
+    {
+        <li @key="item.Id" style="margin-bottom: 4px;">
+            <JoinMoveControl TItem="DemoMoveItem" Items="items" Self="item" Size="SizeStyleEnum.Small" OnMoveCompleted="StateHasChanged" />
+            @item.DisplayText
+        </li>
+    }
+</ul>
+
+@code {
+    private const string ParentId = "demo-plot-folder";
+
+    private readonly List<DemoMoveItem> items =
+    [
+        new("1", ParentId, "Пролог", "вводная для всех"),
+        new("2", ParentId, "Завязка", "тайна старого замка"),
+        new("3", ParentId, "Кульминация", "штурм замка"),
+        new("4", ParentId, "Эпилог", "что было потом"),
+    ];
+
+    protected override void OnInitialized() => MoveClient.SetOrder(ParentId, items.Select(i => i.Id));
+
+    private sealed record DemoMoveItem(string Id, string ParentId, string DisplayText, string Subtext) : IMoveableListItem;
+}

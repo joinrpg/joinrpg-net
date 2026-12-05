@@ -47,3 +47,48 @@
         <JoinMenuItem Href="#" Label="Скачать в Excel" />
     </JoinDropdownButton>
 </div>
+
+<h3>JoinDotsMenu</h3>
+<p>
+    Кнопка-«три точки» с меню действий. Пункты — <code>JoinMenuItem</code>, заголовки групп —
+    <code>JoinMenuHeader</code>.
+</p>
+<div>
+    Персонаж «Король Артур»
+    <JoinDotsMenu>
+        <JoinMenuHeader Label="Персонаж" />
+        <JoinMenuItem Href="#" Icon="JoinIconType.Edit" Label="Редактировать" />
+        <JoinMenuItem Href="#" Icon="JoinIconType.Copy" Label="Скопировать" />
+        <JoinMenuHeader Label="Заявка" />
+        <JoinMenuItem Href="#" Icon="JoinIconType.Approve" Label="Принять" />
+        <JoinMenuItem Href="#" Icon="JoinIconType.Decline" Label="Отклонить" />
+    </JoinDotsMenu>
+</div>
+
+<h3>TypedDropdownButton</h3>
+<p>
+    Выпадающее меню из списка объектов: пункт строит <code>ToListItem</code>, клик отдаёт объект в
+    <code>OnClick</code> (или пункты — ссылки через <code>ToLink</code>). Отключённый пункт не кликается.
+</p>
+<TypedDropdownButton TKey="int" TItem="DemoPlot"
+                     Label="Добавить в сюжет"
+                     Items="plots"
+                     ToListItem="@(p => TypedSelectList.CreateItem(p.Id, p.Name, Disabled: p.Closed))"
+                     OnClick="@(p => chosenPlot = p.Name)" />
+@if (chosenPlot is not null)
+{
+    <p>Выбран сюжет «@chosenPlot».</p>
+}
+
+@code {
+    private sealed record DemoPlot(int Id, string Name, bool Closed);
+
+    private readonly DemoPlot[] plots =
+    [
+        new(1, "Тайна старого замка", false),
+        new(2, "Штурм замка", false),
+        new(3, "Архивный сюжет (закрыт)", true),
+    ];
+
+    private string? chosenPlot;
+}

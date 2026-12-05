@@ -1,0 +1,110 @@
+@using System.ComponentModel.DataAnnotations
+
+<h3>FormRow, FormRowFor и поля формы</h3>
+
+<p>
+    Форма на <code>JoinEditForm</code> с <code>DataAnnotationsValidator</code>. <code>FormRowFor</code>
+    берёт подпись и пояснение из <code>[Display]</code> свойства модели и выводит под полем ошибку
+    валидации; <code>FormRow</code> принимает подпись и пояснение явно, а без подписи оставляет пустую
+    колонку — так под полями ставят кнопки. Нажмите «Сохранить», не заполнив форму, чтобы увидеть ошибки.
+</p>
+
+<JoinEditForm FormName="FormRowDemo"
+              EditContext="@editContext"
+              OnValidSubmit="@(() => status = $"Форма прошла валидацию: «{model.Name}», {model.Kind}, {model.Size}.")"
+              OnInvalidSubmit="@(() => status = "Форма не прошла валидацию.")">
+    <DataAnnotationsValidator />
+
+    <FormRowFor For="@(() => model.Name)">
+        <JoinTextInput @bind-Value="model.Name" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.About)">
+        <JoinTextArea @bind-Value="model.About" Rows="3" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.Kind)">
+        <EnumRadioButtonGroup @bind-SelectedValue="model.Kind" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.Size)">
+        <EnumSelector @bind-SelectedValue="model.Size" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.AcceptRules)">
+        <CheckboxInput @bind-Value="model.AcceptRules" />
+    </FormRowFor>
+
+    <FormRow Label="Поле без модели" Description="Подпись и пояснение заданы у FormRow явно.">
+        <JoinTextInput @bind-Value="freeText" />
+    </FormRow>
+
+    <FormRow>
+        <JoinButton Preset="ButtonPreset.Save" Submit="true" AutoProgress="false" />
+    </FormRow>
+</JoinEditForm>
+
+@if (status is not null)
+{
+    <p>@status</p>
+}
+
+@code {
+    private readonly DemoFormModel model = new();
+    // Явный EditContext, а не Model: у JoinEditForm с Model и OnInvalidSubmit сообщения валидации
+    // после неудачной отправки не показываются (#6397).
+    private EditContext editContext = null!;
+
+    protected override void OnInitialized() => editContext = new EditContext(model);
+
+    private string freeText = "";
+    private string? status;
+
+    private sealed class DemoFormModel
+    {
+        [Required(ErrorMessage = "Укажите имя персонажа")]
+        [Display(Name = "Имя персонажа", Description = "Так персонажа увидят другие игроки.")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "Напишите пару слов о персонаже")]
+        [Display(Name = "О персонаже")]
+        public string About { get; set; } = "";
+
+        [Display(Name = "Тип заявки")]
+        public DemoClaimKind Kind { get; set; } = DemoClaimKind.Player;
+
+        [Display(Name = "Размер футболки", Description = "Выпадающий список значений enum.")]
+        public DemoShirtSize Size { get; set; } = DemoShirtSize.M;
+
+        [BooleanRequired(ErrorMessage = "Нужно согласиться с правилами")]
+        [Display(Name = "Согласен с правилами игры")]
+        public bool AcceptRules { get; set; }
+    }
+
+    private enum DemoClaimKind
+    {
+        [Display(Name = "Игрок", Description = "Обычная заявка на персонажа.")]
+        Player,
+
+        [Display(Name = "Игротехник", Description = "Помогает мастерам, своего персонажа нет.")]
+        Npc,
+
+        [Display(Name = "Зритель")]
+        Spectator,
+    }
+
+    private enum DemoShirtSize
+    {
+        [Display(Name = "S")]
+        S,
+
+        [Display(Name = "M")]
+        M,
+
+        [Display(Name = "L")]
+        L,
+
+        [Display(Name = "XL")]
+        Xl,
+    }
+}
