@@ -132,8 +132,11 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     }
 
     /// <summary>
-    /// Колонки с именем и контактами пользователя; в архивном проекте — только имя.
+    /// Колонки с именем и контактами пользователя; без персональных данных — только имя.
     /// </summary>
+    /// <param name="includePersonalData">
+    /// Выгружать ли ФИО и контакты. Из архивного проекта они не выгружаются никогда.
+    /// </param>
     /// <remarks>
     /// <para>
     /// Колонки собираются вручную, а не через <c>ComplexElementMemberColumn</c>: части имени
@@ -148,9 +151,9 @@ public abstract class CustomExporter<TRow>(IUriService uriService) : IGeneratorF
     /// </para>
     /// </remarks>
     [Pure]
-    protected IEnumerable<ITableColumn> UserColumn(Expression<Func<TRow, UserInfo?>> func, ProjectInfo projectInfo)
+    protected IEnumerable<ITableColumn> UserColumn(Expression<Func<TRow, UserInfo?>> func, bool includePersonalData)
     {
-        if (projectInfo.ProjectStatus == ProjectLifecycleStatus.Archived)
+        if (!includePersonalData)
         {
             return [ShortUserColumn(func)];
         }

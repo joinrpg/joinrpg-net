@@ -9,8 +9,9 @@ namespace JoinRpg.IntegrationTest.Scenarios;
 /// видит: он ходит на страницы без query-параметров.
 /// </summary>
 /// <remarks>
-/// Проверяются оба формата: CSV и xlsx идут разными генераторами. Достаточно статуса, типа
-/// содержимого и непустого тела — состав колонок фиксирован DRP и не меняется в этом PR.
+/// Проверяются оба формата: CSV и xlsx идут разными генераторами, — и выгрузка без персональных
+/// данных. Достаточно статуса, типа содержимого и непустого тела: состав колонок проверяют юнит-тесты
+/// экспортёра.
 /// </remarks>
 [Collection(SmokeCollection.Name)]
 public class ClaimsGridExportScenario(SmokeProjectFixture fixture)
@@ -18,6 +19,7 @@ public class ClaimsGridExportScenario(SmokeProjectFixture fixture)
     [Theory]
     [InlineData("csv")]
     [InlineData("xlsx")]
+    [InlineData("xlsx&withoutPersonalData=true")]
     public async Task ExportGrid_ReturnsFile(string exportType)
     {
         var url = $"{fixture.ProjectId.Value}/claims?export={exportType}";

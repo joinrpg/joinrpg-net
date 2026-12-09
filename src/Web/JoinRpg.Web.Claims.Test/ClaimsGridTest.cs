@@ -173,9 +173,12 @@ public class ClaimsGridTest : BunitContext
         LastReplacedUrl.ShouldEndWith(
             $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.OnlyWithProblems}=true");
 
-        var exportLink = cut.FindAll("a").Single(link => link.TextContent.Contains("Скачать в Excel"));
+        var exportLink = cut.FindAll("a").Single(link => link.TextContent.Trim() == "Скачать в Excel");
         exportLink.GetAttribute("href").ShouldEndWith(
             $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.OnlyWithProblems}=true&export=xlsx");
+        var noPersonalDataLink = cut.FindAll("a").Single(link => link.TextContent.Contains("без персональных данных"));
+        noPersonalDataLink.GetAttribute("href").ShouldEndWith(
+            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.OnlyWithProblems}=true&export=xlsx&withoutPersonalData=true");
     }
 
     /// <summary>

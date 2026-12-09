@@ -20,7 +20,7 @@ public class CharacterListItemViewModelExporter(ProjectInfo projectInfo, IUriSer
         }
 
 
-        foreach (var tableColumn in UserColumn(x => x.Player, projectInfo))
+        foreach (var tableColumn in UserColumn(x => x.Player, includePersonalData: !projectInfo.IsArchived))
         {
             yield return tableColumn;
         }

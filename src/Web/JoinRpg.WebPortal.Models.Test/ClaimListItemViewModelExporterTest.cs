@@ -70,9 +70,43 @@ public class ClaimListItemViewModelExporterTest
     }
 
     private static string?[] ColumnNames(bool archived)
-        => [.. new ClaimListItemViewModelExporter(new StubUriService(), MakeProjectInfo(archived))
+        => ColumnNames(MakeProjectInfo(archived), includePersonalData: true);
+
+    private static string?[] ColumnNames(ProjectInfo projectInfo, bool includePersonalData)
+        => [.. new ClaimListItemViewModelExporter(new StubUriService(), projectInfo, includePersonalData)
             .ParseColumns()
             .Select(column => column.Name)];
+
+    private static ProjectInfo WithPassportAndBirthDate(ProjectInfo projectInfo)
+        => projectInfo.WithProfileRequirementSettings(ProjectProfileRequirementSettings.AllNotRequired with
+        {
+            RequirePassport = MandatoryStatus.Recommended,
+            RequireBirthDate = MandatoryStatus.Recommended,
+        });
+
+    /// <summary>
+    /// Выгрузка без персональных данных — та же, что из архивного проекта: от игрока одна колонка
+    /// с отображаемым именем, без контактов, паспорта и даты рождения.
+    /// </summary>
+    [Fact]
+    public void WithoutPersonalDataSameAsArchivedProject()
+    {
+        var active = WithPassportAndBirthDate(MakeProjectInfo(archived: false));
+
+        // С флагом те же настройки дают паспорт и дату рождения — иначе сравнение ниже ничего бы не доказывало.
+        ColumnNames(active, includePersonalData: true).ShouldContain("Паспортные данные");
+
+        var withoutPersonalData = ColumnNames(active, includePersonalData: false);
+        withoutPersonalData.ShouldBe(
+            ColumnNames(WithPassportAndBirthDate(MakeProjectInfo(archived: true)), includePersonalData: true));
+
+        // Сравнение с архивом не поймает утечку, общую для обеих выгрузок, — поэтому отсутствие ПД явно.
+        withoutPersonalData.ShouldNotContain("Паспортные данные");
+        withoutPersonalData.ShouldNotContain("Адрес");
+        withoutPersonalData.ShouldNotContain("Дата рождения игрока");
+        withoutPersonalData.ShouldNotContain("Игрок.Фамилия");
+        withoutPersonalData.ShouldContain("Игрок");
+    }
 
     /// <remarks>
     /// Две странности в списке зафиксированы как есть, они были и до перехода на доменные типы:

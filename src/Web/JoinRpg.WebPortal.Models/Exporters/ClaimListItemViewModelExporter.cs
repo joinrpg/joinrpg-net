@@ -3,8 +3,16 @@ using JoinRpg.Web.Models.ClaimList;
 
 namespace JoinRpg.Web.Models.Exporters;
 
-public class ClaimListItemViewModelExporter(IUriService uriService, ProjectInfo projectInfo) : CustomExporter<ClaimListItemForExportViewModel>(uriService)
+/// <param name="includePersonalData">
+/// Выгружать ли персональные данные игроков из профиля: ФИО, контакты, паспорт, адрес, дату рождения.
+/// Без них от игрока остаётся одна колонка с отображаемым именем. Из архивного проекта они не
+/// выгружаются никогда — выгрузка получается та же.
+/// </param>
+public class ClaimListItemViewModelExporter(IUriService uriService, ProjectInfo projectInfo, bool includePersonalData = true)
+    : CustomExporter<ClaimListItemForExportViewModel>(uriService)
 {
+    private bool IncludePersonalData => includePersonalData && !projectInfo.IsArchived;
+
     public override IEnumerable<ITableColumn> ParseColumns()
     {
         yield return StringColumn(x => x.Name);
@@ -29,23 +37,24 @@ public class ClaimListItemViewModelExporter(IUriService uriService, ProjectInfo 
 
         yield return ShortUserColumn(x => x.LastModifiedBy);
         yield return ShortUserColumn(x => x.Responsible);
-        foreach (var c in UserColumn(x => x.FullPlayer, projectInfo))
+        foreach (var c in UserColumn(x => x.FullPlayer, IncludePersonalData))
         {
             yield return c;
         }
 
         var requirements = projectInfo.ProfileRequirementSettings;
         // Паспорт и адрес — парой: так их узнаёт парсер выгрузки DRP (MasterExportColumns.PassportBlock).
-        if ((requirements.PassportRequested || requirements.RegistrationAddressRequested) && !projectInfo.IsArchived)
+        if ((requirements.PassportRequested || requirements.RegistrationAddressRequested) && IncludePersonalData)
         {
             yield return StringColumn(x => x.PassportData);
             yield return StringColumn(x => x.RegistrationAddress);
         }
-        if (requirements.BirthDateRequested && !projectInfo.IsArchived)
+        if (requirements.BirthDateRequested && IncludePersonalData)
         {
             yield return DateOnlyColumn(x => x.BirthDate);
         }
 
+        // Поля проекта выгружаются все: что в них лежит, решает мастер, а не профиль игрока.
         foreach (var projectField in projectInfo.SortedFields.Where(f => f.CanHaveValue))
         {
             yield return FieldColumn(projectField, x => x.FieldValues);

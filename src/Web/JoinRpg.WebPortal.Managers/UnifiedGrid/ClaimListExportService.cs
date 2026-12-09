@@ -34,14 +34,18 @@ public class ClaimListExportService(
         => claimInfoRepository.GetClaimInfos([.. claims.Select(c => c.GetId())]);
 
     /// <summary>
-    /// Выгрузка уже отобранного списка заявок старым пайплайном: колонки не меняются — по их
-    /// заголовкам разбирает выгрузку DRP (<c>MasterExportColumns</c>).
+    /// Выгрузка уже отобранного списка заявок старым пайплайном: колонки полной выгрузки не меняются —
+    /// по их заголовкам разбирает выгрузку DRP (<c>MasterExportColumns</c>).
     /// </summary>
+    /// <param name="includePersonalData">
+    /// Без персональных данных игроков файл DRP не разберёт — это выгрузка, чтобы делиться списком.
+    /// </param>
     public async Task<FileContentResult> ExportClaimList(
         ProjectIdentification projectId,
         IReadOnlyList<ClaimInfo> claims,
         string title,
-        ExportType exportType)
+        ExportType exportType,
+        bool includePersonalData = true)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         var view = new ClaimListForExportViewModel(
@@ -50,7 +54,7 @@ public class ClaimListExportService(
             await LoadRoomNames(projectInfo, claims));
 
         return ExportWithCustomFrontend(
-            view.Items, title, exportType, new ClaimListItemViewModelExporter(uriService, projectInfo), projectInfo.ProjectName);
+            view.Items, title, exportType, new ClaimListItemViewModelExporter(uriService, projectInfo, includePersonalData), projectInfo.ProjectName);
     }
 
     /// <summary>
@@ -59,13 +63,19 @@ public class ClaimListExportService(
     /// походом в репозиторий за ними не ходим. По всему результату строится тот же файл, что у
     /// старых списков.
     /// </summary>
-    public async Task<FileContentResult> ExportGrid(ProjectIdentification projectId, UgFilterView filter, ExportType exportType)
+    public async Task<FileContentResult> ExportGrid(
+        ProjectIdentification projectId,
+        UgFilterView filter,
+        ExportType exportType,
+        bool includePersonalData = true)
     {
+        var title = BuildTitle(filter, await projectMetadataRepository.GetProjectMetadata(projectId));
         return await ExportClaimList(
             projectId,
             await gridViewService.GetClaimInfosForExport(projectId, filter),
-            BuildTitle(filter, await projectMetadataRepository.GetProjectMetadata(projectId)),
-            exportType);
+            includePersonalData ? title : title + " (без персональных данных)",
+            exportType,
+            includePersonalData);
     }
 
     /// <summary>
