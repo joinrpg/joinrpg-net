@@ -28,11 +28,9 @@
             <JoinAlert Variation="VariationStyleEnum.Warning">
                 Сохраните секрет — после закрытия страницы он недоступен.
             </JoinAlert>
-            <FormHorizontal>
-                <FormRow Label="Client Secret">
-                    <JoinTextArea Value="@newSecret" ReadOnly="true" HasCopyButton="true" Rows="2" />
-                </FormRow>
-            </FormHorizontal>
+            <FormRow Label="Client Secret">
+                <JoinTextArea Value="@newSecret" ReadOnly="true" HasCopyButton="true" Rows="2" />
+            </FormRow>
         }
         else
         {
@@ -50,63 +48,61 @@
                 <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
             }
 
-            <FormHorizontal>
-                <FormRow Label="Client ID">
-                    <JoinTextInput Value="@ClientId" readonly />
-                </FormRow>
-                <FormRowFor For="() => Input.DisplayName">
-                    <JoinTextInput @bind-Value="Input.DisplayName" />
-                </FormRowFor>
-                <FormRowFor For="() => Input.RedirectUris">
-                    <JoinTextArea @bind-Value="Input.RedirectUris" Placeholder="https://example.com/callback" />
-                </FormRowFor>
+            <FormRow Label="Client ID">
+                <JoinTextInput Value="@ClientId" readonly />
+            </FormRow>
+            <FormRowFor For="() => Input.DisplayName">
+                <JoinTextInput @bind-Value="Input.DisplayName" />
+            </FormRowFor>
+            <FormRowFor For="() => Input.RedirectUris">
+                <JoinTextArea @bind-Value="Input.RedirectUris" Placeholder="https://example.com/callback" />
+            </FormRowFor>
 
-                <FormRowFor For="() => Input.ClientTypeChoice">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Input.ClientTypeChoice" />
-                </FormRowFor>
+            <FormRowFor For="() => Input.ClientTypeChoice">
+                <EnumRadioButtonGroup @bind-SelectedValue="Input.ClientTypeChoice" />
+            </FormRowFor>
 
-                <FormRow Label="Scope: вход на сайт (OIDC)">
-                    <label><CheckboxInput @bind-Value="Input.IncludeOpenId" /> openid</label><br />
-                    <label><CheckboxInput @bind-Value="Input.IncludeEmail" /> email</label><br />
-                    <label><CheckboxInput @bind-Value="Input.IncludePhone" /> phone</label><br />
-                    <label><CheckboxInput @bind-Value="Input.IncludeProfile" /> profile</label>
-                </FormRow>
+            <FormRow Label="Scope: вход на сайт (OIDC)">
+                <label><CheckboxInput @bind-Value="Input.IncludeOpenId" /> openid</label><br />
+                <label><CheckboxInput @bind-Value="Input.IncludeEmail" /> email</label><br />
+                <label><CheckboxInput @bind-Value="Input.IncludePhone" /> phone</label><br />
+                <label><CheckboxInput @bind-Value="Input.IncludeProfile" /> profile</label>
+            </FormRow>
 
-                <FormRow Label="Scope: доступ к данным проектов (MCP)">
-                    <label><CheckboxInput @bind-Value="Input.IncludeJoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
-                    <label><CheckboxInput @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label>
-                </FormRow>
+            <FormRow Label="Scope: доступ к данным проектов (MCP)">
+                <label><CheckboxInput @bind-Value="Input.IncludeJoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
+                <label><CheckboxInput @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label>
+            </FormRow>
 
-                <FormRow Label="Refresh token">
-                    <label><CheckboxInput @bind-Value="Input.AllowRefreshToken" /> разрешить обновление токена без повторного входа</label>
-                </FormRow>
+            <FormRow Label="Refresh token">
+                <label><CheckboxInput @bind-Value="Input.AllowRefreshToken" /> разрешить обновление токена без повторного входа</label>
+            </FormRow>
 
-                @if (wasConfidentialBefore)
-                {
-                    <FormRow Label="Client Secret">
-                        <JoinButton Label="Перегенерировать секрет"
-                                    Style="VariationStyleEnum.Warning"
-                                    AutoConfirm="true"
-                                    AutoConfirmMessage="Старый секрет перестанет работать. Продолжить?"
-                                    OnClick="RegenerateSecretAsync" />
-                        @if (regeneratedSecret is not null)
-                        {
-                            <JoinAlert Variation="VariationStyleEnum.Warning">
-                                Сохраните секрет — после закрытия страницы он недоступен.
-                            </JoinAlert>
-                            <JoinTextArea Value="@regeneratedSecret" ReadOnly="true" HasCopyButton="true" Rows="2" />
-                        }
-                    </FormRow>
-                }
-                else if (Input.ClientTypeChoice == ClientTypeChoice.Confidential)
-                {
-                    <FormRow Label="Client Secret">
-                        <JoinAlert Variation="VariationStyleEnum.Info">
-                            У клиента ещё нет секрета — при сохранении будет сгенерирован новый.
+            @if (wasConfidentialBefore)
+            {
+                <FormRow Label="Client Secret">
+                    <JoinButton Label="Перегенерировать секрет"
+                                Style="VariationStyleEnum.Warning"
+                                AutoConfirm="true"
+                                AutoConfirmMessage="Старый секрет перестанет работать. Продолжить?"
+                                OnClick="RegenerateSecretAsync" />
+                    @if (regeneratedSecret is not null)
+                    {
+                        <JoinAlert Variation="VariationStyleEnum.Warning">
+                            Сохраните секрет — после закрытия страницы он недоступен.
                         </JoinAlert>
-                    </FormRow>
-                }
-            </FormHorizontal>
+                        <JoinTextArea Value="@regeneratedSecret" ReadOnly="true" HasCopyButton="true" Rows="2" />
+                    }
+                </FormRow>
+            }
+            else if (Input.ClientTypeChoice == ClientTypeChoice.Confidential)
+            {
+                <FormRow Label="Client Secret">
+                    <JoinAlert Variation="VariationStyleEnum.Info">
+                        У клиента ещё нет секрета — при сохранении будет сгенерирован новый.
+                    </JoinAlert>
+                </FormRow>
+            }
 
             <JoinButton Submit="true" Preset="ButtonPreset.Save" />
             <JoinButton Link="/admin/oauthclients" Preset="ButtonPreset.Cancel" />

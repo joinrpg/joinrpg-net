@@ -17,38 +17,36 @@
         <input type="hidden" name="ParentCommentId" value="@ReplyTo.CommentId.Value" />
     }
 
-    <FormHorizontal>
-        <FormRow Label="Текст комментария" FieldName="CommentText">
-            @* Имя поля — из выражения: CommentText. *@
-            <JoinMarkdownTextArea Value="" ValueExpression="() => CommentText" required="@true" />
-        </FormRow>
+    <FormRow Label="Текст комментария" FieldName="CommentText">
+        @* Имя поля — из выражения: CommentText. *@
+        <JoinMarkdownTextArea Value="" ValueExpression="() => CommentText" required="@true" />
+    </FormRow>
 
-        @if (Discussion.HasMasterAccess)
+    @if (Discussion.HasMasterAccess)
+    {
+        @if (IsHideForced)
         {
-            @if (IsHideForced)
-            {
-                @* Видимый ответ на скрытый комментарий сервис отклонит, а форма молча вернёт в обсуждение
-                   и текст потеряется (ADR026 §3) — поэтому галочка отмечена и не снимается.
-                   Отключённый чекбокс не постится, значение несёт его скрытое поле. *@
-                <FormRow Label="Только другим мастерам" FieldName="HideFromUser" Description="Ответ на скрытый от игрока комментарий тоже скрыт">
-                    <CheckboxInput Value="true" ValueExpression="() => HideFromUser" disabled="@true" />
-                </FormRow>
-            }
-            else
-            {
-                <FormRow Label="Только другим мастерам" FieldName="HideFromUser">
-                    <CheckboxInput Value="false" ValueExpression="() => HideFromUser" />
-                </FormRow>
-            }
+            @* Видимый ответ на скрытый комментарий сервис отклонит, а форма молча вернёт в обсуждение
+               и текст потеряется (ADR026 §3) — поэтому галочка отмечена и не снимается.
+               Отключённый чекбокс не постится, значение несёт его скрытое поле. *@
+            <FormRow Label="Только другим мастерам" FieldName="HideFromUser" Description="Ответ на скрытый от игрока комментарий тоже скрыт">
+                <CheckboxInput Value="true" ValueExpression="() => HideFromUser" disabled="@true" />
+            </FormRow>
         }
+        else
+        {
+            <FormRow Label="Только другим мастерам" FieldName="HideFromUser">
+                <CheckboxInput Value="false" ValueExpression="() => HideFromUser" />
+            </FormRow>
+        }
+    }
 
-        <FormRow>
-            @* Сворачивает панель общий скрипт JoinRpg.Common.WebComponents.lib.module.js: обработчиков Blazor
-               в статическом рендеринге нет. *@
-            <JoinButton Label="Отмена" data-join-collapse-close="" />
-            <JoinButton Label="Отправить" Submit="true" Style="VariationStyleEnum.Success" />
-        </FormRow>
-    </FormHorizontal>
+    <FormRow>
+        @* Сворачивает панель общий скрипт JoinRpg.Common.WebComponents.lib.module.js: обработчиков Blazor
+           в статическом рендеринге нет. *@
+        <JoinButton Label="Отмена" data-join-collapse-close="" />
+        <JoinButton Label="Отправить" Submit="true" Style="VariationStyleEnum.Success" />
+    </FormRow>
 </form>
 
 @code {

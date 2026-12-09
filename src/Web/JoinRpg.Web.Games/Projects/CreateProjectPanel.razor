@@ -37,53 +37,51 @@
         @* До загрузки WebAssembly форма не показывается (гейт внутри JoinEditForm): пререндеренная разметка собрала бы ввод,
            который Blazor при гидратации острова тихо стер бы (селектор снова «(нет)», поля пустые). *@
         <JoinEditForm FormName="CreateProject" EditContext="@editContext" OnValidSubmit="HandleValidSubmit" GateMessage="Загружаем форму...">
-            <FormHorizontal>
-                <DataAnnotationsValidator />
-                <FormRowFor For="@(() => Model.ProjectName)">
-                    <JoinTextInput @bind-Value="Model.ProjectName" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.RulesApproved)">
-                    <CheckboxInput @bind-Value="Model.RulesApproved" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.ProjectType)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.ProjectType"/>
-                    <JoinAlert Variation="VariationStyleEnum.Info">Все настройки можно будет изменить после создания проекта.</JoinAlert>
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.CopyFromProjectId)" hidden="@(Model.ProjectType != ProjectTypeViewModel.CopyFromAnother)">
-                    <ProjectSelector @bind-ProjectId="Model.CopyFromProjectId" Criteria="ProjectSelectionCriteria.ForCloning" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.CopySettings)" hidden="@(Model.ProjectType != ProjectTypeViewModel.CopyFromAnother)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.CopySettings" />
-                </FormRowFor>
-                @* При клонировании часовой пояс копируется из исходного проекта *@
-                <FormRowFor For="@(() => Model.TimeZoneId)" hidden="@(Model.ProjectType == ProjectTypeViewModel.CopyFromAnother)">
-                    <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.KogdaIgraChoice)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.KogdaIgraChoice" />
-                    <JoinAlert Variation="VariationStyleEnum.Info"><a href="https://kogda-igra.ru/" target="_blank" rel="noopener">kogda-igra.ru</a> — календарь ролевых игр от нашей команды.</JoinAlert>
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.KogdaIgraGameId)" hidden="@(Model.KogdaIgraChoice != KogdaIgraLinkChoiceViewModel.Linked)">
-                    <KogdaIgraGameSelector Multiple="false" FutureOnly="true"
-                        KogdaIgraIds="@(Model.KogdaIgraGameId is { } kiId ? [kiId] : [])"
-                        KogdaIgraIdsChanged="@(ids => Model.KogdaIgraGameId = ids.FirstOrDefault())"
-                        KogdaIgraGameIdExpression="() => Model.KogdaIgraGameId" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.MessageForKogdaIgraEditors)" hidden="@(Model.KogdaIgraChoice != KogdaIgraLinkChoiceViewModel.NotOnKogdaIgra)">
-                    <JoinTextArea @bind-Value="Model.MessageForKogdaIgraEditors" Rows="4" />
-                </FormRowFor>
-                @if (Model.KogdaIgraChoice == KogdaIgraLinkChoiceViewModel.Trial && isProduction)
-                {
-                    <JoinAlert Variation="VariationStyleEnum.Danger">
-                        Пробные проекты нельзя создавать на боевом сайте. Попробуйте на dev-версии сайта.
-                    </JoinAlert>
-                }
-                <FormRow>
-                    @* Сводка ошибок — рядом с кнопкой, иначе она оказывается за пределами экрана (#5325) *@
-                    <ValidationSummary />
-                    <JoinButton Preset="ButtonPreset.Create" Submit="true" Disabled="@formInvalid" />
-                </FormRow>
-            </FormHorizontal>
+            <DataAnnotationsValidator />
+            <FormRowFor For="@(() => Model.ProjectName)">
+                <JoinTextInput @bind-Value="Model.ProjectName" />
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.RulesApproved)">
+                <CheckboxInput @bind-Value="Model.RulesApproved" />
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.ProjectType)">
+                <EnumRadioButtonGroup @bind-SelectedValue="Model.ProjectType"/>
+                <JoinAlert Variation="VariationStyleEnum.Info">Все настройки можно будет изменить после создания проекта.</JoinAlert>
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.CopyFromProjectId)" hidden="@(Model.ProjectType != ProjectTypeViewModel.CopyFromAnother)">
+                <ProjectSelector @bind-ProjectId="Model.CopyFromProjectId" Criteria="ProjectSelectionCriteria.ForCloning" />
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.CopySettings)" hidden="@(Model.ProjectType != ProjectTypeViewModel.CopyFromAnother)">
+                <EnumRadioButtonGroup @bind-SelectedValue="Model.CopySettings" />
+            </FormRowFor>
+            @* При клонировании часовой пояс копируется из исходного проекта *@
+            <FormRowFor For="@(() => Model.TimeZoneId)" hidden="@(Model.ProjectType == ProjectTypeViewModel.CopyFromAnother)">
+                <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.KogdaIgraChoice)">
+                <EnumRadioButtonGroup @bind-SelectedValue="Model.KogdaIgraChoice" />
+                <JoinAlert Variation="VariationStyleEnum.Info"><a href="https://kogda-igra.ru/" target="_blank" rel="noopener">kogda-igra.ru</a> — календарь ролевых игр от нашей команды.</JoinAlert>
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.KogdaIgraGameId)" hidden="@(Model.KogdaIgraChoice != KogdaIgraLinkChoiceViewModel.Linked)">
+                <KogdaIgraGameSelector Multiple="false" FutureOnly="true"
+                    KogdaIgraIds="@(Model.KogdaIgraGameId is { } kiId ? [kiId] : [])"
+                    KogdaIgraIdsChanged="@(ids => Model.KogdaIgraGameId = ids.FirstOrDefault())"
+                    KogdaIgraGameIdExpression="() => Model.KogdaIgraGameId" />
+            </FormRowFor>
+            <FormRowFor For="@(() => Model.MessageForKogdaIgraEditors)" hidden="@(Model.KogdaIgraChoice != KogdaIgraLinkChoiceViewModel.NotOnKogdaIgra)">
+                <JoinTextArea @bind-Value="Model.MessageForKogdaIgraEditors" Rows="4" />
+            </FormRowFor>
+            @if (Model.KogdaIgraChoice == KogdaIgraLinkChoiceViewModel.Trial && isProduction)
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">
+                    Пробные проекты нельзя создавать на боевом сайте. Попробуйте на dev-версии сайта.
+                </JoinAlert>
+            }
+            <FormRow>
+                @* Сводка ошибок — рядом с кнопкой, иначе она оказывается за пределами экрана (#5325) *@
+                <ValidationSummary />
+                <JoinButton Preset="ButtonPreset.Create" Submit="true" Disabled="@formInvalid" />
+            </FormRow>
         </JoinEditForm>
     </Body>
 </JoinPanel>

@@ -10,22 +10,20 @@
             return;
         }
         <JoinEditForm FormName="ProjectPublishSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <FormHorizontal>
-                <ValidationSummary Model="Model" />
-                <DataAnnotationsValidator />
-                <fieldset disabled="@(!Model.HasEditAccess)">
-                    @if (Model.ProjectStatus == ProjectLifecycleStatus.Archived)
-                    {
-                        <FormRowFor For="@(() => Model.PublishEnabled)">
-                            <CheckboxInput @bind-Value="Model.PublishEnabled" />
-                        </FormRowFor>
-                    }
-                    <FormRowFor For="@(() => Model.CloneSettings)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.CloneSettings" />
+            <ValidationSummary Model="Model" />
+            <DataAnnotationsValidator />
+            <fieldset disabled="@(!Model.HasEditAccess)">
+                @if (Model.ProjectStatus == ProjectLifecycleStatus.Archived)
+                {
+                    <FormRowFor For="@(() => Model.PublishEnabled)">
+                        <CheckboxInput @bind-Value="Model.PublishEnabled" />
                     </FormRowFor>
-                </fieldset>
-                <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
-            </FormHorizontal>
+                }
+                <FormRowFor For="@(() => Model.CloneSettings)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.CloneSettings" />
+                </FormRowFor>
+            </fieldset>
+            <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>
         @if (success)
         {

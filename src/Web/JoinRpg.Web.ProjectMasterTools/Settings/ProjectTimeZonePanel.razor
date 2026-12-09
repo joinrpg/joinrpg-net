@@ -15,16 +15,14 @@
             return;
         }
         <JoinEditForm FormName="ProjectTimeZoneSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <FormHorizontal>
-                <ValidationSummary Model="Model" />
-                <DataAnnotationsValidator />
-                <fieldset disabled="@(!Model.HasEditAccess)">
-                    <FormRowFor For="@(() => Model.TimeZoneId)">
-                        <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
-                    </FormRowFor>
-                </fieldset>
-                <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
-            </FormHorizontal>
+            <ValidationSummary Model="Model" />
+            <DataAnnotationsValidator />
+            <fieldset disabled="@(!Model.HasEditAccess)">
+                <FormRowFor For="@(() => Model.TimeZoneId)">
+                    <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
+                </FormRowFor>
+            </fieldset>
+            <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>
         @if (success)
         {

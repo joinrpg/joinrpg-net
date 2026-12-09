@@ -12,16 +12,14 @@
     <Header>Профиль мастера</Header>
     <Body>
         <JoinEditForm FormName="MasterProfile" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
-            <FormHorizontal>
-                <ValidationSummary />
-                <DataAnnotationsValidator />
+            <ValidationSummary />
+            <DataAnnotationsValidator />
 
-                <MasterProfileFields Model="Model" />
+            <MasterProfileFields Model="Model" />
 
-                <FormRow>
-                    <JoinButton Preset="ButtonPreset.Save" Submit="true" Disabled="@formInvalid" />
-                </FormRow>
-            </FormHorizontal>
+            <FormRow>
+                <JoinButton Preset="ButtonPreset.Save" Submit="true" Disabled="@formInvalid" />
+            </FormRow>
         </JoinEditForm>
     </Body>
 </JoinPanel>

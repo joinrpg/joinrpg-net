@@ -23,22 +23,20 @@
             return;
         }
         <JoinEditForm FormName="FinanceGeneralSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <FormHorizontal>
-                <ValidationSummary Model="Model" />
-                <DataAnnotationsValidator />
-                <fieldset disabled="@(!Model.HasEditAccess)">
-                    <FormRowFor For="@(() => Model.WarnOnOverPayment)">
-                        <CheckboxInput @bind-Value="Model.WarnOnOverPayment" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.PreferentialFeeEnabled)">
-                        <CheckboxInput @bind-Value="Model.PreferentialFeeEnabled" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.PreferentialFeeConditions)">
-                        <JoinMarkdownTextArea @bind-Value="Model.PreferentialFeeConditions" Rows="4" />
-                    </FormRowFor>
-                </fieldset>
-                <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Permission="Permission.CanManageMoney" Disabled="@formInvalid" />
-            </FormHorizontal>
+            <ValidationSummary Model="Model" />
+            <DataAnnotationsValidator />
+            <fieldset disabled="@(!Model.HasEditAccess)">
+                <FormRowFor For="@(() => Model.WarnOnOverPayment)">
+                    <CheckboxInput @bind-Value="Model.WarnOnOverPayment" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.PreferentialFeeEnabled)">
+                    <CheckboxInput @bind-Value="Model.PreferentialFeeEnabled" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.PreferentialFeeConditions)">
+                    <JoinMarkdownTextArea @bind-Value="Model.PreferentialFeeConditions" Rows="4" />
+                </FormRowFor>
+            </fieldset>
+            <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Permission="Permission.CanManageMoney" Disabled="@formInvalid" />
         </JoinEditForm>
         @if (success)
         {

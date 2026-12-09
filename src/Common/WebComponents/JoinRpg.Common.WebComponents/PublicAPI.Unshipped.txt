@@ -1,4 +1,8 @@
 #nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.FormHorizontal
+*REMOVED*JoinRpg.Common.WebComponents.FormHorizontal.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.FormHorizontal.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormHorizontal.FormHorizontal() -> void
 *REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>
 *REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 *REMOVED*JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.EmptyContent.set -> void
@@ -29,6 +33,7 @@
 *REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableBody.set -> void
 *REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableHeader.get -> Microsoft.AspNetCore.Components.RenderFragment?
 *REMOVED*JoinRpg.Common.WebComponents.JoinTableSimple.TableHeader.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.FormHorizontal.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 *REMOVED*~override JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 *REMOVED*~override JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 *REMOVED*~override JoinRpg.Common.WebComponents.JoinTableSimple.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

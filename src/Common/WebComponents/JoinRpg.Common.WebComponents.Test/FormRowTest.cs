@@ -66,19 +66,6 @@ public class FormRowTest
         cut.Markup.ShouldNotContain("control-label");
     }
 
-    /// <summary>Обёртка горизонтальной формы не использует класс Bootstrap 3 (#6145).</summary>
-    [Fact]
-    public void FormHorizontal_DoesNotUseBootstrapClass()
-    {
-        using var ctx = new BunitContext();
-        var cut = ctx.Render<FormHorizontal>(p => p.AddChildContent("Содержимое"));
-
-        var root = cut.Find("div");
-        root.ClassList.ShouldContain("join-form-horizontal");
-        root.ClassList.ShouldNotContain("form-horizontal");
-        root.TextContent.ShouldContain("Содержимое");
-    }
-
     /// <summary>
     /// Каждое поле из Common, положенное в <see cref="FormRowFor{T}"/> без явного id, само связывается с подписью:
     /// клик по подписи ставит фокус в поле.
