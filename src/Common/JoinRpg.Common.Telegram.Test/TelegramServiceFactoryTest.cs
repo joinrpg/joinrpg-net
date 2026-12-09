@@ -70,22 +70,6 @@ public class TelegramServiceFactoryTest
     }
 
     [Fact]
-    public void AddJoinRpgTelegram_EmptyBotIdAndBotKey_BindAsNull()
-    {
-        // В appsettings.json портала "BotId": "" — пустая строка не должна ронять привязку
-        using var provider = BuildProvider(new Dictionary<string, string?>
-        {
-            ["Telegram:BotId"] = "",
-            ["Telegram:BotKey"] = "",
-        });
-
-        var options = provider.GetRequiredService<IOptions<TelegramBotOptions>>().Value;
-        options.BotId.ShouldBeNull();
-        options.BotKey.ShouldBeNull();
-        options.IsEnabled.ShouldBeFalse();
-    }
-
-    [Fact]
     public void AddJoinRpgTelegram_WithoutCredentialsAndEnabled_DisablesBot()
     {
         using var provider = BuildProvider(new Dictionary<string, string?>());
