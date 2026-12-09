@@ -60,8 +60,6 @@ public class Startup(WebApplicationBuilder builder)
             .Configure<NotificationsOptions>(Configuration.GetSection("Notifications"))
             .Configure<JoinRpgHostNamesOptions>(Configuration.GetSection("JoinRpgHostNames"))
             .Configure<TelegramLoginOptions>(Configuration.GetSection("Telegram"))
-            .Configure<BudgetOptions>(Configuration.GetSection("Budget"))
-            .Configure<BudgetMonthlyReportOptions>(Configuration.GetSection("BudgetMonthlyReport"))
             .Configure<DrpOptions>(Configuration.GetSection("Drp"))
             .Configure<RoleTimeOptions>(Configuration.GetSection("RoleTime"))
             .Configure<KogdaIgraOptions>(Configuration.GetSection("KogdaIgra"));
@@ -75,6 +73,9 @@ public class Startup(WebApplicationBuilder builder)
                 robots.MainHost ??= hostNames.Value.MainHost;
                 robots.DisallowedPaths.AddRange(["/x-api", "/x-game-api", "/webapi", "/swagger", "/openapi", "/mcp"]);
             });
+
+        services.AddOptionsWithValidateOnStart<BudgetOptions>().BindConfiguration("Budget").ValidateDataAnnotations();
+        services.AddOptionsWithValidateOnStart<BudgetMonthlyReportOptions>().BindConfiguration("BudgetMonthlyReport").ValidateDataAnnotations();
 
         services.AddOptions<PostboxOptions>().BindConfiguration("Postbox");
         services.AddOptions<BastiliaRatingOptions>().BindConfiguration("BastiliaRating");
