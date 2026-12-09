@@ -33,11 +33,22 @@ public class SenderJobServiceTimeoutTest
         var run = job.ExecuteAsync(cts.Token);
         await repository.ProcessedSignal.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
+        // Даём джобе прокрутить несколько холостых итераций: выход из цикла после ретрая должен быть пойман здесь,
+        // ведь штатное завершение после отмены ниже тест принимает.
+        await Task.Delay(TimeSpan.FromMilliseconds(100));
         run.IsCompleted.ShouldBeFalse(); // джоба продолжает крутиться
         repository.MarkEnqueuedCalls.ShouldHaveSingleItem().Id.ShouldBe(messageId);
 
         await cts.CancelAsync();
-        _ = await Should.ThrowAsync<OperationCanceledException>(run.WaitAsync(TimeSpan.FromSeconds(5)));
+        // Остановка хоста завершает джобу, но как — зависит от момента отмены: внутри Task.Delay вылетит
+        // OperationCanceledException, а между итерациями цикл выйдет штатно по проверке токена. Годятся оба исхода.
+        try
+        {
+            await run.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     private sealed class TimeoutSenderJob : ISenderJob
