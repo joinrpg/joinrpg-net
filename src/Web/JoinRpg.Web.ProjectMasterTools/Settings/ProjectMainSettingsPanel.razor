@@ -15,28 +15,26 @@
             return;
         }
         <JoinEditForm FormName="ProjectMainSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <FormHorizontal>
-                <ValidationSummary Model="Model" />
-                <DataAnnotationsValidator />
-                <fieldset disabled="@(!Model.HasEditAccess)">
-                    <FormRowFor For="@(() => Model.ProjectName)">
-                        <JoinTextInput @bind-Value="Model.ProjectName" Immediate="true" />
+            <ValidationSummary Model="Model" />
+            <DataAnnotationsValidator />
+            <fieldset disabled="@(!Model.HasEditAccess)">
+                <FormRowFor For="@(() => Model.ProjectName)">
+                    <JoinTextInput @bind-Value="Model.ProjectName" Immediate="true" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.ProjectAnnounce)">
+                    <JoinMarkdownTextArea @bind-Value="Model.ProjectAnnounce" Rows="6" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.EnableAccommodation)">
+                    <CheckboxInput @bind-Value="Model.EnableAccommodation" />
+                </FormRowFor>
+                @if (Model.EnableAccommodation)
+                {
+                    <FormRowFor For="@(() => Model.PlayerInvitesEnabled)">
+                        <CheckboxInput @bind-Value="Model.PlayerInvitesEnabled" />
                     </FormRowFor>
-                    <FormRowFor For="@(() => Model.ProjectAnnounce)">
-                        <JoinMarkdownTextArea @bind-Value="Model.ProjectAnnounce" Rows="6" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.EnableAccommodation)">
-                        <CheckboxInput @bind-Value="Model.EnableAccommodation" />
-                    </FormRowFor>
-                    @if (Model.EnableAccommodation)
-                    {
-                        <FormRowFor For="@(() => Model.PlayerInvitesEnabled)">
-                            <CheckboxInput @bind-Value="Model.PlayerInvitesEnabled" />
-                        </FormRowFor>
-                    }
-                </fieldset>
-                <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
-            </FormHorizontal>
+                }
+            </fieldset>
+            <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>
         @if (success)
         {

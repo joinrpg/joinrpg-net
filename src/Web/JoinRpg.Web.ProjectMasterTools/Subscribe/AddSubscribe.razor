@@ -2,7 +2,6 @@
 <JoinPanel>
   <Header>Добавление подписки</Header>
   <Body>
-    <FormHorizontal>
   <FormRow Label="Группа">
      <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="@SelectedGroup" SelectedGroupId="@Model.GroupId"/>
   </FormRow>
@@ -33,7 +32,6 @@
 
   <JoinButton Preset="ButtonPreset.Add"  OnClick="PeformSave" /> |
   <JoinButton Preset="ButtonPreset.Cancel" OnClick="OnClose" />
-</FormHorizontal>
 
   </Body>
 </JoinPanel>

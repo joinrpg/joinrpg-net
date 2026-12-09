@@ -50,8 +50,7 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `TypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
-`FormHorizontal` — устаревшая обёртка без собственных стилей (строка формы самодостаточна),
-будет удалена.
+Строка формы (`FormRow`, `FormRowFor`) самодостаточна — обёртка вокруг формы не нужна.
 
 ## Статический SSR
 

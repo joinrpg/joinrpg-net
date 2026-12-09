@@ -35,22 +35,20 @@
         }
 
         <EditForm Model="@form">
-            <FormHorizontal>
-                <FormRow Label="Действие">
-                    <EnumRadioButtonGroup @bind-SelectedValue="form.Action" />
+            <FormRow Label="Действие">
+                <EnumRadioButtonGroup @bind-SelectedValue="form.Action" />
+            </FormRow>
+            <FormRow Label="@CommentLabel">
+                <JoinMarkdownTextArea @bind-Value="form.CommentText" Rows="4" Placeholder="@CommentPlaceholder" />
+                <JoinDescription>@CommentHelp</JoinDescription>
+            </FormRow>
+            @if (form.Action == FinanceModerationAction.Comment)
+            {
+                @* Подтверждение и отклонение игрок видит всегда, скрыть можно только простой комментарий *@
+                <FormRow Label="Только другим мастерам">
+                    <CheckboxInput @bind-Value="form.HideFromPlayer" />
                 </FormRow>
-                <FormRow Label="@CommentLabel">
-                    <JoinMarkdownTextArea @bind-Value="form.CommentText" Rows="4" Placeholder="@CommentPlaceholder" />
-                    <JoinDescription>@CommentHelp</JoinDescription>
-                </FormRow>
-                @if (form.Action == FinanceModerationAction.Comment)
-                {
-                    @* Подтверждение и отклонение игрок видит всегда, скрыть можно только простой комментарий *@
-                    <FormRow Label="Только другим мастерам">
-                        <CheckboxInput @bind-Value="form.HideFromPlayer" />
-                    </FormRow>
-                }
-            </FormHorizontal>
+            }
         </EditForm>
     </ChildContent>
     <FooterContent>

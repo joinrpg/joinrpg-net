@@ -21,20 +21,18 @@
             <JoinPanel>
                 <Header>Бейдж</Header>
                 <Body>
-            <FormHorizontal>
-                <FormRowFor For="@(() => model.Name)">
-                    <JoinTextInput @bind-Value="model.Name" />
-                </FormRowFor>
-                <FormRowFor For="@(() => model.WidthMm)">
-                    <JoinInputNumber @bind-Value="model.WidthMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxWidthMm" ParsingErrorMessage="Укажите ширину бейджа целым числом миллиметров" />
-                </FormRowFor>
-                <FormRowFor For="@(() => model.HeightMm)">
-                    <JoinInputNumber @bind-Value="model.HeightMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxHeightMm" ParsingErrorMessage="Укажите высоту бейджа целым числом миллиметров" />
-                </FormRowFor>
-                <FormRowFor For="@(() => model.BackgroundUrl)">
-                    <JoinTextInput @bind-Value="model.BackgroundUrl" />
-                </FormRowFor>
-            </FormHorizontal>
+            <FormRowFor For="@(() => model.Name)">
+                <JoinTextInput @bind-Value="model.Name" />
+            </FormRowFor>
+            <FormRowFor For="@(() => model.WidthMm)">
+                <JoinInputNumber @bind-Value="model.WidthMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxWidthMm" ParsingErrorMessage="Укажите ширину бейджа целым числом миллиметров" />
+            </FormRowFor>
+            <FormRowFor For="@(() => model.HeightMm)">
+                <JoinInputNumber @bind-Value="model.HeightMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxHeightMm" ParsingErrorMessage="Укажите высоту бейджа целым числом миллиметров" />
+            </FormRowFor>
+            <FormRowFor For="@(() => model.BackgroundUrl)">
+                <JoinTextInput @bind-Value="model.BackgroundUrl" />
+            </FormRowFor>
                 </Body>
             </JoinPanel>
 

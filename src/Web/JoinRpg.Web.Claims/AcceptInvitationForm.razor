@@ -22,24 +22,22 @@
                 }
 
                 <EditForm Model="@model" OnValidSubmit="@HandleSubmit">
-                    <FormHorizontal>
-                        <FormRowFor For="@(() => model.CommentText)">
-                            <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
+                    <FormRowFor For="@(() => model.CommentText)">
+                        <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
+                    </FormRowFor>
+
+                    @if (RequestedSensitiveData.IsAnyRequested())
+                    {
+                        <FormRowFor For="@(() => model.SensitiveDataAllowed)">
+                            <CheckboxInput @bind-Value="model.SensitiveDataAllowed" />
+                            <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
                         </FormRowFor>
+                    }
 
-                        @if (RequestedSensitiveData.IsAnyRequested())
-                        {
-                            <FormRowFor For="@(() => model.SensitiveDataAllowed)">
-                                <CheckboxInput @bind-Value="model.SensitiveDataAllowed" />
-                                <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
-                            </FormRowFor>
-                        }
-
-                        <FormRow>
-                            <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Принять приглашение"
-                                        ProgressLabel="Принимаем..." InProgress="@loading" AutoProgress="false" />
-                        </FormRow>
-                    </FormHorizontal>
+                    <FormRow>
+                        <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Принять приглашение"
+                                    ProgressLabel="Принимаем..." InProgress="@loading" AutoProgress="false" />
+                    </FormRow>
                 </EditForm>
             }
         </Body>

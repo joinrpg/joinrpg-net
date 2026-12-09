@@ -9,48 +9,46 @@
 <JoinEditForm FormName="ProjectRolesListEdit" Model="_model" OnValidSubmit="OnSave">
     <DataAnnotationsValidator />
     <ValidationSummary />
-    <FormHorizontal>
-        <FormRowFor For="@(() => _model.Name)">
-            <JoinTextInput @bind-Value="_model.Name" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.CharacterGroupId)">
-            @* Пусто («все персонажи») и корень — разные вещи: корень включает спецгруппы в сетке, пусто — нет,
-               поэтому оба в списке (ShowEmptyAndRoot), а не сведены в один пункт. *@
-            <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroupId="_model.CharacterGroupId"
-                                          Mode="CharacterGroupSelectorMode.ShowEmptyAndRoot"
-                                          EmptyText="Все персонажи" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.PublicMode)">
-            <CheckboxInput @bind-Value="_model.PublicMode" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.ContactsColumn)">
-            <EnumRadioButtonGroup @bind-SelectedValue="_model.ContactsColumn" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.PlayerAvatar)">
-            <EnumRadioButtonGroup @bind-SelectedValue="_model.PlayerAvatar" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.GroupsColumn)">
-            <EnumRadioButtonGroup @bind-SelectedValue="_model.GroupsColumn" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.GroupsViewMode)">
-            <EnumRadioButtonGroup @bind-SelectedValue="_model.GroupsViewMode" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.ShowRolesFilter)">
-            <EnumRadioButtonGroup @bind-SelectedValue="_model.ShowRolesFilter" />
-        </FormRowFor>
-        <FormRowFor For="@(() => _model.Fields)">
-            <FieldSelector ProjectId="@ProjectId"
-                           SelectedFieldIds="@([.. _model.Fields])"
-                           SelectedFieldIdsChanged="@(ids => _model.Fields = ids)" />
-        </FormRowFor>
-        <br />
-        <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@SaveButtonLabel" Disabled="@_saving" /> |
-        <JoinButton Preset="ButtonPreset.Cancel" OnClick="HandleCancel" Label="Назад к списку" Disabled="@_saving" />
-        @if (!string.IsNullOrEmpty(_error))
-        {
-            <div class="alert alert-danger">@_error</div>
-        }
-    </FormHorizontal>
+    <FormRowFor For="@(() => _model.Name)">
+        <JoinTextInput @bind-Value="_model.Name" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.CharacterGroupId)">
+        @* Пусто («все персонажи») и корень — разные вещи: корень включает спецгруппы в сетке, пусто — нет,
+           поэтому оба в списке (ShowEmptyAndRoot), а не сведены в один пункт. *@
+        <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroupId="_model.CharacterGroupId"
+                                      Mode="CharacterGroupSelectorMode.ShowEmptyAndRoot"
+                                      EmptyText="Все персонажи" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.PublicMode)">
+        <CheckboxInput @bind-Value="_model.PublicMode" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.ContactsColumn)">
+        <EnumRadioButtonGroup @bind-SelectedValue="_model.ContactsColumn" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.PlayerAvatar)">
+        <EnumRadioButtonGroup @bind-SelectedValue="_model.PlayerAvatar" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.GroupsColumn)">
+        <EnumRadioButtonGroup @bind-SelectedValue="_model.GroupsColumn" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.GroupsViewMode)">
+        <EnumRadioButtonGroup @bind-SelectedValue="_model.GroupsViewMode" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.ShowRolesFilter)">
+        <EnumRadioButtonGroup @bind-SelectedValue="_model.ShowRolesFilter" />
+    </FormRowFor>
+    <FormRowFor For="@(() => _model.Fields)">
+        <FieldSelector ProjectId="@ProjectId"
+                       SelectedFieldIds="@([.. _model.Fields])"
+                       SelectedFieldIdsChanged="@(ids => _model.Fields = ids)" />
+    </FormRowFor>
+    <br />
+    <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@SaveButtonLabel" Disabled="@_saving" /> |
+    <JoinButton Preset="ButtonPreset.Cancel" OnClick="HandleCancel" Label="Назад к списку" Disabled="@_saving" />
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="alert alert-danger">@_error</div>
+    }
 </JoinEditForm>
 
 @code {

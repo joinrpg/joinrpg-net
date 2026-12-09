@@ -15,46 +15,44 @@
             return;
         }
         <JoinEditForm FormName="ProjectContractRequirementsSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <FormHorizontal>
-                <ValidationSummary Model="Model" />
-                <DataAnnotationsValidator />
-                <fieldset disabled="@(!Model.HasEditAccess)">
-                    <FormRowFor For="@(() => Model.Telegram)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.Telegram" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.Vkontakte)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.Vkontakte" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.Fio)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.Fio" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.Phone)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.Phone" />
-                    </FormRowFor>
+            <ValidationSummary Model="Model" />
+            <DataAnnotationsValidator />
+            <fieldset disabled="@(!Model.HasEditAccess)">
+                <FormRowFor For="@(() => Model.Telegram)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Telegram" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.Vkontakte)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Vkontakte" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.Fio)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Fio" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.Phone)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Phone" />
+                </FormRowFor>
+                <FormRow>
+                  <h4>Защищенные данные</h4>
+                  Не запрашивайте эти данные, если они вам не абсолютно необходимы (например, для поселения). 
+                </FormRow>
+                <FormRowFor For="@(() => Model.Passport)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Passport" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.RegistrationAddress)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.RegistrationAddress" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.BirthDate)">
+                    <EnumRadioButtonGroup @bind-SelectedValue="Model.BirthDate" />
+                </FormRowFor>
+                @if (RequestsNewSensitiveData)
+                {
                     <FormRow>
-                      <h4>Защищенные данные</h4>
-                      Не запрашивайте эти данные, если они вам не абсолютно необходимы (например, для поселения). 
+                        <JoinAlert Variation="VariationStyleEnum.Warning">
+                            Вы запрашиваете новые защищенные данные. Если игрок ранее давал вам согласие, вам нужно будет запрашивать его снова.
+                        </JoinAlert>
                     </FormRow>
-                    <FormRowFor For="@(() => Model.Passport)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.Passport" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.RegistrationAddress)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.RegistrationAddress" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.BirthDate)">
-                        <EnumRadioButtonGroup @bind-SelectedValue="Model.BirthDate" />
-                    </FormRowFor>
-                    @if (RequestsNewSensitiveData)
-                    {
-                        <FormRow>
-                            <JoinAlert Variation="VariationStyleEnum.Warning">
-                                Вы запрашиваете новые защищенные данные. Если игрок ранее давал вам согласие, вам нужно будет запрашивать его снова.
-                            </JoinAlert>
-                        </FormRow>
-                    }
-                </fieldset>
-                <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
-            </FormHorizontal>
+                }
+            </fieldset>
+            <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>
         @if (success)
         {

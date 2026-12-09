@@ -18,114 +18,112 @@ else
         <DataAnnotationsValidator />
         @* Отступ от вкладок страницы изменения — как был у MVC-формы. *@
         <div style="margin-top: 1em;">
-            <FormHorizontal>
-                @if (errorMessage is not null)
-                {
-                    <div class="text-danger">@errorMessage</div>
-                }
+            @if (errorMessage is not null)
+            {
+                <div class="text-danger">@errorMessage</div>
+            }
 
-                <FormRowFor For="@(() => model.Name)">
-                    <JoinTextInput @bind-Value="model.Name" />
-                </FormRowFor>
+            <FormRowFor For="@(() => model.Name)">
+                <JoinTextInput @bind-Value="model.Name" />
+            </FormRowFor>
 
-                @if (RoomTypeId is null && !model.IsInfinite)
-                {
-                    @* Категория выбирается один раз, при создании: перенос типа в другую категорию
-                       означал бы переселение его жильцов (ADR020, §4). У гостевого типа категорию
-                       всё равно создают автоматически — с именем типа, — но выбирать её нечего (#1945). *@
-                    <FormRowFor For="@(() => model.RoomCategoryChoice)">
-                        <InputRadioGroup @bind-Value="model.RoomCategoryChoice">
+            @if (RoomTypeId is null && !model.IsInfinite)
+            {
+                @* Категория выбирается один раз, при создании: перенос типа в другую категорию
+                   означал бы переселение его жильцов (ADR020, §4). У гостевого типа категорию
+                   всё равно создают автоматически — с именем типа, — но выбирать её нечего (#1945). *@
+                <FormRowFor For="@(() => model.RoomCategoryChoice)">
+                    <InputRadioGroup @bind-Value="model.RoomCategoryChoice">
+                        <div class="radio">
+                            <label>
+                                <InputRadio Value="RoomCategoryChoice.New" id="roomtype-category-new" />
+                                Новая категория комнат
+                            </label>
+                        </div>
+                        <div style="margin-left: 20px;">
+                            @* Поля под радиокнопками сами переключают выбор: иначе выбранное в поле
+                               молча игнорировалось бы при сохранении (#5642). *@
+                            <JoinTextInput @bind-Value="model.NewRoomCategoryName"
+                                           @bind-Value:after="OnNewCategoryNameTyped"
+                                           placeholder="Название категории (если пусто — как у типа)" />
+                        </div>
+                        @if (model.RoomCategories.Count > 0)
+                        {
                             <div class="radio">
                                 <label>
-                                    <InputRadio Value="RoomCategoryChoice.New" id="roomtype-category-new" />
-                                    Новая категория комнат
+                                    <InputRadio Value="RoomCategoryChoice.Existing" id="roomtype-category-existing" />
+                                    Существующая категория — комнаты будут общими с её типами
                                 </label>
                             </div>
                             <div style="margin-left: 20px;">
-                                @* Поля под радиокнопками сами переключают выбор: иначе выбранное в поле
-                                   молча игнорировалось бы при сохранении (#5642). *@
-                                <JoinTextInput @bind-Value="model.NewRoomCategoryName"
-                                               @bind-Value:after="OnNewCategoryNameTyped"
-                                               placeholder="Название категории (если пусто — как у типа)" />
+                                <InputSelect @bind-Value="model.ExistingRoomCategoryId"
+                                             @bind-Value:after="OnExistingCategoryPicked"
+                                             class="form-control" id="roomtype-category-id">
+                                    <option value="">— выберите категорию —</option>
+                                    @foreach (var category in model.RoomCategories)
+                                    {
+                                        <option value="@category.Id">@CategoryTitle(category)</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => model.ExistingRoomCategoryId)" />
                             </div>
-                            @if (model.RoomCategories.Count > 0)
+                        }
+                    </InputRadioGroup>
+                </FormRowFor>
+            }
+            else if (model.RoomCategory is { } roomCategory && !model.IsInfinite)
+            {
+                <FormRow Label="Категория комнат">
+                    <p class="form-control-static">
+                        <span class="roomtype-category">
+                            @roomCategory.Name
+                            @if (roomCategory.TypeNames.Count > 0)
                             {
-                                <div class="radio">
-                                    <label>
-                                        <InputRadio Value="RoomCategoryChoice.Existing" id="roomtype-category-existing" />
-                                        Существующая категория — комнаты будут общими с её типами
-                                    </label>
-                                </div>
-                                <div style="margin-left: 20px;">
-                                    <InputSelect @bind-Value="model.ExistingRoomCategoryId"
-                                                 @bind-Value:after="OnExistingCategoryPicked"
-                                                 class="form-control" id="roomtype-category-id">
-                                        <option value="">— выберите категорию —</option>
-                                        @foreach (var category in model.RoomCategories)
-                                        {
-                                            <option value="@category.Id">@CategoryTitle(category)</option>
-                                        }
-                                    </InputSelect>
-                                    <ValidationMessage For="@(() => model.ExistingRoomCategoryId)" />
-                                </div>
+                                @* Пробел выражением: пробельный текст между тегами Blazor вырезает. *@
+                                @(" ")<span class="text-muted">(комнаты общие с: @string.Join(", ", roomCategory.TypeNames))</span>
                             }
-                        </InputRadioGroup>
-                    </FormRowFor>
-                }
-                else if (model.RoomCategory is { } roomCategory && !model.IsInfinite)
-                {
-                    <FormRow Label="Категория комнат">
-                        <p class="form-control-static">
-                            <span class="roomtype-category">
-                                @roomCategory.Name
-                                @if (roomCategory.TypeNames.Count > 0)
-                                {
-                                    @* Пробел выражением: пробельный текст между тегами Blazor вырезает. *@
-                                    @(" ")<span class="text-muted">(комнаты общие с: @string.Join(", ", roomCategory.TypeNames))</span>
-                                }
-                            </span>
-                            @(" ")<JoinButton Label="Переименовать…"
-                                              Icon="JoinIconType.Edit"
-                                              Size="SizeStyleEnum.ExtraSmall"
-                                              Title="Название категории общее для всех её типов"
-                                              Disabled="@saving"
-                                              AutoProgress="false"
-                                              OnClick="@(_ => RenameCategory(roomCategory))"
-                                              data-action="rename-category" />
-                        </p>
-                    </FormRow>
-                }
-
-                <FormRowFor For="@(() => model.Cost)">
-                    <JoinInputNumber @bind-Value="model.Cost"
-                                     ParsingErrorMessage="Укажите цену за 1 место целым числом" />
-                </FormRowFor>
-
-                <FormRowFor For="@(() => model.IsInfinite)">
-                    <CheckboxInput id="roomtype-infinite" @bind-Value="model.IsInfinite" />
-                </FormRowFor>
-
-                @if (!model.IsInfinite)
-                {
-                    <FormRowFor For="@(() => model.Capacity)">
-                        <JoinInputNumber @bind-Value="model.Capacity"
-                                         ParsingErrorMessage="Укажите количество мест в номере — целое число от 1 до 1000" />
-                    </FormRowFor>
-                }
-
-                <FormRowFor For="@(() => model.IsPlayerSelectable)">
-                    <CheckboxInput @bind-Value="model.IsPlayerSelectable" />
-                </FormRowFor>
-
-                <FormRowFor For="@(() => model.Description)">
-                    <JoinMarkdownTextArea @bind-Value="model.Description" cols="100" />
-                </FormRowFor>
-
-                <FormRow>
-                    <button type="submit" class="btn btn-success" disabled="@saving">@(RoomTypeId is null ? "Добавить" : "Сохранить")</button>
-                    <a href="@ListUri" class="btn btn-default">Назад к списку типов поселения</a>
+                        </span>
+                        @(" ")<JoinButton Label="Переименовать…"
+                                          Icon="JoinIconType.Edit"
+                                          Size="SizeStyleEnum.ExtraSmall"
+                                          Title="Название категории общее для всех её типов"
+                                          Disabled="@saving"
+                                          AutoProgress="false"
+                                          OnClick="@(_ => RenameCategory(roomCategory))"
+                                          data-action="rename-category" />
+                    </p>
                 </FormRow>
-            </FormHorizontal>
+            }
+
+            <FormRowFor For="@(() => model.Cost)">
+                <JoinInputNumber @bind-Value="model.Cost"
+                                 ParsingErrorMessage="Укажите цену за 1 место целым числом" />
+            </FormRowFor>
+
+            <FormRowFor For="@(() => model.IsInfinite)">
+                <CheckboxInput id="roomtype-infinite" @bind-Value="model.IsInfinite" />
+            </FormRowFor>
+
+            @if (!model.IsInfinite)
+            {
+                <FormRowFor For="@(() => model.Capacity)">
+                    <JoinInputNumber @bind-Value="model.Capacity"
+                                     ParsingErrorMessage="Укажите количество мест в номере — целое число от 1 до 1000" />
+                </FormRowFor>
+            }
+
+            <FormRowFor For="@(() => model.IsPlayerSelectable)">
+                <CheckboxInput @bind-Value="model.IsPlayerSelectable" />
+            </FormRowFor>
+
+            <FormRowFor For="@(() => model.Description)">
+                <JoinMarkdownTextArea @bind-Value="model.Description" cols="100" />
+            </FormRowFor>
+
+            <FormRow>
+                <button type="submit" class="btn btn-success" disabled="@saving">@(RoomTypeId is null ? "Добавить" : "Сохранить")</button>
+                <a href="@ListUri" class="btn btn-default">Назад к списку типов поселения</a>
+            </FormRow>
         </div>
     </EditForm>
 

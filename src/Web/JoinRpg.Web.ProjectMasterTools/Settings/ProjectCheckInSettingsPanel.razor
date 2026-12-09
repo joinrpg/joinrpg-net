@@ -16,22 +16,20 @@
             return;
         }
         <JoinEditForm FormName="ProjectCheckInSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <FormHorizontal>
-                <ValidationSummary Model="Model" />
-                <DataAnnotationsValidator />
-                <fieldset disabled="@(!Model.HasEditAccess)">
-                    <FormRowFor For="@(() => Model.InProgress)">
-                        <CheckboxInput @bind-Value="Model.InProgress" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.AllowSecondRoles)">
-                        <CheckboxInput @bind-Value="Model.AllowSecondRoles" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.ShowCheckInBlockersToPlayers)">
-                        <CheckboxInput @bind-Value="Model.ShowCheckInBlockersToPlayers" />
-                    </FormRowFor>
-                </fieldset>
-                <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
-            </FormHorizontal>
+            <ValidationSummary Model="Model" />
+            <DataAnnotationsValidator />
+            <fieldset disabled="@(!Model.HasEditAccess)">
+                <FormRowFor For="@(() => Model.InProgress)">
+                    <CheckboxInput @bind-Value="Model.InProgress" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.AllowSecondRoles)">
+                    <CheckboxInput @bind-Value="Model.AllowSecondRoles" />
+                </FormRowFor>
+                <FormRowFor For="@(() => Model.ShowCheckInBlockersToPlayers)">
+                    <CheckboxInput @bind-Value="Model.ShowCheckInBlockersToPlayers" />
+                </FormRowFor>
+            </fieldset>
+            <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>
         @if (success)
         {

@@ -3,6 +3,13 @@
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
     <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:JoinRpg.Common.WebComponents.FormHorizontal</Target>
+    <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
     <Target>T:JoinRpg.Common.WebComponents.JoinBorderedTable`1</Target>
     <Left>lib/net11.0/JoinRpg.Common.WebComponents.dll</Left>
     <Right>lib/net11.0/JoinRpg.Common.WebComponents.dll</Right>
