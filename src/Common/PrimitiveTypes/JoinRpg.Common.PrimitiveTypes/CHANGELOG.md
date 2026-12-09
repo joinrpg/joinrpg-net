@@ -5,7 +5,7 @@
 ## Не выпущено
 
 ### Добавлено
-- `SendingResult.RetryAfter`: optional минимальная задержка перед следующей попыткой, указанная внешним сервисом.
+- `SendingResult.RetryAfter`: опциональная минимальная задержка перед следующей попыткой, указанная внешним сервисом.
 - `Region` и `MacroRegion`: субрегионы и макрорегионы КогдаИгры (значения равны `sub_region_id` и
   `region_id` справочника kogda-igra.ru и не должны меняться). `RegionMapping.ToMacroRegion()` —
   макрорегион субрегиона, `RegionMapping.GetRegions()` — все субрегионы макрорегиона.

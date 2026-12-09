@@ -1,9 +1,7 @@
 using System.Diagnostics;
-using System.Runtime.ExceptionServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -20,15 +18,7 @@ internal sealed class TelegramSender : ITelegramSender
         ILogger<TelegramSender> logger)
     {
         this.logger = logger;
-        if (options.Value.IsEnabled)
-        {
-            var httpClient = httpClientFactory.CreateClient(TelegramHttpClientFactory.HttpClientName);
-            var clientOptions = new TelegramBotClientOptions($"{options.Value.BotId?.Value}:{options.Value.BotSecret}")
-            {
-                RetryCount = 0,
-            };
-            client = new TelegramBotClient(clientOptions, httpClient);
-        }
+        client = TelegramHttpClientFactory.CreateBotClient(options.Value, httpClientFactory);
     }
 
     public async Task<TelegramSendResult> SendAsync(
@@ -45,49 +35,19 @@ internal sealed class TelegramSender : ITelegramSender
         var stopwatch = Stopwatch.StartNew();
         try
         {
-            var response = await client.SendMessage(
-                new ChatId(message.ChatId.Value),
-                message.Text,
-                parseMode,
-                linkPreviewOptions: message.DisableLinkPreview ? LinkPreviewOptions.Disabled : null,
-                cancellationToken: cancellationToken);
-            return new TelegramSendSucceeded(response.MessageId);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (OperationCanceledException exception)
-        {
-            return Failure(TelegramErrorMapper.FromTransportException(exception));
-        }
-        catch (ApiRequestException exception)
-        {
-            return Failure(TelegramErrorMapper.FromApiException(exception));
-        }
-        catch (RequestException exception) when (
-            exception.InnerException is OperationCanceledException && cancellationToken.IsCancellationRequested)
-        {
-            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
-            throw;
-        }
-        catch (RequestException exception) when (
-            exception.InnerException is OperationCanceledException or HttpRequestException or TimeoutException)
-        {
-            return Failure(TelegramErrorMapper.FromTransportException(exception.InnerException));
-        }
-        catch (RequestException exception) when (exception.HttpStatusCode is null && exception.InnerException is not null)
-        {
-            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
-            throw;
-        }
-        catch (RequestException exception)
-        {
-            return Failure(TelegramErrorMapper.FromRequestException(exception));
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
-        {
-            return Failure(TelegramErrorMapper.FromTransportException(exception));
+            return await TelegramErrorMapper.ExecuteAsync<TelegramSendResult>(
+                async () =>
+                {
+                    var response = await client.SendMessage(
+                        new ChatId(message.ChatId.Value),
+                        message.Text,
+                        parseMode,
+                        linkPreviewOptions: message.DisableLinkPreview ? LinkPreviewOptions.Disabled : null,
+                        cancellationToken: cancellationToken);
+                    return new TelegramSendSucceeded(response.MessageId);
+                },
+                Failure,
+                cancellationToken);
         }
         finally
         {
