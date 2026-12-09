@@ -49,6 +49,8 @@ public static class Startup
 
         builder.Services
             .AddJoinIdentity()
+            .AddJoinRecaptcha(builder.Configuration)
+            .AddJoinAccountRegistration()
             .AddJoinBlobStorage()
             .AddJoinNotificationLayerServices()
             .AddNotificationsDal(builder.Configuration, builder.Environment)

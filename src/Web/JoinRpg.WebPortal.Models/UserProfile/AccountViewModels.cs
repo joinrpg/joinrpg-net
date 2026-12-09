@@ -48,37 +48,6 @@ public class LoginViewModel
     public string ReturnUrl { get; set; }
 }
 
-public class RegisterViewModel
-{
-    [Required(ErrorMessage = "Поле Email обязательно для заполнения")]
-    [EmailAddress]
-    [Display(Name = "Email")]
-    public string Email { get; set; }
-
-    [Required(ErrorMessage = "Поле Пароль обязательно для заполнения")]
-    [StringLength(100,
-        ErrorMessage = "{0} должен быть не короче {2} символов",
-        MinimumLength = 8)]
-    [DataType(DataType.Password)]
-    [Display(Name = "Пароль")]
-    public string Password { get; set; }
-
-    [DataType(DataType.Password)]
-    [Display(Name = "Еще раз?")]
-    [Compare("Password", ErrorMessage = "Пароли не совпадают")]
-    public string ConfirmPassword { get; set; }
-
-    [BooleanRequired(ErrorMessage = "Согласитесь с правилами, чтобы продолжить")]
-    [Display(Name = "Согласен с правилами")]
-    public bool RulesApproved { get; set; }
-
-    [Editable(false)]
-    public string RecaptchaPublicKey { get; set; }
-
-    [Editable(false)]
-    public bool IsRecaptchaConfigured { get; set; }
-}
-
 public class ResetPasswordViewModel
 {
     [Required]

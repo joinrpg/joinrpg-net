@@ -47,14 +47,13 @@ public static class IdentityConfigurator
     }
 
     /// <summary>
-    /// Регистрация по email/паролю (<see cref="AccountRegistrationService"/>). Ссылку из письма
-    /// подтверждения строит хост: у Portal и IdPortal разные адреса страницы подтверждения.
+    /// Регистрация по email/паролю (<see cref="AccountRegistrationService"/>). Ссылка из письма
+    /// подтверждения ведёт на IdPortal (<c>JoinRpgHostNames:IdHost</c>) из любого хоста.
     /// </summary>
-    public static IServiceCollection AddJoinAccountRegistration<TLinkBuilder>(this IServiceCollection services)
-        where TLinkBuilder : class, IEmailConfirmationLinkBuilder
+    public static IServiceCollection AddJoinAccountRegistration(this IServiceCollection services)
     {
         return services
-            .AddScoped<IEmailConfirmationLinkBuilder, TLinkBuilder>()
+            .AddScoped<IEmailConfirmationLinkBuilder, EmailConfirmationLinkBuilder>()
             .AddScoped<AccountRegistrationService>();
     }
 
