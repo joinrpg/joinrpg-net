@@ -6,4 +6,4 @@
     ViewBag.Title = "Горячие роли";
 }
 @* Тело сетки строит остров ProjectRoleGrid в классическом режиме с фильтром HotRolesOnly. *@
-@(await Html.RenderComponentAsync<ProjectRoleGrid>(RenderMode.WebAssembly, new { Model.ProjectId, ClassicGroupId = Model.GridGroupId, HotRolesOnly = true }))
+@(await Html.RenderComponentAsync<ProjectRoleGrid>(RenderMode.WebAssemblyPrerendered, new { Model.ProjectId, ClassicGroupId = Model.GridGroupId, HotRolesOnly = true }))

@@ -33,6 +33,7 @@ public class ListOperationsButtonsTest
         public Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds)
             => UriFor($"stickers/{characterIds.Count}");
 
+        public Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) => UriFor("edit-grid");
         public Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) => UriFor("print-grid");
         public Uri GetClassicRoleGridPrintUri(ProjectIdentification projectId, CharacterGroupIdentification? groupId, bool hotOnly) => UriFor("print-classic-grid");
 

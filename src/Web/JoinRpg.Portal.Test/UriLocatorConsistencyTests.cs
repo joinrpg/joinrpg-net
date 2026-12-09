@@ -109,6 +109,7 @@ public class UriLocatorConsistencyTests(IntegrationTestPortalFactory factory)
         ["GetPrintBadgesUri", (Func<IProjectUriLocator, Uri>)(l => l.GetPrintBadgesUri(ProjectId, [CharId, new(ProjectId, 1000), new(ProjectId, 1358)]))],
         ["GetPrintHandoutUri", (Func<IProjectUriLocator, Uri>)(l => l.GetPrintHandoutUri(ProjectId, [CharId, new(ProjectId, 1000), new(ProjectId, 1358)]))],
         ["GetPrintStickersUri", (Func<IProjectUriLocator, Uri>)(l => l.GetPrintStickersUri(ProjectId, [CharId, new(ProjectId, 1000), new(ProjectId, 1358)]))],
+        ["GetRoleGridEditUri", (Func<IProjectUriLocator, Uri>)(l => l.GetRoleGridEditUri(RolesListId))],
         ["GetRoleGridPrintUri", (Func<IProjectUriLocator, Uri>)(l => l.GetRoleGridPrintUri(RolesListId))],
         ["GetClassicRoleGridPrintUri", (Func<IProjectUriLocator, Uri>)(l => l.GetClassicRoleGridPrintUri(ProjectId, GroupId, hotOnly: false))],
         ["GetClassicRoleGridPrintUri hot", (Func<IProjectUriLocator, Uri>)(l => l.GetClassicRoleGridPrintUri(ProjectId, GroupId, hotOnly: true))],
