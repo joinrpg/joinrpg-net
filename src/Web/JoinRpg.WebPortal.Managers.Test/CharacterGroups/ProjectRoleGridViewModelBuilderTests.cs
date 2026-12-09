@@ -321,6 +321,59 @@ public class ProjectRoleGridViewModelBuilderTests
     }
 
     [Fact]
+    public void Build_DeletedField_ColumnStaysAndWarningForMaster()
+    {
+        // #6407: выключенное поле остаётся колонкой, пока его не уберут из настроек, но мастер должен об этом узнать.
+        var character = _mock.CreateCharacter("Вася");
+        var deleted = _mock.AddField(f =>
+        {
+            f.FieldName = "Удалённое";
+            f.FieldBoundTo = FieldBoundTo.Character;
+            f.IsActive = false;
+        });
+        // Не PublicFieldInfo: поля, созданные без сущности, пропадают при пересборке метаданных в AddField.
+        var field = _mock.AddField(f =>
+        {
+            f.FieldName = "Живое";
+            f.FieldBoundTo = FieldBoundTo.Character;
+        });
+
+        var result = BuildGrid(Config(fields: [deleted.Id, field.Id]), [character]);
+
+        result.FieldColumnNames.ShouldBe(["Удалённое", field.Name]);
+        result.Rows.ShouldHaveSingleItem().ShouldBeOfType<ProjectRoleGridCharacterRowViewModel>()
+            .FieldValues.Count.ShouldBe(2);
+        result.DeletedFieldNames.ShouldBe(["Удалённое"]);
+    }
+
+    [Fact]
+    public void Build_DeletedField_NoWarningForNonMaster()
+    {
+        var character = _mock.CreateCharacter("Вася");
+        var deleted = _mock.AddField(f => f.IsActive = false);
+
+        var result = BuildGrid(Config(fields: [deleted.Id]), [character], canViewPrivate: false);
+
+        result.FieldColumnNames.ShouldHaveSingleItem();
+        result.DeletedFieldNames.ShouldNotBeNull().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Build_PermanentlyDeletedField_DoesNotFail()
+    {
+        // #6407: поле, которое ни разу не заполняли, удалялось из БД насовсем — сетка падала с 500.
+        // Теперь поле из сетки помечается использованным, но в старых сетках такие ссылки остались.
+        var character = _mock.CreateCharacter("Вася");
+        var missing = new ProjectFieldIdentification(_mock.ProjectInfo.ProjectId, 100500);
+
+        var result = BuildGrid(Config(fields: [missing]), [character]);
+
+        result.FieldColumnNames.ShouldBeEmpty();
+        // Колонки нет — и предупреждать «продолжает показываться» не о чем.
+        result.DeletedFieldNames.ShouldNotBeNull().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Build_UserLinkField_ShowsUsersNotRawIds()
     {
         // ADR017: значение поля — id через запятую, DisplayString отдаёт их как есть.

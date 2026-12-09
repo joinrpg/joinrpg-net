@@ -5,6 +5,8 @@
 @inject ILogger<ProjectRolesListEditForm> Logger
 @inject IProjectRolesListClient Client
 @inject NavigationManager NavigationManager
+@inject IProjectFieldsClient FieldsClient
+@inject SelectorListCache Cache
 
 <JoinEditForm FormName="ProjectRolesListEdit" Model="_model" OnValidSubmit="OnSave">
     <DataAnnotationsValidator />
@@ -41,6 +43,13 @@
         <FieldSelector ProjectId="@ProjectId"
                        SelectedFieldIds="@([.. _model.Fields])"
                        SelectedFieldIdsChanged="@(ids => _model.Fields = ids)" />
+        @if (_model.PublicMode && NonPublicSelectedFieldNames is { Count: > 0 } nonPublicNames)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Warning">
+                Поля @string.Join(", ", nonPublicNames.Select(n => $"«{n}»")) не публичные, но сетка публичная:
+                их значения увидит любой посетитель.
+            </JoinAlert>
+        }
     </FormRowFor>
     <br />
     <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@SaveButtonLabel" Disabled="@_saving" /> |
@@ -71,15 +80,28 @@
     private bool _saving = false;
     private string? _error = null;
 
+    /// <summary>
+    /// Поля проекта — тот же кешированный список, что у <see cref="FieldSelector"/>. В нём и удалённые: сетка
+    /// показывает их, пока их не уберут вручную, поэтому проверяем и их видимость.
+    /// </summary>
+    private ProjectFieldDto[]? _fields;
+
     private string SaveButtonLabel => IsEditMode ? "Сохранить изменения" : "Создать сетку";
 
-    protected override void OnParametersSet()
+    private IReadOnlyList<string>? NonPublicSelectedFieldNames => _fields?
+        .Where(f => _model.Fields.Contains(f.FieldId) && f.Visibility != ProjectFieldVisibility.Public)
+        .Select(f => f.Name)
+        .ToList();
+
+    protected override async Task OnParametersSetAsync()
     {
-        base.OnParametersSet();
+        await base.OnParametersSetAsync();
         if (Model != null)
         {
             _model = Model;
         }
+        _fields ??= [.. await Cache.GetOrLoad<ProjectFieldDto>($"project-fields:{ProjectId.Value}",
+            async () => await FieldsClient.GetProjectFields(ProjectId))];
     }
 
     private async Task OnSave()

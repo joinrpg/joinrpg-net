@@ -25,7 +25,7 @@
                     Label=""
                     Title="Удалить"
                     AutoConfirm="true"
-                    AutoConfirmMessage="@($"Удалить поле «{Item.Name}»?")"
+                    AutoConfirmMessage="@DeleteConfirmMessage"
                     OnClick="DeleteAsync" />
     }
     else
@@ -60,6 +60,11 @@
     public IList<GameFieldListItemViewModel> AllItems { get; set; } = null!;
 
     private string? errorMessage;
+
+    private string DeleteConfirmMessage => Item.UsedInRolesLists.Count == 0
+        ? $"Удалить поле «{Item.Name}»?"
+        : $"Поле «{Item.Name}» выбрано в сетках ролей: {string.Join(", ", Item.UsedInRolesLists.Select(n => $"«{n}»"))}. "
+          + "Оно продолжит показываться в них, пока его не уберут в настройках сетки. Удалить поле?";
 
     private async Task DeleteAsync(ButtonClickEventArgs args)
     {

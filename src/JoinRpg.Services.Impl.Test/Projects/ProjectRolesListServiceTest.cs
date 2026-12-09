@@ -83,4 +83,33 @@ public class ProjectRolesListServiceTest : ProjectMetadataServiceTestBase
 
         mock.Project.Details.DefaultProjectRolesList.ShouldNotBeNull().Name.ShouldBe("Первая");
     }
+
+    /// <summary>
+    /// #6407: поле из сетки нельзя удалить окончательно — иначе сетка молча теряет колонку.
+    /// </summary>
+    [Fact]
+    public async Task CreateAsync_MarksFieldsAsUsed()
+    {
+        var field = mock.AddField(_ => { });
+        var other = mock.AddField(_ => { });
+
+        await CreateService().CreateAsync(new DomainTypes.ProjectMetadata.ProjectRolesList(ProjectId, "Сетка", [field.Id], RolesGridGroupsViewMode.None));
+
+        mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId).WasEverUsed.ShouldBeTrue();
+        mock.Project.ProjectFields.Single(f => f.ProjectFieldId == other.Id.ProjectFieldId).WasEverUsed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task UpdateAsync_MarksAddedFieldsAsUsed()
+    {
+        var id = AddRolesList("Сетка");
+        var field = mock.AddField(_ => { });
+
+        await CreateService().UpdateAsync(
+            new DomainTypes.ProjectMetadata.ProjectRolesList(ProjectId, "Сетка", [field.Id], RolesGridGroupsViewMode.None)
+            with
+            { ProjectRolesListId = id });
+
+        mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId).WasEverUsed.ShouldBeTrue();
+    }
 }

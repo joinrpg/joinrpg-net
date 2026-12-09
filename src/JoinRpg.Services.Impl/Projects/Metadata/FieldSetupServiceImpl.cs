@@ -118,6 +118,13 @@ internal class FieldSetupServiceImpl(
                     DeleteFieldVariantValueImpl(ctx, fieldValueVariant);
                 }
 
+                // Поле из сетки ролей окончательно не удаляем: сетка показывает его, пока его не уберут из
+                // настроек (#6407). Сетки, сохранённые до этого правила, ещё не пометили поле использованным.
+                if (ctx.Project.ProjectRolesLists.Any(l => l.FieldIds.Contains(field.ProjectFieldId)))
+                {
+                    field.WasEverUsed = true;
+                }
+
                 // Использованное поле не удаляется, а выключается — отметка показывает когда и кем
                 ctx.MarkChanged(field);
 
