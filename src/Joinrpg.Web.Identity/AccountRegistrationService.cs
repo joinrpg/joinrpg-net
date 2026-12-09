@@ -49,7 +49,7 @@ public class AccountRegistrationService(
         var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
         // Письмо — plain text, поэтому ссылку не HTML-кодируем: иначе & превратится в &amp;
-        var callbackUrl = linkBuilder.BuildConfirmEmailLink(user.Id, code, returnUrl);
+        var callbackUrl = linkBuilder.BuildConfirmEmailLink(new UserIdentification(user.Id), code, returnUrl);
 
         await emailService.ConfirmEmail(user, callbackUrl);
     }
@@ -58,9 +58,9 @@ public class AccountRegistrationService(
     /// Подтверждает email по коду из письма. Код может быть в Base64Url (письма с общего сервиса)
     /// или сырым токеном Identity (письма, отправленные Portal раньше) — принимаем оба.
     /// </summary>
-    public async Task<bool> ConfirmEmailAsync(int userId, string code)
+    public async Task<bool> ConfirmEmailAsync(UserIdentification userId, string code)
     {
-        var user = await userManager.FindByIdAsync(userId.ToString());
+        var user = await userManager.FindByIdAsync(userId.Value.ToString());
         if (user is null)
         {
             logger.LogWarning("Подтверждение email для несуществующего пользователя {userId}", userId);

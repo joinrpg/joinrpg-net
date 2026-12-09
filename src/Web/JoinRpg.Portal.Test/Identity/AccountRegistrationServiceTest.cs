@@ -1,5 +1,6 @@
 using System.Text;
 using Joinrpg.Web.Identity;
+using JoinRpg.Common.PrimitiveTypes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -43,7 +44,7 @@ public class AccountRegistrationServiceTest
         user.ShouldBe(created.User);
         url.ShouldNotContain("&amp;");
         var link = FakeLinkBuilder.Parse(url);
-        link.UserId.ShouldBe(created.User.Id);
+        link.UserId.ShouldBe(new UserIdentification(created.User.Id));
         link.ReturnUrl.ShouldBe("/game/1?tab=claims");
         Should.NotThrow(() => WebEncoders.Base64UrlDecode(link.Code));
     }
@@ -55,7 +56,7 @@ public class AccountRegistrationServiceTest
         var created = (RegistrationResult.Created)await service.RegisterAsync("new-player@example.com", Password, returnUrl: null);
         var link = FakeLinkBuilder.Parse(emails.ConfirmEmails.ShouldHaveSingleItem().CallbackUrl);
 
-        var confirmed = await service.ConfirmEmailAsync(created.User.Id, link.Code);
+        var confirmed = await service.ConfirmEmailAsync(link.UserId, link.Code);
 
         confirmed.ShouldBeTrue();
         created.User.EmaiLConfirmed.ShouldBeTrue();
@@ -68,7 +69,7 @@ public class AccountRegistrationServiceTest
         var (service, store, _) = Create();
         var token = await store.UserManager.GenerateEmailConfirmationTokenAsync(store.ExistingUser);
 
-        var confirmed = await service.ConfirmEmailAsync(store.ExistingUser.Id, token);
+        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(store.ExistingUser.Id), token);
 
         confirmed.ShouldBeTrue();
         store.ExistingUser.EmaiLConfirmed.ShouldBeTrue();
@@ -82,7 +83,7 @@ public class AccountRegistrationServiceTest
         var (service, store, _) = Create(new FixedTokenProvider());
         Should.NotThrow(() => WebEncoders.Base64UrlDecode(FixedTokenProvider.Token));
 
-        var confirmed = await service.ConfirmEmailAsync(store.ExistingUser.Id, FixedTokenProvider.Token);
+        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(store.ExistingUser.Id), FixedTokenProvider.Token);
 
         confirmed.ShouldBeTrue();
         store.ExistingUser.EmaiLConfirmed.ShouldBeTrue();
@@ -95,7 +96,7 @@ public class AccountRegistrationServiceTest
         var token = await store.UserManager.GenerateEmailConfirmationTokenAsync(store.ExistingUser);
         var wrongToken = token == "000000" ? "111111" : "000000";
 
-        var confirmed = await service.ConfirmEmailAsync(store.ExistingUser.Id, WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(wrongToken)));
+        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(store.ExistingUser.Id), WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(wrongToken)));
 
         confirmed.ShouldBeFalse();
         store.ExistingUser.EmaiLConfirmed.ShouldBeFalse();
@@ -106,7 +107,7 @@ public class AccountRegistrationServiceTest
     {
         var (service, _, _) = Create();
 
-        var confirmed = await service.ConfirmEmailAsync(userId: 999, "MTIzNDU2");
+        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(999), "MTIzNDU2");
 
         confirmed.ShouldBeFalse();
     }
@@ -164,18 +165,18 @@ public class AccountRegistrationServiceTest
     {
         private const string Prefix = "https://portal.test/Account/ConfirmEmail?";
 
-        public string BuildConfirmEmailLink(int userId, string code, string? returnUrl)
+        public string BuildConfirmEmailLink(UserIdentification userId, string code, string? returnUrl)
         {
-            var url = $"{Prefix}userId={userId}&code={code}";
+            var url = $"{Prefix}userId={userId.Value}&code={code}";
             return returnUrl is null ? url : $"{url}&returnUrl={Uri.EscapeDataString(returnUrl)}";
         }
 
-        public static (int UserId, string Code, string? ReturnUrl) Parse(string url)
+        public static (UserIdentification UserId, string Code, string? ReturnUrl) Parse(string url)
         {
             url.ShouldStartWith(Prefix);
             var query = QueryHelpers.ParseQuery(url[Prefix.Length..]);
             return (
-                int.Parse(query["userId"].ToString()),
+                new UserIdentification(int.Parse(query["userId"].ToString())),
                 query["code"].ToString(),
                 query.TryGetValue("returnUrl", out var returnUrl) ? returnUrl.ToString() : null);
         }
