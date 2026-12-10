@@ -308,7 +308,7 @@ internal static class ProjectRoleGridViewModelBuilder
             return null;
         }
 
-        // Ссылки на соцсети уже собраны в UserInfo (там же, где их строит репозиторий,
+        // Ссылки на соцсети уже собраны в профиле (там же, где их строит репозиторий,
         // а в тестах — UserInfoTestExtensions), поэтому здесь ничего разбирать не надо.
         // Email — непубличный контакт, показывается только в режиме All.
         // Нет ни одного контакта — null (см. PlayerCellViewModel.Contacts).

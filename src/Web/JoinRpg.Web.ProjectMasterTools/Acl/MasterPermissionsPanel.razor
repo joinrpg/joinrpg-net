@@ -13,21 +13,19 @@
     <Header>Права доступа</Header>
     <Body>
         <JoinEditForm FormName="MasterPermissions" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
-            <FormHorizontal>
-                @* @key: после сохранения модель перечитывается, а CheckboxInput берёт значение только при создании. *@
-                <MasterPermissionFields @key="Model" Permissions="Model.Permissions" />
+            @* @key: после сохранения модель перечитывается, а CheckboxInput берёт значение только при создании. *@
+            <MasterPermissionFields @key="Model" Permissions="Model.Permissions" />
 
-                <FormRow>
-                    @if (Model.IsFormerMaster)
-                    {
-                        <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="Вернуть в мастера" />
-                    }
-                    else
-                    {
-                        <JoinButton Preset="ButtonPreset.Save" Submit="true" />
-                    }
-                </FormRow>
-            </FormHorizontal>
+            <FormRow>
+                @if (Model.IsFormerMaster)
+                {
+                    <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="Вернуть в мастера" />
+                }
+                else
+                {
+                    <JoinButton Preset="ButtonPreset.Save" Submit="true" />
+                }
+            </FormRow>
         </JoinEditForm>
     </Body>
 </JoinPanel>

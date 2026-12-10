@@ -9,7 +9,19 @@
     {
         <JoinButton Disabled="true" Label="@CountString" />
     }
-    <JoinButton Link="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
+    @if (ExportWithoutPersonalDataUri is not null)
+    {
+        <JoinButtonGroup>
+            <JoinButton Link="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
+            <JoinDropdownButton AriaLabel="Другие варианты выгрузки" Split="true">
+                <JoinMenuItem Href="@ExportWithoutPersonalDataUri" Icon="JoinIconType.Download" Label="Скачать в Excel (без персональных данных)" />
+            </JoinDropdownButton>
+        </JoinButtonGroup>
+    }
+    else
+    {
+        <JoinButton Link="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
+    }
     @if (ProjectId is not null)
     {
         @if (ShowCreateCharacter)
@@ -61,4 +73,8 @@
     /// <summary>Ссылка на выгрузку в Excel: строится от текущего запроса с его фильтрами, поэтому её даёт страница.</summary>
     [Parameter, EditorRequired]
     public string ExportUri { get; set; } = null!;
+
+    /// <summary>Та же выгрузка без персональных данных игроков. Не задана — пункта в меню нет.</summary>
+    [Parameter]
+    public string? ExportWithoutPersonalDataUri { get; set; }
 }

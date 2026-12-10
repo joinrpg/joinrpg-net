@@ -19,7 +19,7 @@ internal class ClaimInfoRepository(
 {
     public async Task<ClaimInfo?> GetClaimInfoOrDefault(ClaimIdentification claimId)
         => await GetClaimInCharacterOrDefault(claimId) is { } claim
-            ? new ClaimInfo(claim, await userRepository.GetRequiredUserInfo(claim.Claim.PlayerId))
+            ? new ClaimInfo(claim, await userRepository.GetRequiredUserInfoExtended(claim.Claim.PlayerId))
             : null;
 
     public async Task<ClaimInCharacter?> GetClaimInCharacterOrDefault(ClaimIdentification claimId)

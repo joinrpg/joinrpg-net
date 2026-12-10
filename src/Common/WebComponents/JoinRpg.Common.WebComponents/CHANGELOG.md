@@ -4,7 +4,18 @@
 
 ## Не выпущено
 
+### Ломающие изменения
+- Удалён устаревший `FormHorizontal` — обёртка без собственных стилей: строка формы (`FormRow`, `FormRowFor`) самодостаточна, её отрицательные margin ±15px и выравнивание подписи вправо (раньше давал `.form-horizontal`) заданы в ней самой. Переход: уберите `<FormHorizontal>` вокруг содержимого формы, само содержимое оставьте как есть; если у вас есть свои стили по классу `join-form-horizontal`, перенесите их на свой контейнер. ([#6145](https://github.com/joinrpg/joinrpg-net/issues/6145), [#6399](https://github.com/joinrpg/joinrpg-net/issues/6399))
+- `JoinPanelWithList<TItem>` заменён на `JoinItemListPanel<TItem>` — карточку списка правил: в шапке название (`Header`, обязательный), счётчик записей и действия (`HeaderActions`); под ней пояснение (`Description`); строку компонент раскладывает сам — `ItemContent` слева, `ItemActions` справа. Новое: `AddForm` — форма добавления первой строкой списка, `EmptyContent` — заглушка пустого списка (по умолчанию «Список пуст»), `ReadOnlyReason` — плашка «только просмотр» вместо всех действий, `ItemKey` — `@key` строки. Пока рендерер не интерактивен (пререндер до загрузки WebAssembly), кнопки действий неактивны (обёрнуты в `<fieldset disabled>`), ссылки работают; поэтому компонент — для интерактивных островов, в статическом SSR кнопки действий не заработают. Отступ сверху и снизу — 20px. Оформление — собственный scoped CSS, классы Bootstrap 3 (`panel`, `list-group`) не используются. Переход: `JoinPanelWithList` → `JoinItemListPanel`, `Body` → `Description` (кнопку «Добавить» — в `HeaderActions`), `ItemTemplate` → `ItemContent` + `ItemActions`, `Variation` удалён; вместо неактивных кнопок без прав — `ReadOnlyReason`. ([#6130](https://github.com/joinrpg/joinrpg-net/issues/6130))
+- Удалены `JoinTableSimple` и `JoinBorderedTable<TItem>` — заменены на `JoinTable` и `JoinItemsTable<TItem>` с настройками `Bordered`/`Hover`/`Responsive` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). Переход: `JoinTableSimple` → `JoinTable` (имена параметров совпадают); `JoinBorderedTable` → `JoinItemsTable` + `Bordered="true" Hover="true"`, содержимое `HeadContent` без обёртки `<tr>` — в `TableHeader`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
+
 ### Добавлено
+- `JoinEditForm`: параметр `Static` — режим статической SSR-формы: содержимое рендерится без гейта
+  интерактивности, имя поля — полный путь привязки (`Input.Email`, как у `InputText`; по нему
+  связывает поля `[SupplyParameterFromForm]`), `method="post"` принудительно. ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
+- `JoinTextInput`: параметр `Type` — тип поля (enum `TextInputType`: `Text`/`Email`/`Password`/`Hidden`,
+  по умолчанию `Text`). ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
+- `JoinTable` — таблица с настройками `Bordered`, `Hover`, `Responsive` (прокрутка широкой таблицы); `JoinItemsTable<TItem>` — таблица по коллекции: `Items`, `ItemTemplate`, `EmptyContent`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
 - `RegionBadge` — бейдж региона КогдаИгры (`Region` из PrimitiveTypes): короткое имя («СПб»),
   полное имя — в подсказке. Имена для показа отдельно — `RegionDisplay`: `GetName()` — полное имя
   региона или имя макрорегиона, `GetShortName()` — короткое имя региона.
@@ -12,7 +23,28 @@
   замена Bootstrap 3 класса `help-block`. ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
 
 ### Изменено
+- `JoinMoveControl`: пока рендерер не интерактивен (пререндер до загрузки WebAssembly), кнопки перемещения неактивны — раньше они выглядели рабочими, но нажатие ничего не делало.
+- `JoinTextInput`: `[Required]` на свойстве из `ValueExpression` (`@bind-Value`) делает поле обязательным
+  так же, как параметр `Required="true"`: рендерятся `data-val-*` и span сообщения (клиентская валидация
+  jquery.validate.unobtrusive), сообщение — `ErrorMessage` (или ресурс) атрибута, если задан, иначе `RequiredMessage`.
+  `[Required(AllowEmptyStrings = true)]` поле обязательным не делает.
+  Обязательное поле также получает `aria-required="true"` — его читает экранный диктор (`data-val-*` он
+  не читает), расставлять атрибут вручную больше не нужно; явно переданный `aria-required` побеждает.
+  Нативный `required` не ставится — браузерная валидация подменила бы сообщения формы. Переход: если
+  `[Required]` на модели формальный и поле на деле можно не заполнять, уберите атрибут. ([#6424](https://github.com/joinrpg/joinrpg-net/issues/6424))
+- `JoinIcon` и тег-хелпер `<join-icon />`, `JoinMessageIcon` (иконка `JoinMessageDialog`), `JoinUserLinkEditor`: цвета больше не берутся из классов Bootstrap 3 (`text-*`, `btn-*`) — они в CSS пакета (палитра `variations.css`, новый фасет `--join-variation-*-text`), компоненты работают без Bootstrap и выглядят как прежде. Исключение — страницы без Bootstrap (например, печатные): раньше цветные иконки (`Approve`, `Decline`, `MandatoryStar`, `RecommendedStar`) там были чёрными, теперь они цветные. `join-icons.css` теперь требует `variations.css` (`join-components.css` подключает оба). Переход: если у вас есть свои стили по старым классам, поправьте селекторы: `.join-icon.text-*` → `.join-icon--success`, `.join-icon--danger` и т.д.; `.join-message-icon.btn-*` → `.join-message-icon--info`/`--success`/`--warning`/`--danger`; `.text-danger` ошибки `JoinUserLinkEditor` → `.join-user-link-editor-error`. ([#6147](https://github.com/joinrpg/joinrpg-net/issues/6147))
+- Аккуратный вид без Bootstrap ([#6147](https://github.com/joinrpg/joinrpg-net/issues/6147)):
+  `EnumRadioButtonGroup` — варианты разведены отступами, подпись варианта жирная (значения Bootstrap 3 для `label` и `input[type=radio]`);
+  `FormRow`, `FormRowFor` — шрифт строки задан явно, 14px и line-height 1.42857 (как body в Bootstrap 3), поэтому подписи
+  не распадаются на несколько строк при базовом шрифте 16px; `JoinTextArea` — у счётчика длины нижний отступ 5px;
+  `UserLink` в режиме `ShowAsPrivate` подсвечивается собственным классом `join-user--private` вместо `world-object-hidden`
+  из стилей портала (цвет тот же) — если вы стилизовали приватную ссылку по `world-object-hidden`, поправьте селектор;
+  `HelpLink` — отступ текста от иконки задан margin'ом вместо `&nbsp;`, пробел больше не подчёркивается.
+- `JoinPager`: разметка больше не использует классы Bootstrap 3 (`pagination`, `active`, `disabled`) — оформление в собственном scoped CSS, компонент работает без Bootstrap и выглядит как прежде (значения перенесены из Bootstrap 3). Переход: если у вас есть свои стили по `.pagination`, `li.active` или `li.disabled` переключателя — поправьте селекторы на `.join-pager`, `.join-pager__item--active`, `.join-pager__item--disabled`. ([#6133](https://github.com/joinrpg/joinrpg-net/issues/6133))
+- `FormRow`, `FormRowFor`: разметка больше не использует классы Bootstrap 3 (`form-group`, `col-md-*`, `control-label`) — сетка строки и оформление подписи в собственном scoped CSS, компоненты работают без Bootstrap. Строка самодостаточна: отрицательные margin ±15px и выравнивание подписи вправо (раньше давал `.form-horizontal`) заданы в ней самой, обёртка не нужна. ([#6143](https://github.com/joinrpg/joinrpg-net/issues/6143), [#6144](https://github.com/joinrpg/joinrpg-net/issues/6144))
+- `JoinRpgTimePicker`: поле больше не получает Bootstrap-класс `form-control` (оформление — собственный scoped CSS, компонент работает без Bootstrap). ([#6141](https://github.com/joinrpg/joinrpg-net/issues/6141))
 - `EnumRadioButtonGroup`, `FormRow`, `FormRowFor`, `JoinMarkdownTextArea`: пояснения больше не получают Bootstrap-класс `help-block` — рендерятся через `JoinDescription` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
+- `JoinTextArea`: поле больше не получает Bootstrap-класс `form-control`, счётчик длины — классы `text-muted small` (оформление — собственный scoped CSS, компонент работает без Bootstrap). `JoinMarkdownTextArea` через него тоже больше не зависит от Bootstrap. ([#6135](https://github.com/joinrpg/joinrpg-net/issues/6135), [#6139](https://github.com/joinrpg/joinrpg-net/issues/6139))
 
 ## 2026.9.786 — 2026-11-25
 

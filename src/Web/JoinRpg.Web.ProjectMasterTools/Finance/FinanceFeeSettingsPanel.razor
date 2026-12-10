@@ -39,7 +39,7 @@
         else
         {
             <p>Изменение взноса не влияет на уже оплаченные заявки. Возможно удалить только взнос, который еще не вступил в силу.</p>
-            <JoinTableSimple>
+            <JoinTable>
                 <TableHeader>
                     <th>Размер взноса</th>
                     @if (model.PreferentialFeeEnabled)
@@ -71,7 +71,7 @@
                         </tr>
                     }
                 </TableBody>
-            </JoinTableSimple>
+            </JoinTable>
         }
 
         @if (CanEdit)

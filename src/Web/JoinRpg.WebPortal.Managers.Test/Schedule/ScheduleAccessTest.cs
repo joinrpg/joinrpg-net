@@ -10,7 +10,7 @@ namespace JoinRpg.WebPortal.Managers.Test.Schedule;
 
 /// <summary>
 /// Кто видит неопубликованное расписание: мастер всегда, игрок — только с принятой заявкой и
-/// если поля расписания видны игрокам. Заявку игрока менеджер берёт из <c>UserInfo</c>,
+/// если поля расписания видны игрокам. Заявку игрока менеджер берёт из <c>UserInfoExtended</c>,
 /// а не из EF-графа проекта.
 /// </summary>
 public class ScheduleAccessTest

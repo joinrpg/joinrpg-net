@@ -14,14 +14,12 @@
     return;
 }
 
-<JoinBorderedTable Items="channels" Context="channel">
-    <HeadContent>
-        <tr>
-            <th>Канал</th>
-            <th>В очереди</th>
-            <th>Логи</th>
-        </tr>
-    </HeadContent>
+<JoinItemsTable Items="channels" Context="channel" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Канал</th>
+        <th>В очереди</th>
+        <th>Логи</th>
+    </TableHeader>
     <ItemTemplate>
         <tr>
             <td>
@@ -41,7 +39,7 @@
             </td>
         </tr>
     </ItemTemplate>
-</JoinBorderedTable>
+</JoinItemsTable>
 
 @code {
     private bool isError;

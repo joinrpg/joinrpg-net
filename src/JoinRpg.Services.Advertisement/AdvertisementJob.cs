@@ -18,6 +18,10 @@ internal class AdvertisementJob(
     private const int MinOtherAdvertisementsBetweenRepeats = 3;
     private const int MaxProjectsInDigest = 10;
 
+    /// <summary>Единый префикс логов джобы: расписание / название канала / метод рассылки.</summary>
+    private static string DescribeSchedule(AdvertisementScheduleInfo schedule)
+        => $"{schedule.ScheduleId} / {schedule.Channel.Name} / {schedule.Method}";
+
     public async Task RunOnce(CancellationToken cancellationToken)
     {
         var schedules = await scheduleRepository.GetActiveSchedules();
@@ -33,8 +37,8 @@ internal class AdvertisementJob(
             if (!schedule.Days.Contains(today))
             {
                 logger.LogInformation(
-                    "Расписание {scheduleId}: сегодня ({today}) не входит в дни рассылки {days}, пропускаем",
-                    schedule.ScheduleId, today, schedule.Days);
+                    "Расписание {schedule}: сегодня ({today}) не входит в дни рассылки {days}, пропускаем",
+                    DescribeSchedule(schedule), today, schedule.Days);
                 continue;
             }
 
@@ -45,8 +49,8 @@ internal class AdvertisementJob(
                     if (sender is null)
                     {
                         logger.LogWarning(
-                            "Расписание {scheduleId}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
-                            schedule.ScheduleId, schedule.Channel.ChannelId);
+                            "Расписание {schedule}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
+                            DescribeSchedule(schedule), schedule.Channel.ChannelId);
                         break;
                     }
 
@@ -64,17 +68,15 @@ internal class AdvertisementJob(
                     if (digestSender is null)
                     {
                         logger.LogWarning(
-                            "Расписание {scheduleId}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
-                            schedule.ScheduleId, schedule.Channel.ChannelId);
+                            "Расписание {schedule}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
+                            DescribeSchedule(schedule), schedule.Channel.ChannelId);
                         break;
                     }
 
                     await ProcessNewlyOpenedProjectsDigest(schedule, digestSender);
                     break;
                 default:
-                    logger.LogWarning(
-                        "Расписание {scheduleId}: метод {method} не реализован, пропускаем",
-                        schedule.ScheduleId, schedule.Method);
+                    logger.LogWarning("Расписание {schedule}: метод не реализован, пропускаем", DescribeSchedule(schedule));
                     break;
             }
         }
@@ -85,8 +87,8 @@ internal class AdvertisementJob(
         var projectId = schedule.Channel.BoundProjectId!;
 
         logger.LogInformation(
-            "Расписание {scheduleId} (канал {channelId}): привязано к проекту {projectId}",
-            schedule.ScheduleId, schedule.Channel.ChannelId, projectId);
+            "Расписание {schedule}: привязано к проекту {projectId}",
+            DescribeSchedule(schedule), projectId);
 
         await TryAdvertiseProject(projectId, schedule, sender);
     }
@@ -96,15 +98,15 @@ internal class AdvertisementJob(
         var candidates = await projectRepository.GetPublicProjectsOpenForHotRoleAdvertisement(schedule.Regions);
         if (candidates.Count == 0)
         {
-            logger.LogInformation("Расписание {scheduleId}: нет проектов с горячими ролями для рекламы", schedule.ScheduleId);
+            logger.LogInformation("Расписание {schedule}: нет проектов с горячими ролями для рекламы", DescribeSchedule(schedule));
             return;
         }
 
         foreach (var candidate in AdvertisementGameRanking.OrderByPriority(candidates))
         {
             logger.LogInformation(
-                "Расписание {scheduleId} (канал {channelId}): наиболее приоритетный проект {projectId}",
-                schedule.ScheduleId, schedule.Channel.ChannelId, candidate.ProjectId);
+                "Расписание {schedule}: наиболее приоритетный проект {projectId}",
+                DescribeSchedule(schedule), candidate.ProjectId);
 
             if (await TryAdvertiseProject(candidate.ProjectId, schedule, sender))
             {
@@ -113,7 +115,7 @@ internal class AdvertisementJob(
             // проект не подошёл (нет карточки КогдаИгры в будущем со статусом Ок или не осталось горячих ролей) — пробуем следующий по приоритету
         }
 
-        logger.LogInformation("Расписание {scheduleId}: не нашлось ни одной подходящей роли ни в одном проекте", schedule.ScheduleId);
+        logger.LogInformation("Расписание {schedule}: не нашлось ни одной подходящей роли ни в одном проекте", DescribeSchedule(schedule));
     }
 
     /// <returns>true, если для проекта была выбрана и отправлена роль; false — если проект не подошёл (не открыт для рекламы, нет карточки КогдаИгры в будущем со статусом Ок или горячих ролей).</returns>
@@ -128,14 +130,14 @@ internal class AdvertisementJob(
         if (characterId is null)
         {
             logger.LogInformation(
-                "Расписание {scheduleId}: в проекте {projectId} не осталось подходящих горячих ролей",
-                schedule.ScheduleId, projectId);
+                "Расписание {schedule}: в проекте {projectId} не осталось подходящих горячих ролей",
+                DescribeSchedule(schedule), projectId);
             return false;
         }
 
         logger.LogInformation(
-            "Расписание {scheduleId}: выбрана роль {characterId} в проекте {projectId} для отправки",
-            schedule.ScheduleId, characterId, projectId);
+            "Расписание {schedule}: выбрана роль {characterId} в проекте {projectId} для отправки",
+            DescribeSchedule(schedule), characterId, projectId);
 
         await SendSingleHotRole(characterId, details.ProjectInfo, details, sender, schedule);
         return true;
@@ -154,24 +156,24 @@ internal class AdvertisementJob(
         if (projectInfo.ProjectStatus != ProjectLifecycleStatus.ActiveClaimsOpen || !projectInfo.ClaimSettings.IsPublicProject)
         {
             logger.LogInformation(
-                "Расписание {scheduleId}: проект {projectId} сейчас не открыт для рекламы (не публичный или не принимает заявки), пропускаем",
-                schedule.ScheduleId, projectId);
+                "Расписание {schedule}: проект {projectId} сейчас не открыт для рекламы (не публичный или не принимает заявки), пропускаем",
+                DescribeSchedule(schedule), projectId);
             return null;
         }
 
         if (await logRepository.WasProjectAdvertisedAmongLastN(schedule.ScheduleId, projectId, MinOtherAdvertisementsBetweenRepeats))
         {
             logger.LogInformation(
-                "Расписание {scheduleId}: проект {projectId} на кулдауне (рекламировался среди последних {n} реклам в канале), пропускаем",
-                schedule.ScheduleId, projectId, MinOtherAdvertisementsBetweenRepeats);
+                "Расписание {schedule}: проект {projectId} на кулдауне (рекламировался среди последних {n} реклам в канале), пропускаем",
+                DescribeSchedule(schedule), projectId, MinOtherAdvertisementsBetweenRepeats);
             return null;
         }
 
         if (details.NearestFutureOkKogdaIgraCard is null)
         {
             logger.LogInformation(
-                "Расписание {scheduleId}: у проекта {projectId} нет карточки КогдаИгры в будущем со статусом Ок (привязано карточек: {cardCount}), пропускаем",
-                schedule.ScheduleId, projectId, details.KogdaIgraCards.Count);
+                "Расписание {schedule}: у проекта {projectId} нет карточки КогдаИгры в будущем со статусом Ок (привязано карточек: {cardCount}), пропускаем",
+                DescribeSchedule(schedule), projectId, details.KogdaIgraCards.Count);
             return null;
         }
 
@@ -185,8 +187,8 @@ internal class AdvertisementJob(
             if (cardRegion is null || !regions.Contains(cardRegion.Value))
             {
                 logger.LogInformation(
-                    "Расписание {scheduleId}: регион показываемой карточки КогдаИгры ({cardRegion}) не входит в фильтр расписания, проект {projectId} пропускаем",
-                    schedule.ScheduleId, cardRegion, projectId);
+                    "Расписание {schedule}: регион показываемой карточки КогдаИгры ({cardRegion}) не входит в фильтр расписания, проект {projectId} пропускаем",
+                    DescribeSchedule(schedule), cardRegion, projectId);
                 return null;
             }
         }
@@ -216,13 +218,13 @@ internal class AdvertisementJob(
 
         if (digest.Count == 0)
         {
-            logger.LogInformation("Расписание {scheduleId}: нет недавно открывшихся проектов для дайджеста", schedule.ScheduleId);
+            logger.LogInformation("Расписание {schedule}: нет недавно открывшихся проектов для дайджеста", DescribeSchedule(schedule));
             return;
         }
 
         logger.LogInformation(
-            "Расписание {scheduleId} (канал {channelId}): отправка дайджеста из {count} проектов",
-            schedule.ScheduleId, schedule.Channel.ChannelId, digest.Count);
+            "Расписание {schedule}: отправка дайджеста из {count} проектов",
+            DescribeSchedule(schedule), digest.Count);
 
         var result = await sender.Send(digest);
         var status = result.Succeeded ? AdvertisementLogStatus.Sent : AdvertisementLogStatus.Failed;
@@ -238,8 +240,8 @@ internal class AdvertisementJob(
         var candidates = roles.Where(r => !r.AlreadySentForSchedule).ToList();
 
         logger.LogInformation(
-            "Проект {projectId}: {totalCount} горячих ролей, {candidateCount} ещё не рекламировались по расписанию {scheduleId}",
-            projectId, roles.Count, candidates.Count, schedule.ScheduleId);
+            "Расписание {schedule}: в проекте {projectId} {totalCount} горячих ролей, {candidateCount} ещё не рекламировались",
+            DescribeSchedule(schedule), projectId, roles.Count, candidates.Count);
 
         return HotRoleSelector.SelectLeastAdvertised(candidates)?.Character.CharacterId;
     }
@@ -252,8 +254,8 @@ internal class AdvertisementJob(
         var status = result.Succeeded ? AdvertisementLogStatus.Sent : AdvertisementLogStatus.Failed;
 
         logger.LogInformation(
-            "Расписание {scheduleId}: отправка роли {characterId} — {status}",
-            schedule.ScheduleId, characterId, status);
+            "Расписание {schedule}: отправка роли {characterId} — {status}",
+            DescribeSchedule(schedule), characterId, status);
 
         await logRepository.RecordAdvertisement(new AdvertisementLogEntryInfo(
             schedule.ScheduleId, schedule.Method, characterId.ProjectId, characterId, status, DateTimeOffset.UtcNow));

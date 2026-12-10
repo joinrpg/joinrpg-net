@@ -1,8 +1,6 @@
-<FormHorizontal>
-    <FormRow Label="Переместить заявку">
-        <SingleCharacterSelector Name="characterId" ProjectId="@ProjectId" ListType="@listType" AllowEmpty="false" ExcludeCharacterIds="@excludeCharacterIds" />
-    </FormRow>
-</FormHorizontal>
+<FormRow Label="Переместить заявку">
+    <SingleCharacterSelector Name="characterId" ProjectId="@ProjectId" ListType="@listType" AllowEmpty="false" ExcludeCharacterIds="@excludeCharacterIds" />
+</FormRow>
 
 @code {
     [Parameter, EditorRequired] public ProjectIdentification ProjectId { get; set; }

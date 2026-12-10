@@ -132,8 +132,8 @@ public class OAuthServerScenario(IdPortalApplicationFactory factory)
         var loginPageResponse = await client.GetAsync(loginRedirect);
         var loginDoc = await loginPageResponse.AsHtmlDocument();
         var loginFields = loginDoc.GetFormFields();
-        loginFields["Input.Email"] = IdPortalApplicationFactory.TestUserEmail;
-        loginFields["Input.Password"] = IdPortalApplicationFactory.TestUserPassword;
+        loginFields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
+        loginFields.Fill("Input.Password", IdPortalApplicationFactory.TestUserPassword);
 
         var loginResponse = await client.PostAsync(loginDoc.GetFormAction(loginRedirect), new FormUrlEncodedContent(loginFields!));
         var afterLoginRedirect = loginResponse.Headers.Location?.ToString();

@@ -53,5 +53,6 @@ public class UnboundCharacterNameFieldWarningTest : BunitContext
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
         public Uri GetFieldSettingsUri(ProjectIdentification projectId) => new($"https://localhost/{projectId.Value}/project/settings#settings-fields");
+        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 }

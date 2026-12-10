@@ -1,0 +1,14 @@
+@inject NavigationManager Navigation
+
+<h3>JoinAvatar</h3>
+
+<p>Аватар пользователя: картинка заданного размера в рамке. Здесь вместо аватара — иконка каталога.</p>
+
+<JoinAvatar Uri="@avatar" Size="32" />
+<JoinAvatar Uri="@avatar" Size="64" />
+
+@code {
+    private Uri avatar = null!;
+
+    protected override void OnInitialized() => avatar = new Uri(new Uri(Navigation.BaseUri), "favicon.ico");
+}

@@ -18,21 +18,26 @@
 <div class="row">
     <div class="col-md-8">
         <section>
-            <StatusMessage Message="@errorMessage" />
-            <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+            @* Сообщения из cookie после редиректа (например, ошибка входа через соцсеть) *@
+            <StatusMessage />
+            @if (errorMessage is not null)
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
+            }
+            <JoinEditForm Static Model="Input" OnValidSubmit="LoginUser" FormName="login">
                 <DataAnnotationsValidator />
-                <h2>Войти по email и паролю</h2>
+                <h4>Войти по email и паролю</h4>
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
                     <label for="Input.Email" class="form-label">Email</label>
-                    <InputText type="email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" Placeholder="name@example.com" />
                     
                     <ValidationMessage For="() => Input.Email" class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
                     <label for="Input.Password" class="form-label">Пароль</label>
-                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                    <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.Password" Trim="false" id="Input.Password" class="form-control" autocomplete="current-password" Placeholder="password" />
                     
                     <ValidationMessage For="() => Input.Password" class="text-danger" />
                 </div>
@@ -41,17 +46,19 @@
                   <JoinButton Submit="true" Preset="ButtonPreset.Login" />
                     | <a href="Account/ForgotPassword">Забыли пароль?</a>
                     | <a href="https://@(Options.Value.MainHost)/Account/Register">Регистрация</a>
-                    @* | <a href="Account/ResendEmailConfirmation">Resend email confirmation</a>*@
+                    | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
                 </div>
-            </EditForm>
+            </JoinEditForm>
         </section>
     </div>
     <div class="col-md-4">
-            <ExternalLoginPicker />
+            <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
     </div>
 </div>
 
 @code {
+    private const string InvalidLoginMessage = "Не найден логин или пароль";
+
     private string? errorMessage;
 
     [CascadingParameter]
@@ -72,7 +79,12 @@
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
         }
+
+        var schemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
+        providers = [.. schemes.Select(s => new ExternalLoginScheme(s.Name, s.DisplayName))];
     }
+
+    private IReadOnlyCollection<ExternalLoginScheme> providers = [];
 
     public async Task LoginUser()
     {
@@ -87,16 +99,20 @@
         }
         else if (result.RequiresTwoFactor)
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = InvalidLoginMessage;
         }
         else if (result.IsLockedOut)
         {
             Logger.LogWarning("User account locked out.");
             RedirectManager.RedirectTo("Account/Lockout");
         }
+        else if (result.IsNotAllowed)
+        {
+            errorMessage = "Email ещё не подтверждён. Перейдите по ссылке из письма или нажмите «Не пришло письмо подтверждения?»";
+        }
         else
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = InvalidLoginMessage;
         }
     }
 

@@ -1,16 +1,25 @@
 @inject IResponsibleMasterRuleClient Client
 @inject ILogger<ResponsibleMasterRulesList> logger
+@* Пробелы между текстом правила, ссылкой и бейджем — значимые, без директивы Blazor их вырезает. *@
+@preservewhitespace true
 @if (_model is null)
 {
   <JoinLoadingMessage />
   return;
 }
 
-<JoinPanelWithList Items="@_model.Items">
+<JoinItemListPanel
+  Items="@_model.Items"
+  ItemKey="item => item.Id"
+  AddForm="@(Adding ? AddRuleForm : null)"
+  ReadOnlyReason="@(_model.HasEditAccess ? null : "Только просмотр: управлять правилами может администратор заявок.")">
   <Header>Ответственные мастера</Header>
-  <Body>
-     <p>
-      Правила срабатывают сверху вниз - первое сработавшее правило назначает заявке ответственного мастера.
+  <HeaderActions>
+    <JoinButton Preset="ButtonPreset.Add" OnClick="() => Adding = true" Disabled="Adding" AutoProgress="false" Label="Добавить правило" />
+  </HeaderActions>
+  <Description>
+    <p>
+      Правила срабатывают сверху вниз — первое сработавшее правило назначает заявке ответственного мастера.
       Порядок менять пока нельзя, но автоматически более специфичная группа (например, «Гриффиндор»)
       окажется раньше менее специфичной (например, «Ученики Хогвартса»).
     </p>
@@ -18,30 +27,29 @@
     {
       <JoinAlert Variation="VariationStyleEnum.Danger">@_error</JoinAlert>
     }
-    @if (Adding)
+  </Description>
+  <ItemContent Context="rule">
+    @if (rule.Group is { } group)
     {
-            <AddResponsibleMasterRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectId" />
+      <text>Если заявка принадлежит группе <CharacterGroupLink Model="group" />, </text>
     }
     else
     {
-      if (_model.HasEditAccess)
-      {
-        <JoinButton Preset="ButtonPreset.Add"  OnClick="() => Adding = true" Title="Добавить правило" Label="Добавить правило"/>
-      }
-      else
-      {
-        <JoinButton Preset="ButtonPreset.Add"  Disabled="true" Title="Для управления настройками нужны права администратора заявок" Label="Добавить правило"/>
-      }
+      <text>Если варианты исчерпаны, </text>
     }
-  </Body>
-  <ItemTemplate>
-    <ResponsibleMasterListRow
-      Model="@context"
-      OnRemoveCallback="OnRemoveRow"
-      HasEditAccess="@_model.HasEditAccess"
-      @key="@context.Id" />
-  </ItemTemplate>
-</JoinPanelWithList>
+    назначить мастера <UserLink Model="@rule.MasterLink" />
+    @if (rule.IsSpecial)
+    {
+      <JoinBadge Variation="VariationStyleEnum.Info" Title="Удалить это правило невозможно: какой-то ответственный мастер всё равно должен быть назначен">По умолчанию</JoinBadge>
+    }
+  </ItemContent>
+  <ItemActions Context="rule">
+    @if (!rule.IsSpecial)
+    {
+      <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить правило для группы {rule.Group?.Name}")" OnClick="() => OnRemoveRow(rule)" />
+    }
+  </ItemActions>
+</JoinItemListPanel>
 
 @code {
     private ResponsibleMasterRuleListViewModel? _model;
@@ -55,6 +63,8 @@
     public ProjectIdentification ProjectIdentification => new ProjectIdentification(ProjectId);
 
     public bool Adding { get; set; }
+
+    private RenderFragment AddRuleForm => @<AddResponsibleMasterRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectId" />;
 
     protected async override Task OnInitializedAsync()
     {
@@ -102,7 +112,7 @@
           0,
           new ResponsibleMasterRuleViewModel(
             model.Group.CharacterGroupId.CharacterGroupId,
-            model.Group.Name,
+            new CharacterGroupLinkSlimViewModel(model.Group.CharacterGroupId, model.Group.Name, model.Group.IsPublic, IsActive: true),
             model.Master.ToUserLinkViewModel()
           ));
 

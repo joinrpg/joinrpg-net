@@ -1,0 +1,83 @@
+using Joinrpg.Web.Identity;
+using JoinRpg.Common.WebInfrastructure;
+
+namespace JoinRpg.Portal.Test.Identity;
+
+public class ReturnUrlValidatorTest
+{
+    private static readonly JoinRpgHostNamesOptions HostNames = new()
+    {
+        MainHost = "joinrpg.ru",
+        IdHost = "id.joinrpg.ru:8443",
+        KogdaIgraHost = "kogda-igra.ru",
+        RatingHost = "rating.bastilia.ru",
+    };
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/game/1")]
+    [InlineData("/game/1?x=1&y=2")]
+    [InlineData("https://joinrpg.ru/game/1")]
+    [InlineData("http://JOINRPG.ru/game/1")]
+    [InlineData("https://id.joinrpg.ru:8443/Account/Manage")]
+    public void Validate_Allowed_ReturnsSame(string returnUrl)
+        => ReturnUrlValidator.Validate(returnUrl, HostNames).ShouldBe(returnUrl);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("//evil.example/")]
+    [InlineData("/\\evil.example/")]
+    [InlineData("/\t/evil.example/")]
+    [InlineData("~/game/1")]
+    [InlineData("~//evil.example/")]
+    [InlineData("game/1")]
+    [InlineData("https://evil.example/")]
+    [InlineData("https://joinrpg.ru.evil.example/")]
+    [InlineData("https://joinrpg.ru:444/game/1")]
+    [InlineData("https://id.joinrpg.ru/Account/Manage")]
+    [InlineData("https://user@joinrpg.ru/game/1")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("ftp://joinrpg.ru/game/1")]
+    [InlineData("https://kogda-igra.ru/")]
+    public void Validate_Forbidden_ReturnsNull(string? returnUrl)
+        => ReturnUrlValidator.Validate(returnUrl, HostNames).ShouldBeNull();
+
+    [Fact]
+    public void GetMainHostPathAndQuery_MainHost_ReturnsPathAndQuery()
+        => ReturnUrlValidator.GetMainHostPathAndQuery("https://joinrpg.ru/game/1?x=1", HostNames).ShouldBe("/game/1?x=1");
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("/game/1")]
+    [InlineData("https://id.joinrpg.ru:8443/Account/Manage")]
+    [InlineData("https://evil.example/game/1")]
+    public void GetMainHostPathAndQuery_NotMainHost_ReturnsNull(string? returnUrl)
+        => ReturnUrlValidator.GetMainHostPathAndQuery(returnUrl, HostNames).ShouldBeNull();
+
+    // MainHost и IdHost здесь разные — как на проде. В интеграционных тестах оба localhost, и путаница хостов не видна.
+
+    [Theory]
+    [InlineData("/game/1?x=1", "/game/1?x=1")]
+    [InlineData("https://id.joinrpg.ru:8443/Account/Manage?tab=1", "/Account/Manage?tab=1")]
+    public void GetIdPortalLocalReturnUrl_LocalOrIdHost_ReturnsLocalPath(string returnUrl, string expected)
+        => ReturnUrlValidator.GetIdPortalLocalReturnUrl(returnUrl, HostNames).ShouldBe(expected);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("https://joinrpg.ru/game/1")]
+    [InlineData("https://evil.example/game/1")]
+    [InlineData("//evil.example/")]
+    public void GetIdPortalLocalReturnUrl_MainHostOrForeign_ReturnsNull(string? returnUrl)
+        => ReturnUrlValidator.GetIdPortalLocalReturnUrl(returnUrl, HostNames).ShouldBeNull();
+
+    [Theory]
+    [InlineData("https://joinrpg.ru/game/1?x=1", "https://joinrpg.ru/Account/Login?returnUrl=%2Fgame%2F1%3Fx%3D1")]
+    [InlineData("/game/1", "Account/Login?returnUrl=%2Fgame%2F1")]
+    [InlineData("https://id.joinrpg.ru:8443/Account/Manage", "Account/Login?returnUrl=%2FAccount%2FManage")]
+    [InlineData("https://evil.example/game/1", "Account/Login")]
+    [InlineData(null, "Account/Login")]
+    public void BuildLoginLink_ReturnsExpectedLink(string? returnUrl, string expected)
+        => ReturnUrlValidator.BuildLoginLink(returnUrl, HostNames).ShouldBe(expected);
+}

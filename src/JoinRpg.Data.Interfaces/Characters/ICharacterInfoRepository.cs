@@ -100,6 +100,20 @@ public interface ICharacterInfoRepository
         CharacterStatusSpec spec = CharacterStatusSpec.Any);
 
     /// <summary>
+    /// Персонажи для директив в тексте вводных — одним запросом: перечисленные по id (любые, в том
+    /// числе удалённые) и активные персонажи, лежащие непосредственно в любой из групп
+    /// <paramref name="activeInGroupIds"/>. Раскрытие дерева групп — на стороне вызывающего.
+    /// </summary>
+    /// <remarks>
+    /// Лёгкая проекция без агрегата: директивам нужны только имя, тип, группы и контакты игрока
+    /// утверждённой заявки (#6351).
+    /// </remarks>
+    Task<IReadOnlyCollection<CharacterLinkEntry>> GetCharactersForLinks(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<CharacterIdentification> characterIds,
+        IReadOnlyCollection<CharacterGroupIdentification> activeInGroupIds);
+
+    /// <summary>
     /// Последнее изменение (UTC) среди персонажей проекта, <c>null</c> — если таких нет. Одно
     /// значение из БД, без загрузки агрегатов: например, чтобы учесть удалённых персонажей
     /// в отметке изменения расписания — удаление тоже ставит отметку.

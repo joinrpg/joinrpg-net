@@ -18,22 +18,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
 
     public Task<Project> GetProjectAsync(int project) => AllProjects.SingleOrDefaultAsync(p => p.ProjectId == project);
 
-    public async Task<Project> GetProjectForMarkdownRendering(ProjectIdentification projectId)
-    {
-        // Директивы %список/%контакты печатают игрока персонажа, то есть ходят по
-        // ApprovedClaim.Player (а для контактов — и по Extra). Без этих Include EF6 тянул их
-        // по одному на персонажа: на публичной странице персонажа это давало до 28 запросов
-        // в Claims за анонимный заход (#4992).
-        await Ctx.ProjectsSet
-            .Include(p => p.CharacterGroups)
-            .Include(p => p.Characters.Select(c => c.Claims))
-            .Include(p => p.Characters.Select(c => c.ApprovedClaim!.Player.Extra))
-            .Where(p => p.ProjectId == projectId.Value)
-            .LoadAsync();
-
-        return await Ctx.ProjectsSet.SingleAsync(p => p.ProjectId == projectId.Value);
-    }
-
 
     public async Task<CharacterGroup?> GetGroupAsync(CharacterGroupIdentification characterGroupId)
     {
@@ -100,44 +84,86 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
       => Ctx.Set<ProjectAcl>()
         .AnyAsync(acl => acl.ProjectId == projectId.Value && acl.Token == token && acl.Status == ProjectAclStatus.Active);
 
+    public async Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(
+        IReadOnlyCollection<ProjectIdentification> projectIds)
+    {
+        var dateTimes = await GetLastUpdateDateTimes(projectIds.Select(id => id.Value).ToArray());
+        return dateTimes.ToDictionary(
+            pair => new ProjectIdentification(pair.Key),
+            pair => DateOnly.FromDateTime(pair.Value));
+    }
+
+    // Точные даты последнего обновления только для указанных проектов (#6352).
+    // Проекты без строк активности в словарь не попадают (семантика inner join).
+    private async Task<Dictionary<int, DateTime>> GetLastUpdateDateTimes(int[] projectIds)
+    {
+        if (projectIds.Length == 0)
+        {
+            return [];
+        }
+
+        var rows = await GetProjectWithLastUpdateQuery(projectIds).ToListAsync();
+        return rows.ToDictionary(row => row.ProjectId, row => row.LastUpdated);
+    }
+
     public async Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(
         DateTime inActiveSince)
     {
-        var allQuery =
-            from project in AllProjects
-            join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-            // Заблокированный проект (ADR023) не заброшен: его восстанавливают, джоба закрытия его не трогает.
-            where update.LastUpdated < inActiveSince && project.Active && !project.IsBlocked
-            orderby update.LastUpdated ascending
-            select new ProjectWithUpdateDateDto
-            {
-                ProjectName = project.ProjectName,
-                LastUpdated = update.LastUpdated,
-                ProjectId = project.ProjectId,
-            };
+        // Фаза 1: активные незаблокированные проекты без свежей активности — NOT EXISTS
+        // вместо агрегации MAX по шести таблицам целиком (#6352).
+        // Заблокированный проект (ADR023) не заброшен: его восстанавливают, джоба закрытия его не трогает.
+        var candidates = await AllProjects
+            .Where(p => p.Active && !p.IsBlocked)
+            .Where(p => !UpdatedSince(inActiveSince).Invoke(p))
+            .Select(p => new { p.ProjectId, p.ProjectName })
+            .ToListAsync();
 
-        return await allQuery.ToListAsync();
+        // Фаза 2: точные даты только для кандидатов. Между фазами проект может получить
+        // свежую активность — тогда LastUpdated будет >= inActiveSince; потребители это
+        // переживают (джоба закрытия перепроверяет дату через ProjectStaleDateCalculator).
+        var lastUpdated = await GetLastUpdateDateTimes(candidates.Select(c => c.ProjectId).ToArray());
+
+        return [.. candidates
+            .Where(c => lastUpdated.ContainsKey(c.ProjectId))
+            .Select(c => new ProjectWithUpdateDateDto
+            {
+                ProjectId = c.ProjectId,
+                ProjectName = c.ProjectName,
+                LastUpdated = lastUpdated[c.ProjectId],
+            })
+            .OrderBy(x => x.LastUpdated)];
     }
 
     public async Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetBlockedProjects()
     {
-        var allQuery =
-            from project in AllProjects
-            join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-            where project.IsBlocked
-            orderby project.ProjectName ascending
-            select new ProjectWithUpdateDateDto
+        // Фаза 1: заблокированные проекты с датой КогдаИгры (#6352).
+        // Сортировка по имени — в SQL (collation БД), как в прежнем однозапросном варианте.
+        var candidates = await AllProjects
+            .Where(p => p.IsBlocked)
+            .OrderBy(p => p.ProjectName)
+            .Select(p => new
             {
-                ProjectName = project.ProjectName,
-                LastUpdated = update.LastUpdated,
-                ProjectId = project.ProjectId,
+                p.ProjectId,
+                p.ProjectName,
                 // Берём дату наиболее поздней активной карточки КогдаИгры; null = не привязана.
                 KogdaIgraGameDate = Ctx.Set<KogdaIgraGame>()
-                    .Where(ki => ki.Active && ki.Projects.Any(p => p.ProjectId == project.ProjectId))
+                    .Where(ki => ki.Active && ki.Projects.Any(kp => kp.ProjectId == p.ProjectId))
                     .Max(ki => (DateTime?)ki.Begin),
-            };
+            })
+            .ToListAsync();
 
-        return await allQuery.ToListAsync();
+        // Фаза 2: точные даты только для кандидатов.
+        var lastUpdated = await GetLastUpdateDateTimes(candidates.Select(c => c.ProjectId).ToArray());
+
+        return [.. candidates
+            .Where(c => lastUpdated.ContainsKey(c.ProjectId))
+            .Select(c => new ProjectWithUpdateDateDto
+            {
+                ProjectId = c.ProjectId,
+                ProjectName = c.ProjectName,
+                LastUpdated = lastUpdated[c.ProjectId],
+                KogdaIgraGameDate = c.KogdaIgraGameDate,
+            })];
     }
 
     public async Task<IReadOnlyCollection<FormerMasterCandidate>> GetFormerMasterCandidates()
@@ -203,14 +229,14 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         public required DateTime LastUpdated { get; set; }
     }
 
-    private IQueryable<ProjectUpdateDateDto> GetProjectWithLastUpdateQuery()
+    private IQueryable<ProjectUpdateDateDto> GetProjectWithLastUpdateQuery(IReadOnlyCollection<int>? projectIds = null)
     {
-        var commentQuery = GetLastUpdateQuery<Comment>(comment => comment.LastEditTime);
-        var characterQuery = GetLastUpdateQuery<Character>(character => character.UpdatedAt);
-        var characterGroupQuery = GetLastUpdateQuery<CharacterGroup>(group => group.UpdatedAt);
-        var plotQuery = GetLastUpdateQuery<PlotFolder>(pf => pf.ModifiedDateTime);
-        var plotElementQuery = GetLastUpdateQuery<PlotElement>(pe => pe.ModifiedDateTime);
-        var claimQuery = GetLastUpdateQuery<Claim>(pfs => pfs.LastUpdateDateTime);
+        var commentQuery = GetLastUpdateQuery<Comment>(comment => comment.LastEditTime, projectIds);
+        var characterQuery = GetLastUpdateQuery<Character>(character => character.UpdatedAt, projectIds);
+        var characterGroupQuery = GetLastUpdateQuery<CharacterGroup>(group => group.UpdatedAt, projectIds);
+        var plotQuery = GetLastUpdateQuery<PlotFolder>(pf => pf.ModifiedDateTime, projectIds);
+        var plotElementQuery = GetLastUpdateQuery<PlotElement>(pe => pe.ModifiedDateTime, projectIds);
+        var claimQuery = GetLastUpdateQuery<Claim>(pfs => pfs.LastUpdateDateTime, projectIds);
 
         return
             from updated in
@@ -230,9 +256,17 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
     }
 
     private IQueryable<ProjectUpdateDateDto> GetLastUpdateQuery<T>(
-        Expression<Func<T, DateTime>> lastUpdateExpression) where T : class, IProjectEntity
+        Expression<Func<T, DateTime>> lastUpdateExpression,
+        IReadOnlyCollection<int>? projectIds) where T : class, IProjectEntity
     {
-        return from entity in Ctx.Set<T>().AsExpandable()
+        var entities = Ctx.Set<T>().AsExpandable();
+        if (projectIds is not null)
+        {
+            // Фильтр до группировки (#6352): агрегируем только строки нужных проектов,
+            // а не всю таблицу.
+            entities = entities.Where(e => projectIds.Contains(e.ProjectId));
+        }
+        return from entity in entities
                group entity by entity.ProjectId
             into gr
                select new ProjectUpdateDateDto
@@ -277,15 +311,42 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
 
     private async Task<ProjectShortInfo[]> GetKogdaIgraMissingGames()
     {
+        var now = DateTime.Now;
+
+        // Фаза 1 (#6352): SQL-часть предиката + дата конца последней активной КИ-игры,
+        // без агрегации дат по таблицам активности.
+        var candidates = await AllProjects
+            .Where(KogdaIgraMissingGamesPredicate.SqlPart(now))
+            .Select(p => new
+            {
+                p.ProjectId,
+                MaxActiveGameEnd = p.KogdaIgraGames.Where(g => g.Active).Max(g => (DateTime?)g.End),
+            })
+            .ToListAsync();
+
+        // Фаза 2: точные даты активности только для кандидатов; проекты без строк активности
+        // отпадают (семантика inner join прежнего запроса).
+        var lastUpdated = await GetLastUpdateDateTimes(candidates.Select(c => c.ProjectId).ToArray());
+
+        var ids = candidates
+            .Where(c => lastUpdated.ContainsKey(c.ProjectId))
+            .Where(c => c.MaxActiveGameEnd is null
+                || KogdaIgraMissingGamesPredicate.NeedsBindingAfterGame(lastUpdated[c.ProjectId], c.MaxActiveGameEnd.Value))
+            .Select(c => c.ProjectId)
+            .ToArray();
+
+        if (ids.Length == 0)
+        {
+            return [];
+        }
+
         var projection = GetProjectListProjection();
-        var predicate = KogdaIgraMissingGamesPredicate.GetPredicate(DateTime.Now);
-
-        var query = from project in AllProjects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-                    where predicate.Invoke(project, update.LastUpdated)
-                    select projection.Invoke(project, update);
-
-        var result = await query.ToListAsync();
+        var result = await AllProjects
+            // SqlPart перепроверяем: между фазами проект мог получить актуальную КИ-привязку.
+            .Where(KogdaIgraMissingGamesPredicate.SqlPart(now))
+            .Where(p => ids.Contains(p.ProjectId))
+            .Select(p => projection.Invoke(p))
+            .ToListAsync();
 
         return [.. result.Select(BuildProjectShortInfo)];
     }
@@ -294,6 +355,18 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         AllProjects
             .Where(ProjectPredicates.Status(ProjectLifecycleStatus.ActiveClaimsOpen))
             .Where(ProjectPredicates.Public());
+
+    // Проект обновлялся с момента threshold, если свежая строка есть хотя бы в одной из шести
+    // таблиц активности. EXISTS вместо агрегации MAX по всем таблицам (#6352): MAX >= t
+    // эквивалентно EXISTS(строка >= t), включая проекты совсем без строк активности.
+    private Expression<Func<Project, bool>> UpdatedSince(DateTime threshold) =>
+        p =>
+            p.Claims.Any(c => c.LastUpdateDateTime >= threshold)
+            || p.Characters.Any(c => c.UpdatedAt >= threshold)
+            || p.CharacterGroups.Any(g => g.UpdatedAt >= threshold)
+            || p.PlotFolders.Any(pf => pf.ModifiedDateTime >= threshold)
+            || Ctx.Set<PlotElement>().Any(pe => pe.ProjectId == p.ProjectId && pe.ModifiedDateTime >= threshold)
+            || Ctx.Set<Comment>().Any(cm => cm.ProjectId == p.ProjectId && cm.LastEditTime >= threshold);
 
     private static ProjectAdvertisementCandidate ToAdvertisementCandidate(int projectId, string projectName, int activeClaimsCount, int advertisementCount) =>
         new(new ProjectIdentification(projectId), new ProjectName(projectName), activeClaimsCount, advertisementCount);
@@ -312,8 +385,7 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         }
 
         var query = from project in projects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-                    where update.LastUpdated >= staleThreshold
+                    where UpdatedSince(staleThreshold).Invoke(project)
                     select new
                     {
                         project.ProjectId,
@@ -343,8 +415,7 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         }
 
         var query = from project in projects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
-                    where update.LastUpdated >= staleThreshold
+                    where UpdatedSince(staleThreshold).Invoke(project)
                     select new
                     {
                         project.ProjectId,
@@ -370,9 +441,8 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         var projection = GetProjectListProjection();
 
         var query = from project in AllProjects
-                    join update in GetProjectWithLastUpdateQuery() on project.ProjectId equals update.ProjectId
                     where filterPredicate.Invoke(project)
-                    select projection.Invoke(project, update);
+                    select projection.Invoke(project);
 
         var result = await query.ToListAsync();
 
@@ -388,7 +458,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
                     x.PublishPlot,
                     new(x.ProjectName),
                     x.ActiveClaimsCount,
-                    DateOnly.FromDateTime(x.LastUpdated),
                     KiLinks:
                         (x.DisableKogdaIgraMapping, kiGames.Count) switch
                         {
@@ -399,10 +468,10 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
                     );
     }
 
-    private static Expression<Func<Project, ProjectUpdateDateDto, ProjectListProjection>> GetProjectListProjection()
+    private static Expression<Func<Project, ProjectListProjection>> GetProjectListProjection()
     {
         var activeClaimPredicate = ClaimPredicates.GetClaimStatusPredicate(ClaimStatusSpec.Active);
-        return (project, update) => new ProjectListProjection
+        return project => new ProjectListProjection
         {
             ProjectId = project.ProjectId,
             ProjectName = project.ProjectName,
@@ -410,7 +479,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
             PublishPlot = project.Details.PublishPlot,
             Active = project.Active,
             IsBlocked = project.IsBlocked,
-            LastUpdated = update.LastUpdated,
             ActiveClaimsCount = project.Claims.Count(claim => activeClaimPredicate.Invoke(claim)),
             KogdaIgraGames = project.KogdaIgraGames.Where(x => x.Active),
             DisableKogdaIgraMapping = project.Details.DisableKogdaIgraMapping
@@ -480,7 +548,6 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         public required bool PublishPlot { get; set; }
         public required bool Active { get; set; }
         public required bool IsBlocked { get; set; }
-        public required DateTime LastUpdated { get; set; }
         public required int ActiveClaimsCount { get; set; }
         public required IEnumerable<KogdaIgraGame> KogdaIgraGames { get; set; }
         public required bool DisableKogdaIgraMapping { get; set; }

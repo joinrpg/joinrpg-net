@@ -3,14 +3,14 @@
   "isRoot": true,
   "tools": {
     "dotnet-ef": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "commands": [
         "dotnet-ef"
       ],
       "rollForward": false
     },
     "cwm.roslynnavigator": {
-      "version": "0.8.0",
+      "version": "0.15.0",
       "commands": [
         "cwm-roslyn-navigator"
       ],

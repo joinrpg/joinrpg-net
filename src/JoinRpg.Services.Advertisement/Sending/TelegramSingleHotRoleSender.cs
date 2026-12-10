@@ -56,7 +56,7 @@ internal class TelegramSingleHotRoleSender(
             : string.Empty;
 
         var text =
-            $"<strong>Горячая роль «{WebUtility.HtmlEncode(characterName)}» на игре «{WebUtility.HtmlEncode(projectName)}»</strong>\n\n" +
+            $"<strong>Свободная роль «{WebUtility.HtmlEncode(characterName)}» на игре «{WebUtility.HtmlEncode(projectName)}»</strong>\n\n" +
             $"{WebUtility.HtmlEncode(kogdaIgraGame.Name)}, {WebUtility.HtmlEncode(kogdaIgraGame.RegionName)}{masterGroupSuffix}\n" +
             $"{dateRangeString}\n" +
             $"{kogdaIgraCardUri}\n" +

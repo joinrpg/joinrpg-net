@@ -58,7 +58,7 @@ public class RoomTypeEditFormTest : BunitContext
         var cut = RenderCreate();
 
         // У строки кнопок подпись пустая — ей и ссылаться не на что.
-        var labels = cut.FindAll("label.control-label").Where(label => label.TextContent.Trim().Length > 0).ToList();
+        var labels = cut.FindAll("label.join-form-row__label").Where(label => label.TextContent.Trim().Length > 0).ToList();
         // Шесть полей типа плюс «Категория комнат» (ADR020): id строки забирает поле имени новой категории —
         // единственное поле строки из Common, радиокнопки и список его не забирают.
         labels.Count.ShouldBe(7);

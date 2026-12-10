@@ -1,0 +1,99 @@
+@*
+    Карточка со списком однотипных записей (правил, настроек): шапка с названием, счётчиком и
+    действием («Добавить»), пояснение, список строк. Компонент сам раскладывает строку: содержимое
+    слева, действия справа (на узком экране — под содержимым). Форма добавления встаёт первой
+    строкой списка — туда, где появится новая запись. Без прав на редактирование вместо действий
+    показывается одна плашка с причиной.
+
+    Действия обёрнуты в <fieldset disabled>, пока рендерер не интерактивен: пререндеренная кнопка
+    выглядит живой, но до загрузки WebAssembly её @onclick никто не обработает — клик бы молча
+    потерялся. Ссылки (<a>), лежащие прямо в действиях, fieldset не блокирует — они работают и до
+    загрузки; ссылки внутри выпадающего меню (JoinDotsMenu) недоступны, пока заблокирована кнопка меню.
+
+    Компонент рассчитан на интерактивные острова: в статическом SSR рендерер не интерактивен никогда,
+    и кнопки действий (в том числе submit статических форм) остались бы неактивными навсегда.
+*@
+@typeparam TItem
+<section class="join-item-list-panel">
+    <header class="join-item-list-panel__header">
+        <h3 class="join-item-list-panel__title">@Header</h3>
+        <span class="join-item-list-panel__count"><span class="join-item-list-panel__sr-only">Записей: </span>@Items.Count</span>
+        @if (HeaderActions is not null && ReadOnlyReason is null)
+        {
+            <fieldset class="join-item-list-panel__header-actions" role="presentation" disabled="@NotInteractive">@HeaderActions</fieldset>
+        }
+    </header>
+    @if (Description is not null)
+    {
+        <div class="join-item-list-panel__description">@Description</div>
+    }
+    @if (ReadOnlyReason is not null)
+    {
+        <div class="join-item-list-panel__read-only">@ReadOnlyReason</div>
+    }
+    <ul class="join-item-list-panel__list">
+        @if (AddForm is not null && ReadOnlyReason is null)
+        {
+            <li class="join-item-list-panel__add-form">@AddForm</li>
+        }
+        @foreach (var item in Items)
+        {
+            <li class="join-item-list-panel__item" @key="ItemKey?.Invoke(item)">
+                <div class="join-item-list-panel__content">@ItemContent(item)</div>
+                @if (ItemActions is not null && ReadOnlyReason is null)
+                {
+                    <fieldset class="join-item-list-panel__actions" role="presentation" disabled="@NotInteractive">@ItemActions(item)</fieldset>
+                }
+            </li>
+        }
+        @if (Items.Count == 0 && (AddForm is null || ReadOnlyReason is not null))
+        {
+            <li class="join-item-list-panel__empty">@(EmptyContent ?? DefaultEmptyContent)</li>
+        }
+    </ul>
+</section>
+
+@code {
+    private static readonly RenderFragment DefaultEmptyContent = @<text>Список пуст</text>;
+
+    private bool NotInteractive => !RendererInfo.IsInteractive;
+
+    /// <summary>Название списка в шапке карточки.</summary>
+    [Parameter, EditorRequired] public RenderFragment Header { get; set; } = null!;
+
+    /// <summary>Действия в шапке — обычно кнопка «Добавить». Скрываются, если задан <see cref="ReadOnlyReason"/>.</summary>
+    [Parameter] public RenderFragment? HeaderActions { get; set; }
+
+    /// <summary>Пояснение под шапкой: что это за список и как он работает. Сюда же — сообщения об ошибках.</summary>
+    [Parameter] public RenderFragment? Description { get; set; }
+
+    /// <summary>
+    /// Форма добавления — первой строкой списка. Не <c>null</c>, пока форма открыта.
+    /// Не показывается, если задан <see cref="ReadOnlyReason"/>.
+    /// </summary>
+    [Parameter] public RenderFragment? AddForm { get; set; }
+
+    /// <summary>Записи списка.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = null!;
+
+    /// <summary>Содержимое строки (левая часть).</summary>
+    [Parameter, EditorRequired] public RenderFragment<TItem> ItemContent { get; set; } = null!;
+
+    /// <summary>Действия над записью (правая часть). Скрываются, если задан <see cref="ReadOnlyReason"/>.</summary>
+    [Parameter] public RenderFragment<TItem>? ItemActions { get; set; }
+
+    /// <summary>
+    /// Ключ строки для сравнения при перерисовке (<c>@key</c>) — когда записи вставляются и удаляются.
+    /// Ключи должны быть уникальны в списке: на повторяющемся Blazor бросает исключение.
+    /// </summary>
+    [Parameter] public Func<TItem, object>? ItemKey { get; set; }
+
+    /// <summary>Что показать вместо строк, когда записей нет. По умолчанию — «Список пуст».</summary>
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+
+    /// <summary>
+    /// Почему список только для просмотра. Если задано — показывается плашкой под пояснением,
+    /// а <see cref="HeaderActions"/>, <see cref="ItemActions"/> и <see cref="AddForm"/> скрываются.
+    /// </summary>
+    [Parameter] public string? ReadOnlyReason { get; set; }
+}

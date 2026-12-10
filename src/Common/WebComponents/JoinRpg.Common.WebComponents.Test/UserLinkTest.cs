@@ -46,7 +46,7 @@ public class UserLinkTest : IDisposable
     {
         var cut = Render(new UserLinkViewModel(new UserIdentification(42), "Вася", ViewMode.Show));
 
-        cut.Find("a").ClassList.ShouldNotContain("world-object-hidden");
+        cut.Find("a").ClassList.ShouldNotContain("join-user--private");
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public class UserLinkTest : IDisposable
         var link = cut.Find("a");
         link.GetAttribute("href").ShouldBe("https://example.com/user/42");
         link.ClassList.ShouldContain("join-user");
-        link.ClassList.ShouldContain("world-object-hidden");
+        link.ClassList.ShouldContain("join-user--private");
         link.TextContent.ShouldContain("Вася");
     }
 

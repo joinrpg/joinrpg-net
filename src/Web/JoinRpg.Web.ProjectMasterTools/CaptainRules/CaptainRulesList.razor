@@ -1,46 +1,40 @@
 @inject ICaptainRuleClient Client
 @inject ILogger<CaptainRulesList> logger
+@* Пробелы между текстом правила и ссылками — значимые, без директивы Blazor их вырезает. *@
+@preservewhitespace true
 @if (_model is null)
 {
   <JoinLoadingMessage />
   return;
 }
 
-<JoinPanelWithList Items="@_model.Items">
+<JoinItemListPanel
+  Items="@_model.Items"
+  ItemKey="item => item.Rule"
+  AddForm="@(Adding ? AddCaptainForm : null)"
+  ReadOnlyReason="@(_model.HasEditAccess ? null : "Только просмотр: управлять капитанами может администратор заявок.")">
   <Header>Капитаны команд</Header>
-  <Body>
-     <p>
-      Капитаны получат возможность смотреть список заявок в свою команду (включая скрытых персонажей), статус заявки и взнос.
-	    Они не увидят сюжеты своей команды, переписку с мастерами или каких-то скрытых полей персонажа, это прерогатива мастеров.
+  <HeaderActions>
+    <JoinButton Preset="ButtonPreset.Add" OnClick="() => Adding = true" Disabled="Adding" AutoProgress="false" Label="Добавить капитана" />
+  </HeaderActions>
+  <Description>
+    <p>
+      Капитан видит заявки в свою команду (включая скрытых персонажей), их статус и взнос.
+      Сюжеты команды, переписка с мастерами и скрытые поля персонажа ему недоступны — это прерогатива мастеров.
     </p>
     @if (_error is not null)
     {
       <JoinAlert Variation="VariationStyleEnum.Danger">@_error</JoinAlert>
     }
-    @if (Adding)
-    {
-            <CaptainRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectId" />
-    }
-    else
-    {
-      if (_model.HasEditAccess)
-      {
-        <JoinButton Preset="ButtonPreset.Add"  OnClick="() => Adding = true" Title="Добавить правило" Label="Добавить правило"/>
-      }
-      else
-      {
-        <JoinButton Preset="ButtonPreset.Add"  Disabled="true" Title="Для управления настройками нужны права администратора заявок" Label="Добавить правило"/>
-      }
-    }
-  </Body>
-  <ItemTemplate>
-    <CaptainListRow
-      Model="@context"
-      OnRemoveCallback="OnRemoveRow"
-      HasEditAccess="@_model.HasEditAccess"
-      @key="@context.Rule" />
-  </ItemTemplate>
-</JoinPanelWithList>
+  </Description>
+  <ItemContent Context="rule">
+    Для всех заявок группы <CharacterGroupLink Model="@rule.Group" /> считать капитаном <UserLink Model="@rule.PlayerLink" />
+  </ItemContent>
+  <ItemActions Context="rule">
+    <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить доступ капитана в группе {rule.Group.Name}")" OnClick="() => OnRemoveRow(rule)" />
+  </ItemActions>
+  <EmptyContent>Капитанов пока нет.</EmptyContent>
+</JoinItemListPanel>
 
 @code {
     private CaptainRuleListViewModel? _model;
@@ -53,6 +47,8 @@
     public ProjectIdentification ProjectId { get; set; }
 
     public bool Adding { get; set; }
+
+    private RenderFragment AddCaptainForm => @<CaptainRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectId" />;
 
     protected async override Task OnInitializedAsync()
     {
@@ -100,7 +96,10 @@
 
         _model!.Items.Insert(
           0,
-          new CaptainRuleViewModel(rule, addedModel.Group.Name, addedModel.Claim.ToUserLinkViewModel())
+          new CaptainRuleViewModel(
+            rule,
+            new CharacterGroupLinkSlimViewModel(addedModel.Group.CharacterGroupId, addedModel.Group.Name, addedModel.Group.IsPublic, IsActive: true),
+            addedModel.Claim.ToUserLinkViewModel())
       );
 
         try

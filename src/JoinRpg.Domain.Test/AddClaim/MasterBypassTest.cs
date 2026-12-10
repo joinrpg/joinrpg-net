@@ -18,7 +18,7 @@ public class MasterBypassTest
     private ProjectInfo RequiringPhone => Mock.ProjectInfo.WithProfileRequirementSettings(
         ProjectProfileRequirementSettings.AllNotRequired with { RequirePhone = MandatoryStatus.Required });
 
-    private UserInfo PlayerWithoutPhone => Mock.PlayerInfo with { PhoneNumber = null };
+    private UserInfoExtended PlayerWithoutPhone => Mock.PlayerInfo with { PhoneNumber = null };
 
     [Fact]
     public void MasterCanInviteWhenClaimsClosed()

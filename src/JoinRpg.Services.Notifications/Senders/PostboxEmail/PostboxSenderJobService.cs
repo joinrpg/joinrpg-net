@@ -27,7 +27,7 @@ internal class PostboxSenderJobService(
     {
         var recipient = message.NotificationAddress.AsEmail();
         var client = postboxClientFactory.Get();
-        var sender = await userRepository.GetRequiredUserInfo(message.Message.Initiator);
+        var sender = await userRepository.GetRequiredUserInfoExtended(message.Message.Initiator);
         var entityLink = linkRenderer.RenderEntityLink(message.Message.EntityReference);
         Body body = FormatBody(message.Message.Body, sender.DisplayName, entityLink);
 

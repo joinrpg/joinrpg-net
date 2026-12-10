@@ -39,7 +39,8 @@ public class MastersListViewModel
             masterUsers[master.UserId],
             claims.SingleOrDefault(c => c.MasterId == master.UserId.Value)?.ClaimCount ?? 0,
             projectInfo,
-            currentUser,
+            GetAccessReason(master, currentUser.UserIdentificationOrDefault),
+            currentUser.IsAdmin,
             cardBuilder)
         {
             Role = profiles.SingleOrDefault(p => p.UserId == master.UserId)?.Role.Value ?? "",
@@ -55,4 +56,12 @@ public class MastersListViewModel
         CurrentUserId = currentUser.UserId;
         ProjectId = projectInfo.ProjectId.Value;
     }
+
+    /// <summary>
+    /// Причина доступа к профилю мастера — без связей <see cref="UserInfo"/>: в списке только действующие
+    /// мастера проекта, поэтому каждому открыт доступ как со-мастеру. Различие «мастер/со-мастер»
+    /// (бывшая проверка активной заявки в проекте) на этой странице сознательно убрано (#6356).
+    /// </summary>
+    private static UserProfileAccessReason GetAccessReason(ProjectMasterInfo master, UserIdentification? viewerId)
+        => master.UserId == viewerId ? UserProfileAccessReason.ItsMe : UserProfileAccessReason.CoMaster;
 }

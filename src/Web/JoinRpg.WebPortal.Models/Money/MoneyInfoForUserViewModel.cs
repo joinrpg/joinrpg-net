@@ -8,7 +8,7 @@ using JoinRpg.Web.Models.Money;
 namespace JoinRpg.Web.Models;
 
 public class MoneyInfoForUserViewModel(IReadOnlyCollection<MoneyTransfer> transfers,
-    UserInfo master,
+    UserInfoExtended master,
     IUriService urlHelper,
     IReadOnlyCollection<FinanceOperation> operations,
     FinOperationListData operationsData,

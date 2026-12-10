@@ -76,6 +76,6 @@ public void ActiveProject_ShouldMatch()
 
 ## Примеры в коде
 
-- `KogdaIgraMissingGamesPredicate` — предикат с двумя параметрами (Project + DateTime)
+- `KogdaIgraMissingGamesPredicate` — предикат, разделённый на SQL-часть (`SqlPart`, вызывается прямо в `.Where()`) и in-memory проверку дат (`NeedsBindingAfterGame`) — #6352
 - `ProjectPredicates`, `ClaimPredicates`, `CharacterPredicates` — предикаты по сущностям
 - `ProjectRepository.GetLastUpdateQuery` — проекция с `Expression<Func<T, DateTime>>`

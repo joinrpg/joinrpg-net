@@ -1,5 +1,5 @@
-# Служебные домены для проверки приложений при восстановлении после потери БД (DRP, #5459):
-# пока joinrpg.ru и id.joinrpg.ru закрыты заглушкой, Portal и IdPortal доступны здесь.
+# Служебные домены (DRP, #5459). joinrpg.tsarevs.ru больше не проксирует портал,
+# а редиректит (301) на joinrpg.ru — как www.joinrpg.ru (www-redirect-httproute.yaml).
 # Боевые маршруты (joinrpg-portal, joinrpg-idportal) не трогаем.
 # Чтобы убрать — удалить этот файл из resources в kustomization.yaml: деплой удалит
 # HTTPRoute прунингом по метке managed-by-kustomize.
@@ -18,9 +18,11 @@ spec:
         - path:
             type: PathPrefix
             value: /
-      backendRefs:
-        - name: joinrpg-portal
-          port: 80
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            hostname: joinrpg.ru
+            statusCode: 301
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

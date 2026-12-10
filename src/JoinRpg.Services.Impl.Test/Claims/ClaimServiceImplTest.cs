@@ -875,6 +875,128 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         SentNotifications.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Повторная отправка формы (#6346): на шаблон правило «заявка уже подана» не действует,
+    /// поэтому дубль отсекается по свежести — заявка того же игрока, созданная только что,
+    /// означает повторную отправку, а не вторую роль.
+    /// </summary>
+    [Fact]
+    public async Task AddClaimFromUser_ToSlot_WhenRecentClaimExists_Throws_AndDoesNotSave()
+    {
+        mock.Project.Details.EnableManyCharacters = true;
+        var (slot, fields) = CreateSlotTarget();
+        var existing = mock.CreateClaim(slot, mock.Player);
+        existing.ClaimStatus = ClaimStatus.AddedByUser;
+        mock.ReInitProjectInfo();
+
+        _ = await Should.ThrowAsync<ClaimAlreadyPresentException>(
+            () => CreateService(mock.Player.UserId)
+                .AddClaimFromUser(slot.GetId(), "ещё раз", fields, sensitiveDataAllowed: false));
+
+        mock.Project.Claims.ShouldHaveSingleItem().ShouldBe(existing);
+        SaveChangesCallCount.ShouldBe(0);
+        SentNotifications.ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Вторая заявка на тот же шаблон спустя время — легальная «ещё одна роль» (например, второе
+    /// мероприятие на конвенте), а не дубль: окно дедупликации её не накрывает.
+    /// </summary>
+    [Fact]
+    public async Task AddClaimFromUser_ToSlot_WhenPreviousClaimIsOld_CreatesSecondClaim()
+    {
+        mock.Project.Details.EnableManyCharacters = true;
+        var (slot, fields) = CreateSlotTarget();
+        var existing = mock.CreateClaim(slot, mock.Player);
+        existing.ClaimStatus = ClaimStatus.AddedByUser;
+        existing.CreateDate = DateTime.UtcNow.AddMinutes(-11);
+        mock.ReInitProjectInfo();
+
+        var claimId = await CreateService(mock.Player.UserId)
+            .AddClaimFromUser(slot.GetId(), "хочу ещё одну роль", fields, sensitiveDataAllowed: false);
+
+        mock.Project.Claims.Count.ShouldBe(2);
+        mock.Project.Claims.ShouldContain(c => c.ClaimId == claimId.ClaimId && c.ClaimId != existing.ClaimId);
+    }
+
+    /// <summary>
+    /// Заявка со шаблона при автоприёме в том же запросе переезжает на созданного из шаблона
+    /// персонажа — повторная отправка всё равно дубль и отсекается по исходному шаблону.
+    /// </summary>
+    [Fact]
+    public async Task AddClaimFromUser_ToSlot_WhenRecentClaimMovedToDerivedCharacter_Throws_AndDoesNotSave()
+    {
+        mock.Project.Details.EnableManyCharacters = true;
+        var (slot, fields) = CreateSlotTarget();
+        var derived = mock.CreateCharacter("Создан из шаблона");
+        derived.OriginalCharacterSlot = slot;
+        var existing = mock.CreateClaim(derived, mock.Player);
+        existing.ClaimStatus = ClaimStatus.Approved;
+        mock.ReInitProjectInfo();
+
+        _ = await Should.ThrowAsync<ClaimAlreadyPresentException>(
+            () => CreateService(mock.Player.UserId)
+                .AddClaimFromUser(slot.GetId(), "ещё раз", fields, sensitiveDataAllowed: false));
+
+        mock.Project.Claims.ShouldHaveSingleItem().ShouldBe(existing);
+        SaveChangesCallCount.ShouldBe(0);
+        SentNotifications.ShouldBeEmpty();
+    }
+
+    /// <summary>Свежая заявка другого игрока на тот же шаблон — не дубль.</summary>
+    [Fact]
+    public async Task AddClaimFromUser_ToSlot_WhenOtherPlayerHasRecentClaim_CreatesClaim()
+    {
+        mock.Project.Details.EnableManyCharacters = true;
+        var (slot, fields) = CreateSlotTarget();
+        var otherPlayer = new User { UserId = 42, PrefferedName = "Другой игрок", Claims = new HashSet<Claim>() };
+        _ = mock.CreateClaim(slot, otherPlayer);
+        mock.ReInitProjectInfo();
+
+        var claimId = await CreateService(mock.Player.UserId)
+            .AddClaimFromUser(slot.GetId(), "хочу играть", fields, sensitiveDataAllowed: false);
+
+        mock.Project.Claims.Count.ShouldBe(2);
+        mock.Project.Claims.ShouldContain(c => c.ClaimId == claimId.ClaimId);
+    }
+
+    /// <summary>Своя свежая, но уже отозванная заявка повторную подачу не блокирует.</summary>
+    [Fact]
+    public async Task AddClaimFromUser_ToSlot_WhenOwnRecentClaimDeclined_CreatesClaim()
+    {
+        mock.Project.Details.EnableManyCharacters = true;
+        var (slot, fields) = CreateSlotTarget();
+        var existing = mock.CreateClaim(slot, mock.Player);
+        existing.ClaimStatus = ClaimStatus.DeclinedByUser;
+        mock.ReInitProjectInfo();
+
+        var claimId = await CreateService(mock.Player.UserId)
+            .AddClaimFromUser(slot.GetId(), "передумал, хочу играть", fields, sensitiveDataAllowed: false);
+
+        mock.Project.Claims.Count.ShouldBe(2);
+        mock.Project.Claims.ShouldContain(c => c.ClaimId == claimId.ClaimId);
+    }
+
+    /// <summary>
+    /// Свежая заявка-приглашение от мастера (<see cref="ClaimStatus.AddedByMaster"/>) создана не
+    /// игроком и его собственную подачу не блокирует.
+    /// </summary>
+    [Fact]
+    public async Task AddClaimFromUser_ToSlot_WhenFreshMasterInviteExists_CreatesClaim()
+    {
+        mock.Project.Details.EnableManyCharacters = true;
+        var (slot, fields) = CreateSlotTarget();
+        var invite = mock.CreateClaim(slot, mock.Player);
+        invite.ClaimStatus = ClaimStatus.AddedByMaster;
+        mock.ReInitProjectInfo();
+
+        var claimId = await CreateService(mock.Player.UserId)
+            .AddClaimFromUser(slot.GetId(), "хочу играть", fields, sensitiveDataAllowed: false);
+
+        mock.Project.Claims.Count.ShouldBe(2);
+        mock.Project.Claims.ShouldContain(c => c.ClaimId == claimId.ClaimId);
+    }
+
     #endregion
 
     #region Автоприём

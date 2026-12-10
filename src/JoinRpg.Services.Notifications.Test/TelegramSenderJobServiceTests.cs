@@ -14,7 +14,7 @@ namespace JoinRpg.Services.Notifications.Test;
 public class TelegramSenderJobServiceTests
 {
     /// <summary>Инициатор уведомления — его отображаемое имя уезжает в подпись.</summary>
-    private static readonly UserInfo Initiator = new(
+    private static readonly UserInfoExtended Initiator = new(
         new UserIdentification(1),
         new UserSocialNetworks(null, null, null, null, ContactsAccessType.OnlyForMasters),
         [],

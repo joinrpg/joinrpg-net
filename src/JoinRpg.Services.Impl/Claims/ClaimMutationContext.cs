@@ -46,7 +46,7 @@ internal abstract record ClaimMutationContext(
     /// <c>IUnitOfWork</c>, а не из DI.
     /// </remarks>
     public async Task<ClaimInfo> LoadClaimInfo(IUserRepository userRepository)
-        => new(ClaimSnapshot, await userRepository.GetRequiredUserInfo(CharacterClaimInfo.PlayerId));
+        => new(ClaimSnapshot, await userRepository.GetRequiredUserInfoExtended(CharacterClaimInfo.PlayerId));
 
     /// <summary>
     /// Сюжеты, привязанные напрямую к персонажу, трекаемые тем же <c>DbContext</c>. Нужны созданию

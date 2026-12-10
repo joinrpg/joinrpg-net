@@ -1,4 +1,5 @@
 using Bunit;
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Users;
@@ -60,10 +61,10 @@ public class ClaimSubscribeButtonTest : BunitContext
 
         public Task<ClaimSubscribeViewModel> UnsubscribeClaimToUser(ClaimIdentification claimId) => throw new NotImplementedException();
 
-        public Task<SubscribeListViewModel> GetSubscribeForMaster(int projectId, int masterId) => throw new NotImplementedException();
+        public Task<SubscribeListViewModel> GetSubscribeForMaster(ProjectIdentification projectId, UserIdentification masterId) => throw new NotImplementedException();
 
-        public Task RemoveSubscription(int projectId, int userSubscriptionsId) => throw new NotImplementedException();
+        public Task RemoveSubscription(ProjectIdentification projectId, int userSubscriptionsId) => throw new NotImplementedException();
 
-        public Task SaveGroupSubscription(int projectId, EditSubscribeViewModel model) => throw new NotImplementedException();
+        public Task SaveGroupSubscription(ProjectIdentification projectId, EditSubscribeViewModel model) => throw new NotImplementedException();
     }
 }

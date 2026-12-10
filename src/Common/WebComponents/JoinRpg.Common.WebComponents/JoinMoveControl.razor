@@ -4,12 +4,14 @@
 @inject NavigationManager NavigationManager
 @inject ILogger<JoinMoveControl<TItem>> Logger
 
+ @* До загрузки WebAssembly (пререндер) кнопки ничего не делают — показываем их неактивными. *@
  <JoinButtonGroup SkipGroup="SkipGroup">
         @if (showUp)
         {
             <JoinButton Preset="ButtonPreset.Up"
                         Size="Size"
                         Title="Переместить вверх"
+                        Disabled="NotInteractive"
                         OnClick="MoveUpAsync" />
         }
         @if (showDown)
@@ -17,6 +19,7 @@
             <JoinButton Preset="ButtonPreset.Down"
                         Size="Size"
                         Title="Переместить вниз"
+                        Disabled="NotInteractive"
                         OnClick="MoveDownAsync" />
         }
         @if (showSort)
@@ -26,6 +29,7 @@
                         Title="Переместить в любую позицию"
                         Label=""
                         ProgressLabel=""
+                        Disabled="NotInteractive"
                         OnClick="OpenSortDialogAsync" />
         }
 </JoinButtonGroup>
@@ -81,6 +85,8 @@
     /// </summary>
     [Parameter]
     public SizeStyleEnum? Size { get; set; }
+
+    private bool NotInteractive => !RendererInfo.IsInteractive;
 
     private bool showUp, showDown, showSort;
     private TItem? targetIfUp, targetIfDown;

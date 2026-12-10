@@ -5,7 +5,9 @@ namespace JoinRpg.DomainTypes.Characters.Claims;
 
 public class ClaimAlreadyPresentException : JoinRpgBaseException
 {
-    public ClaimAlreadyPresentException() : base("Claim already present for this character or group.") { }
+    // Сообщение показывается пользователю как есть (JoinMvcControllerBase.AddModelException).
+    // TODO[Localize]
+    public ClaimAlreadyPresentException() : base("Вы уже подали заявку на эту роль.") { }
 }
 
 public class OnlyOneApprovedClaimException : JoinRpgBaseException

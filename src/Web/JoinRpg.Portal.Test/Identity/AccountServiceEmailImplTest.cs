@@ -24,6 +24,23 @@ public class AccountServiceEmailImplTest
         await Verify($"{letter.Header}\n\n{letter.TemplateText.TemplateContents}");
     }
 
+    [Fact]
+    public async Task ConfirmEmail()
+    {
+        var notifications = new FakeNotificationService();
+        var service = new AccountServiceEmailImpl(notifications, new FakeVirtualUsersService());
+
+        await service.ConfirmEmail(
+            new JoinIdentityUser() { UserName = "player@example.com", Id = 42 },
+            "https://joinrpg.ru/Account/ConfirmEmail?userId=42&code=Q09ERQ");
+
+        var letter = notifications.Queued.ShouldHaveSingleItem();
+        letter.NotificationClass.ShouldBe(NotificationClass.UserAccount);
+        letter.Recepients.ShouldHaveSingleItem().UserId.ShouldBe(new UserIdentification(42));
+        notifications.DirectChannels.ShouldBe([NotificationChannel.Email]);
+        await Verify($"{letter.Header}\n\n{letter.TemplateText.TemplateContents}");
+    }
+
     private sealed class FakeNotificationService : INotificationService
     {
         public List<NotificationEvent> Queued { get; } = [];

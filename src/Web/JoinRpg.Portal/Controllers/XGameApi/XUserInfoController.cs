@@ -21,7 +21,7 @@ public class XUserInfoController(
     [ProducesDefaultResponseType]
     public async Task<ActionResult<CheckinPlayerInfo>> GetUser(int userId)
     {
-        var userInfo = await userRepository.GetUserInfo(new(userId));
+        var userInfo = await userRepository.GetUserInfoExtended(new(userId));
         if (userInfo is null)
         {
             return new StatusCodeResult(410);

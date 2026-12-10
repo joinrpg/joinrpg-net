@@ -12,13 +12,17 @@ public class UserProfileDetailsBuilder(IAvatarUriResolver avatarUriResolver)
 {
     private const int CardAvatarSize = 64;
 
-    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfo, UserInfo?)"/>
-    public UserProfileDetailsViewModel Build(UserInfo user, UserInfo? currentUser)
+    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfoExtended, UserInfoExtended?)"/>
+    public UserProfileDetailsViewModel Build(UserInfoExtended user, UserInfoExtended? currentUser)
         => new(user, currentUser) { Avatar = GetAvatar(user) };
 
-    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfo, ProjectInfo, UserIdentification?, bool)"/>
-    public UserProfileDetailsViewModel Build(UserInfo user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
+    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfoExtended, ProjectInfo, UserIdentification?, bool)"/>
+    public UserProfileDetailsViewModel Build(UserInfoExtended user, ProjectInfo currentProject, UserIdentification? currentUserId, bool viewAsAdmin)
         => new(user, currentProject, currentUserId, viewAsAdmin) { Avatar = GetAvatar(user) };
+
+    /// <inheritdoc cref="UserProfileDetailsViewModel(UserInfo, UserProfileAccessReason, bool)"/>
+    public UserProfileDetailsViewModel Build(UserInfo user, UserProfileAccessReason accessReason, bool viewAsAdmin)
+        => new(user, accessReason, viewAsAdmin) { Avatar = GetAvatar(user) };
 
     private AvatarInfo? GetAvatar(UserInfo user)
         => user.SelectedAvatar is { } avatar

@@ -304,7 +304,7 @@ public class SchedulePageManager(
             return false;
         }
         // Пользователя грузим только здесь: публичному расписанию и мастерам его заявки не нужны
-        var user = await userRepository.GetUserInfo(userId);
+        var user = await userRepository.GetUserInfoExtended(userId);
         return user?.ActiveClaims.Any(c => c.ProjectId == projectInfo.ProjectId && c.IsApproved) == true;
     }
 

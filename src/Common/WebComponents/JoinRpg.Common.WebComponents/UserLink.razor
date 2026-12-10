@@ -5,7 +5,7 @@
             <a class="join-user" href="@ProfileUri">@if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}@Model.DisplayName</a>
             break;
         case JoinRpg.Common.WebComponents.ViewMode.ShowAsPrivate:
-            <a class="join-user world-object-hidden" href="@ProfileUri">@if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}@Model.DisplayName</a>
+            <a class="join-user join-user--private" href="@ProfileUri">@if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}@Model.DisplayName</a>
             break;
         case JoinRpg.Common.WebComponents.ViewMode.Hide:
             @if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}<i>занято</i>

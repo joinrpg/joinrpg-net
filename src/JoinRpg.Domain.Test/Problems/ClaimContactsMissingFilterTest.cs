@@ -11,7 +11,7 @@ namespace JoinRpg.Domain.Test.Problems;
 /// </summary>
 /// <remarks>
 /// Раньше фильтр читал контакты прямо из EF-полей <c>claim.Player.Extra</c>, и тест подменял их
-/// там же. Теперь профиль приходит готовым <see cref="UserInfo"/>, поэтому случаи задаются
+/// там же. Теперь профиль приходит готовым <see cref="UserInfoExtended"/>, поэтому случаи задаются
 /// значениями этой записи — набор проверяемых случаев тот же.
 /// </remarks>
 public class ClaimContactsMissingFilterTest
@@ -29,7 +29,7 @@ public class ClaimContactsMissingFilterTest
     private ClaimInfo MakeContext(
         ProjectInfo projectInfo,
         bool sensitiveDataAllowed = false,
-        UserInfo? player = null,
+        UserInfoExtended? player = null,
         ClaimStatus? status = null)
     {
         var claim = Mock.CreateClaim(Mock.Character, Mock.Player);
@@ -324,7 +324,7 @@ public class ClaimContactsMissingFilterTest
             .ShouldContain(p => p.ProblemType == ClaimProblemType.MissingTelegram);
     }
 
-    private UserInfo WithSocial(TelegramSocialLink? telegram = null, VkSocialLink? vk = null)
+    private UserInfoExtended WithSocial(TelegramSocialLink? telegram = null, VkSocialLink? vk = null)
         => Mock.PlayerInfo with
         {
             Social = Mock.PlayerInfo.Social with { Telegram = telegram, Vk = vk },

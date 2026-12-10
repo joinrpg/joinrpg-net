@@ -18,3 +18,24 @@
     /* Внутри flex-контейнера иконку нельзя сжимать. */
     flex-shrink: 0;
 }
+
+/* Собственный цвет иконки (JoinIconDefinition.Variation). Значения — из variations.css. */
+.join-icon--primary {
+    color: var(--join-variation-primary-text);
+}
+
+.join-icon--success {
+    color: var(--join-variation-success-text);
+}
+
+.join-icon--info {
+    color: var(--join-variation-info-text);
+}
+
+.join-icon--warning {
+    color: var(--join-variation-warning-text);
+}
+
+.join-icon--danger {
+    color: var(--join-variation-danger-text);
+}

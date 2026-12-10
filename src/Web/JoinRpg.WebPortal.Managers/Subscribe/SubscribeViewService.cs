@@ -15,7 +15,6 @@ namespace JoinRpg.WebPortal.Managers.Subscribe;
 internal class SubscribeViewService(IUriService uriService,
     IUserSubscribeRepository userSubscribeRepository,
     IUserRepository userRepository,
-    IFinanceReportRepository financeReportRepository,
     ICurrentUserAccessor currentUserAccessor,
     IGameSubscribeService gameSubscribeService,
     IClaimsRepository claimsRepository,
@@ -52,18 +51,19 @@ internal class SubscribeViewService(IUriService uriService,
         AccommodationInvitesChange = s.AccommodationChange,
     };
 
-    public async Task<SubscribeListViewModel> GetSubscribeForMaster(int projectId, int masterId)
+    public async Task<SubscribeListViewModel> GetSubscribeForMaster(ProjectIdentification projectId, UserIdentification masterId)
     {
-        var data = await userSubscribeRepository.LoadSubscriptionsForProject(new UserIdentification(masterId), new ProjectIdentification(projectId));
+        var data = await userSubscribeRepository.LoadSubscriptionsForProject(masterId, projectId);
         var currentUser = await userRepository.GetById(currentUserAccessor.UserId);
 
-        var paymentTypes = await financeReportRepository.GetPaymentTypesForMaster(projectId, masterId);
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
+        var paymentTypes = projectInfo.ProjectFinanceSettings.PaymentTypes.Where(pt => pt.User.UserId == masterId);
 
         return data.ToSubscribeListViewModel(currentUser, uriService, projectId, paymentTypes);
     }
 
-    public async Task RemoveSubscription(int projectId, int userSubscriptionsId)
-        => await gameSubscribeService.RemoveSubscribe(new RemoveSubscribeRequest(projectId, userSubscriptionsId));
+    public async Task RemoveSubscription(ProjectIdentification projectId, int userSubscriptionsId)
+        => await gameSubscribeService.RemoveSubscribe(new RemoveSubscribeRequest(projectId.Value, userSubscriptionsId));
 
     public async Task<ClaimSubscribeViewModel> SubscribeClaimToUser(ClaimIdentification claimId)
     {
@@ -77,7 +77,7 @@ internal class SubscribeViewService(IUriService uriService,
         return await GetSubscribeForClaim(claimId);
     }
 
-    public async Task SaveGroupSubscription(int projectId, EditSubscribeViewModel model)
+    public async Task SaveGroupSubscription(ProjectIdentification projectId, EditSubscribeViewModel model)
     {
         await gameSubscribeService.UpdateSubscribeForGroup(new SubscribeForGroupRequest()
         {

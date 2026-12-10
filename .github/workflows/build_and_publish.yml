@@ -1,15 +1,15 @@
 name: Build and publish
 
+# Push в master и теги запускает master.yml, вызывая этот workflow через workflow_call:
+# так сборка master — отдельный workflow в Actions, а её проверки называются "Master / ...".
+# В вызванном workflow контекст github — от вызывающего (event_name == 'push', ref master или тег),
+# поэтому условия джобов ниже работают одинаково при прямом запуске и при вызове.
 on:
   pull_request:
   merge_group:
     branches:
       - master
-  push:
-    branches:
-      - master
-    tags:
-      - v**
+  workflow_call:
   workflow_dispatch:
 
 env:
@@ -280,7 +280,7 @@ jobs:
     needs: test
     if: always()
     steps:
-      - uses: dorny/test-reporter@v3.2.0
+      - uses: dorny/test-reporter@v3.3.1
         with:
           artifact: test-results-${{ github.run_attempt }} # artifact name, см. issue #5188
           name: Unit tests                  # Name of the check run which will be created

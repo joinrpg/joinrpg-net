@@ -38,7 +38,7 @@ public class AclController(
             // Действующего мастера правят, бывшего возвращают правкой прав — обоих на странице правки (ADR019, §1).
             return RedirectToAction(nameof(Edit), new { projectId = projectId.Value, userId = userId.Value });
         }
-        if (await userRepository.GetUserInfo(userId) is not { } targetUser)
+        if (await userRepository.GetUserInfoExtended(userId) is not { } targetUser)
         {
             return NotFound();
         }
@@ -187,7 +187,7 @@ public class AclController(
             // Бывший мастер: страница правки — это его возврат в проект, только с правом выдавать доступ (ADR019, §1).
             if (!canGrantRights
                 || !projectInfo.FormerMasters.Any(m => m.UserId == userId)
-                || await userRepository.GetUserInfo(userId) is not { } formerUser)
+                || await userRepository.GetUserInfoExtended(userId) is not { } formerUser)
             {
                 return null;
             }
@@ -226,7 +226,7 @@ public class AclController(
             return null;
         }
         var claims = await claimRepository.GetClaimsForMaster(projectId, userId, ClaimStatusSpec.Any);
-        var masterUser = await userRepository.GetRequiredUserInfo(userId);
+        var masterUser = await userRepository.GetRequiredUserInfoExtended(userId);
         return new AclViewModel(master, masterUser, claims.Count, projectInfo, currentUserAccessor, cardBuilder);
     }
 }

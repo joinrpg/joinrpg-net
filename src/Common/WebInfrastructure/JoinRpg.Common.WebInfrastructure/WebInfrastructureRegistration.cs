@@ -1,4 +1,5 @@
 using JoinRpg.Common.WebInfrastructure.Cache;
+using JoinRpg.Common.WebInfrastructure.Job;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -78,6 +79,11 @@ public static class WebInfrastructureRegistration
         _ = services.AddJoinRobotsTxt();
 
         services.AddOptions<SiteBannerOptions>().BindConfiguration(SiteBannerOptions.SectionName);
+
+        // Хосты джоб подключаем всегда: прикладные модули регистрируют джобы через AddJob/AddContinuousJob,
+        // и забытый в composition root вызов молча выключал бы их. Без зарегистрированных джоб хосты сразу завершаются.
+        _ = services.AddMidnightJobs();
+        _ = services.AddContinuousJobs();
 
         services
             .AddScoped(typeof(PerRequestCache<,>))

@@ -61,7 +61,6 @@ public class ProjectApiViewServiceTests
 
         [Obsolete]
         public Task<Project> GetProjectAsync(int project) => throw new NotImplementedException();
-        public Task<Project> GetProjectForMarkdownRendering(ProjectIdentification projectId) => throw new NotImplementedException();
         public Task<CharacterGroup?> GetGroupAsync(CharacterGroupIdentification characterGroupId) => throw new NotImplementedException();
         public Task<CharacterGroup?> LoadGroupWithTreeAsync(int projectId, int? characterGroupId = null) => throw new NotImplementedException();
         public Task<IList<CharacterGroup>> LoadGroups(IReadOnlyCollection<CharacterGroupIdentification> groupIds) => throw new NotImplementedException();
@@ -70,6 +69,7 @@ public class ProjectApiViewServiceTests
         public Task<Guid?> GetMasterExportToken(ProjectIdentification projectId, UserIdentification userId) => throw new NotImplementedException();
         public Task<bool> IsActiveMasterExportToken(ProjectIdentification projectId, Guid token) => throw new NotImplementedException();
         public Task<ICollection<Character>> GetCharacterByGroups(IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds) => throw new NotImplementedException();
+        public Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(IReadOnlyCollection<ProjectIdentification> projectIds) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(DateTime inActiveSince) => throw new NotImplementedException();
         public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetBlockedProjects() => throw new NotImplementedException();
         public Task<IReadOnlyCollection<FormerMasterCandidate>> GetFormerMasterCandidates() => throw new NotImplementedException();

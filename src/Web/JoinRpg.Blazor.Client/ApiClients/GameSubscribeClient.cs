@@ -15,12 +15,12 @@ public class GameSubscribeClient : IGameSubscribeClient
         this.csrfTokenProvider = csrfTokenProvider;
     }
 
-    public async Task SaveGroupSubscription(int projectId, EditSubscribeViewModel model)
+    public async Task SaveGroupSubscription(ProjectIdentification projectId, EditSubscribeViewModel model)
     {
         try
         {
             await csrfTokenProvider.SetCsrfToken(httpClient);
-            await (await httpClient.PostAsJsonAsync($"webapi/gamesubscribe/save?projectId={projectId}", model)).EnsureSuccessOrThrowProblem();
+            await (await httpClient.PostAsJsonAsync($"webapi/gamesubscribe/save?projectId={projectId.Value}", model)).EnsureSuccessOrThrowProblem();
         }
         catch (Exception e) when (e is not ServerProblemException)
         {
@@ -29,18 +29,18 @@ public class GameSubscribeClient : IGameSubscribeClient
         }
     }
 
-    public async Task<SubscribeListViewModel> GetSubscribeForMaster(int projectId, int masterId)
+    public async Task<SubscribeListViewModel> GetSubscribeForMaster(ProjectIdentification projectId, UserIdentification masterId)
     {
-        return await (await httpClient.GetAsync($"webapi/gamesubscribe/getformaster?projectId={projectId}&masterId={masterId}"))
+        return await (await httpClient.GetAsync($"webapi/gamesubscribe/getformaster?projectId={projectId.Value}&masterId={masterId.Value}"))
             .ReadFromJsonOrThrowProblem<SubscribeListViewModel>();
     }
 
-    public async Task RemoveSubscription(int projectId, int userSubscriptionsId)
+    public async Task RemoveSubscription(ProjectIdentification projectId, int userSubscriptionsId)
     {
         try
         {
             await csrfTokenProvider.SetCsrfToken(httpClient);
-            await (await httpClient.PostAsync($"webapi/gamesubscribe/unsubscribe?projectId={projectId}&userSubscriptionsId={userSubscriptionsId}", null))
+            await (await httpClient.PostAsync($"webapi/gamesubscribe/unsubscribe?projectId={projectId.Value}&userSubscriptionsId={userSubscriptionsId}", null))
                 .EnsureSuccessOrThrowProblem();
         }
         catch (Exception e) when (e is not ServerProblemException)

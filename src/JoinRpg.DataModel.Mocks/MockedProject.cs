@@ -18,21 +18,21 @@ public class MockedProject
 {
     public Project Project { get; }
     public CharacterGroup Group { get; }
-    // Auth проставлен, потому что без него падает тестовый хелпер, строящий UserInfo из мока
-    // (UserInfoTestExtensions), — а он нужен всем, кто собирает UserInfo из EF-сущностей мока
+    // Auth проставлен, потому что без него падает тестовый хелпер, строящий UserInfoExtended из мока
+    // (UserInfoTestExtensions), — а он нужен всем, кто собирает UserInfoExtended из EF-сущностей мока
     // (например колонка контактов в сетке ролей).
     public User Player { get; } = new User() { UserId = 1, PrefferedName = "Player", Email = "player@example.com", Claims = new HashSet<Claim>(), Auth = new UserAuthDetails() { UserId = 1, EmailConfirmed = true } };
-    private UserInfo PlayerInfoTemplate { get; } = new UserInfo(new UserIdentification(1), Social: new UserSocialNetworks(null, null, null, null, ContactsAccessType.Public), [], [], [], IsAdmin: false, SelectedAvatar: null, new Email("player@example.com"), EmailConfirmed: true, new UserFullName(new PrefferedName("Player"), null, null, null), false, null, HasPassword: false);
+    private UserInfoExtended PlayerInfoTemplate { get; } = new UserInfoExtended(new UserIdentification(1), Social: new UserSocialNetworks(null, null, null, null, ContactsAccessType.Public), [], [], [], IsAdmin: false, SelectedAvatar: null, new Email("player@example.com"), EmailConfirmed: true, new UserFullName(new PrefferedName("Player"), null, null, null), false, null, HasPassword: false);
 
     /// <summary>
-    /// <see cref="UserInfo"/> игрока, согласованный с заявками мока.
+    /// <see cref="UserInfoExtended"/> игрока, согласованный с заявками мока.
     /// </summary>
     /// <remarks>
-    /// Именно свойство, а не поле: правила заявки читают <see cref="UserInfo.ActiveClaims"/>, и
+    /// Именно свойство, а не поле: правила заявки читают <see cref="UserInfoExtended.ActiveClaims"/>, и
     /// если зафиксировать его на момент создания мока, заявки, созданные тестом позже, туда не
     /// попадут — а правила молча решат, что заявок у игрока нет.
     /// </remarks>
-    public UserInfo PlayerInfo => PlayerInfoTemplate with
+    public UserInfoExtended PlayerInfo => PlayerInfoTemplate with
     {
         ActiveClaims = [.. Player.Claims
             .Where(claim => claim.ClaimStatus.IsActive())
@@ -40,13 +40,13 @@ public class MockedProject
     };
     public User Master { get; } = new User() { UserId = 2, PrefferedName = "Master", Email = "master@example.com", Claims = new HashSet<Claim>(), Auth = new UserAuthDetails() { UserId = 2, EmailConfirmed = true } };
 
-    private UserInfo MasterInfoTemplate { get; } = new UserInfo(new UserIdentification(2), Social: new UserSocialNetworks(null, null, null, null, ContactsAccessType.Public), [], [], [], IsAdmin: false, SelectedAvatar: null, new Email("master@example.com"), EmailConfirmed: true, new UserFullName(new PrefferedName("Master"), null, null, null), false, null, HasPassword: false);
+    private UserInfoExtended MasterInfoTemplate { get; } = new UserInfoExtended(new UserIdentification(2), Social: new UserSocialNetworks(null, null, null, null, ContactsAccessType.Public), [], [], [], IsAdmin: false, SelectedAvatar: null, new Email("master@example.com"), EmailConfirmed: true, new UserFullName(new PrefferedName("Master"), null, null, null), false, null, HasPassword: false);
 
     /// <summary>
-    /// <see cref="UserInfo"/> мастера, согласованный с заявками мока.
+    /// <see cref="UserInfoExtended"/> мастера, согласованный с заявками мока.
     /// </summary>
     /// <inheritdoc cref="PlayerInfo" path="/remarks"/>
-    public UserInfo MasterInfo => MasterInfoTemplate with
+    public UserInfoExtended MasterInfo => MasterInfoTemplate with
     {
         ActiveClaims = [.. Master.Claims
             .Where(claim => claim.ClaimStatus.IsActive())
@@ -82,9 +82,9 @@ public class MockedProject
     }
 
     /// <summary>
-    /// <see cref="UserInfo"/> известного моку пользователя; <c>null</c> для всех остальных.
+    /// <see cref="UserInfoExtended"/> известного моку пользователя; <c>null</c> для всех остальных.
     /// </summary>
-    public UserInfo? TryGetUserInfo(UserIdentification userId)
+    public UserInfoExtended? TryGetUserInfo(UserIdentification userId)
         => userId.Value switch
         {
             1 => PlayerInfo,
@@ -101,7 +101,7 @@ public class MockedProject
             _ => extraMasters.GetValueOrDefault(userId),
         };
 
-    private static UserInfo CreateUserInfo(User user)
+    private static UserInfoExtended CreateUserInfo(User user)
         => new(
             new UserIdentification(user.UserId),
             Social: new UserSocialNetworks(null, null, null, null, ContactsAccessType.Public),

@@ -15,7 +15,7 @@ internal class BastiliaGamesSyncDailyJob(
         var projectSet = new HashSet<ProjectIdentification>();
         foreach (var userId in members)
         {
-            var userInfo = await userRepository.GetUserInfo(new UserIdentification(userId));
+            var userInfo = await userRepository.GetUserInfoExtended(new UserIdentification(userId));
             if (userInfo == null)
             {
                 logger.LogWarning("Не найден пользователь {userId}", userId);

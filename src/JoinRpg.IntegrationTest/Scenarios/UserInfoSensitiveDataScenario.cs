@@ -7,12 +7,12 @@ using JoinRpg.Services.Interfaces;
 namespace JoinRpg.IntegrationTest.Scenarios;
 
 /// <summary>
-/// Паспорт и адрес регистрации должны доезжать из базы в <see cref="UserInfo"/>.
+/// Паспорт и адрес регистрации должны доезжать из базы в <see cref="UserInfoExtended"/>.
 /// </summary>
 /// <remarks>
 /// Проекция <c>UserInfoRepository.GetUserInfosByPredicate</c> эти две колонки не выбирала,
-/// хотя <see cref="UserInfo"/> их объявляет, а <see cref="UserInfo.GetMissingItems"/> по ним
-/// считает незаполненность профиля. В итоге у любого репозиторного <see cref="UserInfo"/>
+/// хотя <see cref="UserInfoExtended"/> их объявляет, а <see cref="UserInfo.GetMissingItems"/> по ним
+/// считает незаполненность профиля. В итоге у любого репозиторного <see cref="UserInfoExtended"/>
 /// паспорт и адрес были всегда <c>null</c> и вечно считались незаполненными — скрытый баг,
 /// который до сих пор не проявлялся только потому, что единственный потребитель
 /// (<c>ClaimValidator.ValidateContacts</c>) зовёт калькулятор с
@@ -34,11 +34,11 @@ public class UserInfoSensitiveDataScenario(JoinApplicationFactory factory) : ICl
             userId,
             sp => FillProfileAsync(sp, userId, PassportData, RegistrationAddress));
 
-        // 2. Оба способа загрузки UserInfo из репозитория должны привезти чувствительные данные.
+        // 2. Оба способа загрузки UserInfoExtended из репозитория должны привезти чувствительные данные.
         using var scope = factory.Services.CreateScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var userInfo = await userRepository.GetUserInfo(userId);
+        var userInfo = await userRepository.GetUserInfoExtended(userId);
         userInfo.ShouldNotBeNull();
         userInfo.PassportData.ShouldBe(PassportData);
         userInfo.RegistrationAddress.ShouldBe(RegistrationAddress);
@@ -66,7 +66,7 @@ public class UserInfoSensitiveDataScenario(JoinApplicationFactory factory) : ICl
         using var scope = factory.Services.CreateScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var userInfo = await userRepository.GetUserInfo(userId);
+        var userInfo = await userRepository.GetUserInfoExtended(userId);
         userInfo.ShouldNotBeNull();
         userInfo.PassportData.ShouldBeNull();
         userInfo.RegistrationAddress.ShouldBeNull();
@@ -92,7 +92,7 @@ public class UserInfoSensitiveDataScenario(JoinApplicationFactory factory) : ICl
         using var scope = factory.Services.CreateScope();
         var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-        var userInfo = await userRepository.GetUserInfo(userId);
+        var userInfo = await userRepository.GetUserInfoExtended(userId);
         userInfo.ShouldNotBeNull();
 
         var missingItems = userInfo.GetMissingItems();

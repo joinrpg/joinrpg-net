@@ -201,7 +201,7 @@ public static class OAuthServerRegistration
             return TypedResults.Forbid();
         }
 
-        var userInfo = await userRepository.GetRequiredUserInfo(id);
+        var userInfo = await userRepository.GetRequiredUserInfoExtended(id);
         var claims = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             [Claims.Subject] = id.ToString(),

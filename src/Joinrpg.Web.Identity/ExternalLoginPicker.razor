@@ -1,0 +1,48 @@
+@using JoinRpg.DataModel
+
+<h4>Социальные сети</h4>
+<hr />
+@if (Providers.Count == 0)
+{
+    <div>
+        <p>К сожалению, логин через социальные сети выключен.</p>
+    </div>
+}
+else
+{
+    <div>
+        <form action="/Account/PerformExternalLogin" method="post">
+            <div>
+                <AntiforgeryToken />
+                <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+                @foreach (var provider in Providers)
+                {
+                    <p>
+                        @if (provider.Name == UserExternalLogin.VkProvider)
+                        {
+                            <JoinButton Submit="true" Preset="ButtonPreset.Vkontakte" name="provider" value="@provider.Name" />
+                        }
+                        else
+                        {
+                            <JoinButton Submit="true" Label="@(provider.DisplayName ?? provider.Name)" name="provider" value="@provider.Name" />
+                        }
+                    </p>
+                }
+            </div>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Куда вернуть пользователя после входа. Уходит hidden-полем формы.
+    /// </summary>
+    [Parameter]
+    public string? ReturnUrl { get; set; }
+
+    /// <summary>
+    /// Доступные внешние схемы логина. Если пусто — рисуется сообщение, что вход через соцсети выключен.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyCollection<ExternalLoginScheme> Providers { get; set; } = [];
+}

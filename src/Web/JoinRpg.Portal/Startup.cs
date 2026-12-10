@@ -1,5 +1,6 @@
 using System.Globalization;
 using Autofac;
+using Joinrpg.Web.Identity;
 using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.BastiliaRatingClient;
@@ -54,7 +55,7 @@ public class Startup(WebApplicationBuilder builder)
 
     public void ConfigureServices(IJoinServiceCollection services)
     {
-        _ = services.Configure<RecaptchaOptions>(Configuration.GetSection("Recaptcha"))
+        _ = services.AddJoinRecaptcha(Configuration)
             .Configure<S3StorageOptions>(Configuration.GetSection("S3BlobStorage"))
             .Configure<JwtSecretOptions>(Configuration.GetSection("Jwt"))
             .Configure<JwtBearerOptions>(Configuration.GetSection("Jwt"))
@@ -62,8 +63,6 @@ public class Startup(WebApplicationBuilder builder)
             .Configure<JoinRpgHostNamesOptions>(Configuration.GetSection("JoinRpgHostNames"))
             .Configure<TelegramLoginWidgetOptions>(Configuration.GetSection("Telegram"))
             .Configure<TelegramLoginOptions>(Configuration.GetSection("Telegram"))
-            .Configure<BudgetOptions>(Configuration.GetSection("Budget"))
-            .Configure<BudgetMonthlyReportOptions>(Configuration.GetSection("BudgetMonthlyReport"))
             .Configure<DrpOptions>(Configuration.GetSection("Drp"))
             .Configure<RoleTimeOptions>(Configuration.GetSection("RoleTime"))
             .Configure<KogdaIgraOptions>(Configuration.GetSection("KogdaIgra"));
@@ -77,6 +76,9 @@ public class Startup(WebApplicationBuilder builder)
                 robots.MainHost ??= hostNames.Value.MainHost;
                 robots.DisallowedPaths.AddRange(["/x-api", "/x-game-api", "/webapi", "/swagger", "/openapi", "/mcp"]);
             });
+
+        services.AddOptionsWithValidateOnStart<BudgetOptions>().BindConfiguration("Budget").ValidateDataAnnotations();
+        services.AddOptionsWithValidateOnStart<BudgetMonthlyReportOptions>().BindConfiguration("BudgetMonthlyReport").ValidateDataAnnotations();
 
         services.AddOptions<PostboxOptions>().BindConfiguration("Postbox");
         services.AddOptions<BastiliaRatingOptions>().BindConfiguration("BastiliaRating");
@@ -274,6 +276,7 @@ public class Startup(WebApplicationBuilder builder)
         _ = app.MapRazorComponents<Components.App>().AddInteractiveWebAssemblyRenderMode();
 
         _ = app.MapControllers().WithStaticAssets();
+        app.MapJoinExternalLoginEndpoints("/Account/ExternalLoginCallback");
         app.MapJoinMcp();
         _ = app.MapAreaControllerRoute("Admin_default", "Admin", "Admin/{controller}/{action=Index}/{id?}");
         _ = app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");

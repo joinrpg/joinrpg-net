@@ -9,7 +9,6 @@ public record ProjectShortInfo(
     bool PublishPlot,
     ProjectName ProjectName,
     int ActiveClaimsCount,
-    DateOnly LastUpdatedAt,
     IReadOnlyCollection<KogdaIgraGameData>? KiLinks
     )
 {

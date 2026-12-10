@@ -99,8 +99,11 @@ public class CheckInController(
         var characterId = claimInfo.Character.Id;
         var handouts = await characterPlotViewService.GetHandoutsForCharacters([characterId]);
 
+        // ClaimInfo.Player — лёгкий профиль без связей (#6350), а карточке игрока нужен
+        // доступ по проекту — догружаем полный профиль одиночным запросом.
+        var player = await userRepository.GetRequiredUserInfoExtended(claimInfo.Player.UserId);
         var model = new CheckInClaimPageModel(
-            checkInClaimViewModelBuilder.Build(claimInfo),
+            checkInClaimViewModelBuilder.Build(claimInfo, player),
             CharacterNavigationViewModel.FromClaim(claimInfo.Character, claimInfo.ClaimId, currentUserAccessor.UserIdentification, CharacterNavigationPage.None),
             [.. handouts[characterId].Select(e => new HandoutListItemViewModel(e))]);
         return View("CheckIn", model);
@@ -164,7 +167,9 @@ public class CheckInController(
             return RedirectToAction("Edit", "Claim", new { projectId = projectId.Value, claimId });
         }
 
-        var model = new SecondRoleViewModel(claimInfo, currentUserAccessor, cardBuilder);
+        // Как и на форме регистрации: карточке нужен полный профиль игрока со связями (#6350).
+        var player = await userRepository.GetRequiredUserInfoExtended(claimInfo.Player.UserId);
+        var model = new SecondRoleViewModel(claimInfo, player, currentUserAccessor, cardBuilder);
         return View(model);
     }
 

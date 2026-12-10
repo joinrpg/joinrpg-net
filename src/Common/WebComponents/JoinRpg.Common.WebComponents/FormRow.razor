@@ -1,14 +1,14 @@
-<div class="form-group" @attributes="@InputAttributes">
+<div class="join-form-row" @attributes="@InputAttributes">
   @if (string.IsNullOrEmpty(Label))
   {
     @* Пустой label — мусор для скринридера; колонка остаётся, чтобы поле стояло вровень со строками с подписью. *@
-    <div class="col-md-2"></div>
+    <div class="join-form-row__label"></div>
   }
   else
   {
-    <label id="@labelTarget.LabelId" class="control-label col-md-2" for="@labelTarget.InputId">@Label</label>
+    <label id="@labelTarget.LabelId" class="join-form-row__label" for="@labelTarget.InputId">@Label</label>
   }
-  <div class="col-md-10">
+  <div class="join-form-row__field">
     <CascadingValue Value="labelTarget" IsFixed="true">
       @ChildContent
     </CascadingValue>

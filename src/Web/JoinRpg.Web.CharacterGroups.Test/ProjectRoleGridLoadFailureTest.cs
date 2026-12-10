@@ -56,7 +56,7 @@ public class ProjectRoleGridLoadFailureTest
     }
 
     /// <summary>Минимальная заглушка IProjectUriLocator — тест проверяет не URL, а поведение при сбое загрузки.</summary>
-    private sealed class StubProjectUriLocator : IProjectUriLocator
+    internal sealed class StubProjectUriLocator : IProjectUriLocator
     {
         private static Uri Stub(ProjectIdentification projectId, string suffix) => new($"https://example.org/{projectId.Value}/{suffix}");
 
@@ -71,6 +71,7 @@ public class ProjectRoleGridLoadFailureTest
         public Uri GetPrintBadgesUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => Stub(projectId, "badges");
         public Uri GetPrintHandoutUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => Stub(projectId, "handout");
         public Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => Stub(projectId, "stickers");
+        public Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) => Stub(rolesListId.ProjectId, "roleslist-edit");
         public Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) => Stub(rolesListId.ProjectId, "roleslist-print");
         public Uri GetClassicRoleGridPrintUri(ProjectIdentification projectId, CharacterGroupIdentification? groupId, bool hotOnly) => Stub(projectId, "classic-print");
     }

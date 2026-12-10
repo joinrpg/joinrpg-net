@@ -4,6 +4,9 @@
 
 ## Не выпущено
 
+### Добавлено
+- Бесконечные джобы: `IContinuousJob` (тело `ExecuteAsync` на всё время жизни хоста), регистрация `AddContinuousJob<TJob>()` (синглтон + маркер `RegisteredContinuousJob`, повторная регистрация падает). Хост — `AddContinuousJobs()` в `JoinRpg.Common.WebInfrastructure`. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
+
 ### Изменено
 - `IJoinTelegramHtmlSanitizer` помечен `[Obsolete]`: использовать `ITelegramHtmlPreparer` из `JoinRpg.Common.Telegram`; старый контракт будет удалён следующей итерацией.
 

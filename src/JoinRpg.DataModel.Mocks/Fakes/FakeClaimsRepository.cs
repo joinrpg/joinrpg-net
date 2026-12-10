@@ -43,6 +43,17 @@ public sealed class FakeClaimsRepository(MockedProject? mock = null) : IClaimsRe
     public Task<IReadOnlyCollection<Claim>> GetClaimsForPlayer(UserIdentification userId, ClaimStatusSpec status) => throw new NotSupportedException();
     public Task<IReadOnlyCollection<MyClaimShortInfo>> GetMyActiveClaimsInActiveProjects(UserIdentification userId) => throw new NotSupportedException();
     public Task<IReadOnlyCollection<Claim>> GetClaimsForPlayer(ProjectIdentification projectId, UserIdentification userId, ClaimStatusSpec status) => throw new NotSupportedException();
+
+    /// <summary>Те же условия, что в боевом <c>ClaimsRepositoryImpl.HasRecentPlayerClaimOnCharacter</c>.</summary>
+    public Task<bool> HasRecentPlayerClaimOnCharacter(CharacterIdentification characterId, UserIdentification playerId, DateTime createdAfter)
+        => Task.FromResult(Mock.Project.Claims.Any(claim =>
+            claim.ProjectId == characterId.ProjectId.Value
+            && claim.PlayerUserId == playerId.Value
+            && claim.CreateDate >= createdAfter
+            && claim.ClaimStatus is not (ClaimStatus.DeclinedByMaster or ClaimStatus.DeclinedByUser
+                or ClaimStatus.OnHold or ClaimStatus.AddedByMaster)
+            && (claim.CharacterId == characterId.CharacterId
+                || claim.Character.OriginalCharacterSlot?.CharacterId == characterId.CharacterId)));
     /// <summary>
     /// Заголовки заявок, которые вернёт <see cref="GetClaimHeadersWithPlayer(IReadOnlyCollection{ClaimIdentification})"/>.
     /// Наполняются тестом напрямую, а не выводятся из мока: игрок заголовка нарочно не обязан

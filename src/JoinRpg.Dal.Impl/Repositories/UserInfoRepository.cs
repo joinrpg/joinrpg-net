@@ -104,7 +104,45 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
             .ToListAsync();
     }
 
-    public async Task<UserInfo?> GetUserInfo(UserIdentification userId) => (await GetUserInfosByPredicate(user => user.UserId == userId.Value)).SingleOrDefault();
+    public async Task<UserInfoExtended?> GetUserInfoExtended(UserIdentification userId)
+    {
+        var id = userId.Value;
+        if ((await GetUserInfosByPredicate(user => user.UserId == id)).SingleOrDefault() is not { } profile)
+        {
+            return null;
+        }
+
+        // Заявки и доступы — отдельными запросами по одному пользователю, а не коллекциями в проекции
+        // профиля: три коллекции EF6 раскладывал в UNION ALL ×3 с сортировкой поверх (#6350).
+        var claims = await ctx.Set<Claim>()
+            .Where(ClaimPredicates.GetClaimStatusPredicate(ClaimStatusSpec.Active))
+            .Where(claim => claim.PlayerUserId == id)
+            .Select(claim => new { claim.ClaimId, claim.ProjectId, claim.ClaimStatus })
+            .ToListAsync();
+
+        var projects = await ctx.Set<ProjectAcl>()
+            .Where(acl => acl.UserId == id && acl.Status == ProjectAclStatus.Active)
+            .Select(acl => new { acl.ProjectId, acl.Project.Active })
+            .ToListAsync();
+
+        return new UserInfoExtended(
+            profile.UserId,
+            profile.Social,
+            [.. claims.Select(c => new UserClaimInfo(new ClaimIdentification(c.ProjectId, c.ClaimId), c.ClaimStatus))],
+            [.. projects.Where(p => p.Active).Select(p => new ProjectIdentification(p.ProjectId))],
+            [.. projects.Select(p => new ProjectIdentification(p.ProjectId))],
+            profile.IsAdmin,
+            profile.SelectedAvatar,
+            profile.Email,
+            profile.EmailConfirmed,
+            profile.UserFullName,
+            profile.VerifiedProfileFlag,
+            profile.PhoneNumber,
+            profile.HasPassword,
+            BirthDate: profile.BirthDate,
+            PassportData: profile.PassportData,
+            RegistrationAddress: profile.RegistrationAddress);
+    }
 
     public async Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds)
     {
@@ -154,13 +192,22 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
 
     async Task<IReadOnlyCollection<UserInfo>> IUserRepository.GetUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {
-        var ids = userIds.Select(x => x.Value).ToList();
+        if (userIds.Count == 0)
+        {
+            return [];
+        }
+
+        var ids = userIds.Select(x => x.Value).Distinct().ToList();
         return await GetUserInfosByPredicate(user => ids.Contains(user.UserId));
     }
 
-    public async Task<IReadOnlyCollection<UserInfo>> GetUserInfosByPredicate(Expression<Func<User, bool>> predicate)
+    /// <summary>
+    /// Профиль без связей. Проекция намеренно плоская — без коллекций: на каждую коллекцию EF6
+    /// добавляет ветку UNION ALL и ORDER BY поверх всех колонок, а сортировка широких nvarchar(max)
+    /// давала memory grant в 150–190 МБ на запрос (#6350). Внешние логины — вторым запросом.
+    /// </summary>
+    private async Task<IReadOnlyCollection<UserInfo>> GetUserInfosByPredicate(Expression<Func<User, bool>> predicate)
     {
-        var activeclaimsPredicate = ClaimPredicates.GetClaimStatusPredicate(ClaimStatusSpec.Active);
         var userQuery =
             from user in ctx.Set<User>().AsExpandable()
             where predicate.Invoke(user)
@@ -172,10 +219,7 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
                 user.SurName,
                 user.BornName,
                 user.Email,
-                user.ExternalLogins,
                 user.Extra.Telegram,
-                Claims = user.Claims.Where(claim => activeclaimsPredicate.Invoke(claim)).Select(claim => new { claim.ClaimId, claim.ProjectId, claim.ClaimStatus }),
-                Projects = user.ProjectAcls.Where(acl => acl.Status == ProjectAclStatus.Active).Select(acl => new { acl.ProjectId, acl.Project.Active }),
                 user.Auth.IsAdmin,
                 user.Extra!.Livejournal,
                 AllRpgInfoId = user.Allrpg!.Sid,
@@ -204,11 +248,24 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
 
         var results = await userQuery.ToListAsync();
 
-        return [.. results.Select(result => {
-             var telegram = TelegramSocialLink.FromUserData(result.ExternalLogins.SingleOrDefault(x => string.Equals(x.Provider, UserExternalLogin.TelegramProvider, StringComparison.OrdinalIgnoreCase))?.Key, PrefferedName.FromOptional(result.Telegram));
-             var vk = VkSocialLink.FromUserData(result.ExternalLogins.SingleOrDefault(x => string.Equals(x.Provider, UserExternalLogin.VkProvider, StringComparison.OrdinalIgnoreCase))?.Key, result.Vk, result.VkVerified);
+        if (results.Count == 0)
+        {
+            return [];
+        }
 
-             foreach (var unrecognized in result.ExternalLogins.Where(x => !KnownExternalLoginProviders.Any(known => string.Equals(known, x.Provider, StringComparison.OrdinalIgnoreCase))))
+        var foundIds = results.Select(r => r.UserId).ToList();
+        var logins = (await ctx.Set<UserExternalLogin>()
+            .Where(login => foundIds.Contains(login.UserId))
+            .Select(login => new { login.UserId, login.UserExternalLoginId, login.Provider, login.Key })
+            .ToListAsync())
+            .ToLookup(login => login.UserId);
+
+        return [.. results.Select(result => {
+             var externalLogins = logins[result.UserId];
+             var telegram = TelegramSocialLink.FromUserData(externalLogins.SingleOrDefault(x => string.Equals(x.Provider, UserExternalLogin.TelegramProvider, StringComparison.OrdinalIgnoreCase))?.Key, PrefferedName.FromOptional(result.Telegram));
+             var vk = VkSocialLink.FromUserData(externalLogins.SingleOrDefault(x => string.Equals(x.Provider, UserExternalLogin.VkProvider, StringComparison.OrdinalIgnoreCase))?.Key, result.Vk, result.VkVerified);
+
+             foreach (var unrecognized in externalLogins.Where(x => !KnownExternalLoginProviders.Any(known => string.Equals(known, x.Provider, StringComparison.OrdinalIgnoreCase))))
              {
                  ctx.Logger?.LogWarning(
                      "У пользователя {userId} обнаружена внешняя привязка с нераспознанным провайдером {provider} (UserExternalLoginId={loginId})",
@@ -224,9 +281,6 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
         return new UserInfo(
             new UserIdentification(result.UserId),
             new UserSocialNetworks(telegram, LiveJournalId.FromOptional(result.Livejournal), result.AllRpgInfoId, vk, result.SocialNetworksAccess),
-            result.Claims.Select(c => new UserClaimInfo(new ClaimIdentification(c.ProjectId, c.ClaimId), c.ClaimStatus)).ToList(),
-            result.Projects.Where(p => p.Active).Select(p => new ProjectIdentification(p.ProjectId)).ToList(),
-            result.Projects.Select(p => new ProjectIdentification(p.ProjectId)).ToList(),
             result.IsAdmin,
             result.SelectedAvatarId is int avatarId
                 ? new UserAvatarSource(new AvatarIdentification(avatarId), result.SelectedAvatarCachedUri, result.SelectedAvatarOriginalUri)

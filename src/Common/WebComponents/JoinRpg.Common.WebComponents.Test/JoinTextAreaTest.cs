@@ -17,7 +17,7 @@ public class JoinTextAreaTest
             .Add(x => x.Value, "")
             .Add(x => x.MaxLength, 3000));
 
-        cut.FindAll(".text-muted").ShouldBeEmpty();
+        cut.FindAll(".join-textarea-counter").ShouldBeEmpty();
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public class JoinTextAreaTest
             .Add(x => x.Value, "")
             .Add(x => x.ShowCounter, true));
 
-        cut.FindAll(".text-muted").ShouldBeEmpty();
+        cut.FindAll(".join-textarea-counter").ShouldBeEmpty();
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class JoinTextAreaTest
             .Add(x => x.MaxLength, 3000)
             .Add(x => x.ShowCounter, true));
 
-        cut.Find(".text-muted").TextContent.ShouldBe("0/3000");
+        cut.Find(".join-textarea-counter").TextContent.ShouldBe("0/3000");
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class JoinTextAreaTest
             .Add(x => x.MaxLength, 3000)
             .Add(x => x.ShowCounter, true));
 
-        cut.Find(".text-muted").TextContent.ShouldBe("5/3000");
+        cut.Find(".join-textarea-counter").TextContent.ShouldBe("5/3000");
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class JoinTextAreaTest
             .Add(x => x.MaxLength, 3000)
             .Add(x => x.ShowCounter, true));
 
-        cut.Find(".text-muted").TextContent.ShouldBe("0/3000");
+        cut.Find(".join-textarea-counter").TextContent.ShouldBe("0/3000");
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class JoinTextAreaTest
 
         cut.Find("textarea").Input("привет");
 
-        cut.Find(".text-muted").TextContent.ShouldBe("6/3000");
+        cut.Find(".join-textarea-counter").TextContent.ShouldBe("6/3000");
     }
 
     [Fact]
@@ -113,7 +113,23 @@ public class JoinTextAreaTest
             .AddUnmatched("maxlength", 5000));
 
         cut.Find("textarea").GetAttribute("maxlength").ShouldBe("5000");
-        cut.Find(".text-muted").TextContent.ShouldBe("0/5000");
+        cut.Find(".join-textarea-counter").TextContent.ShouldBe("0/5000");
+    }
+
+    /// <summary>
+    /// Оформление поля — в scoped CSS компонента, опора на Bootstrap (class="form-control")
+    /// запрещена: без Bootstrap CSS поле должно выглядеть так же.
+    /// </summary>
+    [Fact]
+    public void TextArea_DoesNotUseBootstrapFormControlClass()
+    {
+        using var ctx = NewContext();
+        var cut = ctx.Render<JoinTextArea>(p => p
+            .Add(x => x.Value, ""));
+
+        var textarea = cut.Find("textarea");
+        textarea.HasAttribute("class").ShouldBeFalse();
+        textarea.HasAttribute("style").ShouldBeFalse();
     }
 
     private class ScopeModel

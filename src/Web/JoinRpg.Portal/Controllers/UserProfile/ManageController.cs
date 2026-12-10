@@ -2,8 +2,10 @@ using Joinrpg.Web.Identity;
 using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Domain;
+using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces;
+using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Helpers;
 using JoinRpg.Web.Models;
@@ -168,7 +170,7 @@ public class ManageController(
         return RedirectToAction("SetupProfile");
     }
 
-    public async Task<ActionResult> LinkTelegramLoginCallback([FromServices] ICustomLoginStore loginStore, [FromServices] TelegramLoginValidator loginValidator)
+    public async Task<ActionResult> LinkTelegramLoginCallback([FromServices] ICustomLoginStore loginStore, [FromServices] TelegramLoginValidator loginValidator, [FromServices] INotificationService notificationService, [FromServices] IVirtualUsersService virtualUsersService)
     {
 
         var dictionary = Request.Query.Select(x => x).ToDictionary(x => x.Key, x => x.Value.First() ?? "");
@@ -197,6 +199,29 @@ public class ManageController(
         logger.LogInformation("Привязали телеграмм аккаунт {telegramUserId}", telegramUserId);
 
         await externalLoginProfileExtractor.TryExtractTelegramProfile(user, dictionary, HttpContext.RequestAborted);
+
+        // Ставим сообщение в общую очередь уведомлений (ADR003): отправка Telegram пройдёт
+        // асинхронно, с ретраями, а неудача доставки не сломает привязку. Адрес Telegram
+        // берётся из профиля, который только что записал TryExtractTelegramProfile.
+        // Привязка уже состоялась, поэтому неудачу постановки в очередь только логируем.
+        try
+        {
+            var userInfo = await UserRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification)
+                ?? throw new InvalidOperationException();
+            await notificationService.QueueDirectNotification(
+                new NotificationEvent(
+                    NotificationClass.UserAccount,
+                    EntityReference: null,
+                    "Telegram привязан к аккаунту",
+                    new NotificationEventTemplate("Привет! Твой аккаунт привязан успешно. Теперь я буду присылать тебе сообщения, если на сайте JoinRpg что-то произойдет"),
+                    [NotificationRecepient.Direct(userInfo.UserId, userInfo.DisplayName.DisplayName)],
+                    virtualUsersService.RobotUserId),
+                NotificationChannel.Telegram);
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Не удалось поставить в очередь приветственное сообщение о привязке телеграма {telegramUserId}", telegramUserId);
+        }
         return RedirectToAction("SetupProfile");
     }
 
@@ -204,7 +229,7 @@ public class ManageController(
     public async Task<ActionResult> SetupProfile([FromServices] IOptions<TelegramLoginWidgetOptions> options, bool checkContactsMessage = false, ManageMessageId? message = null, int? conflictUserId = null)
     {
         var user = await UserRepository.WithProfile(currentUserAccessor.UserId);
-        var userInfo = await UserRepository.GetUserInfo(currentUserAccessor.UserIdentification) ?? throw new InvalidOperationException();
+        var userInfo = await UserRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification) ?? throw new InvalidOperationException();
         var lastClaim = checkContactsMessage ? user.Claims.OrderByDescending(c => c.CreateDate).FirstOrDefault() : null;
         var claimBeforeThat = checkContactsMessage ? user.Claims.OrderByDescending(c => c.CreateDate).Skip(1).FirstOrDefault() : null;
         if (claimBeforeThat != null && claimBeforeThat.CreateDate.AddMonths(3) > DateTime.Now && lastClaim != null)

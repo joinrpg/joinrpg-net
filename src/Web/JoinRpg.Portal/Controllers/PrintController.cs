@@ -58,7 +58,7 @@ public class PrintController(
             await printViewService.GetEnvelope(character),
             plots[characterId],
             handouts[characterId],
-            await linkRendererFactory.Load(projectId),
+            await linkRendererFactory.Load(projectId, plots[characterId]),
             await userRepository.LoadFieldUserLinks(character)));
     }
 
@@ -88,7 +88,7 @@ public class PrintController(
         var plots = await characterPlotViewService.GetPlotForCharacters(characterIdsList, CharacterAccessMode.Print);
         var handouts = await characterPlotViewService.GetHandoutsForCharacters(characterIdsList);
 
-        var linkRenderer = await linkRendererFactory.Load(projectId);
+        var linkRenderer = await linkRendererFactory.Load(projectId, plots.Values.SelectMany(p => p));
 
         // Эти два тоже по одному запросу на пачку, а не на персонажа.
         var fieldUsers = await userRepository.LoadFieldUserLinks(characters);

@@ -5,12 +5,12 @@ namespace JoinRpg.WebPortal.Managers.Test.UserProfile;
 
 public class UserLoginInfoViewModelBuilderTests
 {
-    private static UserInfo BuildUserInfo(
+    private static UserInfoExtended BuildUserInfo(
         VkSocialLink? vk = null,
         TelegramSocialLink? telegram = null,
         bool hasPassword = true)
     {
-        return new UserInfo(
+        return new UserInfoExtended(
             UserId: new UserIdentification(1),
             Social: new UserSocialNetworks(telegram, null, null, vk, ContactsAccessType.Public),
             ActiveClaims: [],

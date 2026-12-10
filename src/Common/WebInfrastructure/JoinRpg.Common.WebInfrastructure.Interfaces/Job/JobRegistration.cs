@@ -24,4 +24,21 @@ public static class JobRegistration
             .AddScoped<IJobRunner>(sp => sp.GetRequiredService<IJobRunnerFactory>().Create(typeof(TJob)))
             .AddSingleton(new RegisteredJob(typeof(TJob)));
     }
+
+    /// <summary>
+    /// Регистрирует бесконечную джобу: сам класс (синглтон) и маркер для хоста джоб.
+    /// Хост (<c>AddContinuousJobs</c> в JoinRpg.Common.WebInfrastructure) находит джобы по маркерам при старте,
+    /// поэтому порядок вызовов <c>AddContinuousJob</c> относительно других регистраций не важен.
+    /// </summary>
+    public static IServiceCollection AddContinuousJob<TJob>(this IServiceCollection services) where TJob : class, IContinuousJob
+    {
+        if (services.Any(d => d.ServiceType == typeof(RegisteredContinuousJob) && d.ImplementationInstance is RegisteredContinuousJob registered && registered.JobType == typeof(TJob)))
+        {
+            throw new InvalidOperationException($"Бесконечная джоба {typeof(TJob).FullName} уже зарегистрирована: повторный AddContinuousJob запустил бы её дважды.");
+        }
+
+        return services
+            .AddSingleton<TJob>()
+            .AddSingleton(new RegisteredContinuousJob(typeof(TJob)));
+    }
 }

@@ -2,6 +2,7 @@ using Bunit;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectMasterTools.ProjectRolesLists;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -19,6 +20,8 @@ public class ProjectRolesListComponentTest : BunitContext
     {
         Services.AddSingleton<IProjectRolesListClient>(_client);
         Services.AddSingleton<ILogger<ProjectRolesListGrid>>(new NullLogger<ProjectRolesListGrid>());
+        // После регистрации сервисов: SetRendererInfo уже читает контейнер.
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     [Fact(Skip = "Need to fix loading message test")]
@@ -46,13 +49,12 @@ public class ProjectRolesListComponentTest : BunitContext
             parameters => parameters.Add(p => p.ProjectId, _projectId));
 
         // Assert
-        cut.Find("div.panel").ShouldNotBeNull();
-        cut.FindAll("div.rule-list-row").ShouldBeEmpty();
-        cut.Markup.ShouldContain("Сетки ролей");
+        cut.FindAll("li.join-item-list-panel__item").ShouldBeEmpty();
+        cut.Find("li.join-item-list-panel__empty").TextContent.ShouldContain("Сеток ролей пока нет");
     }
 
     [Fact]
-    public void ShouldRenderAddButtonWhenHasEditAccess()
+    public void ShouldRenderAddLinkWhenHasEditAccess()
     {
         // Arrange
         _client.NextGetListResult = new ProjectRolesListViewModel([], HasEditAccess: true);
@@ -62,27 +64,26 @@ public class ProjectRolesListComponentTest : BunitContext
             parameters => parameters.Add(p => p.ProjectId, _projectId));
 
         // Assert
-        var addButton = cut.Find("button.join-btn");
-        addButton.ShouldNotBeNull();
-        addButton.HasAttribute("disabled").ShouldBeFalse();
-        addButton.TextContent.ShouldContain("Добавить сетку");
+        var addLink = cut.Find("a.join-btn");
+        addLink.GetAttribute("href").ShouldBe("/123/tools/roleslist/edit");
+        addLink.TextContent.ShouldContain("Добавить сетку");
     }
 
     [Fact]
-    public void ShouldRenderDisabledAddButtonWhenNoEditAccess()
+    public void ShouldShowReadOnlyNoticeInsteadOfActionsWhenNoEditAccess()
     {
         // Arrange
-        _client.NextGetListResult = new ProjectRolesListViewModel([], HasEditAccess: false);
+        var model = OneListModel(hasEditAccess: false);
 
         // Act
-        var cut = Render<ProjectRolesListGrid>(
-            parameters => parameters.Add(p => p.ProjectId, _projectId));
+        var cut = Render<ProjectRolesListGrid>(parameters => parameters
+            .Add(p => p.ProjectId, _projectId)
+            .Add(p => p.InitialModel, model));
 
         // Assert
-        var addButton = cut.Find("button.join-btn");
-        addButton.ShouldNotBeNull();
-        addButton.HasAttribute("disabled").ShouldBeTrue();
-        addButton.TextContent.ShouldContain("Добавить сетку");
+        cut.Find(".join-item-list-panel__read-only").TextContent.ShouldContain("Только просмотр");
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
+        cut.FindAll(".join-btn").ShouldBeEmpty();
     }
 
     [Fact]
@@ -91,10 +92,10 @@ public class ProjectRolesListComponentTest : BunitContext
         _client.FailWith = new ServerProblemException("Проект заблокирован, изменения запрещены");
         var cut = RenderWithOneList();
 
-        ClickButton(cut, "Удалить сетку");
+        ClickButton(cut, "Удалить сетку «Все роли»");
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Проект заблокирован, изменения запрещены"));
-        cut.FindAll("div.rule-list-row").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -103,11 +104,11 @@ public class ProjectRolesListComponentTest : BunitContext
         _client.FailWith = new HttpRequestException("Response status code does not indicate success: 502 (Bad Gateway).");
         var cut = RenderWithOneList();
 
-        ClickButton(cut, "Удалить сетку");
+        ClickButton(cut, "Удалить сетку «Все роли»");
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось удалить сетку ролей"));
         cut.Markup.ShouldNotContain("Bad Gateway");
-        cut.FindAll("div.rule-list-row").Count.ShouldBe(1);
+        cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -116,7 +117,7 @@ public class ProjectRolesListComponentTest : BunitContext
         _client.FailWith = new ServerProblemException("Недостаточно прав для этого действия");
         var cut = RenderWithOneList();
 
-        ClickButton(cut, "Сделать сеткой ролей по умолчанию");
+        ClickButton(cut, "Сделать по умолчанию");
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Недостаточно прав для этого действия"));
     }
@@ -127,29 +128,45 @@ public class ProjectRolesListComponentTest : BunitContext
         _client.FailWith = new InvalidOperationException("Sequence contains no elements");
         var cut = RenderWithOneList();
 
-        ClickButton(cut, "Сделать сеткой ролей по умолчанию");
+        ClickButton(cut, "Сделать по умолчанию");
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось сделать сетку ролей сеткой по умолчанию"));
         cut.Markup.ShouldNotContain("Sequence contains no elements");
     }
 
+    [Fact]
+    public void DefaultListCanBeEditedButNotRemovedOrMadeDefaultAgain()
+    {
+        var cut = Render<ProjectRolesListGrid>(parameters => parameters
+            .Add(p => p.ProjectId, _projectId)
+            .Add(p => p.InitialModel, OneListModel(hasEditAccess: true, isDefault: true)));
+
+        cut.Find("a[aria-label='Редактировать сетку «Все роли»']").ShouldNotBeNull();
+        cut.FindAll("li.join-item-list-panel__item button").ShouldBeEmpty();
+    }
+
     private IRenderedComponent<ProjectRolesListGrid> RenderWithOneList()
+        => Render<ProjectRolesListGrid>(parameters => parameters
+            .Add(p => p.ProjectId, _projectId)
+            .Add(p => p.InitialModel, OneListModel(hasEditAccess: true)));
+
+    private ProjectRolesListViewModel OneListModel(bool hasEditAccess, bool isDefault = false)
     {
         var rolesList = new DomainTypes.ProjectMetadata.ProjectRolesList(
             _projectId, "Все роли", fields: [], DomainTypes.ProjectMetadata.RolesGridGroupsViewMode.None)
         {
             ProjectRolesListId = new(_projectId, 7),
         };
-        var model = new ProjectRolesListViewModel(
-            [new ProjectRolesListItemViewModel(rolesList, CharacterGroup: null, IsDefault: false)],
-            HasEditAccess: true);
-        return Render<ProjectRolesListGrid>(parameters => parameters
-            .Add(p => p.ProjectId, _projectId)
-            .Add(p => p.InitialModel, model));
+        return new ProjectRolesListViewModel(
+            [new ProjectRolesListItemViewModel(rolesList, CharacterGroup: null, isDefault)],
+            hasEditAccess);
     }
 
+    // Кнопка с текстом ищется по тексту, кнопка-иконка — по aria-label.
     private static void ClickButton(IRenderedComponent<ProjectRolesListGrid> cut, string label)
-        => cut.FindAll("button").First(b => b.TextContent.Contains(label)).Click();
+        => cut.FindAll("button")
+            .First(b => b.TextContent.Contains(label) || b.GetAttribute("aria-label") == label)
+            .Click();
 
     private class FakeProjectRolesListClient : IProjectRolesListClient
     {

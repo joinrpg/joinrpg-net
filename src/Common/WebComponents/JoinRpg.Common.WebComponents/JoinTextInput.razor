@@ -1,16 +1,18 @@
+@using System.ComponentModel.DataAnnotations
 @using System.Linq.Expressions
+@using System.Reflection
 @{
     var dataListId = Variants is not null ? variantsListId : null;
 }
 @if (Immediate)
 {
-    <input type="text" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" @attributes="AdditionalAttributes" />
+    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" aria-required="@AriaRequired" @attributes="AdditionalAttributes" />
 }
 else
 {
-    <input type="text" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" @attributes="AdditionalAttributes" />
+    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" aria-required="@AriaRequired" @attributes="AdditionalAttributes" />
 }
-@if (Required)
+@if (IsRequired)
 {
     <span class="field-validation-valid" data-valmsg-for="@(InputName ?? inputId)" data-valmsg-replace="true"></span>
 }
@@ -54,6 +56,10 @@ else
     [Parameter]
     public bool Immediate { get; set; } = false;
 
+    /// <summary>Тип поля ввода (атрибут <c>type</c>).</summary>
+    [Parameter]
+    public TextInputType Type { get; set; } = TextInputType.Text;
+
     /// <summary>
     /// Обрезать пробелы по краям: наружу (в <see cref="ValueChanged"/>) значение уходит уже обрезанным,
     /// поэтому валидация формы видит то же, что потом сохранит сервер.
@@ -63,12 +69,16 @@ else
 
     /// <summary>
     /// Обязательное поле: рендерит атрибуты <c>data-val-*</c> и span для сообщения —
-    /// клиентскую валидацию jquery.validate.unobtrusive (подключена в Portal).
+    /// клиентскую валидацию jquery.validate.unobtrusive (подключена в Portal), — и <c>aria-required</c>.
+    /// Без параметра поле обязательно, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
     /// </summary>
     [Parameter]
     public bool Required { get; set; } = false;
 
-    /// <summary>Сообщение об ошибке обязательности для <c>data-val-required</c>.</summary>
+    /// <summary>
+    /// Сообщение об ошибке обязательности для <c>data-val-required</c>. Если у <c>[Required]</c> на свойстве
+    /// задан свой <c>ErrorMessage</c>, берётся он.
+    /// </summary>
     [Parameter]
     public string RequiredMessage { get; set; } = "Это поле обязательно к заполнению";
 
@@ -93,10 +103,35 @@ else
 
     private FieldIdentifier FieldIdentifier { get; set; }
 
-    private string? ValidationEnabled => Required ? "true" : null;
-    private string? RequiredMessageValue => Required ? RequiredMessage : null;
+    /// <summary>[Required] на свойстве из <see cref="ValueExpression"/>, если он там есть.</summary>
+    private RequiredAttribute? modelRequired;
+    private string? modelDisplayName;
 
-    private string? InputName => InputNameScope.Resolve(Name, NameScope, FieldIdentifier);
+    private bool IsRequired => Required || modelRequired is not null;
+
+    private string? ValidationEnabled => IsRequired ? "true" : null;
+    private string? RequiredMessageValue => IsRequired ? ModelRequiredMessage ?? RequiredMessage : null;
+
+    private string? ModelRequiredMessage =>
+        modelRequired is { ErrorMessage: not null } or { ErrorMessageResourceType: not null }
+            ? modelRequired.FormatErrorMessage(modelDisplayName!)
+            : null;
+
+    /// <summary>
+    /// Обязательность для экранного диктора: <c>data-val-*</c> он не читает.
+    /// Нативный <c>required</c> не ставим: браузерная валидация подменила бы русские сообщения.
+    /// </summary>
+    private string? AriaRequired => Type != TextInputType.Hidden && IsRequired ? "true" : null;
+
+    private string TypeAttribute => Type switch
+    {
+        TextInputType.Email => "email",
+        TextInputType.Password => "password",
+        TextInputType.Hidden => "hidden",
+        _ => "text",
+    };
+
+    private string? InputName => InputNameScope.Resolve(Name, NameScope, FieldIdentifier, ValueExpression);
 
     private string internalValue = "";
     private string? inputId;
@@ -119,6 +154,12 @@ else
         {
             FieldIdentifier = FieldIdentifier.Create(ValueExpression);
         }
+        var property = ValueExpression?.AsPropertyAccess();
+        // AllowEmptyStrings: пустая строка проходит серверную валидацию — для текстового поля это не обязательность.
+        modelRequired = property?.GetCustomAttribute<RequiredAttribute>() is { AllowEmptyStrings: false } attribute
+            ? attribute
+            : null;
+        modelDisplayName = property?.GetDisplayName();
     }
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)

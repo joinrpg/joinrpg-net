@@ -24,6 +24,7 @@ public class FieldSelectorTest
                 new ProjectFieldDto(new(projectId, 10), "Строка персонажа", ProjectFieldType.String, FieldBoundTo.Character),
                 new ProjectFieldDto(new(projectId, 20), "Текст персонажа", ProjectFieldType.Text, FieldBoundTo.Character),
                 new ProjectFieldDto(new(projectId, 30), "Строка заявки", ProjectFieldType.String, FieldBoundTo.Claim),
+                new ProjectFieldDto(new(projectId, 40), "Выключенное", ProjectFieldType.String, FieldBoundTo.Character, IsActive: false),
             ]);
     }
 
@@ -68,5 +69,35 @@ public class FieldSelectorTest
 
         model.FieldIds.ShouldBe([CharacterStringId]);
         changedFields.ShouldBe([nameof(FormModel.FieldIds)]);
+    }
+
+    /// <summary>
+    /// Выбранное удалённое поле видно в списке отмеченным — иначе его нельзя убрать вручную,
+    /// а молча выкидывать его из выбора нельзя.
+    /// </summary>
+    [Fact]
+    public void SelectedDeletedField_IsShown()
+    {
+        using var ctx = CreateContext();
+
+        var cut = ctx.Render<FieldSelector>(p => p
+            .Add(x => x.ProjectId, ProjectId)
+            .Add(x => x.SelectedFieldIds, [CharacterStringId, new(ProjectId, 40)]));
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Выключенное"));
+        cut.Markup.ShouldContain("Удалено");
+    }
+
+    [Fact]
+    public void DeletedField_NotOfferedWhenNotSelected()
+    {
+        using var ctx = CreateContext();
+
+        var cut = ctx.Render<FieldSelector>(p => p
+            .Add(x => x.ProjectId, ProjectId)
+            .Add(x => x.SelectedFieldIds, [CharacterStringId]));
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Строка персонажа"));
+        cut.Markup.ShouldNotContain("Выключенное");
     }
 }

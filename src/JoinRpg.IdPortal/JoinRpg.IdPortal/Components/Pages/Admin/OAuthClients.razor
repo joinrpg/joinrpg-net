@@ -23,17 +23,15 @@
     }
     else
     {
-        <JoinBorderedTable Items="clients" Context="client">
-            <HeadContent>
-                <tr>
-                    <th>Идентификатор</th>
-                    <th>Название</th>
-                    <th>Тип</th>
-                    <th>Разрешения</th>
-                    <th>Redirect URIs</th>
-                    <th>Действия</th>
-                </tr>
-            </HeadContent>
+        <JoinItemsTable Items="clients" Context="client" Bordered="true" Hover="true">
+            <TableHeader>
+                <th>Идентификатор</th>
+                <th>Название</th>
+                <th>Тип</th>
+                <th>Разрешения</th>
+                <th>Redirect URIs</th>
+                <th>Действия</th>
+            </TableHeader>
             <ItemTemplate>
                 <tr>
                     <td>@client.ClientId</td>
@@ -57,7 +55,7 @@
                     </td>
                 </tr>
             </ItemTemplate>
-        </JoinBorderedTable>
+        </JoinItemsTable>
     }
 </JoinAdminAuthorizeView>
 

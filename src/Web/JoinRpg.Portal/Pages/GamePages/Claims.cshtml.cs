@@ -42,6 +42,10 @@ public class ClaimsModel(ClaimListExportService claimListExportService) : PageMo
     [BindProperty(SupportsGet = true)]
     public string? Export { get; set; }
 
+    /// <summary>Выгрузка без персональных данных игроков — чтобы делиться списком за пределами мастерской группы.</summary>
+    [BindProperty(SupportsGet = true)]
+    public bool WithoutPersonalData { get; set; }
+
     public async Task<IActionResult> OnGetAsync()
     {
         var exportType = ExportTypeNameParserHelper.ToExportType(Export);
@@ -53,7 +57,8 @@ public class ClaimsModel(ClaimListExportService claimListExportService) : PageMo
         return await claimListExportService.ExportGrid(
             ProjectId,
             new UgFilterView(Status ?? UgStatusFilterView.Active, OnlyWithProblems, CharacterGroupId, ResponsibleMasterId),
-            exportType.Value);
+            exportType.Value,
+            includePersonalData: !WithoutPersonalData);
     }
 
     [BindProperty(SupportsGet = true)]

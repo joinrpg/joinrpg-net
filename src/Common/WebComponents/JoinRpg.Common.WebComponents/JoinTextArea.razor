@@ -3,7 +3,7 @@
 
 <div style="position: relative; display: block;">
     <textarea @ref="textareaRef" id="@inputId" name="@EffectiveName" rows="@Rows"
-              class="form-control" placeholder="@Placeholder" maxlength="@MaxLength"
+              placeholder="@Placeholder" maxlength="@MaxLength"
               readonly="@ReadOnly"
               style="@(HasCopyButton ? "padding-right: 24px;" : null)"
               @onchange="UpdateValue" @oninput="UpdateCounter" @attributes="AdditionalAttributes">@internalValue</textarea>
@@ -19,7 +19,7 @@
 </div>
 @if (ShowCounter && MaxLength is not null)
 {
-    <div class="text-muted small">@liveLength/@MaxLength</div>
+    <div class="join-textarea-counter">@liveLength/@MaxLength</div>
 }
 
 @code {
@@ -68,7 +68,7 @@
     [CascadingParameter]
     private InputNameScope? NameScope { get; set; }
 
-    private string? EffectiveName => InputNameScope.Resolve(explicitName: null, NameScope, FieldIdentifier);
+    private string? EffectiveName => InputNameScope.Resolve(explicitName: null, NameScope, FieldIdentifier, ValueExpression);
 
     private FieldIdentifier FieldIdentifier { get; set; }
     private string internalValue = "";

@@ -26,12 +26,12 @@ public class GameSubscribeController(
 #pragma warning disable ASP0023 // Route conflict detected between controller actions There is no one because of [action]
     [HttpGet("{masterId}")]
 #pragma warning restore ASP0023 // Route conflict detected between controller actions
-    public async Task<ActionResult> ByMaster(int projectId, UserIdentification masterId)
+    public async Task<ActionResult> ByMaster(ProjectIdentification projectId, UserIdentification masterId)
     {
         var subscribeViewModel = await subscribeClient.GetSubscribeForMaster(projectId, masterId);
 
-        var user = await userRepository.GetUserInfo(masterId) ?? throw new JoinRpgEntityNotFoundException(masterId, "user");
-        var currentUser = await userRepository.GetUserInfo(currentUserAccessor.UserIdentification);
+        var user = await userRepository.GetUserInfoExtended(masterId) ?? throw new JoinRpgEntityNotFoundException(masterId, "user");
+        var currentUser = await userRepository.GetUserInfoExtended(currentUserAccessor.UserIdentification);
 
 
         var userDetails = cardBuilder.Build(user, currentUser);

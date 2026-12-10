@@ -6,5 +6,6 @@
     ViewData["Title"] = "Сетка ролей";
 }
 
-@* Большие сетки ролей просто не рендерятся на сервере из-за размера *@
-@(await Html.RenderComponentAsync<ProjectRoleGrid>(RenderMode.WebAssembly, new { Model.RolesListId }))
+@* Пререндер — чтобы сетку видели и браузеры, где WebAssembly не стартует. Страница ждёт сборки
+   сетки целиком: на крупнейших активных проектах (2026-12, ~800 строк) это 1,5–3 с, см. ADR011. *@
+@(await Html.RenderComponentAsync<ProjectRoleGrid>(RenderMode.WebAssemblyPrerendered, new { Model.RolesListId }))

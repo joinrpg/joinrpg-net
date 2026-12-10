@@ -21,20 +21,18 @@
             <JoinPanel>
                 <Header>Бейдж</Header>
                 <Body>
-            <FormHorizontal>
-                <FormRowFor For="@(() => model.Name)">
-                    <JoinTextInput @bind-Value="model.Name" />
-                </FormRowFor>
-                <FormRowFor For="@(() => model.WidthMm)">
-                    <JoinInputNumber @bind-Value="model.WidthMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxWidthMm" ParsingErrorMessage="Укажите ширину бейджа целым числом миллиметров" />
-                </FormRowFor>
-                <FormRowFor For="@(() => model.HeightMm)">
-                    <JoinInputNumber @bind-Value="model.HeightMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxHeightMm" ParsingErrorMessage="Укажите высоту бейджа целым числом миллиметров" />
-                </FormRowFor>
-                <FormRowFor For="@(() => model.BackgroundUrl)">
-                    <JoinTextInput @bind-Value="model.BackgroundUrl" />
-                </FormRowFor>
-            </FormHorizontal>
+            <FormRowFor For="@(() => model.Name)">
+                <JoinTextInput @bind-Value="model.Name" />
+            </FormRowFor>
+            <FormRowFor For="@(() => model.WidthMm)">
+                <JoinInputNumber @bind-Value="model.WidthMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxWidthMm" ParsingErrorMessage="Укажите ширину бейджа целым числом миллиметров" />
+            </FormRowFor>
+            <FormRowFor For="@(() => model.HeightMm)">
+                <JoinInputNumber @bind-Value="model.HeightMm" min="@BadgeLayoutRules.MinSizeMm" max="@BadgeLayoutRules.MaxHeightMm" ParsingErrorMessage="Укажите высоту бейджа целым числом миллиметров" />
+            </FormRowFor>
+            <FormRowFor For="@(() => model.BackgroundUrl)">
+                <JoinTextInput @bind-Value="model.BackgroundUrl" />
+            </FormRowFor>
                 </Body>
             </JoinPanel>
 
@@ -48,7 +46,7 @@
                         примером для превью.
                     </JoinDescription>
                     @* Без прокручиваемой обёртки: она обрезала бы выпадающий список полей *@
-                    <JoinTableSimple Responsive="false">
+                    <JoinTable Responsive="false">
                         <TableHeader>
                             <th class="badge-line-source">Поле / текст</th>
                             <th class="badge-line-offset">Отступ, мм</th>
@@ -80,7 +78,7 @@
                                 </tr>
                             }
                         </TableBody>
-                    </JoinTableSimple>
+                    </JoinTable>
                     <JoinButton Preset="ButtonPreset.Add" Label="Добавить строку" OnClick="AddLine" />
                 </Body>
             </JoinPanel>
@@ -136,7 +134,8 @@
     {
         try
         {
-            fieldNames = (await FieldsClient.GetProjectFields(ProjectId)).ToDictionary(f => f.FieldId, f => f.Name);
+            // Только активные: удалённое поле превью показывает заглушкой (см. PreviewText).
+            fieldNames = (await FieldsClient.GetProjectFields(ProjectId)).Where(f => f.IsActive).ToDictionary(f => f.FieldId, f => f.Name);
         }
         catch (Exception ex)
         {

@@ -22,14 +22,12 @@
         <JoinAlert Variation="VariationStyleEnum.Warning">
             Сохраните секрет — после закрытия страницы он недоступен.
         </JoinAlert>
-        <FormHorizontal>
-            <FormRow Label="Client ID">
-                <JoinTextInput Value="@(createdClientId ?? "")" readonly />
-            </FormRow>
-            <FormRow Label="Client Secret">
-                <JoinTextArea Value="@createdSecret" ReadOnly="true" HasCopyButton="true" Rows="2" />
-            </FormRow>
-        </FormHorizontal>
+        <FormRow Label="Client ID">
+            <JoinTextInput Value="@(createdClientId ?? "")" readonly />
+        </FormRow>
+        <FormRow Label="Client Secret">
+            <JoinTextArea Value="@createdSecret" ReadOnly="true" HasCopyButton="true" Rows="2" />
+        </FormRow>
         <JoinAlert Variation="VariationStyleEnum.Info">
             Пропишите эти значения в конфиг Portal как <code>Mcp__ClientId</code> и
             <code>Mcp__ClientSecret</code> — без них <code>/mcp</code> не регистрируется.
@@ -41,14 +39,12 @@
         <EditForm Model="Input" OnValidSubmit="OnValidSubmitAsync">
             <DataAnnotationsValidator />
 
-            <FormHorizontal>
-                <FormRowFor For="() => Input.ClientId">
-                    <JoinTextInput @bind-Value="Input.ClientId" />
-                </FormRowFor>
-                <FormRowFor For="() => Input.DisplayName">
-                    <JoinTextInput @bind-Value="Input.DisplayName" />
-                </FormRowFor>
-            </FormHorizontal>
+            <FormRowFor For="() => Input.ClientId">
+                <JoinTextInput @bind-Value="Input.ClientId" />
+            </FormRowFor>
+            <FormRowFor For="() => Input.DisplayName">
+                <JoinTextInput @bind-Value="Input.DisplayName" />
+            </FormRowFor>
 
             <JoinButton Submit="true" Preset="ButtonPreset.Create" />
             <JoinButton Link="/admin/oauthclients" Preset="ButtonPreset.Cancel" />

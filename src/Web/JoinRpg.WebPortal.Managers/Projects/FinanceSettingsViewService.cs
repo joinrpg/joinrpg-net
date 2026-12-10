@@ -97,7 +97,7 @@ internal class FinanceSettingsViewService(
             // Мастер — в своём столбце, поэтому название без него: «Наличными», а не «Наличными — мастер»
             // Ссылка из снимка — Uri, диалог редактирования острова ждёт строку
             var player = playerInfo.GetValueOrDefault(pt.PaymentTypeId);
-            return new(pt.PaymentTypeId, pt.TypeKind, ((PaymentTypeKindViewModel)pt.TypeKind).GetDisplayName(user: null, pt.Name),
+            return new(pt.PaymentTypeId, pt.TypeKind, pt.GetDisplayNameWithoutMaster(),
                 pt.Enabled, pt.IsDefault, new UserLinkViewModel(pt.User), CanToggle(pt.TypeKind),
                 player?.PaymentLink?.ToString(),
                 player?.Description);

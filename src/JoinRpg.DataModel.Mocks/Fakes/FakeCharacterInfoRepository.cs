@@ -87,6 +87,24 @@ public sealed class FakeCharacterInfoRepository(MockedProject mock) : ICharacter
                 [.. character.Claims.Where(claim => claim.ClaimStatus.IsActive()).Select(claim => claim.GetPlayerId())]))]);
     }
 
+    public Task<IReadOnlyCollection<CharacterLinkEntry>> GetCharactersForLinks(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<CharacterIdentification> characterIds,
+        IReadOnlyCollection<CharacterGroupIdentification> activeInGroupIds)
+        => Task.FromResult<IReadOnlyCollection<CharacterLinkEntry>>(
+            [.. mock.Project.Characters
+                .Where(character => characterIds.Contains(character.GetId())
+                    || (character.IsActive && character.ParentCharacterGroupIds.Any(id => activeInGroupIds.Contains(new CharacterGroupIdentification(projectId, id)))))
+                .Select(character => new CharacterLinkEntry(
+                    character.GetId(),
+                    character.CharacterName,
+                    character.IsActive,
+                    character.CharacterType,
+                    [.. character.ParentCharacterGroupIds.Select(id => new CharacterGroupIdentification(projectId, id))],
+                    character.ApprovedClaim?.Player is { } player
+                        ? new PlayerContactsEntry(player.ExtractDisplayName(), player.Email, player.Extra?.Vk, player.Extra?.Telegram)
+                        : null))]);
+
     public Task<DateTime?> GetLastUpdatedAt(ProjectIdentification projectId, CharacterStatusSpec spec)
         => Task.FromResult(mock.Project.Characters
             .Where(character => spec.Matches(character.IsActive))

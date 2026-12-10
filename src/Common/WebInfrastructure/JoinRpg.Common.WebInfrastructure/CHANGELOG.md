@@ -5,11 +5,15 @@
 ## Не выпущено
 
 ### Добавлено
+- `AddContinuousJobs()`: хост бесконечных джоб из `AddContinuousJob<T>()` (пакет `JoinRpg.Common.WebInfrastructure.Interfaces`) — запускает их после старта приложения; исключение джобы логирует как Critical и не роняет хост. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
 - `AddJoinWebPlatform` регистрирует health check «Telegram client» через `ITelegramServiceFactory` и `GetMeAsync`: Healthy с username, Degraded при Disabled, Unhealthy при Failure; хост без `AddJoinRpgTelegram` получает Healthy («Not configured»). Тег `ready` не добавляется.
 - `AddJoinOpenTelemetry()` экспортирует meter `JoinRpg.Common.Telegram`, используя общий `TelegramDiagnostics.MeterName` из Telegram.Interfaces.
 
 ### Изменено
 - Регистрация `IJoinTelegramHtmlSanitizer` сохранена для совместимости, но сам контракт помечен устаревшим: для подготовки Telegram HTML использовать `ITelegramHtmlPreparer` из `JoinRpg.Common.Telegram`; старый адаптер будет удалён следующей итерацией.
+- `AddJoinWebPlatform` сам вызывает `AddMidnightJobs()` и `AddContinuousJobs()`: джобы модулей больше не выключаются молча из-за забытого вызова в хосте. Явный вызов из хоста теперь не нужен; повторный `AddMidnightJobs()` ничего не делает (раньше задвоил бы список `DailyJobs:Disabled`). ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
+- `AddMidnightJobs()` регистрирует пустой `IJobImpersonator` через `TryAdd`: хост без своей имперсонации получает джобы без пользователя, своя реализация хоста её перекрывает. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
+- Новая прямая зависимость пакета: `Microsoft.Bcl.Cryptography` 11.0.1. Раньше пакет приходил транзитивно (через `Microsoft.IdentityModel.Tokens`) в уязвимой версии 10.0.2 (CVE-2026-128145), теперь потребители получают исправленную без своего пина. ([#6433](https://github.com/joinrpg/joinrpg-net/pull/6433))
 
 ## 2026.9.786 — 2026-11-25
 

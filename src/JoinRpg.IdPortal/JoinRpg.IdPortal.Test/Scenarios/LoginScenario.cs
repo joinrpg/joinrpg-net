@@ -16,8 +16,8 @@ public class LoginScenario(IdPortalApplicationFactory factory)
 
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUserEmail;
-        fields["Input.Password"] = IdPortalApplicationFactory.TestUserPassword;
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
+        fields.Fill("Input.Password", IdPortalApplicationFactory.TestUserPassword);
 
         var loginResponse = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(fields!));
 
@@ -34,14 +34,28 @@ public class LoginScenario(IdPortalApplicationFactory factory)
         var loginPage = await client.GetAsync("/Account/Login");
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUserEmail;
-        fields["Input.Password"] = "WrongPassword!";
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
+        fields.Fill("Input.Password", "WrongPassword!");
 
         var loginResponse = await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
 
         loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         var responseDoc = await loginResponse.AsHtmlDocument();
-        responseDoc.DocumentNode.InnerHtml.ShouldContain("Error", Case.Insensitive);
+        WebUtility.HtmlDecode(responseDoc.DocumentNode.InnerHtml).ShouldContain("Не найден логин или пароль");
+    }
+
+    [Fact]
+    public async Task Login_ShowsStatusMessageFromRedirect()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/Account/Login");
+        // Так IdentityRedirectManager.RedirectToWithStatus передаёт сообщение на следующую страницу
+        request.Headers.Add("Cookie", $"Identity.StatusMessage={Uri.EscapeDataString("Сессия входа истекла")}");
+
+        var response = await client.SendAsync(request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()).ShouldContain("Сессия входа истекла");
     }
 
     [Fact]
@@ -52,12 +66,13 @@ public class LoginScenario(IdPortalApplicationFactory factory)
         var loginPage = await client.GetAsync("/Account/Login");
         var doc = await loginPage.AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields["Input.Email"] = IdPortalApplicationFactory.TestUnconfirmedUserEmail;
-        fields["Input.Password"] = IdPortalApplicationFactory.TestUserPassword;
+        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUnconfirmedUserEmail);
+        fields.Fill("Input.Password", IdPortalApplicationFactory.TestUserPassword);
 
         var loginResponse = await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
 
         loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         loginResponse.RequestMessage!.RequestUri!.AbsolutePath.ShouldBe("/Account/Login");
+        WebUtility.HtmlDecode(await loginResponse.Content.ReadAsStringAsync()).ShouldContain("Email ещё не подтверждён");
     }
 }

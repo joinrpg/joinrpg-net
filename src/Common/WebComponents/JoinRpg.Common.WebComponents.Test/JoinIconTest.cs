@@ -45,7 +45,9 @@ public class JoinIconTest
     {
         using var ctx = new BunitContext();
         var cut = ctx.Render<JoinIcon>(p => p.Add(x => x.Icon, JoinIconType.MandatoryStar));
-        cut.Markup.ShouldContain("text-danger");
+        cut.Markup.ShouldContain("join-icon--danger");
+        // Цвет задаёт CSS пакета, а не Bootstrap: классы text-* не нужны.
+        cut.Markup.ShouldNotContain("text-danger");
     }
 
     [Fact]
@@ -72,7 +74,7 @@ public class JoinIconTest
     {
         using var ctx = new BunitContext();
         var cut = ctx.Render<JoinIcon>(p => p.Add(x => x.Icon, JoinIconType.Delete));
-        cut.Markup.ShouldNotContain("text-");
+        cut.Markup.ShouldNotContain("join-icon--");
     }
 
     [Fact]

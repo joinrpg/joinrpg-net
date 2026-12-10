@@ -2,18 +2,16 @@
 @inject ILogger<ProjectRolesListForm> Logger
 
 <JoinEditForm FormName="ProjectRolesList" Model="_model" OnValidSubmit="OnAdd">
-    <FormHorizontal>
-        <FormRow Label="Название">
-            <JoinTextInput @bind-Value="_model.Name" />
-            <ValidationMessage For="@(() => _model.Name)" />
-        </FormRow>
-        <FormRow Label="Публичный режим">
-            <CheckboxInput @bind-Value="_model.PublicMode" />
-        </FormRow>
-        <br />
-        <JoinButton Preset="ButtonPreset.Add" Submit="true" /> |
-        <JoinButton Preset="ButtonPreset.Cancel" OnClick="OnCancelAdd" />
-    </FormHorizontal>
+    <FormRow Label="Название">
+        <JoinTextInput @bind-Value="_model.Name" />
+        <ValidationMessage For="@(() => _model.Name)" />
+    </FormRow>
+    <FormRow Label="Публичный режим">
+        <CheckboxInput @bind-Value="_model.PublicMode" />
+    </FormRow>
+    <br />
+    <JoinButton Preset="ButtonPreset.Add" Submit="true" /> |
+    <JoinButton Preset="ButtonPreset.Cancel" OnClick="OnCancelAdd" />
 </JoinEditForm>
 
 @code {

@@ -1,9 +1,7 @@
 using Autofac;
-using BitArmory.ReCaptcha;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Portal.Infrastructure;
-using JoinRpg.Portal.Infrastructure.Authentication;
 using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.UserProfile;
 using JoinRpg.WebPortal.Managers.Projects;
@@ -28,9 +26,6 @@ internal class JoinRpgPortalModule : Module
 
         // Кэш загруженных графов проекта внутри фабрики живёт ровно на время запроса.
         _ = builder.RegisterType<JoinrpgMarkdownLinkRendererFactory>().AsSelf().InstancePerLifetimeScope();
-
-        _ = builder.RegisterType<ReCaptchaService>().SingleInstance();
-        _ = builder.RegisterType<RecaptchaVerificator>().AsImplementedInterfaces();
 
         builder.RegisterDecorator<ProjectMetadataRepositoryCacheDecorator, IProjectMetadataRepository>();
 

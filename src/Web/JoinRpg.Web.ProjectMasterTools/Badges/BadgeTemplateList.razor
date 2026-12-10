@@ -3,75 +3,72 @@
 @inject IBadgeTemplateClient Client
 @inject IBadgeTemplateUriLocator UriLocator
 @inject ILogger<BadgeTemplateList> Logger
-@*
-    Список шаблонов бейджей проекта. Удалённые шаблоны остаются в списке — их можно восстановить.
-*@
-
-@if (!string.IsNullOrEmpty(error))
-{
-    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
-}
-
+@* Пробелы между названием и пометками — значимые, без директивы Blazor их вырезает. *@
+@preservewhitespace true
 @if (model is null)
 {
-    <JoinLoadingMessage />
+    @* Без панели: пустой список показал бы «Шаблонов бейджей пока нет.», а это неправда. *@
+    @if (error is not null)
+    {
+        <h3>Шаблоны бейджей</h3>
+        <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    }
+    else
+    {
+        <JoinLoadingMessage />
+    }
     return;
 }
 
-@if (model.HasEditAccess)
-{
-    <p><JoinButton Link="@UriLocator.GetCreateUri(ProjectId).ToString()" Preset="ButtonPreset.Add" Label="Добавить шаблон" /></p>
-}
-
-@if (model.Items.Count == 0)
-{
-    <p>Шаблонов бейджей пока нет.</p>
-}
-else
-{
-    <JoinTableSimple>
-        <TableHeader>
-            <th>Название</th>
-            <th>Размер</th>
-            <th></th>
-        </TableHeader>
-        <TableBody>
-            @foreach (var item in model.Items)
-            {
-                <tr class="@(item.IsActive ? "" : "text-muted")">
-                    <td>
-                        @if (model.HasEditAccess && item.IsActive)
-                        {
-                            <a href="@UriLocator.GetEditUri(item.Id)">@item.Name</a>
-                        }
-                        else
-                        {
-                            @item.Name
-                        }
-                        @if (!item.IsActive)
-                        {
-                            <text> (удалён)</text>
-                        }
-                    </td>
-                    <td>@item.WidthMm × @item.HeightMm мм</td>
-                    <td>
-                        @if (model.HasEditAccess)
-                        {
-                            @if (item.IsActive)
-                            {
-                                <JoinButton Preset="ButtonPreset.Delete" Label="Удалить" Disabled="@busy" OnClick="@(() => Change(item.Id, Client.Remove))" />
-                            }
-                            else
-                            {
-                                <JoinButton Preset="ButtonPreset.Restore" Label="Восстановить" Disabled="@busy" OnClick="@(() => Change(item.Id, Client.Restore))" />
-                            }
-                        }
-                    </td>
-                </tr>
-            }
-        </TableBody>
-    </JoinTableSimple>
-}
+<JoinItemListPanel
+  Items="@model.Items"
+  ItemKey="item => item.Id"
+  ReadOnlyReason="@(model.HasEditAccess ? null : "Только просмотр: управлять шаблонами бейджей можно с правом менять настройки проекта.")">
+  <Header>Шаблоны бейджей</Header>
+  <HeaderActions>
+    <JoinButton Link="@UriLocator.GetCreateUri(ProjectId).ToString()" Preset="ButtonPreset.Add" Label="Добавить шаблон" />
+  </HeaderActions>
+  <Description>
+    <p>
+      Шаблон задаёт размер бейджа, фон и строки, которые печатаются на нём. Удалённые шаблоны остаются в списке — их можно восстановить.
+    </p>
+    @if (error is not null)
+    {
+        <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    }
+  </Description>
+  <ItemContent Context="item">
+    @if (model.HasEditAccess && item.IsActive)
+    {
+        <a href="@UriLocator.GetEditUri(item.Id)">@item.Name</a>
+    }
+    else if (item.IsActive)
+    {
+        @item.Name
+    }
+    else
+    {
+        <span class="text-muted">@item.Name</span>
+    }
+    @if (!item.IsActive)
+    {
+        <JoinBadge Variation="VariationStyleEnum.None">удалён</JoinBadge>
+    }
+    <div class="text-muted">@item.WidthMm × @item.HeightMm мм</div>
+  </ItemContent>
+  <ItemActions Context="item">
+    @* Без автопрогресса: при ошибке строка не пересоздаётся, и кнопка застряла бы «в процессе». *@
+    @if (item.IsActive)
+    {
+        <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить шаблон «{item.Name}»")" Disabled="@busy" AutoProgress="false" OnClick="@(() => Change(item.Id, Client.Remove))" />
+    }
+    else
+    {
+        <JoinButton Preset="ButtonPreset.Restore" Label="Восстановить" Disabled="@busy" AutoProgress="false" OnClick="@(() => Change(item.Id, Client.Restore))" />
+    }
+  </ItemActions>
+  <EmptyContent>Шаблонов бейджей пока нет.</EmptyContent>
+</JoinItemListPanel>
 
 @code {
     [Parameter, EditorRequired]
@@ -105,7 +102,8 @@ else
         }
         catch (ServerProblemException ex)
         {
-            error = $"Ошибка: {ex.Message}";
+            // Например, проект заблокирован — причину показываем как есть
+            error = ex.Message;
         }
         catch (Exception ex)
         {

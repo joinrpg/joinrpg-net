@@ -1,0 +1,59 @@
+<h3>JoinItemsTable</h3>
+
+<p>
+    Таблица по коллекции: строки строятся из <code>Items</code> по шаблону <code>ItemTemplate</code>,
+    заголовок и оформление — как у <code>JoinTable</code>. Параметр <code>TableBody</code>
+    задавать нельзя — тело таблицы всегда строится из коллекции.
+</p>
+
+<h4>Список игр</h4>
+<p>Ячейка «Взнос» выводится через <code>PriceElement</code>.</p>
+<JoinItemsTable TItem="Game" Items="Games" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Название</th>
+        <th>Мастер</th>
+        <th>Взнос</th>
+    </TableHeader>
+    <ItemTemplate Context="game">
+        <tr>
+            <td>@game.Name</td>
+            <td>@game.Master</td>
+            <td><PriceElement Price="game.Fee" /></td>
+        </tr>
+    </ItemTemplate>
+</JoinItemsTable>
+
+<h4>Пустая коллекция</h4>
+<p>Когда элементов нет, вместо строк показывается <code>EmptyContent</code> — строка-заглушка.</p>
+<JoinItemsTable TItem="Game" Items="NoGames" Bordered="true">
+    <TableHeader>
+        <th>Название</th>
+        <th>Мастер</th>
+        <th>Взнос</th>
+    </TableHeader>
+    <ItemTemplate Context="game">
+        <tr>
+            <td>@game.Name</td>
+            <td>@game.Master</td>
+            <td><PriceElement Price="game.Fee" /></td>
+        </tr>
+    </ItemTemplate>
+    <EmptyContent>
+        <tr>
+            <td colspan="3">Игр пока нет — запланируйте первую.</td>
+        </tr>
+    </EmptyContent>
+</JoinItemsTable>
+
+@code {
+    private sealed record Game(string Name, string Master, decimal Fee);
+
+    private static readonly IReadOnlyList<Game> Games =
+    [
+        new("Туман над Вязью", "Анна Соколова", 1500m),
+        new("Кодекс пепла", "Дмитрий Орлов", 2000m),
+        new("Зимний бал", "Анна Соколова", 49.90m),
+    ];
+
+    private static readonly IReadOnlyList<Game> NoGames = [];
+}

@@ -8,25 +8,18 @@ namespace JoinRpg.Services.Notifications.Test;
 
 public class SenderJobServiceEnabledCheckFailureTest
 {
-    // В .NET 11 упавший BackgroundService останавливает хост целиком:
-    // ошибка при проверке Enabled не должна ронять приложение.
+    // Fail-closed: ошибка при проверке Enabled — штатное завершение джобы без отправки, а не падение.
     [Fact]
-    public async Task EnabledCheckFailure_DoesNotStopHost()
+    public async Task EnabledCheckFailure_CompletesWithoutSending()
     {
         var builder = Host.CreateApplicationBuilder();
         builder.Services.AddSingleton<INotificationRepository>(new FakeNotificationRepository());
         builder.Services.AddSenderJob<ThrowingEnabledSenderJob>();
 
         using var host = builder.Build();
-        await host.StartAsync();
 
-        var job = host.Services.GetServices<IHostedService>().OfType<SenderJobService<ThrowingEnabledSenderJob>>().Single();
-        await job.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5));
-
-        job.ExecuteTask.IsCompletedSuccessfully.ShouldBeTrue();
-        host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.IsCancellationRequested.ShouldBeFalse();
-
-        await host.StopAsync();
+        var job = host.Services.GetRequiredService<SenderJobService<ThrowingEnabledSenderJob>>();
+        await job.ExecuteAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     private sealed class ThrowingEnabledSenderJob : ISenderJob

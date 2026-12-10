@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
     <PropertyGroup>
     </PropertyGroup>
     <ItemGroup>
@@ -6,6 +6,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Common\PrimitiveTypes\JoinRpg.Common.PrimitiveTypes\JoinRpg.Common.PrimitiveTypes.csproj" />
+        <ProjectReference Include="..\Common\WebComponents\JoinRpg.Common.WebComponents\JoinRpg.Common.WebComponents.csproj" />
         <ProjectReference Include="..\Common\WebInfrastructure\JoinRpg.Common.WebInfrastructure\JoinRpg.Common.WebInfrastructure.csproj" />
         <ProjectReference Include="..\JoinRpg.Dal.Impl\JoinRpg.Dal.Impl.csproj" />
         <ProjectReference Include="..\JoinRpg.Data.Interfaces\JoinRpg.Data.Interfaces.csproj" />
@@ -14,5 +15,6 @@
         <ProjectReference Include="..\JoinRpg.Services.Interfaces\JoinRpg.Services.Interfaces.csproj" />
         <ProjectReference Include="..\Web\JoinRpg.Web.AdminTools\JoinRpg.Web.AdminTools.csproj" />
       <PackageReference Include="AspNet.Security.OAuth.Vkontakte" />
+      <PackageReference Include="BitArmory.ReCaptcha" />
     </ItemGroup>
 </Project>

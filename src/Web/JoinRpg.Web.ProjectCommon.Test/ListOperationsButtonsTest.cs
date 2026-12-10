@@ -33,6 +33,7 @@ public class ListOperationsButtonsTest
         public Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds)
             => UriFor($"stickers/{characterIds.Count}");
 
+        public Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) => UriFor("edit-grid");
         public Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) => UriFor("print-grid");
         public Uri GetClassicRoleGridPrintUri(ProjectIdentification projectId, CharacterGroupIdentification? groupId, bool hotOnly) => UriFor("print-classic-grid");
 
@@ -74,6 +75,21 @@ public class ListOperationsButtonsTest
         var count = cut.Find("button");
         count.HasAttribute("disabled").ShouldBeTrue();
         count.TextContent.ShouldContain("Всего: 3");
+    }
+
+    /// <summary>Выгрузка без персональных данных — пункт меню рядом с основной кнопкой, только если страница дала ссылку.</summary>
+    [Fact]
+    public void ExportWithoutPersonalData_InDropdown_WhenGiven()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<ListOperationsButtons>(p => p
+            .Add(x => x.ExportUri, "/export")
+            .Add(x => x.ExportWithoutPersonalDataUri, "/export-no-pd"));
+
+        Links(cut).ShouldBe(["/export", "/export-no-pd"]);
+        var item = cut.Find("details.join-dropdown a");
+        item.GetAttribute("href").ShouldBe("/export-no-pd");
+        item.TextContent.ShouldContain("Скачать в Excel (без персональных данных)");
     }
 
     [Fact]

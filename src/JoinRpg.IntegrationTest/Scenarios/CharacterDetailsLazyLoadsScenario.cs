@@ -15,10 +15,11 @@ namespace JoinRpg.IntegrationTest.Scenarios;
 /// Публичная страница персонажа не должна делать ленивых загрузок (#4992).
 /// </summary>
 /// <remarks>
-/// Страница рендерит вводные, а в их тексте бывают директивы <c>%список</c>/<c>%персонаж</c>.
-/// Разворачивает их <c>JoinrpgMarkdownLinkRenderer</c> поверх EF-графа проекта: если граф
-/// не загружен заранее, EF6 тянет персонажей, их утверждённые заявки и игроков по одному —
-/// на проде это давало до 28 запросов в <c>Claims</c> за один анонимный заход.
+/// Страница рендерит вводные, а в их тексте бывают директивы <c>%список</c>/<c>%контакты</c>.
+/// Когда рендерер работал поверх EF-графа проекта, EF6 тянул персонажей, их утверждённые заявки
+/// и игроков по одному — на проде это давало до 28 запросов в <c>Claims</c> за один анонимный
+/// заход. Теперь данные для директив грузятся одним запросом по их id (#6351); сценарий
+/// заодно проверяет, что этот запрос транслируется в SQL и находит персонажей подгрупп.
 ///
 /// Проверку делает не сам тест, а <c>LazyLoadAssertingHandler</c> на клиенте фабрики: маршрута
 /// нет в <c>lazy-loads-baseline.json</c>, значит ленивых загрузок должно быть ноль
@@ -72,6 +73,14 @@ public class CharacterDetailsLazyLoadsScenario(JoinApplicationFactory factory) :
                 parentCharacterGroupIds: [rootGroupId],
                 description: "");
 
+            // Последний персонаж лежит в подгруппе: %список должен раскрыть и её.
+            var subGroupId = await characterGroupService.AddCharacterGroup(
+                projectId,
+                "Подгруппа",
+                isPublic: true,
+                parentCharacterGroupIds: [groupId],
+                description: "");
+
             var characters = new List<CharacterIdentification>(CharactersInGroup);
             var names = new List<string>(CharactersInGroup);
             for (var i = 0; i < CharactersInGroup; i++)
@@ -81,7 +90,7 @@ public class CharacterDetailsLazyLoadsScenario(JoinApplicationFactory factory) :
                 characters.Add(await characterService.AddCharacter(
                     new AddCharacterRequest(
                         projectId,
-                        ParentCharacterGroupIds: [groupId],
+                        ParentCharacterGroupIds: [i == CharactersInGroup - 1 ? subGroupId : groupId],
                         new CharacterTypeInfo(
                             CharacterType.Player,
                             IsHot: false,
@@ -99,7 +108,7 @@ public class CharacterDetailsLazyLoadsScenario(JoinApplicationFactory factory) :
             // ровно тот путь, который на проде грузил заявки по одной.
             var versionId = await plotService.CreatePlotElement(
                 plotFolderId,
-                content: $"Во взводе служат: %список{groupId.CharacterGroupId}",
+                content: $"Во взводе служат: %список{groupId.CharacterGroupId}\n\nКомандир: %контакты{characters[1].CharacterId}",
                 todoField: "",
                 targetGroups: [],
                 targetChars: [characters[0]],
@@ -161,6 +170,7 @@ public class CharacterDetailsLazyLoadsScenario(JoinApplicationFactory factory) :
 
             // Директива должна развернуться: без этого тест не проверяет ничего.
             text.ShouldNotContain("%список");
+            text.ShouldNotContain("%контакты");
             foreach (var name in setup.Names)
             {
                 text.ShouldContain(name, customMessage: $"Директива %список не перечислила персонажа на {url}");

@@ -108,6 +108,9 @@ public static class UriLocatorExtensions
         Uri IProjectFieldUriLocator.GetFieldSettingsUri(ProjectIdentification projectId) =>
             new($"/{projectId.Value}/project/settings#settings-fields", UriKind.Relative);
 
+        Uri IProjectFieldUriLocator.GetContactSettingsUri(ProjectIdentification projectId) =>
+            new($"/{projectId.Value}/project/settings#settings-contacts", UriKind.Relative);
+
         Uri IScheduleUriLocator.GetScheduleUri(ProjectIdentification projectId) =>
             new($"/{projectId.Value}/schedule", UriKind.Relative);
 
@@ -171,6 +174,9 @@ public static class UriLocatorExtensions
 
         Uri IProjectUriLocator.GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) =>
             new($"/{projectId.Value}/print/Stickers?CharacterIds={new CompressedIntList(characterIds)}", UriKind.Relative);
+
+        Uri IProjectUriLocator.GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) =>
+            new($"/{rolesListId.ProjectId.Value}/tools/roleslist/edit/{rolesListId.ProjectRolesListId}", UriKind.Relative);
 
         Uri IProjectUriLocator.GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) =>
             new($"/{rolesListId.ProjectId.Value}/roleslist/{rolesListId.ProjectRolesListId}/print", UriKind.Relative);

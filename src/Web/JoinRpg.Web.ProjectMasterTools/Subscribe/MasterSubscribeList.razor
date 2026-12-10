@@ -1,64 +1,67 @@
 @using JoinRpg.Web.ProjectCommon
-@using Microsoft.JSInterop
 @inject IGameSubscribeClient Client
 @inject ILogger<MasterSubscribeList> Logger
+@* Пробелы между названием и бейджами — значимые, без директивы Blazor их вырезает. *@
+@preservewhitespace true
 @if (model is null)
 {
   <JoinLoadingMessage />
   return;
 }
 
-@if (error is not null)
-{
-    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
-}
+<JoinItemListPanel
+  Items="@Rows"
+  ItemKey="row => row.Key"
+  AddForm="@(addingModel is not null ? AddSubscribeForm : null)"
+  ReadOnlyReason="@(model.AllowChanges ? null : "Только просмотр: подписки мастер настраивает сам.")">
+  <Header>Подписки</Header>
+  <HeaderActions>
+    <JoinButton Preset="ButtonPreset.Add" Label="Подписаться на группу" OnClick="OnAddClicked" Disabled="@(addingModel is not null)" AutoProgress="false" />
+  </HeaderActions>
+  <Description>
+    <p>
+      Уведомления об операциях с заявками в выбранных группах. Часть подписок настраивается автоматически
+      и не отключается.
+    </p>
+    @if (error is not null)
+    {
+      <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    }
+  </Description>
+  <ItemContent Context="row">
+    @switch (row)
+    {
+      case Row.User { Item: var item }:
+        <a href="@item.Link">@item.Name</a>
+        @if (item.Options.AllSet)
+        {
+          <JoinBadge Variation="VariationStyleEnum.Success">Любые изменения</JoinBadge>
+        }
+        else
+        {
+          var options = item.Options;
+          <JoinBadge @bind-For="options.ClaimStatusChange" Variation="@VariationStyleEnum.Success" />
+          <JoinBadge @bind-For="options.Comments" Variation="@VariationStyleEnum.Success" />
+          <JoinBadge @bind-For="options.FieldChange" Variation="@VariationStyleEnum.Success" />
+          <JoinBadge @bind-For="options.MoneyOperation" Variation="@VariationStyleEnum.Success" />
+          <JoinBadge @bind-For="options.AccommodationChange" Variation="@VariationStyleEnum.Success" />
+        }
+        break;
+      case Row.Auto auto:
+        <text>@auto.Name</text>
+        <JoinBadge Variation="VariationStyleEnum.Success">@auto.Operations</JoinBadge>
+        <small class="text-muted">настраивается автоматически</small>
+        break;
+    }
+  </ItemContent>
+  <ItemActions Context="row">
+    @if (row is Row.User { Item: var item })
+    {
+      <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Отписаться от «{item.Name}»")" OnClick="() => OnRemoveRow(item)" />
+    }
+  </ItemActions>
+</JoinItemListPanel>
 
-@if (addingModel is not null)
-{
-    <AddSubscribe ProjectId="@ProjectId" Model="@addingModel" OnClose="@(() => {addingModel = null;})" OnSave="OnAddRow" />
-}
-else
-{
-    <JoinButton Preset="ButtonPreset.Add"  Label="Подписаться на группу" OnClick="OnAddClicked" Disabled="@(!model.AllowChanges)"/> 
-}
-
-<div class="master-subscribe-list">
-  <JoinTableSimple>
-    <TableHeader>
-        <th>Предмет подписки</th>
-        <th>Виды операций</th>
-        <th></th>
-    </TableHeader>
-    <TableBody>
-      @foreach (var item in model.Items)
-      {
-        <MasterSubscribeListRow Model="@item" OnRemoveCallback="OnRemoveRow" @key="@item.UserSubscriptionId" />
-      }
-      @foreach (var paymentType in model.PaymentTypeNames)
-      {
-        <tr>
-          <td title="Эту подписку нельзя настроить">Взносы/@paymentType</td>
-          <td>
-            <JoinBadge Variation="VariationStyleEnum.Success">
-              Отмеченные взносы
-            </JoinBadge>
-          </td>
-          <td></td>
-        </tr>
-      }
-      <tr>
-        <td title="Эту подписку нельзя настроить">Заявки, за которые ответственен</td>
-        <td>
-          <JoinBadge Variation="VariationStyleEnum.Success">
-            Любые изменения
-          </JoinBadge>
-        </td>
-        <td></td>
-      </tr>
-    </TableBody>
-  </JoinTableSimple>
-
-</div>
 @code {
     private SubscribeListViewModel? model;
 
@@ -67,11 +70,29 @@ else
     [Parameter]
     public SubscribeListViewModel? InitialModel { get; set; }
 
-    [Parameter]
-    public int MasterId { get; set; }
+    [Parameter, EditorRequired]
+    public UserIdentification MasterId { get; set; } = null!;
 
-    [Parameter]
-    public int ProjectId { get; set; }
+    [Parameter, EditorRequired]
+    public ProjectIdentification ProjectId { get; set; } = null!;
+
+    /// <summary>Строка списка: подписка, настроенная мастером, или автоматическая — её нельзя изменить.</summary>
+    private closed record Row(object Key)
+    {
+        public sealed record User(SubscribeListItemViewModel Item) : Row(Item.UserSubscriptionId);
+
+        // Ключ — не имя: названия методов оплаты могут совпадать, а повторяющийся @key роняет перерисовку.
+        public sealed record Auto(string AutoKey, string Name, string Operations) : Row(AutoKey);
+    }
+
+    private IReadOnlyList<Row> Rows =>
+    [
+        .. model!.Items.Select(item => new Row.User(item)),
+        .. model.PaymentTypeNames.Select((name, index) => new Row.Auto($"payment:{index}", $"Взносы/{name}", "Отмеченные взносы")),
+        new Row.Auto("responsible", "Заявки, за которые ответственен", "Любые изменения"),
+    ];
+
+    private RenderFragment AddSubscribeForm => @<AddSubscribe ProjectId="@ProjectId" Model="@(addingModel!)" OnClose="@(() => { addingModel = null; })" OnSave="OnAddRow" />;
 
     protected async override Task OnInitializedAsync()
     {
@@ -151,7 +172,7 @@ else
         addingModel = new()
             {
                 GroupId = null!, //Will be ignored
-                MasterId = MasterId,
+                MasterId = MasterId.Value,
                 Options = new(),
                 UserSubscriptionId = null,
             };

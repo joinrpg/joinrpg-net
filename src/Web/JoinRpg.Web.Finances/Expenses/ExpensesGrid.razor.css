@@ -5,3 +5,7 @@
 .expense-rejected-strike {
     text-decoration: line-through;
 }
+
+::deep td:has(> .price-value) {
+    text-align: right;
+}

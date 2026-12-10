@@ -29,8 +29,12 @@ public interface IUserRepository
     /// </summary>
     Task<IReadOnlyCollection<UserAvatar>> LoadAvatars(IReadOnlyCollection<AvatarIdentification> avatarIds);
 
-    Task<UserInfo?> GetUserInfo(UserIdentification userId);
+    Task<UserInfoExtended?> GetUserInfoExtended(UserIdentification userId);
 
+    /// <summary>
+    /// Профили пользователей пачкой — без связей (заявок и доступов к проектам), для списков.
+    /// Полный <see cref="UserInfoExtended"/> со связями грузится по одному через <see cref="GetUserInfoExtended"/>.
+    /// </summary>
     Task<IReadOnlyCollection<UserInfo>> GetUserInfos(IReadOnlyCollection<UserIdentification> userIds);
 
     Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds);
@@ -39,16 +43,16 @@ public interface IUserRepository
     /// Телефоны пользователей пачкой. Пользователи без телефона в словарь не попадают.
     /// </summary>
     /// <remarks>
-    /// Отдельно от <see cref="GetUserInfos"/>: тому нужен весь профиль, и он тянет вложенными
-    /// проекциями заявки, доступы к проектам и внешние логины. Печать конвертов открывается на
+    /// Отдельно от <see cref="GetUserInfos"/>: тот грузит весь профиль со всеми join'ами
+    /// и вторым запросом — внешние логины. Печать конвертов открывается на
     /// весь проект — это до тысячи игроков, — а из профиля ей нужен ровно телефон.
     /// </remarks>
     Task<IReadOnlyDictionary<UserIdentification, PhoneNumber>> GetPhoneNumbers(
         IReadOnlyCollection<UserIdentification> userIds);
 
-    async Task<UserInfo> GetRequiredUserInfo(UserIdentification userId)
+    async Task<UserInfoExtended> GetRequiredUserInfoExtended(UserIdentification userId)
     {
-        return await GetUserInfo(userId) ?? throw new JoinRpgEntityNotFoundException(userId, "user");
+        return await GetUserInfoExtended(userId) ?? throw new JoinRpgEntityNotFoundException(userId, "user");
     }
     async Task<IReadOnlyCollection<UserInfo>> GetRequiredUserInfos(IReadOnlyCollection<UserIdentification> userIds)
     {

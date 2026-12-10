@@ -1,0 +1,67 @@
+/*
+ * Строка горизонтальной формы: подпись слева, поле справа. Значения перенесены из
+ * Bootstrap 3 (.form-horizontal .form-group, .col-md-2/.col-md-10, .control-label
+ * с переопределениями site.css: margin-bottom 3px, padding-top 0), чтобы строка
+ * выглядела так же, но без опоры на классы Bootstrap и без обязательной обёртки.
+ * Строка самодостаточна: отрицательные margin ±15px (как .form-horizontal
+ * .form-group) и выравнивание подписи вправо заданы здесь, JoinDialog эти поля
+ * компенсирует (см. JoinDialog.razor.css). Узкая колонка подписи — только на
+ * широком экране (как col-md-*), на узком подпись стоит над полем на всю ширину.
+ *
+ * Bootstrap задаёт box-sizing глобально; здесь он задан явно: колонки имеют
+ * padding 15px, и без border-box сумма flex-basis превысила бы 100%.
+ *
+ * Шрифт строки тоже задан явно — как у body в Bootstrap 3 (14px, line-height 1.42857143).
+ * Колонка подписи — 1/6 ширины, и при базовом шрифте браузера 16px подписи в ней переносятся
+ * на 2–3 строки, а длинные слова вылезают за колонку; поля ввода пакета и так 14px.
+ */
+.join-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px 15px;
+    font-size: 14px;
+    line-height: 1.42857143;
+}
+
+/* Атрибут hidden приходит через CaptureUnmatchedValues: авторский display выше
+   перебил бы стиль [hidden] браузера — вернуть его явно. */
+.join-form-row[hidden] {
+    display: none;
+}
+
+.join-form-row__label {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding: 0 15px;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.join-form-row__field {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding: 0 15px;
+}
+
+@media (min-width: 768px) {
+    .join-form-row__label {
+        margin-bottom: 3px;
+        padding-top: 7px;
+    }
+}
+
+@media (min-width: 992px) {
+    .join-form-row__label {
+        flex: 0 0 16.6667%;
+        max-width: 16.6667%;
+        padding-top: 0;
+        text-align: right;
+    }
+
+    .join-form-row__field {
+        flex: 0 0 83.3333%;
+        max-width: 83.3333%;
+    }
+}

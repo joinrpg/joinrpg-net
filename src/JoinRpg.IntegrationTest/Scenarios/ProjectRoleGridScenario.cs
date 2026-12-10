@@ -107,6 +107,16 @@ public class ProjectRoleGridScenario(JoinApplicationFactory factory) : IClassFix
         }
         anonJson.ShouldNotContain(privateName);
 
+        // Сетка пререндерится: таблица приходит в HTML — её видно и без WebAssembly (старые браузеры).
+        // Проверка приватности здесь — только по разметке: сохранённое состояние лежит в HTML в base64,
+        // но это тот же ProjectRoleGridViewResult, что отдаёт API, и он проверен выше через anonJson.
+        var anonPage = WebUtility.HtmlDecode(await anonClient.GetStringAsync($"{projectId.Value}/roleslist/{rolesListId.ProjectRolesListId}"));
+        foreach (var name in publicNames)
+        {
+            anonPage.ShouldContain(name);
+        }
+        anonPage.ShouldNotContain(privateName);
+
         // 7. Непубличная сетка: мастер видит данные, аноним получает «нет доступа» (200, а не ошибка)
         var privateRolesListId = await factory.Services.RunAsAsync(masterId, async sp =>
         {
@@ -254,6 +264,15 @@ public class ProjectRoleGridScenario(JoinApplicationFactory factory) : IClassFix
         // Страница /{projectId}/roles/hot открывается.
         var hotPageResponse = await anonClient.GetAsync($"{projectId.Value}/roles/hot");
         hotPageResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+        // Сетка пререндерится — горячая роль уже в HTML, холодной там нет.
+        var hotPage = WebUtility.HtmlDecode(await hotPageResponse.Content.ReadAsStringAsync());
+        hotPage.ShouldContain(hotName);
+        hotPage.ShouldNotContain(coldName);
+
+        // Классическая сетка /{projectId}/roles тоже пререндерится.
+        var classicPage = WebUtility.HtmlDecode(await anonClient.GetStringAsync($"{projectId.Value}/roles"));
+        classicPage.ShouldContain(hotName);
+        classicPage.ShouldContain(coldName);
 
         // hotOnly=true — только горячая роль.
         var hotResult = await anonClient.GetFromJsonAsync<ProjectRoleGridViewResult>(

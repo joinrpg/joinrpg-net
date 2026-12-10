@@ -1,0 +1,35 @@
+<h3>JoinAlert</h3>
+
+<p>
+    Плашка с сообщением. Цвет задаёт <code>Variation</code> (палитра вариаций пакета, без Bootstrap),
+    необязательная <code>Icon</code> ставит иконку слева от текста.
+</p>
+
+@foreach (var variation in variations)
+{
+    <JoinAlert Variation="@variation">Variation = @(variation?.ToString() ?? "null"): обычный текст сообщения.</JoinAlert>
+}
+
+<h4>С иконкой</h4>
+<JoinAlert Variation="VariationStyleEnum.Info" Icon="JoinIconType.Info">
+    Иконка и текст стоят в строку; длинный текст переносится, не залезая под иконку. Например, так
+    выглядит подсказка, которая занимает несколько строк на узком экране.
+</JoinAlert>
+<JoinAlert Variation="VariationStyleEnum.Warning" Icon="JoinIconType.Warning">Предупреждение с иконкой.</JoinAlert>
+<JoinAlert Variation="VariationStyleEnum.Danger" Icon="JoinIconType.Close">Ошибка с иконкой.</JoinAlert>
+<JoinAlert Variation="VariationStyleEnum.Success" Icon="JoinIconType.Ok">Успех с иконкой.</JoinAlert>
+
+<h3>JoinLoadingMessage</h3>
+<p>Обёртка над <code>JoinAlert</code> для заглушки на время загрузки.</p>
+<JoinLoadingMessage />
+<JoinLoadingMessage Message="Загружаем список заявок…" />
+
+<h3>JoinErrorMessage</h3>
+<p>Обёртка над <code>JoinAlert</code> в стиле Danger для сообщения об ошибке.</p>
+<JoinErrorMessage />
+<JoinErrorMessage>Не удалось сохранить: <b>проект заблокирован</b>.</JoinErrorMessage>
+
+@code {
+    private static readonly VariationStyleEnum?[] variations =
+        [null, .. Enum.GetValues<VariationStyleEnum>()];
+}

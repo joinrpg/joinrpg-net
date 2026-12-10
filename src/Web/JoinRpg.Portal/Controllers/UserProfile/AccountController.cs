@@ -1,8 +1,6 @@
-using System.Security.Claims;
 using Joinrpg.Web.Identity;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Interfaces;
-using JoinRpg.Portal.Infrastructure.Authentication;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.Helpers;
 using JoinRpg.Web.Models;
@@ -21,7 +19,8 @@ public class AccountController(
     IAccountEmailService<JoinIdentityUser> emailService,
     IOptions<RecaptchaOptions> recaptchaOptions,
     IRecaptchaVerificator recaptchaVerificator,
-    ExternalLoginProfileExtractor externalLoginProfileExtractor,
+    ExternalLoginFlowService externalLoginFlowService,
+    AccountRegistrationService registrationService,
     ILogger<AccountController> logger
     ) : Common.JoinMvcControllerBase
 {
@@ -74,7 +73,7 @@ public class AccountController(
             if (!await userManager.IsEmailConfirmedAsync(user))
             {
                 logger.LogInformation("Пользователь {user} все еще не подтвердил почту, отошлем ему письмо повторно", user.UserName);
-                await SendConfirmationEmail(user);
+                await registrationService.SendConfirmationEmailAsync(user, returnUrl: null);
                 return View("EmailUnconfirmed");
             }
         }
@@ -153,44 +152,31 @@ public class AccountController(
             }
         }
 
-        var currentUser = await userManager.FindByNameAsync(model.Email);
+        // Portal пока не знает, куда вернуть пользователя после подтверждения
+        var registration = await registrationService.RegisterAsync(model.Email, model.Password, returnUrl: null);
 
-        if (currentUser != null)
+        switch (registration)
         {
-            ModelState.AddModelError("",
-                "Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»");
-            var loginModel = await CreateLoginPageViewModelAsync("");
-            loginModel.Login.Email = model.Email;
-            return View("Login", loginModel);
+            case RegistrationResult.AlreadyRegistered alreadyRegistered:
+                ModelState.AddModelError("",
+                    "Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»");
+                var loginModel = await CreateLoginPageViewModelAsync("");
+                loginModel.Login.Email = alreadyRegistered.Email;
+                return View("Login", loginModel);
+
+            case RegistrationResult.Failed failed:
+                ModelState.AddErrors(failed.Result);
+                model.IsRecaptchaConfigured = isRecaptchaConfigured;
+                model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
+                return View(model);
+
+            case RegistrationResult.Created:
+                //We don't want to sign in user until he has email confirmed
+                return View("RegisterSuccess");
+
+            default:
+                throw new InvalidOperationException($"Неожиданный результат регистрации: {registration.GetType().Name}");
         }
-
-        var user = new JoinIdentityUser { UserName = model.Email.Trim() };
-        var result = await userManager.CreateAsync(user, model.Password);
-        if (!result.Succeeded)
-        {
-            ModelState.AddErrors(result);
-            model.IsRecaptchaConfigured = isRecaptchaConfigured;
-            model.RecaptchaPublicKey = recaptchaOptions.Value.PublicKey;
-            return View(model);
-        }
-
-        //We don't want to sign in user until he has email confirmed 
-        //await SignInManager.SignInAsync(user, isPersistent:false, rememberBrowser:false);
-
-        await SendConfirmationEmail(user);
-
-        return View("RegisterSuccess");
-    }
-
-    private async Task SendConfirmationEmail(JoinIdentityUser user)
-    {
-        var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
-        var callbackUrl = Url.Action("ConfirmEmail",
-            "Account",
-            new { userId = user.Id, code },
-            protocol: Request.Scheme) ?? throw new InvalidOperationException();
-
-        await emailService.ConfirmEmail(user, callbackUrl);
     }
 
     //
@@ -202,20 +188,10 @@ public class AccountController(
         {
             return NotFound();
         }
-        var user = await userManager.FindRequiredByIdAsync(new UserIdentification(userId.Value));
-        var result = await userManager.ConfirmEmailAsync(user, code);
-        if (result.Succeeded)
-        {
-            return View("ConfirmEmail");
-        }
-        else
-        {
-            foreach (var err in result.Errors)
-            {
-                logger.LogWarning("Ошибка при подтверждении email (Code={accountErrorCode}: {description}", err.Code, err.Description);
-            }
-            return View("ConfirmEmailFailed");
-        }
+
+        return await registrationService.ConfirmEmailAsync(new UserIdentification(userId.Value), code)
+            ? View("ConfirmEmail")
+            : View("ConfirmEmailFailed");
     }
 
     //
@@ -232,6 +208,7 @@ public class AccountController(
     {
         if (ModelState.IsValid)
         {
+            model.Email = model.Email.Trim();
             var user = await userManager.FindByNameAsync(model.Email);
             if (user == null /*|| !(await UserManager.IsEmailConfirmedAsync(user.Id))*/)
             {
@@ -286,11 +263,12 @@ public class AccountController(
             return View(model);
         }
 
+        model.Email = model.Email.Trim();
         var user = await userManager.FindByNameAsync(model.Email);
         if (user == null)
         {
             ModelState.AddModelError("", "Email не найден");
-            return View();
+            return View(model);
         }
 
         var result =
@@ -311,24 +289,6 @@ public class AccountController(
     [AllowAnonymous]
     public ActionResult ResetPasswordConfirmation() => View();
 
-    //
-    // POST: /Account/ExternalLogin
-    [HttpPost]
-    [AllowAnonymous]
-
-    public ActionResult ExternalLogin(string provider, string returnUrl)
-    {
-        var redirectUrl = Url.Action(
-            "ExternalLoginCallback",
-            "Account",
-            new { ReturnUrl = returnUrl },
-            protocol: Request.Scheme //Ensure that it will request HTTPS if required
-            );
-
-        var authenticationProperties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
-        return Challenge(authenticationProperties, provider);
-    }
-
     [AllowAnonymous]
     public async Task<ActionResult> ExternalLoginCallback(string returnUrl)
     {
@@ -340,115 +300,26 @@ public class AccountController(
             return RedirectToAction("Login");
         }
 
-        var loginInfo = await signInManager.GetExternalLoginInfoAsync();
-        if (loginInfo == null)
+        var result = await externalLoginFlowService.HandleExternalLoginCallbackAsync(returnUrl, HttpContext.RequestAborted);
+        return result switch
         {
-            return RedirectToAction("Login");
-        }
-
-        // Sign in the user with this external login provider if the user already has a login
-        var result = await signInManager.ExternalLoginSignInAsync(loginInfo.LoginProvider, loginInfo.ProviderKey, isPersistent: true);
-
-        var email = loginInfo.Principal.FindFirstValue(ClaimTypes.Email);
-
-        // У нас не получилось зайти, давайте посмотрим по email
-        if (!result.Succeeded && !string.IsNullOrWhiteSpace(email))
-        {
-            var user = await userManager.FindByEmailAsync(email);
-            if (user != null)
+            ExternalLoginFlowResult.Failed => RedirectToAction("Login"),
+            ExternalLoginFlowResult.UnexpectedError or ExternalLoginFlowResult.LockedOut => View("Lockout"),
+            ExternalLoginFlowResult.AccountConflict conflict => View("AccountConflict", new AccountConflictViewModel
             {
-                // Возможно не получается зайти, т.к. email не подтвержден.
-                if (!user.EmaiLConfirmed)
+                LoginProviderDisplayName = conflict.LoginProviderDisplayName,
+                Email = conflict.Email,
+            }),
+            ExternalLoginFlowResult.ConfirmationRequired confirmation => View("ExternalLoginConfirmation",
+                new ExternalLoginConfirmationViewModel()
                 {
-                    logger.LogInformation("Пользователь входит через {loginProvider} / {loginProviderKey}, но у него не подтвержден email {email}. Он соответствует тому, что отдает ВК, подтверждаем.",
-                        loginInfo.LoginProvider, loginInfo.ProviderKey, email);
-                    var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-                    var confirmResult = await userManager.ConfirmEmailAsync(user, token);
-                    if (!confirmResult.Succeeded)
-                    {
-                        logger.LogError("Не удалось автоматически подтвердить email {email} пользователю {userId} при входе через {loginProvider} / {loginProviderKey}: {confirmResult}",
-                            email, user.Id, loginInfo.LoginProvider, loginInfo.ProviderKey, confirmResult);
-                    }
-                }
-
-                // Возможно не получается зайти, т.к. логин не привязан к этому аккаунту
-                var externalLogins = await userManager.GetLoginsAsync(user);
-
-                if (!externalLogins.Any(el => el.ProviderKey == loginInfo.ProviderKey && el.LoginProvider == loginInfo.LoginProvider))
-                {
-                    logger.LogInformation("Привязываем привязки {loginProvider} / {loginProviderKey} к аккаунту {userId}",
-                        loginInfo.LoginProvider, loginInfo.LoginProvider, user.Id);
-
-                    var addLoginResult = await userManager.AddLoginAsync(user, loginInfo);
-                    if (!addLoginResult.Succeeded)
-                    {
-                        if (addLoginResult.Errors.Any(e => e.Code == "LoginAlreadyAssociated"))
-                        {
-                            var existingOwner = await userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey);
-                            logger.LogWarning("Не удалось привязать {loginProvider} / {loginProviderKey} к аккаунту {userId} (email {email}), т.к. этот внешний логин уже привязан к аккаунту {existingOwnerId}",
-                                loginInfo.LoginProvider, loginInfo.ProviderKey, user.Id, email, existingOwner?.Id);
-                            return View("AccountConflict", new AccountConflictViewModel
-                            {
-                                LoginProviderDisplayName = loginInfo.ProviderDisplayName ?? loginInfo.LoginProvider,
-                                Email = email,
-                            });
-                        }
-
-                        logger.LogError("Неожиданная ошибка при привязке {loginProvider} / {loginProviderKey} к аккаунту {userId}: {loginResult}",
-                            loginInfo.LoginProvider, loginInfo.ProviderKey, user.Id, addLoginResult);
-                        return View("Lockout");
-
-                    }
-
-                }
-
-                result = await signInManager.ExternalLoginSignInAsync(loginInfo.LoginProvider, loginInfo.ProviderKey, isPersistent: true);
-                if (result.Succeeded)
-                {
-                    await externalLoginProfileExtractor.TryExtractProfile(user, loginInfo, HttpContext.RequestAborted);
-                }
-                else
-                {
-                    logger.LogWarning("Неожиданная ошибка при повторном логине после привязки {loginProvider} / {loginProviderKey} к аккаунту {userId}: {loginResult}",
-                        loginInfo.LoginProvider, loginInfo.ProviderKey, user.Id, result);
-                    return View("Lockout");
-                }
-            }
-        }
-
-        if (result.Succeeded)
-        {
-            var loggedInUser = await userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey);
-            if (loggedInUser is not null)
-            {
-                await externalLoginProfileExtractor.TryExtractProfile(loggedInUser, loginInfo, HttpContext.RequestAborted);
-            }
-            return RedirectToLocal(returnUrl);
-        }
-
-        if (result.IsLockedOut)
-        {
-            var existingOwner = await userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey);
-            logger.LogWarning("Вход через {loginProvider} / {loginProviderKey} (email {email}) вернул IsLockedOut. Этот внешний логин привязан к аккаунту {existingOwnerId}",
-                loginInfo.LoginProvider, loginInfo.ProviderKey, email, existingOwner?.Id);
-            return View("Lockout");
-        }
-
-        if (result.RequiresTwoFactor)
-        {
-            throw new NotImplementedException();
-        }
-
-        // If the user does not have an account, then prompt the user to create an account
-        return View("ExternalLoginConfirmation",
-            new ExternalLoginConfirmationViewModel()
-            {
-                ReturnUrl = returnUrl,
-                LoginProviderName = loginInfo.LoginProvider,
-                RulesApproved = false,
-            }
-            );
-
+                    ReturnUrl = confirmation.ReturnUrl ?? "",
+                    LoginProviderName = confirmation.LoginProviderName,
+                    RulesApproved = false,
+                }),
+            ExternalLoginFlowResult.SignedIn => RedirectToLocal(returnUrl),
+            _ => throw new InvalidOperationException($"Неожиданный результат внешнего логина: {result.GetType().Name}"),
+        };
     }
 
     [AllowAnonymous]
@@ -468,39 +339,20 @@ public class AccountController(
 
         if (ModelState.IsValid)
         {
-            // Get the information about the user from the external login provider
-            var loginInfo = await signInManager.GetExternalLoginInfoAsync();
-            if (loginInfo == null)
+            var result = await externalLoginFlowService.ConfirmExternalLoginAsync(model.ReturnUrl, HttpContext.RequestAborted);
+            switch (result)
             {
-                return View("ExternalLoginFailure");
-            }
-
-            var email = loginInfo.Principal.FindFirstValue(ClaimTypes.Email);
-
-            if (email is null)
-            {
-                ModelState.AddModelError("", "Невозможно создать аккаунт, если в соцсети не указан ваш email. Создайте аккаунт обычным способом, а потом привяжите к нему соцсеть");
-                return View(model);
-            }
-
-            var user = new JoinIdentityUser() { UserName = email };
-            var result = await userManager.CreateAsync(user);
-            if (result.Succeeded)
-            {
-                result = await userManager.AddLoginAsync(user, loginInfo);
-                if (result.Succeeded)
-                {
-                    var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-                    _ = await userManager.ConfirmEmailAsync(user, token);
-
-                    await signInManager.SignInAsync(user, isPersistent: true);
-
-                    await externalLoginProfileExtractor.TryExtractProfile(user, loginInfo, HttpContext.RequestAborted);
+                case ExternalLoginConfirmationResult.SignedIn:
                     return RedirectToLocal(model.ReturnUrl);
-                }
+                case ExternalLoginConfirmationResult.ExternalLoginMissing:
+                    return View("ExternalLoginFailure");
+                case ExternalLoginConfirmationResult.EmailMissing:
+                    ModelState.AddModelError("", "Невозможно создать аккаунт, если в соцсети не указан ваш email. Создайте аккаунт обычным способом, а потом привяжите к нему соцсеть");
+                    break;
+                case ExternalLoginConfirmationResult.IdentityFailed identityFailed:
+                    ModelState.AddErrors(identityFailed.Result);
+                    break;
             }
-
-            ModelState.AddErrors(result);
         }
 
         return View(model);

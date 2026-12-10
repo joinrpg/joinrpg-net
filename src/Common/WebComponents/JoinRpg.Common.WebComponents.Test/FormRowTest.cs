@@ -50,6 +50,22 @@ public class FormRowTest
         cut.Find("input").GetAttribute("value").ShouldBe("текст");
     }
 
+    /// <summary>Строка формы не использует классы Bootstrap 3 — работает без Bootstrap (#6143).</summary>
+    [Theory]
+    [InlineData(null)] // в том числе строка-заглушка с пустой колонкой вместо подписи
+    [InlineData("Label")]
+    public void Markup_DoesNotUseBootstrapClasses(string? label)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<FormRow>(p => p
+            .Add(x => x.Label, label)
+            .AddChildContent("<input />"));
+
+        cut.Markup.ShouldNotContain("form-group");
+        cut.Markup.ShouldNotContain("col-md-");
+        cut.Markup.ShouldNotContain("control-label");
+    }
+
     /// <summary>
     /// Каждое поле из Common, положенное в <see cref="FormRowFor{T}"/> без явного id, само связывается с подписью:
     /// клик по подписи ставит фокус в поле.
