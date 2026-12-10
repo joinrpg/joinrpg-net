@@ -71,6 +71,19 @@ else
         }
     </div>
     }
+    @* Только мастеру: билдер и так не заполняет список для остальных, но условие держим и здесь. *@
+    @if (!PrintMode && Model.HasMasterAccess && Model.DeletedFieldNames is { Count: > 0 } deletedFieldNames)
+    {
+        <JoinAlert Variation="VariationStyleEnum.Warning">
+            В сетке выбраны удалённые поля: @string.Join(", ", deletedFieldNames.Select(n => $"«{n}»")).
+            Они продолжают показываться, пока их не уберут из сетки.
+            @* Кнопка «Настройки сетки» есть только в заголовке — в сетке из вводной его нет. *@
+            @if (ShowHeader && Model.CanEditGroups && Model.RolesListId is not null)
+            {
+                <text>Убрать их можно в «Настройках сетки».</text>
+            }
+        </JoinAlert>
+    }
     @if (Model.GroupsViewMode == RolesGridGroupsViewMode.Tree)
     {
         @if (_treeRoot is not null)

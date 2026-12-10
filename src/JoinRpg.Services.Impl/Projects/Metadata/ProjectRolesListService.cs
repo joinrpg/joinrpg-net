@@ -28,6 +28,7 @@ internal class ProjectRolesListService(
                 // Для создания игнорируем переданный ID, база данных сгенерирует новый
                 var entity = CreateEntity(ctx.Request);
                 UpdateEntity(entity, ctx.Request);
+                MarkFieldsUsed(ctx.Project, ctx.Request);
                 ctx.Project.ProjectRolesLists.Add(entity);
 
                 // Первая сетка ролей проекта становится сеткой по умолчанию (например, создание
@@ -62,6 +63,7 @@ internal class ProjectRolesListService(
                 var (entity, _) = ctx.GetProjectRolesListForChange(modelId);
                 ValidateGroupsViewMode(ctx.Request, ctx.ProjectInfo);
                 UpdateEntity(entity, ctx.Request);
+                MarkFieldsUsed(ctx.Project, ctx.Request);
                 return entity;
             });
 
@@ -139,6 +141,19 @@ internal class ProjectRolesListService(
         entity.GroupsViewMode = model.GroupsViewMode;
         entity.ShowRolesFilter = model.ShowRolesFilter;
         entity.PlayerAvatar = model.PlayerAvatar;
+    }
+
+    /// <summary>
+    /// Поле, попавшее в сетку, больше нельзя удалить окончательно — только выключить (#6407). Выключенное
+    /// поле сетка продолжает показывать с предупреждением мастеру, пока его не уберут из настроек.
+    /// </summary>
+    private static void MarkFieldsUsed(DataModel.Project project, ProjectRolesList model)
+    {
+        var fieldIds = model.Fields.Select(f => f.ProjectFieldId).ToHashSet();
+        foreach (var field in project.ProjectFields.Where(f => fieldIds.Contains(f.ProjectFieldId)))
+        {
+            field.WasEverUsed = true;
+        }
     }
 
     private static ProjectRolesList ToDomain(DataModel.ProjectRolesList entity)

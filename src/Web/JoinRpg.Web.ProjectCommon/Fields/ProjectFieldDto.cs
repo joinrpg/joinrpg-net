@@ -5,4 +5,5 @@ public record ProjectFieldDto(
     string Name,
     ProjectFieldType FieldType,
     FieldBoundTo BoundTo,
-    bool IsActive = true);
+    bool IsActive = true,
+    ProjectFieldVisibility Visibility = ProjectFieldVisibility.Public);

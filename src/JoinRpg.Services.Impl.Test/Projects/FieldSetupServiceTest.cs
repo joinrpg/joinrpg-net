@@ -862,4 +862,29 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
         mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId).WasEverUsed.ShouldBeFalse();
     }
+
+    /// <summary>
+    /// #6407: поле из сетки ролей, сохранённой до пометки WasEverUsed, не стирается насовсем, а выключается —
+    /// сетка показывает его, пока мастер не уберёт его из настроек.
+    /// </summary>
+    [Fact]
+    public async Task DeleteField_UsedInRolesList_DeactivatesInsteadOfRemoving()
+    {
+        var fieldInfo = mock.AddField(f => f.FieldName = "Из сетки");
+        mock.Project.ProjectRolesLists.Add(new DataModel.ProjectRolesList
+        {
+            Project = mock.Project,
+            ProjectId = mock.Project.ProjectId,
+            ProjectRolesListId = 1,
+            Name = "Сетка",
+            FieldIds = [fieldInfo.Id.ProjectFieldId],
+        });
+        mock.ReInitProjectInfo();
+
+        await CreateService(mock.Master.UserId).DeleteField(ProjectId, fieldInfo.Id.ProjectFieldId);
+
+        var field = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId);
+        field.IsActive.ShouldBeFalse();
+        field.WasEverUsed.ShouldBeTrue();
+    }
 }

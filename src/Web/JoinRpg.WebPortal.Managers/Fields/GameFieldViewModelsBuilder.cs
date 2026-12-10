@@ -42,6 +42,10 @@ internal static class GameFieldViewModelsBuilder
                 v.CharacterGroupId))],
             WasEverUsed = field.WasEverUsed,
             CanEditFields = canEditFields,
+            UsedInRolesLists = [.. projectInfo.ProjectRolesLists
+                .Where(l => l.Fields.Contains(field.Id))
+                .Select(l => l.Name)
+                .Order()],
         };
     }
 }

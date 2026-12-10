@@ -32,8 +32,18 @@ internal static class ProjectRoleGridViewModelBuilder
         var hasGroupsColumn = config.GroupsColumn != ProjectRolesListVisibilityMode.None;
         var hasPlayerColumn = config.ContactsColumn != PlayerColumnMode.None;
 
-        var fields = config.Fields.Select(projectInfo.GetFieldById).ToList();
+        // Поле удаляют, не трогая сохранённые сетки (#6407): выключенное поле сетка показывает, пока его
+        // не уберут из настроек (мастеру — предупреждение). Поле из сетки окончательно не удаляется
+        // (WasEverUsed), но старые сетки могут ссылаться на уже стёртое — его пропускаем, а не падаем
+        // (из настроек такая ссылка уйдёт при следующем сохранении с изменённым выбором полей).
+        var fields = config.Fields
+            .Select(id => projectInfo.UnsortedFields.SingleOrDefault(f => f.Id == id))
+            .OfType<ProjectFieldInfo>()
+            .ToList();
         var fieldColumnNames = fields.Select(f => f.Name).ToList();
+        IReadOnlyList<string> deletedFieldNames = canViewPrivate
+            ? [.. fields.Where(f => !f.IsActive).Select(f => f.Name)]
+            : [];
 
         var rootGroup = orderedGroups[0];
 
@@ -58,7 +68,8 @@ internal static class ProjectRoleGridViewModelBuilder
             DefaultClaimProjectStatus: projectInfo.ClaimSettings.DefaultTemplate is not null && projectInfo.IsActive
                 ? projectInfo.ProjectStatus
                 : null,
-            PlayerAvatar: hasPlayerColumn ? config.PlayerAvatar : PlayerAvatarMode.None);
+            PlayerAvatar: hasPlayerColumn ? config.PlayerAvatar : PlayerAvatarMode.None,
+            DeletedFieldNames: deletedFieldNames);
     }
 
     private static List<ProjectRoleGridRowViewModel> BuildRows(

@@ -15,7 +15,8 @@ internal class ProjectFieldsViewService(IProjectMetadataRepository projectMetada
                 Name: f.Name,
                 FieldType: f.Type,
                 BoundTo: f.BoundTo,
-                IsActive: f.IsActive))
+                IsActive: f.IsActive,
+                Visibility: f.ProjectFieldVisibility))
             .ToList();
     }
 }

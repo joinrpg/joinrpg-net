@@ -27,6 +27,8 @@ public class GameFieldListItemViewModel : IMoveableListItem
     public required IReadOnlyList<GameFieldVariantDisplayItem> Variants { get; init; }
     public bool WasEverUsed { get; init; }
     public bool CanEditFields { get; init; }
+    /// <summary>Сохранённые сетки ролей, где выбрано поле — предупредить при удалении (#6407).</summary>
+    public IReadOnlyList<string> UsedInRolesLists { get; init; } = [];
 
     string IMoveableListItem.Id => Id.ToString()!;
     string IMoveableListItem.ParentId => Id.ProjectId.ToString()!;

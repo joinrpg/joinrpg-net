@@ -38,6 +38,8 @@ public record ProjectRoleGridViewResult(
 /// <param name="DefaultClaimProjectStatus">Статус проекта для большой кнопки «Заявиться» у заголовка
 /// (заявка на шаблон по умолчанию). null — кнопки нет: шаблона у проекта нет или проект в архиве.</param>
 /// <param name="PlayerAvatar">Аватарки в колонке «Игрок»: у строк без открытого игрока — заглушка того же размера</param>
+/// <param name="DeletedFieldNames">Удалённые поля, оставшиеся в настройках сетки: колонки для них
+/// показываются, пока их не уберут из настроек, а мастеру — предупреждение. Не мастеру — всегда пусто.</param>
 public record ProjectRoleGridViewModel(
     ProjectRolesListIdentification? RolesListId,
     string Name,
@@ -53,7 +55,8 @@ public record ProjectRoleGridViewModel(
     CharacterGroupType RootGroupType,
     bool SuppressFieldLabels,
     ProjectLifecycleStatus? DefaultClaimProjectStatus,
-    PlayerAvatarMode PlayerAvatar = PlayerAvatarMode.None);
+    PlayerAvatarMode PlayerAvatar = PlayerAvatarMode.None,
+    IReadOnlyList<string>? DeletedFieldNames = null);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(ProjectRoleGridCharacterRowViewModel), "character")]
