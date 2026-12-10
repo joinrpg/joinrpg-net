@@ -27,6 +27,9 @@ public interface IProjectUriLocator
     /// <summary>Наклейки на конверты выбранных персонажей.</summary>
     Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds);
 
+    /// <summary>Настройки сохранённой сетки ролей.</summary>
+    Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId);
+
     /// <summary>Печатная версия сохранённой сетки ролей (ADR029).</summary>
     Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId);
 

@@ -114,6 +114,26 @@ public class JoinMoveControlTest
     }
 
     /// <summary>
+    /// При пререндере (до загрузки WebAssembly) нажатие ничего бы не сделало — кнопки неактивны.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Buttons_DisabledUntilInteractive(bool interactive)
+    {
+        using var ctx = CreateContext();
+        ctx.SetRendererInfo(new RendererInfo(interactive ? "WebAssembly" : "Static", isInteractive: interactive));
+
+        var cut = ctx.Render<JoinMoveControl<Item>>(p => p
+            .Add(x => x.Items, Items)
+            .Add(x => x.Self, Items[1]));
+
+        var buttons = cut.FindAll("button");
+        buttons.Count.ShouldBe(3);
+        buttons.ShouldAllBe(b => b.HasAttribute("disabled") == !interactive);
+    }
+
+    /// <summary>
     /// Оформление подписи в диалоге сортировки — в scoped CSS компонента, опора на Bootstrap
     /// (class="control-label") запрещена: без Bootstrap CSS подпись должна выглядеть так же (#6146).
     /// </summary>

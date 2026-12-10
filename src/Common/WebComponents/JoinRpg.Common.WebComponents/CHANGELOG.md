@@ -23,6 +23,7 @@
   замена Bootstrap 3 класса `help-block`. ([#6142](https://github.com/joinrpg/joinrpg-net/issues/6142))
 
 ### Изменено
+- `JoinMoveControl`: пока рендерер не интерактивен (пререндер до загрузки WebAssembly), кнопки перемещения неактивны — раньше они выглядели рабочими, но нажатие ничего не делало.
 - `JoinIcon` и тег-хелпер `<join-icon />`, `JoinMessageIcon` (иконка `JoinMessageDialog`), `JoinUserLinkEditor`: цвета больше не берутся из классов Bootstrap 3 (`text-*`, `btn-*`) — они в CSS пакета (палитра `variations.css`, новый фасет `--join-variation-*-text`), компоненты работают без Bootstrap и выглядят как прежде. Исключение — страницы без Bootstrap (например, печатные): раньше цветные иконки (`Approve`, `Decline`, `MandatoryStar`, `RecommendedStar`) там были чёрными, теперь они цветные. `join-icons.css` теперь требует `variations.css` (`join-components.css` подключает оба). Переход: если у вас есть свои стили по старым классам, поправьте селекторы: `.join-icon.text-*` → `.join-icon--success`, `.join-icon--danger` и т.д.; `.join-message-icon.btn-*` → `.join-message-icon--info`/`--success`/`--warning`/`--danger`; `.text-danger` ошибки `JoinUserLinkEditor` → `.join-user-link-editor-error`. ([#6147](https://github.com/joinrpg/joinrpg-net/issues/6147))
 - Аккуратный вид без Bootstrap ([#6147](https://github.com/joinrpg/joinrpg-net/issues/6147)):
   `EnumRadioButtonGroup` — варианты разведены отступами, подпись варианта жирная (значения Bootstrap 3 для `label` и `input[type=radio]`);

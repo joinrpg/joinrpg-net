@@ -7,7 +7,6 @@
 @using JoinRpg.Common.WebComponents
 @inject IProjectRoleGridClient Client
 @inject IProjectUriLocator ProjectUriLocator
-@inject NavigationManager NavigationManager
 @inject PersistentComponentState ApplicationState
 @inject ILogger<ProjectRoleGrid> logger
 @implements IDisposable
@@ -59,8 +58,9 @@ else
             @* У транзиентной («классической») сетки нет id — кнопки настроек не показываем. *@
             @if (Model.CanEditGroups && Model.RolesListId is { } rolesListId)
             {
+                @* Ссылка, а не OnClick: при пререндере кнопка работает и до загрузки WebAssembly. *@
                 <JoinButton Preset="ButtonPreset.Edit"
-                            OnClick='() => NavigationManager.NavigateTo($"/{rolesListId.ProjectId.Value}/tools/roleslist/edit/{rolesListId.ProjectRolesListId}")'
+                            Link="@ProjectUriLocator.GetRoleGridEditUri(rolesListId).ToString()"
                             Label="Настройки сетки" />
             }
             @* У сетки из вводной печать ещё не определена (ADR029, печать вводной — отдельный шаг). *@
@@ -221,7 +221,7 @@ else
         // раньше означало «Идет загрузка...» навсегда и ни строчки в логах.
         try
         {
-            if (!ApplicationState.TryTakeFromJson<ProjectRoleGridViewResult>(nameof(ProjectRoleGrid), out var result))
+            if (!ApplicationState.TryTakeFromJson<ProjectRoleGridViewResult>(PersistKey, out var result))
             {
                 result = AccessViaPlotElement is { } plotElementId
                     ? await Client.GetRoleGridForPlot(plotElementId)
@@ -274,9 +274,17 @@ else
         }
     }
 
+    // Без сохранённого состояния WebAssembly после пререндера грузит сетку заново, а пока грузит —
+    // вместо уже показанной таблицы рисует «Идет загрузка...». Ключ различает сетки: на странице
+    // их может быть несколько (вводные «сетка ролей», ADR029), и иначе они получат данные друг друга.
+    private string PersistKey => $"{nameof(ProjectRoleGrid)}:{AccessViaPlotElement}:{RolesListId}:{ProjectId}:{ClassicGroupId}:{HotRolesOnly}";
+
     private Task PersistData()
     {
-        // Почему-то Description отваливается. ApplicationState.PersistAsJson(nameof(ProjectRoleGrid), Result);
+        if (Result is not null)
+        {
+            ApplicationState.PersistAsJson(PersistKey, Result);
+        }
         return Task.CompletedTask;
     }
 

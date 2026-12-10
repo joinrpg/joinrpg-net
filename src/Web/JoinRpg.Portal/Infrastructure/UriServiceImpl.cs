@@ -187,6 +187,10 @@ internal class UriServiceImpl(
     Uri IProjectUriLocator.GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) =>
         new(GetBaseDomain(), linkGenerator.GetPathByAction("Stickers", "Print", new { ProjectId = projectId.Value, CharacterIds = new CompressedIntList(characterIds).ToString() }));
 
+    Uri IProjectUriLocator.GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) =>
+        new(GetBaseDomain(), linkGenerator.GetPathByPage("/GamePages/ProjectRolesListEdit",
+            values: new { ProjectId = rolesListId.ProjectId.Value, Id = rolesListId.ProjectRolesListId }));
+
     Uri IProjectUriLocator.GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) =>
         new(GetBaseDomain(), linkGenerator.GetPathByPage("/GamePages/RoleGridPrint",
             values: new { ProjectId = rolesListId.ProjectId.Value, Id = rolesListId.ProjectRolesListId }));

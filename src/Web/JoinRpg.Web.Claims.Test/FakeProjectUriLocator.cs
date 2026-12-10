@@ -40,6 +40,9 @@ internal sealed class FakeProjectUriLocator : IProjectUriLocator
     public Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds)
         => UriFor(projectId, "print-stickers");
 
+    public Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId)
+        => UriFor(rolesListId.ProjectId, "edit-grid");
+
     public Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId)
         => UriFor(rolesListId.ProjectId, "print-grid");
 

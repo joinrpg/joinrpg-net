@@ -28,6 +28,7 @@ public class ProjectClaimButtonsRelativeUriTest
         public Uri GetPrintBadgesUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => UriFor("badges");
         public Uri GetPrintHandoutUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => UriFor("handout");
         public Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => UriFor("stickers");
+        public Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) => UriFor("roleslist/edit");
         public Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) => UriFor("roleslist/print");
         public Uri GetClassicRoleGridPrintUri(ProjectIdentification projectId, CharacterGroupIdentification? groupId, bool hotOnly) => UriFor("roles/print");
     }
