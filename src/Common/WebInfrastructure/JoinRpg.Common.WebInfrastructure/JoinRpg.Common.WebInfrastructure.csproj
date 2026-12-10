@@ -6,6 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.Bcl.Cryptography" />
         <PackageReference Include="OpenTelemetry.Api" />
         <PackageReference Include="AWSSDK.S3" />
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
