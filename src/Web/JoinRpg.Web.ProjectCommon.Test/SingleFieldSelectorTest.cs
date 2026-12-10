@@ -24,6 +24,7 @@ public class SingleFieldSelectorTest
                 new ProjectFieldDto(new(projectId, 10), "Строка персонажа", ProjectFieldType.String, FieldBoundTo.Character),
                 new ProjectFieldDto(new(projectId, 20), "Текст персонажа", ProjectFieldType.Text, FieldBoundTo.Character),
                 new ProjectFieldDto(new(projectId, 30), "Строка заявки", ProjectFieldType.String, FieldBoundTo.Claim),
+                new ProjectFieldDto(new(projectId, 40), "Удалённая строка", ProjectFieldType.String, FieldBoundTo.Character, IsActive: false),
             ]);
     }
 
@@ -81,5 +82,23 @@ public class SingleFieldSelectorTest
         var options = cut.FindAll(".join-select__list input");
         options[0].HasAttribute("checked").ShouldBeFalse();
         options[1].HasAttribute("checked").ShouldBeTrue();
+    }
+
+    // Выбранное удалённое поле видно отмеченным, а не пропадает молча: иначе выбор выглядит пустым.
+    [Fact]
+    public void WithDeletedSelection_DeletedFieldIsSelected()
+    {
+        using var ctx = CreateStaticContext();
+
+        var cut = ctx.Render<SingleFieldSelector>(p => p
+            .Add(x => x.ProjectId, ProjectId)
+            .Add(x => x.SelectedFieldId, new ProjectFieldIdentification(ProjectId, 40))
+            .Add(x => x.AllowEmpty, true)
+            .Add(x => x.EmptyText, EmptyText));
+
+        var texts = cut.FindAll(".join-select__list .join-select__text").Select(o => o.TextContent).ToList();
+        var inputs = cut.FindAll(".join-select__list input");
+        inputs[texts.IndexOf("Удалённая строка")].HasAttribute("checked").ShouldBeTrue();
+        cut.Markup.ShouldContain("Удалено");
     }
 }

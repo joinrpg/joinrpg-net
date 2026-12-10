@@ -4,4 +4,5 @@ public record ProjectFieldDto(
     ProjectFieldIdentification FieldId,
     string Name,
     ProjectFieldType FieldType,
-    FieldBoundTo BoundTo);
+    FieldBoundTo BoundTo,
+    bool IsActive = true);

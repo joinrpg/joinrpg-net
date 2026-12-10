@@ -134,7 +134,8 @@
     {
         try
         {
-            fieldNames = (await FieldsClient.GetProjectFields(ProjectId)).ToDictionary(f => f.FieldId, f => f.Name);
+            // Только активные: удалённое поле превью показывает заглушкой (см. PreviewText).
+            fieldNames = (await FieldsClient.GetProjectFields(ProjectId)).Where(f => f.IsActive).ToDictionary(f => f.FieldId, f => f.Name);
         }
         catch (Exception ex)
         {

@@ -19,13 +19,17 @@ public class BadgeTemplateEditFormTest : BunitContext
     private readonly ProjectIdentification projectId = new(123);
     private readonly RecordingClient client = new();
     private readonly ProjectFieldIdentification nameField;
+    private readonly ProjectFieldIdentification deletedField;
 
     public BadgeTemplateEditFormTest()
     {
         nameField = new ProjectFieldIdentification(projectId, 7);
+        deletedField = new ProjectFieldIdentification(projectId, 8);
         Services.AddSingleton<IBadgeTemplateClient>(client);
         Services.AddSingleton<IBadgeTemplateUriLocator>(new UriLocator());
-        Services.AddSingleton<IProjectFieldsClient>(new FieldsClient(new ProjectFieldDto(nameField, "Имя персонажа", ProjectFieldType.String, FieldBoundTo.Character)));
+        Services.AddSingleton<IProjectFieldsClient>(new FieldsClient(
+            new ProjectFieldDto(nameField, "Имя персонажа", ProjectFieldType.String, FieldBoundTo.Character),
+            new ProjectFieldDto(deletedField, "Удалённое", ProjectFieldType.String, FieldBoundTo.Character, IsActive: false)));
         _ = Services.AddJoinRpgWebComponents();
         _ = AddBunitPersistentComponentState();
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
@@ -77,8 +81,20 @@ public class BadgeTemplateEditFormTest : BunitContext
     public void Preview_DeletedFieldWins_OverSampleText()
     {
         var model = ValidModel();
-        model.Lines[0].FieldId = new ProjectFieldIdentification(projectId, 999);
+        model.Lines[0].FieldId = deletedField;
         model.Lines[0].StaticText = "Пример";
+        var cut = RenderForm(model);
+
+        cut.WaitForAssertion(() =>
+            cut.FindAll(".join-printable-badge-line").Select(l => l.TextContent).First().ShouldBe("(удалённое поле)"));
+    }
+
+    // Поле стёрто окончательно — в ответе его нет вовсе.
+    [Fact]
+    public void Preview_ErasedField_ShownAsDeleted()
+    {
+        var model = ValidModel();
+        model.Lines[0].FieldId = new ProjectFieldIdentification(projectId, 999);
         var cut = RenderForm(model);
 
         cut.WaitForAssertion(() =>
