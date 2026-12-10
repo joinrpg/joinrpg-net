@@ -15,4 +15,9 @@ public record ProjectShortInfo(
     public bool Active => ProjectLifecycleStatus != ProjectLifecycleStatus.Archived;
 
     public bool IsAcceptingClaims => ProjectLifecycleStatus == ProjectLifecycleStatus.ActiveClaimsOpen;
+
+    /// <summary>
+    /// Привязки к играм, удалённым на КогдаИгре (неактивным). В <see cref="KiLinks"/> не входят.
+    /// </summary>
+    public IReadOnlyCollection<KogdaIgraGameLink> InactiveKiLinks { get; init; } = [];
 }

@@ -465,7 +465,10 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
                             (false, 0) => null,
                             (false, _) => kiGames,
                         }
-                    );
+                    )
+        {
+            InactiveKiLinks = [.. x.InactiveKogdaIgraGames.Select(g => new KogdaIgraGameLink(new(g.KogdaIgraGameId), g.Name))],
+        };
     }
 
     private static Expression<Func<Project, ProjectListProjection>> GetProjectListProjection()
@@ -481,6 +484,8 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
             IsBlocked = project.IsBlocked,
             ActiveClaimsCount = project.Claims.Count(claim => activeClaimPredicate.Invoke(claim)),
             KogdaIgraGames = project.KogdaIgraGames.Where(x => x.Active),
+            // При отключённой привязке к КогдаИгре удалённые игры не показываем — и не грузим.
+            InactiveKogdaIgraGames = project.KogdaIgraGames.Where(x => !x.Active && !project.Details.DisableKogdaIgraMapping),
             DisableKogdaIgraMapping = project.Details.DisableKogdaIgraMapping
         };
     }
@@ -550,6 +555,7 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
         public required bool IsBlocked { get; set; }
         public required int ActiveClaimsCount { get; set; }
         public required IEnumerable<KogdaIgraGame> KogdaIgraGames { get; set; }
+        public required IEnumerable<KogdaIgraGame> InactiveKogdaIgraGames { get; set; }
         public required bool DisableKogdaIgraMapping { get; set; }
     }
 }

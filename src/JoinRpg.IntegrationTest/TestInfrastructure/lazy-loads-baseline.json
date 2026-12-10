@@ -5,6 +5,7 @@
   "POST /webapi/accommodation-rooms/UnOccupyGroup": 1,
   "POST /webapi/accommodation-rooms/UnOccupyRoom": 1,
   "POST /webapi/accommodation-rooms/UnOccupyRoomType": 1,
+  "POST /webapi/kogdaigra/UpdateBindings": 2,
   "POST /webapi/project-field-operations/Delete": 6,
   "POST /webapi/project-field-operations/DeleteUnusedVariants": 4,
   "POST /webapi/project-field-operations/DeleteVariant": 2,

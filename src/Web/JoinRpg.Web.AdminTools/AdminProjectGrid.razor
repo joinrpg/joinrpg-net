@@ -32,19 +32,32 @@
         <th>&nbsp;</th>
     </TableHeader>
     <ItemTemplate>
-        <tr>
+        <tr class="@(project.HasDeletedKiLinks ? "warning" : null)">
             <td><ProjectLink Model="project" /></td>
             <td>@project.LastUpdatedAt</td>
             <td>
+                @if (project.HasDeletedKiLinks)
+                {
+                    <div>Привязан к игре, удалённой на КогдаИгре, — замените привязку:</div>
+                    <ul>
+                        @foreach (var deletedLink in project.DeletedKiLinks)
+                        {
+                            <li><a href="@deletedLink.KogdaIgraLink">@deletedLink.Name</a> (#@deletedLink.KogdaIgraId.Value)</li>
+                        }
+                    </ul>
+                }
                 @if (project.DisableKogdaIgraMapping)
                 {
                 <text>Проект не должен быть привязан к КогдаИгре</text>
                 }
                 else if (project.KiLinks is null)
                 {
-                    <text>Проект не привязан к КогдаИгре</text>
+                    if (!project.HasDeletedKiLinks)
+                    {
+                        <text>Проект не привязан к КогдаИгре</text>
+                    }
                 }
-                else 
+                else
                 {
                     <ul>
                         @foreach (var kiLink in project.KiLinks)
