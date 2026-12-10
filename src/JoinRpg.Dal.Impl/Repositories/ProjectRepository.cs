@@ -467,9 +467,7 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
                         }
                     )
         {
-            InactiveKiLinks = x.DisableKogdaIgraMapping
-                ? []
-                : [.. x.InactiveKogdaIgraGames.Select(g => new KogdaIgraGameLink(new(g.KogdaIgraGameId), g.Name))],
+            InactiveKiLinks = [.. x.InactiveKogdaIgraGames.Select(g => new KogdaIgraGameLink(new(g.KogdaIgraGameId), g.Name))],
         };
     }
 
@@ -486,7 +484,8 @@ internal class ProjectRepository(MyDbContext ctx) : GameRepositoryImplBase(ctx),
             IsBlocked = project.IsBlocked,
             ActiveClaimsCount = project.Claims.Count(claim => activeClaimPredicate.Invoke(claim)),
             KogdaIgraGames = project.KogdaIgraGames.Where(x => x.Active),
-            InactiveKogdaIgraGames = project.KogdaIgraGames.Where(x => !x.Active),
+            // При отключённой привязке к КогдаИгре удалённые игры не показываем — и не грузим.
+            InactiveKogdaIgraGames = project.KogdaIgraGames.Where(x => !x.Active && !project.Details.DisableKogdaIgraMapping),
             DisableKogdaIgraMapping = project.Details.DisableKogdaIgraMapping
         };
     }

@@ -7,6 +7,7 @@ using JoinRpg.DataModel.Projects;
 using JoinRpg.DomainTypes;
 using JoinRpg.IntegrationTest.TestInfrastructure;
 using JoinRpg.Web.AdminTools;
+using JoinRpg.Web.ProjectCommon.KogdaIgra;
 using JoinRpg.Web.ProjectCommon.Projects;
 
 namespace JoinRpg.IntegrationTest.Scenarios;
@@ -37,7 +38,7 @@ public class KogdaIgraMissingGamesScenario(JoinApplicationFactory factory) : ICl
                 LastUpdatedAt = DateTimeOffset.UtcNow,
             });
 
-        var projects = await GetProjectsWithoutKogdaIgraAsync(adminEmail);
+        var projects = await GetProjectsWithoutKogdaIgraAsync(await CreateAdminClientAsync(adminEmail));
 
         projects.ShouldContain(p => p.ProjectId.Value == projectId.Value);
     }
@@ -67,13 +68,24 @@ public class KogdaIgraMissingGamesScenario(JoinApplicationFactory factory) : ICl
                 };
             });
 
-        var projects = await GetProjectsWithoutKogdaIgraAsync(adminEmail);
+        var client = await CreateAdminClientAsync(adminEmail);
+        var projects = await GetProjectsWithoutKogdaIgraAsync(client);
 
         var project = projects.Single(p => p.ProjectId.Value == projectId.Value);
         project.HasDeletedKiLinks.ShouldBeTrue();
         project.DeletedKiLinks.ShouldHaveSingleItem().KogdaIgraId.Value.ShouldBe(gameId);
         project.KiLinks.ShouldBeNull();
         project.KogdaIgraIds.ShouldBeEmpty();
+
+        // Диалог «Привязать…» отправляет KogdaIgraIds — удалённых игр там нет,
+        // поэтому сохранение снимает мёртвую привязку.
+        var bindResponse = await client.PostAsJsonAsync(
+            "webapi/kogdaigra/UpdateBindings",
+            new KogdaIgraBindViewModel(projectId, [.. project.KogdaIgraIds], DisableKogdaIgraMapping: false));
+        bindResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        projects = await GetProjectsWithoutKogdaIgraAsync(client);
+        projects.Single(p => p.ProjectId.Value == projectId.Value).DeletedKiLinks.ShouldBeEmpty();
     }
 
     private async Task<ProjectIdentification> CreateAdminAndProjectWithGameAsync(
@@ -114,11 +126,11 @@ public class KogdaIgraMissingGamesScenario(JoinApplicationFactory factory) : ICl
         return projectId;
     }
 
-    private async Task<List<ProjectAdminListItemViewModel>> GetProjectsWithoutKogdaIgraAsync(string adminEmail)
-    {
-        var client = factory.CreateClient();
-        client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(client, adminEmail, Password);
+    private Task<HttpClient> CreateAdminClientAsync(string adminEmail)
+        => TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), adminEmail, Password);
 
+    private static async Task<List<ProjectAdminListItemViewModel>> GetProjectsWithoutKogdaIgraAsync(HttpClient client)
+    {
         var response = await client.GetAsync(
             $"webapi/projects/GetProjectsForAdmin?criteria={ProjectSelectionCriteria.ActiveWithoutKogdaIgra}");
 
