@@ -27,7 +27,7 @@ public class ClaimsModel(ClaimListExportService claimListExportService) : PageMo
 
     /// <summary>Мастерские фильтры из query string; имена — как у webapi GetGrid (ADR027 §5).</summary>
     [BindProperty(SupportsGet = true)]
-    public bool OnlyWithProblems { get; set; }
+    public UgProblemFilterView Problems { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public CharacterGroupIdentification? CharacterGroupId { get; set; }
@@ -56,7 +56,7 @@ public class ClaimsModel(ClaimListExportService claimListExportService) : PageMo
 
         return await claimListExportService.ExportGrid(
             ProjectId,
-            new UgFilterView(Status ?? UgStatusFilterView.Active, OnlyWithProblems, CharacterGroupId, ResponsibleMasterId),
+            new UgFilterView(Status ?? UgStatusFilterView.Active, Problems, CharacterGroupId, ResponsibleMasterId),
             exportType.Value,
             includePersonalData: !WithoutPersonalData);
     }

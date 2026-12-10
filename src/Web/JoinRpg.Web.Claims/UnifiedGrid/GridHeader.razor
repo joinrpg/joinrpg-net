@@ -59,12 +59,17 @@
                         AllowEmpty="true" />
       </div>
       <div>
-        <label>
-          <CheckboxInput Value="OnlyWithProblems"
-                         ValueExpression="() => OnlyWithProblems"
-                         ValueChanged="@OnOnlyWithProblemsPicked" />
-          Только с проблемами
-        </label>
+        <label style="display:block;">Проблемы</label>
+        <TypedSelector TKey="UgProblemFilterView" TItem="UgProblemFilterView"
+                       Items="problemItems"
+                       KeySelector="@(v => v)"
+                       ToListItem="@(v => TypedSelectList.CreateItem(
+                           Value: v,
+                           Text: v.GetDisplayName(),
+                           Subtext: v.GetDescription() ?? ""))"
+                       SelectedValues="@([Problems])"
+                       SelectedItemsChanged="@OnProblemsPicked"
+                       Multiple="false" />
       </div>
     }
   </div>
@@ -74,6 +79,9 @@
 @code {
     /// <summary>Пункты статусов для выпадашки: имя + описание подстрочником.</summary>
     private static readonly UgStatusFilterView[] statusItems = Enum.GetValues<UgStatusFilterView>();
+
+    /// <summary>Пункты фильтра проблем: имя + описание подстрочником, как у статусов.</summary>
+    private static readonly UgProblemFilterView[] problemItems = Enum.GetValues<UgProblemFilterView>();
 
     /// <summary>Имя выбранной группы для сводной строки: селектор отдаёт Dto при выборе пользователем.</summary>
     private string? GroupFilterName;
@@ -108,7 +116,7 @@
     public UserIdentification? ResponsibleFilter { get; set; }
 
     [Parameter]
-    public bool OnlyWithProblems { get; set; }
+    public UgProblemFilterView Problems { get; set; }
 
     /// <summary>Смена фильтров: значения приезжают готовым набором, грид решает, что перезагрузить.</summary>
     [Parameter]
@@ -119,7 +127,7 @@
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Набор фильтров из текущих параметров: каждое событие отправляет его целиком.</summary>
-    private UgFilterView CurrentFilter => new(StatusFilter, OnlyWithProblems, GroupFilter, ResponsibleFilter);
+    private UgFilterView CurrentFilter => new(StatusFilter, Problems, GroupFilter, ResponsibleFilter);
 
     private Task OnStatusPicked(UgStatusFilterView[] picked)
         => picked.Length == 1 ? Notify(CurrentFilter with { Status = picked[0] }) : Task.CompletedTask;
@@ -130,8 +138,8 @@
     private Task OnResponsiblePicked(UserIdentification? responsible)
         => Notify(CurrentFilter with { Responsible = responsible });
 
-    private Task OnOnlyWithProblemsPicked(bool onlyWithProblems)
-        => Notify(CurrentFilter with { OnlyWithProblems = onlyWithProblems });
+    private Task OnProblemsPicked(UgProblemFilterView[] picked)
+        => picked.Length == 1 ? Notify(CurrentFilter with { Problems = picked[0] }) : Task.CompletedTask;
 
     /// <summary>
     /// Набор собирается из текущих значений с заменой ровно одного: «параметр не менялся» и
@@ -159,9 +167,9 @@
                 {
                     parts.Add($"ответственный — {MasterFilterName ?? "задан"}");
                 }
-                if (OnlyWithProblems)
+                if (Problems != UgProblemFilterView.None)
                 {
-                    parts.Add("только с проблемами");
+                    parts.Add(Problems.GetDisplayName().ToLowerInvariant());
                 }
             }
             return string.Join(" · ", parts);
