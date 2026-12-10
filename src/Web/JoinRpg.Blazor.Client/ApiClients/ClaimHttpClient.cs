@@ -38,7 +38,7 @@ public class ClaimHttpClient(HttpClient httpClient, CsrfTokenProvider csrfTokenP
 
     async Task<UgPageViewModel> IUnifiedGridClient.GetGrid(ProjectIdentification projectId, UgScopeView scope, UgFilterView filter, int page)
     {
-        var url = $"webapi/claim-list/GetGrid?projectId={projectId.Value}&scope={scope}&status={filter.Status}&onlyWithProblems={filter.OnlyWithProblems}&page={page}";
+        var url = $"webapi/claim-list/GetGrid?projectId={projectId.Value}&scope={scope}&status={filter.Status}&problems={filter.Problems}&page={page}";
         if (filter.Group is not null)
         {
             url += $"&characterGroupId={Uri.EscapeDataString(filter.Group.ToString())}";

@@ -23,7 +23,7 @@ public class ClaimListController(IClaimListClient claimClient, IUnifiedGridClien
         [FromQuery] ProjectIdentification projectId,
         [FromQuery] UgScopeView scope,
         [FromQuery] UgStatusFilterView status,
-        [FromQuery] bool onlyWithProblems = false,
+        [FromQuery] UgProblemFilterView problems = UgProblemFilterView.None,
         [FromQuery] CharacterGroupIdentification? characterGroupId = null,
         [FromQuery] UserIdentification? responsibleMasterId = null,
         [FromQuery] int page = 1)
@@ -37,7 +37,7 @@ public class ClaimListController(IClaimListClient claimClient, IUnifiedGridClien
         return await claimGridClient.GetGrid(
             projectId,
             scope,
-            new UgFilterView(status, onlyWithProblems, characterGroupId, responsibleMasterId),
+            new UgFilterView(status, problems, characterGroupId, responsibleMasterId),
             page);
     }
 }

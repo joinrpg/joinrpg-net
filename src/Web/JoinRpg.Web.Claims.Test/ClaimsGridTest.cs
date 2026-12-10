@@ -62,12 +62,14 @@ public class ClaimsGridTest : BunitContext
     private IRenderedComponent<ClaimsGrid> RenderGrid(
         UgScopeView scope = UgScopeView.Captain,
         UgStatusFilterView initialStatus = UgStatusFilterView.Active,
-        int initialPage = 1)
+        int initialPage = 1,
+        UgProblemFilterView initialProblems = UgProblemFilterView.None)
         => Render<ClaimsGrid>(parameters => parameters
             .Add(grid => grid.ProjectId, ProjectId)
             .Add(grid => grid.Scope, scope)
             .Add(grid => grid.InitialStatus, initialStatus)
-            .Add(grid => grid.InitialPage, initialPage));
+            .Add(grid => grid.InitialPage, initialPage)
+            .Add(grid => grid.InitialProblems, initialProblems));
 
     /// <summary>Ждёт именно этой последовательности запросов к webapi: обработчики асинхронные.</summary>
     private void WaitCalls(
@@ -157,28 +159,42 @@ public class ClaimsGridTest : BunitContext
     }
 
     /// <summary>
-    /// Галочка «только с проблемами» перезагружает список с первой страницы и попадает в URL —
-    /// вместе с ней ссылка на выгрузку относится к тому же фильтру.
+    /// Выбор в фильтре «Проблемы» перезагружает список с первой страницы и попадает в URL —
+    /// вместе с ним ссылка на выгрузку относится к тому же фильтру.
     /// </summary>
     [Fact]
-    public void OnlyWithProblemsChangesFilterUrlAndExportLink()
+    public void ProblemsFilterChangesFilterUrlAndExportLink()
     {
         var cut = RenderGrid(UgScopeView.Master, initialStatus: UgStatusFilterView.All);
 
-        cut.Find("input[type=checkbox]").Change(true);
+        cut.Find("input[value='Finance']").Change(true);
 
         WaitCalls(cut,
             (UgScopeView.Master, new UgFilterView(UgStatusFilterView.All), 1),
-            (UgScopeView.Master, new UgFilterView(UgStatusFilterView.All, OnlyWithProblems: true), 1));
+            (UgScopeView.Master, new UgFilterView(UgStatusFilterView.All, Problems: UgProblemFilterView.Finance), 1));
         LastReplacedUrl.ShouldEndWith(
-            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.OnlyWithProblems}=true");
+            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.Problems}={UgProblemFilterView.Finance}");
 
         var exportLink = cut.FindAll("a").Single(link => link.TextContent.Trim() == "Скачать в Excel");
         exportLink.GetAttribute("href").ShouldEndWith(
-            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.OnlyWithProblems}=true&export=xlsx");
+            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.Problems}={UgProblemFilterView.Finance}&export=xlsx");
         var noPersonalDataLink = cut.FindAll("a").Single(link => link.TextContent.Contains("без персональных данных"));
         noPersonalDataLink.GetAttribute("href").ShouldEndWith(
-            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.OnlyWithProblems}=true&export=xlsx&withoutPersonalData=true");
+            $"?{UgQueryParameterNames.Status}={UgStatusFilterView.All}&{UgQueryParameterNames.Problems}={UgProblemFilterView.Finance}&export=xlsx&withoutPersonalData=true");
+    }
+
+    /// <summary>«Без фильтра» по проблемам — значение по умолчанию, в URL не пишется.</summary>
+    [Fact]
+    public void NoProblemsFilterIsOmittedFromUrl()
+    {
+        var cut = RenderGrid(UgScopeView.Master, initialProblems: UgProblemFilterView.PlayerToFill);
+
+        cut.Find("input[value='None']").Change(true);
+
+        WaitCalls(cut,
+            (UgScopeView.Master, new UgFilterView(UgStatusFilterView.Active, Problems: UgProblemFilterView.PlayerToFill), 1),
+            (UgScopeView.Master, new UgFilterView(UgStatusFilterView.Active), 1));
+        LastReplacedUrl.ShouldEndWith("/claims");
     }
 
     /// <summary>

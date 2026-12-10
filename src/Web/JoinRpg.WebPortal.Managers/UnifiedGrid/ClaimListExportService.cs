@@ -97,9 +97,9 @@ public class ClaimListExportService(
         {
             parts.Add($"ответственный — {masterInfo.Name.DisplayName}");
         }
-        if (filter.OnlyWithProblems)
+        if (filter.Problems != UgProblemFilterView.None)
         {
-            parts.Add("только с проблемами");
+            parts.Add(filter.Problems.GetDisplayName().ToLowerInvariant());
         }
         return "Заявки: " + string.Join(", ", parts);
     }
