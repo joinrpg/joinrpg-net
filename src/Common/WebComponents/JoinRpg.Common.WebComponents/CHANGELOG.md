@@ -10,10 +10,15 @@
 - Удалены `JoinTableSimple` и `JoinBorderedTable<TItem>` — заменены на `JoinTable` и `JoinItemsTable<TItem>` с настройками `Bordered`/`Hover`/`Responsive` (оформление — собственный scoped CSS, компоненты работают без Bootstrap). Переход: `JoinTableSimple` → `JoinTable` (имена параметров совпадают); `JoinBorderedTable` → `JoinItemsTable` + `Bordered="true" Hover="true"`, содержимое `HeadContent` без обёртки `<tr>` — в `TableHeader`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
 
 ### Добавлено
+- `JoinPasswordInput` — поле пароля. Введённое значение не выводит в HTML (атрибута `value` нет, как у
+  `Html.PasswordFor`): после ошибки валидации пароль не попадает в разметку страницы. Пробелы по краям не
+  обрезает. Обязательность, `aria-required`, имя поля и подпись в `FormRowFor` — как у `JoinTextInput`.
+  Для пароля используйте его вместо `JoinTextInput`. Ограничение: в интерактивном режиме поле не очистить
+  программно — обнуление `Value` не сотрёт набранный текст. ([#6406](https://github.com/joinrpg/joinrpg-net/issues/6406))
 - `JoinEditForm`: параметр `Static` — режим статической SSR-формы: содержимое рендерится без гейта
   интерактивности, имя поля — полный путь привязки (`Input.Email`, как у `InputText`; по нему
   связывает поля `[SupplyParameterFromForm]`), `method="post"` принудительно. ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
-- `JoinTextInput`: параметр `Type` — тип поля (enum `TextInputType`: `Text`/`Email`/`Password`/`Hidden`,
+- `JoinTextInput`: параметр `Type` — тип поля (enum `TextInputType`: `Text`/`Email`/`Hidden`,
   по умолчанию `Text`). ([#6341](https://github.com/joinrpg/joinrpg-net/issues/6341))
 - `JoinTable` — таблица с настройками `Bordered`, `Hover`, `Responsive` (прокрутка широкой таблицы); `JoinItemsTable<TItem>` — таблица по коллекции: `Items`, `ItemTemplate`, `EmptyContent`. ([#6131](https://github.com/joinrpg/joinrpg-net/issues/6131), [#6132](https://github.com/joinrpg/joinrpg-net/issues/6132))
 - `RegionBadge` — бейдж региона КогдаИгры (`Region` из PrimitiveTypes): короткое имя («СПб»),

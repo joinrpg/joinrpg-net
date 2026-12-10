@@ -399,7 +399,6 @@ public class JoinTextInputTest
 
     [Theory]
     [InlineData(TextInputType.Email, "email")]
-    [InlineData(TextInputType.Password, "password")]
     [InlineData(TextInputType.Hidden, "hidden")]
     public void Type_RendersTypeAttribute(TextInputType type, string expected)
     {
@@ -427,8 +426,8 @@ public class JoinTextInputTest
         var cut = ctx.Render<JoinTextInput>(p => p
             .Add(x => x.Value, "")
             .Add(x => x.Immediate, true)
-            .Add(x => x.Type, TextInputType.Password));
+            .Add(x => x.Type, TextInputType.Email));
 
-        cut.Find("input").GetAttribute("type").ShouldBe("password");
+        cut.Find("input").GetAttribute("type").ShouldBe("email");
     }
 }

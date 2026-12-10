@@ -73,6 +73,24 @@ JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.ItemTemplate.set -> void
 JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
 JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.set -> void
 JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.JoinItemsTable() -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput
+JoinRpg.Common.WebComponents.JoinPasswordInput.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPasswordInput.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.JoinPasswordInput() -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinPasswordInput.Name.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Placeholder.get -> string?
+JoinRpg.Common.WebComponents.JoinPasswordInput.Placeholder.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinPasswordInput.Required.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinPasswordInput.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Value.get -> string!
+JoinRpg.Common.WebComponents.JoinPasswordInput.Value.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<string!>!>?
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueExpression.set -> void
 JoinRpg.Common.WebComponents.JoinTable
 JoinRpg.Common.WebComponents.JoinTable.Bordered.get -> bool
 JoinRpg.Common.WebComponents.JoinTable.Bordered.set -> void
@@ -98,14 +116,15 @@ JoinRpg.Common.WebComponents.RegionBadge.Variation.set -> void
 JoinRpg.Common.WebComponents.RegionDisplay
 JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.TextInputType.Email = 1 -> JoinRpg.Common.WebComponents.TextInputType
-JoinRpg.Common.WebComponents.TextInputType.Hidden = 3 -> JoinRpg.Common.WebComponents.TextInputType
-JoinRpg.Common.WebComponents.TextInputType.Password = 2 -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Hidden = 2 -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.TextInputType.Text = 0 -> JoinRpg.Common.WebComponents.TextInputType
 override JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinPasswordInput.OnParametersSet() -> void
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.MacroRegion macroRegion) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 static JoinRpg.Common.WebComponents.RegionDisplay.GetShortName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 ~override JoinRpg.Common.WebComponents.JoinDescription.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinPasswordInput.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinTable.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.RegionBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

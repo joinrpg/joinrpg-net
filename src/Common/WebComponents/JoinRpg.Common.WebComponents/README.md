@@ -48,7 +48,7 @@ dotnet add package JoinRpg.Common.WebComponents
 
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
-`JoinInputNumber`, `JoinTextInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
+`JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `TypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 Строка формы (`FormRow`, `FormRowFor`) самодостаточна — обёртка вокруг формы не нужна.
 
@@ -56,13 +56,18 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 
 Статические страницы (без `@rendermode`, формы постятся нативно или enhanced, биндинг через
 `[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton`, `FormRow`,
-`FormRowFor`, `JoinErrorMessage`, `CheckboxInput`, `JoinTextInput` и `JoinEditForm` с
+`FormRowFor`, `JoinErrorMessage`, `CheckboxInput`, `JoinTextInput`, `JoinPasswordInput` и `JoinEditForm` с
 `Static="true"` (рендерится без гейта интерактивности, `method="post"` принудительно). Внутри
 такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,
 как у штатного `InputText`: только так `[SupplyParameterFromForm] Input` его свяжет. Явный `Name`
 (например, у `JoinTextInput`) должен содержать этот путь сам. Путь выводится только из цепочки
-свойств: привязка через индексатор (`Input.Items[0].Name`) не поддерживается. Остальные поля ввода на статических
-страницах не проверялись.
+свойств: привязка через индексатор (`Input.Items[0].Name`) не поддерживается. Внутри обычного
+`EditForm` (не `JoinEditForm Static`) области имён нет и поле получает голое имя свойства (`Email`) —
+там путь задаётся явно: `<JoinPasswordInput @bind-Value="Input.Password" Name="Input.Password" />`.
+Остальные поля ввода на статических страницах не проверялись.
+
+Для пароля — `JoinPasswordInput`: введённое значение не выводится в атрибут `value`, поэтому после
+ошибки валидации пароль не попадает в HTML страницы, а пробелы по краям не обрезаются.
 `JoinEditForm` без `Static` требует интерактивности: его содержимое за `JoinInteractiveGate`
 и на статической странице не отрендерится.
 

@@ -37,7 +37,7 @@
                 </div>
                 <div class="form-floating mb-3">
                     <label for="Input.Password" class="form-label">Пароль</label>
-                    <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.Password" Trim="false" id="Input.Password" class="form-control" autocomplete="current-password" Placeholder="password" />
+                    <JoinPasswordInput @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="current-password" Placeholder="password" />
                     
                     <ValidationMessage For="() => Input.Password" class="text-danger" />
                 </div>
