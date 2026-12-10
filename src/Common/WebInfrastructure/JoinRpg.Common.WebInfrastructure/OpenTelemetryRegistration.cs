@@ -1,4 +1,5 @@
 using System.Reflection;
+using JoinRpg.Common.Telegram;
 using JoinRpg.Common.WebInfrastructure.Job;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -33,6 +34,7 @@ public static class OpenTelemetryRegistration
                     // независимо от имени приложения
                     .AddMeter("JoinRpg")
                     .AddMeter(WebInfrastructureMetrics.MeterName)
+                    .AddMeter(TelegramDiagnostics.MeterName)
                     // Метрики rate limiting middleware (active_leases, queued_requests, rejected-запросы)
                     .AddMeter("Microsoft.AspNetCore.RateLimiting")
                     // Metrics provides by ASP.NET Core in .NET 8

@@ -62,7 +62,9 @@ public class JoinSanitizerPoolTests
 
         var simple = provider.GetRequiredService<IJoinSimpleHtmlSanitizer>();
         var removeAll = provider.GetRequiredService<IJoinRemoveAllHtmlSanitizer>();
+#pragma warning disable CS0618 // Проверка временного Telegram-санитайзера до следующей итерации
         var telegram = provider.GetRequiredService<IJoinTelegramHtmlSanitizer>();
+#pragma warning restore CS0618
 
         simple.Sanitize("<b>x</b>").ShouldBe("<strong>x</strong>");
         removeAll.Sanitize("<b>x</b>").ShouldBe("x");
@@ -74,7 +76,9 @@ public class JoinSanitizerPoolTests
     {
         using var provider = new ServiceCollection().AddJoinHtmlSanitizers().BuildServiceProvider();
 
+#pragma warning disable CS0618 // Проверка временного Telegram-санитайзера до следующей итерации
         var telegram = provider.GetRequiredService<IJoinTelegramHtmlSanitizer>();
+#pragma warning restore CS0618
 
         telegram.Sanitize("<b>жирный</b> <script>alert(1)</script>").ShouldBe("<b>жирный</b> ");
     }

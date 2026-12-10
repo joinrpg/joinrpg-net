@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace JoinRpg.Markdown.Test;
 /// <summary>
-/// Статические вызовы (MarkDownRendererFacade, HtmlSanitizeFacade) идут через JoinHtmlSanitizerLocator,
+/// Статические вызовы MarkDownRendererFacade идут через JoinHtmlSanitizerLocator,
 /// поэтому санитайзеры надо зарегистрировать один раз на сборку тестов — контейнер даже не нужен,
 /// хватает пустого ServiceCollection.
 /// </summary>

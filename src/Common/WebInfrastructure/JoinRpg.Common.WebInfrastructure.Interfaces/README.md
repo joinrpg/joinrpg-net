@@ -57,9 +57,11 @@ services.AddContinuousJob<QueueWorker>();
 
 Контракты одноразовых HTML-санитайзеров: `IJoinHtmlSanitizer` (`Sanitize` + `IDisposable`) и три
 профиля — `IJoinSimpleHtmlSanitizer` (пропускает безопасное форматирование), `IJoinRemoveAllHtmlSanitizer`
-(выкидывает всю разметку), `IJoinTelegramHtmlSanitizer` (только inline-разметка для Telegram).
+(выкидывает всю разметку), `IJoinTelegramHtmlSanitizer` (устаревший: только inline-разметка для Telegram).
 Реализация поверх пула (`Microsoft.Extensions.ObjectPool`) и регистрация `AddJoinHtmlSanitizers()` —
 в пакете `JoinRpg.Common.WebInfrastructure`; `Dispose` возвращает экземпляр в пул.
+Для Telegram используйте `ITelegramHtmlPreparer` из пакета `JoinRpg.Common.Telegram`: он дополнительно
+нормализует переносы и безопасно сокращает финальный HTML.
 
 Временно для статических вызовов есть `JoinHtmlSanitizerLocator` (Obsolete — уберём, когда рендеринг
 markdown переведут на DI).

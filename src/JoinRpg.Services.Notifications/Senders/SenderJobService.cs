@@ -55,6 +55,8 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
     /// </summary>
     private bool QueueIsEmpty { get; set; }
 
+    private TimeSpan? RetryAfter { get; set; }
+
     // Вызываем статическое свойство интерфейса. Волшебство! Но в процессе JIT компиляции превратится в константу.
     private static NotificationChannel GetChannel<TInnerSender>() where TInnerSender : ISenderJob => TInnerSender.Channel;
 
@@ -90,7 +92,8 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
                 FailureCounter = 0;
                 QueueIsEmpty = false;
 
-                var cooldownPause = GetCooldownDelay(CooldownCounter + 1);
+                var cooldownPause = ApplyRetryAfter(GetCooldownDelay(CooldownCounter + 1), RetryAfter);
+                RetryAfter = null;
 
                 if (cooldownPause > WorkerOptions.MaxCooldownPause)
                 {
@@ -140,6 +143,7 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
 
     private async Task RunIteration(CancellationToken stoppingToken)
     {
+        RetryAfter = null;
         using var scope = serviceProvider.CreateScope();
 
         var notificationRepository = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
@@ -216,13 +220,16 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
                     numberOfCommonFailuresCounter.Add(1);
                     logger.LogWarning("Произошла общая ошибка отправки при отправке сообщения {messageId}, возвращаем в очередь", nextMessage.MessageId);
                     FailureCounter = WorkerOptions.MaxSubsequentFailures; // Сразу выходим в кулдаун, не ждем пока накопятся ошибки.
+                    RetryAfter = sendingResult.RetryAfter;
                     // Ошибка не связана с сообщением — не тратим его попытку, просто возвращаем в очередь.
-                    await notificationRepository.MarkEnqueued(nextMessage.MessageId, channel, DateTimeOffset.UtcNow, nextMessage.Attempts);
+                    var sendAfter = DateTimeOffset.UtcNow + ApplyRetryAfter(TimeSpan.Zero, RetryAfter);
+                    await notificationRepository.MarkEnqueued(nextMessage.MessageId, channel, sendAfter, nextMessage.Attempts);
                 }
                 else if (nextMessage.Attempts <= WorkerOptions.MaxAttempts && sendingResult.Repeatable)
                 {
                     numberOfIndividualFailuresCounter.Add(1);
-                    var momentOfNextAttempt = DateTimeOffset.UtcNow.Add(GetNextAttemptDelay(nextMessage));
+                    var delay = ApplyRetryAfter(GetNextAttemptDelay(nextMessage), sendingResult.RetryAfter);
+                    var momentOfNextAttempt = DateTimeOffset.UtcNow.Add(delay);
                     // увеличиваем общий счетчик ошибок по сообщению, если только проблема связана с ним
                     var nextAttempt = nextMessage.Attempts + 1;
 
@@ -263,6 +270,9 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
 
     private TimeSpan GetNextAttemptDelay(TargetedNotificationMessageForRecipient message)
         => GetDelay(WorkerOptions.BaseAttemptsPause, message.Attempts, WorkerOptions.HysteresisFactor);
+
+    internal static TimeSpan ApplyRetryAfter(TimeSpan existingDelay, TimeSpan? retryAfter)
+        => retryAfter is { } delay && delay > existingDelay ? delay : existingDelay;
 
     /// <summary>
     /// Cooldown pause doubles with every subsequent cooldown, starting from <see cref="NotificationWorkerOptions.BaseCooldownPause"/>.

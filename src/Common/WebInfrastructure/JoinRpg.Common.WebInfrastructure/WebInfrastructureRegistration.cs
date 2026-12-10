@@ -72,6 +72,8 @@ public static class WebInfrastructureRegistration
 
         services.AddJoinS3Storage();
 
+        _ = services.AddJoinRpgTelegramHealthCheck();
+
         services.AddJoinHtmlSanitizers();
 
         _ = services.AddJoinRobotsTxt();

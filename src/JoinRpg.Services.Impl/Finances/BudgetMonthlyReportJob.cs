@@ -1,4 +1,4 @@
-using JoinRpg.Services.Interfaces.Notification;
+using JoinRpg.Common.Telegram;
 using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Services.Impl.Finances;
@@ -13,7 +13,8 @@ namespace JoinRpg.Services.Impl.Finances;
 [JobDelay(9)] // 09:00 UTC = 12:00 МСК
 internal class BudgetMonthlyReportJob(
     IBudgetWidgetService budgetWidgetService,
-    ITelegramNotificationService telegramNotificationService,
+    ITelegramServiceFactory telegramServiceFactory,
+    ITelegramHtmlPreparer htmlPreparer,
     IOptions<BudgetOptions> budgetOptions,
     IOptions<BudgetMonthlyReportOptions> reportOptions,
     TimeProvider timeProvider,
@@ -38,8 +39,10 @@ internal class BudgetMonthlyReportJob(
 
         logger.LogInformation("Отправляем ежемесячный финансовый отчёт ({month:yyyy-MM}) в Telegram-канал {chatId}",
             month.Start, options.TelegramChatId);
-        await telegramNotificationService.SendTelegramNotification(
-            options.TelegramChatId,
-            BudgetMonthlyReportMessageBuilder.Build(month, yearToDate));
+        var message = BudgetMonthlyReportMessageBuilder.Build(month, yearToDate);
+        var prepared = htmlPreparer.Prepare(message.Contents);
+        _ = await telegramServiceFactory.GetSender().SendAsync(
+            new TelegramOutgoingMessage(options.TelegramChatId, prepared.Contents, TelegramTextFormat.Html),
+            cancellationToken);
     }
 }

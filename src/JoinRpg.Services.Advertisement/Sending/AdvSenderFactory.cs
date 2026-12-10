@@ -1,9 +1,11 @@
+using JoinRpg.Common.Telegram;
 using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Services.Advertisement.Sending;
 
 internal class AdvSenderFactory(
-    ITelegramNotificationService telegramNotificationService,
+    ITelegramServiceFactory telegramServiceFactory,
+    ITelegramHtmlPreparer htmlPreparer,
     IOptions<KogdaIgraOptions> kogdaIgraOptions,
     IUriLocator<ProjectIdentification> projectUriLocator) : IAdvSenderFactory
 {
@@ -14,7 +16,7 @@ internal class AdvSenderFactory(
             return null;
         }
 
-        return new TelegramSingleHotRoleSender(chatId, telegramNotificationService, kogdaIgraOptions.Value);
+        return new TelegramSingleHotRoleSender(chatId, telegramServiceFactory.GetSender(), htmlPreparer, kogdaIgraOptions.Value);
     }
 
     public INewlyOpenedProjectsDigestSender? CreateNewlyOpenedProjectsDigestSender(PostingChannelInfo channel)
@@ -24,7 +26,7 @@ internal class AdvSenderFactory(
             return null;
         }
 
-        return new TelegramNewlyOpenedProjectsDigestSender(chatId, telegramNotificationService, projectUriLocator);
+        return new TelegramNewlyOpenedProjectsDigestSender(chatId, telegramServiceFactory.GetSender(), htmlPreparer, projectUriLocator);
     }
 
     private static TelegramChatId? TryGetTelegramChatId(PostingChannelInfo channel) =>
