@@ -31,7 +31,7 @@
     [Parameter] public string EmptyText { get; set; } = "Любой мастер";
     /// <summary>TypedSelector показывает EmptyText и на кнопке «ничего не выбрано»: без AllowEmpty оставляем его родной «(нет)».</summary>
     private string EmptyItemText => AllowEmpty ? EmptyText : "(нет)";
-    [Parameter] [EditorRequired] public int ProjectId { get; set; }
+    [Parameter] [EditorRequired] public ProjectIdentification ProjectId { get; set; }
     [Parameter] public UserIdentification? MasterId { get; set; }
     [Parameter] public EventCallback<UserIdentification?> MasterIdChanged { get; set; }
     [Parameter] public UserIdentification[] IdsToRemove { get; set; } = [];
@@ -45,8 +45,8 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var masters = await cache.GetOrLoad<UserInfoHeader>($"masters:{ProjectId}",
-            async () => await client.GetMasters(ProjectId));
+        var masters = await cache.GetOrLoad<UserInfoHeader>($"masters:{ProjectId.Value}",
+            async () => await client.GetMasters(ProjectId.Value));
         items = [.. masters.Where(master => !IdsToRemove.Contains(master.UserId))];
     }
 

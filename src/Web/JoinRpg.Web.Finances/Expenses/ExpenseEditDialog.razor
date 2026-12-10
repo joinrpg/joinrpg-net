@@ -21,7 +21,7 @@
         <JoinTextInput @bind-Value="Model.CategoryPath" Variants="CategorySuggestions" />
     </FormRowFor>
     <FormRowFor For="@(() => Model.MasterId)">
-        <MasterSelector ProjectId="ProjectId.Value" MasterId="Model.MasterId" MasterIdChanged="id => Model.MasterId = id" />
+        <MasterSelector ProjectId="ProjectId" MasterId="Model.MasterId" MasterIdChanged="id => Model.MasterId = id" />
     </FormRowFor>
     <FormRowFor For="@(() => Model.PlannedQuantity)">
         <JoinInputNumber @bind-Value="Model.PlannedQuantity" Min="0" />

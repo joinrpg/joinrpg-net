@@ -89,7 +89,7 @@
                 <JoinTextInput @bind-Value="newPaymentType.Name" Immediate="true" />
             </FormRowFor>
             <FormRowFor For="@(() => newPaymentType.MasterId)">
-                <MasterSelector ProjectId="ProjectId.Value" @bind-MasterId="newPaymentType.MasterId" />
+                <MasterSelector ProjectId="ProjectId" @bind-MasterId="newPaymentType.MasterId" />
             </FormRowFor>
         </JoinFormDialog>
 

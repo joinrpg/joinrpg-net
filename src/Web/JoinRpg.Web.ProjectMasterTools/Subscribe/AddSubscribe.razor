@@ -1,6 +1,6 @@
 ﻿@using JoinRpg.Web.ProjectCommon
 <FormRow Label="Группа">
-  <SingleCharacterGroupSelector ProjectId="@ProjectId.Value" @bind-SelectedGroup="@SelectedGroup" SelectedGroupId="@Model.GroupId"/>
+  <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="@SelectedGroup" SelectedGroupId="@Model.GroupId"/>
 </FormRow>
 
 <FormRowFor For="@(() => Model.Options.ClaimStatusChange)">

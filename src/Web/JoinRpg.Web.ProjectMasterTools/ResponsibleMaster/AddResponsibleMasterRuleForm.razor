@@ -25,9 +25,7 @@
 
     [EditorRequired]
     [Parameter]
-    public int ProjectId { get; set; }
-
-    public ProjectIdentification ProjectIdentification => new ProjectIdentification(ProjectId);
+    public ProjectIdentification ProjectId { get; set; }
 
 
     private AddRespMasterRuleViewModel _model = new();
