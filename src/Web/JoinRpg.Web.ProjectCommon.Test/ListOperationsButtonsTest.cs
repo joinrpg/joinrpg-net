@@ -76,6 +76,21 @@ public class ListOperationsButtonsTest
         count.TextContent.ShouldContain("Всего: 3");
     }
 
+    /// <summary>Выгрузка без персональных данных — пункт меню рядом с основной кнопкой, только если страница дала ссылку.</summary>
+    [Fact]
+    public void ExportWithoutPersonalData_InDropdown_WhenGiven()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<ListOperationsButtons>(p => p
+            .Add(x => x.ExportUri, "/export")
+            .Add(x => x.ExportWithoutPersonalDataUri, "/export-no-pd"));
+
+        Links(cut).ShouldBe(["/export", "/export-no-pd"]);
+        var item = cut.Find("details.join-dropdown a");
+        item.GetAttribute("href").ShouldBe("/export-no-pd");
+        item.TextContent.ShouldContain("Скачать в Excel (без персональных данных)");
+    }
+
     [Fact]
     public void CreateCharacter_InGroup_WhenGroupGiven()
     {
