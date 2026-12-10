@@ -8,6 +8,6 @@ public class SubscribeListViewModel
 
     public bool AllowChanges { get; set; }
 
-    public int ProjectId { get; set; }
-    public int MasterId { get; set; }
+    public required ProjectIdentification ProjectId { get; set; }
+    public required UserIdentification MasterId { get; set; }
 }

@@ -1,6 +1,6 @@
-using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Subscribe;
 using JoinRpg.DataModel;
+using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.ProjectMasterTools.Subscribe;
 
@@ -12,16 +12,16 @@ public static class Builders
         this (User User, UserSubscriptionDto[] UserSubscriptions) data,
         User currentUser,
         IUriService uriService,
-        int projectId,
-        List<PaymentTypeDto> paymentTypes)
+        ProjectIdentification projectId,
+        IEnumerable<PaymentTypeInfo> paymentTypes)
     {
         return new SubscribeListViewModel()
         {
             AllowChanges = data.User.UserId == currentUser.UserId, //TODO allow project admins to setup subscribe for other masters
             Items = data.UserSubscriptions.Select(x => x.ToViewModel(uriService)).ToList(),
             ProjectId = projectId,
-            MasterId = data.User.UserId,
-            PaymentTypeNames = paymentTypes.Select(pt => ((PaymentTypeKindViewModel)pt.TypeKind).GetDisplayName(data.User.ToUserInfoHeader())).ToArray(),
+            MasterId = new UserIdentification(data.User.UserId),
+            PaymentTypeNames = paymentTypes.Select(pt => pt.GetDisplayName()).ToArray(),
         };
     }
 
