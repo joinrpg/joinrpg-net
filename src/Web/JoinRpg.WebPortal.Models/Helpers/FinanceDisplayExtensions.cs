@@ -9,25 +9,21 @@ namespace JoinRpg.Web.Models;
 public static class FinanceDisplayExtensions
 {
     /// <summary>
-    /// Returns display name of the payment type kind
+    /// Название по виду способа оплаты. Не публичное: у произвольного способа название своё, и вызов
+    /// по одному виду показал бы «Custom» — название берётся только вместе со способом оплаты.
     /// </summary>
-    public static string GetDisplayName(this PaymentTypeKindViewModel kind, UserInfoHeader? user, string? defaultName = null)
+    private static string FormatName(PaymentTypeKind kind, UserInfoHeader? user, string name)
     {
-        return kind switch
+        var viewKind = (PaymentTypeKindViewModel)kind;
+        return viewKind switch
         {
-            PaymentTypeKindViewModel.Custom => defaultName ?? kind.GetDisplayName(),
-            PaymentTypeKindViewModel.Cash => user != null ? $@"{kind.GetDisplayName()} — {user.DisplayName.DisplayName}" : kind.GetDisplayName(),
-            PaymentTypeKindViewModel.Online => kind.GetDisplayName(),
-            PaymentTypeKindViewModel.OnlineSubscription => kind.GetDisplayName(),
+            PaymentTypeKindViewModel.Custom => name,
+            PaymentTypeKindViewModel.Cash => user != null ? $@"{viewKind.GetDisplayName()} — {user.DisplayName.DisplayName}" : viewKind.GetDisplayName(),
+            PaymentTypeKindViewModel.Online => viewKind.GetDisplayName(),
+            PaymentTypeKindViewModel.OnlineSubscription => viewKind.GetDisplayName(),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
     }
-
-    /// <summary>
-    /// Returns display name of the payment type kind
-    /// </summary>
-    public static string GetDisplayName(this PaymentTypeKind kind, UserInfoHeader user, string? defaultName = null)
-        => ((PaymentTypeKindViewModel)kind).GetDisplayName(user, defaultName);
 
     /// <summary>
     /// Returns display name for the payment type
@@ -36,7 +32,7 @@ public static class FinanceDisplayExtensions
     {
         ArgumentNullException.ThrowIfNull(paymentType);
 
-        return paymentType.TypeKind.GetDisplayName(paymentType.User.ToUserInfoHeader(), paymentType.Name);
+        return FormatName(paymentType.TypeKind, paymentType.User.ToUserInfoHeader(), paymentType.Name);
     }
 
     /// <summary>
@@ -46,7 +42,17 @@ public static class FinanceDisplayExtensions
     {
         ArgumentNullException.ThrowIfNull(paymentType);
 
-        return paymentType.TypeKind.GetDisplayName(paymentType.User, paymentType.Name);
+        return FormatName(paymentType.TypeKind, paymentType.User, paymentType.Name);
+    }
+
+    /// <summary>
+    /// Название способа оплаты без мастера — когда мастер и так виден рядом: «Наличными», своё имя у произвольного способа.
+    /// </summary>
+    public static string GetDisplayNameWithoutMaster(this PaymentTypeInfo paymentType)
+    {
+        ArgumentNullException.ThrowIfNull(paymentType);
+
+        return FormatName(paymentType.TypeKind, user: null, paymentType.Name);
     }
 
 }

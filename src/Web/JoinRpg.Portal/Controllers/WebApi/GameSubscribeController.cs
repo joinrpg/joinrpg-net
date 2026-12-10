@@ -10,15 +10,15 @@ namespace JoinRpg.Portal.Controllers.WebApi;
 public class GameSubscribeController(IGameSubscribeClient subscribeViewService) : ControllerBase
 {
     [HttpGet]
-    public async Task<SubscribeListViewModel> GetForMaster(int projectId, int masterId)
+    public async Task<SubscribeListViewModel> GetForMaster([FromQuery] ProjectIdentification projectId, [FromQuery] UserIdentification masterId)
         => await subscribeViewService.GetSubscribeForMaster(projectId, masterId);
 
     [HttpPost]
-    public async Task Unsubscribe(int projectId, int userSubscriptionsId)
+    public async Task Unsubscribe([FromQuery] ProjectIdentification projectId, int userSubscriptionsId)
         => await subscribeViewService.RemoveSubscription(projectId, userSubscriptionsId);
 
     [HttpPost]
-    public async Task Save(int projectId, [FromBody] EditSubscribeViewModel model)
+    public async Task Save([FromQuery] ProjectIdentification projectId, [FromBody] EditSubscribeViewModel model)
         => await subscribeViewService.SaveGroupSubscription(projectId, model);
 
     [HttpGet]
