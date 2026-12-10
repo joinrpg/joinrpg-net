@@ -46,19 +46,34 @@ public class ProjectRolesListController(IProjectRolesListClient client, IRolesLi
 
     [HttpPost]
     [RequireMaster(Permission.CanEditRoles)]
-    public async Task<ActionResult<ProjectRolesListViewModel>> Create([FromQuery] ProjectIdentification projectId, [FromBody] AddProjectRolesListViewModel model)
+    public async Task<ActionResult<ProjectRolesListViewModel>> Create([FromQuery] ProjectIdentification projectId, [FromBody] AddProjectRolesListViewModel? model)
     {
+        // Без [ApiController] невалидная модель (пустое имя, все контакты в публичной сетке) доходит до сервиса.
+        if (model is null || !ModelState.IsValid)
+        {
+            return ValidationErrors();
+        }
         return Ok(await client.Create(projectId, model));
     }
 
     [HttpPost]
     [RequireMaster(Permission.CanEditRoles)]
-    public async Task<ActionResult<ProjectRolesListViewModel>> Update([FromQuery] ProjectIdentification projectId, [FromBody] ProjectRolesList model)
+    public async Task<ActionResult<ProjectRolesListViewModel>> Update([FromQuery] ProjectIdentification projectId, [FromBody] ProjectRolesList? model)
     {
-        if (model.ProjectRolesListId?.ProjectId != projectId)
+        if (model is null || model.ProjectRolesListId?.ProjectId != projectId)
         {
             return BadRequest();
         }
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            return BadRequest("Укажите название сетки ролей");
+        }
         return Ok(await client.Update(model));
     }
+
+    // Текст ошибок форма покажет мастеру как причину отказа.
+    private BadRequestObjectResult ValidationErrors()
+        => BadRequest(string.Join(" ", ModelState.Values
+            .SelectMany(entry => entry.Errors)
+            .Select(error => error.ErrorMessage)));
 }
