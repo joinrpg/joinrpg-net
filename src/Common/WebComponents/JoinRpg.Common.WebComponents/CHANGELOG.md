@@ -24,11 +24,14 @@
 
 ### Изменено
 - `JoinMoveControl`: пока рендерер не интерактивен (пререндер до загрузки WebAssembly), кнопки перемещения неактивны — раньше они выглядели рабочими, но нажатие ничего не делало.
-- `JoinTextInput`: обязательное поле получает `aria-required="true"` — его читает экранный диктор
-  (`data-val-*` он не читает). Атрибут выставляется по параметру `Required` или по `[Required]` на свойстве
-  из `ValueExpression` (`@bind-Value`), расставлять его вручную больше не нужно; явно переданный
-  `aria-required` побеждает. Нативный `required` не ставится — браузерная валидация подменила бы
-  сообщения формы. Клиентскую валидацию `[Required]` не включает, она по-прежнему по `Required`. ([#6424](https://github.com/joinrpg/joinrpg-net/issues/6424))
+- `JoinTextInput`: `[Required]` на свойстве из `ValueExpression` (`@bind-Value`) делает поле обязательным
+  так же, как параметр `Required="true"`: рендерятся `data-val-*` и span сообщения (клиентская валидация
+  jquery.validate.unobtrusive), сообщение — `ErrorMessage` (или ресурс) атрибута, если задан, иначе `RequiredMessage`.
+  `[Required(AllowEmptyStrings = true)]` поле обязательным не делает.
+  Обязательное поле также получает `aria-required="true"` — его читает экранный диктор (`data-val-*` он
+  не читает), расставлять атрибут вручную больше не нужно; явно переданный `aria-required` побеждает.
+  Нативный `required` не ставится — браузерная валидация подменила бы сообщения формы. Переход: если
+  `[Required]` на модели формальный и поле на деле можно не заполнять, уберите атрибут. ([#6424](https://github.com/joinrpg/joinrpg-net/issues/6424))
 - `JoinIcon` и тег-хелпер `<join-icon />`, `JoinMessageIcon` (иконка `JoinMessageDialog`), `JoinUserLinkEditor`: цвета больше не берутся из классов Bootstrap 3 (`text-*`, `btn-*`) — они в CSS пакета (палитра `variations.css`, новый фасет `--join-variation-*-text`), компоненты работают без Bootstrap и выглядят как прежде. Исключение — страницы без Bootstrap (например, печатные): раньше цветные иконки (`Approve`, `Decline`, `MandatoryStar`, `RecommendedStar`) там были чёрными, теперь они цветные. `join-icons.css` теперь требует `variations.css` (`join-components.css` подключает оба). Переход: если у вас есть свои стили по старым классам, поправьте селекторы: `.join-icon.text-*` → `.join-icon--success`, `.join-icon--danger` и т.д.; `.join-message-icon.btn-*` → `.join-message-icon--info`/`--success`/`--warning`/`--danger`; `.text-danger` ошибки `JoinUserLinkEditor` → `.join-user-link-editor-error`. ([#6147](https://github.com/joinrpg/joinrpg-net/issues/6147))
 - Аккуратный вид без Bootstrap ([#6147](https://github.com/joinrpg/joinrpg-net/issues/6147)):
   `EnumRadioButtonGroup` — варианты разведены отступами, подпись варианта жирная (значения Bootstrap 3 для `label` и `input[type=radio]`);

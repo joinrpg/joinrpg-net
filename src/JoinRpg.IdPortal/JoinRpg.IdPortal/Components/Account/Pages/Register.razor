@@ -38,7 +38,7 @@
                 <hr />
                 <ValidationSummary />
                 <FormRowFor For="() => Input.Email">
-                    <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="username"Placeholder="name@example.com" />
+                    <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="username" Placeholder="name@example.com" />
                 </FormRowFor>
                 <FormRowFor For="() => Input.Password">
                     <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.Password" Trim="false" autocomplete="new-password" />
@@ -177,6 +177,7 @@
         [Display(Name = "Пароль")]
         public string Password { get; set; } = "";
 
+        [Required(ErrorMessage = "Повторите пароль")]
         [DataType(DataType.Password)]
         [Display(Name = "Еще раз?")]
         [Compare(nameof(Password), ErrorMessage = "Пароли не совпадают")]

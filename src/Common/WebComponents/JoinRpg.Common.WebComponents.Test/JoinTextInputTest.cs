@@ -189,10 +189,33 @@ public class JoinTextInputTest
         public string Email { get; set; } = "";
 
         public string Comment { get; set; } = "";
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите {0}")]
+        [System.ComponentModel.DataAnnotations.Display(Name = "имя")]
+        public string Nick { get; set; } = "";
+
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Note { get; set; } = "";
     }
 
     [Fact]
-    public void RequiredAttributeOnModel_RendersAriaRequired()
+    public void RequiredAllowEmptyStrings_NotRequired()
+    {
+        using var ctx = new BunitContext();
+        var model = new RequiredModel();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, model.Note)
+            .Add(x => x.ValueChanged, _ => { })
+            .Add(x => x.ValueExpression, () => model.Note));
+
+        var input = cut.Find("input");
+        input.HasAttribute("aria-required").ShouldBeFalse();
+        input.HasAttribute("data-val").ShouldBeFalse();
+    }
+
+    /// <summary>[Required] на свойстве — то же, что параметр Required: и диктор, и клиентская валидация.</summary>
+    [Fact]
+    public void RequiredAttributeOnModel_ActsAsRequired()
     {
         using var ctx = new BunitContext();
         var model = new RequiredModel();
@@ -203,8 +226,22 @@ public class JoinTextInputTest
 
         var input = cut.Find("input");
         input.GetAttribute("aria-required").ShouldBe("true");
-        // Клиентскую валидацию [Required] не включает — она по-прежнему по параметру Required.
-        input.HasAttribute("data-val").ShouldBeFalse();
+        input.GetAttribute("data-val").ShouldBe("true");
+        input.GetAttribute("data-val-required").ShouldBe("Это поле обязательно к заполнению");
+        cut.Find("span.field-validation-valid").GetAttribute("data-valmsg-for").ShouldBe("Email");
+    }
+
+    [Fact]
+    public void RequiredAttributeOnModel_ErrorMessageIsUsed()
+    {
+        using var ctx = new BunitContext();
+        var model = new RequiredModel();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, model.Nick)
+            .Add(x => x.ValueChanged, _ => { })
+            .Add(x => x.ValueExpression, () => model.Nick));
+
+        cut.Find("input").GetAttribute("data-val-required").ShouldBe("Укажите имя");
     }
 
     [Fact]
@@ -217,7 +254,9 @@ public class JoinTextInputTest
             .Add(x => x.ValueChanged, _ => { })
             .Add(x => x.ValueExpression, () => model.Comment));
 
-        cut.Find("input").HasAttribute("aria-required").ShouldBeFalse();
+        var input = cut.Find("input");
+        input.HasAttribute("aria-required").ShouldBeFalse();
+        input.HasAttribute("data-val").ShouldBeFalse();
     }
 
     [Fact]

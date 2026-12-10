@@ -24,7 +24,7 @@
             <p>Укажите email, с которым вы регистрировались, и мы пришлём письмо для подтверждения ещё раз.</p>
             <ValidationSummary />
             <FormRowFor For="() => Input.Email">
-                <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="email"Placeholder="name@example.com" />
+                <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="email" Placeholder="name@example.com" />
             </FormRowFor>
             <FormRow>
                 <JoinButton Submit="true" Label="Отправить письмо" Style="VariationStyleEnum.Primary" />
