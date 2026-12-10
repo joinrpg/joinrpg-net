@@ -8,7 +8,7 @@
     ToListItem="@(f => TypedSelectList.CreateItem(
         Value: f.FieldId,
         Text: f.Name,
-        Subtext: f.BoundTo == FieldBoundTo.Character ? "Персонаж" : "Заявка"))"
+        Subtext: !f.IsActive ? "Удалено" : f.BoundTo == FieldBoundTo.Character ? "Персонаж" : "Заявка"))"
     SelectedValues="@SelectedFieldIds"
     SelectedValuesChanged="@HandleSelectedValuesChanged"
     Multiple="@Multiple"
@@ -19,9 +19,8 @@
     [CascadingParameter] public EditContext? EditContext { get; set; }
     [Parameter] [EditorRequired] public ProjectIdentification ProjectId { get; set; } = null!;
     /// <summary>
-    /// Выбранные поля. В списке только активные поля проекта: неактивное поле отсюда не отображается выбранным
-    /// (пункта для него нет), но и не выкидывается, пока пользователь не изменит выбор. После любого изменения
-    /// в <see cref="SelectedFieldIdsChanged"/> приходят только видимые в списке поля.
+    /// Выбранные поля. Удалённое поле в списке есть, только пока оно выбрано: показывается отмеченным с пометкой
+    /// «Удалено» и само из выбора не пропадает — убрать его можно только вручную, а заново выбрать нельзя.
     /// </summary>
     [Parameter] public ProjectFieldIdentification[] SelectedFieldIds { get; set; } = [];
     [Parameter] public EventCallback<ProjectFieldIdentification[]> SelectedFieldIdsChanged { get; set; }
@@ -54,6 +53,7 @@
         }
         _items = _loaded?
             .Where(f => (FieldType is null || f.FieldType == FieldType) && (BoundTo is null || f.BoundTo == BoundTo))
+            .Where(f => f.IsActive || SelectedFieldIds.Contains(f.FieldId))
             .ToArray();
 
         // Пересоздаём при каждом выставлении параметров — модель формы может быть заменена.

@@ -42,7 +42,7 @@ public class SelectorListPrerenderTransferTest
 
     [Fact]
     public Task ProjectFieldDto() => ShouldSurviveTransfer(
-        new ProjectFieldDto(new ProjectFieldIdentification(ProjectId, 50), "Поле", ProjectFieldType.Dropdown, FieldBoundTo.Claim));
+        new ProjectFieldDto(new ProjectFieldIdentification(ProjectId, 50), "Поле", ProjectFieldType.Dropdown, FieldBoundTo.Claim, IsActive: false));
 
     [Fact]
     public Task KogdaIgraShortViewModel() => ShouldSurviveTransfer(
