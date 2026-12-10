@@ -7,6 +7,7 @@ using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.Web.Claims.UnifiedGrid;
 using JoinRpg.WebPortal.Managers.UnifiedGrid;
 
@@ -35,8 +36,8 @@ public class UnifiedGridViewServiceTest
         UgScopeView scope = UgScopeView.Captain,
         int? userId = null,
         FakeCaptainRulesRepository? captainRules = null,
-        bool onlyWithProblems = false)
-        => (await GetPage(filter, scope, userId, captainRules, onlyWithProblems: onlyWithProblems)).Items;
+        UgProblemFilterView problems = UgProblemFilterView.None)
+        => (await GetPage(filter, scope, userId, captainRules, problems: problems)).Items;
 
     private async Task<UgPageViewModel> GetPage(
         UgStatusFilterView filter,
@@ -44,14 +45,14 @@ public class UnifiedGridViewServiceTest
         int? userId = null,
         FakeCaptainRulesRepository? captainRules = null,
         int page = 1,
-        bool onlyWithProblems = false,
+        UgProblemFilterView problems = UgProblemFilterView.None,
         CharacterGroupIdentification? group = null,
         UserIdentification? responsible = null)
     {
         characterInfoRepository = new FakeCharacterInfoRepository(Mock);
         IUnifiedGridClient service = CreateService(scope, userId, captainRules);
 
-        return await service.GetGrid(Mock.ProjectInfo.ProjectId, scope, new UgFilterView(filter, onlyWithProblems, group, responsible), page);
+        return await service.GetGrid(Mock.ProjectInfo.ProjectId, scope, new UgFilterView(filter, problems, group, responsible), page);
     }
 
     private UnifiedGridViewService CreateService(
@@ -99,8 +100,8 @@ public class UnifiedGridViewServiceTest
         characterInfoRepository.RequestedSpec.ShouldBe(expected);
     }
 
-    private async Task<IReadOnlyCollection<string>> GetNames(UgStatusFilterView filter, bool onlyWithProblems = false)
-        => [.. (await GetPage(filter, onlyWithProblems: onlyWithProblems)).Items.Select(item => item.Character.Name.Name)];
+    private async Task<IReadOnlyCollection<string>> GetNames(UgStatusFilterView filter, UgProblemFilterView problems = UgProblemFilterView.None)
+        => [.. (await GetPage(filter, problems: problems)).Items.Select(item => item.Character.Name.Name)];
 
     [Fact]
     public async Task ActiveShowsActiveCharacter()
@@ -552,7 +553,7 @@ public class UnifiedGridViewServiceTest
     /// заявок нет, из грида пропадает, даже если у него есть подсказки.
     /// </summary>
     [Fact]
-    public async Task OnlyWithProblemsKeepsClaimsWithWarnings()
+    public async Task WithProblemsKeepsClaimsWithWarnings()
     {
         var mixed = Mock.CreateCharacter("mixed");
         var withWarning = Mock.CreateClaim(mixed, Mock.Player);
@@ -561,7 +562,7 @@ public class UnifiedGridViewServiceTest
         var withHint = Mock.CreateClaim(hintOnly, Mock.Player);
         ProblemsFor((withWarning, Warning), (withHint, Hint));
 
-        var items = await GetItems(UgStatusFilterView.Active, UgScopeView.Master, onlyWithProblems: true);
+        var items = await GetItems(UgStatusFilterView.Active, UgScopeView.Master, problems: UgProblemFilterView.WithProblems);
 
         var item = items.ShouldHaveSingleItem();
         item.Character.Name.Name.ShouldBe(mixed.CharacterName);
@@ -569,10 +570,13 @@ public class UnifiedGridViewServiceTest
     }
 
     /// <summary>Капитанский грид фильтр по проблемам не применяет: проблем в нём нет.</summary>
-    [Fact]
-    public async Task OnlyWithProblemsForCaptainThrows()
+    [Theory]
+    [InlineData(UgProblemFilterView.WithProblems)]
+    [InlineData(UgProblemFilterView.Finance)]
+    [InlineData(UgProblemFilterView.PlayerToFill)]
+    public async Task ProblemFilterForCaptainThrows(UgProblemFilterView problems)
         => (await Should.ThrowAsync<InvalidOperationException>(
-                () => GetNames(UgStatusFilterView.Discussion, onlyWithProblems: true)))
+                () => GetNames(UgStatusFilterView.Discussion, problems)))
             .Message.ShouldContain("только в мастерском скоупе");
 
     /// <summary>
@@ -624,9 +628,12 @@ public class UnifiedGridViewServiceTest
     /// <summary>
     /// С фильтром по проблемам персонаж без заявок (вакансия) пропадает: проблем у него нет.
     /// </summary>
-    [Fact]
-    public async Task OnlyWithProblemsHidesVacancies()
-        => (await GetItems(UgStatusFilterView.Vacant, UgScopeView.Master, onlyWithProblems: true)).ShouldBeEmpty();
+    [Theory]
+    [InlineData(UgProblemFilterView.WithProblems)]
+    [InlineData(UgProblemFilterView.Finance)]
+    [InlineData(UgProblemFilterView.PlayerToFill)]
+    public async Task ProblemFilterHidesVacancies(UgProblemFilterView problems)
+        => (await GetItems(UgStatusFilterView.Vacant, UgScopeView.Master, problems: problems)).ShouldBeEmpty();
 
     /// <summary>Мастерский скоуп без доступа мастера пуст и в профили игроков не ходит.</summary>
     [Fact]
@@ -636,8 +643,121 @@ public class UnifiedGridViewServiceTest
         characterInfoRepository = new FakeCharacterInfoRepository(Mock);
         IUnifiedGridClient service = CreateService(UgScopeView.Master, Mock.Player.UserId);
 
-        (await service.GetGrid(Mock.ProjectInfo.ProjectId, UgScopeView.Master, new UgFilterView(UgStatusFilterView.Active, OnlyWithProblems: true), 1))
+        (await service.GetGrid(Mock.ProjectInfo.ProjectId, UgScopeView.Master, new UgFilterView(UgStatusFilterView.Active, Problems: UgProblemFilterView.WithProblems), 1))
             .Items.ShouldBeEmpty();
+    }
+
+    #endregion
+
+    #region Финансовые проблемы и «Игроку нужно заполнить» (#6087)
+
+    private static void Pay(DataModel.Claim claim, int amount)
+        => claim.FinanceOperations.Add(new FinanceOperation
+        {
+            MoneyAmount = amount,
+            State = FinanceOperationState.Approved,
+            OperationType = FinanceOperationType.Submit,
+        });
+
+    private async Task<IReadOnlyCollection<ClaimIdentification>> GetClaimIds(UgStatusFilterView status, UgProblemFilterView problems)
+        => [.. (await GetItems(status, UgScopeView.Master, problems: problems)).SelectMany(item => item.Claims).Select(c => c.ClaimId)];
+
+    /// <summary>
+    /// «С финансовыми проблемами» = старые «Неоплаченные принятые» + «Оплаченные отклонённые»: у
+    /// принятой заявки долг, у неактивной (отклонённой, отозванной, в листе ожидания) — оплата.
+    /// Заявка в обсуждении с оплатой сюда не попадает.
+    /// </summary>
+    [Fact]
+    public async Task FinanceKeepsApprovedWithDebtAndInactivePaid()
+    {
+        var withDebt = Mock.CreateApprovedClaim(Mock.CreateCharacter("with debt"), Mock.Player);
+        withDebt.CurrentFee = 1000;
+        Pay(withDebt, 300);
+        var paidInFull = Mock.CreateApprovedClaim(Mock.CreateCharacter("paid in full"), Mock.Player);
+        paidInFull.CurrentFee = 1000;
+        Pay(paidInFull, 1000);
+
+        var shared = Mock.CreateCharacter("shared");
+        var declinedPaid = Mock.CreateClaim(shared, Mock.Player);
+        declinedPaid.ClaimStatus = ClaimStatus.DeclinedByMaster;
+        Pay(declinedPaid, 500);
+        var onHoldPaid = Mock.CreateClaim(shared, Mock.Master);
+        onHoldPaid.ClaimStatus = ClaimStatus.OnHold;
+        Pay(onHoldPaid, 500);
+        var declinedUnpaid = Mock.CreateClaim(shared, Mock.Player);
+        declinedUnpaid.ClaimStatus = ClaimStatus.DeclinedByUser;
+        var discussedPaid = Mock.CreateClaim(shared, Mock.Master);
+        Pay(discussedPaid, 500);
+
+        (await GetClaimIds(UgStatusFilterView.All, UgProblemFilterView.Finance))
+            .ShouldBe([withDebt.GetId(), declinedPaid.GetId(), onHoldPaid.GetId()], ignoreOrder: true);
+    }
+
+    /// <summary>
+    /// Финансам не нужны ни профили игроков, ни валидатор: баланс считается по самой заявке. Профили
+    /// грузятся уже только для показанной страницы.
+    /// </summary>
+    [Fact]
+    public async Task FinanceDoesNotValidateWholeScope()
+    {
+        for (var i = 0; i < UnifiedGridViewService.PageSize + 5; i++)
+        {
+            var claim = Mock.CreateApprovedClaim(Mock.CreateCharacter($"character {i:D3}"), Mock.Player);
+            claim.CurrentFee = 1000;
+        }
+        var validated = 0;
+        problemsOf = _ =>
+        {
+            validated++;
+            return [];
+        };
+
+        _ = await GetItems(UgStatusFilterView.Approved, UgScopeView.Master, problems: UgProblemFilterView.Finance);
+
+        validated.ShouldBe(UnifiedGridViewService.PageSize);
+    }
+
+    /// <summary>
+    /// «Игроку нужно заполнить» — проблемы, которые блокируют регистрацию и которые игрок исправит сам
+    /// (как <see cref="IClaimProblemValidator.ValidatePlayerToFill"/>). Не в счёт: незаполненное поле,
+    /// которое игрок не может редактировать (блокирует, но исправит только мастер), обычное
+    /// предупреждение (регистрацию не блокирует) и подсказка по профилю (тоже не блокирует).
+    /// </summary>
+    [Fact]
+    public async Task PlayerToFillKeepsClaimsPlayerCanFix()
+    {
+        var toFill = Mock.CreateClaim(Mock.CreateCharacter("to fill"), Mock.Player);
+        var masterField = Mock.CreateClaim(Mock.CreateCharacter("master field"), Mock.Player);
+        var notBlocking = Mock.CreateClaim(Mock.CreateCharacter("not blocking"), Mock.Player);
+        var hintOnly = Mock.CreateClaim(Mock.CreateCharacter("hint only"), Mock.Player);
+        ProblemsFor(
+            (toFill, new ProfileRelatedProblem(ClaimProblemType.SensitiveDataNotAllowed, ProblemSeverity.Warning)),
+            (masterField, new FieldRelatedProblem(ClaimProblemType.FieldIsEmpty, ProblemSeverity.Warning, Mock.MasterOnlyFieldInfo)),
+            (notBlocking, Warning),
+            (hintOnly, new ProfileRelatedProblem(ClaimProblemType.SensitiveDataNotAllowed, ProblemSeverity.Hint)));
+
+        (await GetClaimIds(UgStatusFilterView.Active, UgProblemFilterView.PlayerToFill))
+            .ShouldBe([toFill.GetId()]);
+    }
+
+    /// <summary>
+    /// «Игроку нужно заполнить» не зовёт валидатор второй раз: отбор идёт по уже посчитанным
+    /// проблемам, каждая заявка валидируется один раз.
+    /// </summary>
+    [Fact]
+    public async Task PlayerToFillValidatesEachClaimOnce()
+    {
+        var claim = Mock.CreateClaim(Mock.CreateCharacter("to fill"), Mock.Player);
+        var validated = new List<ClaimIdentification>();
+        problemsOf = context =>
+        {
+            validated.Add(context.ClaimId);
+            return [new ProfileRelatedProblem(ClaimProblemType.SensitiveDataNotAllowed, ProblemSeverity.Warning)];
+        };
+
+        _ = await GetItems(UgStatusFilterView.Active, UgScopeView.Master, problems: UgProblemFilterView.PlayerToFill);
+
+        validated.ShouldBe([claim.GetId()]);
     }
 
     #endregion
@@ -691,7 +811,7 @@ public class UnifiedGridViewServiceTest
         var item = (await GetPage(
             UgStatusFilterView.Active,
             UgScopeView.Master,
-            onlyWithProblems: true,
+            problems: UgProblemFilterView.WithProblems,
             responsible: new UserIdentification(Mock.Master.UserId)))
             .Items.ShouldHaveSingleItem();
 
@@ -1012,7 +1132,7 @@ public class UnifiedGridViewServiceTest
 
     private async Task<IReadOnlyList<ClaimInfo>> GetExport(
         UgStatusFilterView filter = UgStatusFilterView.Active,
-        bool onlyWithProblems = false,
+        UgProblemFilterView problems = UgProblemFilterView.None,
         UserIdentification? responsible = null,
         int? userId = null,
         FakeUserRepository? userRepository = null)
@@ -1021,7 +1141,7 @@ public class UnifiedGridViewServiceTest
         IUnifiedGridExportSource service = CreateService(UgScopeView.Master, userId, userRepository: userRepository);
 
         return await service.GetClaimInfosForExport(
-            Mock.ProjectInfo.ProjectId, new UgFilterView(filter, onlyWithProblems, Responsible: responsible));
+            Mock.ProjectInfo.ProjectId, new UgFilterView(filter, problems, Responsible: responsible));
     }
 
     /// <summary>
@@ -1072,7 +1192,7 @@ public class UnifiedGridViewServiceTest
         ProblemsFor((withProblem, Warning));
         var userRepository = new FakeUserRepository(Mock);
 
-        var claims = await GetExport(onlyWithProblems: true, userRepository: userRepository);
+        var claims = await GetExport(problems: UgProblemFilterView.WithProblems, userRepository: userRepository);
 
         claims.Select(c => c.ClaimId).ShouldBe([withProblem.GetId()]);
         userRepository.CallCount.ShouldBe(1);

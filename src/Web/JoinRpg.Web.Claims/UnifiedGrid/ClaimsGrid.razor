@@ -17,7 +17,7 @@
               StatusFilter="@StatusFilter"
               GroupFilter="@GroupFilter"
               ResponsibleFilter="@ResponsibleFilter"
-              OnlyWithProblems="@(IsMaster && OnlyWithProblemsFilter)"
+              Problems="@(IsMaster ? ProblemsFilter : UgProblemFilterView.None)"
               FilterChanged="@OnFilterChanged">
     @if (IsMaster)
     {
@@ -208,7 +208,7 @@
     private UgStatusFilterView StatusFilter { get; set; }
 
     /// <summary>Мастерские фильтры (ADR027 §1): у капитана их нет, поэтому и в URL их не бывает.</summary>
-    private bool OnlyWithProblemsFilter { get; set; }
+    private UgProblemFilterView ProblemsFilter { get; set; }
 
     private CharacterGroupIdentification? GroupFilter { get; set; }
 
@@ -231,7 +231,7 @@
 
     /// <summary>Стартовые значения мастерских фильтров из query string страницы.</summary>
     [Parameter]
-    public bool InitialOnlyWithProblems { get; set; }
+    public UgProblemFilterView InitialProblems { get; set; }
 
     [Parameter]
     public CharacterGroupIdentification? InitialCharacterGroupId { get; set; }
@@ -242,7 +242,7 @@
     protected override async Task OnInitializedAsync()
     {
         StatusFilter = InitialStatus;
-        OnlyWithProblemsFilter = InitialOnlyWithProblems;
+        ProblemsFilter = InitialProblems;
         GroupFilter = InitialCharacterGroupId;
         ResponsibleFilter = InitialResponsibleMasterId;
         await LoadPage(InitialPage);
@@ -250,7 +250,7 @@
     }
 
     /// <summary>Текущий фильтр одной записью — сравнение с пришедшим набором обычным равенством record.</summary>
-    private UgFilterView CurrentFilter => new(StatusFilter, OnlyWithProblemsFilter, GroupFilter, ResponsibleFilter);
+    private UgFilterView CurrentFilter => new(StatusFilter, ProblemsFilter, GroupFilter, ResponsibleFilter);
 
     /// <summary>
     /// Смена любого фильтра из шапки: применяется и перезагружает список с первой страницы —
@@ -266,7 +266,7 @@
         StatusFilter = changed.Status;
         GroupFilter = IsMaster ? changed.Group : null;
         ResponsibleFilter = IsMaster ? changed.Responsible : null;
-        OnlyWithProblemsFilter = changed.OnlyWithProblems;
+        ProblemsFilter = IsMaster ? changed.Problems : UgProblemFilterView.None;
         await ResetList();
     }
 
@@ -328,9 +328,9 @@
         }
         if (IsMaster)
         {
-            if (OnlyWithProblemsFilter)
+            if (ProblemsFilter != UgProblemFilterView.None)
             {
-                query.Add($"{UgQueryParameterNames.OnlyWithProblems}=true");
+                query.Add($"{UgQueryParameterNames.Problems}={ProblemsFilter}");
             }
             if (GroupFilter is not null)
             {
@@ -386,7 +386,7 @@
         var result = await claimListClient.GetGrid(
             ProjectId,
             Scope,
-            new UgFilterView(StatusFilter, IsMaster && OnlyWithProblemsFilter, IsMaster ? GroupFilter : null, IsMaster ? ResponsibleFilter : null),
+            new UgFilterView(StatusFilter, IsMaster ? ProblemsFilter : UgProblemFilterView.None, IsMaster ? GroupFilter : null, IsMaster ? ResponsibleFilter : null),
             page);
         if (request == lastRequest)
         {
