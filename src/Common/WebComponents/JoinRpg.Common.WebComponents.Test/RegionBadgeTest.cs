@@ -11,7 +11,7 @@ public class RegionBadgeTest
 
         var cut = ctx.Render<RegionBadge>(p => p.Add(x => x.Region, Region.SanktPeterburg));
 
-        cut.Find(".label").TextContent.Trim().ShouldBe("СПб");
+        cut.Find(".join-badge").TextContent.Trim().ShouldBe("СПб");
         cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("Санкт-Петербург");
     }
 
@@ -22,6 +22,6 @@ public class RegionBadgeTest
 
         var cut = ctx.Render<RegionBadge>(p => p.Add(x => x.Region, Region.Moskva));
 
-        cut.Find(".label").ClassList.ShouldContain("label-info");
+        cut.Find(".join-badge").ClassList.ShouldContain("join-badge--info");
     }
 }

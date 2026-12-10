@@ -208,7 +208,7 @@
     }
 
 /* Заголовок группы пунктов (JoinMenuHeader) — как .dropdown-header в Bootstrap 3.4.0 */
-    .join-dropdown__menu ::deep > li.dropdown-header {
+    .join-dropdown__menu ::deep > li.join-dropdown__header {
         display: block;
         padding: 3px 20px;
         font-size: 12px;

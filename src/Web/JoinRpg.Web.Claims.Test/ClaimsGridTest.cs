@@ -191,10 +191,10 @@ public class ClaimsGridTest : BunitContext
 
         var cut = RenderGrid(UgScopeView.Master);
 
-        // JoinBadge: span.label + подсказка компонентом Tooltip (не title-атрибут).
+        // JoinBadge: span.join-badge + подсказка компонентом Tooltip (не title-атрибут).
         cut.WaitForAssertion(() =>
         {
-            cut.FindAll("span.label").Single(label => label.TextContent.Trim() == "3");
+            cut.FindAll("span.join-badge").Single(label => label.TextContent.Trim() == "3");
             cut.FindAll(".join-tooltip").Single(t => t.TextContent.Contains("Непрочитанные"));
         });
     }
@@ -297,13 +297,13 @@ public class ClaimsGridTest : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            cut.FindAll("span.label").Single(label => label.TextContent.Trim() == "1/5");
+            cut.FindAll("span.join-badge").Single(label => label.TextContent.Trim() == "1/5");
             cut.Find(".join-tooltip").TextContent.ShouldContain("Персонажи/Заявки");
         });
 
         // Группа «заголовок + счётчик» центрует бейдж flex'ом, а не baseline'ом: align-items
         // без inline-flex не работает, поэтому проверяем и то, и другое.
-        var counter = cut.FindAll("span.label").Single(label => label.TextContent.Trim() == "1/5");
+        var counter = cut.FindAll("span.join-badge").Single(label => label.TextContent.Trim() == "1/5");
         var group = counter.ParentElement!.ParentElement!.ParentElement!;
         group.GetAttribute("style")!.ShouldContain("display:inline-flex");
         group.GetAttribute("style")!.ShouldContain("align-items:center");
@@ -313,7 +313,7 @@ public class ClaimsGridTest : BunitContext
         client.ClaimsInResult = 1;
         var equal = RenderGrid(UgScopeView.Master);
 
-        equal.WaitForAssertion(() => equal.FindAll("span.label").Single(label => label.TextContent.Trim() == "1"));
+        equal.WaitForAssertion(() => equal.FindAll("span.join-badge").Single(label => label.TextContent.Trim() == "1"));
     }
 
     /// <summary>
