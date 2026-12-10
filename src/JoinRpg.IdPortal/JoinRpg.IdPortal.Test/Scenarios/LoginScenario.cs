@@ -41,7 +41,21 @@ public class LoginScenario(IdPortalApplicationFactory factory)
 
         loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         var responseDoc = await loginResponse.AsHtmlDocument();
-        responseDoc.DocumentNode.InnerHtml.ShouldContain("Error", Case.Insensitive);
+        WebUtility.HtmlDecode(responseDoc.DocumentNode.InnerHtml).ShouldContain("Не найден логин или пароль");
+    }
+
+    [Fact]
+    public async Task Login_ShowsStatusMessageFromRedirect()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/Account/Login");
+        // Так IdentityRedirectManager.RedirectToWithStatus передаёт сообщение на следующую страницу
+        request.Headers.Add("Cookie", $"Identity.StatusMessage={Uri.EscapeDataString("Сессия входа истекла")}");
+
+        var response = await client.SendAsync(request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()).ShouldContain("Сессия входа истекла");
     }
 
     [Fact]
@@ -59,5 +73,6 @@ public class LoginScenario(IdPortalApplicationFactory factory)
 
         loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         loginResponse.RequestMessage!.RequestUri!.AbsolutePath.ShouldBe("/Account/Login");
+        WebUtility.HtmlDecode(await loginResponse.Content.ReadAsStringAsync()).ShouldContain("Email ещё не подтверждён");
     }
 }
