@@ -12,7 +12,7 @@ public static class ViewModelBuilders
     {
         return new KogdaIgraCardViewModel(
             game.Id,
-            KogdaIgraUri: new Uri(options.HostName, $"/game/{game.Id.Value}/"),
+            KogdaIgraUri: options.GetGameUri(game.Id),
             Name: game.Name,
             Begin: game.Begin,
             End: game.End,
@@ -24,4 +24,10 @@ public static class ViewModelBuilders
             TelegramChannel: game.TelegramChannel
             );
     }
+
+    public static KogdaIgraShortViewModel ToViewModel(this KogdaIgraGameLink game, KogdaIgraOptions options)
+        => new(game.Id, game.Name, options.GetGameUri(game.Id), Year: null);
+
+    private static Uri GetGameUri(this KogdaIgraOptions options, KogdaIgraIdentification id)
+        => new(options.HostName, $"/game/{id.Value}/");
 }

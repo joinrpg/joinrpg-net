@@ -36,7 +36,8 @@ internal class ProjectListViewService(
                 p.ProjectId,
                 p.ProjectName,
                 lastUpdateDates[p.ProjectId],
-                KiLinks: p.KiLinks?.Select(x => x.ToViewModel(kograIgraOptions.Value)).ToList()
+                KiLinks: p.KiLinks?.Select(x => x.ToViewModel(kograIgraOptions.Value)).ToList(),
+                DeletedKiLinks: [.. p.InactiveKiLinks.Select(x => x.ToViewModel(kograIgraOptions.Value))]
                 ))];
     }
 
