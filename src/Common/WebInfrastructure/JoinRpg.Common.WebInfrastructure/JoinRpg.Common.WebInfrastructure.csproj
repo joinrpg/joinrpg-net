@@ -6,6 +6,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- Пин против уязвимой транзитивной версии из Microsoft.IdentityModel.Tokens (CVE-2026-128145, #6433).
+             Убрать, когда IdentityModel сам потянет исправленную. -->
         <PackageReference Include="Microsoft.Bcl.Cryptography" />
         <PackageReference Include="OpenTelemetry.Api" />
         <PackageReference Include="AWSSDK.S3" />
