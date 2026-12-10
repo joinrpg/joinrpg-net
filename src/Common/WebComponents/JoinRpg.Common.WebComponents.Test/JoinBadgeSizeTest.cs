@@ -9,9 +9,9 @@ public class JoinBadgeSizeTest
 {
     /// <summary>Кегль задаётся абсолютно (px), чтобы бейдж не менял размер от контекста.</summary>
     [Theory]
-    [InlineData(SizeStyleEnum.ExtraSmall, "label-xs")]
-    [InlineData(SizeStyleEnum.Small, "label-sm")]
-    [InlineData(SizeStyleEnum.Large, "label-lg")]
+    [InlineData(SizeStyleEnum.ExtraSmall, "join-badge--xs")]
+    [InlineData(SizeStyleEnum.Small, "join-badge--sm")]
+    [InlineData(SizeStyleEnum.Large, "join-badge--lg")]
     public void Size_IsRenderedAsClass(SizeStyleEnum size, string sizeClass)
     {
         using var ctx = new BunitContext();
@@ -39,6 +39,6 @@ public class JoinBadgeSizeTest
             }
         });
 
-        cut.Find("span").ClassList.ShouldBe(["label", "label-default"]);
+        cut.Find("span").ClassList.ShouldBe(["join-badge", "join-badge--default"]);
     }
 }

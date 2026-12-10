@@ -5,7 +5,7 @@
     return;
 }
 <Tooltip Title="@Title" TooltipContent="@TooltipContent">
-    <span @attributes="@InputAttributes" class="@BootstrapStyle.Build("label", Variation, Size)">
+    <span @attributes="@InputAttributes" class="@JoinBadgeStyle.Build(Variation, Size)">
         @TryGetLabel()
         @Text
         @ChildContent

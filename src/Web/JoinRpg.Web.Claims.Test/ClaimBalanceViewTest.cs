@@ -21,7 +21,7 @@ public class ClaimBalanceViewTest
 
         cut.Markup.ShouldContain("500 / 100");
         cut.Markup.ShouldContain("переплата");
-        cut.Markup.ShouldContain("label-success");
+        cut.Markup.ShouldContain("join-badge--success");
         // В подсказке бейджа — текст без оформления и без id для claim.js
         cut.Markup.ShouldNotContain("id=");
         cut.Markup.ShouldNotContain("price-value");
@@ -34,7 +34,7 @@ public class ClaimBalanceViewTest
 
         var cut = Render(ctx, new ClaimBalance(FeePaid: 0, TotalFee: 1000));
 
-        cut.Markup.ShouldContain("label-danger");
+        cut.Markup.ShouldContain("join-badge--danger");
         cut.Markup.ShouldContain("(не оплачен)");
     }
 }

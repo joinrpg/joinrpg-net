@@ -1,8 +1,8 @@
 /* Базовое оформление бейджа, как у .label в Bootstrap 3: фон (ниже, по вариациям),
-   белый текст, padding, радиус. Без Bootstrap этот класс — единственный источник
-   стилей бейджа. Прежнее правило label{...} никогда не действовало: это селектор
-   элемента <label>, а бейдж рендерится span'ом. */
-.label {
+   белый текст, padding, радиус. Классы собственные (JoinBadgeStyle), поэтому стили
+   Bootstrap и потребителя на бейдж не ложатся — этот класс единственный источник
+   оформления. */
+.join-badge {
   font-size: 0.75em;
   display: inline;
   padding: 0.2em 0.6em 0.3em;
@@ -15,49 +15,54 @@
   border-radius: 0.25em;
 }
 
-/* Цвета вариантов — общая палитра пакета (css/variations.css). Раньше в пакете
-   цветов не было, и бейджи вне Bootstrap оставались бесцветными. */
-.label-default {
+/* Цвета вариантов — общая палитра пакета (css/variations.css). */
+.join-badge--default {
   background-color: var(--join-variation-default-label-bg);
 }
 
-.label-primary {
+.join-badge--primary {
   background-color: var(--join-variation-primary-bg);
 }
 
-.label-success {
+.join-badge--success {
   background-color: var(--join-variation-success-bg);
 }
 
-.label-info {
+.join-badge--info {
   background-color: var(--join-variation-info-bg);
 }
 
-.label-warning {
+.join-badge--warning {
   background-color: var(--join-variation-warning-bg);
 }
 
-.label-danger {
+.join-badge--danger {
   background-color: var(--join-variation-danger-bg);
 }
 
 /* Как в Bootstrap 3: бейдж без содержимого не показывается. */
-.label:empty {
+.join-badge:empty {
   display: none;
 }
 
-/* Размеры: Bootstrap 3 не имеет вариантов размера у .label, классы — свои
-   (BootstrapStyle выдаёт label-xs/label-sm/label-lg). Абсолютные, чтобы бейдж
+/* Как в Bootstrap 3: при печати фон пропадает, рамка оставляет бейдж различимым. */
+@media print {
+  .join-badge {
+    border: 1px solid #000;
+  }
+}
+
+/* Размеры: у .label в Bootstrap 3 их нет, значения свои. Абсолютные, чтобы бейдж
    не менял размер от контекста. Без Size — базовые 0.75em выше. */
-.label-xs {
+.join-badge--xs {
   font-size: 10px;
 }
 
-.label-sm {
+.join-badge--sm {
   font-size: 12px;
 }
 
-.label-lg {
+.join-badge--lg {
   font-size: 18px;
 }
 

@@ -70,7 +70,7 @@ public class ClaimPaymentMethodsButtonTest : BunitContext
             Method("Карта", "https://pay.example.com/1"),
             Method("СБП", "https://pay.example.com/2", isRecommended: true));
 
-        var badge = cut.FindAll("dialog span.label").ShouldHaveSingleItem();
+        var badge = cut.FindAll("dialog span.join-badge").ShouldHaveSingleItem();
         badge.TextContent.ShouldContain("Рекомендуется");
         // Бейдж стоит у рекомендуемого метода, а не у первого по алфавиту
         badge.Parent?.TextContent.ShouldContain("СБП");
