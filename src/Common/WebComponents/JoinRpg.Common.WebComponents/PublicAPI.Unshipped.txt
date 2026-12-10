@@ -81,6 +81,8 @@ JoinRpg.Common.WebComponents.JoinPasswordInput.Name.get -> string?
 JoinRpg.Common.WebComponents.JoinPasswordInput.Name.set -> void
 JoinRpg.Common.WebComponents.JoinPasswordInput.Placeholder.get -> string?
 JoinRpg.Common.WebComponents.JoinPasswordInput.Placeholder.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Purpose.get -> JoinRpg.Common.WebComponents.PasswordPurpose
+JoinRpg.Common.WebComponents.JoinPasswordInput.Purpose.set -> void
 JoinRpg.Common.WebComponents.JoinPasswordInput.Required.get -> bool
 JoinRpg.Common.WebComponents.JoinPasswordInput.Required.set -> void
 JoinRpg.Common.WebComponents.JoinPasswordInput.RequiredMessage.get -> string!
@@ -105,6 +107,9 @@ JoinRpg.Common.WebComponents.JoinTable.TableHeader.get -> Microsoft.AspNetCore.C
 JoinRpg.Common.WebComponents.JoinTable.TableHeader.set -> void
 JoinRpg.Common.WebComponents.JoinTextInput.Type.get -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.JoinTextInput.Type.set -> void
+JoinRpg.Common.WebComponents.PasswordPurpose
+JoinRpg.Common.WebComponents.PasswordPurpose.Current = 0 -> JoinRpg.Common.WebComponents.PasswordPurpose
+JoinRpg.Common.WebComponents.PasswordPurpose.New = 1 -> JoinRpg.Common.WebComponents.PasswordPurpose
 JoinRpg.Common.WebComponents.RegionBadge
 JoinRpg.Common.WebComponents.RegionBadge.Region.get -> JoinRpg.Common.PrimitiveTypes.Region
 JoinRpg.Common.WebComponents.RegionBadge.Region.set -> void

@@ -12,7 +12,8 @@
 ### Добавлено
 - `JoinPasswordInput` — поле пароля. Введённое значение не выводит в HTML (атрибута `value` нет, как у
   `Html.PasswordFor`): после ошибки валидации пароль не попадает в разметку страницы. Пробелы по краям не
-  обрезает. Обязательность, `aria-required`, имя поля и подпись в `FormRowFor` — как у `JoinTextInput`.
+  обрезает. Обязательный параметр `Purpose` (`PasswordPurpose.Current`/`New`) задаёт `autocomplete`
+  (`current-password`/`new-password`). Обязательность, `aria-required`, имя поля и подпись в `FormRowFor` — как у `JoinTextInput`.
   Для пароля используйте его вместо `JoinTextInput`. Ограничение: в интерактивном режиме поле не очистить
   программно — обнуление `Value` не сотрёт набранный текст. ([#6406](https://github.com/joinrpg/joinrpg-net/issues/6406))
 - `JoinEditForm`: параметр `Static` — режим статической SSR-формы: содержимое рендерится без гейта

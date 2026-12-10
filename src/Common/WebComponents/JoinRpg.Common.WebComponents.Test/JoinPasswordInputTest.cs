@@ -85,12 +85,25 @@ public class JoinPasswordInputTest
             .Add(x => x.ValueChanged, _ => { })
             .Add(x => x.ValueExpression, () => model.Password)
             .Add(x => x.Name, "Input.Password")
-            .AddUnmatched("id", "Input.Password")
-            .AddUnmatched("autocomplete", "current-password"));
+            .AddUnmatched("id", "Input.Password"));
 
         var input = cut.Find("input");
         input.GetAttribute("name").ShouldBe("Input.Password");
         input.Id.ShouldBe("Input.Password");
-        input.GetAttribute("autocomplete").ShouldBe("current-password");
+    }
+
+    /// <summary>По назначению браузер решает, подставить сохранённый пароль или предложить новый.</summary>
+    [Theory]
+    [InlineData(PasswordPurpose.Current, "current-password")]
+    [InlineData(PasswordPurpose.New, "new-password")]
+    public void Purpose_SetsAutocomplete(PasswordPurpose purpose, string expected)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinPasswordInput>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Purpose, purpose)
+            .AddUnmatched("autocomplete", "off"));
+
+        cut.Find("input").GetAttribute("autocomplete").ShouldBe(expected);
     }
 }
