@@ -18,7 +18,12 @@
 <div class="row">
     <div class="col-md-8">
         <section>
-            <StatusMessage Message="@errorMessage" />
+            @* Сообщения из cookie после редиректа (например, ошибка входа через соцсеть) *@
+            <StatusMessage />
+            @if (errorMessage is not null)
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
+            }
             <JoinEditForm Static Model="Input" OnValidSubmit="LoginUser" FormName="login">
                 <DataAnnotationsValidator />
                 <h4>Войти по email и паролю</h4>
@@ -52,6 +57,8 @@
 </div>
 
 @code {
+    private const string InvalidLoginMessage = "Не найден логин или пароль";
+
     private string? errorMessage;
 
     [CascadingParameter]
@@ -92,16 +99,20 @@
         }
         else if (result.RequiresTwoFactor)
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = InvalidLoginMessage;
         }
         else if (result.IsLockedOut)
         {
             Logger.LogWarning("User account locked out.");
             RedirectManager.RedirectTo("Account/Lockout");
         }
+        else if (result.IsNotAllowed)
+        {
+            errorMessage = "Email ещё не подтверждён. Перейдите по ссылке из письма или нажмите «Не пришло письмо подтверждения?»";
+        }
         else
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = InvalidLoginMessage;
         }
     }
 

@@ -208,6 +208,7 @@ public class AccountController(
     {
         if (ModelState.IsValid)
         {
+            model.Email = model.Email.Trim();
             var user = await userManager.FindByNameAsync(model.Email);
             if (user == null /*|| !(await UserManager.IsEmailConfirmedAsync(user.Id))*/)
             {
@@ -262,11 +263,12 @@ public class AccountController(
             return View(model);
         }
 
+        model.Email = model.Email.Trim();
         var user = await userManager.FindByNameAsync(model.Email);
         if (user == null)
         {
             ModelState.AddModelError("", "Email не найден");
-            return View();
+            return View(model);
         }
 
         var result =
