@@ -160,6 +160,91 @@ public class JoinTextInputTest
     }
 
     [Fact]
+    public void NotRequired_NoAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p.Add(x => x.Value, ""));
+
+        cut.Find("input").HasAttribute("aria-required").ShouldBeFalse();
+    }
+
+    /// <summary>Диктор не читает data-val-*: обязательность ему сообщает aria-required.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Required_RendersAriaRequired(bool immediate)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Immediate, immediate)
+            .Add(x => x.Required, true));
+
+        cut.Find("input").GetAttribute("aria-required").ShouldBe("true");
+    }
+
+    private class RequiredModel
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Email { get; set; } = "";
+
+        public string Comment { get; set; } = "";
+    }
+
+    [Fact]
+    public void RequiredAttributeOnModel_RendersAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var model = new RequiredModel();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, model.Email)
+            .Add(x => x.ValueChanged, _ => { })
+            .Add(x => x.ValueExpression, () => model.Email));
+
+        var input = cut.Find("input");
+        input.GetAttribute("aria-required").ShouldBe("true");
+        // Клиентскую валидацию [Required] не включает — она по-прежнему по параметру Required.
+        input.HasAttribute("data-val").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void NoRequiredAttributeOnModel_NoAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var model = new RequiredModel();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, model.Comment)
+            .Add(x => x.ValueChanged, _ => { })
+            .Add(x => x.ValueExpression, () => model.Comment));
+
+        cut.Find("input").HasAttribute("aria-required").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ExplicitAriaRequired_Wins()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Required, true)
+            .AddUnmatched("aria-required", "false"));
+
+        cut.Find("input").GetAttribute("aria-required").ShouldBe("false");
+    }
+
+    [Fact]
+    public void Hidden_NoAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTextInput>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Type, TextInputType.Hidden)
+            .Add(x => x.Required, true));
+
+        cut.Find("input").HasAttribute("aria-required").ShouldBeFalse();
+    }
+
+    [Fact]
     public void ExplicitId_IsUsedForDataValmsgFor()
     {
         using var ctx = new BunitContext();
