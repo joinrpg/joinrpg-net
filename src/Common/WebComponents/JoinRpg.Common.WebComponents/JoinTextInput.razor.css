@@ -2,6 +2,7 @@
  * Собственные стили JoinTextInput. Значения перенесены из Bootstrap 3.4.0 (.form-control),
  * чтобы поле в островах выглядело так же, как ручные form-control в cshtml, — но без опоры
  * на классы Bootstrap (по образцу JoinInputNumber.razor.css).
+ * Копия стилей поля — в JoinPasswordInput.razor.css: меняете здесь — поменяйте и там.
  *
  * Классы валидации — замена Bootstrap 3: unobtrusive-валидация (подключена в Portal)
  * пишет сообщение в span[data-valmsg-for], меняя класс field-validation-valid

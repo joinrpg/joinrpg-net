@@ -42,6 +42,8 @@ public class LoginScenario(IdPortalApplicationFactory factory)
         loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         var responseDoc = await loginResponse.AsHtmlDocument();
         WebUtility.HtmlDecode(responseDoc.DocumentNode.InnerHtml).ShouldContain("Не найден логин или пароль");
+        // Введённый пароль не возвращается в HTML формы (#6406)
+        responseDoc.DocumentNode.InnerHtml.ShouldNotContain("WrongPassword!");
     }
 
     [Fact]

@@ -72,6 +72,7 @@ public class FormRowTest
     /// </summary>
     [Theory]
     [InlineData(nameof(JoinTextInput), "INPUT")]
+    [InlineData(nameof(JoinPasswordInput), "INPUT")]
     [InlineData(nameof(JoinTextArea), "TEXTAREA")]
     [InlineData(nameof(JoinMarkdownTextArea), "TEXTAREA")]
     [InlineData(nameof(CheckboxInput), "INPUT")]
@@ -206,6 +207,10 @@ public class FormRowTest
             case nameof(JoinTextInput):
                 builder.OpenComponent<JoinTextInput>(0);
                 builder.AddComponentParameter(1, nameof(JoinTextInput.Value), model.Text);
+                break;
+            case nameof(JoinPasswordInput):
+                builder.OpenComponent<JoinPasswordInput>(0);
+                builder.AddComponentParameter(1, nameof(JoinPasswordInput.Value), model.Text);
                 break;
             case nameof(JoinTextArea):
                 builder.OpenComponent<JoinTextArea>(0);

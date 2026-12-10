@@ -41,10 +41,10 @@
                     <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="username" Placeholder="name@example.com" />
                 </FormRowFor>
                 <FormRowFor For="() => Input.Password">
-                    <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.Password" Trim="false" autocomplete="new-password" />
+                    <JoinPasswordInput @bind-Value="Input.Password" Purpose="PasswordPurpose.New" />
                 </FormRowFor>
                 <FormRowFor For="() => Input.ConfirmPassword">
-                    <JoinTextInput Type="TextInputType.Password" @bind-Value="Input.ConfirmPassword" Trim="false" autocomplete="new-password" />
+                    <JoinPasswordInput @bind-Value="Input.ConfirmPassword" Purpose="PasswordPurpose.New" />
                 </FormRowFor>
                 <FormRowFor For="() => Input.RulesApproved">
                     <CheckboxInput @bind-Value="Input.RulesApproved" />

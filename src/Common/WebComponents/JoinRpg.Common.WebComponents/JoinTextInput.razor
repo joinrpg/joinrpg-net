@@ -1,18 +1,16 @@
-@using System.ComponentModel.DataAnnotations
 @using System.Linq.Expressions
-@using System.Reflection
 @{
     var dataListId = Variants is not null ? variantsListId : null;
 }
 @if (Immediate)
 {
-    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" aria-required="@AriaRequired" @attributes="AdditionalAttributes" />
+    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@requirement.Message" aria-required="@AriaRequired" @attributes="AdditionalAttributes" />
 }
 else
 {
-    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@RequiredMessageValue" aria-required="@AriaRequired" @attributes="AdditionalAttributes" />
+    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" data-val="@ValidationEnabled" data-val-required="@requirement.Message" aria-required="@AriaRequired" @attributes="AdditionalAttributes" />
 }
-@if (IsRequired)
+@if (requirement.IsRequired)
 {
     <span class="field-validation-valid" data-valmsg-for="@(InputName ?? inputId)" data-valmsg-replace="true"></span>
 }
@@ -103,30 +101,19 @@ else
 
     private FieldIdentifier FieldIdentifier { get; set; }
 
-    /// <summary>[Required] на свойстве из <see cref="ValueExpression"/>, если он там есть.</summary>
-    private RequiredAttribute? modelRequired;
-    private string? modelDisplayName;
+    private TextFieldRequirement requirement;
 
-    private bool IsRequired => Required || modelRequired is not null;
-
-    private string? ValidationEnabled => IsRequired ? "true" : null;
-    private string? RequiredMessageValue => IsRequired ? ModelRequiredMessage ?? RequiredMessage : null;
-
-    private string? ModelRequiredMessage =>
-        modelRequired is { ErrorMessage: not null } or { ErrorMessageResourceType: not null }
-            ? modelRequired.FormatErrorMessage(modelDisplayName!)
-            : null;
+    private string? ValidationEnabled => requirement.IsRequired ? "true" : null;
 
     /// <summary>
     /// Обязательность для экранного диктора: <c>data-val-*</c> он не читает.
     /// Нативный <c>required</c> не ставим: браузерная валидация подменила бы русские сообщения.
     /// </summary>
-    private string? AriaRequired => Type != TextInputType.Hidden && IsRequired ? "true" : null;
+    private string? AriaRequired => Type != TextInputType.Hidden && requirement.IsRequired ? "true" : null;
 
     private string TypeAttribute => Type switch
     {
         TextInputType.Email => "email",
-        TextInputType.Password => "password",
         TextInputType.Hidden => "hidden",
         _ => "text",
     };
@@ -154,12 +141,7 @@ else
         {
             FieldIdentifier = FieldIdentifier.Create(ValueExpression);
         }
-        var property = ValueExpression?.AsPropertyAccess();
-        // AllowEmptyStrings: пустая строка проходит серверную валидацию — для текстового поля это не обязательность.
-        modelRequired = property?.GetCustomAttribute<RequiredAttribute>() is { AllowEmptyStrings: false } attribute
-            ? attribute
-            : null;
-        modelDisplayName = property?.GetDisplayName();
+        requirement = TextFieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
     }
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)
