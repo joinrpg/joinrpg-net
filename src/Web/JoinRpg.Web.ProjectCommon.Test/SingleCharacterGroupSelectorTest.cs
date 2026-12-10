@@ -12,7 +12,7 @@ namespace JoinRpg.Web.ProjectCommon.Test;
 /// </summary>
 public class SingleCharacterGroupSelectorTest
 {
-    private const int ProjectId = 1;
+    private static readonly ProjectIdentification ProjectId = new(1);
     private static readonly CharacterGroupIdentification RootGroupId = new(ProjectId, 1);
     private static readonly CharacterGroupIdentification FirstGroupId = new(ProjectId, 10);
     private static readonly CharacterGroupIdentification SecondGroupId = new(ProjectId, 20);

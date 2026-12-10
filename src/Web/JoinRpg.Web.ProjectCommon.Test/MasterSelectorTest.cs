@@ -54,7 +54,7 @@ public class MasterSelectorTest
 
         var cut = ctx.Render<MasterSelector>(p => p
             .AddCascadingValue(editContext)
-            .Add(x => x.ProjectId, 1)
+            .Add(x => x.ProjectId, new ProjectIdentification(1))
             .Add(x => x.MasterIdExpression, () => model.MasterId)
             .Add(x => x.MasterIdChanged, id => model.MasterId = id));
 

@@ -64,7 +64,7 @@
 
     public bool Adding { get; set; }
 
-    private RenderFragment AddRuleForm => @<AddResponsibleMasterRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectId" />;
+    private RenderFragment AddRuleForm => @<AddResponsibleMasterRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectIdentification" />;
 
     protected async override Task OnInitializedAsync()
     {

@@ -16,7 +16,7 @@
 
     [CascadingParameter] public EditContext? EditContext { get; set; }
     [Parameter] public string? Name { get; set; } = null;
-    [Parameter] public int ProjectId { get; set; }
+    [Parameter] [EditorRequired] public ProjectIdentification ProjectId { get; set; }
     [Parameter] public CharacterGroupIdentification? SelectedGroupId { get; set; }
     [Parameter] public EventCallback<CharacterGroupIdentification?> SelectedGroupIdChanged { get; set; }
     /// <summary>Поле модели для одиночного выбора: EditContext узнаёт об изменении по этому выражению.</summary>

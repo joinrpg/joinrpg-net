@@ -34,7 +34,7 @@
             @Html.LabelFor(model => model.ParentCharacterGroupIds, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
                 <component type="typeof(JoinRpg.Web.ProjectCommon.CharacterGroupSelector)"
-                           param-ProjectId="Model.ProjectId"
+                           param-ProjectId="new ProjectIdentification(Model.ProjectId)"
                            param-Name='@("group." + nameof(Model.ParentCharacterGroupIds))'
                            param-IncludeSpecial="false"
                            param-SelectedGroupIds="@Model.ParentCharacterGroupIds"

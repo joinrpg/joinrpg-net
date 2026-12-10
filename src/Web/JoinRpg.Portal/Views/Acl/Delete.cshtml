@@ -33,7 +33,7 @@
                 <div class="col-md-6">
                     <component type="typeof(JoinRpg.Web.ProjectCommon.MasterSelector)"
                       param-Name="nameof(Model.ResponsibleMasterId)"
-                      param-ProjectId="@Model.ProjectId"
+                      param-ProjectId="new ProjectIdentification(Model.ProjectId)"
                       param-IdsToRemove="@(new UserIdentification[] {new UserIdentification(Model.UserId)})"
                       render-mode="Static" />
                     @Html.ValidationMessageFor(model => model.ResponsibleMasterId, "", new { @class = "text-danger" })

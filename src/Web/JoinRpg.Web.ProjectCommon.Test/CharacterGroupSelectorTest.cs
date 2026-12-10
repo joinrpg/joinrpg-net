@@ -12,7 +12,7 @@ namespace JoinRpg.Web.ProjectCommon.Test;
 /// </summary>
 public class CharacterGroupSelectorTest
 {
-    private const int ProjectId = 1;
+    private static readonly ProjectIdentification ProjectId = new(1);
     /// <summary>Корень: как и на сервере, его <c>FullPath</c> пуст — селектор узнаёт его по этому признаку.</summary>
     private static readonly CharacterGroupIdentification RootGroupId = new(ProjectId, 1);
     private static readonly CharacterGroupIdentification FirstGroupId = new(ProjectId, 10);

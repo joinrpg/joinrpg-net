@@ -88,7 +88,7 @@
             <FormRow Label="Привязка к группам">
                 <CharacterGroupSelector
                     Name="TargetGroups"
-                    ProjectId="@Model.ProjectId"
+                    ProjectId="@(new ProjectIdentification(Model.ProjectId))"
                     SelectedGroupIds="@Model.TargetGroups"
                     />
             </FormRow>
