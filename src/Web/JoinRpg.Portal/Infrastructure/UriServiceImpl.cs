@@ -44,12 +44,6 @@ internal class UriServiceImpl(
     IUriLocator<ExpenseCategoryIdentification>,
     IUriLocator<ForumCommentIdentification>,
     IUriLocator<ProjectBadgeTemplateIdentification>,
-    IUriLocator<AccommodationTypeIdentification>,
-    IUriLocator<AccommodationRequestIdentification>,
-    IUriLocator<AccommodationRoomIdentification>,
-    IUriLocator<RoomCategoryIdentification>,
-    IUriLocator<AccommodationInviteIdentification>,
-    IUriLocator<AccommodationGroupIdentification>,
     IUriLocator<MyClaimInProjectIdentification>,
     ICommentUriLocator,
     INotificationEntityLinkRenderer
@@ -168,26 +162,6 @@ internal class UriServiceImpl(
         new(GetUri(target.ThreadId).AbsoluteUri + $"#comment{target.CommentId}");
 
     public Uri GetUri(ProjectBadgeTemplateIdentification target) => badgeTemplateUriLocator.GetEditUri(target);
-
-    // Отдельной страницы у заявки на проживание и у приглашения нет — ведём на список комнат проекта.
-    public Uri GetUri(AccommodationTypeIdentification target) => GetRoomsUri(target.ProjectId);
-
-    public Uri GetUri(AccommodationRequestIdentification target) => GetRoomsUri(target.ProjectId);
-
-    public Uri GetUri(AccommodationRoomIdentification target) => GetRoomsUri(target.ProjectId);
-
-    public Uri GetUri(RoomCategoryIdentification target) => GetRoomsUri(target.ProjectId);
-
-    public Uri GetUri(AccommodationInviteIdentification target) => GetRoomsUri(target.ProjectId);
-
-    public Uri GetUri(AccommodationGroupIdentification target) => target.AsClaimId() switch
-    {
-        { } claimId => claimLocator.GetUri(claimId),
-        null => GetRoomsUri(target.ProjectId),
-    };
-
-    private Uri GetRoomsUri(ProjectIdentification projectId) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("Index", "AccommodationType", new { ProjectId = projectId.Value }));
 
     RenderedEntityLink? INotificationEntityLinkRenderer.RenderEntityLink(IProjectEntityId? entityReference)
     {
