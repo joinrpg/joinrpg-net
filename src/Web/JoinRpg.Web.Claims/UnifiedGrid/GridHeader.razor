@@ -29,16 +29,7 @@
       <label style="display:block;">Статус</label>
       @* Описание статуса — подстрочником в самой выпадашке: подпись видна до выбора, иконка
          с tooltip не нужна. *@
-      <TypedSelector TKey="UgStatusFilterView" TItem="UgStatusFilterView"
-                     Items="statusItems"
-                     KeySelector="@(v => v)"
-                     ToListItem="@(v => TypedSelectList.CreateItem(
-                         Value: v,
-                         Text: v.GetDisplayName(),
-                         Subtext: v.GetDescription() ?? ""))"
-                     SelectedValues="@([StatusFilter])"
-                     SelectedItemsChanged="@OnStatusPicked"
-                     Multiple="false" />
+      <EnumTypedSelector TValue="UgStatusFilterView" Value="StatusFilter" ValueChanged="@OnStatusPicked" />
     </div>
     @if (IsMaster)
     {
@@ -72,9 +63,6 @@
 </div>
 
 @code {
-    /// <summary>Пункты статусов для выпадашки: имя + описание подстрочником.</summary>
-    private static readonly UgStatusFilterView[] statusItems = Enum.GetValues<UgStatusFilterView>();
-
     /// <summary>Имя выбранной группы для сводной строки: селектор отдаёт Dto при выборе пользователем.</summary>
     private string? GroupFilterName;
 
@@ -121,8 +109,8 @@
     /// <summary>Набор фильтров из текущих параметров: каждое событие отправляет его целиком.</summary>
     private UgFilterView CurrentFilter => new(StatusFilter, OnlyWithProblems, GroupFilter, ResponsibleFilter);
 
-    private Task OnStatusPicked(UgStatusFilterView[] picked)
-        => picked.Length == 1 ? Notify(CurrentFilter with { Status = picked[0] }) : Task.CompletedTask;
+    private Task OnStatusPicked(UgStatusFilterView status)
+        => Notify(CurrentFilter with { Status = status });
 
     private Task OnGroupPicked(CharacterGroupIdentification? group)
         => Notify(CurrentFilter with { Group = group });

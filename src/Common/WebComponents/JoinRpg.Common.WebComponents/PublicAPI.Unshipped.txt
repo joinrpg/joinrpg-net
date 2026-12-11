@@ -1,1 +1,15 @@
 #nullable enable
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.EnumTypedSelector() -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Name.get -> string?
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Name.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Value.get -> TValue
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Value.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>?
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueExpression.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Width.get -> string?
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Width.set -> void
+override JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
