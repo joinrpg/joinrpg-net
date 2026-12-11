@@ -106,14 +106,16 @@ jobs:
         run: |
           $ids = git grep -l '<IsPackable>true' -- '*.csproj' |
             ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_).ToLowerInvariant() }
-          $deadline = (Get-Date).AddMinutes(30)
+          # После сбоев публикации на nuget.org индексация занимала около 45 минут.
+          $timeoutMinutes = 90
+          $deadline = (Get-Date).AddMinutes($timeoutMinutes)
           while ($true) {
             $missing = @($ids | Where-Object {
               try { (Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/$_/index.json").versions -notcontains $env:VERSION }
               catch { $true }
             })
             if (-not $missing) { break }
-            if ((Get-Date) -gt $deadline) { throw "За 30 минут в индексе nuget.org не появились: $($missing -join ', ')" }
+            if ((Get-Date) -gt $deadline) { throw "За $timeoutMinutes минут в индексе nuget.org не появились: $($missing -join ', ')" }
             Write-Host "Ждём индекс nuget.org: $($missing -join ', ')"
             Start-Sleep -Seconds 30
           }
