@@ -4,6 +4,8 @@
 
 ## Не выпущено
 
+## 2026.9.884 — 2026-12-11
+
 ### Ломающие изменения
 - `JoinBadge` и `JoinMenuHeader` больше не выдают в разметке классы Bootstrap 3: бейдж рендерится с `join-badge`, `join-badge--{default|primary|success|info|warning|danger}` и `join-badge--{xs|sm|lg}` вместо `label label-*`, заголовок группы меню — с `join-dropdown__header` вместо `dropdown-header`. Оформление целиком в пакете, внешний вид прежний. Переход: если вы переопределяли `.label-*` или `.dropdown-header`, чтобы оформить компоненты пакета, уберите эти правила; если ваши тесты или скрипты искали бейдж по `.label`, ищите по `.join-badge`. ([#6443](https://github.com/joinrpg/joinrpg-net/issues/6443))
 - Удалён устаревший `FormHorizontal` — обёртка без собственных стилей: строка формы (`FormRow`, `FormRowFor`) самодостаточна, её отрицательные margin ±15px и выравнивание подписи вправо (раньше давал `.form-horizontal`) заданы в ней самой. Переход: уберите `<FormHorizontal>` вокруг содержимого формы, само содержимое оставьте как есть; если у вас есть свои стили по классу `join-form-horizontal`, перенесите их на свой контейнер. ([#6145](https://github.com/joinrpg/joinrpg-net/issues/6145), [#6399](https://github.com/joinrpg/joinrpg-net/issues/6399))

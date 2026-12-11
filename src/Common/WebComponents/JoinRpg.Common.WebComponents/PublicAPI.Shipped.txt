@@ -245,10 +245,6 @@ JoinRpg.Common.WebComponents.EventTime
 JoinRpg.Common.WebComponents.EventTime.EventTime() -> void
 JoinRpg.Common.WebComponents.EventTime.Model.get -> System.DateTimeOffset?
 JoinRpg.Common.WebComponents.EventTime.Model.set -> void
-JoinRpg.Common.WebComponents.FormHorizontal
-JoinRpg.Common.WebComponents.FormHorizontal.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.FormHorizontal.ChildContent.set -> void
-JoinRpg.Common.WebComponents.FormHorizontal.FormHorizontal() -> void
 JoinRpg.Common.WebComponents.FormRow
 JoinRpg.Common.WebComponents.FormRow.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 JoinRpg.Common.WebComponents.FormRow.ChildContent.set -> void
@@ -333,16 +329,6 @@ JoinRpg.Common.WebComponents.JoinBadge.TooltipContent.get -> Microsoft.AspNetCor
 JoinRpg.Common.WebComponents.JoinBadge.TooltipContent.set -> void
 JoinRpg.Common.WebComponents.JoinBadge.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
 JoinRpg.Common.WebComponents.JoinBadge.Variation.set -> void
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.EmptyContent.set -> void
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.HeadContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.HeadContent.set -> void
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.ItemTemplate.set -> void
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.Items.set -> void
-JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.JoinBorderedTable() -> void
 JoinRpg.Common.WebComponents.JoinButton
 JoinRpg.Common.WebComponents.JoinButton.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
 JoinRpg.Common.WebComponents.JoinButton.AdditionalAttributes.set -> void
@@ -426,6 +412,10 @@ JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.ChildContent.set -> void
 JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.JoinCollapsePanelGroup() -> void
 JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.Name.get -> string?
 JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.Name.set -> void
+JoinRpg.Common.WebComponents.JoinDescription
+JoinRpg.Common.WebComponents.JoinDescription.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinDescription.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinDescription.JoinDescription() -> void
 JoinRpg.Common.WebComponents.JoinDotsMenu
 JoinRpg.Common.WebComponents.JoinDotsMenu.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
 JoinRpg.Common.WebComponents.JoinDotsMenu.ChildContent.set -> void
@@ -472,6 +462,8 @@ JoinRpg.Common.WebComponents.JoinEditForm.OnSubmit.get -> Microsoft.AspNetCore.C
 JoinRpg.Common.WebComponents.JoinEditForm.OnSubmit.set -> void
 JoinRpg.Common.WebComponents.JoinEditForm.OnValidSubmit.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Forms.EditContext!>
 JoinRpg.Common.WebComponents.JoinEditForm.OnValidSubmit.set -> void
+JoinRpg.Common.WebComponents.JoinEditForm.Static.get -> bool
+JoinRpg.Common.WebComponents.JoinEditForm.Static.set -> void
 JoinRpg.Common.WebComponents.JoinErrorMessage
 JoinRpg.Common.WebComponents.JoinErrorMessage.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 JoinRpg.Common.WebComponents.JoinErrorMessage.ChildContent.set -> void
@@ -625,6 +617,36 @@ JoinRpg.Common.WebComponents.JoinInteractiveGate.ChildContent.set -> void
 JoinRpg.Common.WebComponents.JoinInteractiveGate.JoinInteractiveGate() -> void
 JoinRpg.Common.WebComponents.JoinInteractiveGate.Message.get -> string?
 JoinRpg.Common.WebComponents.JoinInteractiveGate.Message.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.AddForm.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.AddForm.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.Description.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.Description.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.EmptyContent.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.Header.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.HeaderActions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.HeaderActions.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ItemActions.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ItemActions.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ItemContent.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ItemContent.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ItemKey.get -> System.Func<TItem, object!>?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ItemKey.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.Items.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.JoinItemListPanel() -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ReadOnlyReason.get -> string?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.ReadOnlyReason.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.EmptyContent.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>!
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.ItemTemplate.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.Items.set -> void
+JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.JoinItemsTable() -> void
 JoinRpg.Common.WebComponents.JoinLoadingMessage
 JoinRpg.Common.WebComponents.JoinLoadingMessage.JoinLoadingMessage() -> void
 JoinRpg.Common.WebComponents.JoinLoadingMessage.Message.get -> string!
@@ -695,18 +717,26 @@ JoinRpg.Common.WebComponents.JoinPanel.Header.set -> void
 JoinRpg.Common.WebComponents.JoinPanel.JoinPanel() -> void
 JoinRpg.Common.WebComponents.JoinPanel.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
 JoinRpg.Common.WebComponents.JoinPanel.Variation.set -> void
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Body.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Body.set -> void
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Header.set -> void
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.ItemTemplate.set -> void
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Items.set -> void
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.JoinPanelWithList() -> void
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
-JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.Variation.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput
+JoinRpg.Common.WebComponents.JoinPasswordInput.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPasswordInput.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.JoinPasswordInput() -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinPasswordInput.Name.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Placeholder.get -> string?
+JoinRpg.Common.WebComponents.JoinPasswordInput.Placeholder.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Purpose.get -> JoinRpg.Common.WebComponents.PasswordPurpose
+JoinRpg.Common.WebComponents.JoinPasswordInput.Purpose.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinPasswordInput.Required.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinPasswordInput.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Value.get -> string!
+JoinRpg.Common.WebComponents.JoinPasswordInput.Value.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<string!>!>?
+JoinRpg.Common.WebComponents.JoinPasswordInput.ValueExpression.set -> void
 JoinRpg.Common.WebComponents.JoinRpgDatePicker
 JoinRpg.Common.WebComponents.JoinRpgDatePicker.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
 JoinRpg.Common.WebComponents.JoinRpgDatePicker.EditContext.set -> void
@@ -735,14 +765,18 @@ JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueChanged.get -> Microsoft.Asp
 JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueChanged.set -> void
 JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<System.TimeOnly?>!>?
 JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueExpression.set -> void
-JoinRpg.Common.WebComponents.JoinTableSimple
-JoinRpg.Common.WebComponents.JoinTableSimple.JoinTableSimple() -> void
-JoinRpg.Common.WebComponents.JoinTableSimple.Responsive.get -> bool
-JoinRpg.Common.WebComponents.JoinTableSimple.Responsive.set -> void
-JoinRpg.Common.WebComponents.JoinTableSimple.TableBody.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinTableSimple.TableBody.set -> void
-JoinRpg.Common.WebComponents.JoinTableSimple.TableHeader.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinTableSimple.TableHeader.set -> void
+JoinRpg.Common.WebComponents.JoinTable
+JoinRpg.Common.WebComponents.JoinTable.Bordered.get -> bool
+JoinRpg.Common.WebComponents.JoinTable.Bordered.set -> void
+JoinRpg.Common.WebComponents.JoinTable.Hover.get -> bool
+JoinRpg.Common.WebComponents.JoinTable.Hover.set -> void
+JoinRpg.Common.WebComponents.JoinTable.JoinTable() -> void
+JoinRpg.Common.WebComponents.JoinTable.Responsive.get -> bool
+JoinRpg.Common.WebComponents.JoinTable.Responsive.set -> void
+JoinRpg.Common.WebComponents.JoinTable.TableBody.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTable.TableBody.set -> void
+JoinRpg.Common.WebComponents.JoinTable.TableHeader.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTable.TableHeader.set -> void
 JoinRpg.Common.WebComponents.JoinTestComponent
 JoinRpg.Common.WebComponents.JoinTestComponent.JoinTestComponent() -> void
 JoinRpg.Common.WebComponents.JoinTextArea
@@ -783,6 +817,8 @@ JoinRpg.Common.WebComponents.JoinTextInput.RequiredMessage.get -> string!
 JoinRpg.Common.WebComponents.JoinTextInput.RequiredMessage.set -> void
 JoinRpg.Common.WebComponents.JoinTextInput.Trim.get -> bool
 JoinRpg.Common.WebComponents.JoinTextInput.Trim.set -> void
+JoinRpg.Common.WebComponents.JoinTextInput.Type.get -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.JoinTextInput.Type.set -> void
 JoinRpg.Common.WebComponents.JoinTextInput.Value.get -> string!
 JoinRpg.Common.WebComponents.JoinTextInput.Value.set -> void
 JoinRpg.Common.WebComponents.JoinTextInput.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
@@ -816,6 +852,9 @@ JoinRpg.Common.WebComponents.MessageDialogType.Fail = 5 -> JoinRpg.Common.WebCom
 JoinRpg.Common.WebComponents.MessageDialogType.Information = 2 -> JoinRpg.Common.WebComponents.MessageDialogType
 JoinRpg.Common.WebComponents.MessageDialogType.None = 0 -> JoinRpg.Common.WebComponents.MessageDialogType
 JoinRpg.Common.WebComponents.MessageDialogType.Success = 3 -> JoinRpg.Common.WebComponents.MessageDialogType
+JoinRpg.Common.WebComponents.PasswordPurpose
+JoinRpg.Common.WebComponents.PasswordPurpose.Current = 0 -> JoinRpg.Common.WebComponents.PasswordPurpose
+JoinRpg.Common.WebComponents.PasswordPurpose.New = 1 -> JoinRpg.Common.WebComponents.PasswordPurpose
 JoinRpg.Common.WebComponents.PhoneLink
 JoinRpg.Common.WebComponents.PhoneLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.PhoneNumber?
 JoinRpg.Common.WebComponents.PhoneLink.Contact.set -> void
@@ -824,6 +863,15 @@ JoinRpg.Common.WebComponents.PriceElement
 JoinRpg.Common.WebComponents.PriceElement.Price.get -> decimal
 JoinRpg.Common.WebComponents.PriceElement.Price.set -> void
 JoinRpg.Common.WebComponents.PriceElement.PriceElement() -> void
+JoinRpg.Common.WebComponents.RegionBadge
+JoinRpg.Common.WebComponents.RegionBadge.Region.get -> JoinRpg.Common.PrimitiveTypes.Region
+JoinRpg.Common.WebComponents.RegionBadge.Region.set -> void
+JoinRpg.Common.WebComponents.RegionBadge.RegionBadge() -> void
+JoinRpg.Common.WebComponents.RegionBadge.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?
+JoinRpg.Common.WebComponents.RegionBadge.Size.set -> void
+JoinRpg.Common.WebComponents.RegionBadge.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.RegionBadge.Variation.set -> void
+JoinRpg.Common.WebComponents.RegionDisplay
 JoinRpg.Common.WebComponents.SelectorListCache
 JoinRpg.Common.WebComponents.SelectorListCache.Clear() -> void
 JoinRpg.Common.WebComponents.SelectorListCache.Dispose() -> void
@@ -875,6 +923,10 @@ JoinRpg.Common.WebComponents.TelegramLink.Contact.set -> void
 JoinRpg.Common.WebComponents.TelegramLink.Link.get -> string?
 JoinRpg.Common.WebComponents.TelegramLink.Link.set -> void
 JoinRpg.Common.WebComponents.TelegramLink.TelegramLink() -> void
+JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Email = 1 -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Hidden = 2 -> JoinRpg.Common.WebComponents.TextInputType
+JoinRpg.Common.WebComponents.TextInputType.Text = 0 -> JoinRpg.Common.WebComponents.TextInputType
 JoinRpg.Common.WebComponents.TimeZoneList
 JoinRpg.Common.WebComponents.TimeZoneListItem
 JoinRpg.Common.WebComponents.TimeZoneListItem.BaseUtcOffset.get -> System.TimeSpan
@@ -1053,8 +1105,10 @@ override JoinRpg.Common.WebComponents.JoinEditForm.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinFormDialog<TViewModel>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override JoinRpg.Common.WebComponents.JoinIconHtml.GetHashCode() -> int
 override JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.OnAfterRender(bool firstRender) -> void
 override JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinPasswordInput.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinRpgDatePicker.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinRpgTimePicker.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinTextArea.OnInitialized() -> void
@@ -1087,6 +1141,9 @@ static JoinRpg.Common.WebComponents.JoinIconMarkup.BuildAccessibilityAttributes(
 static JoinRpg.Common.WebComponents.JoinIconMarkup.BuildContent(JoinRpg.Common.WebComponents.JoinIconHtml html, string? title) -> string!
 static JoinRpg.Common.WebComponents.JoinIconMarkup.BuildHtml(JoinRpg.Common.WebComponents.JoinIconType icon, JoinRpg.Common.WebComponents.SizeStyleEnum? size = null, string? title = null) -> string!
 static JoinRpg.Common.WebComponents.JoinIconMarkup.Describe(JoinRpg.Common.WebComponents.JoinIconType icon, JoinRpg.Common.WebComponents.SizeStyleEnum? size = null) -> JoinRpg.Common.WebComponents.JoinIconHtml
+static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.MacroRegion macroRegion) -> string!
+static JoinRpg.Common.WebComponents.RegionDisplay.GetName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
+static JoinRpg.Common.WebComponents.RegionDisplay.GetShortName(this JoinRpg.Common.PrimitiveTypes.Region region) -> string!
 static JoinRpg.Common.WebComponents.TimeZoneList.All.get -> System.Collections.Generic.IReadOnlyList<JoinRpg.Common.WebComponents.TimeZoneListItem!>!
 static JoinRpg.Common.WebComponents.TimeZoneList.WithSelected(string? selectedId) -> JoinRpg.Common.WebComponents.TimeZoneListItem![]!
 static JoinRpg.Common.WebComponents.TimeZoneListItem.operator !=(JoinRpg.Common.WebComponents.TimeZoneListItem? left, JoinRpg.Common.WebComponents.TimeZoneListItem? right) -> bool
@@ -1140,7 +1197,6 @@ virtual JoinRpg.Common.WebComponents.UserLinkViewModel.PrintMembers(System.Text.
 ~override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.EnumSelector<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.EventTime.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-~override JoinRpg.Common.WebComponents.FormHorizontal.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.FormRow.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.FormRowFor<T>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.HelpLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -1148,11 +1204,11 @@ virtual JoinRpg.Common.WebComponents.UserLinkViewModel.PrintMembers(System.Text.
 ~override JoinRpg.Common.WebComponents.JoinAlert.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinAvatar.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-~override JoinRpg.Common.WebComponents.JoinBorderedTable<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinButtonGroup.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinCollapsePanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinDescription.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinDotsMenu.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinDropdownButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinEditForm.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -1164,6 +1220,7 @@ virtual JoinRpg.Common.WebComponents.UserLinkViewModel.PrintMembers(System.Text.
 ~override JoinRpg.Common.WebComponents.JoinIconHtml.ToString() -> string
 ~override JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinInteractiveGate.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinLoadingMessage.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinMarkdownTextArea.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinMenuHeader.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -1171,10 +1228,10 @@ virtual JoinRpg.Common.WebComponents.UserLinkViewModel.PrintMembers(System.Text.
 ~override JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinPager.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-~override JoinRpg.Common.WebComponents.JoinPanelWithList<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinPasswordInput.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinRpgDatePicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinRpgTimePicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-~override JoinRpg.Common.WebComponents.JoinTableSimple.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinTable.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinTestComponent.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinTextArea.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinTextInput.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -1182,6 +1239,7 @@ virtual JoinRpg.Common.WebComponents.UserLinkViewModel.PrintMembers(System.Text.
 ~override JoinRpg.Common.WebComponents.LiveJournalLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.PhoneLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.PriceElement.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.RegionBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.SiteBanner.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.SupportInfoPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.TelegramLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

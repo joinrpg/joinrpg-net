@@ -4,6 +4,8 @@
 
 ## Не выпущено
 
+## 2026.9.884 — 2026-12-11
+
 ### Добавлено
 - `AddContinuousJobs()`: хост бесконечных джоб из `AddContinuousJob<T>()` (пакет `JoinRpg.Common.WebInfrastructure.Interfaces`) — запускает их после старта приложения; исключение джобы логирует как Critical и не роняет хост. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
 - `AddJoinWebPlatform` регистрирует health check «Telegram client» через `ITelegramServiceFactory` и `GetMeAsync`: Healthy с username, Degraded при Disabled, Unhealthy при Failure; хост без `AddJoinRpgTelegram` получает Healthy («Not configured»). Тег `ready` не добавляется.

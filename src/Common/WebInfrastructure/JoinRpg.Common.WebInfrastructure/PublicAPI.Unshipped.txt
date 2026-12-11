@@ -1,3 +1,1 @@
 #nullable enable
-JoinRpg.Common.WebInfrastructure.Job.ContinuousJobsRegistration
-static JoinRpg.Common.WebInfrastructure.Job.ContinuousJobsRegistration.AddContinuousJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
