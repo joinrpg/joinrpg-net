@@ -1,1 +1,8 @@
 #nullable enable
+JoinRpg.Common.PrimitiveTypes.DateRange.Contains(System.DateOnly date) -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.DurationDays.get -> int
+JoinRpg.Common.PrimitiveTypes.DateRange.HasEnded(System.DateOnly today) -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.HasStarted(System.DateOnly today) -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.IsSingleDay.get -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.Overlaps(JoinRpg.Common.PrimitiveTypes.DateRange other) -> bool
+static JoinRpg.Common.PrimitiveTypes.DateRange.FromDuration(System.DateOnly begin, int days) -> JoinRpg.Common.PrimitiveTypes.DateRange

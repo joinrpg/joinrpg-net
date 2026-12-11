@@ -46,7 +46,9 @@ string s = email;                                    // неявно в string
 ## Прочее
 
 - `DateRange` — диапазон дат игры; `DateRangeFormatter.FormatDisplay(range, culture)` выводит
-  его («1–5 марта 2026» для `ru-RU`; без `culture` берётся текущая).
+  его («1–5 марта 2026» для `ru-RU`; без `culture` берётся текущая). Обе границы включительно:
+  `DateRange.FromDuration(begin, days)` строит период из начала и длительности, есть `DurationDays`, `IsSingleDay`,
+  `Contains`, `Overlaps`, `HasStarted(today)`, `HasEnded(today)`.
 - `Region`, `MacroRegion` — субрегион и макрорегион КогдаИгры (kogda-igra.ru); числовые значения
   равны id справочника КогдаИгры. `region.ToMacroRegion()` — макрорегион субрегиона,
   `macroRegion.GetRegions()` — все его субрегионы. Имен для показа в пакете нет — они в

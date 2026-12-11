@@ -4,6 +4,11 @@
 
 ## Не выпущено
 
+### Добавлено
+- `DateRange`: `FromDuration(begin, days)` — период из начала и длительности (`days >= 1`), `DurationDays`,
+  `IsSingleDay`, `Contains(date)`, `Overlaps(other)`, `HasStarted(today)`, `HasEnded(today)`. Все границы
+  включительно. ([#6449](https://github.com/joinrpg/joinrpg-net/issues/6449))
+
 ## 2026.9.884 — 2026-12-11
 
 ### Добавлено
