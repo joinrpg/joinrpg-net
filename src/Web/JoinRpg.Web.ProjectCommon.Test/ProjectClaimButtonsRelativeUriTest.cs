@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace JoinRpg.Web.ProjectCommon.Test;
 
 /// <summary>
-/// Клиентский (WASM) <see cref="IProjectUriLocator"/> отдаёт относительные URI, а у них
-/// <see cref="Uri.AbsoluteUri"/> бросает исключение — остров с такой кнопкой падал бы при рендере
-/// молча (сервер отдаёт 200). Кнопки должны принимать оба вида URI.
+/// Кнопки должны принимать и относительные URI (фейки, сторонние реализации <see cref="IProjectUriLocator"/>):
+/// у них <see cref="Uri.AbsoluteUri"/> бросает исключение, и остров падал бы при рендере молча (сервер
+/// отдаёт 200). Раньше относительные URI отдавал клиентский локатор, теперь ссылки всегда абсолютные (ADR032).
 /// </summary>
 public class ProjectClaimButtonsRelativeUriTest
 {

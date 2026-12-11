@@ -222,8 +222,8 @@ SQL-предфильтр (например, по `ResponsibleMasterUserId`), н�
 Новая страница появляется рядом со старыми. Ссылки в UI переводятся сразу на локатор грида:
 `MasterMenu.cshtml`, `Acl/Manage.cshtml`, шапка группы (`DisplayTemplates/CharacterGroupDetailsViewModel.cshtml`),
 `GroupEditMenu.razor`, `GroupReport.razor`, `ICharacterGroupUriLocator.GetClaimListUri`/`GetDiscussingClaimListUri`
-в обеих реализациях (`UriServiceImpl`, `Blazor.Client/UriLocatorExtensions`), а с ними
-`UriLocatorConsistencyTests` и фейки локаторов в тестах. Старый экшен становится 301-редиректом на грид
+в общем `UriLocator` (`JoinRpg.Web.UriLocators`, [ADR032](adr032-single-uri-locator.md)), а с ними
+случаи `UriLocatorRouteTests` и фейки локаторов в тестах. Старый экшен становится 301-редиректом на грид
 с параметрами и пробрасывает `export`, потому что на выгрузки бывают закладки. Каждый такой маршрут
 добавляется в `SmokeExpectations.ExpectedStatus` как `MovedPermanently`.
 

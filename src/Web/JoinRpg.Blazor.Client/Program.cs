@@ -1,4 +1,5 @@
 using JoinRpg.Blazor.Client.ApiClients;
+using JoinRpg.Web.UriLocators;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 namespace JoinRpg.Blazor.Client;
@@ -13,6 +14,7 @@ public class Program
 
         builder.Services.AddTransient<CsrfTokenProvider>();
 
+        builder.Services.AddSingleton<IBaseUriProvider, NavigationManagerBaseUriProvider>();
         builder.Services.AddUriLocator();
 
         _ = builder.Services.AddJoinRpgWebComponents();
