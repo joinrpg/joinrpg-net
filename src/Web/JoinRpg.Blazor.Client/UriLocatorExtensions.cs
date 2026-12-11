@@ -206,27 +206,21 @@ public static class UriLocatorExtensions
         Uri IPlotUriLocator.GetPrintVersionUri(PlotVersionIdentification versionId) =>
             new($"/{versionId.ProjectId.Value}/plots/ShowElementVersion?PlotFolderId={versionId.PlotFolderId.PlotFolderId}&PlotElementId={versionId.PlotElementId.PlotElementId}&Version={versionId.Version}&PrintMode=True", UriKind.Relative);
     }
+    /// <summary>
+    /// Регистрирует один экземпляр локатора по всем интерфейсам-локаторам, которые он реализует, —
+    /// отдельного списка, который можно забыть дополнить, нет.
+    /// </summary>
     public static IServiceCollection AddUriLocator(this IServiceCollection serviceCollection)
     {
         var locator = new UriLocator();
-        return serviceCollection
-            .AddSingleton<IUriLocator<UserLinkViewModel>>(locator)
-            .AddSingleton<IUriLocator<ProjectIdentification>>(locator)
-            .AddSingleton<IUriLocator<ClaimIdentification>>(locator)
-            .AddSingleton<IUriLocator<CharacterLinkSlimViewModel>>(locator)
-            .AddSingleton<IUriLocator<CharacterGroupIdentification>>(locator)
-            .AddSingleton<IUriLocator<PlotFolderIdentification>>(locator)
-            .AddSingleton<IUriLocator<ProjectRolesListIdentification>>(locator)
-            .AddSingleton<ICharacterUriLocator>(locator)
-            .AddSingleton<ICharacterGroupUriLocator>(locator)
-            .AddSingleton<IProjectFieldUriLocator>(locator)
-            .AddSingleton<IScheduleUriLocator>(locator)
-            .AddSingleton<IProjectUriLocator>(locator)
-            .AddSingleton<IPlotUriLocator>(locator)
-            .AddSingleton<IAccommodationUriLocator>(locator)
-            .AddSingleton<IBadgeTemplateUriLocator>(locator)
-            .AddSingleton<IFinanceSettingsUriLocator>(locator)
-            .AddSingleton<IExpensesUriLocator>(locator)
-            ;
+        foreach (var locatorInterface in typeof(UriLocator).GetInterfaces().Where(IsUriLocatorInterface))
+        {
+            _ = serviceCollection.AddSingleton(locatorInterface, locator);
+        }
+        return serviceCollection;
     }
+
+    private static bool IsUriLocatorInterface(Type type)
+        => (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IUriLocator<>))
+            || type.Name.EndsWith("UriLocator", StringComparison.Ordinal);
 }
