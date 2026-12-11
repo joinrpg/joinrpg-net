@@ -2,7 +2,8 @@
 
 ## Статус
 
-Предложено (2026-12-11). Реализуется стеком PR, см. «План».
+Принято (PR 2). Предложено 2026-12-11, реализуется стеком PR, см. «План»: PR 1 (тест маршрутов) и
+PR 2 (общий проект, `IBaseUriProvider`, перенос 18 интерфейсов) сделаны.
 
 ## Контекст
 
@@ -44,13 +45,17 @@ ProjectMasterTools, Finances, Comments), — это первый `Web.*`, кот
 (рефлексией), — отдельного списка, который можно забыть дополнить, нет. Её вызывают и
 `Blazor.Client`, и `Portal`.
 
-Пути пишутся строками:
+Пути пишутся строками, в единой форме:
 
 - **литеральные сегменты пути — в нижнем регистре**, как их отдаёт `LinkGenerator` при
-  `LowercaseUrls = true`. Ключи query, значения и фрагменты (`#comment{id}`, якоря панелей) — в
-  прежнем регистре: `LowercaseQueryStrings` не включён, якоря чувствительны к регистру, а имена
-  ключей грида закреплены ADR027;
-- всё, что не целое число, экранируется `Uri.EscapeDataString`;
+  `LowercaseUrls = true`;
+- **ключи query — ровно как имена параметров action'а или свойств страницы, которые их связывают**,
+  свойства — в camelCase (`characterGroupId`, `hotOnly`, `plotFolderId`, `claimIds`). Если параметр
+  назван иначе, ключ повторяет его как есть: `CharacterController.Create` связывает `charactergroupid`;
+- bool в query — `true`/`false`;
+- всё, что не целое число (токены, `CompressedIntList`, строковые id), экранируется
+  `Uri.EscapeDataString`;
+- фрагменты (`#comment{id}`, якоря панелей) регистрозависимы и пишутся как есть;
 - форма ссылок на персонажа, заявку и группу остаётся той, что разбирает `MasterExportLinks` (DRP).
 
 ### Абсолютные ссылки везде
@@ -121,10 +126,11 @@ ADR026 и remarks `ICommentUriLocator` говорят, что реализаци
   (запятая в `CompressedIntList`, строковый токен).
 - Ключи query, которые связывают кастомные model binder'ы или `[FromQuery(Name = …)]` на свойствах
   вложенных моделей, тест распознаёт приблизительно — такие случаи помечаются в тесте явно.
-- **Меняется форма некоторых серверных ссылок** там, где две реализации расходились. Например,
-  персонаж в публичном JSON ролей (`PublicCharacterJsonBuilder`) был `/{p}/character/{id}/`, станет
-  `/{p}/character/{id}/details` — оба адреса рабочие, `MasterExportLinks` разбирает оба. Каждое
-  такое изменение перечисляется в описании своего PR.
+- **Меняется форма некоторых серверных ссылок** — текст, но не адресат. Например, в PR 2 ключи
+  query переходят на имена параметров (`?PlotFolderId=17` → `?plotFolderId=17`, `PrintMode=True` →
+  `printMode=true`), а запятая в `CompressedIntList` и скобки в id вводной экранируются
+  (`claimIds=75%2C75`). Привязка моделей к регистру ключей и к экранированию нечувствительна, так что
+  старые закладки работают. Каждое такое изменение перечисляется в описании своего PR.
 - `UriLocatorConsistencyTests` больше не нужен; правило «у локатора острова нет клиентской
   реализации — допиши» теряет смысл: реализация одна.
 
@@ -142,7 +148,8 @@ ADR026 и remarks `ICommentUriLocator` говорят, что реализаци
    `JoinRpg.Web.UriLocators` и становится абсолютной, `Portal` вызывает `AddUriLocator()` и убирает
    эти 18 интерфейсов из `UriServiceImpl`; там, где `UriServiceImpl` пользуется ими внутри себя
    (`GetUri(ClaimIdentification)`, `GetUri(ProjectIdentification)`, касты к `IProjectUriLocator` и
-   `IBadgeTemplateUriLocator`), он получает зависимость на `UriLocator`. Тест, что контейнер портала
+   `IBadgeTemplateUriLocator`), он получает зависимость на эти интерфейсы (их отдаёт `UriLocator`). Заодно
+   `UriServiceImpl` берёт базовый адрес из `IBaseUriProvider`, а не считает его сам. Тест, что контейнер портала
    отдаёт `UriLocator`, юнит-тесты `IBaseUriProvider`. Удаляется `UriLocatorConsistencyTests`.
    Обновляются `docs/structure.md`, XML-доки про «две реализации» (`IScheduleUriLocator`,
    `IAccommodationUriLocator`), статус ADR — «Принято».
