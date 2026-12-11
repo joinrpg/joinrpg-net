@@ -1,12 +1,10 @@
 using System.Text.Json;
 using JoinRpg.Common.PrimitiveTypes;
-using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Portal.Controllers;
-using JoinRpg.Web.ProjectCommon;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -136,8 +134,9 @@ public class GameGroupsJsonControllerTest
 
         mock.ReInitProjectInfo();
 
+        var locator = FixedBaseUriProvider.Locator();
         var controller = new GameGroupsJsonController(
-            new PublicCharacterJsonBuilder(new FakeUriLocator(), new FakeUriLocator(), new FakeUriLocator()),
+            new PublicCharacterJsonBuilder(locator, locator, locator),
             new FakeProjectMetadataRepository(mock),
             new FakeCharacterGroupRepository(mock),
             new FakeCharacterInfoRepository(mock),
@@ -178,26 +177,5 @@ public class GameGroupsJsonControllerTest
                 directChildCharactersCount: 0,
                 description: new MarkdownString("Описание группы"),
                 marks: new CreateUpdateMarksInfo(DateTime.UnixEpoch, null, DateTime.UnixEpoch, null));
-    }
-
-    /// <summary>
-    /// Все локаторы в портале реализует один <c>UriServiceImpl</c>, поэтому и фейк общий.
-    /// </summary>
-    private sealed class FakeUriLocator :
-        IUriLocator<CharacterIdentification>,
-        ICharacterUriLocator,
-        IUriLocator<UserLinkViewModel>
-    {
-        public Uri GetUri(CharacterIdentification target) => GetDetailsUri(target);
-
-        public Uri GetDetailsUri(CharacterIdentification characterId) =>
-            new($"https://example.com/{characterId.ProjectId.Value}/character/{characterId.CharacterId}");
-
-        public Uri GetAddClaimUri(CharacterIdentification characterId) =>
-            new($"https://example.com/{characterId.ProjectId.Value}/claim/add/{characterId.CharacterId}");
-
-        public Uri GetEditUri(CharacterIdentification characterId) => throw new NotSupportedException();
-
-        public Uri GetUri(UserLinkViewModel target) => new($"https://example.com/user/{target.UserId?.Value}");
     }
 }

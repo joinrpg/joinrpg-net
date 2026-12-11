@@ -1,36 +1,33 @@
 using System.Linq.Expressions;
 using System.Reflection;
-using JoinRpg.Blazor.Client;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes;
+using JoinRpg.Web.UriLocators;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JoinRpg.Portal.Test.UriRouting;
 
 /// <summary>
-/// Ссылки локаторов проверяются настоящим роутингом портала: URL должен однозначно попадать
-/// в нужный action или страницу с нужными значениями, а фрагмент — совпадать с ожидаемым.
-/// Каждый случай прогоняется против обеих реализаций — клиентской (<see cref="UriLocatorExtensions"/>)
-/// и серверной (<c>UriServiceImpl</c>).
+/// Ссылки общего <see cref="UriLocator"/> проверяются настоящим роутингом портала: URL должен
+/// однозначно попадать в нужный action или страницу с нужными значениями, а фрагмент — совпадать
+/// с ожидаемым (ADR032).
 /// </summary>
 /// <remarks>
+/// <para>
+/// Локатор берётся из контейнера портала — так заодно проверяется, что интерфейс зарегистрирован
+/// и резолвится именно в <see cref="UriLocator"/>.
+/// </para>
+/// <para>
 /// Случаи разложены partial-файлами по областям (<c>UriLocatorRouteTests.Plots.cs</c> и т. п.) —
 /// полями типа <see cref="LocatorCase"/>[]; общий список собирается рефлексией по всем таким полям.
+/// </para>
 /// </remarks>
 public partial class UriLocatorRouteTests(RouteProbeFixture fixture) : IClassFixture<RouteProbeFixture>
 {
-    public enum LocatorImplementation
-    {
-        Client,
-        Server,
-    }
-
-    private static readonly IServiceProvider ClientServices = new ServiceCollection().AddUriLocator().BuildServiceProvider();
-
     /// <summary>
-    /// Пары (случай, реализация), про которые известно, что ссылка неверна. Чинятся в следующих PR ADR032.
+    /// Случаи, про которые известно, что ссылка неверна, с причиной. Чинятся в следующих PR ADR032.
     /// </summary>
-    private static readonly Dictionary<(string CaseName, LocatorImplementation Implementation), string> KnownDiscrepancies = [];
+    private static readonly Dictionary<string, string> KnownDiscrepancies = [];
 
     // Лениво: поля со случаями лежат в других partial-файлах, порядок их инициализации не определён.
     private static readonly Lazy<LocatorCase[]> AllCasesLazy = new(() =>
@@ -41,29 +38,20 @@ public partial class UriLocatorRouteTests(RouteProbeFixture fixture) : IClassFix
 
     private static LocatorCase[] AllCases => AllCasesLazy.Value;
 
-    public static TheoryData<string, LocatorImplementation> CaseNames()
-    {
-        var data = new TheoryData<string, LocatorImplementation>();
-        foreach (var @case in AllCases)
-        {
-            foreach (var implementation in Enum.GetValues<LocatorImplementation>())
-            {
-                data.Add(@case.Name, implementation);
-            }
-        }
-        return data;
-    }
+    public static TheoryData<string> CaseNames() => [.. AllCases.Select(c => c.Name)];
+
+    public static TheoryData<Type> LocatorInterfaces() => [.. UriLocatorRegistration.LocatorInterfaces];
 
     [SkippableTheory]
     [MemberData(nameof(CaseNames))]
-    public async Task LocatorUriShouldResolveToExpectedEndpoint(string caseName, LocatorImplementation implementation)
+    public async Task LocatorUriShouldResolveToExpectedEndpoint(string caseName)
     {
-        Skip.If(KnownDiscrepancies.TryGetValue((caseName, implementation), out var reason), reason);
+        Skip.If(KnownDiscrepancies.TryGetValue(caseName, out var reason), reason);
 
         var @case = AllCases.Single(c => c.Name == caseName);
-        var services = implementation == LocatorImplementation.Client ? ClientServices : fixture.ServerServices;
-        var uri = @case.Invoke(services.GetRequiredService(@case.LocatorType));
+        var uri = @case.Invoke(fixture.ServerServices.GetRequiredService(@case.LocatorType));
 
+        uri.IsAbsoluteUri.ShouldBeTrue();
         var outcome = await fixture.ProbeAsync(uri, @case.HttpMethod);
 
         outcome.ShouldResolveTo(@case.Expected, @case.Values);
@@ -71,13 +59,11 @@ public partial class UriLocatorRouteTests(RouteProbeFixture fixture) : IClassFix
     }
 
     [Fact]
-    public void EveryMethodOfClientLocatorsShouldHaveCase()
+    public void EveryMethodOfLocatorInterfacesShouldHaveCase()
     {
-        // Любой интерфейс-локатор отдаёт тот же экземпляр клиентской реализации.
-        var clientLocator = ClientServices.GetRequiredService<IUriLocator<ProjectIdentification>>();
         var covered = AllCases.Select(c => c.LocatorMethod).ToHashSet();
 
-        var locatorInterfaces = clientLocator.GetType().GetInterfaces().Where(IsUriLocatorInterface).ToList();
+        var locatorInterfaces = typeof(UriLocator).GetInterfaces().Where(IsUriLocatorInterface).ToList();
         var missing = locatorInterfaces
             .SelectMany(type => type.GetMethods())
             .Where(method => !covered.Contains(method))
@@ -87,6 +73,15 @@ public partial class UriLocatorRouteTests(RouteProbeFixture fixture) : IClassFix
         locatorInterfaces.ShouldNotBeEmpty();
         missing.ShouldBeEmpty();
     }
+
+    /// <summary>
+    /// <c>UriServiceImpl</c> регистрируется в Autofac после <c>AddUriLocator()</c>: оставленный у него
+    /// интерфейс молча перекрыл бы общий локатор.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(LocatorInterfaces))]
+    public void PortalContainerShouldResolveLocatorInterfaceToUriLocator(Type locatorInterface)
+        => fixture.ServerServices.GetRequiredService(locatorInterface).ShouldBeOfType<UriLocator>();
 
     [Fact]
     public void CaseNamesShouldBeUnique()
@@ -105,7 +100,7 @@ public partial class UriLocatorRouteTests(RouteProbeFixture fixture) : IClassFix
     {
         var names = AllCases.Select(c => c.Name).ToHashSet();
 
-        KnownDiscrepancies.Keys.Where(key => !names.Contains(key.CaseName)).ShouldBeEmpty();
+        KnownDiscrepancies.Keys.Where(key => !names.Contains(key)).ShouldBeEmpty();
     }
 
     private static bool IsUriLocatorInterface(Type type)

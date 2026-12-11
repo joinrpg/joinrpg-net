@@ -86,7 +86,7 @@ ADR025 для пользователей и проектов, и его же к�
 сверки: у найденной операции заявка известна из базы (`GetOperationsByCommentIds` возвращает
 `ClaimId`), у потерянной — из разрешения (см. «Условия автоматического восстановления»). Там, где
 заявка не определилась, ссылки нет. `IUriLocator<ClaimIdentification>` в решении уже есть
-(`UriServiceImpl.cs:36`, на клиенте — `UriLocatorExtensions.cs:177`).
+(общий `UriLocator` в `JoinRpg.Web.UriLocators`, [ADR032](adr032-single-uri-locator.md)).
 
 ### Условия автоматического восстановления
 

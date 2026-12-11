@@ -1,9 +1,9 @@
 namespace JoinRpg.Web.Schedule;
 
 /// <summary>
-/// Ссылки на страницы расписания проекта. Реализаций две и они независимы — серверная
-/// (<c>UriServiceImpl</c>) через <c>LinkGenerator</c> и клиентская (<c>UriLocatorExtensions</c>)
-/// строкой; что они не разошлись, проверяет <c>UriLocatorConsistencyTests</c>.
+/// Ссылки на страницы расписания проекта. Реализация одна на сервер и WASM — <c>UriLocator</c>
+/// в <c>JoinRpg.Web.UriLocators</c> (ADR032); что ссылки ведут в нужные action'ы, проверяет
+/// <c>UriLocatorRouteTests</c>.
 /// </summary>
 public interface IScheduleUriLocator
 {

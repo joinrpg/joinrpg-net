@@ -39,8 +39,8 @@ public class PublicCharacterJsonBuilderTest
     {
         var json = BuildJson(new UserLinkViewModel(Player), isAvailable: true);
 
-        json.GetProperty("CharacterLink").GetString().ShouldBe("https://example.com/7/character/13");
-        json.GetProperty("ClaimLink").GetString().ShouldBe("https://example.com/7/claim/add/13");
+        json.GetProperty("CharacterLink").GetString().ShouldBe("https://example.com/7/character/13/details");
+        json.GetProperty("ClaimLink").GetString().ShouldBe("https://example.com/7/character/13/apply");
     }
 
     /// <summary>
@@ -107,32 +107,11 @@ public class PublicCharacterJsonBuilderTest
             ActiveClaimsCount = 1,
         };
 
-        var locator = new FakeUriLocator();
+        var locator = FixedBaseUriProvider.Locator();
         var result = new PublicCharacterJsonBuilder(locator, locator, locator).Build(character);
 
         // Те же опции, что и в контроллере: имена свойств в PascalCase.
         var json = JsonSerializer.Serialize(result, new JsonSerializerOptions { PropertyNamingPolicy = null });
         return JsonDocument.Parse(json).RootElement;
-    }
-
-    /// <summary>
-    /// Все локаторы в портале реализует один <c>UriServiceImpl</c>, поэтому и фейк общий.
-    /// </summary>
-    private sealed class FakeUriLocator :
-        IUriLocator<CharacterIdentification>,
-        ICharacterUriLocator,
-        IUriLocator<UserLinkViewModel>
-    {
-        public Uri GetUri(CharacterIdentification target) => GetDetailsUri(target);
-
-        public Uri GetDetailsUri(CharacterIdentification characterId) =>
-            new($"https://example.com/{characterId.ProjectId.Value}/character/{characterId.CharacterId}");
-
-        public Uri GetAddClaimUri(CharacterIdentification characterId) =>
-            new($"https://example.com/{characterId.ProjectId.Value}/claim/add/{characterId.CharacterId}");
-
-        public Uri GetEditUri(CharacterIdentification characterId) => throw new NotSupportedException();
-
-        public Uri GetUri(UserLinkViewModel target) => new($"https://example.com/user/{target.UserId?.Value}");
     }
 }

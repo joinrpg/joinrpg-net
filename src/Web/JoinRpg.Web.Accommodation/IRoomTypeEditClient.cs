@@ -145,9 +145,9 @@ public class RoomCategoryRenameViewModel
 }
 
 /// <summary>
-/// Ссылки на страницы раздела «Поселение». Реализаций две — серверная (<c>UriServiceImpl</c>)
-/// и клиентская (<c>UriLocatorExtensions</c>); что они не разошлись, проверяет
-/// <c>UriLocatorConsistencyTests</c>.
+/// Ссылки на страницы раздела «Поселение». Реализация одна на сервер и WASM — <c>UriLocator</c>
+/// в <c>JoinRpg.Web.UriLocators</c> (ADR032); что ссылки ведут в нужные action'ы, проверяет
+/// <c>UriLocatorRouteTests</c>.
 /// </summary>
 public interface IAccommodationUriLocator
 {

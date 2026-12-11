@@ -15,5 +15,6 @@
     <ProjectReference Include="..\JoinRpg.Web.ProjectCommon\JoinRpg.Web.ProjectCommon.csproj" />
     <ProjectReference Include="..\JoinRpg.Web.ProjectMasterTools\JoinRpg.Web.ProjectMasterTools.csproj" />
     <ProjectReference Include="..\JoinRpg.Web.Schedule\JoinRpg.Web.Schedule.csproj" />
+    <ProjectReference Include="..\JoinRpg.Web.UriLocators\JoinRpg.Web.UriLocators.csproj" />
   </ItemGroup>
 </Project>
