@@ -56,6 +56,7 @@
 - [ADR029: Вводная «сетка ролей»](adr029-roles-grid-plot-element.md)
 - [ADR030: Расходы проекта](adr030-expenses.md)
 - [ADR031: Leader election для фоновых сервисов](adr031-leader-election.md)
+- [ADR032: Единая реализация URI-локаторов, проверенная роутингом](adr032-single-uri-locator.md)
 
 ## Быстрые ссылки
 
