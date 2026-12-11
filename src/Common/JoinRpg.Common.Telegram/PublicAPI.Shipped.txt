@@ -1,1 +1,3 @@
 #nullable enable
+JoinRpg.Common.Telegram.Registration
+static JoinRpg.Common.Telegram.Registration.AddJoinRpgTelegram(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

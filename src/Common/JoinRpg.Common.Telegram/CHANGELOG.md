@@ -4,6 +4,8 @@
 
 ## Не выпущено
 
+## 2026.9.884 — 2026-12-11
+
 ### Добавлено
 - Первый выпуск: `AddJoinRpgTelegram`, фабрика одного default-бота по `botKey`, отправка без собственного retry, bot info, discovery и проверка доступа чатов, явная подготовка Telegram HTML, HTTP/SOCKS proxy, логи и метрики.
 - В DI регистрируются только `ITelegramServiceFactory` и `ITelegramHtmlPreparer`; sender и bot info создаёт фабрика, поэтому выбор бота по `botKey` нельзя обойти прямым внедрением.

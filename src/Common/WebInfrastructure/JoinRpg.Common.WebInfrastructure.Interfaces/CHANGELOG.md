@@ -4,6 +4,8 @@
 
 ## Не выпущено
 
+## 2026.9.884 — 2026-12-11
+
 ### Добавлено
 - Бесконечные джобы: `IContinuousJob` (тело `ExecuteAsync` на всё время жизни хоста), регистрация `AddContinuousJob<TJob>()` (синглтон + маркер `RegisteredContinuousJob`, повторная регистрация падает). Хост — `AddContinuousJobs()` в `JoinRpg.Common.WebInfrastructure`. ([#6387](https://github.com/joinrpg/joinrpg-net/issues/6387))
 

@@ -9,6 +9,8 @@ JoinRpg.Common.WebInfrastructure.HtmlSanitize.IJoinRemoveAllHtmlSanitizer
 JoinRpg.Common.WebInfrastructure.HtmlSanitize.IJoinSimpleHtmlSanitizer
 JoinRpg.Common.WebInfrastructure.HtmlSanitize.IJoinTelegramHtmlSanitizer
 JoinRpg.Common.WebInfrastructure.HtmlSanitize.JoinHtmlSanitizerLocator
+JoinRpg.Common.WebInfrastructure.Job.IContinuousJob
+JoinRpg.Common.WebInfrastructure.Job.IContinuousJob.ExecuteAsync(System.Threading.CancellationToken stoppingToken) -> System.Threading.Tasks.Task!
 JoinRpg.Common.WebInfrastructure.Job.IJob
 JoinRpg.Common.WebInfrastructure.Job.IJob.RunOnce(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 JoinRpg.Common.WebInfrastructure.Job.IJobImpersonator
@@ -43,6 +45,12 @@ JoinRpg.Common.WebInfrastructure.Job.JobsOptions.Disabled.set -> void
 JoinRpg.Common.WebInfrastructure.Job.JobsOptions.GetUnknownNames(System.Collections.Generic.IEnumerable<System.Type!>! knownJobTypes) -> System.Collections.Generic.IReadOnlyCollection<string!>!
 JoinRpg.Common.WebInfrastructure.Job.JobsOptions.IsDisabled(System.Type! jobType) -> bool
 JoinRpg.Common.WebInfrastructure.Job.JobsOptions.JobsOptions() -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.Deconstruct(out System.Type! JobType) -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.JobType.get -> System.Type!
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.JobType.init -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.RegisteredContinuousJob(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob! original) -> void
+JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.RegisteredContinuousJob(System.Type! JobType) -> void
 JoinRpg.Common.WebInfrastructure.Job.RegisteredJob
 JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.Deconstruct(out System.Type! JobType) -> void
 JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.JobType.get -> System.Type!
@@ -70,6 +78,9 @@ const JoinRpg.Common.WebInfrastructure.Job.JobsOptions.SectionName = "DailyJobs"
 override JoinRpg.Common.WebInfrastructure.Job.JobId.Equals(object? obj) -> bool
 override JoinRpg.Common.WebInfrastructure.Job.JobId.GetHashCode() -> int
 override JoinRpg.Common.WebInfrastructure.Job.JobId.ToString() -> string!
+override JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.Equals(object? obj) -> bool
+override JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.GetHashCode() -> int
+override JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.ToString() -> string!
 override JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.Equals(object? obj) -> bool
 override JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.GetHashCode() -> int
 override JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.ToString() -> string!
@@ -79,13 +90,20 @@ static JoinRpg.Common.WebInfrastructure.HtmlSanitize.JoinHtmlSanitizerLocator.Ge
 static JoinRpg.Common.WebInfrastructure.HtmlSanitize.JoinHtmlSanitizerLocator.Initialize(System.Func<JoinRpg.Common.WebInfrastructure.HtmlSanitize.IJoinSimpleHtmlSanitizer!>! simpleSanitizer, System.Func<JoinRpg.Common.WebInfrastructure.HtmlSanitize.IJoinRemoveAllHtmlSanitizer!>! removeAllSanitizer, System.Func<JoinRpg.Common.WebInfrastructure.HtmlSanitize.IJoinTelegramHtmlSanitizer!>! telegramSanitizer) -> void
 static JoinRpg.Common.WebInfrastructure.Job.JobId.operator !=(JoinRpg.Common.WebInfrastructure.Job.JobId? left, JoinRpg.Common.WebInfrastructure.Job.JobId? right) -> bool
 static JoinRpg.Common.WebInfrastructure.Job.JobId.operator ==(JoinRpg.Common.WebInfrastructure.Job.JobId? left, JoinRpg.Common.WebInfrastructure.Job.JobId? right) -> bool
+static JoinRpg.Common.WebInfrastructure.Job.JobRegistration.AddContinuousJob<TJob>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static JoinRpg.Common.WebInfrastructure.Job.JobRegistration.AddJob<TJob>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.operator !=(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? left, JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? right) -> bool
+static JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.operator ==(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? left, JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? right) -> bool
 static JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.operator !=(JoinRpg.Common.WebInfrastructure.Job.RegisteredJob? left, JoinRpg.Common.WebInfrastructure.Job.RegisteredJob? right) -> bool
 static JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.operator ==(JoinRpg.Common.WebInfrastructure.Job.RegisteredJob? left, JoinRpg.Common.WebInfrastructure.Job.RegisteredJob? right) -> bool
 virtual JoinRpg.Common.WebInfrastructure.Job.JobId.<Clone>$() -> JoinRpg.Common.WebInfrastructure.Job.JobId!
 virtual JoinRpg.Common.WebInfrastructure.Job.JobId.EqualityContract.get -> System.Type!
 virtual JoinRpg.Common.WebInfrastructure.Job.JobId.Equals(JoinRpg.Common.WebInfrastructure.Job.JobId? other) -> bool
 virtual JoinRpg.Common.WebInfrastructure.Job.JobId.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.<Clone>$() -> JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob!
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.EqualityContract.get -> System.Type!
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.Equals(JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob? other) -> bool
+virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredContinuousJob.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.<Clone>$() -> JoinRpg.Common.WebInfrastructure.Job.RegisteredJob!
 virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.EqualityContract.get -> System.Type!
 virtual JoinRpg.Common.WebInfrastructure.Job.RegisteredJob.Equals(JoinRpg.Common.WebInfrastructure.Job.RegisteredJob? other) -> bool

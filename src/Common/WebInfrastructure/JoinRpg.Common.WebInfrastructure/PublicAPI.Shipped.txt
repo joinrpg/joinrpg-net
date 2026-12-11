@@ -69,6 +69,7 @@ JoinRpg.Common.WebInfrastructure.HealthCheckMetricsPublisher.PublishAsync(Micros
 JoinRpg.Common.WebInfrastructure.HostRuntimeStartWaiter
 JoinRpg.Common.WebInfrastructure.HtmlSanitizersRegistration
 JoinRpg.Common.WebInfrastructure.Job.BackgroundServiceActivity
+JoinRpg.Common.WebInfrastructure.Job.ContinuousJobsRegistration
 JoinRpg.Common.WebInfrastructure.Job.MidnightJobsRegistration
 JoinRpg.Common.WebInfrastructure.JoinHttpsRedirectionOptions
 JoinRpg.Common.WebInfrastructure.JoinHttpsRedirectionOptions.Enabled.get -> bool
@@ -149,6 +150,7 @@ static JoinRpg.Common.WebInfrastructure.HealthCheckExtensions.AddJoinHealthCheck
 static JoinRpg.Common.WebInfrastructure.HealthCheckExtensions.MapJoinHealthChecks(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints) -> void
 static JoinRpg.Common.WebInfrastructure.HostRuntimeStartWaiter.WaitForAppStartup(this Microsoft.Extensions.Hosting.IHostApplicationLifetime! lifetime, System.Threading.CancellationToken stoppingToken) -> System.Threading.Tasks.Task!
 static JoinRpg.Common.WebInfrastructure.HtmlSanitizersRegistration.AddJoinHtmlSanitizers(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static JoinRpg.Common.WebInfrastructure.Job.ContinuousJobsRegistration.AddContinuousJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static JoinRpg.Common.WebInfrastructure.Job.MidnightJobsRegistration.AddMidnightJobs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static JoinRpg.Common.WebInfrastructure.LeaderElection.LeaderElectedRegistration.AddLeaderElectedHostedService<TService>(this Microsoft.AspNetCore.Builder.WebApplicationBuilder! builder, string? lockKey = null, string! connectionStringName = "DataProtection", System.TimeSpan? retryDelay = null) -> void
 static JoinRpg.Common.WebInfrastructure.LeaderElection.LeaderElectedRegistration.AddLeaderElectedHostedService<TService>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration, string? lockKey = null, string! connectionStringName = "DataProtection", System.TimeSpan? retryDelay = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
