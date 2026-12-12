@@ -14,6 +14,7 @@
 - [Общие шаги для UI-страниц](ui-pages-common.md) — стартовые решения, слои, паттерн Builder
 - [Страницы редактирования](editing-pages-guide.md) — Blazor-острова с мутациями
 - [Страницы просмотра](view-pages-guide.md) — read-only Blazor-острова
+- [Стандарты компонентов WebComponents](../src/Common/WebComponents/JoinRpg.Common.WebComponents/STANDARDS.md) — правила для каждого компонента `JoinRpg.Common.WebComponents`: оформление, API, режимы рендеринга, доступность, тесты
 - [Контроль ленивых загрузок](lazy-loads-baseline.md) — интеграционные тесты ловят N+1 автоматически, как читать и обновлять снапшот
 - [Шрифты](fonts.md) — Roboto лежит в репозитории и раздаётся с нашего сервера, как обновить версию
 - [NuGet-пакеты](nuget-packages.md) — какие пакеты публикуются, кто их подключает, как выходит версия и что обновлять при изменениях
