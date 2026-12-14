@@ -1,0 +1,25 @@
+@using System.ComponentModel.DataAnnotations
+<h3>EnumTypedSelectorDemo</h3>
+
+<p>Значения enum в выпадашке TypedSelector: описание из <code>[Display(Description)]</code> — подстрочником.</p>
+<EnumTypedSelector @bind-Value="selected" />
+<p>Выбрано: @selected</p>
+
+<h4>Width="30em"</h4>
+<EnumTypedSelector @bind-Value="selected" Width="30em" />
+
+@code {
+    private DemoClaimStatus selected = DemoClaimStatus.Active;
+
+    private enum DemoClaimStatus
+    {
+        [Display(Name = "Активные", Description = "Заявки, которые ещё обсуждаются или уже приняты.")]
+        Active,
+
+        [Display(Name = "Принятые", Description = "Игрок участвует в игре.")]
+        Approved,
+
+        [Display(Name = "Отклонённые")]
+        Declined,
+    }
+}

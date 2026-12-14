@@ -1,0 +1,61 @@
+@*
+    Одиночный выбор значения enum на TypedSelector: пункты — все значения, текст — [Display(Name)],
+    подстрочник — [Display(Description)]. Разметка та же, что у TypedSelector: radio с value = имя значения.
+    Для enum без алиасов (одинаковые значения дали бы дубли @key) и не [Flags].
+    Как поле формы — через @bind-Value: ValueExpression даёт имя поля и уведомление EditContext.
+*@
+@using System.Linq.Expressions
+@typeparam TValue where TValue : struct, Enum
+
+<TypedSelector TKey="TValue" TItem="TValue"
+               Name="@EffectiveName"
+               Items="items"
+               KeySelector="@(v => v)"
+               ToListItem="@ToListItem"
+               SelectedValues="@([Value])"
+               SelectedValuesChanged="@OnPicked"
+               Width="@Width"
+               Multiple="false" />
+
+@code {
+    private static readonly TValue[] items = Enum.GetValues<TValue>();
+
+    [CascadingParameter]
+    private EditContext? EditContext { get; set; }
+
+    [Parameter] public TValue Value { get; set; }
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<TValue>>? ValueExpression { get; set; }
+    /// <summary>Имя поля формы. Без него — имя из <see cref="ValueExpression"/>, если оно задано.</summary>
+    [Parameter] public string? Name { get; set; }
+    /// <summary>CSS-ширина, см. <see cref="TypedSelector{TKey, TItem}.Width"/>.</summary>
+    [Parameter] public string? Width { get; set; }
+
+    /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
+    [CascadingParameter]
+    private InputNameScope? NameScope { get; set; }
+
+    private FieldIdentifier fieldIdentifier;
+
+    private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
+
+    protected override void OnParametersSet()
+        => fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
+
+    private static TypedSelectListItem<TValue> ToListItem(TValue value)
+        => TypedSelectList.CreateItem(Value: value, Text: value.GetDisplayName(), Subtext: value.GetDescription() ?? "");
+
+    // Пустого пункта нет, поэтому выбор одиночный всегда содержит ровно одно значение.
+    private async Task OnPicked(TValue[] picked)
+    {
+        if (picked is not [var value])
+        {
+            return;
+        }
+        await ValueChanged.InvokeAsync(value);
+        if (ValueExpression is not null)
+        {
+            EditContext?.NotifyFieldChanged(fieldIdentifier);
+        }
+    }
+}
