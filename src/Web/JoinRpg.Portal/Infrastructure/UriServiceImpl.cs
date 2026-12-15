@@ -1,16 +1,13 @@
 using JoinRpg.DomainTypes.Claims;
-using JoinRpg.DomainTypes.Finances;
 using JoinRpg.DomainTypes.Forums;
 using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.DomainTypes.ProjectMetadata.Badges;
-using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Comments;
 using JoinRpg.Web.ProjectCommon.Projects;
 using JoinRpg.Web.ProjectMasterTools.Badges;
-using JoinRpg.Web.ProjectMasterTools.Finance;
 using JoinRpg.Web.UriLocators;
 
 namespace JoinRpg.Portal.Infrastructure;
@@ -28,6 +25,7 @@ internal class UriServiceImpl(
     LinkGenerator linkGenerator,
     IUriLocator<ClaimIdentification> claimLocator,
     IUriLocator<ProjectIdentification> projectLocator,
+    IUriLocator<FinanceOperationIdentification> financeOperationLocator,
     IProjectUriLocator projectUriLocator,
     IBadgeTemplateUriLocator badgeTemplateUriLocator) : IUriService,
     IUriLocator<ClaimCommentIdentification>,
@@ -36,12 +34,7 @@ internal class UriServiceImpl(
     IUriLocator<PlotVersionIdentification>,
     IUriLocator<ProjectFieldIdentification>,
     IUriLocator<ProjectFieldVariantIdentification>,
-    IUriLocator<PaymentTypeIdentification>,
     IUriLocator<ProjectMasterIdentification>,
-    IUriLocator<FinanceOperationIdentification>,
-    IUriLocator<MoneyTransferIdentification>,
-    IUriLocator<ExpenseIdentification>,
-    IUriLocator<ExpenseCategoryIdentification>,
     IUriLocator<ForumCommentIdentification>,
     IUriLocator<ProjectBadgeTemplateIdentification>,
     IUriLocator<AccommodationTypeIdentification>,
@@ -143,27 +136,6 @@ internal class UriServiceImpl(
     public Uri GetUri(ProjectMasterIdentification target) =>
         new(GetBaseDomain(), linkGenerator.GetPathByAction("Edit", "Acl", new { ProjectId = target.ProjectId.Value, userId = target.UserId }));
 
-    // Отдельной страницы у метода оплаты больше нет — ведём к панели методов на настройках финансов.
-    public Uri GetUri(PaymentTypeIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("Setup", "Finances", new { ProjectId = target.ProjectId.Value }) + $"#{FinancePaymentTypesPanel.AnchorId}");
-
-    public Uri GetUri(FinanceOperationIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("ToFinanceOperation", "DiscussionRedirect",
-            new { ProjectId = target.ProjectId.Value, target.FinanceOperationId }));
-
-    // Отдельной страницы у перевода нет — ведём на сводку по деньгам, где список переводов.
-    public Uri GetUri(MoneyTransferIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("MoneySummary", "Finances", new { ProjectId = target.ProjectId.Value }));
-
-    // Страница расходов проекта появляется в этом же стеке (PR5); пока ссылку на расход
-    // не строит ни один UI, так что битого пути в рантайме не возникнет.
-    public Uri GetUri(ExpenseIdentification target) => GetExpensesUri(target.ProjectId);
-
-    public Uri GetUri(ExpenseCategoryIdentification target) => GetExpensesUri(target.ProjectId);
-
-    private Uri GetExpensesUri(ProjectIdentification projectId) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByPage("/GamePages/Expenses", values: new { ProjectId = projectId.Value }));
-
     public Uri GetUri(ForumCommentIdentification target) =>
         new(GetUri(target.ThreadId).AbsoluteUri + $"#comment{target.CommentId}");
 
@@ -198,7 +170,7 @@ internal class UriServiceImpl(
             ClaimIdentification c => (claimLocator.GetUri(c), "заявка"),
             ForumCommentIdentification c => (GetUri(c), "сообщение на форуме"),
             ForumThreadIdentification t => (GetUri(t), "обсуждение"),
-            FinanceOperationIdentification f => (GetUri(f), "финансовая операция"),
+            FinanceOperationIdentification f => (financeOperationLocator.GetUri(f), "финансовая операция"),
             // Комнаты сознательно без ссылки: отдельной страницы у комнаты нет, а список комнат
             // открыт только мастерам — игрок, тоже получающий уведомление, упрётся в отказ.
             ProjectIdentification p => (projectLocator.GetUri(p), "проект"),

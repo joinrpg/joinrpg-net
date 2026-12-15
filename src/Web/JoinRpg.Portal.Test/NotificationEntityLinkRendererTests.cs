@@ -56,6 +56,20 @@ public class NotificationEntityLinkRendererTests(IntegrationTestPortalFactory fa
     }
 
     [Fact]
+    public void RendersLinkForFinanceOperation()
+    {
+        using var scope = factory.Services.CreateScope();
+        var renderer = Resolve(scope);
+
+        var link = renderer.RenderEntityLink(new FinanceOperationIdentification(new ClaimIdentification(1, 1), 5));
+
+        link.ShouldNotBeNull();
+        link.Markdown.Value.ShouldStartWith("Подробнее: [финансовая операция](http");
+        link.Markdown.Value.ShouldEndWith("/1/goto/finance-operation/5)");
+        link.PlainText.ShouldStartWith("Подробнее: финансовая операция: http");
+    }
+
+    [Fact]
     public void NoLinkForAccommodationRoom()
     {
         using var scope = factory.Services.CreateScope();
