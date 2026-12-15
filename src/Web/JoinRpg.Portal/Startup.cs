@@ -36,6 +36,7 @@ using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Services.Notifications;
 using JoinRpg.Services.Notifications.Senders;
+using JoinRpg.Web.UriLocators;
 using JoinRpg.WebPortal.Managers;
 using JoinRpg.WebPortal.Managers.Drp;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -183,6 +184,13 @@ public class Startup(WebApplicationBuilder builder)
 
         services.AddRazorComponents().AddInteractiveWebAssemblyComponents();
         _ = services.AddJoinRpgWebComponents();
+
+        // Общий локатор ссылок (ADR032). UriServiceImpl регистрируется в Autofac позже и перекрыл бы
+        // эти интерфейсы, поэтому он их не реализует.
+        _ = services
+            .AddHttpContextAccessor()
+            .AddSingleton<IBaseUriProvider, RequestBaseUriProvider>()
+            .AddUriLocator();
     }
 
     /// <summary>

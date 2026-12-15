@@ -94,6 +94,7 @@
 - `JoinRpg.Web.Schedule` — UI расписания мероприятий игры
 - `JoinRpg.Web.ProjectMasterTools` — инструменты мастера игры, разнообразные инструменты, не видные игроку.
 - `JoinRpg.Web.AdminTools` — инструменты администратора платформы
+- `JoinRpg.Web.UriLocators` — единая реализация URI-локаторов (`UriLocator`, partial-файлы по областям) и `IBaseUriProvider` ([ADR032](adr032-single-uri-locator.md)). Ссылки пишутся строками и всегда абсолютные; `AddUriLocator()` вызывают и `Portal`, и `Blazor.Client`, а `IBaseUriProvider` регистрирует хост. Ссылается на `Web.*`, где объявлены интерфейсы локаторов, и ни на что серверное. Новую ссылку острова добавлять сюда вместе со случаем в `UriLocatorRouteTests` (`JoinRpg.Portal.Test/UriRouting`)
 - `JoinRpg.XGameApi.Contract` — DTO-контракты API для интеграции с внешними игровыми системами
 - `JoinRpg.Blazor.Client` — Blazor WebAssembly клиент (в процессе миграции страниц)
 - `JoinRpg.Mcp` — MCP-сервер joinrpg.ru для интеграции с ИИ-инструментами

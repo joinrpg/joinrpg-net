@@ -134,6 +134,8 @@
     <Project Path="src/Web/JoinRpg.Web.ProjectMasterTools.Test/JoinRpg.Web.ProjectMasterTools.Test.csproj" />
     <Project Path="src/Web/JoinRpg.Web.Schedule/JoinRpg.Web.Schedule.csproj" />
     <Project Path="src/Web/JoinRpg.Web.Schedule.Test/JoinRpg.Web.Schedule.Test.csproj" />
+    <Project Path="src/Web/JoinRpg.Web.UriLocators/JoinRpg.Web.UriLocators.csproj" />
+    <Project Path="src/Web/JoinRpg.Web.UriLocators.Test/JoinRpg.Web.UriLocators.Test.csproj" />
     <Project Path="src/Web/JoinRpg.Web.UserProfile/JoinRpg.Web.UserProfile.csproj" />
     <Project Path="src/Web/JoinRpg.Web.UserProfile.Test/JoinRpg.Web.UserProfile.Test.csproj" />
     <Project Path="src/Web/JoinRpg.WebPortal.Managers/JoinRpg.WebPortal.Managers.csproj" />
