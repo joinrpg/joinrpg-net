@@ -12,7 +12,8 @@ internal enum MasterExportLinkKind
 internal record MasterExportLink(MasterExportLinkKind Kind, int ProjectId, int EntityId);
 
 /// <summary>
-/// Разбор ссылок, которые выгрузка пишет через <c>UriServiceImpl</c>: абсолютный URL, домен любой.
+/// Разбор ссылок, которые выгрузка пишет через <c>IUriService</c> (в портале он делегирует общему
+/// <c>UriLocator</c>, ADR032): абсолютный URL, домен любой.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

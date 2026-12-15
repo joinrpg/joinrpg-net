@@ -201,6 +201,8 @@ public class ClaimDiscussionTest : BunitContext
         public Uri GetConcealCommentUri(ProjectIdentification projectId) => new($"https://test/{projectId.Value}/forums/concealcomment");
 
         public Uri GetCommentUri(ProjectIdentification projectId, CommentId commentId) => new($"https://test/{projectId.Value}/comment/{commentId.Value}");
+
+        public Uri GetDiscussionUri(ProjectIdentification projectId, CommentDiscussionId discussionId) => new($"https://test/{projectId.Value}/discussion/{discussionId.Value}");
     }
 
     private sealed class FakeUserLinkLocator : IUriLocator<UserLinkViewModel>

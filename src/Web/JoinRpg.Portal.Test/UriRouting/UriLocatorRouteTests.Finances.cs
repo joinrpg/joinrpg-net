@@ -3,7 +3,9 @@ using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Finances;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Portal.Controllers;
+using JoinRpg.Portal.Controllers.Money;
 using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.Payments;
 using JoinRpg.Web.ProjectMasterTools.Finance;
 using static JoinRpg.Portal.Test.UriRouting.LocatorTestIds;
 
@@ -37,5 +39,32 @@ public partial class UriLocatorRouteTests
         Case<IUriLocator<ExpenseCategoryIdentification>>(l => l.GetUri(new ExpenseCategoryIdentification(ProjectId, 9)),
             ExpectedEndpoint.PageAt("/GamePages/Expenses"),
             new { projectId = 1620 }),
+    ];
+
+    // Адреса возврата из банка: банк возвращает и GET, и POST — у обоих action'ов одно имя.
+    private static readonly LocatorCase[] ClaimPaymentCases =
+    [
+        Case<IClaimPaymentUriLocator>(l => l.GetPaymentSuccessUri(new ClaimIdentification(ProjectId, 4242)),
+            ExpectedEndpoint.ActionOf<PaymentsController>(nameof(PaymentsController.ClaimPaymentSuccess)),
+            new { projectId = 1620, claimId = 4242 },
+            variant: "GET"),
+        Case<IClaimPaymentUriLocator>(l => l.GetPaymentSuccessUri(new ClaimIdentification(ProjectId, 4242)),
+            ExpectedEndpoint.ActionOf<PaymentsController>(nameof(PaymentsController.ClaimPaymentSuccess)),
+            new { projectId = 1620, claimId = 4242 },
+            variant: "POST",
+            method: HttpMethod.Post),
+        Case<IClaimPaymentUriLocator>(l => l.GetPaymentFailUri(new ClaimIdentification(ProjectId, 4242)),
+            ExpectedEndpoint.ActionOf<PaymentsController>(nameof(PaymentsController.ClaimPaymentFail)),
+            new { projectId = 1620, claimId = 4242 },
+            variant: "GET"),
+        Case<IClaimPaymentUriLocator>(l => l.GetPaymentFailUri(new ClaimIdentification(ProjectId, 4242)),
+            ExpectedEndpoint.ActionOf<PaymentsController>(nameof(PaymentsController.ClaimPaymentFail)),
+            new { projectId = 1620, claimId = 4242 },
+            variant: "POST",
+            method: HttpMethod.Post),
+        Case<IClaimPaymentUriLocator>(
+            l => l.GetUpdatePaymentUri(new FinanceOperationIdentification(new ClaimIdentification(ProjectId, 4242), 31337)),
+            ExpectedEndpoint.ActionOf<PaymentsController>(nameof(PaymentsController.UpdateClaimPayment)),
+            new { projectId = 1620, claimId = 4242, orderId = 31337 }),
     ];
 }

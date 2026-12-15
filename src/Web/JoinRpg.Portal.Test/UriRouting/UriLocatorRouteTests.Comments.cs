@@ -37,5 +37,8 @@ public partial class UriLocatorRouteTests
         Case<ICommentUriLocator>(l => l.GetCommentUri(ProjectId, new CommentId(271828)),
             ExpectedEndpoint.ActionOf<DiscussionRedirectController>(nameof(DiscussionRedirectController.ToComment)),
             new { projectId = 1620, commentId = 271828 }),
+        Case<ICommentUriLocator>(l => l.GetDiscussionUri(ProjectId, new CommentDiscussionId(5150)),
+            ExpectedEndpoint.ActionOf<DiscussionRedirectController>(nameof(DiscussionRedirectController.ToDiscussion)),
+            new { projectId = 1620, commentDiscussionId = 5150 }),
     ];
 }

@@ -22,6 +22,9 @@ public partial class UriLocatorRouteTests
 
     private static readonly LocatorCase[] EntityLinkCases =
     [
+        Case<IUriLocator<UserIdentification>>(l => l.GetUri(new UserIdentification(512)),
+            ExpectedEndpoint.ActionOf<UserController>(nameof(UserController.Details)),
+            new { userId = 512 }),
         Case<IUriLocator<UserLinkViewModel>>(l => l.GetUri(new UserLinkViewModel(new UserIdentification(512), "Игрок", ViewMode.Show, null)),
             ExpectedEndpoint.ActionOf<UserController>(nameof(UserController.Details)),
             new { userId = 512 }),

@@ -21,4 +21,10 @@ public interface ICommentUriLocator
 
     /// <summary>Постоянная ссылка на комментарий — переход к нему из любого места.</summary>
     Uri GetCommentUri(ProjectIdentification projectId, CommentId commentId);
+
+    /// <summary>
+    /// Постоянная ссылка на обсуждение: своей страницы у него нет, редирект находит заявку или тему
+    /// форума, где оно лежит.
+    /// </summary>
+    Uri GetDiscussionUri(ProjectIdentification projectId, CommentDiscussionId discussionId);
 }
