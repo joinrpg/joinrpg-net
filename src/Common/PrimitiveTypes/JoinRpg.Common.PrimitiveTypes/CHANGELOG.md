@@ -4,6 +4,8 @@
 
 ## Не выпущено
 
+## 2026.9.895 — 2026-12-15
+
 ### Добавлено
 - `DateRange`: `FromDuration(begin, days)` — период из начала и длительности (`days >= 1`), `DurationDays`,
   `IsSingleDay`, `Contains(date)`, `Overlaps(other)`, `HasStarted(today)`, `HasEnded(today)`. Все границы

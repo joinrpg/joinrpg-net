@@ -26,11 +26,17 @@ JoinRpg.Common.PrimitiveTypes.BornName.Value.init -> void
 JoinRpg.Common.PrimitiveTypes.CountHelper
 JoinRpg.Common.PrimitiveTypes.DateRange
 JoinRpg.Common.PrimitiveTypes.DateRange.Begin.get -> System.DateOnly
+JoinRpg.Common.PrimitiveTypes.DateRange.Contains(System.DateOnly date) -> bool
 JoinRpg.Common.PrimitiveTypes.DateRange.DateRange() -> void
 JoinRpg.Common.PrimitiveTypes.DateRange.DateRange(System.DateOnly Begin, System.DateOnly End) -> void
 JoinRpg.Common.PrimitiveTypes.DateRange.Deconstruct(out System.DateOnly Begin, out System.DateOnly End) -> void
+JoinRpg.Common.PrimitiveTypes.DateRange.DurationDays.get -> int
 JoinRpg.Common.PrimitiveTypes.DateRange.End.get -> System.DateOnly
 JoinRpg.Common.PrimitiveTypes.DateRange.Equals(JoinRpg.Common.PrimitiveTypes.DateRange other) -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.HasEnded(System.DateOnly today) -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.HasStarted(System.DateOnly today) -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.IsSingleDay.get -> bool
+JoinRpg.Common.PrimitiveTypes.DateRange.Overlaps(JoinRpg.Common.PrimitiveTypes.DateRange other) -> bool
 JoinRpg.Common.PrimitiveTypes.DateRangeFormatter
 JoinRpg.Common.PrimitiveTypes.Email
 JoinRpg.Common.PrimitiveTypes.Email.CompareTo(JoinRpg.Common.PrimitiveTypes.Email? other) -> int
@@ -541,6 +547,7 @@ static JoinRpg.Common.PrimitiveTypes.BornName.implicit operator string!(JoinRpg.
 static JoinRpg.Common.PrimitiveTypes.BornName.operator !=(JoinRpg.Common.PrimitiveTypes.BornName? left, JoinRpg.Common.PrimitiveTypes.BornName? right) -> bool
 static JoinRpg.Common.PrimitiveTypes.BornName.operator ==(JoinRpg.Common.PrimitiveTypes.BornName? left, JoinRpg.Common.PrimitiveTypes.BornName? right) -> bool
 static JoinRpg.Common.PrimitiveTypes.CountHelper.DisplayCount(int count, string! single, string! multi1, string! multi2) -> string!
+static JoinRpg.Common.PrimitiveTypes.DateRange.FromDuration(System.DateOnly begin, int days) -> JoinRpg.Common.PrimitiveTypes.DateRange
 static JoinRpg.Common.PrimitiveTypes.DateRange.operator !=(JoinRpg.Common.PrimitiveTypes.DateRange left, JoinRpg.Common.PrimitiveTypes.DateRange right) -> bool
 static JoinRpg.Common.PrimitiveTypes.DateRange.operator ==(JoinRpg.Common.PrimitiveTypes.DateRange left, JoinRpg.Common.PrimitiveTypes.DateRange right) -> bool
 static JoinRpg.Common.PrimitiveTypes.DateRangeFormatter.FormatDisplay(JoinRpg.Common.PrimitiveTypes.DateRange range, System.Globalization.CultureInfo? culture = null, bool hideCurrentYear = false) -> string!
