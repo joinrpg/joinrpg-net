@@ -18,6 +18,12 @@ public partial class UriLocatorRouteTests
         Case<IUriLocator<PlotFolderIdentification>>(l => l.GetUri(PlotFolderId),
             ExpectedEndpoint.ActionOf<PlotController>(nameof(PlotController.Edit)),
             new { projectId = 1620, plotFolderId = 17 }),
+        Case<IUriLocator<PlotElementIdentification>>(l => l.GetUri(PlotElementId),
+            ExpectedEndpoint.ActionOf<PlotController>(nameof(PlotController.EditElement)),
+            new { projectId = 1620, elementId = PlotElementId.ToString() }),
+        Case<IUriLocator<PlotVersionIdentification>>(l => l.GetUri(PlotVersionId),
+            ExpectedEndpoint.ActionOf<PlotController>(nameof(PlotController.ShowElementVersion)),
+            new { projectId = 1620, plotFolderId = 17, plotElementId = 230, version = 4, printMode = (bool?)null }),
 
         Case<IPlotUriLocator>(l => l.GetElementInFolderUri(PlotElementId),
             ExpectedEndpoint.ActionOf<PlotController>(nameof(PlotController.Edit)),

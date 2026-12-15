@@ -14,6 +14,10 @@ public sealed partial class UriLocator :
     IUriLocator<CharacterIdentification>,
     IUriLocator<CharacterGroupIdentification>,
     IUriLocator<ProjectRolesListIdentification>,
+    IUriLocator<ProjectFieldIdentification>,
+    IUriLocator<ProjectFieldVariantIdentification>,
+    IUriLocator<ProjectMasterIdentification>,
+    IUriLocator<MyClaimInProjectIdentification>,
     ICharacterUriLocator,
     ICharacterGroupUriLocator,
     IProjectFieldUriLocator,
@@ -47,6 +51,15 @@ public sealed partial class UriLocator :
 
     Uri IUriLocator<ProjectRolesListIdentification>.GetUri(ProjectRolesListIdentification target)
         => Link($"/{target.ProjectId.Value}/roleslist/{target.ProjectRolesListId}");
+
+    Uri IUriLocator<ProjectFieldIdentification>.GetUri(ProjectFieldIdentification target) => FieldEditUri(target);
+
+    Uri IUriLocator<ProjectFieldVariantIdentification>.GetUri(ProjectFieldVariantIdentification target) => FieldVariantEditUri(target);
+
+    Uri IUriLocator<ProjectMasterIdentification>.GetUri(ProjectMasterIdentification target)
+        => Link($"/{target.ProjectId.Value}/masters/edit?userId={target.UserId}");
+
+    Uri IUriLocator<MyClaimInProjectIdentification>.GetUri(MyClaimInProjectIdentification target) => MyClaimUri(target.ProjectId);
 
     Uri ICharacterUriLocator.GetDetailsUri(CharacterIdentification characterId) => CharacterDetails(characterId);
 
@@ -84,13 +97,17 @@ public sealed partial class UriLocator :
     Uri ICharacterGroupUriLocator.GetAddGroupUri(CharacterGroupIdentification id)
         => Link($"/{id.ProjectId.Value}/roles/{id.CharacterGroupId}/addgroup");
 
-    Uri IProjectFieldUriLocator.GetEditUri(ProjectFieldIdentification fieldId)
+    Uri IProjectFieldUriLocator.GetEditUri(ProjectFieldIdentification fieldId) => FieldEditUri(fieldId);
+
+    private Uri FieldEditUri(ProjectFieldIdentification fieldId)
         => Link($"/{fieldId.ProjectId.Value}/fields/edit?projectFieldId={fieldId.ProjectFieldId}");
 
     Uri IProjectFieldUriLocator.GetCreateVariantUri(ProjectFieldIdentification fieldId)
         => Link($"/{fieldId.ProjectId.Value}/fields/createvalue?projectFieldId={fieldId.ProjectFieldId}");
 
-    Uri IProjectFieldUriLocator.GetEditVariantUri(ProjectFieldVariantIdentification variantId)
+    Uri IProjectFieldUriLocator.GetEditVariantUri(ProjectFieldVariantIdentification variantId) => FieldVariantEditUri(variantId);
+
+    private Uri FieldVariantEditUri(ProjectFieldVariantIdentification variantId)
         => Link($"/{variantId.FieldId.ProjectId.Value}/fields/editvalue?projectFieldId={variantId.FieldId.ProjectFieldId}&valueId={variantId.ProjectFieldVariantId}");
 
     Uri IProjectFieldUriLocator.GetFieldSettingsUri(ProjectIdentification projectId)
@@ -99,7 +116,9 @@ public sealed partial class UriLocator :
     Uri IProjectFieldUriLocator.GetContactSettingsUri(ProjectIdentification projectId)
         => Link($"/{projectId.Value}/project/settings#settings-contacts");
 
-    Uri IProjectUriLocator.GetMyClaimUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/myclaim");
+    Uri IProjectUriLocator.GetMyClaimUri(ProjectIdentification projectId) => MyClaimUri(projectId);
+
+    private Uri MyClaimUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/myclaim");
 
     Uri IProjectUriLocator.GetAddClaimUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/apply");
 
