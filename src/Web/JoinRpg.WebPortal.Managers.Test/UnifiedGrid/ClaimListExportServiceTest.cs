@@ -24,7 +24,7 @@ public class ClaimListExportServiceTest
         var title = ClaimListExportService.BuildTitle(
             new UgFilterView(
                 UgStatusFilterView.Active,
-                OnlyWithProblems: true,
+                Problems: UgProblemFilterView.WithProblems,
                 Group: new CharacterGroupIdentification(Mock.ProjectInfo.ProjectId, Mock.Group.CharacterGroupId),
                 Responsible: new UserIdentification(Mock.Master.UserId)),
             Mock.ProjectInfo);
@@ -32,6 +32,13 @@ public class ClaimListExportServiceTest
         title.ShouldStartWith("Заявки: Активные");
         title.ShouldContain($"группа «{Mock.Group.CharacterGroupName}»");
         title.ShouldContain("ответственный — ");
-        title.ShouldEndWith("только с проблемами");
+        title.ShouldEndWith(", с проблемами");
     }
+
+    [Theory]
+    [InlineData(UgProblemFilterView.Finance, "Заявки: Все, с финансовыми проблемами")]
+    [InlineData(UgProblemFilterView.PlayerToFill, "Заявки: Все, игроку нужно заполнить")]
+    public void TitleDescribesProblemFilter(UgProblemFilterView problems, string expected)
+        => ClaimListExportService.BuildTitle(new UgFilterView(UgStatusFilterView.All, problems), Mock.ProjectInfo)
+            .ShouldBe(expected);
 }

@@ -29,9 +29,9 @@ public enum UgScopeView
 /// <summary>
 /// Фильтр грида. Условия объединяются через «И».
 /// </summary>
-/// <param name="OnlyWithProblems">
-/// Только заявки с проблемами от <see cref="ProblemSeverity.Warning"/> и выше. Действует только в
-/// мастерском скоупе: капитан проблем не видит (ADR027 §1).
+/// <param name="Problems">
+/// Отбор заявок по проблемам (<see cref="UgProblemFilterView"/>). Действует только в мастерском
+/// скоупе: капитан проблем не видит (ADR027 §1).
 /// </param>
 /// <param name="Group">
 /// Только персонажи этой группы и её подгрупп. Действует в обоих скоупах: у капитана пересекается
@@ -43,7 +43,7 @@ public enum UgScopeView
 /// </param>
 public record class UgFilterView(
     UgStatusFilterView Status,
-    bool OnlyWithProblems = false,
+    UgProblemFilterView Problems = UgProblemFilterView.None,
     CharacterGroupIdentification? Group = null,
     UserIdentification? Responsible = null);
 
@@ -55,7 +55,7 @@ public static class UgQueryParameterNames
 {
     public const string Status = "status";
     public const string Page = "page";
-    public const string OnlyWithProblems = "onlyWithProblems";
+    public const string Problems = "problems";
     public const string CharacterGroupId = "characterGroupId";
     public const string ResponsibleMasterId = "responsibleMasterId";
 }

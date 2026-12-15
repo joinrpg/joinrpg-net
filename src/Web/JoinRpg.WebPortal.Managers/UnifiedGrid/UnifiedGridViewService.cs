@@ -5,6 +5,7 @@ using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.DomainTypes.Characters.UnifiedGrid;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces;
@@ -131,7 +132,7 @@ internal class UnifiedGridViewService(
         // Ответственный и проблемы капитану недоступны (ADR027 §1; группа — действует, пересечением
         // с правилами капитана, #6054). Проверяем один раз на входе и падаем, а не молча игнорируем
         // в каждой ветке: тихое игнорирование прячет ошибку вызова.
-        if (scope == UgScopeView.Captain && (filter.Responsible is not null || filter.OnlyWithProblems))
+        if (scope == UgScopeView.Captain && (filter.Responsible is not null || filter.Problems != UgProblemFilterView.None))
         {
             throw new InvalidOperationException(
                 "Фильтры ответственного мастера и проблем доступны только в мастерском скоупе грида (ADR027 §1)");
@@ -156,13 +157,29 @@ internal class UnifiedGridViewService(
 
         Dictionary<ClaimIdentification, IReadOnlyCollection<ClaimProblem>>? problems = null;
         IReadOnlyDictionary<UserIdentification, UserInfo>? players = null;
-        if (filter.OnlyWithProblems)
+        switch (filter.Problems)
         {
-            // Фильтру проблемы нужны по всему результату, а валидатору — профили игроков. Профили
-            // выгрузке тоже пригодятся (ClaimInfo), поэтому запоминаем их для повторного использования.
-            players = await LoadPlayers(rows);
-            problems = Validate(rows, players);
-            rows = KeepClaims(rows, claim => HasWarnings(problems[claim.ClaimId]));
+            case UgProblemFilterView.None:
+                break;
+
+            case UgProblemFilterView.WithProblems or UgProblemFilterView.PlayerToFill:
+                // Фильтру проблемы нужны по всему результату, а валидатору — профили игроков. Профили
+                // выгрузке тоже пригодятся (ClaimInfo), поэтому запоминаем их для повторного использования.
+                players = await LoadPlayers(rows);
+                problems = Validate(rows, players);
+                Func<IReadOnlyCollection<ClaimProblem>, bool> matches = filter.Problems == UgProblemFilterView.WithProblems
+                    ? HasWarnings
+                    : HasPlayerToFill;
+                rows = KeepClaims(rows, claim => matches(problems[claim.ClaimId]));
+                break;
+
+            case UgProblemFilterView.Finance:
+                // Финансам валидатор и профили не нужны: баланс считается по самой заявке (ADR021).
+                rows = KeepClaims(rows, HasFinanceProblem);
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(filter), filter.Problems, null);
         }
 
         return new FilteredGrid(rows, problems, players, projectInfo);
@@ -267,8 +284,12 @@ internal class UnifiedGridViewService(
     /// пропадают.
     /// </summary>
     private static IReadOnlyList<GridRow> KeepClaims(IEnumerable<GridRow> rows, Func<CharacterClaimInfo, bool> predicate)
+        => KeepClaims(rows, (_, claim) => predicate(claim));
+
+    /// <inheritdoc cref="KeepClaims(IEnumerable{GridRow}, Func{CharacterClaimInfo, bool})"/>
+    private static IReadOnlyList<GridRow> KeepClaims(IEnumerable<GridRow> rows, Func<CharacterInfo, CharacterClaimInfo, bool> predicate)
         => [.. rows
-            .Select(row => row with { Claims = [.. row.Claims.Where(predicate)] })
+            .Select(row => row with { Claims = [.. row.Claims.Where(claim => predicate(row.Character, claim))] })
             .Where(row => row.Claims.Count > 0)];
 
 
@@ -311,6 +332,23 @@ internal class UnifiedGridViewService(
     /// <summary>Порог фильтра «есть проблемы» — как у старой страницы «Проблемные».</summary>
     private static bool HasWarnings(IReadOnlyCollection<ClaimProblem> problems)
         => problems.Any(problem => problem.Severity >= ProblemSeverity.Warning);
+
+    /// <summary>
+    /// «Игроку нужно заполнить» — то же, что <see cref="IClaimProblemValidator.ValidatePlayerToFill"/>, но по
+    /// уже посчитанным проблемам (порог <see cref="ProblemSeverity.Hint"/> их не отсекает), без второго вызова валидатора.
+    /// </summary>
+    private static bool HasPlayerToFill(IReadOnlyCollection<ClaimProblem> problems)
+        => problems.Any(problem => problem.BlocksCheckIn && problem.PlayerCanFix);
+
+    /// <summary>
+    /// Финансовая проблема: у принятой заявки долг по взносу (старые «Неоплаченные принятые»), либо
+    /// неактивная заявка — отклонённая, отозванная, в листе ожидания — с уплаченным взносом (старые
+    /// «Оплаченные отклонённые»).
+    /// </summary>
+    private static bool HasFinanceProblem(CharacterInfo character, CharacterClaimInfo claim)
+        => claim.IsApproved
+            ? new ClaimInCharacter(character, claim).CalculateBalance().FeeDue > 0
+            : !claim.IsActive && claim.Finance.FeePaid > 0;
 
     private static UnifiedGridStatus ToDomain(UgStatusFilterView status)
         => status switch
