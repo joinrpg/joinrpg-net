@@ -4,6 +4,9 @@
 
 ## Не выпущено
 
+### Изменено
+- Зависимости пакета: `OpenTelemetry.Api` и `OpenTelemetry.Extensions.Hosting` 1.22.0, `OpenTelemetry.Exporter.Prometheus.AspNetCore` 1.22.0-beta.1 (версия экспортёра держится в паре с ядром, см. #5047). ([#6464](https://github.com/joinrpg/joinrpg-net/pull/6464))
+
 ## 2026.9.884 — 2026-12-11
 
 ### Добавлено
