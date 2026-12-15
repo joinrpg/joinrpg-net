@@ -6,15 +6,23 @@ namespace JoinRpg.Web.UriLocators;
 
 public sealed partial class UriLocator :
     IUriLocator<PlotFolderIdentification>,
+    IUriLocator<PlotElementIdentification>,
+    IUriLocator<PlotVersionIdentification>,
     IPlotUriLocator
 {
     Uri IUriLocator<PlotFolderIdentification>.GetUri(PlotFolderIdentification target)
         => Link($"/{target.ProjectId.Value}/plots/edit?plotFolderId={target.PlotFolderId}");
 
+    Uri IUriLocator<PlotElementIdentification>.GetUri(PlotElementIdentification target) => EditElementUri(target);
+
+    Uri IUriLocator<PlotVersionIdentification>.GetUri(PlotVersionIdentification target) => VersionUri(target, "");
+
     Uri IPlotUriLocator.GetElementInFolderUri(PlotElementIdentification elementId)
         => Link($"/{elementId.ProjectId.Value}/plots/edit?plotFolderId={elementId.PlotFolderId.PlotFolderId}#{PlotElementAnchor.For(elementId)}");
 
-    Uri IPlotUriLocator.GetEditElementUri(PlotElementIdentification elementId)
+    Uri IPlotUriLocator.GetEditElementUri(PlotElementIdentification elementId) => EditElementUri(elementId);
+
+    private Uri EditElementUri(PlotElementIdentification elementId)
         => Link($"/{elementId.ProjectId.Value}/plots/editelement?elementId={Escape(elementId)}");
 
     Uri IPlotUriLocator.GetCopyElementUri(PlotElementIdentification elementId)

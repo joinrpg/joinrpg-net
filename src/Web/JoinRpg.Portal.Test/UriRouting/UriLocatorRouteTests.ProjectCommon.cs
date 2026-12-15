@@ -43,6 +43,18 @@ public partial class UriLocatorRouteTests
         Case<IUriLocator<ProjectRolesListIdentification>>(l => l.GetUri(RolesListId),
             ExpectedEndpoint.PageAt("/GamePages/ProjectRoleListView"),
             new { projectId = 1620, id = 77 }),
+        Case<IUriLocator<ProjectFieldIdentification>>(l => l.GetUri(FieldId),
+            ExpectedEndpoint.ActionOf<GameFieldController>(nameof(GameFieldController.Edit)),
+            new { projectId = 1620, projectFieldId = 7 }),
+        Case<IUriLocator<ProjectFieldVariantIdentification>>(l => l.GetUri(VariantId),
+            ExpectedEndpoint.ActionOf<GameFieldController>(nameof(GameFieldController.EditValue)),
+            new { projectId = 1620, projectFieldId = 7, valueId = 3 }),
+        Case<IUriLocator<ProjectMasterIdentification>>(l => l.GetUri(new ProjectMasterIdentification(ProjectId, 512)),
+            ExpectedEndpoint.ActionOf<AclController>(nameof(AclController.Edit)),
+            new { projectId = 1620, userId = 512 }),
+        Case<IUriLocator<MyClaimInProjectIdentification>>(l => l.GetUri(new MyClaimInProjectIdentification(ProjectId)),
+            ExpectedEndpoint.ActionOf<ClaimController>(nameof(ClaimController.MyClaim)),
+            new { projectId = 1620 }),
     ];
 
     private static readonly LocatorCase[] CharacterCases =

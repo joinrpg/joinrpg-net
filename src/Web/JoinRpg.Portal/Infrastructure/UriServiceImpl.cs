@@ -1,13 +1,10 @@
 using JoinRpg.DomainTypes.Claims;
 using JoinRpg.DomainTypes.Forums;
 using JoinRpg.DomainTypes.Interfaces;
-using JoinRpg.DomainTypes.Plots;
-using JoinRpg.DomainTypes.ProjectMetadata.Badges;
 using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Comments;
 using JoinRpg.Web.ProjectCommon.Projects;
-using JoinRpg.Web.ProjectMasterTools.Badges;
 using JoinRpg.Web.UriLocators;
 
 namespace JoinRpg.Portal.Infrastructure;
@@ -26,18 +23,10 @@ internal class UriServiceImpl(
     IUriLocator<ClaimIdentification> claimLocator,
     IUriLocator<ProjectIdentification> projectLocator,
     IUriLocator<FinanceOperationIdentification> financeOperationLocator,
-    IProjectUriLocator projectUriLocator,
-    IBadgeTemplateUriLocator badgeTemplateUriLocator) : IUriService,
+    IProjectUriLocator projectUriLocator) : IUriService,
     IUriLocator<ClaimCommentIdentification>,
     IUriLocator<ForumThreadIdentification>,
-    IUriLocator<PlotElementIdentification>,
-    IUriLocator<PlotVersionIdentification>,
-    IUriLocator<ProjectFieldIdentification>,
-    IUriLocator<ProjectFieldVariantIdentification>,
-    IUriLocator<ProjectMasterIdentification>,
     IUriLocator<ForumCommentIdentification>,
-    IUriLocator<ProjectBadgeTemplateIdentification>,
-    IUriLocator<MyClaimInProjectIdentification>,
     ICommentUriLocator,
     INotificationEntityLinkRenderer
 {
@@ -97,19 +86,10 @@ internal class UriServiceImpl(
 
     public string Get(ILinkable link) => GetUri(link).AbsoluteUri;
 
-    public Uri GetUri(MyClaimInProjectIdentification target) => projectUriLocator.GetMyClaimUri(target.ProjectId);
-
     public Uri GetUri(ForumThreadIdentification target) => new Uri(GetBaseDomain(), linkGenerator.GetPathByAction("ViewThread", "Forum", new { ProjectId = target.ProjectId.Value, ForumThreadId = target.ThreadId }));
 
     public Uri GetUri(ClaimCommentIdentification target) =>
         new(claimLocator.GetUri(target.ClaimId).AbsoluteUri + $"#comment{target.CommentId}");
-
-    public Uri GetUri(PlotElementIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("EditElement", "Plot", new { ProjectId = target.ProjectId.Value, elementId = target }));
-
-    public Uri GetUri(PlotVersionIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("ShowElementVersion", "Plot",
-            new { ProjectId = target.ProjectId.Value, target.PlotFolderId.PlotFolderId, target.PlotElementId.PlotElementId, Version = target.Version }));
 
     Uri ICommentUriLocator.GetCreateCommentUri(ProjectIdentification projectId) =>
         new(GetBaseDomain(), linkGenerator.GetPathByAction("CreateComment", "Forum", new { ProjectId = projectId.Value }));
@@ -120,20 +100,8 @@ internal class UriServiceImpl(
     Uri ICommentUriLocator.GetCommentUri(ProjectIdentification projectId, CommentId commentId) =>
         GetUri(new Linkable(LinkType.Comment, projectId.Value, commentId.Value.ToString()));
 
-    public Uri GetUri(ProjectFieldIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("Edit", "GameField", new { ProjectId = target.ProjectId.Value, target.ProjectFieldId }));
-
-    public Uri GetUri(ProjectFieldVariantIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("EditValue", "GameField",
-            new { ProjectId = target.ProjectId.Value, target.FieldId.ProjectFieldId, valueId = target.ProjectFieldVariantId }));
-
-    public Uri GetUri(ProjectMasterIdentification target) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("Edit", "Acl", new { ProjectId = target.ProjectId.Value, userId = target.UserId }));
-
     public Uri GetUri(ForumCommentIdentification target) =>
         new(GetUri(target.ThreadId).AbsoluteUri + $"#comment{target.CommentId}");
-
-    public Uri GetUri(ProjectBadgeTemplateIdentification target) => badgeTemplateUriLocator.GetEditUri(target);
 
     RenderedEntityLink? INotificationEntityLinkRenderer.RenderEntityLink(IProjectEntityId? entityReference)
     {
@@ -148,7 +116,7 @@ internal class UriServiceImpl(
             // Комнаты сознательно без ссылки: отдельной страницы у комнаты нет, а список комнат
             // открыт только мастерам — игрок, тоже получающий уведомление, упрётся в отказ.
             ProjectIdentification p => (projectLocator.GetUri(p), "проект"),
-            MyClaimInProjectIdentification m => (GetUri(m), "ваша заявка"),
+            MyClaimInProjectIdentification m => (projectUriLocator.GetMyClaimUri(m.ProjectId), "ваша заявка"),
             _ => (null, null),
         };
 

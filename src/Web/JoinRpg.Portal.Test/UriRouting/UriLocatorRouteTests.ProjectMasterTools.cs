@@ -1,3 +1,4 @@
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.ProjectMetadata.Badges;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Web.ProjectMasterTools.Badges;
@@ -20,6 +21,9 @@ public partial class UriLocatorRouteTests
             ExpectedEndpoint.PageAt("/GamePages/BadgeTemplateEdit"),
             new { projectId = 1620, badgeTemplateId = (int?)null }),
         Case<IBadgeTemplateUriLocator>(l => l.GetEditUri(new ProjectBadgeTemplateIdentification(ProjectId, 7)),
+            ExpectedEndpoint.PageAt("/GamePages/BadgeTemplateEdit"),
+            new { projectId = 1620, badgeTemplateId = 7 }),
+        Case<IUriLocator<ProjectBadgeTemplateIdentification>>(l => l.GetUri(new ProjectBadgeTemplateIdentification(ProjectId, 7)),
             ExpectedEndpoint.PageAt("/GamePages/BadgeTemplateEdit"),
             new { projectId = 1620, badgeTemplateId = 7 }),
     ];
