@@ -663,7 +663,7 @@ public class UnifiedGridViewServiceTest
         => [.. (await GetItems(status, UgScopeView.Master, problems: problems)).SelectMany(item => item.Claims).Select(c => c.ClaimId)];
 
     /// <summary>
-    /// «С финансовыми проблемами» = старые «Неоплаченные принятые» + «Оплаченные отклонённые»: у
+    /// «Финансы» = старые «Неоплаченные принятые» + «Оплаченные отклонённые»: у
     /// принятой заявки долг, у неактивной (отклонённой, отозванной, в листе ожидания) — оплата.
     /// Заявка в обсуждении с оплатой сюда не попадает.
     /// </summary>

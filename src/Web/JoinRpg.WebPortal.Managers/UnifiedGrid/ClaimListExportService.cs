@@ -99,7 +99,7 @@ public class ClaimListExportService(
         }
         if (filter.Problems != UgProblemFilterView.None)
         {
-            parts.Add(filter.Problems.GetDisplayName().ToLowerInvariant());
+            parts.Add(filter.Problems.GetSummaryText());
         }
         return "Заявки: " + string.Join(", ", parts);
     }

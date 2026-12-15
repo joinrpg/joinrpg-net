@@ -145,7 +145,7 @@
                 }
                 if (Problems != UgProblemFilterView.None)
                 {
-                    parts.Add(Problems.GetDisplayName().ToLowerInvariant());
+                    parts.Add(Problems.GetSummaryText());
                 }
             }
             return string.Join(" · ", parts);
