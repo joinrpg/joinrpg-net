@@ -4,6 +4,8 @@
 
 ## Не выпущено
 
+## 2026.9.895 — 2026-12-15
+
 ### Добавлено
 - `EnumTypedSelector<TValue>` — одиночный выбор значения enum в выпадашке `TypedSelector` с описаниями значений подстрочником, через `@bind-Value`; в форме, как остальные поля, берёт имя из привязки и уведомляет `EditContext`. ([#6453](https://github.com/joinrpg/joinrpg-net/issues/6453))
 

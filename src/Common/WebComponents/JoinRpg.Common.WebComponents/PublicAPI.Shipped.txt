@@ -241,6 +241,18 @@ JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueChanged.get -> Mi
 JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueChanged.set -> void
 JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>!
 JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueExpression.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.EnumTypedSelector() -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Name.get -> string?
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Name.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Value.get -> TValue
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Value.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>?
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.ValueExpression.set -> void
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Width.get -> string?
+JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.Width.set -> void
 JoinRpg.Common.WebComponents.EventTime
 JoinRpg.Common.WebComponents.EventTime.EventTime() -> void
 JoinRpg.Common.WebComponents.EventTime.Model.get -> System.DateTimeOffset?
@@ -1097,6 +1109,7 @@ override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.OnInitialized
 override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.EnumSelector<TValue>.OnInitialized() -> void
 override JoinRpg.Common.WebComponents.EnumSelector<TValue>.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.FormRow.OnInitialized() -> void
 override JoinRpg.Common.WebComponents.FormRowFor<T>.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinAdminAuthorizeView.OnParametersSet() -> void
@@ -1196,6 +1209,7 @@ virtual JoinRpg.Common.WebComponents.UserLinkViewModel.PrintMembers(System.Text.
 ~override JoinRpg.Common.WebComponents.EmailLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.EnumSelector<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.EnumTypedSelector<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.EventTime.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.FormRow.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.FormRowFor<T>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
