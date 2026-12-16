@@ -80,6 +80,7 @@ public class ProjectFieldSettingsPanelTest : BunitContext
 
     private sealed class NotUsedLocator : IProjectFieldUriLocator
     {
+        public Uri GetListUri(ProjectIdentification projectId) => throw new NotSupportedException();
         public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();

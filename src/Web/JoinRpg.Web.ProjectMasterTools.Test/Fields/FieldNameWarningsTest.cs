@@ -65,8 +65,33 @@ public class FieldNameWarningsTest : BunitContext
         cut.FindAll(".join-alert").ShouldBeEmpty();
     }
 
+    // Режим Blazor-формы: JS не трогаем, подсказки следуют за параметром Name.
+    [Fact]
+    public void WithoutInputId_DoesNotSubscribe()
+    {
+        JSInterop.Mode = JSRuntimeMode.Strict;
+
+        _ = Render<FieldNameWarnings>(p => p.Add(c => c.ProjectId, ProjectId).Add(c => c.Name, "Квента").Add(c => c.InputId, null));
+
+        JSInterop.Invocations.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void WithoutInputId_WarningsFollowNameParameter()
+    {
+        var cut = Render<FieldNameWarnings>(p => p.Add(c => c.ProjectId, ProjectId).Add(c => c.Name, "Квента").Add(c => c.InputId, null));
+        cut.FindAll(".join-alert").ShouldBeEmpty();
+
+        cut.Render(p => p.Add(c => c.Name, "ФИО"));
+        cut.FindAll(".join-alert").Count.ShouldBe(1);
+
+        cut.Render(p => p.Add(c => c.Name, "Квента"));
+        cut.FindAll(".join-alert").ShouldBeEmpty();
+    }
+
     private class FakeUriLocator : IProjectFieldUriLocator
     {
+        public Uri GetListUri(ProjectIdentification projectId) => throw new NotSupportedException();
         public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
