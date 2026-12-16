@@ -50,9 +50,7 @@
     private ProblemProjectViewModel? projectToClose;
     private AutoConfirmDialog closeDialog = default!;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
-
-    private async Task LoadAsync()
+    protected override async Task OnInitializedAsync()
     {
         try
         {
@@ -79,7 +77,8 @@
             <ItemTemplate>
                 <tr>
                     <td><ProjectLink Model="project" /></td>
-                    <td>@project.LastUpdated</td>
+                    @* Формат явный: культура в WASM не задана, и после гидратации дата сменила бы вид *@
+                    <td>@project.LastUpdated.ToString("dd.MM.yyyy HH:mm")</td>
                     @if (showGameDate)
                     {
                         <td>@(project.KogdaIgraGameDate?.ToString("dd.MM.yyyy") ?? "(нет)")</td>
@@ -92,7 +91,7 @@
                         <JoinButton Label="Закрыть…"
                                     Style="VariationStyleEnum.Danger"
                                     Size="SizeStyleEnum.ExtraSmall"
-                                    OnClick="() => CloseProjectAsync(project)" />
+                                    OnClick="args => CloseProjectAsync(args, project)" />
                     </td>
                 </tr>
             </ItemTemplate>
@@ -101,29 +100,52 @@
             </EmptyContent>
         </JoinItemsTable>;
 
-    private async Task CloseProjectAsync(ProblemProjectViewModel project)
+    private async Task CloseProjectAsync(ButtonClickEventArgs args, ProblemProjectViewModel project)
     {
-        errorMessage = null;
-        projectToClose = project;
-        if (!await closeDialog.ConfirmAsync())
+        try
         {
-            return;
+            errorMessage = null;
+            projectToClose = project;
+            if (await closeDialog.ConfirmAsync())
+            {
+                await DoCloseAsync(project);
+            }
         }
+        finally
+        {
+            // Без этого кнопка осталась бы в прогрессе: после отмены, после ошибки, а строки таблицы
+            // переиспользуются по позиции — и у следующего проекта после успешного закрытия
+            args.ExitProgressState = true;
+        }
+    }
 
+    private async Task DoCloseAsync(ProblemProjectViewModel project)
+    {
         try
         {
             await Client.CloseProject(project.ProjectId);
-            // Закрытый проект пропадает из списка — перечитываем его, страница не перезагружается
-            await LoadAsync();
         }
         catch (ServerProblemException exception)
         {
             errorMessage = $"Не удалось закрыть проект «{project.ProjectName}»: {exception.Message}";
+            return;
         }
         catch (Exception exception)
         {
             Logger.LogError(exception, "Не удалось закрыть проект {ProjectId}", project.ProjectId);
             errorMessage = $"Не удалось закрыть проект «{project.ProjectName}». Обновите страницу и попробуйте ещё раз.";
+            return;
+        }
+
+        try
+        {
+            // Закрытый проект пропадает из списка — перечитываем его, страница не перезагружается
+            model = await Client.GetProblemProjects();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось перечитать список проблемных проектов");
+            errorMessage = $"Проект «{project.ProjectName}» закрыт, но список не обновился. Обновите страницу.";
         }
     }
 }

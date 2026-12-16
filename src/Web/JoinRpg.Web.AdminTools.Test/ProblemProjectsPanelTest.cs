@@ -82,6 +82,60 @@ public class ProblemProjectsPanelTest : BunitContext
         client.Closed.ShouldBeEmpty();
     }
 
+    /// <summary>Кнопка не должна застревать в прогрессе: после отмены тот же проект можно закрыть сразу.</summary>
+    [Fact]
+    public async Task AfterCancel_SameProjectCanBeClosed()
+    {
+        var cut = Render<ProblemProjectsPanel>();
+
+        var cancelling = ClickClose(cut, Stale.ProjectName);
+        await ClickDialogButton(cut, "Отменить");
+        await cancelling;
+
+        var closing = ClickClose(cut, Stale.ProjectName);
+        await ClickDialogButton(cut, "Закрыть проект");
+        await closing;
+
+        client.Closed.ShouldBe([Stale.ProjectId]);
+    }
+
+    /// <summary>
+    /// Строки таблицы переиспользуются по позиции: кнопка следующего проекта, вставшая на место закрытого,
+    /// тоже должна работать.
+    /// </summary>
+    [Fact]
+    public async Task AfterClose_NextProjectInSamePositionCanBeClosed()
+    {
+        var next = Stale with { ProjectId = new ProjectIdentification(3), ProjectName = "Ещё одна брошенная игра" };
+        var twoStale = new FakeProjectAdminClient([], [Stale, next]);
+        Services.AddSingleton<IProjectAdminClient>(twoStale);
+        var cut = Render<ProblemProjectsPanel>();
+
+        var first = ClickClose(cut, Stale.ProjectName);
+        await ClickDialogButton(cut, "Закрыть проект");
+        await first;
+        cut.WaitForAssertion(() => cut.FindAll("tr").ShouldNotContain(r => r.TextContent.Contains(Stale.ProjectName)));
+
+        var second = ClickClose(cut, next.ProjectName);
+        await ClickDialogButton(cut, "Закрыть проект");
+        await second;
+
+        twoStale.Closed.ShouldBe([Stale.ProjectId, next.ProjectId]);
+    }
+
+    [Fact]
+    public async Task ReloadFailureAfterClose_IsShown()
+    {
+        var cut = Render<ProblemProjectsPanel>();
+        client.FailReload = true;
+
+        var closing = ClickClose(cut, Stale.ProjectName);
+        await ClickDialogButton(cut, "Закрыть проект");
+        await closing;
+
+        cut.WaitForAssertion(() => cut.Find("h3").PreviousElementSibling!.TextContent.ShouldContain("список не обновился"));
+    }
+
     [Fact]
     public async Task ServerRefusal_IsShownAboveTable()
     {
@@ -107,9 +161,12 @@ public class ProblemProjectsPanelTest : BunitContext
     {
         public List<ProjectIdentification> Closed { get; } = [];
         public Exception? FailWith { get; set; }
+        public bool FailReload { get; set; }
 
         public Task<ProblemProjectsViewModel> GetProblemProjects()
-            => Task.FromResult(new ProblemProjectsViewModel(
+            => FailReload
+            ? throw new HttpRequestException("Сеть недоступна")
+            : Task.FromResult(new ProblemProjectsViewModel(
                 [.. blocked.Where(p => !Closed.Contains(p.ProjectId))],
                 [.. stale.Where(p => !Closed.Contains(p.ProjectId))]));
 
