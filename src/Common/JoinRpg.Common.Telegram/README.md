@@ -8,6 +8,13 @@
 в runtime, но намеренно не передаёт его compile assets потребителю. Для входящих updates,
 webhook/long polling и Telegram Login Widget этот пакет не предназначен.
 
+Зависимость от Telegram.Bot объявлена точной версией: Telegram.Bot ломает бинарную совместимость
+даже в патч-версиях, и с другой версией пакет падает в runtime с `MissingMethodException`. Не
+подключайте Telegram.Bot в свой проект отдельно другой версией и не обновляйте его в обход пакета:
+новую версию Telegram.Bot приносит обновление `JoinRpg.Common.Telegram`. Если ваш код сам использует
+Telegram.Bot, держите его ровно на той же версии. NU1608 или NU1605 о Telegram.Bot при restore —
+признак рассинхрона.
+
 ## Установка и регистрация
 
 ```
