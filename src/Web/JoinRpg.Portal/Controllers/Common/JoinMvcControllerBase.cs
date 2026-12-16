@@ -2,6 +2,7 @@ using System.Data.Entity.Validation;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.Portal.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JoinRpg.Portal.Controllers.Common;
@@ -87,6 +88,12 @@ public abstract class JoinMvcControllerBase : Controller
             case JoinRpgNameFieldShouldBePublicException _:
                 ModelState.AddModelError("",
                     "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта");
+                return;
+            case JoinRpgFieldSettingsViolationException violation:
+                foreach (var item in violation.Violations)
+                {
+                    ModelState.AddModelError("", FieldSettingsViolationTexts.GetText(item));
+                }
                 return;
             case JoinFieldScheduleShouldBeUniqueException _:
                 ModelState.AddModelError("", "Невозможно добавить второе поле с настройками расписания");

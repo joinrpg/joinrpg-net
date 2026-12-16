@@ -156,26 +156,24 @@ internal class CloneProjectHelper(
         ProjectFieldIdentification? name = null;
         foreach (var field in original.SortedActiveFields)
         {
+            var copy = GetValidSettingsForCopy(field);
             var newId = await fieldSetupService.AddField(
                         new CreateFieldRequest(
                             projectId,
-                            field.Type,
-                            field.Name,
-                            field.Description?.Value ?? "",
-                            field.CanPlayerEdit,
-                            // Поле-имя обязано быть публичным (#965): старые проекты с
-                            // непубличным полем-именем клонируем уже исправленными.
-                            field.CanPlayerView || field.IsName,
-                            field.IsPublic || field.IsName,
-                            field.BoundTo,
-                            field.MandatoryStatus,
+                            copy.Type,
+                            copy.Name,
+                            copy.Description?.Value ?? "",
+                            copy.CanPlayerEdit,
+                            copy.ProjectFieldVisibility,
+                            copy.BoundTo,
+                            copy.MandatoryStatus,
                             [], // Будут скопированы позже, если группы копируются
-                            field.ValidForNpc,
-                            field.IncludeInPrint,
-                            field.ShowOnUnApprovedClaims,
-                            field.Price,
-                            field.MasterDescription?.Value ?? "",
-                            field.ProgrammaticValue)
+                            copy.ValidForNpc,
+                            copy.IncludeInPrint,
+                            copy.ShowOnUnApprovedClaims,
+                            copy.Price,
+                            copy.MasterDescription?.Value ?? "",
+                            copy.ProgrammaticValue)
                         );
 
             FieldMapping.Add(field.Id, newId);
@@ -229,6 +227,28 @@ internal class CloneProjectHelper(
         }
     }
 
+    /// <summary>
+    /// Настройки копии поля. Флаги исходного поля могли сохраниться до того, как сервис стал проверять
+    /// перекрёстные правила (<see cref="FieldSettingsRules"/>), и с ними копирование упало бы. Поэтому
+    /// копию сразу заводим исправленной — так же, как поле-имя.
+    /// </summary>
+    /// <returns>
+    /// Исходное поле с исправленными настройками — из него собирается запрос на создание копии.
+    /// Значения (<see cref="ProjectFieldInfo.Variants"/>) остаются исходными, включая неактивные.
+    /// </returns>
+    internal static ProjectFieldInfo GetValidSettingsForCopy(ProjectFieldInfo field)
+    {
+        // Поле-имя обязано быть публичным (#965): старые проекты с
+        // непубличным полем-именем клонируем уже исправленными.
+        var copy = field.IsName ? field with { ProjectFieldVisibility = ProjectFieldVisibility.Public } : field;
+        // Копируются только активные значения, и копия будет влиять на взнос, только если платное есть среди них.
+        // Их цены копия получит позже, при создании значений, а правило о взносе проверит уже
+        // UpdateFieldParams из FixupConditionalFields — тоже по одним активным.
+        var copyHasPrice = field.HasPrice
+            && (field.SupportsPricingOnField || field.Variants.Any(v => v.IsActive && v.Price != 0));
+        return FieldSettingsRules.MakeValid(copy, copyHasPrice);
+    }
+
     private async Task FixupConditionalFields()
     {
         var info = await projectMetadataRepository.GetProjectMetadata(projectId, ignoreCache: true);
@@ -251,8 +271,7 @@ internal class CloneProjectHelper(
                 newField.Name,
                 newField.Description?.Value ?? "",
                 newField.CanPlayerEdit,
-                newField.CanPlayerView,
-                newField.IsPublic,
+                newField.ProjectFieldVisibility,
                 newField.MandatoryStatus,
                 mapped,
                 newField.ValidForNpc,

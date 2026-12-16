@@ -1,5 +1,6 @@
 using System.Text.Json;
 using JoinRpg.DataModel;
+using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
@@ -187,6 +188,36 @@ public class WebApiExceptionHandlerTest
         WebApiExceptionHandler.IsExpectedRefusal(exception).ShouldBeTrue();
         httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
         problem.GetProperty("title").GetString().ShouldBe("Невозможно удалить поле, потому что оно привязано к имени персонажа");
+    }
+
+    // Перекрёстные правила настроек поля проверяет сервис — остров настройки поля показывает их текстом
+    [Fact]
+    public async Task FieldSettingsViolation_InWebApi_ReturnsConflictWithAllReasons()
+    {
+        var httpContext = CreateHttpContext("/webapi/1611/fields/UpdateField");
+        var exception = new JoinRpgFieldSettingsViolationException(
+            new MockedProject().AddField(f => f.FieldName = "Скрытое поле"),
+            [FieldSettingsViolation.PrintedFieldHiddenFromPlayer, FieldSettingsViolation.ClaimFieldValidForNpc]);
+
+        var (handled, problem) = await Handle(httpContext, exception);
+
+        handled.ShouldBeTrue();
+        WebApiExceptionHandler.IsExpectedRefusal(exception).ShouldBeTrue();
+        httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
+        problem.GetProperty("title").GetString().ShouldBe(
+            "Невозможно включить в распечатки поле, скрытое от игрока. Невозможно разрешить NPC поля, связанные с заявкой.");
+    }
+
+    /// <summary>
+    /// Каждое нарушение объясняется пользователю — новое значение enum без текста уронит запрос 500-й.
+    /// </summary>
+    [Fact]
+    public void FieldSettingsViolation_EveryValueHasText()
+    {
+        foreach (var violation in Enum.GetValues<FieldSettingsViolation>())
+        {
+            FieldSettingsViolationTexts.GetText(violation).ShouldNotBeNullOrWhiteSpace();
+        }
     }
 
     [Fact]

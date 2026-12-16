@@ -180,9 +180,11 @@ public class MockedProject
     {
         availForIds ??= [];
         // Прод хранит три независимых флага (ProjectField.IsPublic/CanPlayerView/CanPlayerEdit), а
-        // ProjectFieldVisibility выводится из первых двух (ProjectMetadataRepository.CreateProjectFieldVisibility).
-        // Невозможна только одна комбинация: «игрок может менять поле, которого он не видит» —
-        // её запрещает валидация настройки поля (GameFieldViewModelBase.Validate). А вот
+        // ProjectFieldVisibility выводится из первых двух (ProjectFieldVisibilityExtensions.FromFlags; «публичное,
+        // но скрыто от игрока» в нём невыразимо). Из сочетаний видимости и права менять
+        // невозможно только одно: «игрок может менять поле, которого он не видит» —
+        // её запрещают правила настроек поля (FieldSettingsRules в JoinRpg.Domain, их проверяет сервис;
+        // в MVC-форме — GameFieldViewModelBase.Validate). А вот
         // «публичное + игрок может менять» настраивается свободно, и мок обязан её поддерживать.
         if (canPlayerEdit && projectFieldVisibility == ProjectFieldVisibility.MasterOnly)
         {

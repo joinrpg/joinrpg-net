@@ -57,6 +57,26 @@ public class JoinRpgNameFieldShouldBePublicException : JoinRpgProjectEntityExcep
     }
 }
 
+/// <summary>
+/// Настройки поля нарушают перекрёстные правила (<see cref="FieldSettingsRules"/>): например,
+/// поле, которое игрок может менять, скрыто от него, или поле заявки доступно NPC.
+/// </summary>
+/// <remarks>
+/// Не <see cref="JoinRpgProjectEntityException"/>: при создании поля проверяется черновик, у которого
+/// ещё нет настоящего идентификатора, — ссылаться на сущность нечем.
+/// </remarks>
+public class JoinRpgFieldSettingsViolationException : JoinRpgProjectException
+{
+    /// <summary>Все нарушения, не пустой список.</summary>
+    public IReadOnlyList<FieldSettingsViolation> Violations { get; }
+
+    public JoinRpgFieldSettingsViolationException(ProjectFieldInfo field, IReadOnlyList<FieldSettingsViolation> violations)
+    : base(field.Id.ProjectId, $"Inconsistent settings of field \"{field.Name}\": {string.Join(", ", violations)}")
+    {
+        Violations = violations;
+    }
+}
+
 public class JoinFieldScheduleShouldBeUniqueException : JoinRpgProjectEntityException
 {
     public JoinFieldScheduleShouldBeUniqueException(Project project)

@@ -73,8 +73,7 @@ public abstract class FieldRequestBase(ProjectIdentification projectId,
     string name,
     string fieldHint,
     bool canPlayerEdit,
-    bool canPlayerView,
-    bool isPublic,
+    ProjectFieldVisibility visibility,
     MandatoryStatus mandatoryStatus,
     IReadOnlyCollection<CharacterGroupIdentification> showForGroups,
     bool validForNpc,
@@ -89,8 +88,7 @@ public abstract class FieldRequestBase(ProjectIdentification projectId,
     public string FieldHint { get; } = fieldHint;
 
     public bool CanPlayerEdit { get; } = canPlayerEdit;
-    public bool CanPlayerView { get; } = canPlayerView;
-    public bool IsPublic { get; } = isPublic;
+    public ProjectFieldVisibility Visibility { get; } = visibility;
     public MandatoryStatus MandatoryStatus { get; } = mandatoryStatus;
     public IReadOnlyCollection<CharacterGroupIdentification> ShowForGroups { get; } = showForGroups;
     public bool ValidForNpc { get; } = validForNpc;
@@ -112,8 +110,7 @@ public sealed class CreateFieldRequest : FieldRequestBase
         string name,
         string fieldHint,
         bool canPlayerEdit,
-        bool canPlayerView,
-        bool isPublic,
+        ProjectFieldVisibility visibility,
         FieldBoundTo fieldBoundTo,
         MandatoryStatus mandatoryStatus,
         IReadOnlyCollection<CharacterGroupIdentification> showForGroups,
@@ -126,8 +123,7 @@ public sealed class CreateFieldRequest : FieldRequestBase
         name,
         fieldHint,
         canPlayerEdit,
-        canPlayerView,
-        isPublic,
+        visibility,
         mandatoryStatus,
         showForGroups,
         validForNpc,
@@ -149,8 +145,7 @@ public sealed class UpdateFieldRequest : FieldRequestBase
         string name,
         string fieldHint,
         bool canPlayerEdit,
-        bool canPlayerView,
-        bool isPublic,
+        ProjectFieldVisibility visibility,
         MandatoryStatus mandatoryStatus,
         IReadOnlyCollection<CharacterGroupIdentification> showForGroups,
         bool validForNpc,
@@ -162,8 +157,7 @@ public sealed class UpdateFieldRequest : FieldRequestBase
         name,
         fieldHint,
         canPlayerEdit,
-        canPlayerView,
-        isPublic,
+        visibility,
         mandatoryStatus,
         showForGroups,
         validForNpc,
