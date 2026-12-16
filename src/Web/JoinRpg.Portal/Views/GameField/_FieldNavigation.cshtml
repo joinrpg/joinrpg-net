@@ -9,7 +9,7 @@
     <nav-link asp-controller="GameField" asp-action="DeletedList" asp-route-ProjectId="@Model.ProjectId" title="Только поля, использованные хотя бы один раз">
         Удаленные
     </nav-link>
-    <nav-link asp-controller="GameField" asp-action="Create" asp-route-ProjectId="@Model.ProjectId">
+    <nav-link asp-page="/GamePages/FieldCreate" asp-route-projectId="@Model.ProjectId">
         <join-icon icon="Add" />Добавить новое поле
     </nav-link>
     @* Форма заявки в дефолтного персонажа — мастеру она показывается так, как её увидит игрок,

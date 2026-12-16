@@ -1,0 +1,30 @@
+@page "/{projectId:int}/fields/edit"
+@using JoinRpg.Web.ProjectMasterTools.Fields
+@model JoinRpg.Portal.Pages.GamePages.FieldEditModel
+
+@{
+    ViewData["Title"] = "Редактирование поля персонажа / заявки";
+}
+
+@* Навигация с заголовком страницы — общая с MVC-списком полей *@
+@await Html.PartialAsync("~/Views/GameField/_FieldNavigation.cshtml", Model.Navigation)
+
+@(await Html.RenderComponentAsync<FieldEditForm>(RenderMode.WebAssemblyPrerendered, new
+{
+    Model.ProjectId,
+    Model = Model.Form,
+}))
+
+@if (Model.ValuesList is { } valuesList)
+{
+    <hr />
+
+    @(await Html.RenderComponentAsync<FieldValuesListControl>(RenderMode.WebAssemblyPrerendered, new
+    {
+        valuesList.FieldId,
+        valuesList.Items,
+        valuesList.SupportsMassAdding,
+        valuesList.IsTimeSlot,
+        valuesList.TimeSlotMassAdd,
+    }))
+}

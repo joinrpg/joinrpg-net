@@ -40,6 +40,13 @@ public class NavLinkTagHelper : AnchorTagHelper
     {
         var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
         var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+        var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+
+        // Ссылка на Razor-страницу активна только на этой странице
+        if (!string.IsNullOrWhiteSpace(Page) && !Page.Equals(currentPage, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
 
         if (!string.IsNullOrWhiteSpace(Controller) && !Controller.Equals(currentController?.ToLower(), StringComparison.CurrentCultureIgnoreCase))
         {
