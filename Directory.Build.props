@@ -71,6 +71,6 @@
         <InternalsVisibleTo Include="$(AssemblyName).Test" />
     </ItemGroup>
     <ItemGroup>
-        <GlobalPackageReference Include="ReferenceTrimmer" Version="3.5.7" />
+        <GlobalPackageReference Include="ReferenceTrimmer" Version="3.5.13" />
     </ItemGroup>
 </Project>
