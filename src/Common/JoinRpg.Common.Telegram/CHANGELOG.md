@@ -4,6 +4,9 @@
 
 ## Не выпущено
 
+### Исправлено
+- `ITelegramHtmlPreparer` считает лимит 4096 в UTF-16 code units, как Telegram, а не в code points. Раньше текст с эмодзи мог пройти preparer, а Telegram отклонял его с `message is too long` (#6479).
+
 ## 2026.9.895 — 2026-12-15
 
 Видимых изменений нет.
