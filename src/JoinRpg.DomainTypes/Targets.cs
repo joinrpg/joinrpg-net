@@ -5,7 +5,7 @@ using JoinRpg.DomainTypes.Interfaces;
 
 namespace JoinRpg.DomainTypes;
 
-public record GroupTarget(CharacterGroupIdentification CharacterGroupId, string Name) : ILinkableWithName
+public record GroupTarget(CharacterGroupIdentification CharacterGroupId, string Name) : ILinkable
 {
     LinkType ILinkable.LinkType => LinkType.ResultCharacterGroup;
 
@@ -14,7 +14,7 @@ public record GroupTarget(CharacterGroupIdentification CharacterGroupId, string 
     int? ILinkable.ProjectId => CharacterGroupId.ProjectId;
 }
 
-public record CharacterTarget(CharacterIdentification CharacterId, string Name) : ILinkableWithName
+public record CharacterTarget(CharacterIdentification CharacterId, string Name) : ILinkable
 {
     LinkType ILinkable.LinkType => LinkType.ResultCharacter;
 
@@ -41,8 +41,6 @@ public record TargetsInfo(IReadOnlyCollection<CharacterTarget> CharacterTargets,
     }
 
     public bool HasIntersections(TargetsInfo other) => CharacterTargets.Intersect(other.CharacterTargets).Any() || GroupTargets.Intersect(other.GroupTargets).Any();
-
-    public IEnumerable<ILinkableWithName> AllLinks => CharacterTargets.Cast<ILinkableWithName>().Union(GroupTargets);
 
     public bool Any() => CharacterTargets.Count != 0 || GroupTargets.Count != 0;
 }
