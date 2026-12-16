@@ -1,117 +1,91 @@
+using System.Globalization;
 using JoinRpg.DomainTypes.Claims;
 using JoinRpg.DomainTypes.Forums;
 using JoinRpg.DomainTypes.Interfaces;
+using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Comments;
+using JoinRpg.Web.Finances.Payments;
 using JoinRpg.Web.ProjectCommon.Projects;
 using JoinRpg.Web.UriLocators;
 
 namespace JoinRpg.Portal.Infrastructure;
 
 /// <summary>
-/// Серверные локаторы, ещё не перенесённые в общий <see cref="UriLocator"/> (ADR032, PR 3–7).
+/// Серверный API ссылок поверх общего <see cref="UriLocator"/> (ADR032): <see cref="IUriService"/>
+/// переводит <see cref="ILinkable"/> в вызов локатора по <see cref="LinkType"/>, а
+/// <see cref="INotificationEntityLinkRenderer"/> — сущность уведомления в ссылку «Подробнее».
 /// </summary>
 /// <remarks>
+/// <para>
+/// Сам ссылок не строит: все адреса — у локатора, и их проверяет тест маршрутов. Ветки
+/// <see cref="LinkType"/> проверяет <c>UriServiceLinkableRouteTests</c> — случай на каждое значение.
+/// </para>
+/// <para>
 /// Интерфейсы, которые реализует <see cref="UriLocator"/>, здесь реализовывать нельзя: этот класс
-/// регистрируется в Autofac после <c>AddUriLocator()</c> и молча перекрыл бы их. Где ссылка
-/// строится через перенесённый локатор, он приходит зависимостью.
+/// регистрируется в Autofac после <c>AddUriLocator()</c> и молча перекрыл бы их. Локаторы приходят
+/// зависимостями.
+/// </para>
 /// </remarks>
 internal class UriServiceImpl(
-    IBaseUriProvider baseUriProvider,
-    LinkGenerator linkGenerator,
+    IUriLocator<UserIdentification> userLocator,
+    IUriLocator<CharacterGroupIdentification> characterGroupLocator,
+    IUriLocator<CharacterIdentification> characterLocator,
     IUriLocator<ClaimIdentification> claimLocator,
+    IUriLocator<PlotFolderIdentification> plotFolderLocator,
     IUriLocator<ProjectIdentification> projectLocator,
     IUriLocator<FinanceOperationIdentification> financeOperationLocator,
-    IProjectUriLocator projectUriLocator) : IUriService,
-    IUriLocator<ClaimCommentIdentification>,
-    IUriLocator<ForumThreadIdentification>,
-    IUriLocator<ForumCommentIdentification>,
-    ICommentUriLocator,
+    IProjectUriLocator projectUriLocator,
+    IUriLocator<ClaimCommentIdentification> claimCommentLocator,
+    IUriLocator<ForumCommentIdentification> forumCommentLocator,
+    IUriLocator<ForumThreadIdentification> forumThreadLocator,
+    ICommentUriLocator commentUriLocator,
+    IClaimPaymentUriLocator claimPaymentLocator) : IUriService,
     INotificationEntityLinkRenderer
 {
     public Uri GetUri(ILinkable linkable)
     {
         ArgumentNullException.ThrowIfNull(linkable);
 
-        var linkType = linkable.LinkType;
-        var projectId = linkable.ProjectId;
-        var identification = linkable.Identification;
-
-        var link = linkType switch
+        return linkable.LinkType switch
         {
-            LinkType.ResultUser => linkGenerator.GetPathByAction("Details",
-                                "User",
-                                new { UserId = identification }),
-            LinkType.ResultCharacterGroup => linkGenerator.GetPathByAction("Details",
-                                "GameGroups",
-                                new { CharacterGroupId = identification, ProjectId = projectId }),
-            LinkType.ResultCharacter => linkGenerator.GetPathByAction("Details",
-                                "Character",
-                                new { CharacterId = identification, ProjectId = projectId }),
-            LinkType.Claim => linkGenerator.GetPathByAction("Edit",
-                                "Claim",
-                                new { ProjectId = projectId, ClaimId = identification }),
-            LinkType.Plot => linkGenerator.GetPathByAction("Edit",
-                                "Plot",
-                                new { PlotFolderId = identification, ProjectId = projectId }),
-            LinkType.Comment => linkGenerator.GetPathByAction("ToComment",
-                                "DiscussionRedirect",
-                                new { ProjectId = projectId, CommentId = identification }),
-            LinkType.CommentDiscussion => linkGenerator.GetPathByAction("ToDiscussion",
-                                "DiscussionRedirect",
-                                new { ProjectId = projectId, CommentDiscussionId = identification }),
-            LinkType.Project => linkGenerator.GetPathByAction("Details", "Game", new { ProjectId = projectId }),
-
-            LinkType.PaymentSuccess when linkable is ILinkableClaim lc =>
-                                linkGenerator.GetPathByAction("ClaimPaymentSuccess", "Payments", new { projectId, claimId = lc.ClaimId }),
-
+            LinkType.ResultUser => userLocator.GetUri(new UserIdentification(EntityId(linkable))),
+            LinkType.ResultCharacterGroup => characterGroupLocator.GetUri(new CharacterGroupIdentification(Project(linkable), EntityId(linkable))),
+            LinkType.ResultCharacter => characterLocator.GetUri(new CharacterIdentification(Project(linkable), EntityId(linkable))),
+            LinkType.Claim => claimLocator.GetUri(new ClaimIdentification(Project(linkable), EntityId(linkable))),
+            LinkType.Plot => plotFolderLocator.GetUri(new PlotFolderIdentification(Project(linkable), EntityId(linkable))),
+            LinkType.Comment => commentUriLocator.GetCommentUri(Project(linkable), new CommentId(EntityId(linkable))),
+            LinkType.Project => projectLocator.GetUri(Project(linkable)),
+            LinkType.CommentDiscussion => commentUriLocator.GetDiscussionUri(Project(linkable), new CommentDiscussionId(EntityId(linkable))),
+            LinkType.PaymentSuccess when linkable is ILinkableClaim lc
+                => claimPaymentLocator.GetPaymentSuccessUri(new ClaimIdentification(Project(linkable), lc.ClaimId)),
             LinkType.PaymentFail when linkable is ILinkableClaim lc
-                                => linkGenerator.GetPathByAction("ClaimPaymentFail", "Payments", new { projectId, claimId = lc.ClaimId }),
-
+                => claimPaymentLocator.GetPaymentFailUri(new ClaimIdentification(Project(linkable), lc.ClaimId)),
             LinkType.PaymentUpdate when linkable is ILinkablePayment lp
-                                => linkGenerator.GetPathByAction("UpdateClaimPayment", "Payments", new { projectId = lp.ProjectId, claimId = lp.ClaimId, orderId = lp.OperationId }),
-            _ => throw new ArgumentOutOfRangeException(nameof(linkType)),
+                => claimPaymentLocator.GetUpdatePaymentUri(
+                    new FinanceOperationIdentification(new ClaimIdentification(Project(linkable), lp.ClaimId), lp.OperationId)),
+            _ => throw new ArgumentOutOfRangeException(nameof(linkable), linkable.LinkType, $"Failed to create link to {linkable}"),
         };
-
-        if (link is null)
-        {
-            throw new InvalidOperationException($"Failed to create link to {linkable}");
-        }
-
-        return new Uri(GetBaseDomain(), link);
     }
 
-    private Uri GetBaseDomain() => baseUriProvider.BaseUri;
+    private static ProjectIdentification Project(ILinkable linkable)
+        => new(linkable.ProjectId ?? throw new InvalidOperationException($"Failed to create link to {linkable}"));
+
+    private static int EntityId(ILinkable linkable)
+        => int.Parse(linkable.Identification ?? throw new InvalidOperationException($"Failed to create link to {linkable}"), CultureInfo.InvariantCulture);
 
     public string Get(ILinkable link) => GetUri(link).AbsoluteUri;
-
-    public Uri GetUri(ForumThreadIdentification target) => new Uri(GetBaseDomain(), linkGenerator.GetPathByAction("ViewThread", "Forum", new { ProjectId = target.ProjectId.Value, ForumThreadId = target.ThreadId }));
-
-    public Uri GetUri(ClaimCommentIdentification target) =>
-        new(claimLocator.GetUri(target.ClaimId).AbsoluteUri + $"#comment{target.CommentId}");
-
-    Uri ICommentUriLocator.GetCreateCommentUri(ProjectIdentification projectId) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("CreateComment", "Forum", new { ProjectId = projectId.Value }));
-
-    Uri ICommentUriLocator.GetConcealCommentUri(ProjectIdentification projectId) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("ConcealComment", "Forum", new { ProjectId = projectId.Value }));
-
-    Uri ICommentUriLocator.GetCommentUri(ProjectIdentification projectId, CommentId commentId) =>
-        GetUri(new Linkable(LinkType.Comment, projectId.Value, commentId.Value.ToString()));
-
-    public Uri GetUri(ForumCommentIdentification target) =>
-        new(GetUri(target.ThreadId).AbsoluteUri + $"#comment{target.CommentId}");
 
     RenderedEntityLink? INotificationEntityLinkRenderer.RenderEntityLink(IProjectEntityId? entityReference)
     {
         // Поддерживаемые типы сущностей уведомлений. Остальные → null (ссылка не добавляется).
         (Uri? uri, string? name) = entityReference switch
         {
-            ClaimCommentIdentification c => (GetUri(c), "комментарий"),
+            ClaimCommentIdentification c => (claimCommentLocator.GetUri(c), "комментарий"),
             ClaimIdentification c => (claimLocator.GetUri(c), "заявка"),
-            ForumCommentIdentification c => (GetUri(c), "сообщение на форуме"),
-            ForumThreadIdentification t => (GetUri(t), "обсуждение"),
+            ForumCommentIdentification c => (forumCommentLocator.GetUri(c), "сообщение на форуме"),
+            ForumThreadIdentification t => (forumThreadLocator.GetUri(t), "обсуждение"),
             FinanceOperationIdentification f => (financeOperationLocator.GetUri(f), "финансовая операция"),
             // Комнаты сознательно без ссылки: отдельной страницы у комнаты нет, а список комнат
             // открыт только мастерам — игрок, тоже получающий уведомление, упрётся в отказ.
@@ -126,6 +100,4 @@ internal class UriServiceImpl(
                 PlainText: $"Подробнее: {name}: {uri}")
             : null;
     }
-
-    private record Linkable(LinkType LinkType, int? ProjectId, string? Identification) : ILinkable;
 }

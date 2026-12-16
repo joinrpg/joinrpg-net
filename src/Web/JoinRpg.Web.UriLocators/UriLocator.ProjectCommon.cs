@@ -7,6 +7,7 @@ using JoinRpg.Web.ProjectCommon.Projects;
 namespace JoinRpg.Web.UriLocators;
 
 public sealed partial class UriLocator :
+    IUriLocator<UserIdentification>,
     IUriLocator<UserLinkViewModel>,
     IUriLocator<CharacterLinkSlimViewModel>,
     IUriLocator<ProjectIdentification>,
@@ -24,9 +25,11 @@ public sealed partial class UriLocator :
     IProjectUriLocator
 {
     // Ссылки на персонажа, заявку и группу разбирает выгрузка DRP (MasterExportLinks) — форму не менять:
-    // сейчас выгрузка пишет их через IUriService, а он переедет на этот класс (ADR032, PR 7).
+    // выгрузка пишет их через IUriService, который делегирует этому классу (ADR032).
     private Uri CharacterDetails(CharacterIdentification target)
         => Link($"/{target.ProjectId.Value}/character/{target.CharacterId}/details");
+
+    Uri IUriLocator<UserIdentification>.GetUri(UserIdentification target) => UserDetails(target);
 
     Uri IUriLocator<UserLinkViewModel>.GetUri(UserLinkViewModel target)
     {
@@ -34,8 +37,10 @@ public sealed partial class UriLocator :
         {
             throw new InvalidOperationException("Should not have url of hidden");
         }
-        return Link($"/user/{userId.Value}");
+        return UserDetails(userId);
     }
+
+    private Uri UserDetails(UserIdentification userId) => Link($"/user/{userId.Value}");
 
     Uri IUriLocator<CharacterLinkSlimViewModel>.GetUri(CharacterLinkSlimViewModel target) => CharacterDetails(target.CharacterId);
 

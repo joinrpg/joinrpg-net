@@ -2,8 +2,8 @@
 
 ## Статус
 
-Принято (PR 2). Предложено 2026-12-11, реализуется стеком PR, см. «План»: PR 1 (тест маршрутов) и
-PR 2 (общий проект, `IBaseUriProvider`, перенос 18 интерфейсов) сделаны.
+Реализовано (PR 1–7: #6455, #6457, #6465, #6466, #6467, #6469, #6477). Предложено 2026-12-11,
+реализовано стеком PR, см. «План».
 
 ## Контекст
 
@@ -96,15 +96,19 @@ ProjectMasterTools, Finances, Comments), — это первый `Web.*`, кот
 `IUriService.GetUri(ILinkable)` и `INotificationEntityLinkRenderer` остаются в `Portal` тонким
 адаптером над `UriLocator`. Покрытие «по методам интерфейсов» ветки `switch` по `LinkType` не видит,
 поэтому для адаптера — случай на каждый `LinkType`. Для `CommentDiscussion` и платёжных
-`PaymentSuccess`/`PaymentFail`/`PaymentUpdate` методов-локаторов сейчас нет — их придётся добавить.
+`PaymentSuccess`/`PaymentFail`/`PaymentUpdate` методов-локаторов не было — их добавил PR 7:
+`ICommentUriLocator.GetDiscussionUri` и `IClaimPaymentUriLocator` в `JoinRpg.Web.Finances`, а для
+`ResultUser` — `IUriLocator<UserIdentification>`. Адреса возврата из банка (`Payment*`) тест
+адаптера, кроме роутинга, сверяет с прежним текстом побайтно.
 `LinkGenerator` и `IHttpContextAccessor` уходят из построения ссылок; последний остаётся только в
 серверном `IBaseUriProvider`.
 
-### Пересмотр ADR026
+### `ICommentUriLocator` и в WASM
 
-ADR026 и remarks `ICommentUriLocator` говорят, что реализация нужна только серверная. После PR 6
-реализация одна и в WASM доступна, хотя острова обсуждения нет; `JoinRpg.Web.Comments` и так уже
-попадает в WASM транзитивно через `Web.Claims`.
+Remarks `ICommentUriLocator` говорили, что раз обсуждение рендерится статически (ADR026 §3),
+реализация нужна только серверная. Сам ADR026 этого не решает, так что пересматривать в нём нечего;
+после PR 6 реализация одна и в WASM доступна, хотя острова обсуждения нет — `JoinRpg.Web.Comments`
+и так уже попадает в WASM транзитивно через `Web.Claims`.
 
 ## Чего не делаем
 
@@ -159,7 +163,7 @@ ADR026 и remarks `ICommentUriLocator` говорят, что реализаци
 5. **Сюжеты, поля, мастера**: `PlotElement`, `PlotVersion`, `ProjectField`, `ProjectFieldVariant`,
    `ProjectBadgeTemplate`, `ProjectMaster`, `MyClaimInProject`.
 6. **Обсуждения**: `ClaimComment`, `ForumComment`, `ForumThread`, `ICommentUriLocator`; remarks
-   `ICommentUriLocator` и пометка в ADR026 о пересмотре.
+   `ICommentUriLocator`.
 7. **Серверный API**: локаторы для `CommentDiscussion` и `Payment*`, `IUriService` и
    `INotificationEntityLinkRenderer` через `UriLocator` со случаем на каждый `LinkType`,
    `LinkGenerator` уходит из `UriServiceImpl`. Статус ADR — «Реализовано».

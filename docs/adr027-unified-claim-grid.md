@@ -86,7 +86,7 @@ Task<UgPageViewModel> GetGrid(ProjectIdentification projectId, UgScopeView scope
 | `Status` | см. таблицу ниже | удалён персонаж или нет — SQL (`CharacterStatusSpec`), остальное — в памяти |
 | `Group` | группа или пусто (вместе с подгруппами) | SQL (`GetCharacterInfosByGroups`); у капитана — после пересечения с поддеревьями его правил |
 | `Responsible` | мастер или пусто | в памяти, по заявкам |
-| `Problems` | `UgProblemFilterView`: без фильтра / С проблемами / С финансовыми проблемами / Игроку нужно заполнить (#6087) | в памяти, см. ниже |
+| `Problems` | `UgProblemFilterView`: без фильтра / С проблемами / Финансы / Игроку нужно заполнить (#6087) | в памяти, см. ниже |
 
 Статусы — пара правил «какие персонажи» и «какие их заявки»:
 
@@ -120,7 +120,7 @@ Task<UgPageViewModel> GetGrid(ProjectIdentification projectId, UgScopeView scope
 - «С проблемами» — `Any(p => p.Severity >= Warning)`, как старая страница «Проблемные»;
 - «Игроку нужно заполнить» — `Any(p => p.BlocksCheckIn && p.PlayerCanFix)`, то же, что
   `IClaimProblemValidator.ValidatePlayerToFill`, но по уже посчитанным проблемам, без второго вызова валидатора;
-- «С финансовыми проблемами» — у принятой заявки долг (`ClaimBalance.FeeDue > 0`, ADR021), у неактивной
+- «Финансы» — у принятой заявки долг (`ClaimBalance.FeeDue > 0`, ADR021), у неактивной
   (отклонённой, отозванной, в листе ожидания) — уплаченный взнос. Валидатор и профили игроков для него
   не нужны: баланс считается по самому агрегату.
 
@@ -292,7 +292,7 @@ SQL-предфильтр (например, по `ResponsibleMasterUserId`), н�
 | `Problems` (заявочные) | ✅ «Все + С проблемами» |
 | `DeclinedList` | ✅ заменяется статусом «Архив» |
 | `ForPlayer` | ✅ инлайн-перечисление (#6089); экшен — редирект на общий список |
-| `WaitingForFee`, `PaidDeclined` | ✅ фильтр «С финансовыми проблемами» + статус (#6087) |
+| `WaitingForFee`, `PaidDeclined` | ✅ фильтр «Финансы» + статус (#6087) |
 | `SomeFieldsToFill` | ✅ фильтр «Игроку нужно заполнить» + «Приняты» (#6087) |
 | `by-roomtype`, `without-roomtype` | 🔄 #6090 — фильтр по типу поселения |
 | `ByAssignedField`, `ByUnAssignedField` | 🔄 #6091 — фильтр по заполненности поля заявки |

@@ -4,9 +4,9 @@ namespace JoinRpg.Web.Comments;
 /// Адреса для компонентов обсуждения: куда отправлять формы и ссылка на отдельный комментарий.
 /// </summary>
 /// <remarks>
-/// Компоненты обсуждения рендерятся статически (ADR026 §3), поэтому реализация нужна только
-/// серверная (<c>UriServiceImpl</c>). Если обсуждение когда-нибудь станет островом, понадобится и
-/// клиентская.
+/// Реализация одна — общий <c>UriLocator</c> (<c>JoinRpg.Web.UriLocators</c>, ADR032), и на сервере,
+/// и в WASM. Компоненты обсуждения пока рендерятся статически (ADR026 §3), но если обсуждение
+/// станет островом, отдельная клиентская реализация не понадобится.
 /// </remarks>
 public interface ICommentUriLocator
 {
@@ -21,4 +21,10 @@ public interface ICommentUriLocator
 
     /// <summary>Постоянная ссылка на комментарий — переход к нему из любого места.</summary>
     Uri GetCommentUri(ProjectIdentification projectId, CommentId commentId);
+
+    /// <summary>
+    /// Постоянная ссылка на обсуждение: своей страницы у него нет, редирект находит заявку или тему
+    /// форума, где оно лежит.
+    /// </summary>
+    Uri GetDiscussionUri(ProjectIdentification projectId, CommentDiscussionId discussionId);
 }

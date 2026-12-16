@@ -2,12 +2,14 @@ using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.Finances;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.Payments;
 using JoinRpg.Web.ProjectMasterTools.Finance;
 
 namespace JoinRpg.Web.UriLocators;
 
 public sealed partial class UriLocator :
     IExpensesUriLocator,
+    IClaimPaymentUriLocator,
     IUriLocator<FinanceOperationIdentification>,
     IUriLocator<MoneyTransferIdentification>,
     IUriLocator<PaymentTypeIdentification>,
@@ -34,4 +36,14 @@ public sealed partial class UriLocator :
     Uri IUriLocator<ExpenseCategoryIdentification>.GetUri(ExpenseCategoryIdentification target) => ExpensesUri(target.ProjectId);
 
     private Uri ExpensesUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/money/expenses");
+
+    // PaymentsController живёт на конвенциональном роуте, поэтому проект и заявка — в query.
+    Uri IClaimPaymentUriLocator.GetPaymentSuccessUri(ClaimIdentification claimId)
+        => Link($"/payments/claimpaymentsuccess?projectId={claimId.ProjectId.Value}&claimId={claimId.ClaimId}");
+
+    Uri IClaimPaymentUriLocator.GetPaymentFailUri(ClaimIdentification claimId)
+        => Link($"/payments/claimpaymentfail?projectId={claimId.ProjectId.Value}&claimId={claimId.ClaimId}");
+
+    Uri IClaimPaymentUriLocator.GetUpdatePaymentUri(FinanceOperationIdentification operationId)
+        => Link($"/payments/updateclaimpayment?projectId={operationId.ClaimId.ProjectId.Value}&claimId={operationId.ClaimId.ClaimId}&orderId={operationId.FinanceOperationId}");
 }
