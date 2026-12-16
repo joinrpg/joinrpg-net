@@ -2,9 +2,8 @@ using JoinRpg.Data.Interfaces;
 using JoinRpg.Portal.Controllers.Common;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Services.Interfaces;
-using JoinRpg.Web.ProjectCommon.Fields;
+using JoinRpg.Web.ProjectCommon;
 using JoinRpg.WebPortal.Managers;
-using JoinRpg.WebPortal.Managers.Interfaces;
 using JoinRpg.WebPortal.Models.FieldSetup;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,23 +11,24 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace JoinRpg.Portal.Controllers;
 
+/// <remarks>
+/// Создание и правка самого поля — Razor-страницы <c>GamePages/FieldCreate</c> и <c>GamePages/FieldEdit</c>
+/// на прежних адресах <c>{ProjectId}/fields/create</c> и <c>{ProjectId}/fields/edit</c>.
+/// </remarks>
 [Authorize]
 [Route("{ProjectId}/fields/[action]")]
 public class GameFieldController(
     IFieldSetupService fieldSetupService,
     FieldSetupManager manager,
-    ICurrentProjectAccessor currentProjectAccessor,
-    IProjectMetadataRepository projectMetadataRepository
+    IProjectMetadataRepository projectMetadataRepository,
+    IProjectFieldUriLocator fieldUriLocator
         ) : JoinControllerGameBase
 {
     public FieldSetupManager Manager { get; } = manager;
 
-    private RedirectToActionResult ReturnToIndex()
-        => RedirectToAction("Index", new { ProjectId = currentProjectAccessor.ProjectId.Value });
-
-    private RedirectToActionResult ReturnToField(ProjectFieldIdentification projectFieldId)
-        => RedirectToAction("Edit", new { ProjectId = projectFieldId.ProjectId.Value, projectFieldId.ProjectFieldId });
-
+    /// <summary>Назад к списку значений — на страницу правки поля.</summary>
+    private RedirectResult ReturnToField(ProjectFieldIdentification projectFieldId)
+        => Redirect(fieldUriLocator.GetEditUri(projectFieldId).ToString());
 
     [HttpGet("/{ProjectId}/fields/")]
     [MasterAuthorize]
@@ -46,110 +46,11 @@ public class GameFieldController(
         return ViewIfFound("Index", model);
     }
 
-    [HttpGet]
-    [MasterAuthorize(Permission.CanChangeFields)]
-    public async Task<ActionResult> Create(ProjectIdentification projectId)
-    {
-        var model = await Manager.CreatePageAsync();
-        return ViewIfFound(model);
-    }
-
     /// <summary>Настройки полей переехали панелью на страницу настроек проекта — старые ссылки ведём туда.</summary>
     [HttpGet]
     [MasterAuthorize]
     public ActionResult Settings(ProjectIdentification projectId)
         => RedirectToAction("Edit", "Game", new { projectId = projectId.Value }, "settings-fields");
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [MasterAuthorize(Permission.CanChangeFields)]
-    public async Task<ActionResult> Create([Bind(Prefix = "field")] GameFieldCreateViewModel viewModel)
-    {
-        if (!ModelState.IsValid)
-        {
-            return await ViewIfFound(Manager.FillFailedModel(viewModel));
-        }
-        try
-        {
-            var request = new CreateFieldRequest(
-                new(viewModel.ProjectId),
-                (ProjectFieldType)viewModel.FieldViewType,
-                viewModel.Name,
-                viewModel.DescriptionEditable,
-                viewModel.CanPlayerEdit,
-                // Публичное скрытое поле сюда не дойдёт: его отсекает валидация вьюмодели
-                ProjectFieldVisibilityExtensions.FromFlags(viewModel.IsPublic, viewModel.CanPlayerView),
-                (FieldBoundTo)viewModel.FieldBoundTo,
-                (MandatoryStatus)viewModel.MandatoryStatus,
-                [.. viewModel.ShowForGroups],
-                viewModel.ValidForNpc,
-                viewModel.FieldBoundTo == FieldBoundToViewModel.Character && viewModel.CanPlayerView,
-                viewModel.ShowForUnApprovedClaim,
-                viewModel.Price,
-                viewModel.MasterDescriptionEditable,
-                programmaticValue: null);
-
-            await fieldSetupService.AddField(request);
-
-            return ReturnToIndex();
-        }
-        catch (Exception exception)
-        {
-            AddModelException(exception);
-            return View(await Manager.FillFailedModel(viewModel));
-        }
-    }
-
-    [HttpGet, MasterAuthorize(Permission.CanChangeFields)]
-    public async Task<ActionResult> Edit(ProjectIdentification projectId, int projectFieldId)
-    {
-        var model = await Manager.EditPageAsync(new(projectId, projectFieldId));
-        return ViewIfFound(model);
-    }
-
-    [HttpPost, MasterAuthorize(Permission.CanChangeFields)]
-    [ValidateAntiForgeryToken]
-    public async Task<ActionResult> Edit([Bind(Prefix = "field")] GameFieldEditViewModel viewModel)
-    {
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(viewModel.ProjectId));
-        var field = projectInfo.UnsortedFields.SingleOrDefault(f => f.Id.ProjectFieldId == viewModel.ProjectFieldId);
-
-        if (field is null)
-        {
-            return NotFound();
-        }
-        if (!ModelState.IsValid)
-        {
-            viewModel.FillNotEditable(field);
-            return View(viewModel);
-        }
-        try
-        {
-            var request = new UpdateFieldRequest(new ProjectFieldIdentification(new ProjectIdentification(projectInfo.ProjectId), field.Id.ProjectFieldId),
-                viewModel.Name,
-                viewModel.DescriptionEditable,
-                viewModel.CanPlayerEdit,
-                ProjectFieldVisibilityExtensions.FromFlags(viewModel.IsPublic, viewModel.CanPlayerView),
-                (MandatoryStatus)viewModel.MandatoryStatus,
-                 [.. viewModel.ShowForGroups],
-                viewModel.ValidForNpc,
-                viewModel.IncludeInPrint,
-                viewModel.ShowForUnApprovedClaim,
-                viewModel.Price,
-                viewModel.MasterDescriptionEditable,
-                viewModel.ProgrammaticValue);
-
-            await fieldSetupService.UpdateFieldParams(request);
-
-            return ReturnToIndex();
-        }
-        catch (Exception exception)
-        {
-            AddModelException(exception);
-            viewModel.FillNotEditable(field);
-            return View(viewModel);
-        }
-    }
 
     [HttpGet]
     [MasterAuthorize(Permission.CanChangeFields)]
@@ -189,7 +90,7 @@ public class GameFieldController(
                         viewModel.PlayerSelectable,
                         timeSlotOptions));
 
-            return RedirectToAction("Edit", new { viewModel.ProjectId, projectFieldId = viewModel.ProjectFieldId });
+            return ReturnToField(id);
         }
         catch (Exception ex)
         {
@@ -242,7 +143,7 @@ public class GameFieldController(
                 timeSlotOptions
                 ));
 
-            return RedirectToAction("Edit", new { viewModel.ProjectId, projectFieldId = viewModel.ProjectFieldId });
+            return ReturnToField(id);
         }
         catch (Exception ex)
         {

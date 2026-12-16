@@ -44,7 +44,7 @@ public class RoutingTests(IntegrationTestPortalFactory factory)
     [InlineData(typeof(FinancesController), nameof(FinancesController.Setup), "{projectId}/money/Setup")]
     [InlineData(typeof(FinancesController), nameof(FinancesController.ByMaster), "{projectId}/money/ByMaster/{masterId:int}")]
     [InlineData(typeof(ForumController), nameof(ForumController.ViewThread), "{projectId}/forums/{forumThreadId}/ViewThread")]
-    [InlineData(typeof(GameFieldController), nameof(GameFieldController.Create), "{ProjectId}/fields/Create")]
+    [InlineData(typeof(GameFieldController), nameof(GameFieldController.CreateValue), "{ProjectId}/fields/CreateValue")]
     [InlineData(typeof(GameGroupsController), nameof(GameGroupsController.Edit), "{projectId}/roles/{characterGroupId}/Edit")]
     [InlineData(typeof(GameSubscribeController), nameof(GameSubscribeController.ByMaster), "{projectId}/subscribe/ByMaster/{masterId}")]
     [InlineData(typeof(GameToolsController), nameof(GameToolsController.Apis), "{projectId}/tools/Apis")]

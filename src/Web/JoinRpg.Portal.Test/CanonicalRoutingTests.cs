@@ -37,7 +37,6 @@ public class CanonicalRoutingTests(IntegrationTestPortalFactory factory)
     [InlineData("claimlist/my", typeof(MyClaimListController), nameof(MyClaimListController.LegacyMy))]
     [InlineData("{projectId}/money/setup", typeof(FinancesController), nameof(FinancesController.Setup))]
     [InlineData("{projectId}/forums/{forumThreadId}/viewthread", typeof(ForumController), nameof(ForumController.ViewThread))]
-    [InlineData("{ProjectId}/fields/create", typeof(GameFieldController), nameof(GameFieldController.Create))]
     [InlineData("{projectId}/roles/{characterGroupId}/edit", typeof(GameGroupsController), nameof(GameGroupsController.Edit))]
     [InlineData("{projectId}/subscribe/bymaster/{masterId}", typeof(GameSubscribeController), nameof(GameSubscribeController.ByMaster))]
     [InlineData("{projectId}/money/bymaster/{masterId:int}", typeof(FinancesController), nameof(FinancesController.ByMaster))]
@@ -77,6 +76,8 @@ public class CanonicalRoutingTests(IntegrationTestPortalFactory factory)
     [InlineData("{projectId:int}/roleslist/{id:int}", "/GamePages/ProjectRoleListView")]
     [InlineData("{projectId:int}/roles/{characterGroupId:int}/report", "/GamePages/GroupReportView")]
     [InlineData("{projectId:int}/roles/all/report", "/GamePages/GroupReportAllView")]
+    [InlineData("{projectId:int}/fields/create", "/GamePages/FieldCreate")]
+    [InlineData("{projectId:int}/fields/edit", "/GamePages/FieldEdit")]
     public void CanonicalRouteResolvesToPage(string canonicalRoute, string expectedPage)
     {
         var endpointSource = _services.GetRequiredService<EndpointDataSource>();

@@ -3,7 +3,6 @@ using JoinRpg.Interfaces;
 using JoinRpg.Web.ProjectMasterTools.Fields;
 using JoinRpg.WebPortal.Managers.Fields;
 using JoinRpg.WebPortal.Managers.Interfaces;
-using JoinRpg.WebPortal.Models.FieldSetup;
 
 namespace JoinRpg.WebPortal.Managers;
 
@@ -41,34 +40,21 @@ public class FieldSetupManager
     public async Task<GameFieldListViewModel?> GetInActiveAsync() => await GetFieldsImpl(FieldNavigationPage.DeletedFieldsList, field => !field.IsActive);
 
     /// <summary>
-    /// Get field creation page
+    /// Навигация по разделу полей — для страниц создания и правки поля.
     /// </summary>
-    public async Task<GameFieldCreateViewModel?> CreatePageAsync()
+    public async Task<FieldNavigationModel> GetNavigationAsync(ProjectIdentification projectId, FieldNavigationPage page)
     {
-        var projectInfo = await ProjectMetadataRepository.GetProjectMetadata(CurrentProject.ProjectId);
-        return FillFromProject(projectInfo, new GameFieldCreateViewModel());
-    }
-
-    public async Task<T?> FillFailedModel<T>(T model) where T : class, IFieldNavigationAware
-    {
-        var projectInfo = await ProjectMetadataRepository.GetProjectMetadata(CurrentProject.ProjectId);
-        return FillFromProject(projectInfo, model);
+        var projectInfo = await ProjectMetadataRepository.GetProjectMetadata(projectId);
+        return GetNavigation(page, projectInfo);
     }
 
     /// <summary>
-    /// Get field edit page
+    /// Список значений поля для страницы его правки; <c>null</c>, если у поля такого типа значений нет.
     /// </summary>
-    public async Task<GameFieldEditViewModel?> EditPageAsync(ProjectFieldIdentification projectFieldId)
+    public async Task<FieldValuesListModel?> GetValuesListAsync(ProjectFieldIdentification fieldId)
     {
-        var projectInfo = await ProjectMetadataRepository.GetProjectMetadata(CurrentProject.ProjectId);
-        var field = projectInfo.GetFieldById(projectFieldId);
-        if (field is null)
-        {
-            return null;
-        }
-
-        var model = new GameFieldEditViewModel(field);
-        return FillFromProject(projectInfo, model);
+        var projectInfo = await ProjectMetadataRepository.GetProjectMetadata(fieldId.ProjectId);
+        return projectInfo.GetFieldById(fieldId).ToValuesListModel();
     }
 
     private async Task<GameFieldListViewModel?> GetFieldsImpl(
@@ -81,7 +67,7 @@ public class FieldSetupManager
         return new GameFieldListViewModel(navigation, fields);
     }
 
-    private FieldNavigationModel GetNavigation(FieldNavigationPage page, ProjectInfo projectInfo)
+    private static FieldNavigationModel GetNavigation(FieldNavigationPage page, ProjectInfo projectInfo)
     {
         return new FieldNavigationModel
         {
@@ -90,14 +76,5 @@ public class FieldSetupManager
             DefaultTemplateCharacterId = projectInfo.ClaimSettings.DefaultTemplate,
             UnboundNameFieldCandidates = [.. projectInfo.GetUnboundCharacterNameFieldCandidates().Select(f => f.Name)],
         };
-    }
-
-    private T FillFromProject<T>(
-        ProjectInfo projectInfo,
-        T viewModel) where T : IFieldNavigationAware
-    {
-        viewModel.SetNavigation(GetNavigation(FieldNavigationPage.Unknown, projectInfo));
-        viewModel.ProjectId = projectInfo.ProjectId;
-        return viewModel;
     }
 }

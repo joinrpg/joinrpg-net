@@ -160,6 +160,21 @@ public class WebApiExceptionHandlerTest
         problem.GetProperty("title").GetString().ShouldStartWith("Ответ на комментарий, скрытый от игрока");
     }
 
+    // Форма создания поля показывает причину, а не «Не удалось сохранить поле», при втором поле расписания
+    [Fact]
+    public async Task ScheduleFieldShouldBeUnique_InWebApi_ReturnsConflictWithReason()
+    {
+        var httpContext = CreateHttpContext("/webapi/project-field-operations/CreateField");
+        var exception = new JoinFieldScheduleShouldBeUniqueException(new Project { ProjectId = ProjectId.Value });
+
+        var (handled, problem) = await Handle(httpContext, exception);
+
+        handled.ShouldBeTrue();
+        WebApiExceptionHandler.IsExpectedRefusal(exception).ShouldBeTrue();
+        httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
+        problem.GetProperty("title").GetString().ShouldBe("Невозможно добавить второе поле с настройками расписания");
+    }
+
     // Остров настроек полей показывает причину, если выбрать непубличное поле имени персонажа (#965)
     [Fact]
     public async Task NameFieldShouldBePublic_InWebApi_ReturnsConflictWithReason()

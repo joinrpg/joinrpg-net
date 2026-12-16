@@ -24,7 +24,7 @@
         </table>
     </div>
 
-    <a asp-controller="GameField" asp-action="Create" asp-route-ProjectId="@Model.Navigation.ProjectId" class="btn btn-success">
+    <a asp-page="/GamePages/FieldCreate" asp-route-projectId="@Model.Navigation.ProjectId" class="btn btn-success">
         <join-icon icon="Add" />Добавить новое поле
     </a>
 }
