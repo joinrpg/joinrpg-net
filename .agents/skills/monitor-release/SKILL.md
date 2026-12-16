@@ -60,12 +60,13 @@ Blazor-острова (ADR001) получают данные отдельным 
 **Проверять содержимое payload, а не только код ответа.** Для сетки ролей (два прецедента — проверять на каждом релизе, который её касается):
 
 ```bash
-curl -s "https://joinrpg.ru/webapi/project-role-grid/get?projectId=1657&rolesListId=ProjectRolesListId%281657-2010%29" -o grid.json -w "%{http_code} size=%{size_download}\n"
+curl -s "https://joinrpg.ru/webapi/project-role-grid/get?projectId=1657&rolesListId=ProjectRolesListId%281657-101148%29" -o grid.json -w "%{http_code} size=%{size_download}\n"
 ```
 
-Проект 1657, сетка 2010 — рабочее репро со скрытыми игроками. Что смотреть в `grid.json`:
+Проект 1657, сетка 101148 («Все роли», страница `https://joinrpg.ru/1657/roleslist/101148`) — рабочее репро со скрытыми игроками. Сетка 2010 из прецедента выше после восстановления БД (DRP, [#5459](https://github.com/joinrpg/joinrpg-net/issues/5459)) не существует: эндпоинт отдаёт 200 с `"notFound":true`. Если `"notFound":true` пришёл и для 101148, открой страницу сетки: нет её и в списке сеток проекта — репро устарело, найди другую сетку со скрытыми игроками; страница есть — это поломка. Что смотреть в `grid.json`:
 
 - **Sentinel-значения, не переживающие round-trip**: `UserId(-1)` и вообще любые неположительные типизированные id.
+- Записи со скрытыми игроками (`"viewMode":2`) вообще есть — без них проверка ниже проходит вхолостую (в 101148 их 10 на 15.12.2026).
 - У скрытых игроков (`"viewMode":2`) должно быть `"userId":null` — после фикса там `{"userId":null,"displayName":"скрыто","viewMode":2}`.
 - Разумен ли размер payload (`size=`) — ADR011 ровно про его разрастание.
 
