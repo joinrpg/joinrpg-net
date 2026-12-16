@@ -6,9 +6,12 @@
 @inject ILogger<FieldNameWarnings> Logger
 @preservewhitespace true
 
-@* Подсказки к названию поля на MVC-форме создания/редактирования поля: дублирует ли поле профиль
-   и не собирает ли медданные (#6369). Само поле ввода серверное — с валидацией и без потери набранного
-   до старта WASM; остров только слушает его через JS. *@
+@* Подсказки к названию поля при создании/редактировании поля: дублирует ли поле профиль
+   и не собирает ли медданные (#6369). Два режима:
+   - на MVC-форме (InputId задан, по умолчанию "field_Name") поле ввода серверное — с валидацией и без
+     потери набранного до старта WASM; остров только слушает его через JS;
+   - внутри Blazor-формы (InputId = null) JS не используется: форма сама передаёт текущее название
+     параметром Name. *@
 @if (sensitiveData.IsEmpty)
 {
     return;
@@ -49,13 +52,19 @@
     [Parameter, EditorRequired]
     public ProjectIdentification ProjectId { get; set; } = null!;
 
-    /// <summary>Название поля на момент рендера страницы — для пререндера.</summary>
+    /// <summary>
+    /// Название поля. С <see cref="InputId"/> — значение на момент рендера страницы (для пререндера),
+    /// дальше подсказки следят за полем ввода; без него — текущее значение из Blazor-формы.
+    /// </summary>
     [Parameter]
     public string? Name { get; set; }
 
-    /// <summary>id серверного поля ввода названия.</summary>
+    /// <summary>
+    /// id серверного поля ввода названия, за которым следить через JS.
+    /// <c>null</c> — не подписываться: название приходит только параметром <see cref="Name"/>.
+    /// </summary>
     [Parameter]
-    public string InputId { get; set; } = "field_Name";
+    public string? InputId { get; set; } = "field_Name";
 
     private FieldNameSensitiveData sensitiveData = FieldNameSensitiveDataClassifier.Classify("");
     private DotNetObjectReference<FieldNameWarnings>? selfRef;
@@ -64,7 +73,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (!firstRender || InputId is null)
         {
             return;
         }

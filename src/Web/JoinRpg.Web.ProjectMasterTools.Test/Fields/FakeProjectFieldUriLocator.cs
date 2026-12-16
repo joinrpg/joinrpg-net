@@ -9,6 +9,9 @@ namespace JoinRpg.Web.ProjectMasterTools.Test.Fields;
 /// </summary>
 internal sealed class FakeProjectFieldUriLocator : IProjectFieldUriLocator
 {
+    public Uri GetListUri(ProjectIdentification projectId)
+        => new($"https://localhost/{projectId.Value}/fields/");
+
     public Uri GetEditUri(ProjectFieldIdentification fieldId)
         => new($"https://localhost/{fieldId.ProjectId.Value}/fields/edit?projectFieldId={fieldId.ProjectFieldId}");
 

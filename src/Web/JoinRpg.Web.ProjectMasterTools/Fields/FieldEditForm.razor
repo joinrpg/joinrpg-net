@@ -1,0 +1,185 @@
+@using JoinRpg.Helpers
+@using JoinRpg.Web.ProjectCommon.Fields
+@inject IProjectFieldOperationsClient Client
+@inject IProjectFieldUriLocator UriLocator
+@inject NavigationManager NavigationManager
+@inject ILogger<FieldEditForm> Logger
+@*
+    Форма создания и правки поля проекта. Режим — по Model.FieldId: null — создание.
+    Тип поля и привязку можно выбрать только при создании, при правке они показываются текстом.
+    Перекрёстные правила настроек проверяет модель (IValidatableObject), варианты выбора не отключаются.
+    Список значений поля сюда не входит — его правит отдельный остров FieldValuesListControl.
+    Режим: интерактивный — ввод гейтит JoinEditForm до загрузки WASM.
+*@
+
+<JoinEditForm FormName="FieldEdit" Model="model" OnValidSubmit="OnSave">
+    <DataAnnotationsValidator />
+    @* Только ошибки уровня модели: ошибки полей видны под полями, а правило про несколько полей
+       в общей сводке повторялось бы по разу на каждое поле *@
+    <ValidationSummary Model="model" />
+
+    <FormRowFor For="@(() => model.Name)">
+        <JoinTextInput @bind-Value="model.Name" Immediate="true" />
+        <FieldNameWarnings ProjectId="@ProjectId" Name="@model.Name" InputId="@null" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.FieldViewType)">
+        @if (model.IsCreating)
+        {
+            <EnumRadioButtonGroup @bind-SelectedValue="model.FieldViewType" />
+        }
+        else
+        {
+            @model.FieldViewType.GetDisplayName()
+        }
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.FieldBoundTo)">
+        @if (model.IsCreating)
+        {
+            <EnumRadioButtonGroup @bind-SelectedValue="model.FieldBoundTo" />
+        }
+        else
+        {
+            @model.FieldBoundTo.GetDisplayName()
+        }
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.MandatoryStatus)">
+        <EnumRadioButtonGroup @bind-SelectedValue="model.MandatoryStatus" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.IsPublic)">
+        <CheckboxInput @bind-Value="model.IsPublic" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.CanPlayerView)">
+        <CheckboxInput @bind-Value="model.CanPlayerView" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.CanPlayerEdit)">
+        <CheckboxInput @bind-Value="model.CanPlayerEdit" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.ShowForUnApprovedClaim)">
+        <CheckboxInput @bind-Value="model.ShowForUnApprovedClaim" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.DescriptionEditable)">
+        <JoinMarkdownTextArea @bind-Value="model.DescriptionEditable" />
+    </FormRowFor>
+
+    <FormRowFor For="@(() => model.MasterDescriptionEditable)">
+        <JoinMarkdownTextArea @bind-Value="model.MasterDescriptionEditable" />
+    </FormRowFor>
+
+    @if (!model.IsCreating)
+    {
+        <FormRowFor For="@(() => model.ProgrammaticValue)">
+            <JoinTextInput @bind-Value="model.ProgrammaticValue" />
+        </FormRowFor>
+    }
+
+    <FormRowFor For="@(() => model.ShowForGroups)">
+        <CharacterGroupSelector ProjectId="@ProjectId"
+                                @bind-SelectedGroupIds="model.ShowForGroups"
+                                Mode="CharacterGroupSelectorMode.RootMeansEmpty"
+                                IncludeSpecial="true" />
+    </FormRowFor>
+
+    @* NPC бывают только у персонажей: при правке поля заявки настройка не показывается. При создании
+       привязку можно сменить, поэтому строка видна всегда, а противоречие ловит проверка модели. *@
+    @if (model.IsCreating || model.FieldBoundTo == FieldBoundToViewModel.Character)
+    {
+        <FormRowFor For="@(() => model.ValidForNpc)">
+            <CheckboxInput @bind-Value="model.ValidForNpc" />
+        </FormRowFor>
+    }
+
+    @if (!model.IsCreating)
+    {
+        <FormRowFor For="@(() => model.IncludeInPrint)">
+            <CheckboxInput @bind-Value="model.IncludeInPrint" />
+        </FormRowFor>
+
+        @if (model.FieldViewType.SupportsPricingOnField())
+        {
+            <FormRowFor For="@(() => model.Price)">
+                <JoinInputNumber @bind-Value="model.Price" ParsingErrorMessage="Укажите цену целым числом" />
+            </FormRowFor>
+        }
+    }
+
+    <FormRow>
+        @if (model.IsCreating)
+        {
+            <JoinButton Preset="ButtonPreset.Add" Style="VariationStyleEnum.Success" Submit="true" Disabled="@saving" />
+        }
+        else if (model.IsActive)
+        {
+            <JoinButton Preset="ButtonPreset.Save" Submit="true" Disabled="@saving" />
+        }
+        else
+        {
+            <JoinButton Preset="ButtonPreset.Restore" Submit="true" Disabled="@saving" />
+        }
+        <JoinButton Preset="ButtonPreset.Cancel" Label="Назад к списку полей" Link="@ListUri" Disabled="@saving" />
+        @if (error is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+        }
+    </FormRow>
+</JoinEditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProjectIdentification ProjectId { get; set; } = null!;
+
+    /// <summary>Форма поля; приходит со страницы, загруженная на сервере. <see cref="ProjectFieldFormViewModel.FieldId"/> == null — создание.</summary>
+    [Parameter, EditorRequired]
+    public ProjectFieldFormViewModel Model { get; set; } = null!;
+
+    private ProjectFieldFormViewModel model = null!;
+    private bool saving;
+    private string? error;
+
+    private string ListUri => UriLocator.GetListUri(ProjectId).ToString();
+
+    protected override void OnParametersSet() => model = Model;
+
+    private async Task OnSave()
+    {
+        saving = true;
+        error = null;
+        try
+        {
+            if (model.FieldId is null)
+            {
+                var fieldId = await Client.CreateField(model);
+                // Значения нового поля со списком задаются на странице его правки — сразу туда.
+                NavigationManager.NavigateTo(model.FieldViewType.HasValuesList()
+                    ? UriLocator.GetEditUri(fieldId).ToString()
+                    : ListUri);
+            }
+            else
+            {
+                await Client.UpdateField(model);
+                NavigationManager.NavigateTo(ListUri);
+            }
+        }
+        // saving снимаем только при ошибке: после успеха браузер уходит со страницы не сразу,
+        // и снова активная кнопка «Добавить» успела бы создать второе такое же поле.
+        catch (ServerProblemException ex)
+        {
+            // Отказ сервера (нет прав, нарушено правило настроек) — причину показываем как есть.
+            error = ex.Message;
+            saving = false;
+        }
+        catch (Exception ex)
+        {
+            error = "Не удалось сохранить поле";
+            Logger.LogError(ex, "Ошибка сохранения поля проекта");
+            saving = false;
+        }
+    }
+}
