@@ -100,11 +100,12 @@ ProjectMasterTools, Finances, Comments), — это первый `Web.*`, кот
 `LinkGenerator` и `IHttpContextAccessor` уходят из построения ссылок; последний остаётся только в
 серверном `IBaseUriProvider`.
 
-### Пересмотр ADR026
+### `ICommentUriLocator` и в WASM
 
-ADR026 и remarks `ICommentUriLocator` говорят, что реализация нужна только серверная. После PR 6
-реализация одна и в WASM доступна, хотя острова обсуждения нет; `JoinRpg.Web.Comments` и так уже
-попадает в WASM транзитивно через `Web.Claims`.
+Remarks `ICommentUriLocator` говорили, что раз обсуждение рендерится статически (ADR026 §3),
+реализация нужна только серверная. Сам ADR026 этого не решает, так что пересматривать в нём нечего;
+после PR 6 реализация одна и в WASM доступна, хотя острова обсуждения нет — `JoinRpg.Web.Comments`
+и так уже попадает в WASM транзитивно через `Web.Claims`.
 
 ## Чего не делаем
 
@@ -159,7 +160,7 @@ ADR026 и remarks `ICommentUriLocator` говорят, что реализаци
 5. **Сюжеты, поля, мастера**: `PlotElement`, `PlotVersion`, `ProjectField`, `ProjectFieldVariant`,
    `ProjectBadgeTemplate`, `ProjectMaster`, `MyClaimInProject`.
 6. **Обсуждения**: `ClaimComment`, `ForumComment`, `ForumThread`, `ICommentUriLocator`; remarks
-   `ICommentUriLocator` и пометка в ADR026 о пересмотре.
+   `ICommentUriLocator`.
 7. **Серверный API**: локаторы для `CommentDiscussion` и `Payment*`, `IUriService` и
    `INotificationEntityLinkRenderer` через `UriLocator` со случаем на каждый `LinkType`,
    `LinkGenerator` уходит из `UriServiceImpl`. Статус ADR — «Реализовано».

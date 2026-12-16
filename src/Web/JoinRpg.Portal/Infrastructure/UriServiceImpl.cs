@@ -1,3 +1,4 @@
+using System.Globalization;
 using JoinRpg.DomainTypes.Claims;
 using JoinRpg.DomainTypes.Forums;
 using JoinRpg.DomainTypes.Interfaces;
@@ -23,11 +24,11 @@ internal class UriServiceImpl(
     IUriLocator<ClaimIdentification> claimLocator,
     IUriLocator<ProjectIdentification> projectLocator,
     IUriLocator<FinanceOperationIdentification> financeOperationLocator,
-    IProjectUriLocator projectUriLocator) : IUriService,
-    IUriLocator<ClaimCommentIdentification>,
-    IUriLocator<ForumThreadIdentification>,
-    IUriLocator<ForumCommentIdentification>,
-    ICommentUriLocator,
+    IProjectUriLocator projectUriLocator,
+    IUriLocator<ClaimCommentIdentification> claimCommentLocator,
+    IUriLocator<ForumCommentIdentification> forumCommentLocator,
+    IUriLocator<ForumThreadIdentification> forumThreadLocator,
+    ICommentUriLocator commentUriLocator) : IUriService,
     INotificationEntityLinkRenderer
 {
     public Uri GetUri(ILinkable linkable)
@@ -37,6 +38,13 @@ internal class UriServiceImpl(
         var linkType = linkable.LinkType;
         var projectId = linkable.ProjectId;
         var identification = linkable.Identification;
+
+        if (linkType == LinkType.Comment)
+        {
+            return commentUriLocator.GetCommentUri(
+                new ProjectIdentification(projectId ?? throw new InvalidOperationException($"Failed to create link to {linkable}")),
+                new CommentId(int.Parse(identification ?? throw new InvalidOperationException($"Failed to create link to {linkable}"), CultureInfo.InvariantCulture)));
+        }
 
         var link = linkType switch
         {
@@ -55,9 +63,6 @@ internal class UriServiceImpl(
             LinkType.Plot => linkGenerator.GetPathByAction("Edit",
                                 "Plot",
                                 new { PlotFolderId = identification, ProjectId = projectId }),
-            LinkType.Comment => linkGenerator.GetPathByAction("ToComment",
-                                "DiscussionRedirect",
-                                new { ProjectId = projectId, CommentId = identification }),
             LinkType.CommentDiscussion => linkGenerator.GetPathByAction("ToDiscussion",
                                 "DiscussionRedirect",
                                 new { ProjectId = projectId, CommentDiscussionId = identification }),
@@ -86,32 +91,15 @@ internal class UriServiceImpl(
 
     public string Get(ILinkable link) => GetUri(link).AbsoluteUri;
 
-    public Uri GetUri(ForumThreadIdentification target) => new Uri(GetBaseDomain(), linkGenerator.GetPathByAction("ViewThread", "Forum", new { ProjectId = target.ProjectId.Value, ForumThreadId = target.ThreadId }));
-
-    public Uri GetUri(ClaimCommentIdentification target) =>
-        new(claimLocator.GetUri(target.ClaimId).AbsoluteUri + $"#comment{target.CommentId}");
-
-    Uri ICommentUriLocator.GetCreateCommentUri(ProjectIdentification projectId) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("CreateComment", "Forum", new { ProjectId = projectId.Value }));
-
-    Uri ICommentUriLocator.GetConcealCommentUri(ProjectIdentification projectId) =>
-        new(GetBaseDomain(), linkGenerator.GetPathByAction("ConcealComment", "Forum", new { ProjectId = projectId.Value }));
-
-    Uri ICommentUriLocator.GetCommentUri(ProjectIdentification projectId, CommentId commentId) =>
-        GetUri(new Linkable(LinkType.Comment, projectId.Value, commentId.Value.ToString()));
-
-    public Uri GetUri(ForumCommentIdentification target) =>
-        new(GetUri(target.ThreadId).AbsoluteUri + $"#comment{target.CommentId}");
-
     RenderedEntityLink? INotificationEntityLinkRenderer.RenderEntityLink(IProjectEntityId? entityReference)
     {
         // Поддерживаемые типы сущностей уведомлений. Остальные → null (ссылка не добавляется).
         (Uri? uri, string? name) = entityReference switch
         {
-            ClaimCommentIdentification c => (GetUri(c), "комментарий"),
+            ClaimCommentIdentification c => (claimCommentLocator.GetUri(c), "комментарий"),
             ClaimIdentification c => (claimLocator.GetUri(c), "заявка"),
-            ForumCommentIdentification c => (GetUri(c), "сообщение на форуме"),
-            ForumThreadIdentification t => (GetUri(t), "обсуждение"),
+            ForumCommentIdentification c => (forumCommentLocator.GetUri(c), "сообщение на форуме"),
+            ForumThreadIdentification t => (forumThreadLocator.GetUri(t), "обсуждение"),
             FinanceOperationIdentification f => (financeOperationLocator.GetUri(f), "финансовая операция"),
             // Комнаты сознательно без ссылки: отдельной страницы у комнаты нет, а список комнат
             // открыт только мастерам — игрок, тоже получающий уведомление, упрётся в отказ.
@@ -126,6 +114,4 @@ internal class UriServiceImpl(
                 PlainText: $"Подробнее: {name}: {uri}")
             : null;
     }
-
-    private record Linkable(LinkType LinkType, int? ProjectId, string? Identification) : ILinkable;
 }
