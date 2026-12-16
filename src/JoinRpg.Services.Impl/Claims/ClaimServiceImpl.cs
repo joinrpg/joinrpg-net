@@ -454,6 +454,16 @@ internal class ClaimServiceImpl(
             throw new ClaimWrongStatusException(ctx.Claim.GetId(), ctx.Claim.ClaimStatus);
         }
 
+        // При подаче правило OnlyOneCharacter не даёт завести вторую заявку при утверждённой, но
+        // утверждённая и другая активная заявка всё равно встречаются: настройку «много персонажей»
+        // можно выключить позже. Автоотклонение ниже рассчитано только на неутверждённые заявки —
+        // утверждённую оно отклоняло, не освобождая её персонажа (битый ApprovedClaimId, #6074).
+        if (ctx.ProjectInfo.ClaimSettings.StrictlyOneCharacter
+            && ctx.Claim.OtherActiveClaimsForThisPlayer().Any(c => c.ClaimStatus.IsApproved()))
+        {
+            throw new OnlyOneApprovedClaimException();
+        }
+
         if (ctx.Claim.Character.CharacterType == CharacterType.Slot)
         {
             // Единственная асинхронная загрузка метода, и она условная: сюжеты нужны только
@@ -482,7 +492,8 @@ internal class ClaimServiceImpl(
             // Читает claim.Player.Claims — навигацию, которую write-хэндл грузит явно
             // (Include(c => c.Player.Claims)). Без неё список молча оказался бы пуст.
             // Заявки «на паузе» остаются в листе ожидания: вернуть их в работу при утверждённой
-            // заявке не даст ClaimValidator.EnsureCanRestoreClaim.
+            // заявке не даст ClaimValidator.EnsureCanRestoreClaim. Утверждённых среди прочих заявок
+            // нет — это проверено в начале метода.
             foreach (var otherClaim in ctx.Claim.OtherActiveClaimsForThisPlayer())
             {
                 ctx.ChangeStatus(otherClaim, ClaimStatus.DeclinedByMaster);
@@ -585,6 +596,15 @@ internal class ClaimServiceImpl(
         {
             //TODO[Localize]
             await ApproveByMaster(claimId, "Ваша заявка была принята автоматически");
+        }
+        catch (OnlyOneApprovedClaimException)
+        {
+            // У игрока уже есть утверждённая заявка, а «много персонажей» выключили позже (#6074).
+            // Валидатор заявки этого не видит, и как с прочими блокерами: изменение игрока уже
+            // сохранено, падать здесь — показать ему ложную ошибку.
+            logger.LogInformation(
+                "Claim ({claimId}) was not auto-approved: player already has an approved claim in project",
+                claimId);
         }
         catch (Exception ex)
         {
