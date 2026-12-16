@@ -8,6 +8,10 @@ namespace JoinRpg.Portal.Controllers.WebApi;
 [AdminAuthorize]
 public class ProjectAdminController(IProjectAdminClient projectAdminClient) : ControllerBase
 {
+    [HttpGet]
+    public async Task<ActionResult<ProblemProjectsViewModel>> GetProblemProjects()
+        => Ok(await projectAdminClient.GetProblemProjects());
+
     [HttpPost]
     public async Task<ActionResult> CloseProject([FromQuery] ProjectIdentification projectId)
     {
