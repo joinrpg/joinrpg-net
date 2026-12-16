@@ -575,6 +575,32 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         SentNotifications.Count.ShouldBe(1);
     }
 
+    /// <summary>
+    /// Утверждение запрещено, если у игрока уже есть утверждённая или зарегистрированная заявка.
+    /// Раньше автоотклонение переводило её в DeclinedByMaster, оставляя персонажу ApprovedClaimId,
+    /// и страница персонажа падала (#6074).
+    /// </summary>
+    [Theory]
+    [InlineData(ClaimStatus.Approved)]
+    [InlineData(ClaimStatus.CheckedIn)]
+    public async Task ApproveByMaster_WithStrictlyOneCharacter_WhenPlayerHasApprovedClaim_Throws_AndDoesNotSave(ClaimStatus approvedStatus)
+    {
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+        var approvedClaim = mock.CreateApprovedClaim(mock.CreateCharacter("Петя"), mock.Player);
+        approvedClaim.ClaimStatus = approvedStatus;
+        mock.ReInitProjectInfo();
+        mock.ProjectInfo.ClaimSettings.StrictlyOneCharacter.ShouldBeTrue();
+
+        _ = await Should.ThrowAsync<OnlyOneApprovedClaimException>(
+            () => CreateService().ApproveByMaster(claim.GetId(), "принято"));
+
+        claim.ClaimStatus.ShouldBe(ClaimStatus.AddedByUser);
+        approvedClaim.ClaimStatus.ShouldBe(approvedStatus);
+        approvedClaim.Character.ApprovedClaimId.ShouldBe(approvedClaim.ClaimId);
+        SaveChangesCallCount.ShouldBe(0);
+        SentNotifications.ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task ApproveByMaster_WithManyCharactersAllowed_KeepsOtherPendingClaims()
     {
@@ -1280,6 +1306,27 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         SaveChangesCallCount.ShouldBe(1);
         SentNotifications.ShouldBeEmpty();
         impersonateAccessor.Impersonated.ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Утверждённая заявка на другого персонажа при «строго один персонаж» блокирует автоприём,
+    /// но разрешение доступа не должно из-за этого падать (#6074).
+    /// </summary>
+    [Fact]
+    public async Task AllowSensitiveData_WithAutoAccept_WhenPlayerHasApprovedClaim_SkipsApprove()
+    {
+        mock.Project.Details.AutoAcceptClaims = true;
+        mock.Project.Details.RequirePassport = MandatoryStatus.Required;
+        var approvedClaim = mock.CreateApprovedClaim(mock.CreateCharacter("Петя"), mock.Player);
+        var claim = CreateClaim(ClaimStatus.AddedByUser, toSlot: true);
+
+        await CreateService(mock.Player.UserId).AllowSensitiveData(claim.GetId());
+
+        claim.PlayerAllowedSenstiveData.ShouldBeTrue();
+        claim.ClaimStatus.ShouldBe(ClaimStatus.AddedByUser);
+        approvedClaim.ClaimStatus.ShouldBe(ClaimStatus.Approved);
+        SaveChangesCallCount.ShouldBe(1);
+        impersonateAccessor.StopCount.ShouldBe(1);
     }
 
     [Fact]
