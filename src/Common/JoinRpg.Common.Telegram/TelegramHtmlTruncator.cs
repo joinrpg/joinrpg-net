@@ -12,7 +12,7 @@ internal static class TelegramHtmlTruncator
     {
         var document = new HtmlParser().ParseDocument(html);
         var body = document.Body;
-        if (body is null || body.TextContent.EnumerateRunes().Count() <= MaxVisibleLength)
+        if (body is null || body.TextContent.Length <= MaxVisibleLength)
         {
             return html;
         }
@@ -20,7 +20,7 @@ internal static class TelegramHtmlTruncator
         var remaining = MaxVisibleLength - Suffix.Length;
         foreach (var text in body.Descendants<IText>().ToArray())
         {
-            var length = text.Data.EnumerateRunes().Count();
+            var length = text.Data.Length;
             if (length <= remaining)
             {
                 remaining -= length;
@@ -37,19 +37,17 @@ internal static class TelegramHtmlTruncator
         return body.InnerHtml;
     }
 
-    private static string TakePrefix(string value, int maxRunes)
+    private static string TakePrefix(string value, int maxChars)
     {
-        var runes = 0;
         var chars = 0;
         foreach (var rune in value.EnumerateRunes())
         {
-            if (runes == maxRunes)
+            if (chars + rune.Utf16SequenceLength > maxChars)
             {
                 break;
             }
 
             chars += rune.Utf16SequenceLength;
-            runes++;
         }
 
         return value[..chars];

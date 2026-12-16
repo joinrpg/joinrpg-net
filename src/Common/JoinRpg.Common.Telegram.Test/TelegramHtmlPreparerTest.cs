@@ -103,7 +103,7 @@ public class TelegramHtmlPreparerTest
         var result = Prepare(new string('x', 4097));
 
         result.Contents.ShouldBe(new string('x', 4093) + "...");
-        result.Contents.EnumerateRunes().Count().ShouldBe(4096);
+        result.Contents.Length.ShouldBe(4096);
     }
 
     [Fact]
@@ -112,13 +112,13 @@ public class TelegramHtmlPreparerTest
         var result = Prepare(new string('x', 5000));
 
         result.Contents.ShouldEndWith("...");
-        result.Contents.EnumerateRunes().Count().ShouldBe(4096);
+        result.Contents.Length.ShouldBe(4096);
     }
 
     [Fact]
-    public void Prepare_WithEmojiAt4096RuneBoundary_DoesNotTruncate()
+    public void Prepare_WithEmojiEndingAt4096Utf16Units_DoesNotTruncate()
     {
-        var input = new string('x', 4095) + "😀";
+        var input = new string('x', 4094) + "😀";
 
         var result = Prepare(input);
 
@@ -126,14 +126,56 @@ public class TelegramHtmlPreparerTest
     }
 
     [Fact]
-    public void Prepare_WithEmojiAtTruncationBoundary_PreservesWholeSurrogatePair()
+    public void Prepare_WithEmojiExceeding4096Utf16Units_Truncates()
+    {
+        var input = new string('x', 4095) + "😀";
+
+        var result = Prepare(input);
+
+        WebUtility.HtmlDecode(result.Contents).ShouldBe(new string('x', 4093) + "...");
+    }
+
+    [Fact]
+    public void Prepare_WithManyEmoji_LimitsLengthInUtf16Units()
+    {
+        // 4060 code points, но 4120 UTF-16 code units — Telegram такое отклонит (#6479).
+        var input = new string('x', 4000) + string.Concat(Enumerable.Repeat("😀", 60));
+
+        var result = Prepare(input);
+
+        WebUtility.HtmlDecode(result.Contents)
+            .ShouldBe(new string('x', 4000) + string.Concat(Enumerable.Repeat("😀", 46)) + "...");
+    }
+
+    [Fact]
+    public void Prepare_WithEmojiEntityInsideTagAtTruncationBoundary_DoesNotSplitSurrogatePair()
+    {
+        var input = $"<b>{new string('x', 4092)}&#128512;overflow</b>";
+
+        var result = Prepare(input);
+
+        result.Contents.ShouldBe($"<b>{new string('x', 4092)}</b>...");
+    }
+
+    [Fact]
+    public void Prepare_WithEmojiFittingBeforeSuffix_KeepsEmoji()
+    {
+        var input = new string('x', 4091) + "😀" + "overflow";
+
+        var result = Prepare(input);
+
+        WebUtility.HtmlDecode(result.Contents).ShouldBe(new string('x', 4091) + "😀...");
+        WebUtility.HtmlDecode(result.Contents).Length.ShouldBe(4096);
+    }
+
+    [Fact]
+    public void Prepare_WithEmojiAtTruncationBoundary_DoesNotSplitSurrogatePair()
     {
         var input = new string('x', 4092) + "😀" + "overflow";
 
         var result = Prepare(input);
 
-        WebUtility.HtmlDecode(result.Contents).ShouldBe(new string('x', 4092) + "😀...");
-        WebUtility.HtmlDecode(result.Contents).EnumerateRunes().Count().ShouldBe(4096);
+        WebUtility.HtmlDecode(result.Contents).ShouldBe(new string('x', 4092) + "...");
         result.Contents.ShouldNotContain("\uFFFD");
     }
 

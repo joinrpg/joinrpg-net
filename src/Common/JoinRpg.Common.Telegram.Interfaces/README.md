@@ -82,7 +82,8 @@ OpenTelemetry-регистраций без зависимости от реал
 
 `ITelegramHtmlPreparer.Prepare(string html)` принимает уже полностью собранный HTML и возвращает
 `TelegramHtmlString`. Реализация очищает разметку по Telegram allowlist и безопасно сокращает
-видимый текст до 4096 символов. Вызов явный: `SendAsync` не санитизирует и не обрезает текст.
+видимый текст до 4096 символов в UTF-16 code units, как считает Telegram. Вызов явный:
+`SendAsync` не санитизирует и не обрезает текст.
 Preparer не обрабатывает PlainText и MarkdownV2.
 
 ## Bot info и чаты
