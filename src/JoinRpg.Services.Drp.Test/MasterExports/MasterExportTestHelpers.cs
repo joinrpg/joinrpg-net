@@ -8,8 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace JoinRpg.Services.Drp.Test.MasterExports;
 
 /// <summary>
-/// Ссылки как у <c>UriServiceImpl</c>: абсолютные, персонаж — со слешем на конце (так отдаёт
-/// <c>LinkGenerator</c> для маршрута <c>~/{projectId}/character/{characterid}/</c>).
+/// Ссылки как у портала (<c>IUriService</c>): абсолютные. Персонаж — в форме со слешем на конце
+/// (<c>~/{projectId}/character/{characterid}/</c>): портал сейчас отдаёт <c>…/details</c>, но парсер
+/// принимает обе формы, и эту проверяют тесты выгрузки.
 /// </summary>
 internal sealed class PortalLikeUriService : IUriService
 {

@@ -31,4 +31,7 @@ public sealed partial class UriLocator :
 
     Uri ICommentUriLocator.GetCommentUri(ProjectIdentification projectId, CommentId commentId)
         => Link($"/{projectId.Value}/goto/comment/{commentId.Value}");
+
+    Uri ICommentUriLocator.GetDiscussionUri(ProjectIdentification projectId, CommentDiscussionId discussionId)
+        => Link($"/{projectId.Value}/goto/discussion/{discussionId.Value}");
 }
