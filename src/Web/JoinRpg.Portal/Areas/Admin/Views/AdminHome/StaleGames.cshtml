@@ -36,7 +36,8 @@
                         {
                             <a asp-controller="Game" asp-action="Unblock" asp-area="" asp-route-projectId="@project.ProjectId">снять блокировку</a>
                         }
-                        <a asp-controller="Game" asp-action="Close" asp-area="" asp-route-projectId="@project.ProjectId">закрыть</a>
+                        <component type="typeof(JoinRpg.Web.AdminTools.CloseProjectButton)" render-mode="WebAssemblyPrerendered"
+                                   param-ProjectId="@(new JoinRpg.DomainTypes.ProjectIdentification(project.ProjectId))" param-ProjectName="@project.ProjectName" />
                     </td>
                 </tr>
             }

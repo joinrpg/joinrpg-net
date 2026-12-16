@@ -64,6 +64,7 @@ public static class Registration
         .AddScoped<IMasterClient, ProjectMasterViewService>()
         .AddTransient<IProjectListClient, ProjectListViewService>()
         .AddTransient<IProjectListForAdminClient, ProjectListViewService>()
+        .AddScoped<IProjectAdminClient, AdminTools.ProjectAdminViewService>()
         .AddScoped<IProjectCreateClient, ProjectCreateViewService>()
         .AddScoped<IPlotClient, Plots.PlotViewService>()
         .AddScoped<IKogdaIgraSyncClient, AdminTools.KogdaIgraSyncManager>()

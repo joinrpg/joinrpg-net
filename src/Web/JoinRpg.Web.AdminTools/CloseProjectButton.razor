@@ -1,0 +1,79 @@
+@* Закрытие проекта администратором со страницы проблемных проектов. Раньше — переход на страницу закрытия проекта. *@
+@using JoinRpg.Common.WebComponents.Dialog
+@inject IProjectAdminClient Client
+@inject NavigationManager NavigationManager
+@inject ILogger<CloseProjectButton> Logger
+
+<JoinButton Label="Закрыть…"
+            Style="VariationStyleEnum.Danger"
+            Size="SizeStyleEnum.ExtraSmall"
+            AutoProgress="false"
+            OnClick="OpenDialog" />
+
+@* Кнопки свои, а не Buttons диалога: те закрывают окно сразу, а при отказе сервера окно должно остаться с ошибкой *@
+<JoinDialog @ref="dialog" Caption="@($"Закрытие проекта «{ProjectName}»")" Width="600px" MaxWidth="95%" ShowCloseButton="@(!inProgress)">
+    <ChildContent>
+        @if (errorMessage is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
+        }
+        <p>
+            Закрытый проект не будет доступен в списке игр, на него нельзя будет больше заявиться или добавить новых мастеров, оставить комментарии в заявках или сделать рассылку по игрокам.
+        </p>
+        <p>
+            Для просмотра он останется по прямой ссылке или в архиве игр точно в таком состоянии, как его закрыли.
+        </p>
+        <p><b>Закрытые проекты нельзя открыть снова</b>.</p>
+    </ChildContent>
+    <FooterContent>
+        @* Стили футера JoinDialog — scoped и на эту разметку не действуют *@
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: flex-end; flex: 1 1 auto; min-width: 0;">
+            <JoinButton Preset="ButtonPreset.Cancel" AutoProgress="false" Disabled="@inProgress" OnClick="CloseDialog" />
+            <JoinButton Label="Закрыть проект" Style="VariationStyleEnum.Danger" AutoProgress="false"
+                        InProgress="@inProgress" Disabled="@inProgress" OnClick="Submit" />
+        </div>
+    </FooterContent>
+</JoinDialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProjectIdentification ProjectId { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string ProjectName { get; set; } = null!;
+
+    private JoinDialog dialog = default!;
+    private string? errorMessage;
+    private bool inProgress;
+
+    private void OpenDialog()
+    {
+        errorMessage = null;
+        dialog.ShowModal();
+    }
+
+    private void CloseDialog() => dialog.Close();
+
+    private async Task Submit()
+    {
+        errorMessage = null;
+        inProgress = true;
+        try
+        {
+            await Client.CloseProject(ProjectId);
+            // Закрытый проект пропадает из списка проблемных — перезагружаем страницу, на ней и остаёмся
+            NavigationManager.Refresh(forceReload: true);
+        }
+        catch (ServerProblemException exception)
+        {
+            errorMessage = exception.Message;
+            inProgress = false;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось закрыть проект {ProjectId}", ProjectId);
+            errorMessage = "Не удалось закрыть проект. Обновите страницу и попробуйте ещё раз.";
+            inProgress = false;
+        }
+    }
+}
