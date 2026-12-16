@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:JoinRpg.Common.Telegram.TelegramOutgoingMessage.#ctor(JoinRpg.Common.PrimitiveTypes.TelegramChatId,System.String,JoinRpg.Common.Telegram.TelegramTextFormat)</Target>
+    <Left>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:JoinRpg.Common.Telegram.TelegramOutgoingMessage.Deconstruct(JoinRpg.Common.PrimitiveTypes.TelegramChatId@,System.String@,JoinRpg.Common.Telegram.TelegramTextFormat@)</Target>
+    <Left>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:JoinRpg.Common.Telegram.TelegramOutgoingMessage.get_ChatId</Target>
+    <Left>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:JoinRpg.Common.Telegram.TelegramOutgoingMessage.set_ChatId(JoinRpg.Common.PrimitiveTypes.TelegramChatId)</Target>
+    <Left>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

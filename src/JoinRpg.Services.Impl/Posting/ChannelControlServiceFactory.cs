@@ -16,6 +16,8 @@ public class ChannelControlServiceFactory(ITelegramServiceFactory telegramServic
     {
         // chatId = 0 — некорректные настройки, проверять доступ некуда
         TelegramChannelSettings { ChatId.Id: 0 } => null,
+        // Доступ проверяется к чату целиком: метода проверить тему форума без отправки в Bot API нет,
+        // поэтому закрытая/удалённая тема обнаружится только при публикации
         TelegramChannelSettings telegram => new TelegramChannelControlService(telegram.ChatId, telegramServiceFactory.GetBotInfo()),
     };
 }

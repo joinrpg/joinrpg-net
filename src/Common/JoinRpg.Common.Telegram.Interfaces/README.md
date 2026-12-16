@@ -6,7 +6,8 @@
 `JoinRpg.Common.Telegram`.
 
 Нужен `net11.0`. Все типы находятся в namespace `JoinRpg.Common.Telegram`; числовой
-`TelegramChatId` и `TelegramHtmlString` переиспользуются из `JoinRpg.Common.PrimitiveTypes`.
+`TelegramChatId`, адресат `TelegramSendTarget` (чат + тема форума `TelegramMessageThreadId`) и
+`TelegramHtmlString` переиспользуются из `JoinRpg.Common.PrimitiveTypes`.
 
 ## Установка
 
@@ -61,6 +62,7 @@ TelegramSendResult result = await sender.SendAsync(message, cancellationToken);
 ```
 
 Поддерживаются `PlainText`, `Html` и `MarkdownV2`. `DisableLinkPreview` по умолчанию `true`.
+Получатель — `TelegramSendTarget`: чат и необязательная тема форума супергруппы (`TelegramMessageThreadId`). `TelegramChatId` неявно преобразуется в `TelegramSendTarget` без темы.
 Результат — `TelegramSendSucceeded` с `MessageId`, `TelegramSendDisabled` либо
 `TelegramSendFailed` с `TelegramError`.
 

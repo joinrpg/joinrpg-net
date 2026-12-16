@@ -3,14 +3,17 @@ using JoinRpg.Common.PrimitiveTypes;
 namespace JoinRpg.Common.Telegram;
 
 /// <summary>Исходящее сообщение для <see cref="ITelegramSender.SendAsync"/>.</summary>
-/// <param name="ChatId">Чат-получатель: пользователь, группа или канал.</param>
+/// <param name="Target">
+/// Получатель: чат (пользователь, группа или канал) и, для форума, тема. Из <see cref="TelegramChatId"/>
+/// преобразуется неявно — отправка в чат без темы.
+/// </param>
 /// <param name="Text">
 /// Текст в формате <paramref name="Format"/>. Отправляется как есть: экранирование, санитизация и
 /// сокращение до лимита Telegram — забота вызывающего кода.
 /// </param>
 /// <param name="Format">Формат разметки <paramref name="Text"/>.</param>
 public sealed record TelegramOutgoingMessage(
-    TelegramChatId ChatId,
+    TelegramSendTarget Target,
     string Text,
     TelegramTextFormat Format)
 {

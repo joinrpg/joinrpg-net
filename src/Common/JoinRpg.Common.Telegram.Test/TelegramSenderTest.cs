@@ -66,6 +66,37 @@ public class TelegramSenderTest
     }
 
     [Fact]
+    public async Task SendAsync_WithMessageThreadId_SendsItToTopic()
+    {
+        var handler = CreateSuccessHandler();
+        var sender = CreateSender(handler);
+        var message = new TelegramOutgoingMessage(
+            new TelegramSendTarget(new TelegramChatId(ChatId), new TelegramMessageThreadId(42)),
+            MessageText,
+            TelegramTextFormat.PlainText);
+
+        _ = await sender.SendAsync(message);
+
+        var request = handler.Requests.ShouldHaveSingleItem();
+        using var json = JsonDocument.Parse(request.Content.ShouldNotBeNull());
+        json.RootElement.GetProperty("message_thread_id").GetInt32().ShouldBe(42);
+    }
+
+    [Fact]
+    public async Task SendAsync_WithoutMessageThreadId_OmitsIt()
+    {
+        var handler = CreateSuccessHandler();
+        var sender = CreateSender(handler);
+        var message = new TelegramOutgoingMessage(new TelegramChatId(ChatId), MessageText, TelegramTextFormat.PlainText);
+
+        _ = await sender.SendAsync(message);
+
+        var request = handler.Requests.ShouldHaveSingleItem();
+        using var json = JsonDocument.Parse(request.Content.ShouldNotBeNull());
+        json.RootElement.TryGetProperty("message_thread_id", out _).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task SendAsync_WithLongHtml_SendsTextWithoutSanitizingOrTruncating()
     {
         var text = "<unsupported>" + new string('x', 5000) + "</unsupported>";
