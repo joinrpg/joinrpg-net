@@ -10,11 +10,6 @@ public interface ILinkable
     bool IsActive => true;
 }
 
-public interface ILinkableWithName : ILinkable
-{
-    string Name { get; }
-}
-
 public interface ILinkableClaim : ILinkable
 {
     int ClaimId { get; }

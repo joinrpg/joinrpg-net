@@ -7,7 +7,7 @@ using JoinRpg.Helpers;
 namespace JoinRpg.DataModel;
 
 
-public class Character : IWorldObject, IFieldContainter, ICreatedUpdatedTrackedForEntity, ILinkableWithName
+public class Character : IWorldObject, IFieldContainter, ICreatedUpdatedTrackedForEntity
 {
     public int CharacterId { get; set; }
     public int ProjectId { get; set; }
@@ -29,7 +29,6 @@ public class Character : IWorldObject, IFieldContainter, ICreatedUpdatedTrackedF
     public string CharacterName { get; set; }
 
     string IWorldObject.Name => CharacterName;
-    string ILinkableWithName.Name => CharacterName;
 
     public bool IsPublic { get; set; }
 

@@ -109,8 +109,7 @@ src/JoinRpg.DomainTypes/
 ├── Interfaces/
 │   ├── IProjectEntityId.cs
 │   ├── IProjectEntityWithId.cs
-│   ├── ILinkable.cs
-│   └── ILinkableWithName.cs
+│   └── ILinkable.cs
 ├── LinkType.cs
 ├── Targets.cs
 └── ProjectEntityIdParser.cs
