@@ -174,6 +174,21 @@ public class WebApiExceptionHandlerTest
         problem.GetProperty("title").GetString().ShouldStartWith("Поле, привязанное к имени персонажа, должно быть публичным");
     }
 
+    // Поле удаляется только через webapi: без перевода в 409 мастер видел «Неизвестную ошибку на сервере»
+    [Fact]
+    public async Task NameFieldDelete_InWebApi_ReturnsConflictWithReason()
+    {
+        var httpContext = CreateHttpContext("/webapi/project-field-operations/Delete");
+        var exception = new JoinRpgNameFieldDeleteException(new ProjectField { ProjectId = ProjectId.Value, FieldName = "Имя персонажа" });
+
+        var (handled, problem) = await Handle(httpContext, exception);
+
+        handled.ShouldBeTrue();
+        WebApiExceptionHandler.IsExpectedRefusal(exception).ShouldBeTrue();
+        httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
+        problem.GetProperty("title").GetString().ShouldBe("Невозможно удалить поле, потому что оно привязано к имени персонажа");
+    }
+
     [Fact]
     public async Task UnknownException_InWebApi_ReturnsServerErrorProblem()
     {
