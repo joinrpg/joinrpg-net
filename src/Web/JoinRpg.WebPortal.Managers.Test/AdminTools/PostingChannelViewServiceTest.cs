@@ -18,6 +18,12 @@ public class PostingChannelViewServiceTest
         new TelegramBotChat(new TelegramChatId(-100222), "Канал Б", TelegramChatKind.Channel),
     ];
 
+    private static readonly IReadOnlyCollection<TelegramBotChat> BotChatsWithForum =
+    [
+        .. BotChats,
+        new TelegramBotChat(new TelegramChatId(-100333), "Форум В", TelegramChatKind.Supergroup),
+    ];
+
     [Fact]
     public void FilterAvailable_ExcludesChatOfActiveChannel()
     {
@@ -33,6 +39,90 @@ public class PostingChannelViewServiceTest
         var chats = PostingChannelViewService.FilterAvailable(BotChats, [CreateChannel(-100111, isActive: false)]);
 
         chats.ShouldBe([new AvailableChatDto(new TelegramChatId(-100222), "Канал Б")]);
+    }
+
+    [Fact]
+    public void FilterAvailable_KeepsChatWithOnlyThreadsUsed()
+    {
+        // В чате с занятой темой можно завести канал на другую тему
+        var chats = PostingChannelViewService.FilterAvailable(BotChatsWithForum, [CreateChannel(-100333, isActive: true, messageThreadId: 7)]);
+
+        chats.ShouldBe([
+            new AvailableChatDto(new TelegramChatId(-100111), "Канал А"),
+            new AvailableChatDto(new TelegramChatId(-100222), "Канал Б"),
+            new AvailableChatDto(new TelegramChatId(-100333), "Форум В"),
+        ]);
+    }
+
+    [Fact]
+    public void FilterAvailable_KeepsSupergroupUsedWithoutThread()
+    {
+        // В супергруппе, занятой каналом без темы, можно завести канал на тему — как и разрешает EnsureCanCreate
+        var chats = PostingChannelViewService.FilterAvailable(BotChatsWithForum, [CreateChannel(-100333, isActive: true)]);
+
+        chats.ShouldContain(new AvailableChatDto(new TelegramChatId(-100333), "Форум В"));
+    }
+
+    [Fact]
+    public void EnsureCanCreate_ThreadOfChatUsedWithoutThread_DoesNotThrow() =>
+        Should.NotThrow(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100333), "Канал", new TelegramMessageThreadId(7)),
+                BotChatsWithForum, [CreateChannel(-100333, isActive: true)]));
+
+    [Fact]
+    public void EnsureCanCreate_GeneralTopic_Refuses()
+    {
+        var refusal = Should.Throw<PostingChannelActionRefusedException>(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100333), "Канал", new TelegramMessageThreadId(1)),
+                BotChatsWithForum, []));
+
+        refusal.Message.ShouldBe("Номер 1 — общая тема форума: чтобы публиковать в неё, оставьте номер темы пустым");
+    }
+
+    [Fact]
+    public void EnsureCanCreate_SupergroupAlreadyUsedWithoutThread_SuggestsThread()
+    {
+        var refusal = Should.Throw<PostingChannelActionRefusedException>(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100333), "Канал"),
+                BotChatsWithForum, [CreateChannel(-100333, isActive: true)]));
+
+        refusal.Message.ShouldBe("Этот чат уже занят каналом рекламы — чтобы публиковать в тему форума, укажите номер темы");
+    }
+
+    [Fact]
+    public void EnsureCanCreate_ThreadAlreadyUsed_Refuses()
+    {
+        var refusal = Should.Throw<PostingChannelActionRefusedException>(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100333), "Канал", new TelegramMessageThreadId(7)),
+                BotChatsWithForum, [CreateChannel(-100333, isActive: false, messageThreadId: 7)]));
+
+        refusal.Message.ShouldBe("Эта тема чата уже занята каналом рекламы");
+    }
+
+    [Fact]
+    public void EnsureCanCreate_OtherThreadOfUsedChat_DoesNotThrow() =>
+        Should.NotThrow(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100333), "Канал", new TelegramMessageThreadId(8)),
+                BotChatsWithForum, [CreateChannel(-100333, isActive: true, messageThreadId: 7)]));
+
+    [Fact]
+    public void EnsureCanCreate_ThreadInNonSupergroup_Refuses()
+    {
+        var refusal = Should.Throw<PostingChannelActionRefusedException>(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100111), "Канал", new TelegramMessageThreadId(7)), BotChats, []));
+
+        refusal.Message.ShouldBe("Темы бывают только в супергруппах — уберите номер темы или выберите супергруппу");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void EnsureCanCreate_NonPositiveThread_Refuses(int messageThreadId)
+    {
+        var refusal = Should.Throw<PostingChannelActionRefusedException>(() =>
+            PostingChannelViewService.EnsureCanCreate(new CreateChannelRequest(new TelegramChatId(-100333), "Канал", new TelegramMessageThreadId(messageThreadId)), BotChatsWithForum, []));
+
+        refusal.Message.ShouldBe("Номер темы должен быть положительным");
     }
 
     [Fact]
@@ -230,11 +320,11 @@ public class PostingChannelViewServiceTest
         }
     }
 
-    private static PostingChannelInfo CreateChannel(long chatId, bool isActive) =>
+    private static PostingChannelInfo CreateChannel(long chatId, bool isActive, int? messageThreadId = null) =>
         new(
             new PostingChannelIdentification(1),
             "Существующий",
             BoundProjectId: null,
-            new TelegramChannelSettings(new TelegramChatId(chatId)),
+            new TelegramChannelSettings(new TelegramChatId(chatId), TelegramMessageThreadId.FromOptional(messageThreadId)),
             isActive);
 }

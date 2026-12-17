@@ -18,9 +18,14 @@ public class PostingChannelController(IPostingChannelClient client) : Controller
         => Ok(await client.CheckAccess(new PostingChannelIdentification(channelId)));
 
     [HttpPost]
-    public async Task<ActionResult> CreateChannel([FromQuery] TelegramChatId chatId, [FromQuery] string name)
+    public async Task<ActionResult> CreateChannel([FromQuery] TelegramChatId chatId, [FromQuery] string name, [FromQuery] int? messageThreadId)
     {
-        await client.CreateChannel(new CreateChannelRequest(chatId, name));
+        // Без [ApiController] нечисловой messageThreadId молча стал бы null — канал без темы вместо отказа
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+        await client.CreateChannel(new CreateChannelRequest(chatId, name, TelegramMessageThreadId.FromOptional(messageThreadId)));
         return Ok();
     }
 }

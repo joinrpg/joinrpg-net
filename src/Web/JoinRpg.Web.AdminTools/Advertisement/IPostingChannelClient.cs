@@ -15,4 +15,5 @@ public record AvailableChatsResponse(bool Enabled, string? BotName, IReadOnlyCol
 
 public record AvailableChatDto(TelegramChatId ChatId, string Title);
 
-public record CreateChannelRequest(TelegramChatId ChatId, string Name);
+/// <param name="MessageThreadId">Тема форума в супергруппе; null — публиковать в чат без темы.</param>
+public record CreateChannelRequest(TelegramChatId ChatId, string Name, TelegramMessageThreadId? MessageThreadId = null);

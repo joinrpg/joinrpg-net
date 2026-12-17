@@ -53,7 +53,7 @@ internal class PostingChannelViewService(
         EnsureCanCreate(request, botChats, existing);
         unitOfWork.GetPostingChannelWriteRepository().CreateChannel(
             request.Name.Trim(),
-            new TelegramChannelSettings(request.ChatId));
+            new TelegramChannelSettings(request.ChatId, request.MessageThreadId));
         await unitOfWork.SaveChangesAsync();
     }
 
@@ -73,9 +73,15 @@ internal class PostingChannelViewService(
     internal static IReadOnlyCollection<AvailableChatDto> FilterAvailable(
         IReadOnlyCollection<TelegramBotChat> botChats, IReadOnlyCollection<PostingChannelInfo> existing)
     {
-        var usedChatIds = GetUsedChatIds(existing);
+        // Адресат — пара (чат, тема), каналы без темы и с темами в одной супергруппе уживаются. Поэтому чат
+        // без тем, уже занятый каналом, скрываем, а супергруппу оставляем — в ней можно завести ещё тему.
+        // Та же уникальность пары проверяется в EnsureCanCreate.
+        var wholeChatIds = GetUsedTargets(existing)
+            .Where(target => target.MessageThreadId is null)
+            .Select(target => target.ChatId)
+            .ToHashSet();
         return [.. botChats
-            .Where(chat => !usedChatIds.Contains(chat.ChatId))
+            .Where(chat => chat.Kind == TelegramChatKind.Supergroup || !wholeChatIds.Contains(chat.ChatId))
             .Select(chat => new AvailableChatDto(chat.ChatId, chat.Title))];
     }
 
@@ -91,20 +97,43 @@ internal class PostingChannelViewService(
         {
             throw new PostingChannelActionRefusedException("Название канала не указано");
         }
-        if (GetUsedChatIds(existing).Contains(request.ChatId))
+        if (request.MessageThreadId is { Value: <= 0 })
         {
-            throw new PostingChannelActionRefusedException("Этот чат уже занят каналом рекламы");
+            throw new PostingChannelActionRefusedException("Номер темы должен быть положительным");
         }
-        if (botChats.All(chat => chat.ChatId != request.ChatId))
+        // Общая тема форума — та же отправка без темы; отдельный номер дал бы второй канал на один адресат
+        if (request.MessageThreadId is { Value: GeneralTopicId })
+        {
+            throw new PostingChannelActionRefusedException("Номер 1 — общая тема форума: чтобы публиковать в неё, оставьте номер темы пустым");
+        }
+        if (botChats.FirstOrDefault(chat => chat.ChatId == request.ChatId) is not { } botChat)
         {
             throw new PostingChannelActionRefusedException("Бот не состоит в этом чате или событие старше 24 часов — добавьте бота в чат и откройте диалог заново");
         }
+        // Темы (форумы) бывают только у супергрупп. Включён ли в супергруппе форум, discovery не знает —
+        // тему в супергруппе без форума Telegram отклонит при отправке
+        if (request.MessageThreadId is not null && botChat.Kind != TelegramChatKind.Supergroup)
+        {
+            throw new PostingChannelActionRefusedException("Темы бывают только в супергруппах — уберите номер темы или выберите супергруппу");
+        }
+        if (GetUsedTargets(existing).Contains(new TelegramChannelSettings(request.ChatId, request.MessageThreadId)))
+        {
+            throw new PostingChannelActionRefusedException(request.MessageThreadId switch
+            {
+                not null => "Эта тема чата уже занята каналом рекламы",
+                null when botChat.Kind == TelegramChatKind.Supergroup
+                    => "Этот чат уже занят каналом рекламы — чтобы публиковать в тему форума, укажите номер темы",
+                null => "Этот чат уже занят каналом рекламы",
+            });
+        }
     }
 
-    // Неактивные каналы тоже занимают chat id — иначе один чат можно было бы завести дважды
-    private static HashSet<TelegramChatId> GetUsedChatIds(IReadOnlyCollection<PostingChannelInfo> existing) =>
+    /// <summary>Общая тема (General) форума супергруппы.</summary>
+    private const int GeneralTopicId = 1;
+
+    // Неактивные каналы тоже занимают адресат (чат + тема) — иначе один адресат можно было бы завести дважды
+    private static HashSet<TelegramChannelSettings> GetUsedTargets(IReadOnlyCollection<PostingChannelInfo> existing) =>
         [.. existing
             .Select(channel => channel.Settings)
-            .OfType<TelegramChannelSettings>()
-            .Select(settings => settings.ChatId)];
+            .OfType<TelegramChannelSettings>()];
 }
