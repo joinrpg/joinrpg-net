@@ -171,6 +171,19 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
         // Вычисляем вложенные свойства через раскручивание цепочки первых параметров NestedEntityId
         var nestedProperties = ComputeNestedProperties(typeSymbol, parameters, ctx.SemanticModel.Compilation);
 
+        // Позиционные параметры, закрывающие абстрактное get-only свойство базового record. Компилятор сам
+        // такое свойство не переопределит (синтезирует его с init, а у базового init нет — CS0546),
+        // поэтому объявляем его явно, с инициализацией из параметра основного конструктора. С init
+        // (или set) в базе компилятор справляется сам — тогда не вмешиваемся, иначе init останется
+        // нереализованным (CS0534).
+        var positionalOverrides = parameters
+            .Where(p => FindBaseProperty(typeSymbol, p.Name) is { IsAbstract: true, SetMethod: null }
+                && !HasHandWrittenProperty(typeSymbol, p.Name))
+            .Select(p => new PositionalOverrideInfo(
+                p.Name,
+                p.TypeSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)))
+            .ToList();
+
         return new TypeGenerationInfo(
             FullTypeName: $"{(ns != null ? ns + "." : "")}{typeSymbol.Name}",
             Namespace: ns,
@@ -183,9 +196,42 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
             NumericTypeKeyword: numericTypeKeyword,
             AllowNonPositive: allowNonPositive,
             PrimaryParams: primaryParams,
-            NestedProperties: nestedProperties
+            NestedProperties: nestedProperties,
+            IdIsOverride: IsOverridable(FindBaseProperty(typeSymbol, "Id")),
+            PositionalOverrides: positionalOverrides
         );
     }
+
+    /// <summary>
+    /// Ищет свойство <paramref name="name"/> вверх по цепочке базовых типов — ближайшее объявление.
+    /// </summary>
+    private static IPropertySymbol? FindBaseProperty(INamedTypeSymbol type, string name)
+    {
+        for (var baseType = type.BaseType; baseType != null; baseType = baseType.BaseType)
+        {
+            var property = baseType.GetMembers(name).OfType<IPropertySymbol>().FirstOrDefault();
+            if (property != null)
+            {
+                return property;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Генерируемое свойство с этим именем должно его переопределить: иначе оно скроет базовое,
+    /// а абстрактное останется нереализованным (CS0534).
+    /// </summary>
+    private static bool IsOverridable(IPropertySymbol? baseProperty)
+        => baseProperty is { IsSealed: false } && (baseProperty.IsAbstract || baseProperty.IsVirtual || baseProperty.IsOverride);
+
+    /// <summary>
+    /// Объявлено ли свойство в исходнике типа вручную. По синтаксису, а не по символу: позиционное
+    /// свойство, которое компилятор не смог синтезировать, в символах тоже есть.
+    /// </summary>
+    private static bool HasHandWrittenProperty(INamedTypeSymbol type, string name)
+        => type.GetMembers(name).OfType<IPropertySymbol>()
+            .Any(p => p.DeclaringSyntaxReferences.Any(r => r.GetSyntax() is PropertyDeclarationSyntax));
 
     /// <summary>
     /// Раскручивает цепочку первых параметров NestedEntityId и собирает свойства для генерации.
@@ -235,7 +281,8 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
             if (!currentType.GetMembers(propName).OfType<IPropertySymbol>()
                 .Any(p => !p.IsImplicitlyDeclared))
             {
-                result.Add(new NestedPropertyInfo(propName, firstInnerType.Name, innerAccessor));
+                result.Add(new NestedPropertyInfo(propName, firstInnerType.Name, innerAccessor,
+                    IsOverride: IsOverridable(FindBaseProperty(currentType, propName))));
             }
 
             // Продолжаем цепочку вне зависимости от того, сгенерировали ли свойство
@@ -466,8 +513,15 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
 
         // Свойство Id — генерируется безусловно для всех TypedEntityId
         sb.AppendLine($"    /// <summary>Номер сущности, то же, что <see cref=\"{info.LastIntParamName}\"/>.</summary>");
-        sb.AppendLine($"    public {info.NumericTypeKeyword} Id => {info.LastIntParamName};");
+        sb.AppendLine($"    public {Override(info.IdIsOverride)}{info.NumericTypeKeyword} Id => {info.LastIntParamName};");
         sb.AppendLine();
+
+        foreach (var positional in info.PositionalOverrides)
+        {
+            sb.AppendLine($"    /// <summary>То же, что параметр <c>{positional.Name}</c> основного конструктора.</summary>");
+            sb.AppendLine($"    public override {positional.TypeName} {positional.Name} {{ get; }} = {positional.Name};");
+            sb.AppendLine();
+        }
 
         // Неявное преобразование к числовому типу — только для не составных id (ровно одно свойство)
         if (info.PrimaryParams.Count == 1)
@@ -481,7 +535,7 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
         foreach (var nestedProp in info.NestedProperties)
         {
             sb.AppendLine($"    /// <summary>Идентификатор внешней сущности, то же, что <c>{nestedProp.Accessor}</c>.</summary>");
-            sb.AppendLine($"    public {nestedProp.PropTypeName} {nestedProp.PropName} => {nestedProp.Accessor};");
+            sb.AppendLine($"    public {Override(nestedProp.IsOverride)}{nestedProp.PropTypeName} {nestedProp.PropName} => {nestedProp.Accessor};");
             sb.AppendLine();
         }
 
@@ -551,6 +605,8 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
         sb.AppendLine("}");
         return sb.ToString();
     }
+
+    private static string Override(bool isOverride) => isOverride ? "override " : "";
 
     private static string BuildConstructorArgs(
         IReadOnlyList<PrimaryParamInfo> primaryParams, List<string> leafParamNames)
@@ -708,7 +764,13 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
     private sealed record NestedPropertyInfo(
         string PropName,      // Имя свойства, например "ProjectId"
         string PropTypeName,  // Имя типа свойства, например "ProjectIdentification"
-        string Accessor       // Выражение для получения значения, например "ThreadId.ProjectId"
+        string Accessor,      // Выражение для получения значения, например "ThreadId.ProjectId"
+        bool IsOverride       // Переопределяет свойство базового record
+    );
+
+    private sealed record PositionalOverrideInfo(
+        string Name,      // Имя параметра основного конструктора, например "ProjectId"
+        string TypeName   // Полное имя типа, например "global::JoinRpg.DomainTypes.ProjectIdentification"
     );
 
     private sealed record TypeGenerationInfo(
@@ -723,6 +785,8 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
         string NumericTypeKeyword,
         bool AllowNonPositive,
         IReadOnlyList<PrimaryParamInfo> PrimaryParams,
-        IReadOnlyList<NestedPropertyInfo> NestedProperties
+        IReadOnlyList<NestedPropertyInfo> NestedProperties,
+        bool IdIsOverride,
+        IReadOnlyList<PositionalOverrideInfo> PositionalOverrides
     );
 }
