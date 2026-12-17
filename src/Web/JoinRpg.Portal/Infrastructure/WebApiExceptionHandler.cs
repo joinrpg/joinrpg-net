@@ -64,6 +64,7 @@ internal class WebApiExceptionHandler(IProblemDetailsService problemDetailsServi
         PostingChannelActionRefusedException refused => (StatusCodes.Status400BadRequest, refused.Message),
         VisibleReplyToHiddenCommentException => (StatusCodes.Status409Conflict, "Ответ на комментарий, скрытый от игрока, тоже должен быть скрыт от игрока"),
         JoinRpgNameFieldShouldBePublicException => (StatusCodes.Status409Conflict, "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта"),
+        JoinRpgNameFieldDeleteException => (StatusCodes.Status409Conflict, "Невозможно удалить поле, потому что оно привязано к имени персонажа"),
         _ => null,
     };
 }
