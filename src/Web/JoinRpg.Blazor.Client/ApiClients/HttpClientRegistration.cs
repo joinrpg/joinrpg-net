@@ -45,6 +45,7 @@ public static class HttpClientRegistration
                 .AddHttpClient<IProjectInfoClient, ProjectInfoClient>()
                 .AddHttpClient<IProjectListClient, ProjectListClient>()
                 .AddHttpClient<IProjectListForAdminClient, ProjectListClient>()
+                .AddHttpClient<IProjectAdminClient, ProjectAdminHttpClient>()
                 .AddHttpClient<IProjectCreateClient, ProjectCreateClient>()
                 .AddHttpClient<IProjectSettingsClient, ProjectSettingsClient>()
                 .AddHttpClient<JoinRpg.Web.ProjectMasterTools.Finance.IFinanceSettingsClient, FinanceSettingsClient>()

@@ -23,6 +23,8 @@ internal sealed class FakeProjectUriLocator : IProjectUriLocator
 
     public Uri GetCaptainCabinetUri(ProjectIdentification projectId) => UriFor(projectId, "captain-cabinet");
 
+    public Uri GetUnblockUri(ProjectIdentification projectId) => UriFor(projectId, "unblock");
+
     public Uri GetCreateCharacterUri(ProjectIdentification projectId) => UriFor(projectId, "create-character");
 
     public Uri GetMassMailUri(ProjectIdentification projectId, IReadOnlyCollection<ClaimIdentification> claimIds)

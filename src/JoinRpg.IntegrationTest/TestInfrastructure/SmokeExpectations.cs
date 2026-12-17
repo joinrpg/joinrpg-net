@@ -73,6 +73,7 @@ internal static class SmokeExpectations
         ["webapi/PscbPayments/GetPayments"] = "админка сайта, смоук ходит под мастером проекта; к банку тесты не ходят (ADR025)",
         ["webapi/PscbPayments/GetPaymentInfo"] = "админка сайта, смоук ходит под мастером проекта; к банку тесты не ходят (ADR025)",
         ["webapi/projects/GetProjectsForAdmin"] = "админка сайта, смоук ходит под мастером проекта",
+        ["webapi/ProjectAdmin/GetProblemProjects"] = "админка сайта, смоук ходит под мастером проекта",
         ["webapi/kogdaigra/GetFutureKogdaIgraCandidates"] = "админка сайта, смоук ходит под мастером проекта",
         ["webapi/kogdaigra/GetKogdaIgraCandidates"] = "админка сайта, смоук ходит под мастером проекта",
         ["webapi/kogdaigra/GetKogdaIgraNotUpdated"] = "админка сайта, смоук ходит под мастером проекта",

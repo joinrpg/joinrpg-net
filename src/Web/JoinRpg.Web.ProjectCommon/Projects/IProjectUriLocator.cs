@@ -9,6 +9,9 @@ public interface IProjectUriLocator
     Uri GetRolesListUri(ProjectIdentification projectId);
     Uri GetCaptainCabinetUri(ProjectIdentification projectId);
 
+    /// <summary>Снятие блокировки проекта (ADR023): мастеру с правом менять настройки или админу.</summary>
+    Uri GetUnblockUri(ProjectIdentification projectId);
+
     /// <summary>Создание персонажа без привязки к группе. Для группы — <see cref="ICharacterGroupUriLocator.GetCreateCharacterUri"/>.</summary>
     Uri GetCreateCharacterUri(ProjectIdentification projectId);
 

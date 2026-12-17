@@ -1,0 +1,167 @@
+@* Список проблемных проектов: заблокированные и заброшенные. Остров на всю таблицу, а не на строку —
+   на проде в списке сотни проектов, а диалог закрытия у них один на всех. *@
+@using JoinRpg.Common.WebComponents.Dialog
+@using JoinRpg.Web.ProjectCommon.Projects
+@inject IProjectAdminClient Client
+@inject IProjectUriLocator ProjectUriLocator
+@inject ILogger<ProblemProjectsPanel> Logger
+@inject PersistentComponentState ApplicationState
+@implements IDisposable
+
+@if (model is null)
+{
+    if (isLoadError)
+    {
+        <JoinErrorMessage />
+    }
+    else
+    {
+        <JoinLoadingMessage />
+    }
+    return;
+}
+
+@if (errorMessage is not null)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
+}
+
+<h3>Заблокированные</h3>
+@ProjectTable(model.Blocked, showUnblock: true)
+
+<h3>Заброшенные</h3>
+@ProjectTable(model.Stale, showUnblock: false)
+
+<AutoConfirmDialog @ref="closeDialog"
+                   Caption="@($"Закрытие проекта «{projectToClose?.ProjectName}»")"
+                   Type="MessageDialogType.Alert"
+                   ConfirmButton="@(new DialogButton("close", "Закрыть проект", style: VariationStyleEnum.Danger))">
+    <p>
+        Закрытый проект не будет доступен в списке игр, на него нельзя будет больше заявиться или добавить новых мастеров, оставить комментарии в заявках или сделать рассылку по игрокам.
+    </p>
+    <p>
+        Для просмотра он останется по прямой ссылке или в архиве игр точно в таком состоянии, как его закрыли.
+    </p>
+    <p><b>Закрытые проекты нельзя открыть снова</b>.</p>
+</AutoConfirmDialog>
+
+@code {
+    private const string PersistKey = nameof(ProblemProjectsPanel);
+
+    private ProblemProjectsViewModel? model;
+    private bool isLoadError;
+    private PersistingComponentStateSubscription persistingSubscription;
+    private string? errorMessage;
+    private ProblemProjectViewModel? projectToClose;
+    private AutoConfirmDialog closeDialog = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        persistingSubscription = ApplicationState.RegisterOnPersisting(PersistData);
+        try
+        {
+            // Список, загруженный при пререндере, едет в состояние страницы — иначе WebAssembly грузил бы
+            // его второй раз, а пока грузит, показывал бы «Загрузку» вместо готовой таблицы
+            if (!ApplicationState.TryTakeFromJson(PersistKey, out model))
+            {
+                model = await Client.GetProblemProjects();
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось загрузить список проблемных проектов");
+            isLoadError = true;
+        }
+    }
+
+    private Task PersistData()
+    {
+        if (model is not null)
+        {
+            ApplicationState.PersistAsJson(PersistKey, model);
+        }
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => persistingSubscription.Dispose();
+
+    private RenderFragment ProjectTable(IReadOnlyList<ProblemProjectViewModel> projects, bool showUnblock) =>
+        @<JoinItemsTable Items="projects" Context="project">
+            <TableHeader>
+                <th>Проект</th>
+                <th>Последний раз обновлен</th>
+                <th>КогдаИгра</th>
+                <th>&nbsp;</th>
+            </TableHeader>
+            <ItemTemplate>
+                <tr>
+                    <td><ProjectLink Model="project" /></td>
+                    @* Формат явный: культура в WASM не задана, и после гидратации дата сменила бы вид *@
+                    <td>@project.LastUpdated.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@(project.KogdaIgraGameDate?.ToString("dd.MM.yyyy") ?? "(нет)")</td>
+                    <td>
+                        @if (showUnblock)
+                        {
+                            <a href="@ProjectUriLocator.GetUnblockUri(project.ProjectId)">снять блокировку</a>
+                        }
+                        <JoinButton Label="Закрыть…"
+                                    Style="VariationStyleEnum.Danger"
+                                    Size="SizeStyleEnum.ExtraSmall"
+                                    OnClick="args => CloseProjectAsync(args, project)" />
+                    </td>
+                </tr>
+            </ItemTemplate>
+            <EmptyContent>
+                <tr><td colspan="4">Нет таких проектов.</td></tr>
+            </EmptyContent>
+        </JoinItemsTable>;
+
+    private async Task CloseProjectAsync(ButtonClickEventArgs args, ProblemProjectViewModel project)
+    {
+        try
+        {
+            errorMessage = null;
+            projectToClose = project;
+            if (await closeDialog.ConfirmAsync())
+            {
+                await DoCloseAsync(project);
+            }
+        }
+        finally
+        {
+            // Без этого кнопка осталась бы в прогрессе: после отмены, после ошибки, а строки таблицы
+            // переиспользуются по позиции — и у следующего проекта после успешного закрытия
+            args.ExitProgressState = true;
+        }
+    }
+
+    private async Task DoCloseAsync(ProblemProjectViewModel project)
+    {
+        try
+        {
+            await Client.CloseProject(project.ProjectId);
+        }
+        catch (ServerProblemException exception)
+        {
+            errorMessage = $"Не удалось закрыть проект «{project.ProjectName}»: {exception.Message}";
+            return;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось закрыть проект {ProjectId}", project.ProjectId);
+            errorMessage = $"Не удалось закрыть проект «{project.ProjectName}». Обновите страницу и попробуйте ещё раз.";
+            return;
+        }
+
+        try
+        {
+            // Закрытый проект пропадает из списка — перечитываем его, страница не перезагружается
+            model = await Client.GetProblemProjects();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось перечитать список проблемных проектов");
+            errorMessage = $"Проект «{project.ProjectName}» закрыт, но список не обновился. Обновите страницу.";
+        }
+    }
+}

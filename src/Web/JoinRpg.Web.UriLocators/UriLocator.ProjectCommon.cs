@@ -133,6 +133,8 @@ public sealed partial class UriLocator :
 
     Uri IProjectUriLocator.GetCaptainCabinetUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/captain");
 
+    Uri IProjectUriLocator.GetUnblockUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/unblock");
+
     Uri IProjectUriLocator.GetCreateCharacterUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/character/create");
 
     Uri IProjectUriLocator.GetMassMailUri(ProjectIdentification projectId, IReadOnlyCollection<ClaimIdentification> claimIds)
