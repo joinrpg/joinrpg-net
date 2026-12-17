@@ -113,7 +113,6 @@ public class ProjectSettingsPanelsTest : BunitContext
                 ProjectStatus = ProjectLifecycleStatus.ActiveClaimsOpen,
                 HasEditAccess = true,
                 InProgress = false,
-                AllowSecondRoles = false,
                 ShowCheckInBlockersToPlayers = false,
             });
 

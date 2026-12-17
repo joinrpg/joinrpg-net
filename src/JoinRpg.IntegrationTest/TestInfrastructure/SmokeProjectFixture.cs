@@ -221,7 +221,7 @@ public sealed class SmokeProjectFixture : IAsyncLifetime
                 projectId,
                 projectInfo.ClaimSettings with { AutoAcceptClaims = false, IsAcceptingClaims = true });
             await projectService.SetAccommodationSettings(projectId, enableAccommodation: true);
-            await projectService.SetCheckInSettings(projectId, new ProjectCheckInSettings(InProgress: true, AllowSecondRoles: true, ShowCheckInBlockersToPlayers: true));
+            await projectService.SetCheckInSettings(projectId, new ProjectCheckInSettings(InProgress: true, ShowCheckInBlockersToPlayers: true));
         });
 
     private Task<SeededContent> SeedProjectContentAsync(

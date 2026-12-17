@@ -107,7 +107,6 @@ erDiagram
         string ProjectAnnounce_Contents "markdown"
         bool IsPublicProject
         bool EnableManyCharacters
-        bool AllowSecondRoles
         bool AutoAcceptClaims
         bool PublishPlot
         bool ScheduleEnabled

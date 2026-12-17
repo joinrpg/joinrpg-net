@@ -5,4 +5,4 @@ namespace JoinRpg.DomainTypes.ProjectMetadata;
 /// и пометку, что проблема держит регистрацию. Проблемы профиля игрок видит всегда.
 /// В БД — колонка <c>ProjectDetails.EnableCheckInModule</c> (историческое имя).
 /// </param>
-public record ProjectCheckInSettings(bool InProgress, bool AllowSecondRoles, bool ShowCheckInBlockersToPlayers);
+public record ProjectCheckInSettings(bool InProgress, bool ShowCheckInBlockersToPlayers);

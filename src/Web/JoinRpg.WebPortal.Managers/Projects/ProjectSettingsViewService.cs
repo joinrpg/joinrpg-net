@@ -131,13 +131,12 @@ internal class ProjectSettingsViewService(
             ProjectStatus = project.ProjectStatus,
             HasEditAccess = HasEditAccess(project),
             InProgress = project.ProjectCheckInSettings.InProgress,
-            AllowSecondRoles = project.ProjectCheckInSettings.AllowSecondRoles,
             ShowCheckInBlockersToPlayers = project.ProjectCheckInSettings.ShowCheckInBlockersToPlayers,
         };
     }
 
     async Task IProjectSettingsClient.SaveCheckInSettings(ProjectCheckInSettingsViewModel model)
-        => await projectService.SetCheckInSettings(model.ProjectId, new ProjectCheckInSettings(model.InProgress, model.AllowSecondRoles, model.ShowCheckInBlockersToPlayers));
+        => await projectService.SetCheckInSettings(model.ProjectId, new ProjectCheckInSettings(model.InProgress, model.ShowCheckInBlockersToPlayers));
 
     async Task<ProjectTimeZoneSettingsViewModel> IProjectSettingsClient.GetTimeZoneSettings(ProjectIdentification projectId)
     {

@@ -181,7 +181,6 @@ public class ProjectSettingsPanelTest : BunitContext
 
         var saved = client.SavedCheckInSettings.ShouldNotBeNull();
         saved.InProgress.ShouldBeTrue();
-        saved.AllowSecondRoles.ShouldBeTrue();
         cut.Markup.ShouldContain("Настройки регистрации сохранены");
     }
 
@@ -319,7 +318,6 @@ public class ProjectSettingsPanelTest : BunitContext
                 ProjectStatus = ProjectLifecycleStatus.ActiveClaimsOpen,
                 HasEditAccess = HasEditAccess,
                 InProgress = false,
-                AllowSecondRoles = true,
                 ShowCheckInBlockersToPlayers = false,
             });
         public Task<ProjectTimeZoneSettingsViewModel> GetTimeZoneSettings(ProjectIdentification projectId) => throw new NotImplementedException();
