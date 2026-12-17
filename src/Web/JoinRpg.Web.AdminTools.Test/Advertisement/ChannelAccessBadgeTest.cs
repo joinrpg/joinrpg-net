@@ -117,7 +117,7 @@ public class ChannelAccessBadgeTest : BunitContext
             return CheckAccessHandler();
         }
 
-        public Task<AvailableChatsResponse> GetAvailableChats() => throw new NotSupportedException();
+        public Task<ResolvedTelegramTargetDto> ResolveLink(string link) => throw new NotSupportedException();
 
         public Task CreateChannel(CreateChannelRequest request) => throw new NotSupportedException();
     }
