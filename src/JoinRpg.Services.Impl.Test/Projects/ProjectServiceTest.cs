@@ -102,12 +102,11 @@ public class ProjectServiceTest : ProjectMetadataServiceTestBase
     }
 
     [Fact]
-    public async Task SetCheckInSettings_EnablesProgressAndSecondRoles()
+    public async Task SetCheckInSettings_EnablesProgress()
     {
-        await CreateService().SetCheckInSettings(ProjectId, new ProjectCheckInSettings(InProgress: true, AllowSecondRoles: true, ShowCheckInBlockersToPlayers: false));
+        await CreateService().SetCheckInSettings(ProjectId, new ProjectCheckInSettings(InProgress: true, ShowCheckInBlockersToPlayers: false));
 
         Result.ProjectCheckInSettings.InProgress.ShouldBeTrue();
-        Result.ProjectCheckInSettings.AllowSecondRoles.ShouldBeTrue();
     }
 
     [Theory]
@@ -547,7 +546,7 @@ public class ProjectServiceTest : ProjectMetadataServiceTestBase
     {
         mock.Project.IsBlocked = true;
 
-        await Should.ThrowAsync<ProjectBlockedException>(() => CreateService().SetCheckInSettings(ProjectId, new ProjectCheckInSettings(InProgress: true, AllowSecondRoles: true, ShowCheckInBlockersToPlayers: true)));
+        await Should.ThrowAsync<ProjectBlockedException>(() => CreateService().SetCheckInSettings(ProjectId, new ProjectCheckInSettings(InProgress: true, ShowCheckInBlockersToPlayers: true)));
 
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
     }

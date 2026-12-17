@@ -23,7 +23,6 @@ public class ProjectDetails : IValidatableObject
     /// </summary>
     public bool EnableCheckInModule { get; set; } = false;
     public bool CheckInProgress { get; set; } = false;
-    public bool AllowSecondRoles { get; set; } = false;
     public bool AutoAcceptClaims { get; set; } = false;
     public bool EnableAccommodation { get; set; } = false;
 

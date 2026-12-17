@@ -52,7 +52,7 @@ internal static class ProjectInfoFixture
             masters ?? [MakeMaster(DefaultMasterId, isOwner: true)],
             mastersOrdering,
             false,
-            new ProjectCheckInSettings(false, false, false),
+            new ProjectCheckInSettings(false, false),
             projectStatus,
             new ProjectScheduleSettings(scheduleEnabled),
             ProjectCloneSettings.CloneDisabled,

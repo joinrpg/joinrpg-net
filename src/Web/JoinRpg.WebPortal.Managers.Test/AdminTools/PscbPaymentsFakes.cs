@@ -391,7 +391,7 @@ internal sealed class PscbFakeProjectMetadataRepository : IProjectMetadataReposi
             masters: [],
             mastersOrdering: null,
             publishPlot: false,
-            new ProjectCheckInSettings(InProgress: false, AllowSecondRoles: false, ShowCheckInBlockersToPlayers: false),
+            new ProjectCheckInSettings(InProgress: false, ShowCheckInBlockersToPlayers: false),
             isBlocked ? ProjectLifecycleStatus.Blocked : ProjectLifecycleStatus.ActiveClaimsOpen,
             new ProjectScheduleSettings(ScheduleEnabled: false),
             ProjectCloneSettings.CloneDisabled,

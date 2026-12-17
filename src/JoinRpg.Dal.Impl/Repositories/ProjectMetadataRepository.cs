@@ -65,7 +65,7 @@ internal class ProjectMetadataRepository(MyDbContext ctx) : IProjectMetadataRepo
             masters: masters,
             mastersOrdering: project.Details.MastersOrdering,
             publishPlot: project.Details.PublishPlot,
-            projectCheckInSettings: new ProjectCheckInSettings(project.Details.CheckInProgress, project.Details.AllowSecondRoles, project.Details.EnableCheckInModule),
+            projectCheckInSettings: new ProjectCheckInSettings(project.Details.CheckInProgress, project.Details.EnableCheckInModule),
             projectStatus: status,
             projectScheduleSettings: new ProjectScheduleSettings(project.Details.ScheduleEnabled),
             projectCloneSettings: project.Details.ProjectCloneSettings,

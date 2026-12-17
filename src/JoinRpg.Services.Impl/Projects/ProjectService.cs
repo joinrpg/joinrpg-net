@@ -175,7 +175,6 @@ internal class ProjectService(
             ctx =>
             {
                 ctx.Project.Details.CheckInProgress = ctx.Request.InProgress;
-                ctx.Project.Details.AllowSecondRoles = ctx.Request.AllowSecondRoles;
                 ctx.Project.Details.EnableCheckInModule = ctx.Request.ShowCheckInBlockersToPlayers;
             });
     }
