@@ -277,25 +277,27 @@ internal class CharacterPropsService(
         TArgs arguments,
         Func<ClaimCreationContext<TArgs>, Claim> factory,
         [CallerMemberName] string operationName = "")
-        => CreateClaimCore(characterId, playerId, operation, accessRequirement, activeRequirement, arguments,
+        => CreateClaimCore(characterId, playerId, operation, sourceClaim: null, accessRequirement, activeRequirement, arguments,
             ctx => Task.FromResult(factory(ctx)), operationName);
 
     public Task<Claim> CreateClaimAsync<TArgs>(
         CharacterIdentification characterId,
         UserIdentification playerId,
         ClaimOperation operation,
+        UserClaimInfo? sourceClaim,
         ClaimAccessRequirement accessRequirement,
         ProjectActiveRequirement activeRequirement,
         TArgs arguments,
         Func<ClaimCreationContext<TArgs>, Task<Claim>> factory,
         [CallerMemberName] string operationName = "")
-        => CreateClaimCore(characterId, playerId, operation, accessRequirement, activeRequirement, arguments,
+        => CreateClaimCore(characterId, playerId, operation, sourceClaim, accessRequirement, activeRequirement, arguments,
             factory, operationName);
 
     private Task<Claim> CreateClaimCore<TArgs>(
         CharacterIdentification characterId,
         UserIdentification playerId,
         ClaimOperation operation,
+        UserClaimInfo? sourceClaim,
         ClaimAccessRequirement accessRequirement,
         ProjectActiveRequirement activeRequirement,
         TArgs arguments,
@@ -317,11 +319,8 @@ internal class CharacterPropsService(
                 // выполняет операцию.
                 var player = await unitOfWork.GetUsersRepository().GetRequiredUserInfoExtended(playerId);
 
-                if (operation.ValidatesClaimTarget())
-                {
-                    // CharacterInfo уже в хэндле — отдельного запроса за агрегатом больше нет.
-                    ClaimValidator.EnsureCanAddClaim(handle.CharacterInfo, player, operation);
-                }
+                // CharacterInfo уже в хэндле — отдельного запроса за агрегатом больше нет.
+                ClaimValidator.EnsureCanAddClaim(handle.CharacterInfo, player, sourceClaim, operation);
 
                 if (operation == ClaimOperation.AddByPlayer)
                 {
