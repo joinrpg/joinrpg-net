@@ -5,10 +5,9 @@ namespace JoinRpg.DomainTypes.Characters.Claims;
 /// (правила переноса не применяются к подаче), и то, какие причины вправе обойти мастер.
 /// </summary>
 /// <remarks>
-/// Правила считаются не для всех операций: <see cref="MoveToSecondRole"/> идёт мимо общей
-/// валидации намеренно (см. <see cref="ClaimOperationExtensions.ValidatesClaimTarget"/>), а
-/// <c>RestoreByMaster</c> здесь пока вообще не представлен. Оба появятся со своими исключениями
-/// из правил, см. https://github.com/joinrpg/joinrpg-net/issues/4744.
+/// <c>RestoreByMaster</c> здесь пока не представлен: он проверяет только своё правило
+/// (<see cref="ClaimValidator.EnsureCanRestoreClaim(Users.UserClaimInfo, Users.UserInfoExtended, ProjectMetadata.ProjectInfo)"/>),
+/// см. https://github.com/joinrpg/joinrpg-net/issues/4744.
 /// </remarks>
 public enum ClaimOperation
 {
@@ -25,6 +24,11 @@ public enum ClaimOperation
     /// Мастер выпускает игрока на вторую роль: зарегистрированная заявка выходит из игры, а на
     /// другого персонажа создаётся новая, сразу утверждённая.
     /// </summary>
+    /// <remarks>
+    /// Правила — как у <see cref="AddByMaster"/>, с поправками на исходную заявку: в шаблон нельзя
+    /// (заявка выдаётся утверждённой), а «только один персонаж» не считается — выбывшие роли
+    /// остаются за игроком утверждёнными.
+    /// </remarks>
     MoveToSecondRole,
 
     /// <summary>
@@ -52,19 +56,4 @@ public static class ClaimOperationExtensions
     /// <summary>Операция переносит уже существующую заявку, а не создаёт новую.</summary>
     public static bool IsMove(this ClaimOperation operation)
         => operation is ClaimOperation.MoveByMaster;
-
-    /// <summary>
-    /// Для операции считаются правила «можно ли сюда заявиться».
-    /// </summary>
-    /// <remarks>
-    /// <see cref="ClaimOperation.MoveToSecondRole"/> их не считает, и это осознанно: до ADR014
-    /// валидация переноса на вторую роль была <b>закомментирована</b> (<c>// TODO improve
-    /// valitdation here</c>), а включать её заодно с миграцией нельзя — вторая роль выдаётся на
-    /// полигоне в пик регистрации, и внезапно заработавшая проверка уронила бы операцию в самый
-    /// неудачный момент. Флаг существует ровно затем, чтобы проход через общий путь создания не
-    /// включил проверку молча; TODO остаётся TODO, см.
-    /// https://github.com/joinrpg/joinrpg-net/issues/4744.
-    /// </remarks>
-    public static bool ValidatesClaimTarget(this ClaimOperation operation)
-        => operation is not ClaimOperation.MoveToSecondRole;
 }

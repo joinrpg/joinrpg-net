@@ -2314,7 +2314,8 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
 
     /// <summary>
     /// Утверждённая заявка не может лежать на шаблоне: из шаблона создаётся персонаж при принятии,
-    /// а вторая роль выдаётся сразу утверждённой, мимо этого шага.
+    /// а вторая роль выдаётся сразу утверждённой, мимо этого шага. Правило то же, что при переносе
+    /// утверждённой заявки в шаблон.
     /// </summary>
     [Fact]
     public async Task MoveToSecondRole_ToSlot_Throws_AndDoesNotSave()
@@ -2323,7 +2324,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         var slot = mock.CreateSlot("Шаблон");
         mock.ReInitProjectInfo();
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimWrongStatusException>(
             () => CreateService().MoveToSecondRole(oldClaim.GetId(), slot.GetId(), "вторая роль"));
 
         slot.ApprovedClaim.ShouldBeNull();
@@ -2369,6 +2370,76 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         target.ApprovedClaim.ShouldBe(targetClaim);
         oldClaim.ClaimStatus.ShouldBe(ClaimStatus.CheckedIn);
         SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// У игрока уже есть активная заявка на этого персонажа — рядом с ней появилась бы вторая,
+    /// сразу утверждённая (#4744).
+    /// </summary>
+    [Fact]
+    public async Task MoveToSecondRole_WhenPlayerAlreadyHasClaimOnTarget_Throws_AndDoesNotSave()
+    {
+        var (oldClaim, target) = CreateSecondRoleSetup();
+        var existing = mock.CreateClaim(target, mock.Player);
+        existing.ClaimStatus = ClaimStatus.AddedByUser;
+        mock.ReInitProjectInfo();
+
+        _ = await Should.ThrowAsync<ClaimAlreadyPresentException>(
+            () => CreateService().MoveToSecondRole(oldClaim.GetId(), target.GetId(), "вторая роль"));
+
+        target.ApprovedClaim.ShouldBeNull();
+        oldClaim.ClaimStatus.ShouldBe(ClaimStatus.CheckedIn);
+        SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// Вторую роль выдают на полигоне, когда приём заявок обычно закрыт, а роли раздаёт мастер. Эти
+    /// причины мастер вправе обойти — включённая проверка (#4744) не должна ронять операцию.
+    /// </summary>
+    [Theory]
+    [InlineData("claimsClosed")]
+    [InlineData("invitationOnly")]
+    [InlineData("otherPlayerClaim")]
+    public async Task MoveToSecondRole_WhenMasterCanOverride_Succeeds(string kind)
+    {
+        var (oldClaim, target) = CreateSecondRoleSetup();
+        switch (kind)
+        {
+            case "claimsClosed":
+                mock.Project.IsAcceptingClaims = false;
+                break;
+            case "invitationOnly":
+                target.IsAcceptingClaims = false;
+                break;
+            case "otherPlayerClaim":
+                mock.CreateClaim(target, mock.Master).ClaimStatus = ClaimStatus.AddedByUser;
+                break;
+        }
+        mock.ReInitProjectInfo();
+
+        _ = await CreateService().MoveToSecondRole(oldClaim.GetId(), target.GetId(), "вторая роль");
+
+        target.ApprovedClaim.ShouldNotBeNull().PlayerUserId.ShouldBe(mock.Player.UserId);
+    }
+
+    /// <summary>
+    /// Цепочка ролей А → Б → В в проекте «только один персонаж». На шаге Б → В за игроком остаётся
+    /// утверждённая заявка на выбывшую роль А — правило «только один персонаж» её не считает.
+    /// </summary>
+    [Fact]
+    public async Task MoveToSecondRole_ThirdRole_WithStrictlyOneCharacter_Succeeds()
+    {
+        var first = mock.CreateCharacter("А");
+        var firstClaim = mock.CreateApprovedClaim(first, mock.Player);
+        first.InGame = false;
+        var (secondClaim, third) = CreateSecondRoleSetup();
+        mock.ProjectInfo.ClaimSettings.StrictlyOneCharacter.ShouldBeTrue();
+
+        _ = await CreateService().MoveToSecondRole(secondClaim.GetId(), third.GetId(), "третья роль");
+
+        firstClaim.ClaimStatus.ShouldBe(ClaimStatus.Approved);
+        secondClaim.ClaimStatus.ShouldBe(ClaimStatus.Approved);
+        third.ApprovedClaim.ShouldNotBeNull().PlayerUserId.ShouldBe(mock.Player.UserId);
     }
 
     /// <summary>

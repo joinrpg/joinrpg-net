@@ -194,6 +194,9 @@ internal interface ICharacterPropsService
     /// <param name="characterId">Персонаж, на которого подаётся заявка.</param>
     /// <param name="playerId">Игрок, на которого оформляется заявка.</param>
     /// <param name="operation">Операция: от неё зависит набор правил подачи.</param>
+    /// <param name="sourceClaim">
+    /// Заявка, из которой создаётся новая (вторая роль): по ней считаются правила подачи.
+    /// </param>
     /// <param name="accessRequirement">
     /// Требование прав: его задаёт вызывающая операция, сервис только проверяет.
     /// </param>
@@ -206,6 +209,7 @@ internal interface ICharacterPropsService
         CharacterIdentification characterId,
         UserIdentification playerId,
         ClaimOperation operation,
+        UserClaimInfo? sourceClaim,
         ClaimAccessRequirement accessRequirement,
         ProjectActiveRequirement activeRequirement,
         TArgs arguments,

@@ -17,7 +17,10 @@ public static class ClaimValidator
     /// если игрок неизвестен (например при построении списка доступных персонажей); тогда правила
     /// про игрока не считаются.
     /// </param>
-    /// <param name="movedClaim">Переносимая заявка — только для операций переноса.</param>
+    /// <param name="movedClaim">
+    /// Переносимая заявка — только для операций переноса; для <see cref="ClaimOperation.MoveToSecondRole"/>
+    /// это заявка, из которой игрок выходит на вторую роль.
+    /// </param>
     public static IReadOnlyCollection<ClaimForbiddenReason> Validate(
         IClaimTarget target,
         UserInfoExtended? userInfo,
@@ -112,17 +115,18 @@ public static class ClaimValidator
             yield return AddClaimForbideReason.ByInvitationOnly;
         }
 
-        if (operation.IsMove())
+        // Вторая роль тоже приходит с исходной заявкой, а та обязана быть зарегистрированной (это
+        // проверяет сама операция) — и новая заявка выдаётся утверждённой. Утверждённой заявке на
+        // шаблоне не место: персонаж из шаблона создаётся при принятии.
+        if (movedClaim?.IsApproved == true && characterType == CharacterType.Slot)
         {
-            if (movedClaim?.IsApproved == true && characterType == CharacterType.Slot)
-            {
-                yield return AddClaimForbideReason.ApprovedClaimMovedToSlot;
-            }
+            yield return AddClaimForbideReason.ApprovedClaimMovedToSlot;
+        }
 
-            if (movedClaim?.Status == ClaimStatus.CheckedIn)
-            {
-                yield return AddClaimForbideReason.CheckedInClaimCantBeMoved;
-            }
+        // Вторую роль, наоборот, выдают только с зарегистрированной заявки.
+        if (operation.IsMove() && movedClaim?.Status == ClaimStatus.CheckedIn)
+        {
+            yield return AddClaimForbideReason.CheckedInClaimCantBeMoved;
         }
 
         if (userInfo is not null)
@@ -138,7 +142,12 @@ public static class ClaimValidator
                 yield return AddClaimForbideReason.AlreadySent;
             }
 
+            // Вторая роль по определению оставляет игроку утверждённые заявки на выбывших ролях:
+            // А → Б → В даёт на шаге Б → В утверждённую заявку на А, и запрещать это нельзя.
+            // Отличить выбывшую роль от живой по UserClaimInfo нельзя, а до #4744 правило для второй
+            // роли не считалось вовсе — так что запретом мы бы ничего не вернули, только сломали цепочку.
             if (projectInfo.ClaimSettings.StrictlyOneCharacter
+                && operation != ClaimOperation.MoveToSecondRole
                 && HasOtherApprovedClaim(userInfo, projectInfo, movedClaim))
             {
                 yield return AddClaimForbideReason.OnlyOneCharacter;
@@ -211,11 +220,14 @@ public static class ClaimValidator
     /// Игрок, на которого оформляется заявка. При <see cref="ClaimOperation.AddByMaster"/> это не
     /// тот, кто выполняет операцию.
     /// </param>
+    /// <param name="sourceClaim">
+    /// Заявка, из которой создаётся новая, — только для <see cref="ClaimOperation.MoveToSecondRole"/>.
+    /// </param>
     public static void EnsureCanAddClaim(
-        IClaimTarget target, UserInfoExtended userInfo, ProjectInfo projectInfo, ClaimOperation operation)
+        IClaimTarget target, UserInfoExtended userInfo, UserClaimInfo? sourceClaim, ProjectInfo projectInfo, ClaimOperation operation)
         => ThrowIfForbidden(
-            Validate(target, userInfo, movedClaim: null, projectInfo, operation),
-            movedClaim: null,
+            Validate(target, userInfo, sourceClaim, projectInfo, operation),
+            sourceClaim,
             projectInfo);
 
     /// <summary>
@@ -257,10 +269,10 @@ public static class ClaimValidator
         }
     }
 
-    /// <inheritdoc cref="EnsureCanAddClaim(IClaimTarget, UserInfoExtended, ProjectInfo, ClaimOperation)" />
+    /// <inheritdoc cref="EnsureCanAddClaim(IClaimTarget, UserInfoExtended, UserClaimInfo?, ProjectInfo, ClaimOperation)" />
     public static void EnsureCanAddClaim(
-        CharacterInfo character, UserInfoExtended userInfo, ClaimOperation operation)
-        => EnsureCanAddClaim(character, userInfo, character.ProjectInfo, operation);
+        CharacterInfo character, UserInfoExtended userInfo, UserClaimInfo? sourceClaim, ClaimOperation operation)
+        => EnsureCanAddClaim(character, userInfo, sourceClaim, character.ProjectInfo, operation);
 
     /// <inheritdoc cref="EnsureCanMoveClaim(IClaimTarget, UserClaimInfo, UserInfoExtended, ProjectInfo)" />
     public static void EnsureCanMoveClaim(

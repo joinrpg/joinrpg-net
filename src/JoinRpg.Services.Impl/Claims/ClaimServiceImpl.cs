@@ -134,9 +134,8 @@ internal class ClaimServiceImpl(
     /// сохранение, то есть операция не стала менее целостной, чем была.
     /// </para>
     /// <para>
-    /// Валидация переноса (<c>EnsureCanMoveClaim</c>) не включается: до миграции она была
-    /// закомментирована, и <see cref="ClaimOperation.MoveToSecondRole"/> заведён ровно затем, чтобы
-    /// общий путь не включил её молча.
+    /// Цель проверяется общими правилами подачи (<c>ClaimValidator</c>) с поправками на вторую роль,
+    /// см. <see cref="ClaimOperation.MoveToSecondRole"/>.
     /// </para>
     /// <para>
     /// Уведомлений уходит два: по старой заявке (как и до миграции) и по новой. Второе — изменение
@@ -151,17 +150,17 @@ internal class ClaimServiceImpl(
             throw new InvalidOperationException("Нельзя смешивать разные проекты в запросе");
         }
 
-        // Игрока читаем заранее, до входа в мутацию: иначе CreateClaim пришлось бы уметь случай
+        // Исходную заявку читаем заранее, до входа в мутацию: иначе CreateClaim пришлось бы уметь случай
         // «игрок будет известен позже», а он нужен ровно этой одной операции.
-        var playerId = new UserIdentification(
-            (await ClaimsRepository.GetClaim(claimId)
-                ?? throw new JoinRpgEntityNotFoundException(claimId.ClaimId, nameof(Claim)))
-            .PlayerUserId);
+        // Статус заодно нужен правилам подачи; что он не устарел, проверяет EnsureStatus внутри мутации.
+        var sourceClaim = await ClaimsRepository.GetClaim(claimId)
+            ?? throw new JoinRpgEntityNotFoundException(claimId.ClaimId, nameof(Claim));
 
         var claim = await characterPropsService.CreateClaimAsync(
             characterId,
-            playerId,
+            new UserIdentification(sourceClaim.PlayerUserId),
             ClaimOperation.MoveToSecondRole,
+            new UserClaimInfo(sourceClaim.GetId(), sourceClaim.ClaimStatus),
             //TODO Specific right. Право перенесено как есть: до миграции это был
             // LoadClaimAsMaster(claimId) без дополнительных требований.
             ClaimAccessRequirement.AnyMaster,
@@ -169,18 +168,6 @@ internal class ClaimServiceImpl(
             (ClaimId: claimId, CommentText: secondRoleCommentText),
             async ctx =>
             {
-                // Общих правил эта операция не считает (ClaimOperation.ValidatesClaimTarget, #4744),
-                // но цель обязана быть той, что предлагает выпадашка (AvailableNonSlotsForMaster):
-                // - шаблон: персонаж из него создаётся при принятии, а вторая роль выдаётся сразу утверждённой;
-                // - занятый персонаж: новая заявка молча перезаписала бы его утверждённую заявку;
-                // - NPC и неактивный персонаж: на них не сажают и обычным путём.
-                if (ctx.Character.CharacterType is CharacterType.Slot or CharacterType.NonPlayer
-                    || ctx.Character.ApprovedClaimId is not null
-                    || !ctx.Character.IsActive)
-                {
-                    throw new ClaimTargetIsNotAcceptingClaims();
-                }
-
                 var oldClaim = await ctx.LoadOtherClaim(ctx.Request.ClaimId);
                 oldClaim.EnsureStatus(ClaimStatus.CheckedIn);
 
