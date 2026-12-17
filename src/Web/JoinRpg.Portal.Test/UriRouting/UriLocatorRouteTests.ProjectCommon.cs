@@ -143,7 +143,7 @@ public partial class UriLocatorRouteTests
         Case<IProjectUriLocator>(l => l.GetCaptainCabinetUri(ProjectId),
             ExpectedEndpoint.PageAt("/GamePages/CaptainCabinet"),
             new { projectId = 1620 }),
-        Case<IProjectAdminUriLocator>(l => l.GetUnblockUri(ProjectId),
+        Case<IProjectUriLocator>(l => l.GetUnblockUri(ProjectId),
             ExpectedEndpoint.ActionOf<GameController>(nameof(GameController.Unblock)),
             new { projectId = 1620 }),
         Case<IProjectUriLocator>(l => l.GetCreateCharacterUri(ProjectId),

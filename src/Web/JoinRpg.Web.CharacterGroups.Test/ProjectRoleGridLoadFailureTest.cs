@@ -65,6 +65,7 @@ public class ProjectRoleGridLoadFailureTest
         public Uri GetCreatePlotUri(ProjectIdentification projectId) => Stub(projectId, "create-plot");
         public Uri GetRolesListUri(ProjectIdentification projectId) => Stub(projectId, "roleslist");
         public Uri GetCaptainCabinetUri(ProjectIdentification projectId) => Stub(projectId, "captain");
+        public Uri GetUnblockUri(ProjectIdentification projectId) => Stub(projectId, "unblock");
         public Uri GetCreateCharacterUri(ProjectIdentification projectId) => Stub(projectId, "create-character");
         public Uri GetMassMailUri(ProjectIdentification projectId, IReadOnlyCollection<ClaimIdentification> claimIds) => Stub(projectId, "mass-mail");
         public Uri GetPrintCharactersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => Stub(projectId, "print");

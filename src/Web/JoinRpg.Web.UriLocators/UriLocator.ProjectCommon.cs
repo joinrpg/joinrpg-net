@@ -22,8 +22,7 @@ public sealed partial class UriLocator :
     ICharacterUriLocator,
     ICharacterGroupUriLocator,
     IProjectFieldUriLocator,
-    IProjectUriLocator,
-    IProjectAdminUriLocator
+    IProjectUriLocator
 {
     // Ссылки на персонажа, заявку и группу разбирает выгрузка DRP (MasterExportLinks) — форму не менять:
     // выгрузка пишет их через IUriService, который делегирует этому классу (ADR032).
@@ -134,7 +133,7 @@ public sealed partial class UriLocator :
 
     Uri IProjectUriLocator.GetCaptainCabinetUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/captain");
 
-    Uri IProjectAdminUriLocator.GetUnblockUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/unblock");
+    Uri IProjectUriLocator.GetUnblockUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/unblock");
 
     Uri IProjectUriLocator.GetCreateCharacterUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/character/create");
 

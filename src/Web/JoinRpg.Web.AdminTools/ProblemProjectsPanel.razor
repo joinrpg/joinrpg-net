@@ -3,8 +3,10 @@
 @using JoinRpg.Common.WebComponents.Dialog
 @using JoinRpg.Web.ProjectCommon.Projects
 @inject IProjectAdminClient Client
-@inject IProjectAdminUriLocator ProjectUriLocator
+@inject IProjectUriLocator ProjectUriLocator
 @inject ILogger<ProblemProjectsPanel> Logger
+@inject PersistentComponentState ApplicationState
+@implements IDisposable
 
 @if (model is null)
 {
@@ -25,10 +27,10 @@
 }
 
 <h3>Заблокированные</h3>
-@ProjectTable(model.Blocked, showUnblock: true, showGameDate: true)
+@ProjectTable(model.Blocked, showUnblock: true)
 
 <h3>Заброшенные</h3>
-@ProjectTable(model.Stale, showUnblock: false, showGameDate: false)
+@ProjectTable(model.Stale, showUnblock: false)
 
 <AutoConfirmDialog @ref="closeDialog"
                    Caption="@($"Закрытие проекта «{projectToClose?.ProjectName}»")"
@@ -44,17 +46,26 @@
 </AutoConfirmDialog>
 
 @code {
+    private const string PersistKey = nameof(ProblemProjectsPanel);
+
     private ProblemProjectsViewModel? model;
     private bool isLoadError;
+    private PersistingComponentStateSubscription persistingSubscription;
     private string? errorMessage;
     private ProblemProjectViewModel? projectToClose;
     private AutoConfirmDialog closeDialog = default!;
 
     protected override async Task OnInitializedAsync()
     {
+        persistingSubscription = ApplicationState.RegisterOnPersisting(PersistData);
         try
         {
-            model = await Client.GetProblemProjects();
+            // Список, загруженный при пререндере, едет в состояние страницы — иначе WebAssembly грузил бы
+            // его второй раз, а пока грузит, показывал бы «Загрузку» вместо готовой таблицы
+            if (!ApplicationState.TryTakeFromJson(PersistKey, out model))
+            {
+                model = await Client.GetProblemProjects();
+            }
         }
         catch (Exception exception)
         {
@@ -63,15 +74,23 @@
         }
     }
 
-    private RenderFragment ProjectTable(IReadOnlyList<ProblemProjectViewModel> projects, bool showUnblock, bool showGameDate) =>
+    private Task PersistData()
+    {
+        if (model is not null)
+        {
+            ApplicationState.PersistAsJson(PersistKey, model);
+        }
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => persistingSubscription.Dispose();
+
+    private RenderFragment ProjectTable(IReadOnlyList<ProblemProjectViewModel> projects, bool showUnblock) =>
         @<JoinItemsTable Items="projects" Context="project">
             <TableHeader>
                 <th>Проект</th>
                 <th>Последний раз обновлен</th>
-                @if (showGameDate)
-                {
-                    <th>КогдаИгра</th>
-                }
+                <th>КогдаИгра</th>
                 <th>&nbsp;</th>
             </TableHeader>
             <ItemTemplate>
@@ -79,10 +98,7 @@
                     <td><ProjectLink Model="project" /></td>
                     @* Формат явный: культура в WASM не задана, и после гидратации дата сменила бы вид *@
                     <td>@project.LastUpdated.ToString("dd.MM.yyyy HH:mm")</td>
-                    @if (showGameDate)
-                    {
-                        <td>@(project.KogdaIgraGameDate?.ToString("dd.MM.yyyy") ?? "(нет)")</td>
-                    }
+                    <td>@(project.KogdaIgraGameDate?.ToString("dd.MM.yyyy") ?? "(нет)")</td>
                     <td>
                         @if (showUnblock)
                         {
@@ -96,7 +112,7 @@
                 </tr>
             </ItemTemplate>
             <EmptyContent>
-                <tr><td colspan="@(showGameDate ? 4 : 3)">Нет таких проектов.</td></tr>
+                <tr><td colspan="4">Нет таких проектов.</td></tr>
             </EmptyContent>
         </JoinItemsTable>;
 

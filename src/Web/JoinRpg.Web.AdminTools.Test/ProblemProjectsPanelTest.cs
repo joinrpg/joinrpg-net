@@ -1,7 +1,9 @@
 using Bunit;
+using Bunit.TestDoubles;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.ProjectCommon.Projects;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,14 +23,16 @@ public class ProblemProjectsPanelTest : BunitContext
         new(new ProjectIdentification(2), "Брошенная игра", new DateTime(2025, 1, 1), null);
 
     private readonly FakeProjectAdminClient client = new([Blocked], [Stale]);
+    private readonly BunitPersistentComponentState state;
 
     public ProblemProjectsPanelTest()
     {
         Services.AddSingleton<IProjectAdminClient>(client);
-        Services.AddSingleton<IProjectAdminUriLocator, FakeLocator>();
+        Services.AddSingleton<IProjectUriLocator, FakeLocator>();
         Services.AddSingleton<IUriLocator<ProjectIdentification>, FakeLocator>();
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        state = AddBunitPersistentComponentState();
 
         var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
@@ -44,6 +48,21 @@ public class ProblemProjectsPanelTest : BunitContext
     {
         await cut.FindAll("dialog button").Single(b => b.TextContent.Contains(label)).ClickAsync(new MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+    }
+
+    /// <summary>Остров пререндерится: список, загруженный на сервере, WebAssembly берёт из состояния страницы, а не грузит снова.</summary>
+    [Fact]
+    public void PrerenderedListIsRestoredWithoutSecondLoad()
+    {
+        _ = Render<ProblemProjectsPanel>();
+        state.TriggerOnPersisting();
+
+        var cut = Render<ProblemProjectsPanel>();
+
+        client.LoadCount.ShouldBe(1);
+        cut.FindAll("tr").ShouldContain(r => r.TextContent.Contains(Stale.ProjectName));
+        // Ссылка строится из восстановленного ProjectId — проверяем, что он пережил сериализацию
+        cut.Find("a[href='https://test/1/unblock']").ShouldNotBeNull();
     }
 
     [Fact]
@@ -151,10 +170,25 @@ public class ProblemProjectsPanelTest : BunitContext
         client.Closed.ShouldBeEmpty();
     }
 
-    private class FakeLocator : IProjectAdminUriLocator, IUriLocator<ProjectIdentification>
+    private class FakeLocator : IProjectUriLocator, IUriLocator<ProjectIdentification>
     {
         public Uri GetUnblockUri(ProjectIdentification projectId) => new($"https://test/{projectId.Value}/unblock");
         public Uri GetUri(ProjectIdentification target) => new($"https://test/{target.Value}/home");
+
+        public Uri GetMyClaimUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetAddClaimUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetCreatePlotUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetRolesListUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetCaptainCabinetUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetCreateCharacterUri(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Uri GetMassMailUri(ProjectIdentification projectId, IReadOnlyCollection<ClaimIdentification> claimIds) => throw new NotSupportedException();
+        public Uri GetPrintCharactersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotSupportedException();
+        public Uri GetPrintBadgesUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotSupportedException();
+        public Uri GetPrintHandoutUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotSupportedException();
+        public Uri GetPrintStickersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotSupportedException();
+        public Uri GetRoleGridEditUri(ProjectRolesListIdentification rolesListId) => throw new NotSupportedException();
+        public Uri GetRoleGridPrintUri(ProjectRolesListIdentification rolesListId) => throw new NotSupportedException();
+        public Uri GetClassicRoleGridPrintUri(ProjectIdentification projectId, CharacterGroupIdentification? groupId, bool hotOnly) => throw new NotSupportedException();
     }
 
     private class FakeProjectAdminClient(List<ProblemProjectViewModel> blocked, List<ProblemProjectViewModel> stale) : IProjectAdminClient
@@ -162,13 +196,17 @@ public class ProblemProjectsPanelTest : BunitContext
         public List<ProjectIdentification> Closed { get; } = [];
         public Exception? FailWith { get; set; }
         public bool FailReload { get; set; }
+        public int LoadCount { get; private set; }
 
         public Task<ProblemProjectsViewModel> GetProblemProjects()
-            => FailReload
-            ? throw new HttpRequestException("Сеть недоступна")
-            : Task.FromResult(new ProblemProjectsViewModel(
-                [.. blocked.Where(p => !Closed.Contains(p.ProjectId))],
-                [.. stale.Where(p => !Closed.Contains(p.ProjectId))]));
+        {
+            LoadCount++;
+            return FailReload
+                ? throw new HttpRequestException("Сеть недоступна")
+                : Task.FromResult(new ProblemProjectsViewModel(
+                    [.. blocked.Where(p => !Closed.Contains(p.ProjectId))],
+                    [.. stale.Where(p => !Closed.Contains(p.ProjectId))]));
+        }
 
         public Task CloseProject(ProjectIdentification projectId)
         {

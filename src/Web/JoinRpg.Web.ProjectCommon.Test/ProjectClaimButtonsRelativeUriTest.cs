@@ -22,6 +22,7 @@ public class ProjectClaimButtonsRelativeUriTest
         public Uri GetCreatePlotUri(ProjectIdentification projectId) => UriFor("plots/create");
         public Uri GetRolesListUri(ProjectIdentification projectId) => UriFor("roles");
         public Uri GetCaptainCabinetUri(ProjectIdentification projectId) => UriFor("captain");
+        public Uri GetUnblockUri(ProjectIdentification projectId) => UriFor("unblock");
         public Uri GetCreateCharacterUri(ProjectIdentification projectId) => UriFor("character/create");
         public Uri GetMassMailUri(ProjectIdentification projectId, IReadOnlyCollection<ClaimIdentification> claimIds) => UriFor("massmail");
         public Uri GetPrintCharactersUri(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds) => UriFor("print");

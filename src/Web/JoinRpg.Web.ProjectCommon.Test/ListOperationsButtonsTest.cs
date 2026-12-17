@@ -18,6 +18,7 @@ public class ListOperationsButtonsTest
         public Uri GetCreatePlotUri(ProjectIdentification projectId) => UriFor("create-plot");
         public Uri GetRolesListUri(ProjectIdentification projectId) => UriFor("roles");
         public Uri GetCaptainCabinetUri(ProjectIdentification projectId) => UriFor("captain-cabinet");
+        public Uri GetUnblockUri(ProjectIdentification projectId) => UriFor("unblock");
         public Uri GetCreateCharacterUri(ProjectIdentification projectId) => UriFor("create-character-in-project");
         public Uri GetMassMailUri(ProjectIdentification projectId, IReadOnlyCollection<ClaimIdentification> claimIds)
             => UriFor($"mass-mail/{claimIds.Count}");
