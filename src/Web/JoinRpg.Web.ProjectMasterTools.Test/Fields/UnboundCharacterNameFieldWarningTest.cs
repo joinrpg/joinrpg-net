@@ -13,7 +13,7 @@ public class UnboundCharacterNameFieldWarningTest : BunitContext
     private static readonly ProjectIdentification ProjectId = new(1);
 
     public UnboundCharacterNameFieldWarningTest()
-        => Services.AddSingleton<IProjectFieldUriLocator>(new FakeUriLocator());
+        => Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
 
     [Fact]
     public void NoCandidates_RendersNothing()
@@ -46,13 +46,4 @@ public class UnboundCharacterNameFieldWarningTest : BunitContext
     /// <summary>Текст предупреждения с пробелами, схлопнутыми как в браузере.</summary>
     private static string Text(IRenderedComponent<UnboundCharacterNameFieldWarning> cut)
         => string.Join(' ', cut.Find(".join-alert").TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
-    private class FakeUriLocator : IProjectFieldUriLocator
-    {
-        public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
-        public Uri GetFieldSettingsUri(ProjectIdentification projectId) => new($"https://localhost/{projectId.Value}/project/settings#settings-fields");
-        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
-    }
 }

@@ -29,7 +29,7 @@ public class FieldOperationsServerErrorTest : BunitContext
     public FieldOperationsServerErrorTest()
     {
         Services.AddSingleton<IProjectFieldOperationsClient>(client);
-        Services.AddSingleton<IProjectFieldUriLocator>(new FakeUriLocator());
+        Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
         Services.AddSingleton<IMoveClient>(new NotUsedMoveClient());
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
@@ -227,15 +227,6 @@ public class FieldOperationsServerErrorTest : BunitContext
         public Task UpdateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
 
         private Task Fail() => FailWith is null ? Task.CompletedTask : Task.FromException(FailWith);
-    }
-
-    private class FakeUriLocator : IProjectFieldUriLocator
-    {
-        public Uri GetEditUri(ProjectFieldIdentification fieldId) => new("https://localhost/field/edit");
-        public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => new("https://localhost/field/variant/create");
-        public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => new("https://localhost/field/variant/edit");
-        public Uri GetFieldSettingsUri(ProjectIdentification projectId) => new("https://localhost/field/settings");
-        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 
     private class NotUsedMoveClient : IMoveClient

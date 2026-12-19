@@ -28,7 +28,7 @@ public class ProjectFieldSettingsPanelTest : BunitContext
         Services.AddSingleton<IProjectFieldsClient>(new StubFieldsClient());
         _ = Services.AddJoinRpgWebComponents();
         _ = AddBunitPersistentComponentState();
-        Services.AddSingleton<IProjectFieldUriLocator>(new NotUsedLocator());
+        Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
         // TypedSelector читает RendererInfo — без него bUnit падает при рендере. Интерактивный обязателен:
         // панель на JoinEditForm, а статический рендер гейтится до загрузки WASM.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
@@ -76,15 +76,6 @@ public class ProjectFieldSettingsPanelTest : BunitContext
         public Task<List<ProjectFieldDto>> GetProjectFields(ProjectIdentification projectId)
             => Task.FromResult<List<ProjectFieldDto>>(
                 [new ProjectFieldDto(NameFieldId, "Имя персонажа", ProjectFieldType.String, FieldBoundTo.Character)]);
-    }
-
-    private sealed class NotUsedLocator : IProjectFieldUriLocator
-    {
-        public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
-        public Uri GetFieldSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 
     private sealed class SettingsClient : IProjectFieldOperationsClient
