@@ -38,7 +38,7 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        _buttons = [ConfirmButton, new DialogButton(ButtonPreset.Cancel)];
+        _buttons = [ConfirmButton, new DialogButton(ButtonPreset.Cancel, cancel: true)];
         base.OnParametersSet();
     }
 

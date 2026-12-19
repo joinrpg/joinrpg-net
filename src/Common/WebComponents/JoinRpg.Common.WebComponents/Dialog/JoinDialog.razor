@@ -189,11 +189,25 @@
         return _resultTaskSource.Task;
     }
 
+    /// <summary>
+    /// Displays dialog with two buttons asynchronously and returns user's choice.
+    /// </summary>
+    /// <returns>
+    /// <c>false</c> when the cancellation button is clicked or the dialog is closed without a button
+    /// (close button, Esc key, <see cref="Close"/>); <c>true</c> when the other button is clicked.
+    /// The cancellation button is the one marked with <see cref="DialogButton.Cancel"/>,
+    /// otherwise the first one with <see cref="ButtonPreset.Cancel"/> or <see cref="ButtonPreset.No"/> preset.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">The dialog has not exactly two buttons, or has no cancellation button.</exception>
     public async Task<bool> ShowBoolModalAsync()
     {
         if (this.Buttons?.Count != 2)
         {
             throw new InvalidOperationException("Только для диалога с двумя кнопками");
+        }
+        if (_cancelButton is null)
+        {
+            throw new InvalidOperationException("Нужна кнопка отмены: с пресетом Cancel или No либо с cancel: true");
         }
         if (_resultTaskSource is null)
         {
@@ -202,7 +216,9 @@
         }
         var result = await _resultTaskSource.Task;
 
-        return result != nameof(ButtonPreset.Cancel);
+        // Сравниваем с тем же, что подставил DialogCloseHandler при закрытии без кнопки:
+        // Buttons могли смениться, пока окно было открыто
+        return result != (_cancelButton?.Name ?? nameof(ButtonPreset.Cancel));
     }
 
     public void Close()
@@ -327,6 +343,9 @@
 
         // FooterContent рисуется и без Buttons — раньше футер включали только кнопки, и разметка молча пропадала
         _hasFooter = FooterContent is not null || Buttons?.Count > 0;
+
+        // Набор кнопок мог смениться — кнопка отмены от прежнего набора не должна остаться
+        _cancelButton = null;
 
         if (Buttons?.Count > 0)
         {
