@@ -107,6 +107,9 @@ public partial class UriLocatorRouteTests
 
     private static readonly LocatorCase[] ProjectFieldCases =
     [
+        Case<IProjectFieldUriLocator>(l => l.GetListUri(ProjectId),
+            ExpectedEndpoint.ActionOf<GameFieldController>(nameof(GameFieldController.Index)),
+            new { projectId = 1620 }),
         Case<IProjectFieldUriLocator>(l => l.GetEditUri(FieldId),
             ExpectedEndpoint.ActionOf<GameFieldController>(nameof(GameFieldController.Edit)),
             new { projectId = 1620, projectFieldId = 7 }),

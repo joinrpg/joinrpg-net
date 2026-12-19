@@ -49,6 +49,7 @@ public class UnboundCharacterNameFieldWarningTest : BunitContext
 
     private class FakeUriLocator : IProjectFieldUriLocator
     {
+        public Uri GetListUri(ProjectIdentification projectId) => throw new NotSupportedException();
         public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();

@@ -222,12 +222,16 @@ public class FieldOperationsServerErrorTest : BunitContext
         public Task CreateVariants(FieldValuesMassAddRequest request) => Fail();
         public Task<ProjectFieldSettingsViewModel> GetFieldSettings(ProjectIdentification projectId) => throw new NotSupportedException();
         public Task SaveFieldSettings(ProjectFieldSettingsViewModel model) => throw new NotSupportedException();
+        public Task<ProjectFieldFormViewModel> GetFieldForEdit(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
+        public Task<ProjectFieldIdentification> CreateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
+        public Task UpdateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
 
         private Task Fail() => FailWith is null ? Task.CompletedTask : Task.FromException(FailWith);
     }
 
     private class FakeUriLocator : IProjectFieldUriLocator
     {
+        public Uri GetListUri(ProjectIdentification projectId) => new("https://localhost/fields");
         public Uri GetEditUri(ProjectFieldIdentification fieldId) => new("https://localhost/field/edit");
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => new("https://localhost/field/variant/create");
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => new("https://localhost/field/variant/edit");
