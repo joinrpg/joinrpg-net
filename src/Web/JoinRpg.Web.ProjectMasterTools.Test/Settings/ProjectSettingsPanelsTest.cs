@@ -6,6 +6,7 @@ using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectCommon.Fields;
 using JoinRpg.Web.ProjectMasterTools.Fields;
 using JoinRpg.Web.ProjectMasterTools.Settings;
+using JoinRpg.Web.ProjectMasterTools.Test.Fields;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -28,7 +29,7 @@ public class ProjectSettingsPanelsTest : BunitContext
         Services.AddSingleton<IProjectSettingsClient>(settingsClient);
         Services.AddSingleton<IProjectFieldOperationsClient>(new FakeFieldOperationsClient());
         Services.AddSingleton<IProjectFieldsClient>(new StubFieldsClient());
-        Services.AddSingleton<IProjectFieldUriLocator>(new NotUsedLocator());
+        Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
         _ = Services.AddJoinRpgWebComponents();
         _ = AddBunitPersistentComponentState();
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
@@ -191,14 +192,5 @@ public class ProjectSettingsPanelsTest : BunitContext
     {
         public Task<List<ProjectFieldDto>> GetProjectFields(ProjectIdentification projectId)
             => Task.FromResult<List<ProjectFieldDto>>([]);
-    }
-
-    private sealed class NotUsedLocator : IProjectFieldUriLocator
-    {
-        public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
-        public Uri GetFieldSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Uri GetContactSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 }

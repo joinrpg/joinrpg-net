@@ -15,7 +15,7 @@ public class FieldNameWarningsTest : BunitContext
     public FieldNameWarningsTest()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
-        Services.AddSingleton<IProjectFieldUriLocator>(new FakeUriLocator());
+        Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
     }
 
     private IRenderedComponent<FieldNameWarnings> RenderWarnings(string? name = null)
@@ -63,14 +63,5 @@ public class FieldNameWarningsTest : BunitContext
 
         cut.InvokeAsync(() => cut.Instance.OnNameChanged("Квента"));
         cut.FindAll(".join-alert").ShouldBeEmpty();
-    }
-
-    private class FakeUriLocator : IProjectFieldUriLocator
-    {
-        public Uri GetEditUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
-        public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => throw new NotSupportedException();
-        public Uri GetFieldSettingsUri(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Uri GetContactSettingsUri(ProjectIdentification projectId) => new($"https://localhost/{projectId.Value}/project/settings#settings-contacts");
     }
 }
