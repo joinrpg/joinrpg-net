@@ -18,89 +18,35 @@
     FormName="CreatePostingChannelForm"
     @ref="dialog"
 >
-    @if (loadError)
-    {
-        <JoinAlert Variation="VariationStyleEnum.Danger">Не удалось получить список чатов, попробуйте позже</JoinAlert>
-    }
-    else if (chats is null)
-    {
-        <JoinLoadingMessage />
-    }
-    else if (!enabled)
-    {
-        <JoinAlert Variation="VariationStyleEnum.Warning">Telegram-бот не настроен</JoinAlert>
-    }
-    else if (chats.Count == 0)
-    {
-        <JoinAlert Variation="VariationStyleEnum.Info">
-            Нет доступных чатов. Добавьте бота @BotNameHint в канал и откройте диалог заново (Telegram хранит события ~24 часа).
-        </JoinAlert>
-    }
-    else
-    {
-        <FormRowFor For="@(() => model.ChatId)">
-            <TypedDropdownButton TKey="TelegramChatId" TItem="AvailableChatDto"
-                Label="@SelectedChatLabel"
-                Items="chats.ToArray()"
-                ToListItem="@(chat => TypedSelectList.CreateItem(chat.ChatId, $"{chat.Title} ({chat.ChatId.Value})"))"
-                OnClick="OnChatSelected" />
-        </FormRowFor>
-        <FormRowFor For="@(() => model.Name)">
-            <JoinTextInput @bind-Value="model.Name" />
-        </FormRowFor>
-    }
+    <FormRowFor For="@(() => model.Link)">
+        <JoinTextInput @bind-Value="model.Link" />
+    </FormRowFor>
+    <FormRowFor For="@(() => model.Name)">
+        <JoinTextInput @bind-Value="model.Name" />
+    </FormRowFor>
 </JoinFormDialog>
 
 @code {
     private JoinFormDialog<CreateChannelFormModel> dialog = default!;
     private readonly CreateChannelFormModel model = new();
-    private IReadOnlyCollection<AvailableChatDto>? chats;
-    private bool enabled;
-    private string? botName;
-    private bool loadError;
     private string? actionError;
-
-    private string BotNameHint => botName is null ? "" : "@" + botName;
-
-    private string SelectedChatLabel =>
-        chats?.FirstOrDefault(chat => chat.ChatId == model.ChatId) is { } selected
-            ? $"{selected.Title} ({selected.ChatId.Value})"
-            : "Выберите чат";
 
     private async Task OpenDialogAsync(ButtonClickEventArgs args)
     {
         try
         {
+            // После отказа ссылку и название оставляем: админ добавит бота в чат и повторит, не вставляя ссылку заново
+            if (actionError is null)
+            {
+                model.Link = "";
+                model.Name = "";
+            }
             actionError = null;
-            loadError = false;
-            chats = null;
-            model.ChatId = null;
-            model.Name = "";
 
-            // Диалог открывается сразу (со спиннером загрузки), а не после загрузки: промежуточные
-            // await'ы обработчика не перерисовывают компонент, поэтому открытый после загрузки диалог
-            // показывал бы устаревший спиннер до самого закрытия — вечная «Идёт загрузка...»
-            var dialogTask = dialog.ShowModalAsync();
-
-            try
+            var result = await dialog.ShowModalAsync();
+            if (result is not null)
             {
-                var response = await PostingChannelClient.GetAvailableChats();
-                enabled = response.Enabled;
-                botName = response.BotName;
-                chats = response.Chats;
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Ошибка при загрузке списка чатов бота");
-                loadError = true;
-            }
-            // Обработчик ещё не завершился, сам Blazor не перерисует — обновляем открытый диалог вручную
-            StateHasChanged();
-
-            var result = await dialogTask;
-            if (result?.ChatId is not null)
-            {
-                await CreateChannelAsync(result.ChatId, result.Name);
+                await CreateChannelAsync(result.Link, result.Name);
             }
         }
         finally
@@ -109,27 +55,21 @@
         }
     }
 
-    private void OnChatSelected(AvailableChatDto chat)
-    {
-        model.ChatId = chat.ChatId;
-        if (string.IsNullOrWhiteSpace(model.Name))
-        {
-            model.Name = chat.Title;
-        }
-    }
-
-    private async Task CreateChannelAsync(TelegramChatId chatId, string name)
+    private async Task CreateChannelAsync(string link, string name)
     {
         try
         {
-            await PostingChannelClient.CreateChannel(new CreateChannelRequest(chatId, name));
+            // Ссылку разбирает сервер: он же узнаёт у Telegram id чата, есть ли в нём темы и его название
+            var resolved = await PostingChannelClient.ResolveLink(link);
+            await PostingChannelClient.CreateChannel(
+                new CreateChannelRequest(resolved.Target, string.IsNullOrWhiteSpace(name) ? resolved.Title : name));
             // Грид каналов получает Model при пререндере страницы и сам не обновится,
             // поэтому после создания перезагружаем страницу целиком
             NavigationManager.Refresh(forceReload: true);
         }
         catch (ServerProblemException ex)
         {
-            // Штатный отказ сервера (чат занят, бот не в чате и т.п.) — показываем как есть
+            // Штатный отказ сервера (ссылка не разобрана, чат занят, бот не в чате и т.п.) — показываем как есть
             actionError = ex.Message;
         }
         catch (Exception ex)
@@ -141,12 +81,11 @@
 
     public class CreateChannelFormModel
     {
-        [Required(ErrorMessage = "Выберите чат")]
-        [Display(Name = "Чат")]
-        public TelegramChatId? ChatId { get; set; }
+        [Required(ErrorMessage = "Укажите ссылку")]
+        [Display(Name = "Ссылка", Description = "Ссылка на канал, чат, сообщение в нём или тему форума: t.me/имя_канала, t.me/c/1234567890/42 и т.п. Если ссылка ведёт на тему форума, публикации пойдут в эту тему. У обычной (не супер-) группы ссылок нет — укажите её chat id, например -123456789. Бот должен состоять в чате, а в канале — быть администратором с правом публикации.")]
+        public string Link { get; set; } = "";
 
-        [Required(ErrorMessage = "Название канала не указано")]
-        [Display(Name = "Название")]
+        [Display(Name = "Название", Description = "Если не указать, возьмём название чата в Telegram.")]
         public string Name { get; set; } = "";
     }
 }

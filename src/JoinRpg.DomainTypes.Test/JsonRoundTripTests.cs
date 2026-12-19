@@ -38,4 +38,14 @@ public class JsonRoundTripTests
             IsActive: true);
         instance.ShouldRoundTripThroughJson();
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(42)]
+    public void TelegramSendTargetShouldRoundTripThroughJson(int? messageThreadId)
+    {
+        // Диалог создания канала рекламы получает адресат из webapi ResolveLink в WASM-острове
+        var instance = new TelegramSendTarget(new TelegramChatId(-100111), TelegramMessageThreadId.FromOptional(messageThreadId));
+        instance.ShouldRoundTripThroughJson();
+    }
 }
