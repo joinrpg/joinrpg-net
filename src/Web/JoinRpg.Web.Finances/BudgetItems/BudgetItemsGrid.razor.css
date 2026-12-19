@@ -1,8 +1,8 @@
-.expense-cost {
+.budget-item-cost {
     white-space: nowrap;
 }
 
-.expense-rejected-strike {
+.budget-item-rejected-strike {
     text-decoration: line-through;
 }
 

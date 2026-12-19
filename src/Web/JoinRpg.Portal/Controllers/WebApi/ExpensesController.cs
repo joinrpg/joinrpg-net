@@ -1,4 +1,3 @@
-using JoinRpg.Blazor.Client.ApiClients;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Finances;
@@ -7,9 +6,11 @@ using JoinRpg.Interfaces;
 using JoinRpg.Portal.Helpers;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.Finances.Expenses;
 using JoinRpg.Web.Models.Exporters;
 using Microsoft.AspNetCore.Mvc;
+using static JoinRpg.Portal.Controllers.WebApi.BudgetItemWebMapping;
 
 namespace JoinRpg.Portal.Controllers.WebApi;
 
@@ -30,7 +31,7 @@ public class ExpensesController(
     IUriService uriService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> List(ProjectIdentification projectId)
+    public async Task<ActionResult<IReadOnlyList<BudgetItemViewModel>>> List(ProjectIdentification projectId)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItems(projectId, BudgetItemKind.Expense)));
@@ -43,29 +44,16 @@ public class ExpensesController(
     /// (<see cref="List"/>), и страницу чужого мастера открывает любой мастер.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> My(ProjectIdentification projectId, [FromQuery] UserIdentification? masterId = null)
+    public async Task<ActionResult<IReadOnlyList<BudgetItemViewModel>>> My(ProjectIdentification projectId, [FromQuery] UserIdentification? masterId = null)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItemsByMaster(projectId, masterId ?? currentUserAccessor.UserIdentification, BudgetItemKind.Expense)));
-    }
-
-    /// <summary>Может ли текущий мастер одобрять и отклонять расходы — для кнопок на странице.</summary>
-    [HttpGet]
-    public async Task<ActionResult<bool>> CanManageMoney(ProjectIdentification projectId)
-    {
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManageMoney));
     }
 
     /// <summary>Полные пути категорий с не отклонёнными расходами и их предков — подсказки поля «Категория».</summary>
     [HttpGet]
     public async Task<ActionResult<IReadOnlyCollection<string>>> CategoryPathSuggestions(ProjectIdentification projectId)
         => Ok(await expenseService.LoadCategoryPathSuggestions(projectId, BudgetItemKind.Expense));
-
-    /// <summary>Текущий пользователь — мастер по умолчанию в форме нового расхода.</summary>
-    [HttpGet]
-    public ActionResult<UserIdentification> CurrentUser(ProjectIdentification projectId)
-        => Ok(currentUserAccessor.UserIdentification);
 
     /// <summary>Выгрузка расходов проекта в Excel/CSV — зеркало грида страницы «Расходы».</summary>
     [HttpGet]
@@ -77,7 +65,7 @@ public class ExpensesController(
         var masterNames = MasterNames(projectInfo);
         var items = expenses.Select(expense => new ExpenseExportItem(
             expense.BudgetItemId.BudgetItemId,
-            string.Join("\\", expense.CategoryPath.Select(segment => segment.Name)),
+            CategoryPathText(expense),
             expense.Name,
             masterNames[expense.MasterId],
             expense.PlannedQuantity,
@@ -92,7 +80,7 @@ public class ExpensesController(
     }
 
     [HttpPost]
-    public async Task<ActionResult<BudgetItemIdentification>> Create(ProjectIdentification projectId, ExpenseEditViewModel model)
+    public async Task<ActionResult<BudgetItemIdentification>> Create(ProjectIdentification projectId, BudgetItemEditViewModel model)
     {
         var id = await expenseService.CreateExpense(projectId, ToFields(model));
         // Финансовый администратор одобряет свой расход молча — отдельным вызовом (отдельная транзакция)
@@ -107,7 +95,7 @@ public class ExpensesController(
     // expenseId биндится типизированным: голое число смёрживается биндером с projectId маршрута
     // и проверяется на совпадение проекта (ProjectEntityIdModelBinder).
     [HttpPost]
-    public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseEditViewModel model)
+    public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, BudgetItemEditViewModel model)
     {
         var approvalReset = await expenseService.EditExpense(expenseId, ToFields(model));
         // Одобрение сброшено правкой, а редактирующий — финансовый администратор:
@@ -144,49 +132,6 @@ public class ExpensesController(
     {
         await expenseService.RejectExpense(expenseId, ToMarkdown(comment?.Comment));
         return Ok();
-    }
-
-    private static BudgetItemFields ToFields(ExpenseEditViewModel model)
-        => new(
-            model.MasterId!,
-            model.Name,
-            model.CategoryPath,
-            model.PlannedQuantity!.Value,
-            model.PlannedPrice!.Value,
-            model.SpentAt,
-            ToMarkdown(model.Description),
-            model.ActualQuantity,
-            model.ActualPrice);
-
-    private static MarkdownString? ToMarkdown(string? markdown)
-        => string.IsNullOrWhiteSpace(markdown) ? null : new MarkdownString(markdown);
-
-    private static ExpenseViewModel ToDto(BudgetItemInfo expense, Dictionary<UserIdentification, string> masterNames)
-        => new(
-            expense.BudgetItemId,
-            expense.Name,
-            string.Join("\\", expense.CategoryPath.Select(segment => segment.Name)),
-            expense.PlannedQuantity,
-            expense.PlannedPrice,
-            expense.ActualQuantity,
-            expense.ActualPrice,
-            expense.OccurredAt,
-            expense.State.ToView(),
-            masterNames[expense.MasterId],
-            masterNames[expense.CreatedById],
-            expense.Description?.Value,
-            expense.MasterId);
-
-    private static Dictionary<UserIdentification, string> MasterNames(ProjectInfo projectInfo)
-        // Имена — из метаданных проекта: UserInfoHeader есть у каждого мастера, включая бывших.
-        => projectInfo.Masters
-            .Concat(projectInfo.FormerMasters)
-            .ToDictionary(master => master.UserId, master => master.UserInfo.DisplayName.DisplayName);
-
-    private static ExpenseViewModel[] ToDtos(ProjectInfo projectInfo, IReadOnlyCollection<BudgetItemInfo> expenses)
-    {
-        var masterNames = MasterNames(projectInfo);
-        return expenses.Select(expense => ToDto(expense, masterNames)).ToArray();
     }
 }
 

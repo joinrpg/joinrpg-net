@@ -1,0 +1,36 @@
+@* Диалог «Получил»: запись факта дохода — количество, цена, дата. Модель (с фактом,
+   предзаполненным из плана) создаёт страница; диалог возвращает её или null при отмене. *@
+<JoinFormDialog @ref="dialog"
+                TViewModel="IncomeActualEditViewModel"
+                Caption="@($"Получен доход «{IncomeName}»")"
+                FormName="IncomeActual"
+                SubmitButtonPreset="ButtonPreset.Save"
+                Model="Model">
+    <JoinFormRowFor For="@(() => Model.ActualQuantity)">
+        <JoinInputNumber @bind-Value="Model.ActualQuantity" Min="0" />
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.ActualPrice)">
+        <JoinInputNumber @bind-Value="Model.ActualPrice" Min="0" step="0.01" />
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.OccurredAt)">
+        <JoinRpgDatePicker Name="@nameof(Model.OccurredAt)" @bind-Value="Model.OccurredAt" />
+    </JoinFormRowFor>
+</JoinFormDialog>
+
+@code {
+    private JoinFormDialog<IncomeActualEditViewModel> dialog = null!;
+
+    // Модель создаётся заново при каждом показе — сообщения валидации прошлого показа не останутся.
+    private IncomeActualEditViewModel Model { get; set; } = new();
+
+    private string IncomeName { get; set; } = "";
+
+    /// <summary>Показать диалог. Возвращает заполненную модель или <c>null</c>, если пользователь отменил.</summary>
+    public async Task<IncomeActualEditViewModel?> ShowAsync(string incomeName, IncomeActualEditViewModel model)
+    {
+        IncomeName = incomeName;
+        Model = model;
+        StateHasChanged();
+        return await dialog.ShowModalAsync();
+    }
+}

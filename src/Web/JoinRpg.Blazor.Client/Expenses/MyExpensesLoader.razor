@@ -1,5 +1,6 @@
 @using JoinRpg.Blazor.Client.ApiClients
-@using JoinRpg.Web.Finances.Expenses
+@using JoinRpg.DomainTypes.Finances
+@using JoinRpg.Web.Finances.BudgetItems
 @inject IExpensesClient Client
 @inject ILogger<MyExpensesLoader> Logger
 
@@ -19,7 +20,7 @@ else
     <p>
         Запланировано: <b><JoinPrice Price="PlannedTotal" /></b> / Одобрено: <b><JoinPrice Price="ApprovedTotal" /></b>
     </p>
-    <ExpensesGrid Expenses="expenses" ShowMaster="false" />
+    <BudgetItemsGrid Kind="BudgetItemKind.Expense" Items="expenses" ShowMaster="false" />
 }
 
 @code {
@@ -30,12 +31,12 @@ else
     [Parameter, EditorRequired]
     public UserIdentification MasterId { get; set; } = null!;
 
-    private IReadOnlyList<ExpenseViewModel>? expenses;
+    private IReadOnlyList<BudgetItemViewModel>? expenses;
     private string? error;
 
-    private decimal PlannedTotal => expenses?.Where(expense => expense.State != ExpenseStateView.Rejected).Sum(expense => expense.PlannedCost) ?? 0;
+    private decimal PlannedTotal => expenses?.Where(expense => expense.State != BudgetItemStateView.Rejected).Sum(expense => expense.PlannedCost) ?? 0;
 
-    private decimal ApprovedTotal => expenses?.Where(expense => expense.State == ExpenseStateView.Approved).Sum(expense => expense.PlannedCost) ?? 0;
+    private decimal ApprovedTotal => expenses?.Where(expense => expense.State == BudgetItemStateView.Approved).Sum(expense => expense.PlannedCost) ?? 0;
 
     protected override async Task OnInitializedAsync()
     {

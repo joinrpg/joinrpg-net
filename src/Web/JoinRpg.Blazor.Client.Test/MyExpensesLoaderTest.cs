@@ -3,6 +3,7 @@ using JoinRpg.Blazor.Client.ApiClients;
 using JoinRpg.Blazor.Client.Expenses;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.Finances;
+using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.Finances.Expenses;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -57,7 +58,7 @@ public class MyExpensesLoaderTest : BunitContext
         client.RequestedMasterId.ShouldBe(PageMasterId);
     }
 
-    private static readonly ExpenseViewModel[] Expenses =
+    private static readonly BudgetItemViewModel[] Expenses =
     [
         new(
             new BudgetItemIdentification(ProjectId, 1),
@@ -67,8 +68,8 @@ public class MyExpensesLoaderTest : BunitContext
             PlannedPrice: 1500,
             ActualQuantity: null,
             ActualPrice: null,
-            SpentAt: null,
-            State: ExpenseStateView.Approved,
+            OccurredAt: null,
+            State: BudgetItemStateView.Approved,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
@@ -79,8 +80,8 @@ public class MyExpensesLoaderTest : BunitContext
             PlannedPrice: 100,
             ActualQuantity: null,
             ActualPrice: null,
-            SpentAt: null,
-            State: ExpenseStateView.Proposed,
+            OccurredAt: null,
+            State: BudgetItemStateView.Proposed,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
@@ -91,24 +92,24 @@ public class MyExpensesLoaderTest : BunitContext
             PlannedPrice: 1000,
             ActualQuantity: null,
             ActualPrice: null,
-            SpentAt: null,
-            State: ExpenseStateView.Rejected,
+            OccurredAt: null,
+            State: BudgetItemStateView.Rejected,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
     ];
 
-    private sealed class FakeExpensesClient(ExpenseViewModel[] myExpenses) : IExpensesClient
+    private sealed class FakeExpensesClient(BudgetItemViewModel[] myExpenses) : IExpensesClient
     {
         /// <summary>Мастер, чьи расходы запросил остров; null — «текущего пользователя».</summary>
         public UserIdentification? RequestedMasterId { get; private set; }
 
-        public Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
+        public Task<IReadOnlyList<BudgetItemViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
         {
             RequestedMasterId = masterId;
-            return Task.FromResult<IReadOnlyList<ExpenseViewModel>>(myExpenses);
+            return Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(myExpenses);
         }
 
-        public Task<IReadOnlyList<ExpenseViewModel>> GetExpenses(ProjectIdentification projectId)
+        public Task<IReadOnlyList<BudgetItemViewModel>> GetExpenses(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
         public Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
@@ -117,15 +118,10 @@ public class MyExpensesLoaderTest : BunitContext
         public Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
-        public Task<UserIdentification> GetCurrentUser(ProjectIdentification projectId)
+        public Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, BudgetItemEditViewModel model)
             => throw new NotSupportedException();
 
-        public Task<bool> CanManageMoney(ProjectIdentification projectId) => throw new NotSupportedException();
-
-        public Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
-            => throw new NotSupportedException();
-
-        public Task EditExpense(BudgetItemIdentification expenseId, ExpenseEditViewModel model)
+        public Task EditExpense(BudgetItemIdentification expenseId, BudgetItemEditViewModel model)
             => throw new NotSupportedException();
 
         public Task SetExpenseActual(BudgetItemIdentification expenseId, ExpenseActualDto model)

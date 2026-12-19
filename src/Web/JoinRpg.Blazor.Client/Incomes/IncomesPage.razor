@@ -1,0 +1,256 @@
+@using JoinRpg.Blazor.Client.ApiClients
+@using JoinRpg.Common.PrimitiveTypes
+@using JoinRpg.DomainTypes.Finances
+@using JoinRpg.DomainTypes.ProjectMetadata
+@using JoinRpg.Web.Finances.BudgetItems
+@using JoinRpg.Web.Finances.Incomes
+@using JoinRpg.Web.ProjectCommon.CurrentUser
+@inject IIncomesClient Client
+@inject CurrentUserState CurrentUser
+@inject CurrentProjectAccessState ProjectAccess
+@inject ILogger<IncomesPage> Logger
+
+@* Страница «Доходы» (ADR033 §6): грид всех доходов проекта с действиями в строках, диалог
+   создания/правки и диалог «Получил». Права (ADR033 §4): без права на деньги — только новый доход
+   на себя и однократная запись факта своего дохода; правка и удаление — только с правом на деньги.
+   Удалённый доход не меняется. Текущий пользователь и право на деньги приходят со страницей
+   (CurrentUserState, CurrentProjectAccessState), своя ли запись — по MasterId строки.
+   Окончательно права проверяет сервер. *@
+@if (loadError is not null)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">@loadError</JoinAlert>
+}
+else if (incomes is null)
+{
+    <JoinLoadingMessage />
+}
+else
+{
+    @if (actionError is not null)
+    {
+        <JoinAlert Variation="VariationStyleEnum.Danger">@actionError</JoinAlert>
+    }
+    <p>
+        <JoinButtonGroup>
+            <JoinButton Preset="ButtonPreset.Add" Label="Новый доход" AutoProgress="false" OnClick="@StartCreate" />
+            <JoinButton Href="@($"/webapi/{ProjectId.Value}/incomes/export?export=xlsx")" Preset="ButtonPreset.Download" Label="Скачать Excel" />
+        </JoinButtonGroup>
+    </p>
+    <BudgetItemEditDialog @ref="editDialog" Kind="BudgetItemKind.Income" ProjectId="ProjectId"
+                          CanChooseMaster="CanManageMoney" CategorySuggestions="categorySuggestions" @bind-AddAnother="addAnother" />
+    <IncomeActualDialog @ref="actualDialog" />
+
+    <BudgetItemsGrid Kind="BudgetItemKind.Income" Items="incomes">
+        <RowActions Context="income">
+            @if (CanSetActual(income) || CanManage(income))
+            {
+                <JoinButtonGroup Size="SizeStyleEnum.Small">
+                    @if (CanSetActual(income))
+                    {
+                        <JoinButton Label="Получил" AutoProgress="false" OnClick="@(args => StartSetActual(income))" />
+                    }
+                    @if (CanManage(income))
+                    {
+                        <JoinButton Preset="ButtonPreset.Edit" AutoProgress="false" OnClick="@(args => StartEdit(income))" />
+                        <JoinButton Preset="ButtonPreset.Delete"
+                                    AutoConfirm="true" AutoConfirmMessage="@($"Удалить доход «{income.Name}»? Восстановить его будет нельзя.")"
+                                    OnClick="@(args => Delete(args, income))" />
+                    }
+                </JoinButtonGroup>
+            }
+        </RowActions>
+    </BudgetItemsGrid>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ProjectIdentification ProjectId { get; set; } = null!;
+
+    private IReadOnlyList<BudgetItemViewModel>? incomes;
+    private IReadOnlyCollection<string>? categorySuggestions;
+    private BudgetItemEditDialog editDialog = null!;
+    private IncomeActualDialog actualDialog = null!;
+    private string? loadError;
+    private string? actionError;
+    private bool addAnother;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadAll();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Ошибка загрузки доходов проекта {ProjectId}", ProjectId);
+            loadError = "Не удалось загрузить доходы. Обновите страницу и попробуйте ещё раз.";
+        }
+    }
+
+    private async Task LoadAll()
+    {
+        var incomesTask = Client.GetIncomes(ProjectId);
+        var suggestionsTask = Client.GetCategoryPathSuggestions(ProjectId);
+        await Task.WhenAll(incomesTask, suggestionsTask);
+        incomes = incomesTask.Result;
+        categorySuggestions = suggestionsTask.Result;
+    }
+
+    private UserIdentification? CurrentUserId => CurrentUser.User?.UserId;
+
+    private bool CanManageMoney => ProjectAccess.HasMasterAccess(ProjectId, Permission.CanManageMoney);
+
+    private static bool IsDeleted(BudgetItemViewModel income) => income.State == BudgetItemStateView.Rejected;
+
+    // «Получил» — пока факта нет: мастеру дохода (деньги у него на руках) или с правом на деньги
+    private bool CanSetActual(BudgetItemViewModel income)
+        => !IsDeleted(income)
+            && income.ActualCost is null
+            && (CanManageMoney || (income.MasterId is not null && income.MasterId == CurrentUserId));
+
+    // Править и удалять — только с правом на деньги: без одобрения это единственная защита от ошибок
+    private bool CanManage(BudgetItemViewModel income) => CanManageMoney && !IsDeleted(income);
+
+    private async Task StartCreate()
+    {
+        actionError = null;
+        // Мастер по умолчанию — текущий пользователь (без права на деньги — без выбора);
+        // дата — последний известный доход (пустой список или доходы без дат — сегодня)
+        var model = new BudgetItemEditViewModel
+        {
+            MasterId = CurrentUserId,
+            OccurredAt = incomes?.MaxBy(income => income.OccurredAt)?.OccurredAt ?? DateOnly.FromDateTime(DateTime.Today),
+        };
+        await EditAsync(model, state: null, isCreate: true);
+    }
+
+    private async Task StartEdit(BudgetItemViewModel income)
+    {
+        actionError = null;
+        var model = new BudgetItemEditViewModel
+        {
+            BudgetItemId = income.BudgetItemId,
+            Name = income.Name,
+            CategoryPath = income.CategoryPath,
+            MasterId = income.MasterId,
+            PlannedQuantity = income.PlannedQuantity,
+            PlannedPrice = income.PlannedPrice,
+            ActualQuantity = income.ActualQuantity,
+            ActualPrice = income.ActualPrice,
+            OccurredAt = income.OccurredAt,
+            Description = income.Description,
+        };
+        await EditAsync(model, income.State, isCreate: false);
+    }
+
+    private async Task EditAsync(BudgetItemEditViewModel model, BudgetItemStateView? state, bool isCreate)
+    {
+        while (true)
+        {
+            var result = await editDialog.ShowAsync(model, state);
+            if (result is null)
+            {
+                return;
+            }
+            FillPlannedFromActual(result);
+            var saved = await Save(result);
+            // Продолжение выполняется не из события страницы (диалог закрылся по onclose) —
+            // публикуем результат сохранения сами: и actionError, и обновлённый грид
+            StateHasChanged();
+            if (saved && isCreate && addAnother)
+            {
+                // Предзаполнение следующего дохода: мастер, категория и дата повторяются
+                model = new BudgetItemEditViewModel
+                {
+                    MasterId = result.MasterId,
+                    CategoryPath = result.CategoryPath,
+                    OccurredAt = result.OccurredAt,
+                };
+                continue;
+            }
+            // Ошибку сохранения диалог не переоткрывает: бэкдроп модалки перекрыл бы алерт (#6270)
+            return;
+        }
+    }
+
+    // Факт ввели, а план пустой — подставляем план из факта. Страховка от потерянного
+    // change-события; в живом диалоге то же делает ValueChanged полей факта.
+    private static void FillPlannedFromActual(BudgetItemEditViewModel model)
+    {
+        if (model.PlannedQuantity is null && model.ActualQuantity is > 0)
+        {
+            model.PlannedQuantity = model.ActualQuantity;
+        }
+        if (model.PlannedPrice is null && model.ActualPrice is > 0)
+        {
+            model.PlannedPrice = model.ActualPrice;
+        }
+    }
+
+    private async Task<bool> Save(BudgetItemEditViewModel model)
+        => await RunAction(async () =>
+        {
+            if (model.BudgetItemId is { } incomeId)
+            {
+                await Client.EditIncome(incomeId, model);
+            }
+            else
+            {
+                await Client.CreateIncome(ProjectId, model);
+            }
+        }, "Не удалось сохранить доход. Обновите страницу и попробуйте ещё раз.");
+
+    private async Task StartSetActual(BudgetItemViewModel income)
+    {
+        actionError = null;
+        // Факт предзаполнен из плана: обычно получили ровно то, что ждали
+        var model = new IncomeActualEditViewModel
+        {
+            ActualQuantity = income.PlannedQuantity,
+            ActualPrice = income.PlannedPrice,
+            OccurredAt = income.OccurredAt ?? DateOnly.FromDateTime(DateTime.Today),
+        };
+        var result = await actualDialog.ShowAsync(income.Name, model);
+        if (result is null)
+        {
+            return;
+        }
+        _ = await RunAction(
+            () => Client.SetIncomeActual(income.BudgetItemId, result.ToDto()),
+            "Не удалось записать получение дохода. Обновите страницу и попробуйте ещё раз.");
+        StateHasChanged();
+    }
+
+    private async Task Delete(ButtonClickEventArgs args, BudgetItemViewModel income)
+    {
+        actionError = null;
+        if (!await RunAction(() => Client.DeleteIncome(income.BudgetItemId), "Не удалось удалить доход. Обновите страницу и попробуйте ещё раз."))
+        {
+            args.ExitProgressState = true;
+        }
+    }
+
+    /// <summary>Выполнить действие и перечитать грид. Ожидаемый отказ сервера (нет прав, удалённый доход)
+    /// показывается мастеру как есть, прочие ошибки — общим текстом.</summary>
+    private async Task<bool> RunAction(Func<Task> action, string unexpectedErrorMessage)
+    {
+        actionError = null;
+        try
+        {
+            await action();
+            await LoadAll();
+            return true;
+        }
+        catch (ServerProblemException exception)
+        {
+            actionError = $"Ошибка: {exception.Message}";
+            return false;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Ошибка действия с доходом проекта {ProjectId}", ProjectId);
+            actionError = unexpectedErrorMessage;
+            return false;
+        }
+    }
+}

@@ -1,17 +1,17 @@
 using System.ComponentModel.DataAnnotations;
-using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.BudgetItems;
 using Shouldly;
 using Xunit;
 
 namespace JoinRpg.Web.Finances.Test;
 
 /// <summary>
-/// Границы цен в форме расхода: положительные, не более двух знаков (иначе SQL Server округлит
+/// Границы цен в форме статьи бюджета: положительные, не более двух знаков (иначе SQL Server округлит
 /// decimal(18,2) молча) и влезающие в decimal(18,2) (иначе arithmetic overflow в БД).
 /// </summary>
-public class ExpenseEditViewModelValidationTest
+public class BudgetItemEditViewModelValidationTest
 {
-    private static ExpenseEditViewModel ValidForm() => new()
+    private static BudgetItemEditViewModel ValidForm() => new()
     {
         Name = "Аренда базы",
         CategoryPath = "Аренда базы",
@@ -20,7 +20,7 @@ public class ExpenseEditViewModelValidationTest
         PlannedPrice = 15000m,
     };
 
-    private static string[] Validate(ExpenseEditViewModel model)
+    private static string[] Validate(BudgetItemEditViewModel model)
         => [.. model.Validate(new ValidationContext(model)).SelectMany(r => r.MemberNames)];
 
     [Fact]
@@ -38,7 +38,7 @@ public class ExpenseEditViewModelValidationTest
     {
         var form = ValidForm();
         form.PlannedQuantity = null;
-        Validate(form).ShouldContain(nameof(ExpenseEditViewModel.PlannedQuantity));
+        Validate(form).ShouldContain(nameof(BudgetItemEditViewModel.PlannedQuantity));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class ExpenseEditViewModelValidationTest
     {
         var form = ValidForm();
         form.PlannedPrice = null;
-        Validate(form).ShouldContain(nameof(ExpenseEditViewModel.PlannedPrice));
+        Validate(form).ShouldContain(nameof(BudgetItemEditViewModel.PlannedPrice));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class ExpenseEditViewModelValidationTest
     {
         var form = ValidForm();
         form.PlannedPrice = 0.001m;
-        Validate(form).ShouldContain(nameof(ExpenseEditViewModel.PlannedPrice));
+        Validate(form).ShouldContain(nameof(BudgetItemEditViewModel.PlannedPrice));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class ExpenseEditViewModelValidationTest
     {
         var form = ValidForm();
         form.PlannedPrice = 10000000000000000m;
-        Validate(form).ShouldContain(nameof(ExpenseEditViewModel.PlannedPrice));
+        Validate(form).ShouldContain(nameof(BudgetItemEditViewModel.PlannedPrice));
     }
 
     [Fact]
@@ -70,6 +70,6 @@ public class ExpenseEditViewModelValidationTest
     {
         var form = ValidForm();
         form.ActualPrice = 0.001m;
-        Validate(form).ShouldContain(nameof(ExpenseEditViewModel.ActualPrice));
+        Validate(form).ShouldContain(nameof(BudgetItemEditViewModel.ActualPrice));
     }
 }

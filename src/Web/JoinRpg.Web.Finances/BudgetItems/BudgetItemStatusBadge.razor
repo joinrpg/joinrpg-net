@@ -1,0 +1,26 @@
+@switch (Kind)
+{
+    case BudgetItemKind.Expense:
+        <ExpenseStateBadge Status="State.ToExpenseStatus(HasActualCost)" />
+        break;
+    case BudgetItemKind.Income:
+        <IncomeStatusBadge Status="State.ToIncomeStatus(HasActualCost)" />
+        break;
+    default:
+        throw new ArgumentOutOfRangeException(nameof(Kind));
+}
+
+@code {
+    /// <summary>Вид статьи: у расхода статус включает согласование, у дохода — нет (ADR033 §4).</summary>
+    [Parameter]
+    [EditorRequired]
+    public BudgetItemKind Kind { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public BudgetItemStateView State { get; set; }
+
+    /// <summary>Факт внесён (есть количество и цена факта).</summary>
+    [Parameter]
+    public bool HasActualCost { get; set; }
+}

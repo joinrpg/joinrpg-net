@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using JoinRpg.Web.Finances.BudgetItems;
 
 namespace JoinRpg.Web.Finances.Expenses;
 
@@ -29,14 +30,14 @@ public enum ExpenseStatusView
 public static class ExpenseStatusViewExtensions
 {
     /// <summary>Статус для грида: согласование расхода + признак фактической траты.</summary>
-    public static ExpenseStatusView ToStatus(this ExpenseStateView state, bool hasActualCost) => (state, hasActualCost) switch
+    public static ExpenseStatusView ToExpenseStatus(this BudgetItemStateView state, bool hasActualCost) => (state, hasActualCost) switch
     {
-        (ExpenseStateView.Proposed, false) => ExpenseStatusView.Requested,
-        (ExpenseStateView.Proposed, true) => ExpenseStatusView.SpentUnapproved,
-        (ExpenseStateView.Approved, false) => ExpenseStatusView.Planned,
-        (ExpenseStateView.Approved, true) => ExpenseStatusView.Spent,
-        (ExpenseStateView.Rejected, false) => ExpenseStatusView.Deleted,
-        (ExpenseStateView.Rejected, true) => ExpenseStatusView.NotApproved,
+        (BudgetItemStateView.Proposed, false) => ExpenseStatusView.Requested,
+        (BudgetItemStateView.Proposed, true) => ExpenseStatusView.SpentUnapproved,
+        (BudgetItemStateView.Approved, false) => ExpenseStatusView.Planned,
+        (BudgetItemStateView.Approved, true) => ExpenseStatusView.Spent,
+        (BudgetItemStateView.Rejected, false) => ExpenseStatusView.Deleted,
+        (BudgetItemStateView.Rejected, true) => ExpenseStatusView.NotApproved,
         _ => throw new ArgumentOutOfRangeException(nameof(state)),
     };
 }
