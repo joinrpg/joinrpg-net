@@ -15,6 +15,15 @@ internal static class ProjectIdExtractor
         return null;
     }
 
+    /// <summary>
+    /// В выбранном маршруте есть непустой <c>{projectId}</c>, который не разбирается в <see cref="ProjectIdentification"/>
+    /// (например, мусор от сканеров SQL-инъекций). Такой запрос не может относиться ни к одному проекту.
+    /// </summary>
+    public static bool HasInvalidRouteProjectId(this HttpRequest request)
+        => request.RouteValues.TryGetValue(Constants.ProjectIdName, out var raw)
+            && raw is string { Length: > 0 } text
+            && !ProjectIdentification.TryParse(text, null, out _);
+
     public static ProjectIdentification? TryExtractFromQuery(this IQueryCollection query)
     {
         if (query.ContainsKey(Constants.ProjectIdName))

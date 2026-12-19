@@ -18,6 +18,10 @@ namespace JoinRpg.Portal.Infrastructure.DiscoverFilters;
 /// Поэтому «проекта нет» обрабатывают потребители: <see cref="IProjectMetadataRepository"/>
 /// бросает <see cref="ProjectNotFoundException"/>, и это штатный исход, а не ошибка. Не пойманное
 /// потребителем, оно превращается в 404 без ошибки в логе (<see cref="PortalExceptionHandling"/>).
+/// Синтаксически битый <c>{projectId}</c> в выбранном маршруте (мусор от сканеров) middleware отсекает
+/// сразу ответом 404 — до авторизации и биндинга, иначе в экшн пришёл бы <c>null</c> вместо
+/// <see cref="ProjectIdentification"/> и запрос упал бы с 500 (#6480). Роутинг к этому моменту
+/// уже отработал: <c>UseRouting</c> неявно стоит в начале пайплайна.
 /// </remarks>
 public class DiscoverProjectMiddleware(RequestDelegate nextDelegate)
 {
@@ -26,6 +30,12 @@ public class DiscoverProjectMiddleware(RequestDelegate nextDelegate)
     public async Task InvokeAsync(HttpContext context)
     {
         HttpRequest request = context.Request;
+
+        if (request.HasInvalidRouteProjectId())
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
 
         if ((request.Path.TryExtractFromPath() ?? request.Query.TryExtractFromQuery()) is ProjectIdentification projectId)
         {
