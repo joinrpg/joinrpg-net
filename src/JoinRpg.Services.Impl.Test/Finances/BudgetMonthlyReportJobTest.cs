@@ -41,7 +41,7 @@ public class BudgetMonthlyReportJobTest
         await job.RunOnce(CancellationToken.None);
 
         widgetService.WasCalled.ShouldBeTrue();
-        telegramService.Sender.Message!.ChatId.ShouldBe(new TelegramChatId(TestChatId));
+        telegramService.Sender.Message!.Target.ShouldBe(new TelegramSendTarget(new TelegramChatId(TestChatId)));
         htmlPreparer.Input.ShouldNotBeNull().ShouldContain("За октябрь 2026:");
         htmlPreparer.Input.ShouldContain("За весь 2026 год:");
         telegramService.Sender.Message.Text.ShouldBe("prepared");

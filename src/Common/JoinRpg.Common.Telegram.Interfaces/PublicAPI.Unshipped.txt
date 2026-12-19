@@ -1,1 +1,9 @@
 #nullable enable
+*REMOVED*JoinRpg.Common.Telegram.TelegramOutgoingMessage.ChatId.get -> JoinRpg.Common.PrimitiveTypes.TelegramChatId!
+*REMOVED*JoinRpg.Common.Telegram.TelegramOutgoingMessage.ChatId.init -> void
+*REMOVED*JoinRpg.Common.Telegram.TelegramOutgoingMessage.Deconstruct(out JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, out string! Text, out JoinRpg.Common.Telegram.TelegramTextFormat Format) -> void
+*REMOVED*JoinRpg.Common.Telegram.TelegramOutgoingMessage.TelegramOutgoingMessage(JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, string! Text, JoinRpg.Common.Telegram.TelegramTextFormat Format) -> void
+JoinRpg.Common.Telegram.TelegramOutgoingMessage.Deconstruct(out JoinRpg.Common.PrimitiveTypes.TelegramSendTarget! Target, out string! Text, out JoinRpg.Common.Telegram.TelegramTextFormat Format) -> void
+JoinRpg.Common.Telegram.TelegramOutgoingMessage.Target.get -> JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!
+JoinRpg.Common.Telegram.TelegramOutgoingMessage.Target.init -> void
+JoinRpg.Common.Telegram.TelegramOutgoingMessage.TelegramOutgoingMessage(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget! Target, string! Text, JoinRpg.Common.Telegram.TelegramTextFormat Format) -> void

@@ -39,10 +39,11 @@ internal sealed class TelegramSender : ITelegramSender
                 async () =>
                 {
                     var response = await client.SendMessage(
-                        new ChatId(message.ChatId.Value),
+                        new ChatId(message.Target.ChatId.Value),
                         message.Text,
                         parseMode,
                         linkPreviewOptions: message.DisableLinkPreview ? LinkPreviewOptions.Disabled : null,
+                        messageThreadId: message.Target.MessageThreadId?.Value,
                         cancellationToken: cancellationToken);
                     return new TelegramSendSucceeded(response.MessageId);
                 },

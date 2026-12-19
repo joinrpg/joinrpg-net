@@ -1,1 +1,38 @@
 #nullable enable
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.CompareTo(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? other) -> int
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Deconstruct(out int Value) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Id.get -> int
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TelegramMessageThreadId(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! original) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TelegramMessageThreadId(int Value) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Value.get -> int
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Value.init -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.<Clone>$() -> JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.ChatId.get -> JoinRpg.Common.PrimitiveTypes.TelegramChatId!
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.ChatId.init -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.Deconstruct(out JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, out JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? MessageThreadId) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.Equals(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? other) -> bool
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.MessageThreadId.get -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId?
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.MessageThreadId.init -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.TelegramSendTarget(JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? MessageThreadId = null) -> void
+override JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Equals(object? obj) -> bool
+override JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.GetHashCode() -> int
+override JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.ToString() -> string!
+override JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.Equals(object? obj) -> bool
+override JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.GetHashCode() -> int
+override JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.ToString() -> string!
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.FromOptional(int? value) -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId?
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Parse(System.ReadOnlySpan<char> value, System.IFormatProvider? provider) -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId!
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Parse(string! value, System.IFormatProvider? provider) -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId!
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TryParse(System.ReadOnlySpan<char> value, System.IFormatProvider? provider, out JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! result) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.implicit operator int(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! self) -> int
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.operator !=(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? left, JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.operator ==(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? left, JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.implicit operator JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!(JoinRpg.Common.PrimitiveTypes.TelegramChatId! chatId) -> JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!
+static JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.operator !=(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? left, JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.operator ==(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? left, JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? right) -> bool
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.<Clone>$() -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId!
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.EqualityContract.get -> System.Type!
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Equals(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? other) -> bool
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.PrintMembers(System.Text.StringBuilder! builder) -> bool

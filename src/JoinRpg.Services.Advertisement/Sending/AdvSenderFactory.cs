@@ -11,28 +11,28 @@ internal class AdvSenderFactory(
 {
     public ISingleHotRoleSender? Create(PostingChannelInfo channel)
     {
-        if (TryGetTelegramChatId(channel) is not { } chatId)
+        if (TryGetTelegramTarget(channel) is not { } target)
         {
             return null;
         }
 
-        return new TelegramSingleHotRoleSender(chatId, telegramServiceFactory.GetSender(), htmlPreparer, kogdaIgraOptions.Value);
+        return new TelegramSingleHotRoleSender(target, telegramServiceFactory.GetSender(), htmlPreparer, kogdaIgraOptions.Value);
     }
 
     public INewlyOpenedProjectsDigestSender? CreateNewlyOpenedProjectsDigestSender(PostingChannelInfo channel)
     {
-        if (TryGetTelegramChatId(channel) is not { } chatId)
+        if (TryGetTelegramTarget(channel) is not { } target)
         {
             return null;
         }
 
-        return new TelegramNewlyOpenedProjectsDigestSender(chatId, telegramServiceFactory.GetSender(), htmlPreparer, projectUriLocator);
+        return new TelegramNewlyOpenedProjectsDigestSender(target, telegramServiceFactory.GetSender(), htmlPreparer, projectUriLocator);
     }
 
-    private static TelegramChatId? TryGetTelegramChatId(PostingChannelInfo channel) =>
+    private static TelegramSendTarget? TryGetTelegramTarget(PostingChannelInfo channel) =>
         channel.Settings switch
         {
             TelegramChannelSettings { ChatId.Id: 0 } => null,
-            TelegramChannelSettings telegramSettings => telegramSettings.ChatId,
+            TelegramChannelSettings telegramSettings => telegramSettings.Target,
         };
 }

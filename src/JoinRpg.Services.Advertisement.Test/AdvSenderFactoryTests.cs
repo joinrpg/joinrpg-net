@@ -74,9 +74,23 @@ public class AdvSenderFactoryTests
             "<strong>На прошлой неделе открылись заявки:</strong>\n\n\n\n" +
             "<em>Бот JoinRpg (<a href=\"https://docs.joinrpg.ru/call_to_larp/\">что это/как попасть</a>?)</em>");
         telegramServiceFactory.LastSenderKey.ShouldBeNull();
-        telegramServiceFactory.Sender.Message!.ChatId.ShouldBe(new TelegramChatId(-100));
+        telegramServiceFactory.Sender.Message!.Target.ShouldBe(new TelegramSendTarget(new TelegramChatId(-100)));
         telegramServiceFactory.Sender.Message.Text.ShouldBe("prepared");
         telegramServiceFactory.Sender.Message.Format.ShouldBe(TelegramTextFormat.Html);
+    }
+
+    [Fact]
+    public async Task DigestSender_ChannelWithThread_SendsToThread()
+    {
+        var telegramServiceFactory = new FakeTelegramServiceFactory();
+        var channel = new PostingChannelInfo(new PostingChannelIdentification(1), Name: "Test", BoundProjectId: null,
+            new TelegramChannelSettings(new TelegramChatId(-100), new TelegramMessageThreadId(42)));
+        var sender = CreateFactory(telegramServiceFactory).CreateNewlyOpenedProjectsDigestSender(channel);
+
+        _ = await sender!.Send([]);
+
+        telegramServiceFactory.Sender.Message!.Target.ShouldBe(
+            new TelegramSendTarget(new TelegramChatId(-100), new TelegramMessageThreadId(42)));
     }
 
     [Fact]

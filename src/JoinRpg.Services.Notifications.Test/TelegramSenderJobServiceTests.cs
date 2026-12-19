@@ -88,7 +88,7 @@ public class TelegramSenderJobServiceTests
         var result = await service.SendAsync(MakeMessage(skipSignature: true, chatId), CancellationToken.None);
 
         result.Succeeded.ShouldBeTrue();
-        sender.Message!.ChatId.ShouldBe(chatId);
+        sender.Message!.Target.ShouldBe(new TelegramSendTarget(chatId));
         preparer.Input.ShouldNotBeNull().ShouldNotContain("<em>");
         factory.LastSenderKey.ShouldBeNull();
     }

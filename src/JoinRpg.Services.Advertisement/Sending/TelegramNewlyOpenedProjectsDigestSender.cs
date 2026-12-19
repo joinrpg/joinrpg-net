@@ -5,7 +5,7 @@ using JoinRpg.Common.Telegram;
 namespace JoinRpg.Services.Advertisement.Sending;
 
 internal class TelegramNewlyOpenedProjectsDigestSender(
-    TelegramChatId chatId,
+    TelegramSendTarget target,
     ITelegramSender telegramSender,
     ITelegramHtmlPreparer htmlPreparer,
     IUriLocator<ProjectIdentification> projectUriLocator) : INewlyOpenedProjectsDigestSender
@@ -15,7 +15,7 @@ internal class TelegramNewlyOpenedProjectsDigestSender(
         var message = BuildMessage(entries, p => projectUriLocator.GetUri(p.ProjectId));
         var prepared = htmlPreparer.Prepare(message.Contents);
         var result = await telegramSender.SendAsync(
-            new TelegramOutgoingMessage(chatId, prepared.Contents, TelegramTextFormat.Html));
+            new TelegramOutgoingMessage(target, prepared.Contents, TelegramTextFormat.Html));
         return TelegramSendResultMapper.ToSendingResult(result);
     }
 

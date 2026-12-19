@@ -51,6 +51,17 @@ public class AdvertisementEntityMapperTest
     }
 
     [Fact]
+    public void SerializeSettings_TelegramSettingsWithThread_RoundTrips()
+    {
+        var settings = new TelegramChannelSettings(new TelegramChatId(-1004315256401), new TelegramMessageThreadId(42));
+
+        var json = AdvertisementEntityMapper.SerializeSettings(settings);
+
+        json.ShouldBe("{\"ChatId\":\"TelegramChatId(-1004315256401)\",\"MessageThreadId\":\"TelegramMessageThreadId(42)\"}");
+        AdvertisementEntityMapper.ToInfo(CreateChannelEntity(settingsJson: json)).Settings.ShouldBe(settings);
+    }
+
+    [Fact]
     public void ToInfo_ChannelWithUnknownKind_Throws() =>
         Should.Throw<InvalidOperationException>(() =>
             AdvertisementEntityMapper.ToInfo(CreateChannelEntity(kind: (PostingChannelKind)99)));
