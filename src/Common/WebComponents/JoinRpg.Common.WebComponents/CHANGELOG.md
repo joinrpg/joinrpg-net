@@ -4,6 +4,14 @@
 
 ## Не выпущено
 
+### Ломающие изменения
+- `ShowBoolModalAsync()` у диалога без кнопки отмены (ни одной кнопки с `cancel: true` или пресетом `Cancel`/`No`) бросает `InvalidOperationException`: раньше обе кнопки такого диалога давали `true`. Переход: пометьте кнопку отказа `cancel: true` или дайте ей пресет `Cancel`/`No`. ([#6462](https://github.com/joinrpg/joinrpg-net/issues/6462))
+
+### Исправлено
+- `JoinDialog.ShowBoolModalAsync()` и `JoinMessageDialog.ShowBoolModalAsync()`: отказом (`false`) считается кнопка отмены диалога и закрытие окна без кнопки (Esc, крестик, `Close()`), а не только кнопка с именем `Cancel`. Раньше у диалога подтверждения с кнопками по умолчанию (`Type="MessageDialogType.Confirmation"`, «Да»/«Нет») «Нет» и Esc возвращали `true` и подтверждали действие. ([#6462](https://github.com/joinrpg/joinrpg-net/issues/6462))
+- `JoinDialog`: при смене `Buttons` кнопка отмены выбирается заново — раньше оставалась от прежнего набора. ([#6462](https://github.com/joinrpg/joinrpg-net/issues/6462))
+- `AutoConfirmDialog`: кнопкой отмены всегда считается «Отменить», даже если у `ConfirmButton` пресет `No`. ([#6462](https://github.com/joinrpg/joinrpg-net/issues/6462))
+
 ## 2026.9.919 — 2026-12-17
 
 Видимых изменений нет.

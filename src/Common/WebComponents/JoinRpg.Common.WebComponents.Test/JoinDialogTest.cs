@@ -63,6 +63,70 @@ public class JoinDialogTest
         cut.FindAll(".join-dialog-footer").ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("Сохранить", true)]
+    [InlineData("Отменить", false)]
+    public async Task ShowBoolModal_WithCancelPreset_CancelReturnsFalse(string buttonText, bool expected)
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = ctx.Render<JoinDialog>(parameters => parameters
+            .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
+            .Add(d => d.Buttons, DialogButtons.SaveCancel));
+
+        var shown = cut.InvokeAsync(() => cut.Instance.ShowBoolModalAsync());
+        await cut.FindAll(".join-dialog-footer button").Single(b => b.TextContent.Contains(buttonText))
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+
+        (await shown).ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task ShowBoolModal_WithCancelPreset_ClosedWithoutButtonReturnsFalse()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = ctx.Render<JoinDialog>(parameters => parameters
+            .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
+            .Add(d => d.Buttons, DialogButtons.SaveCancel));
+
+        var shown = cut.InvokeAsync(() => cut.Instance.ShowBoolModalAsync());
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+
+        (await shown).ShouldBeFalse();
+    }
+
+    /// <summary>Кнопка отмены от прежнего набора кнопок не должна пережить смену <see cref="JoinDialog.Buttons"/>.</summary>
+    [Fact]
+    public async Task ShowBoolModal_AfterButtonsReplacedWithoutCancel_Throws()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = ctx.Render<JoinDialog>(parameters => parameters
+            .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
+            .Add(d => d.Buttons, DialogButtons.SaveCancel));
+
+        cut.Render(parameters => parameters
+            .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
+            .Add(d => d.Buttons, [new DialogButton(ButtonPreset.Ok), new DialogButton(ButtonPreset.Save)]));
+
+        _ = await Should.ThrowAsync<InvalidOperationException>(() => cut.InvokeAsync(() => cut.Instance.ShowBoolModalAsync()));
+    }
+
+    /// <summary>Без кнопки отмены обе кнопки означали бы «да» — такой диалог не годится для вопроса да/нет.</summary>
+    [Fact]
+    public async Task ShowBoolModal_WithoutCancelButton_Throws()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = ctx.Render<JoinDialog>(parameters => parameters
+            .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
+            .Add(d => d.Buttons, [new DialogButton(ButtonPreset.Ok), new DialogButton(ButtonPreset.Save)]));
+
+        _ = await Should.ThrowAsync<InvalidOperationException>(() => cut.InvokeAsync(() => cut.Instance.ShowBoolModalAsync()));
+    }
+
     private sealed class OpensDialogOnFirstRender : ComponentBase
     {
         private JoinDialog dialog = null!;
