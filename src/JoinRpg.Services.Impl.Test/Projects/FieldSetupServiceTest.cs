@@ -17,22 +17,27 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
 
     private CreateFieldRequest CreateFieldRequest(
         ProjectFieldType fieldType = ProjectFieldType.String,
-        string name = "Новое поле")
+        string name = "Новое поле",
+        ProjectFieldVisibility visibility = ProjectFieldVisibility.PlayerAndMaster,
+        FieldBoundTo fieldBoundTo = FieldBoundTo.Character,
+        int price = 0,
+        MandatoryStatus mandatoryStatus = MandatoryStatus.Optional,
+        bool canPlayerEdit = true,
+        bool includeInPrint = true)
         => new(
             ProjectId,
             fieldType,
             name,
             fieldHint: "",
-            canPlayerEdit: true,
-            canPlayerView: true,
-            isPublic: false,
-            FieldBoundTo.Character,
-            MandatoryStatus.Optional,
+            canPlayerEdit: canPlayerEdit,
+            visibility: visibility,
+            fieldBoundTo,
+            mandatoryStatus,
             showForGroups: [],
             validForNpc: true,
-            includeInPrint: true,
+            includeInPrint: includeInPrint,
             showForUnapprovedClaims: true,
-            price: 0,
+            price: price,
             masterFieldHint: "",
             programmaticValue: null);
 
@@ -217,7 +222,7 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         await service.SetFieldSettingsAsync(new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id });
 
         await Should.ThrowAsync<JoinRpgNameFieldShouldBePublicException>(
-            () => service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, isPublic: false)));
+            () => service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, visibility: ProjectFieldVisibility.PlayerAndMaster)));
 
         unitOfWork.SaveChangesCallCount.ShouldBe(1); // только привязка имени, обновление не сохранилось
         mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId).IsPublic.ShouldBeTrue();
@@ -240,28 +245,205 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         mock.ReInitProjectInfo();
         var service = CreateService(mock.Master.UserId);
 
-        await service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, name: "Переименованное поле", isPublic: false));
+        await service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, name: "Переименованное поле", visibility: ProjectFieldVisibility.PlayerAndMaster));
 
         var updated = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
         updated.FieldName.ShouldBe("Переименованное поле");
         updated.IsPublic.ShouldBeFalse();
     }
 
+    /// <summary>
+    /// Проверка настроек поля — на сервисе, а не только в MVC-форме: иначе webapi её обойдёт.
+    /// </summary>
+    [Fact]
+    public async Task AddField_HiddenFieldEditableByPlayer_Throws()
+    {
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.AddField(CreateFieldRequest(visibility: ProjectFieldVisibility.MasterOnly)));
+
+        exception.Violations.ShouldContain(FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+        mock.Project.ProjectFields.ShouldNotContain(f => f.FieldName == "Новое поле");
+    }
+
+    [Fact]
+    public async Task AddField_ClaimFieldValidForNpc_Throws()
+    {
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.AddField(CreateFieldRequest(fieldBoundTo: FieldBoundTo.Claim)));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.ClaimFieldValidForNpc]);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task AddField_PriceOnStringField_Throws()
+    {
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.AddField(CreateFieldRequest(price: 100)));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.PriceNotSupportedByFieldType]);
+    }
+
+    [Fact]
+    public async Task AddField_MandatoryHeader_Throws()
+    {
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.AddField(CreateFieldRequest(ProjectFieldType.Header, mandatoryStatus: MandatoryStatus.Required)));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.HeaderCannotBeMandatory]);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task UpdateFieldParams_HideEditableField_Throws()
+    {
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.String;
+            f.CanPlayerView = true;
+        });
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, visibility: ProjectFieldVisibility.MasterOnly)));
+
+        exception.Violations.ShouldContain(FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// Цена может быть только у значений списка: правило о взносе проверяет итоговое состояние поля,
+    /// вместе с уже заведёнными значениями, а не одну цену из запроса.
+    /// </summary>
+    [Fact]
+    public async Task UpdateFieldParams_HideFieldWithPricedVariant_Throws()
+    {
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.Dropdown;
+            f.CanPlayerView = true;
+            f.DropdownValues =
+            [
+                new ProjectFieldDropdownValue
+                {
+                    ProjectFieldDropdownValueId = 100,
+                    Label = "Платный вариант",
+                    IsActive = true,
+                    Price = 500,
+                    Description = new MarkdownDbValue(),
+                    MasterDescription = new MarkdownDbValue(),
+                },
+            ];
+        });
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.UpdateFieldParams(CreateUpdateFieldRequest(
+                field.Id, visibility: ProjectFieldVisibility.MasterOnly, canPlayerEdit: false, includeInPrint: false)));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.PricedFieldHiddenFromPlayer]);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// Настройки проверяются до изменения сущности: при отказе ни поле, ни его значения не меняются.
+    /// Иначе в памяти осталась бы наполовину применённая правка (в том числе выбор значений игроком,
+    /// который сервис переключает вслед за правом игрока менять поле).
+    /// </summary>
+    [Fact]
+    public async Task UpdateFieldParams_Violation_DoesNotChangeEntity()
+    {
+        var fieldInfo = mock.AddField(f =>
+        {
+            f.FieldName = "Старое имя";
+            f.FieldType = ProjectFieldType.Dropdown;
+            f.CanPlayerView = true;
+            f.CanPlayerEdit = false;
+            f.IncludeInPrint = false;
+            f.DropdownValues =
+            [
+                new ProjectFieldDropdownValue
+                {
+                    ProjectFieldDropdownValueId = 100,
+                    Label = "Вариант",
+                    IsActive = true,
+                    PlayerSelectable = false,
+                    Description = new MarkdownDbValue(),
+                    MasterDescription = new MarkdownDbValue(),
+                },
+            ];
+        });
+        var service = CreateService(mock.Master.UserId);
+
+        _ = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.UpdateFieldParams(CreateUpdateFieldRequest(
+                fieldInfo.Id, name: "Новое имя", visibility: ProjectFieldVisibility.MasterOnly, canPlayerEdit: true, includeInPrint: false)));
+
+        var field = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId);
+        field.FieldName.ShouldBe("Старое имя");
+        field.CanPlayerView.ShouldBeTrue();
+        field.CanPlayerEdit.ShouldBeFalse();
+        field.DropdownValues.Single().PlayerSelectable.ShouldBeFalse();
+    }
+
+    /// <summary>
+    /// При создании проверяется черновик поля из запроса, в том числе цена на самом поле.
+    /// </summary>
+    [Fact]
+    public async Task AddField_HiddenPricedField_ThrowsBeforeAddingField()
+    {
+        var fieldCount = mock.Project.ProjectFields.Count;
+        var service = CreateService(mock.Master.UserId);
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.AddField(CreateFieldRequest(
+                ProjectFieldType.Number, visibility: ProjectFieldVisibility.MasterOnly, price: 100, canPlayerEdit: false, includeInPrint: false)));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.PricedFieldHiddenFromPlayer]);
+        mock.Project.ProjectFields.Count.ShouldBe(fieldCount);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// Значений у черновика нет, поэтому скрытый от игрока список заводится: о взносе судить не по чему.
+    /// </summary>
+    [Fact]
+    public async Task AddField_HiddenDropdown_Allowed()
+    {
+        var service = CreateService(mock.Master.UserId);
+
+        _ = await service.AddField(CreateFieldRequest(
+            ProjectFieldType.Dropdown, name: "Скрытый список", visibility: ProjectFieldVisibility.MasterOnly, canPlayerEdit: false, includeInPrint: false));
+
+        Result.UnsortedFields.Single(f => f.Name == "Скрытый список")
+            .ProjectFieldVisibility.ShouldBe(ProjectFieldVisibility.MasterOnly);
+    }
+
     private static UpdateFieldRequest CreateUpdateFieldRequest(
         ProjectFieldIdentification fieldId,
         string name = "Новое поле",
-        bool isPublic = true)
+        ProjectFieldVisibility visibility = ProjectFieldVisibility.Public,
+        bool canPlayerEdit = true,
+        bool includeInPrint = true)
         => new(
             fieldId,
             name,
             fieldHint: "",
-            canPlayerEdit: true,
-            canPlayerView: true,
-            isPublic: isPublic,
+            canPlayerEdit: canPlayerEdit,
+            visibility: visibility,
             MandatoryStatus.Optional,
             showForGroups: [],
             validForNpc: true,
-            includeInPrint: true,
+            includeInPrint: includeInPrint,
             showForUnapprovedClaims: true,
             price: 0,
             masterFieldHint: "",

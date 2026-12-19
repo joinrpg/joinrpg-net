@@ -146,7 +146,7 @@ internal class ProjectMetadataRepository(MyDbContext ctx) : IProjectMetadataRepo
                     field.IncludeInPrint,
                     fieldSettings,
                         field.ProgrammaticValue,
-                        CreateProjectFieldVisibility(field),
+                        ProjectFieldVisibilityExtensions.FromFlags(field.IsPublic, field.CanPlayerView),
                     CharacterGroupIdentification.FromOptional(projectId, field.CharacterGroupId),
                     WasEverUsed: field.WasEverUsed,
                     ProjectTimeZone: timeZone,
@@ -155,17 +155,6 @@ internal class ProjectMetadataRepository(MyDbContext ctx) : IProjectMetadataRepo
                         masterUsers.GetValueOrDefault(new UserIdentification(field.CreatedById)),
                         field.UpdatedAt,
                         masterUsers.GetValueOrDefault(new UserIdentification(field.UpdatedById))));
-            }
-
-            static ProjectFieldVisibility CreateProjectFieldVisibility(ProjectField field)
-            {
-                return field switch
-                {
-                    { IsPublic: true, CanPlayerView: true } => ProjectFieldVisibility.Public,
-                    { IsPublic: false, CanPlayerView: true } => ProjectFieldVisibility.PlayerAndMaster,
-                    { IsPublic: false, CanPlayerView: false } => ProjectFieldVisibility.MasterOnly,
-                    { IsPublic: true, CanPlayerView: false } => throw new InvalidOperationException("Invalid combination of flags"),
-                };
             }
         }
 

@@ -27,6 +27,8 @@ internal class FieldSetupServiceImpl(
                     throw new JoinFieldScheduleShouldBeUniqueException(ctx.Project);
                 }
 
+                CreateDraftFieldInfo(ctx, ctx.Request).EnsureSettingsValid();
+
                 var field = new ProjectField
                 {
                     ProjectId = ctx.Request.ProjectId,
@@ -60,6 +62,46 @@ internal class FieldSetupServiceImpl(
     private static bool HasGeneratedValues(ProjectFieldType fieldType)
         => fieldType is ProjectFieldType.PinCode or ProjectFieldType.ScheduleAuthorField;
 
+    /// <summary>
+    /// Черновик доменного поля из запроса на создание: перекрёстные правила
+    /// (<see cref="FieldSettingsRules"/>) проверяют <see cref="ProjectFieldInfo"/>, а поля ещё нет —
+    /// проверяем черновик до того, как заводить сущность.
+    /// </summary>
+    /// <remarks>
+    /// Идентификатор ненастоящий (0): настоящий выдаст БД при сохранении. Поэтому черновик не
+    /// годится ни для чего, кроме проверки настроек: ни поле-имя, ни поле-описание он не опознает,
+    /// а искать его в <see cref="ProjectInfo"/> бессмысленно. Значений у нового поля нет.
+    /// </remarks>
+    private static ProjectFieldInfo CreateDraftFieldInfo(ProjectMutationContext ctx, CreateFieldRequest request)
+    {
+        var now = ctx.Now.UtcDateTime;
+        return new ProjectFieldInfo(
+            new ProjectFieldIdentification(request.ProjectId, 0),
+            request.Name,
+            request.FieldType,
+            request.FieldBoundTo,
+            Variants: [],
+            Ordering: "",
+            request.Price,
+            request.CanPlayerEdit,
+            request.ShowForUnapprovedClaims,
+            request.MandatoryStatus,
+            request.ValidForNpc,
+            IsActive: true,
+            request.ShowForGroups,
+            new MarkdownString(request.FieldHint),
+            new MarkdownString(request.MasterFieldHint),
+            request.IncludeInPrint,
+            ctx.ProjectInfo.ProjectFieldSettings,
+            request.ProgrammaticValue,
+            request.Visibility,
+            SpecialGroupId: null,
+            WasEverUsed: HasGeneratedValues(request.FieldType),
+            ctx.ProjectInfo.TimeZone,
+            // Правилам отметки не нужны; автора не берём — ToUserInfoHeader требует claims имени
+            new CreateUpdateMarksInfo(now, null, now, null));
+    }
+
     public async Task UpdateFieldParams(UpdateFieldRequest request)
     {
         await projectPropsService.ChangeProjectProperties(
@@ -71,12 +113,31 @@ internal class FieldSetupServiceImpl(
             {
                 var field = GetField(ctx.Project, ctx.Request.ProjectFieldId.ProjectFieldId);
 
-                if (field.IsName() && field.IsPublic && !ctx.Request.IsPublic)
+                if (field.IsName() && field.IsPublic && ctx.Request.Visibility != ProjectFieldVisibility.Public)
                 {
                     // Снять публичность с поля-имени нельзя (#965). Проверка только на снятие:
                     // непубличные поля-имена из старых проектов должны остаться редактируемыми.
                     throw new JoinRpgNameFieldShouldBePublicException(field);
                 }
+
+                // Проверяем поле таким, каким оно станет, — до изменения сущности. Значения поля в запросе
+                // не меняются, поэтому правило о взносе видит цены уже заведённых значений.
+                var request = ctx.Request;
+                (ctx.ProjectInfo.GetFieldById(request.ProjectFieldId) with
+                {
+                    Name = request.Name,
+                    Description = new MarkdownString(request.FieldHint),
+                    MasterDescription = new MarkdownString(request.MasterFieldHint),
+                    CanPlayerEdit = request.CanPlayerEdit,
+                    ProjectFieldVisibility = request.Visibility,
+                    MandatoryStatus = request.MandatoryStatus,
+                    GroupsAvailableForIds = request.ShowForGroups,
+                    ValidForNpc = request.ValidForNpc,
+                    IncludeInPrint = request.IncludeInPrint,
+                    ShowOnUnApprovedClaims = request.ShowForUnapprovedClaims,
+                    Price = request.Price,
+                    ProgrammaticValue = request.ProgrammaticValue,
+                }).EnsureSettingsValid();
 
                 // If we are changing field.CanPlayerEdit, we should update variants to match
                 if (field.CanPlayerEdit != ctx.Request.CanPlayerEdit)
@@ -543,9 +604,9 @@ internal class FieldSetupServiceImpl(
         field.Description = new MarkdownDbValue(request.FieldHint);
         field.MasterDescription = new MarkdownDbValue(request.MasterFieldHint);
         field.CanPlayerEdit = request.CanPlayerEdit;
-        field.CanPlayerView = request.CanPlayerView;
+        field.CanPlayerView = request.Visibility.CanPlayerView();
         field.ValidForNpc = request.ValidForNpc;
-        field.IsPublic = request.IsPublic;
+        field.IsPublic = request.Visibility.IsPublic();
         field.MandatoryStatus = request.MandatoryStatus;
         field.AvailableForCharacterGroupIds =
             ctx.ProjectInfo.GroupTree.ValidateCharacterGroupList(request.ShowForGroups).ToIntArray();

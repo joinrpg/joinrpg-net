@@ -11,9 +11,11 @@ namespace JoinRpg.Domain.Test;
 /// <remarks>
 /// Прод хранит три независимых флага (<c>ProjectField.IsPublic</c>, <c>CanPlayerView</c>,
 /// <c>CanPlayerEdit</c>), а <see cref="ProjectFieldVisibility"/> выводится из первых двух
-/// (<c>ProjectMetadataRepository.CreateProjectFieldVisibility</c>). Единственная запрещённая
-/// комбинация — «игрок может менять поле, которого не видит»
-/// (<c>GameFieldViewModelBase.Validate</c>). Мок раньше запрещал заодно и «публичное + игрок
+/// (<see cref="ProjectFieldVisibilityExtensions.FromFlags"/>; «публичное, но скрыто от игрока» в нём
+/// невыразимо). Единственная запрещённая комбинация видимости и права менять — «игрок может менять
+/// поле, которого не видит»
+/// (<see cref="FieldSettingsRules"/>, <see cref="FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer"/>;
+/// в MVC-форме — <c>GameFieldViewModelBase.Validate</c>). Мок раньше запрещал заодно и «публичное + игрок
 /// может менять», из-за чего реальный баг потери значения такого поля в непринятой заявке жил
 /// незамеченным.
 /// </remarks>
