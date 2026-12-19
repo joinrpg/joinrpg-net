@@ -48,5 +48,11 @@ public class ChannelControlServiceFactoryTest
             TelegramChatId chatId,
             CancellationToken cancellationToken = default)
             => Task.FromResult<TelegramChatAccessResult>(new TelegramChatAccessDisabled());
+
+        public Task<TelegramChatInfoResult> GetChatAsync(TelegramChatId chatId, CancellationToken cancellationToken = default)
+            => Task.FromResult<TelegramChatInfoResult>(new TelegramChatInfoDisabled());
+
+        public Task<TelegramChatInfoResult> GetChatAsync(string username, CancellationToken cancellationToken = default)
+            => Task.FromResult<TelegramChatInfoResult>(new TelegramChatInfoDisabled());
     }
 }

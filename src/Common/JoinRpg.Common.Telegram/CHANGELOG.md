@@ -5,6 +5,7 @@
 ## Не выпущено
 
 ### Добавлено
+- `ITelegramBotInfoProvider.GetChatAsync` по id или username: название, тип чата и включены ли темы форума (`is_forum`). ([#6506](https://github.com/joinrpg/joinrpg-net/issues/6506))
 - `ITelegramSender` передаёт тему из `TelegramOutgoingMessage.Target.MessageThreadId` в `sendMessage` как `message_thread_id` — сообщение уходит в указанную тему форума. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
 
 ## 2026.9.919 — 2026-12-17

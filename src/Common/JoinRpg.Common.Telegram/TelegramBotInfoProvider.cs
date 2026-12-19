@@ -82,6 +82,57 @@ internal sealed class TelegramBotInfoProvider(
             cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task<TelegramChatInfoResult> GetChatAsync(TelegramChatId chatId, CancellationToken cancellationToken = default)
+        => GetChatInfoAsync(new ChatId(chatId.Value), cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<TelegramChatInfoResult> GetChatAsync(string username, CancellationToken cancellationToken = default)
+    {
+        if (client is null)
+        {
+            return Task.FromResult<TelegramChatInfoResult>(new TelegramChatInfoDisabled());
+        }
+        var name = username?.Trim().TrimStart('@') ?? "";
+        // Username в Telegram — латиница, цифры и подчёркивание; иное Telegram.Bot отклонил бы исключением
+        if (name.Length == 0 || !name.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+        {
+            return Task.FromResult<TelegramChatInfoResult>(new TelegramChatInfoNotFound());
+        }
+        return GetChatInfoAsync(new ChatId("@" + name), cancellationToken);
+    }
+
+    private async Task<TelegramChatInfoResult> GetChatInfoAsync(ChatId chatId, CancellationToken cancellationToken)
+    {
+        if (client is null)
+        {
+            return new TelegramChatInfoDisabled();
+        }
+
+        return await TelegramErrorMapper.ExecuteAsync<TelegramChatInfoResult>(
+            async () =>
+            {
+                try
+                {
+                    // Свой урезанный ответ вместо ChatFullInfo: тот требует полей, которые Telegram может перестать отдавать
+                    var chat = await client.SendRequest<ChatSummaryInfo>(new GetChatSummaryRequest(chatId), cancellationToken);
+                    return GetKind(chat.Type) is { } kind
+                        ? new TelegramChatInfoSucceeded(new TelegramChatInfo(
+                            new TelegramChatId(chat.Id),
+                            chat.Title ?? chat.Username ?? chat.Id.ToString(),
+                            kind,
+                            chat.IsForum ?? false))
+                        : new TelegramChatInfoNotFound();
+                }
+                catch (ApiRequestException exception) when (TelegramErrorMapper.IsMembershipError(exception))
+                {
+                    return new TelegramChatInfoNotFound();
+                }
+            },
+            error => new TelegramChatInfoFailed(error),
+            cancellationToken);
+    }
+
     private static List<TelegramBotChat> GetLatestJoinedChats(Update[] updates)
     {
         var latestByChat = new Dictionary<long, (TelegramBotChat Chat, ChatMemberStatus Status)>();
@@ -163,6 +214,30 @@ internal sealed class TelegramBotInfoProvider(
 
         [JsonPropertyName("permissions")]
         public ChatPermissionsInfo? Permissions { get; init; }
+    }
+
+    private sealed class GetChatSummaryRequest : GetChatRequest, IRequest<ChatSummaryInfo>
+    {
+        [SetsRequiredMembers]
+        public GetChatSummaryRequest(ChatId chatId) => ChatId = chatId;
+    }
+
+    private sealed class ChatSummaryInfo
+    {
+        [JsonPropertyName("id")]
+        public required long Id { get; init; }
+
+        [JsonPropertyName("type")]
+        public required ChatType Type { get; init; }
+
+        [JsonPropertyName("title")]
+        public string? Title { get; init; }
+
+        [JsonPropertyName("username")]
+        public string? Username { get; init; }
+
+        [JsonPropertyName("is_forum")]
+        public bool? IsForum { get; init; }
     }
 
     private sealed class ChatPermissionsInfo

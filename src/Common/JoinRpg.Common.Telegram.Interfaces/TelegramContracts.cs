@@ -140,7 +140,7 @@ public sealed record TelegramBotInfoFailed(TelegramError Error) : TelegramBotInf
 /// <param name="Kind">Тип чата.</param>
 public sealed record TelegramBotChat(TelegramChatId ChatId, string Title, TelegramChatKind Kind);
 
-/// <summary>Тип группового чата или канала, который возвращает discovery.</summary>
+/// <summary>Тип группового чата или канала.</summary>
 public enum TelegramChatKind
 {
     /// <summary>Канал.</summary>
@@ -204,3 +204,33 @@ public sealed record TelegramChatAccessDisabled : TelegramChatAccessResult;
 /// <summary>Проверка не удалась из-за ошибки Bot API или транспорта.</summary>
 /// <param name="Error">Ошибка Bot API или транспорта.</param>
 public sealed record TelegramChatAccessFailed(TelegramError Error) : TelegramChatAccessResult;
+
+/// <summary>Сведения о чате, полученные <c>ITelegramBotInfoProvider.GetChatAsync</c> по id или username.</summary>
+/// <param name="ChatId">Идентификатор чата.</param>
+/// <param name="Title">Название чата; если его нет — username, если нет и его — идентификатор.</param>
+/// <param name="Kind">Тип чата.</param>
+/// <param name="IsForum">В супергруппе включены темы (форум).</param>
+public sealed record TelegramChatInfo(TelegramChatId ChatId, string Title, TelegramChatKind Kind, bool IsForum);
+
+/// <summary>
+/// Результат <c>ITelegramBotInfoProvider.GetChatAsync</c> по id или username. Закрытая иерархия:
+/// <see cref="TelegramChatInfoSucceeded"/>, <see cref="TelegramChatInfoNotFound"/>,
+/// <see cref="TelegramChatInfoDisabled"/> или <see cref="TelegramChatInfoFailed"/>.
+/// </summary>
+public closed record TelegramChatInfoResult;
+
+/// <summary>Чат найден.</summary>
+/// <param name="Chat">Сведения о чате.</param>
+public sealed record TelegramChatInfoSucceeded(TelegramChatInfo Chat) : TelegramChatInfoResult;
+
+/// <summary>
+/// Чат не найден или недоступен боту (любой ответ Bot API 400/403), либо это личный чат.
+/// </summary>
+public sealed record TelegramChatInfoNotFound : TelegramChatInfoResult;
+
+/// <summary>Бот выключен в конфигурации, запрос не отправлялся.</summary>
+public sealed record TelegramChatInfoDisabled : TelegramChatInfoResult;
+
+/// <summary>Запрос не удался из-за ошибки Bot API или транспорта.</summary>
+/// <param name="Error">Ошибка Bot API или транспорта.</param>
+public sealed record TelegramChatInfoFailed(TelegramError Error) : TelegramChatInfoResult;

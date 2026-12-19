@@ -193,6 +193,10 @@ if (access is TelegramChatAccessSucceeded accessSucceeded)
 состояние нельзя надёжно определить. Disabled и transport/API failure возвращаются отдельными
 `TelegramChatAccessDisabled` и `TelegramChatAccessFailed`.
 
+`GetChatAsync(chatId)` и `GetChatAsync(username)` используют `getChat` (username — с `@` или без) и
+читают только id, тип, название, username и `is_forum`. Ответ 400/403 и личный чат дают
+`TelegramChatInfoNotFound`, некорректный username — тоже, без запроса в Telegram. Закрытый чат Telegram отдаёт, только если бот в нём состоит.
+
 `GetRecentChatsAsync` делает один `getUpdates` только с `allowed_updates=["my_chat_member"]`, без
 offset и без подтверждения updates. Возвращаются группы, супергруппы и каналы, где последний статус
 бота — member/administrator; private chats отбрасываются, дубликаты объединяются по chat id.

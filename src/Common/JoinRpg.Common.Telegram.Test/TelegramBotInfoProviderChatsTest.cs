@@ -419,6 +419,129 @@ public class TelegramBotInfoProviderChatsTest
     }
 
     [Fact]
+    public async Task GetChatAsync_ByUsername_SendsAtPrefixedUsernameAndMapsForum()
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(Ok(
+            """{"id":-100333,"type":"supergroup","title":"Форум","username":"forum_chat","is_forum":true}""")));
+        var service = CreateService(handler);
+
+        var result = await service.GetChatAsync("forum_chat");
+
+        result.ShouldBe(new TelegramChatInfoSucceeded(
+            new TelegramChatInfo(new TelegramChatId(-100333), "Форум", TelegramChatKind.Supergroup, IsForum: true)));
+        var request = handler.Requests.ShouldHaveSingleItem();
+        GetApiMethod(request).ShouldBe("getChat");
+        using var json = JsonDocument.Parse(request.Content.ShouldNotBeNull());
+        json.RootElement.GetProperty("chat_id").GetString().ShouldBe("@forum_chat");
+    }
+
+    [Fact]
+    public async Task GetChatAsync_ByUsernameWithAt_DoesNotDoublePrefix()
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(Ok(
+            """{"id":-100111,"type":"channel","title":"Канал А"}""")));
+        var service = CreateService(handler);
+
+        _ = await service.GetChatAsync("@channel_a");
+
+        using var json = JsonDocument.Parse(handler.Requests.ShouldHaveSingleItem().Content.ShouldNotBeNull());
+        json.RootElement.GetProperty("chat_id").GetString().ShouldBe("@channel_a");
+    }
+
+    [Fact]
+    public async Task GetChatAsync_ById_MapsChatWithoutForumFlag()
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(Ok(
+            """{"id":-100111,"type":"channel","title":"Канал А"}""")));
+        var service = CreateService(handler);
+
+        var result = await service.GetChatAsync(new TelegramChatId(-100111));
+
+        result.ShouldBe(new TelegramChatInfoSucceeded(
+            new TelegramChatInfo(new TelegramChatId(-100111), "Канал А", TelegramChatKind.Channel, IsForum: false)));
+        AssertChatId(handler.Requests.ShouldHaveSingleItem(), -100111);
+    }
+
+    [Theory]
+    [InlineData("@")]
+    [InlineData("  ")]
+    [InlineData("bad name")]
+    [InlineData("имя")]
+    public async Task GetChatAsync_InvalidUsername_ReturnsNotFoundWithoutHttpRequest(string username)
+    {
+        var handler = new TelegramBotApiTestHandler(HttpStatusCode.OK, Updates());
+        var service = CreateService(handler);
+
+        var result = await service.GetChatAsync(username);
+
+        _ = result.ShouldBeOfType<TelegramChatInfoNotFound>();
+        handler.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task GetChatAsync_UsernameWithSpaces_IsTrimmed()
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(Ok(
+            """{"id":-100111,"type":"channel","title":"Канал А"}""")));
+        var service = CreateService(handler);
+
+        _ = await service.GetChatAsync(" @channel_a ");
+
+        using var json = JsonDocument.Parse(handler.Requests.ShouldHaveSingleItem().Content.ShouldNotBeNull());
+        json.RootElement.GetProperty("chat_id").GetString().ShouldBe("@channel_a");
+    }
+
+    [Fact]
+    public async Task GetChatAsync_PrivateChat_ReturnsNotFound()
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(Ok(
+            """{"id":5,"type":"private","first_name":"User","username":"some_user"}""")));
+        var service = CreateService(handler);
+
+        var result = await service.GetChatAsync("some_user");
+
+        _ = result.ShouldBeOfType<TelegramChatInfoNotFound>();
+    }
+
+    [Theory]
+    [InlineData(400)]
+    [InlineData(403)]
+    public async Task GetChatAsync_WithMembershipApiError_ReturnsNotFound(int errorCode)
+    {
+        var handler = new TelegramBotApiTestHandler((_, _) => Task.FromResult(ApiError(errorCode, "Bad Request: chat not found")));
+        var service = CreateService(handler);
+
+        var result = await service.GetChatAsync(new TelegramChatId(-100111));
+
+        _ = result.ShouldBeOfType<TelegramChatInfoNotFound>();
+    }
+
+    [Fact]
+    public async Task GetChatAsync_WithApiFailure_ReturnsStructuredError()
+    {
+        var handler = new TelegramBotApiTestHandler(
+            HttpStatusCode.InternalServerError,
+            """{"ok":false,"error_code":500,"description":"Internal Server Error"}""");
+        var service = CreateService(handler);
+
+        var result = await service.GetChatAsync("channel_a");
+
+        result.ShouldBeOfType<TelegramChatInfoFailed>().Error.Kind.ShouldBe(TelegramErrorKind.TemporaryUnavailable);
+    }
+
+    [Fact]
+    public async Task GetChatAsync_WhenDisabled_ReturnsDisabledWithoutHttpRequest()
+    {
+        var handler = new TelegramBotApiTestHandler(HttpStatusCode.OK, Updates());
+        var service = CreateService(handler, new TelegramBotOptions { Enabled = false });
+
+        var result = await service.GetChatAsync("channel_a");
+
+        _ = result.ShouldBeOfType<TelegramChatInfoDisabled>();
+        handler.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AddJoinRpgTelegram_ResolvesFactoryAndAllDefaultContracts()
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
