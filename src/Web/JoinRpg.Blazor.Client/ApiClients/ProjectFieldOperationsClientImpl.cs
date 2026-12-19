@@ -147,4 +147,43 @@ internal class ProjectFieldOperationsClientImpl(
             throw;
         }
     }
+
+    public async Task<ProjectFieldFormViewModel> GetFieldForEdit(ProjectFieldIdentification fieldId)
+        => await (await httpClient.GetAsync(
+            $"webapi/project-field-operations/getfieldforedit?projectId={fieldId.ProjectId.Value}&projectFieldId={fieldId.ProjectFieldId}"))
+            .ReadFromJsonOrThrowProblem<ProjectFieldFormViewModel>();
+
+    public async Task<ProjectFieldIdentification> CreateField(ProjectFieldFormViewModel model)
+    {
+        try
+        {
+            await csrfTokenProvider.SetCsrfToken(httpClient);
+            var response = await httpClient.PostAsJsonAsync(
+                $"webapi/project-field-operations/createfield?projectId={model.ProjectId.Value}",
+                model);
+            return await response.ReadFromJsonOrThrowProblem<ProjectFieldIdentification>();
+        }
+        catch (Exception e) when (e is not ServerProblemException)
+        {
+            logger.LogError(e, "Error during field create");
+            throw;
+        }
+    }
+
+    public async Task UpdateField(ProjectFieldFormViewModel model)
+    {
+        try
+        {
+            await csrfTokenProvider.SetCsrfToken(httpClient);
+            var response = await httpClient.PostAsJsonAsync(
+                $"webapi/project-field-operations/updatefield?projectId={model.ProjectId.Value}",
+                model);
+            await response.EnsureSuccessOrThrowProblem();
+        }
+        catch (Exception e) when (e is not ServerProblemException)
+        {
+            logger.LogError(e, "Error during field update");
+            throw;
+        }
+    }
 }

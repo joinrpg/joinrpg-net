@@ -2,6 +2,7 @@ using JoinRpg.Data.Interfaces;
 using JoinRpg.Domain;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.ProjectCommon.Fields;
 using JoinRpg.Web.ProjectMasterTools.Fields;
 
 namespace JoinRpg.WebPortal.Managers.Fields;
@@ -62,4 +63,71 @@ internal class ProjectFieldOperationsViewService(
             NameField = model.NameField,
             DescriptionField = model.DescriptionField,
         });
+
+    public async Task<ProjectFieldFormViewModel> GetFieldForEdit(ProjectFieldIdentification fieldId)
+    {
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(fieldId.ProjectId);
+        return projectInfo.GetFieldById(fieldId).ToFormViewModel();
+    }
+
+    public async Task<ProjectFieldIdentification> CreateField(ProjectFieldFormViewModel model)
+        => await fieldSetupService.AddField(ToCreateRequest(model));
+
+    public async Task UpdateField(ProjectFieldFormViewModel model)
+        => await fieldSetupService.UpdateFieldParams(ToUpdateRequest(model));
+
+    /// <summary>
+    /// Как прежняя MVC-форма: цены и программного ID при создании нет, а в распечатки
+    /// попадает поле персонажа, которое видит игрок.
+    /// </summary>
+    internal static CreateFieldRequest ToCreateRequest(ProjectFieldFormViewModel model)
+    {
+        if (!model.IsCreating)
+        {
+            throw new ArgumentException("Форма правки поля передана на создание поля", nameof(model));
+        }
+        return new CreateFieldRequest(
+            model.ProjectId,
+            (ProjectFieldType)model.FieldViewType,
+            model.Name,
+            model.DescriptionEditable,
+            model.CanPlayerEdit,
+            GetVisibility(model),
+            (FieldBoundTo)model.FieldBoundTo,
+            (MandatoryStatus)model.MandatoryStatus,
+            GetShowForGroups(model),
+            model.ValidForNpc,
+            includeInPrint: model.FieldBoundTo == FieldBoundToViewModel.Character && model.CanPlayerView,
+            model.ShowForUnApprovedClaim,
+            price: 0,
+            model.MasterDescriptionEditable,
+            programmaticValue: null);
+    }
+
+    /// <summary>
+    /// Тип и привязку поля после создания не меняют — из формы они не берутся.
+    /// </summary>
+    internal static UpdateFieldRequest ToUpdateRequest(ProjectFieldFormViewModel model)
+        => new(
+            model.FieldId ?? throw new ArgumentException("Форма создания поля передана на правку поля", nameof(model)),
+            model.Name,
+            model.DescriptionEditable,
+            model.CanPlayerEdit,
+            GetVisibility(model),
+            (MandatoryStatus)model.MandatoryStatus,
+            GetShowForGroups(model),
+            model.ValidForNpc,
+            model.IncludeInPrint,
+            model.ShowForUnApprovedClaim,
+            model.Price,
+            model.MasterDescriptionEditable,
+            model.ProgrammaticValue);
+
+    // Запрос в обход формы может прислать "showForGroups": null — это «без ограничений», а не 500.
+    private static CharacterGroupIdentification[] GetShowForGroups(ProjectFieldFormViewModel model)
+        => model.ShowForGroups ?? [];
+
+    // «Публичное, но скрыто от игрока» сюда не доходит: его отсекает валидация формы (ModelState в webapi).
+    private static ProjectFieldVisibility GetVisibility(ProjectFieldFormViewModel model)
+        => ProjectFieldVisibilityExtensions.FromFlags(model.IsPublic, model.CanPlayerView);
 }

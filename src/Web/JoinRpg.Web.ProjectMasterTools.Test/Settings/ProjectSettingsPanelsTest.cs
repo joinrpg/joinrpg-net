@@ -182,6 +182,9 @@ public class ProjectSettingsPanelsTest : BunitContext
         public Task SortVariantsByLabel(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
         public Task CreateVariants(FieldValuesMassAddRequest request) => throw new NotSupportedException();
         public Task SaveFieldSettings(ProjectFieldSettingsViewModel model) => throw new NotSupportedException();
+        public Task<ProjectFieldFormViewModel> GetFieldForEdit(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
+        public Task<ProjectFieldIdentification> CreateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
+        public Task UpdateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
     }
 
     private sealed class StubFieldsClient : IProjectFieldsClient
