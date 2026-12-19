@@ -16,8 +16,9 @@ public class PostingChannelHttpClient(HttpClient httpClient, CsrfTokenProvider c
     public async Task CreateChannel(CreateChannelRequest request)
     {
         await csrfTokenProvider.SetCsrfToken(httpClient);
+        var threadParameter = request.MessageThreadId is { } threadId ? $"&messageThreadId={threadId.Value}" : "";
         var response = await httpClient.PostAsync(
-            $"webapi/PostingChannel/CreateChannel?chatId={request.ChatId.Value}&name={Uri.EscapeDataString(request.Name)}",
+            $"webapi/PostingChannel/CreateChannel?chatId={request.ChatId.Value}&name={Uri.EscapeDataString(request.Name)}{threadParameter}",
             content: null);
 
         // Отказ (чат занят, бот не в чате и т.п.) диалог показывает как есть

@@ -40,6 +40,7 @@
     private static string DescribeSettings(PostingChannelSettings settings) =>
         settings switch
         {
+            TelegramChannelSettings { MessageThreadId: { } threadId } telegram => $"Telegram, chat {telegram.ChatId}, тема {threadId.Value}",
             TelegramChannelSettings telegram => $"Telegram, chat {telegram.ChatId}",
         };
 }

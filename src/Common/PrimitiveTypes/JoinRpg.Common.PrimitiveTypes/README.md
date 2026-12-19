@@ -54,7 +54,8 @@ string s = email;                                    // неявно в string
   `macroRegion.GetRegions()` — все его субрегионы. Имен для показа в пакете нет — они в
   `JoinRpg.Common.WebComponents` (`RegionDisplay`).
 - `CountHelper.DisplayCount(5, "заявка", "заявки", "заявок")` — число со склонением.
-- `TelegramChatId` — chat_id Bot API (бывает отрицательным); `TelegramHtmlString` — текст
+- `TelegramChatId` — chat_id Bot API (бывает отрицательным); `TelegramMessageThreadId` — тема форума
+  супергруппы (message_thread_id); `TelegramSendTarget` — чат и необязательная тема, куда отправлять; `TelegramHtmlString` — текст
   сообщения с HTML-разметкой Telegram; `KogdaIgraIdentification` — id игры на kogda-igra.ru.
 - `SendingResult` — исход отправки уведомления: успех, намеренный пропуск (`Skipped`, попытки не
   было), повторяемая ошибка, общая ошибка сервиса (нужна пауза), постоянная ошибка адресата.

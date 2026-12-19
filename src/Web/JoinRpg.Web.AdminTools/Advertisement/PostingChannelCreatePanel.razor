@@ -33,7 +33,7 @@
     else if (chats.Count == 0)
     {
         <JoinAlert Variation="VariationStyleEnum.Info">
-            Нет доступных чатов. Добавьте бота @BotNameHint в канал и откройте диалог заново (Telegram хранит события ~24 часа).
+            Нет доступных чатов. Добавьте бота @BotNameHint в канал или чат и откройте диалог заново (Telegram хранит события ~24 часа).
         </JoinAlert>
     }
     else
@@ -44,6 +44,9 @@
                 Items="chats.ToArray()"
                 ToListItem="@(chat => TypedSelectList.CreateItem(chat.ChatId, $"{chat.Title} ({chat.ChatId.Value})"))"
                 OnClick="OnChatSelected" />
+        </FormRowFor>
+        <FormRowFor For="@(() => model.MessageThreadId)">
+            <JoinInputNumber @bind-Value="model.MessageThreadId" Min="1" />
         </FormRowFor>
         <FormRowFor For="@(() => model.Name)">
             <JoinTextInput @bind-Value="model.Name" />
@@ -75,6 +78,7 @@
             loadError = false;
             chats = null;
             model.ChatId = null;
+            model.MessageThreadId = null;
             model.Name = "";
 
             // Диалог открывается сразу (со спиннером загрузки), а не после загрузки: промежуточные
@@ -100,7 +104,7 @@
             var result = await dialogTask;
             if (result?.ChatId is not null)
             {
-                await CreateChannelAsync(result.ChatId, result.Name);
+                await CreateChannelAsync(result.ChatId, result.Name, result.MessageThreadId);
             }
         }
         finally
@@ -118,11 +122,11 @@
         }
     }
 
-    private async Task CreateChannelAsync(TelegramChatId chatId, string name)
+    private async Task CreateChannelAsync(TelegramChatId chatId, string name, int? messageThreadId)
     {
         try
         {
-            await PostingChannelClient.CreateChannel(new CreateChannelRequest(chatId, name));
+            await PostingChannelClient.CreateChannel(new CreateChannelRequest(chatId, name, TelegramMessageThreadId.FromOptional(messageThreadId)));
             // Грид каналов получает Model при пререндере страницы и сам не обновится,
             // поэтому после создания перезагружаем страницу целиком
             NavigationManager.Refresh(forceReload: true);
@@ -144,6 +148,10 @@
         [Required(ErrorMessage = "Выберите чат")]
         [Display(Name = "Чат")]
         public TelegramChatId? ChatId { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Номер темы должен быть положительным")]
+        [Display(Name = "Номер темы", Description = "Только для супергрупп с включёнными темами (форумом). Номер — число после id чата в ссылке на сообщение в теме: t.me/c/<чат>/<номер темы>/<сообщение>. Оставьте пустым, чтобы публиковать в чат без темы или в общую тему форума.")]
+        public int? MessageThreadId { get; set; }
 
         [Required(ErrorMessage = "Название канала не указано")]
         [Display(Name = "Название")]

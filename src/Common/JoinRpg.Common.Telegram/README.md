@@ -104,7 +104,8 @@ switch (result)
 
 `TelegramTextFormat` поддерживает `PlainText`, `Html` и `MarkdownV2`. Текст передаётся без скрытой
 очистки, сокращения или разбиения. `DisableLinkPreview` по умолчанию `true`; установите `false`,
-чтобы разрешить preview.
+чтобы разрешить preview. Тема из `Target.MessageThreadId` передаётся как `message_thread_id` — сообщение уходит
+в тему форума супергруппы.
 
 Один `SendAsync` выполняет не более одной попытки Bot API и не содержит автоматического retry.
 Очередь, cooldown и ограничение числа попыток принадлежат приложению. При `RateLimited` используйте
