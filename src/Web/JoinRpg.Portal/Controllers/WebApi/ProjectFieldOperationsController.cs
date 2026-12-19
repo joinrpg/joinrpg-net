@@ -141,4 +141,51 @@ public class ProjectFieldOperationsController(
         await fieldOperationsClient.SaveFieldSettings(model);
         return Ok();
     }
+
+    /// <summary>
+    /// Форма правки поля. Право — как у прежней MVC-страницы правки: без права менять поля форма не нужна.
+    /// </summary>
+    [HttpGet]
+    [MasterAuthorize(Permission.CanChangeFields)]
+    public async Task<ActionResult<ProjectFieldFormViewModel>> GetFieldForEdit([FromQuery] ProjectIdentification projectId, [FromQuery] int projectFieldId)
+        => Ok(await fieldOperationsClient.GetFieldForEdit(new ProjectFieldIdentification(projectId, projectFieldId)));
+
+    [HttpPost]
+    [MasterAuthorize(Permission.CanChangeFields)]
+    public async Task<ActionResult<ProjectFieldIdentification>> CreateField([FromQuery] ProjectIdentification projectId, [FromBody] ProjectFieldFormViewModel? model)
+    {
+        if (model is null || model.ProjectId != projectId || !model.IsCreating)
+        {
+            return BadRequest();
+        }
+        if (!ModelState.IsValid)
+        {
+            return ValidationErrors();
+        }
+
+        return Ok(await fieldOperationsClient.CreateField(model));
+    }
+
+    [HttpPost]
+    [MasterAuthorize(Permission.CanChangeFields)]
+    public async Task<ActionResult> UpdateField([FromQuery] ProjectIdentification projectId, [FromBody] ProjectFieldFormViewModel? model)
+    {
+        if (model is null || model.ProjectId != projectId || model.FieldId?.ProjectId != projectId)
+        {
+            return BadRequest();
+        }
+        if (!ModelState.IsValid)
+        {
+            return ValidationErrors();
+        }
+
+        await fieldOperationsClient.UpdateField(model);
+        return Ok();
+    }
+
+    // Без [ApiController] невалидная форма доходит до сервиса — отказываем текстом, который форма покажет мастеру.
+    private BadRequestObjectResult ValidationErrors()
+        => BadRequest(string.Join(" ", ModelState.Values
+            .SelectMany(entry => entry.Errors)
+            .Select(error => error.ErrorMessage)));
 }
