@@ -83,11 +83,6 @@ public class CharacterApiController(ICharacterApiViewService characterApiViewSer
         {
             return BadRequest(ex.Message);
         }
-        catch (KeyNotFoundException ex)
-        {
-            // Поля, которого нет в проекте, раньше хватало на 500 из глубины домена.
-            return BadRequest(ex.Message);
-        }
 
         return CreatedAtAction(nameof(GetOne), new { projectId, characterId = character.CharacterId }, character);
     }
@@ -113,11 +108,6 @@ public class CharacterApiController(ICharacterApiViewService characterApiViewSer
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            // Поля, которого нет в проекте, раньше хватало на 500 из глубины домена.
             return BadRequest(ex.Message);
         }
         catch (FieldCannotHaveValueException ex)

@@ -121,9 +121,9 @@ public record class ProjectInfo
         ProjectFieldSettings = projectFieldSettings;
         ProjectFinanceSettings = projectFinanceSettings;
         AccommodationSettings = accommodationSettings;
-        CharacterNameField = projectFieldSettings.NameField is ProjectFieldIdentification nameField ? GetFieldById(nameField) : null;
+        CharacterNameField = projectFieldSettings.NameField is ProjectFieldIdentification nameField ? GetStoredFieldReference(nameField) : null;
 
-        CharacterDescriptionField = projectFieldSettings.DescriptionField is ProjectFieldIdentification descriptionField ? GetFieldById(descriptionField) : null;
+        CharacterDescriptionField = projectFieldSettings.DescriptionField is ProjectFieldIdentification descriptionField ? GetStoredFieldReference(descriptionField) : null;
 
         TimeSlotField = UnsortedFields.SingleOrDefault(f => f.Type == ProjectFieldType.ScheduleTimeSlotField && f.IsActive);
         RoomField = UnsortedFields.SingleOrDefault(f => f.Type == ProjectFieldType.ScheduleRoomField && f.IsActive);
@@ -147,14 +147,25 @@ public record class ProjectInfo
         TimeZone = timeZone;
     }
 
+    /// <summary>Поле проекта по идентификатору, включая выключенные.</summary>
+    /// <exception cref="JoinRpgEntityNotFoundException">Поля с таким id в проекте нет.</exception>
     public ProjectFieldInfo GetFieldById(ProjectFieldIdentification id)
     {
         if (id.ProjectId != ProjectId)
         {
             throw new InvalidOperationException();
         }
-        return UnsortedFields.SingleOrDefault(f => f.Id.ProjectFieldId == id.ProjectFieldId) ?? throw new KeyNotFoundException("Не найдено поле с ID=" + id);
+        return UnsortedFields.SingleOrDefault(f => f.Id.ProjectFieldId == id.ProjectFieldId)
+            ?? throw new JoinRpgEntityNotFoundException(id.ProjectFieldId, "ProjectField");
     }
+
+    /// <summary>
+    /// Поле, на которое ссылаются настройки проекта. Промах здесь — порча данных, а не «не найдено»:
+    /// пусть будет 500 с записью в логе, а не тихий 404 на всех страницах проекта (#6504).
+    /// </summary>
+    private ProjectFieldInfo GetStoredFieldReference(ProjectFieldIdentification id)
+        => UnsortedFields.SingleOrDefault(f => f.Id == id)
+            ?? throw new InvalidOperationException($"Настройки проекта {ProjectId} ссылаются на поле {id}, которого в проекте нет");
 
     public ProjectFieldVariant? GetVariantByGroupIdOrDefault(CharacterGroupIdentification characterGroupIdentification)
     {
@@ -322,10 +333,11 @@ public record class ProjectInfo
     public CharacterGroupInfo GetGroupById(int id)
         => GroupTree.GetGroupById(new CharacterGroupIdentification(ProjectId, id));
 
+    /// <exception cref="JoinRpgEntityNotFoundException">Сетки ролей с таким id в проекте нет.</exception>
     public ProjectRolesList GetRolesListById(ProjectRolesListIdentification id)
     {
         return GetRolesListByIdOrDefault(id)
-            ?? throw new KeyNotFoundException("Не найдена сетка ролей с ID=" + id);
+            ?? throw new JoinRpgEntityNotFoundException(id.ProjectRolesListId, "ProjectRolesList");
     }
 
     /// <summary>Сетка ролей проекта или <c>null</c>, если такой сетки нет.</summary>

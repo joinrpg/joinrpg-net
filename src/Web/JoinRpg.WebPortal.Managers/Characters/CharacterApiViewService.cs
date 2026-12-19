@@ -125,9 +125,7 @@ internal class CharacterApiViewService(
 
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
 
-        var fieldsToSet = new FieldLayerContainer(
-            projectInfo,
-            FieldValueConverter.ConvertToStringValues(request.FieldValues));
+        var fieldsToSet = BuildFieldsFromRequest(projectInfo, request.FieldValues);
 
         var characterId = await characterService.AddCharacter(new AddCharacterRequest(
             projectId,
@@ -143,10 +141,25 @@ internal class CharacterApiViewService(
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(characterId.ProjectId);
 
-        var fieldsToSet = new FieldLayerContainer(
-            projectInfo,
-            FieldValueConverter.ConvertToStringValues(fieldValues));
+        var fieldsToSet = BuildFieldsFromRequest(projectInfo, fieldValues);
 
         await characterService.SetFields(characterId, fieldsToSet);
+    }
+
+    /// <summary>
+    /// Поля из тела запроса. Неизвестное проекту поле — ошибка запроса (400), а не «не найдено» (404):
+    /// 404 здесь означает, что нет самого персонажа или проекта.
+    /// </summary>
+    private static FieldLayerContainer BuildFieldsFromRequest(ProjectInfo projectInfo, Dictionary<int, JsonElement> fieldValues)
+    {
+        try
+        {
+            return new FieldLayerContainer(projectInfo, FieldValueConverter.ConvertToStringValues(fieldValues));
+        }
+        catch (JoinRpgEntityNotFoundException ex)
+        {
+            // Без paramName: текст уходит телом 400 клиенту внешнего API.
+            throw new ArgumentException(ex.Message, ex);
+        }
     }
 }

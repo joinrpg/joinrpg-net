@@ -20,7 +20,9 @@ internal class MasterProfileViewService(
             currentUserAccessor,
             userId == currentUserAccessor.UserIdentificationOrDefault ? Permission.None : Permission.CanGrantRights);
 
-        var master = projectInfo.GetMasterById(userId);
+        // Мастер пришёл из URL: незнакомый — это «не найдено» (404), а не порча данных (500).
+        var master = projectInfo.GetMasterByIdOrDefault(userId)
+            ?? throw new JoinRpgEntityNotFoundException(userId.Value, "ProjectMaster");
         var profile = (await masterProfileRepository.GetMasterProfiles(projectId)).Single(p => p.UserId == userId);
         return new MasterProfileViewModel
         {

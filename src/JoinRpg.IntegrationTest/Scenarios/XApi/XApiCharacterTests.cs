@@ -193,6 +193,19 @@ public class XApiCharacterTests(XApiMasterFixture fixture)
     }
 
     [Fact]
+    public async Task SetUnknownField_Returns400()
+    {
+        // Поле, которого нет в проекте, — ошибка тела запроса, а не «персонаж не найден» (#6504).
+        var projectId = await fixture.CreateNewProject(fixture.MasterUserId);
+        var character = await fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest());
+
+        var statusCode = await fixture.MasterClient.SetCharacterFieldsRawAsync(projectId, character.CharacterId,
+            new Dictionary<int, object?> { [999999] = "some value" });
+
+        statusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task CanClearField()
     {
         var projectId = await fixture.CreateNewProject(fixture.MasterUserId);
