@@ -32,3 +32,10 @@
            param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
            param-MasterId="@Model.MasterId" />
 
+<h3>@(Model.IsOwnPage ? "Мои доходы" : "Доходы мастера")</h3>
+
+<component type="typeof(JoinRpg.Blazor.Client.Incomes.MyIncomesLoader)"
+           render-mode="WebAssembly"
+           param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
+           param-MasterId="@Model.MasterId" />
+

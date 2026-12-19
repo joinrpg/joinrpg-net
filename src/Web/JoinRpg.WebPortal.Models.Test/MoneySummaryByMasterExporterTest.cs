@@ -1,6 +1,8 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Finances;
 using JoinRpg.DataModel.Mocks;
+using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Finances;
 using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Services.Interfaces;
@@ -82,5 +84,34 @@ public class MoneySummaryByMasterExporterTest
         values["Денег на руках"].ShouldBe(0);
         values["Расходы"].ShouldBe(0);
         values["Запланировано"].ShouldBe(0);
+    }
+
+    [Fact]
+    public void IncomesColumnAppendedAfterExistingColumns()
+    {
+        var master = BuildUserInfo(telegram: null, phoneNumber: null);
+        var income = new BudgetItemInfo(
+            new BudgetItemIdentification(new ProjectIdentification(1), 1),
+            "Спонсор",
+            Description: null,
+            [],
+            PlannedQuantity: 1,
+            PlannedPrice: 1000,
+            ActualQuantity: 1,
+            ActualPrice: 700,
+            OccurredAt: null,
+            BudgetItemState.Approved,
+            MasterId: master.UserId,
+            CreatedById: master.UserId,
+            BudgetItemKind.Income);
+        var balance = new MasterBalanceViewModel(master, new MockedProject().ProjectInfo,
+            masterOperations: [], masterTransfers: [], expenses: [], incomes: [income]);
+
+        var values = ExtractRow(balance);
+
+        values["Прочие доходы"].ShouldBe(700m);
+        values["Денег на руках"].ShouldBe(700m);
+        // Гуглдоки опираются на порядок колонок: новая — последней
+        values.Keys.Last().ShouldBe("Прочие доходы");
     }
 }

@@ -38,12 +38,17 @@ public class IncomesController(
         return Ok(ToDtos(projectInfo, await budgetItemRepository.GetBudgetItems(projectId, BudgetItemKind.Income)));
     }
 
-    /// <summary>Доходы, деньги по которым на руках у текущего мастера (<c>MasterId</c>).</summary>
+    /// <summary>
+    /// Доходы, деньги по которым на руках у одного мастера (<c>MasterId</c>): <paramref name="masterId"/> —
+    /// мастер страницы «Мои деньги» (<c>Finances/ByMaster/{masterId}</c>), без него — текущий пользователь.
+    /// Отдельного права на чужие доходы нет: любой мастер и так видит все доходы проекта
+    /// (<see cref="List"/>), и страницу чужого мастера открывает любой мастер.
+    /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<BudgetItemViewModel>>> My(ProjectIdentification projectId)
+    public async Task<ActionResult<IReadOnlyList<BudgetItemViewModel>>> My(ProjectIdentification projectId, [FromQuery] UserIdentification? masterId = null)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(ToDtos(projectInfo, await budgetItemRepository.GetBudgetItemsByMaster(projectId, currentUserAccessor.UserIdentification, BudgetItemKind.Income)));
+        return Ok(ToDtos(projectInfo, await budgetItemRepository.GetBudgetItemsByMaster(projectId, masterId ?? currentUserAccessor.UserIdentification, BudgetItemKind.Income)));
     }
 
     /// <summary>Полные пути категорий доходов с неудалёнными доходами и их предков — подсказки поля «Категория».</summary>

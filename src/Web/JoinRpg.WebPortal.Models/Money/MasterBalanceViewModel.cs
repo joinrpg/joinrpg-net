@@ -29,6 +29,11 @@ public class MasterBalanceViewModel
     [Display(Name = "Запланировано")]
     public decimal PlannedExpenses { get; }
 
+    /// <summary>Прочие доходы на руках у мастера (ADR033 §5), положительные или 0 (деньги приходят).
+    /// Только факт неудалённых доходов: плана доходов в балансах нет.</summary>
+    [Display(Name = "Прочие доходы")]
+    public decimal IncomesBalance { get; }
+
     public int ProjectId { get; }
 
     public MasterBalanceViewModel(
@@ -36,7 +41,8 @@ public class MasterBalanceViewModel
         ProjectInfo projectInfo,
         IReadOnlyCollection<FinanceOperation> masterOperations,
         IReadOnlyCollection<MoneyTransfer> masterTransfers,
-        IReadOnlyCollection<BudgetItemInfo>? expenses = null)
+        IReadOnlyCollection<BudgetItemInfo>? expenses = null,
+        IReadOnlyCollection<BudgetItemInfo>? incomes = null)
     {
         ArgumentNullException.ThrowIfNull(master);
         ArgumentNullException.ThrowIfNull(masterOperations);
@@ -63,10 +69,16 @@ public class MasterBalanceViewModel
         ExpensesBalance = -ownExpenses.Sum(e => e.ActualBalanceEffect);
         PlannedExpenses = -ownExpenses.Sum(e => e.PlannedBalanceEffect);
 
-        Total = FeeBalance + ReceiveBalance + SendBalance + ExpensesBalance;
+        // Знак ставит место использования: эффект дохода неотрицательный и прибавляется (ADR033 §5).
+        IncomesBalance = (incomes ?? [])
+            .Where(i => i.MasterId == master.UserId)
+            .Sum(i => i.ActualBalanceEffect);
+
+        Total = FeeBalance + ReceiveBalance + SendBalance + ExpensesBalance + IncomesBalance;
     }
 
     public bool AnythingEverHappens() => ReceiveBalance != 0 || FeeBalance != 0 ||
                                          SendBalance != 0 || ModerationBalance != 0 ||
-                                         ExpensesBalance != 0 || PlannedExpenses != 0;
+                                         ExpensesBalance != 0 || PlannedExpenses != 0 ||
+                                         IncomesBalance != 0;
 }

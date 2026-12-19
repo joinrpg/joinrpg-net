@@ -1,0 +1,41 @@
+@* Сводка статей бюджета по дереву категорий (ADR030, ADR033 §5): план и факт, у расходов ещё
+   «На рассмотрении» — у доходов согласования нет, и колонки нет. *@
+<JoinItemsTable Items="Rows" Context="row" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Категория</th>
+        <th class="text-right">@Kind.SummaryPlannedHeader()</th>
+        <th class="text-right">@Kind.SummaryActualHeader()</th>
+        @if (Kind.HasProposedState())
+        {
+            <th class="text-right">На рассмотрении</th>
+        }
+    </TableHeader>
+    <ItemTemplate>
+        <tr class="@(row.IsTotal ? "total" : null)">
+            <td>@row.CategoryPath</td>
+            <td class="text-right"><JoinPrice Price="row.ApprovedPlannedCost" /></td>
+            <td class="text-right"><JoinPrice Price="row.ApprovedActualCost" /></td>
+            @if (Kind.HasProposedState())
+            {
+                <td class="text-right"><JoinPrice Price="row.ProposedCost" /></td>
+            }
+        </tr>
+    </ItemTemplate>
+    <EmptyContent>
+        <tr>
+            <td colspan="@(Kind.HasProposedState() ? 4 : 3)">@Kind.EmptyListText()</td>
+        </tr>
+    </EmptyContent>
+</JoinItemsTable>
+
+@code {
+    /// <summary>Вид статей: от него зависят подписи и колонка «На рассмотрении».</summary>
+    [Parameter]
+    [EditorRequired]
+    public BudgetItemKind Kind { get; set; }
+
+    /// <summary>Строки по категориям; пустой список — строка-заглушка.</summary>
+    [Parameter]
+    [EditorRequired]
+    public IReadOnlyList<BudgetSummaryRowViewModel> Rows { get; set; } = default!;
+}

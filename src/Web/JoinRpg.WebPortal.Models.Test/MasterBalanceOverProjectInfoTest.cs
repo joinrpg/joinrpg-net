@@ -70,7 +70,7 @@ public class MasterBalanceOverProjectInfoTest
     {
         var cash = mock.CreateCashPaymentType(mock.Master);
 
-        var ids = MasterBalanceBuilder.GetMasterIds([Operation(cash, 100, FinanceOperationState.Approved)], [], [], mock.ProjectInfo);
+        var ids = MasterBalanceBuilder.GetMasterIds([Operation(cash, 100, FinanceOperationState.Approved)], [], [], [], mock.ProjectInfo);
 
         ids.ShouldBe([mock.MasterInfo.UserId]);
     }
@@ -171,13 +171,92 @@ public class MasterBalanceOverProjectInfoTest
         var expenses = new[] { Expense(other.UserId, BudgetItemState.Approved, 1, 100, 1, 100) };
         var otherInfo = mock.TryGetUserInfo(new UserIdentification(other.UserId))!;
 
-        var ids = MasterBalanceBuilder.GetMasterIds([], [], expenses, mock.ProjectInfo);
-        var summary = MasterBalanceBuilder.ToMasterBalanceViewModels([mock.MasterInfo, otherInfo], [], [], expenses, mock.ProjectInfo);
+        var ids = MasterBalanceBuilder.GetMasterIds([], [], expenses, [], mock.ProjectInfo);
+        var summary = MasterBalanceBuilder.ToMasterBalanceViewModels([mock.MasterInfo, otherInfo], [], [], expenses, [], mock.ProjectInfo);
 
         ids.ShouldBe([new UserIdentification(other.UserId)]);
         summary.ShouldHaveSingleItem();
         summary.Single().Master.UserId.ShouldBe(new UserIdentification(other.UserId));
         summary.Single().ExpensesBalance.ShouldBe(-100);
         summary.Single().Total.ShouldBe(-100);
+    }
+
+    private static BudgetItemInfo Income(
+        int masterUserId,
+        BudgetItemState state,
+        int plannedQuantity,
+        int plannedPrice,
+        int? actualQuantity = null,
+        int? actualPrice = null)
+        => Expense(masterUserId, state, plannedQuantity, plannedPrice, actualQuantity, actualPrice) with { Kind = BudgetItemKind.Income };
+
+    [Fact]
+    public void MasterWithOnlyIncomes_AppearsInSummary()
+    {
+        var other = mock.CreateMaster();
+        var incomes = new[] { Income(other.UserId, BudgetItemState.Approved, 1, 1000, 1, 800) };
+        var otherInfo = mock.TryGetUserInfo(new UserIdentification(other.UserId))!;
+
+        var ids = MasterBalanceBuilder.GetMasterIds([], [], [], incomes, mock.ProjectInfo);
+        var summary = MasterBalanceBuilder.ToMasterBalanceViewModels([mock.MasterInfo, otherInfo], [], [], [], incomes, mock.ProjectInfo);
+
+        ids.ShouldBe([new UserIdentification(other.UserId)]);
+        var balance = summary.ShouldHaveSingleItem();
+        balance.Master.UserId.ShouldBe(new UserIdentification(other.UserId));
+        balance.IncomesBalance.ShouldBe(800);
+        balance.Total.ShouldBe(800);
+    }
+
+    [Fact]
+    public void IncomeAndExpense_BothCountIntoTotal()
+    {
+        var cash = mock.CreateCashPaymentType(mock.Master);
+        var expenses = new[] { Expense(mock.Master.UserId, BudgetItemState.Approved, 1, 300, 1, 300) };
+        var incomes = new[] { Income(mock.Master.UserId, BudgetItemState.Approved, 1, 1000, 1, 1000) };
+
+        var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo,
+            [Operation(cash, 500, FinanceOperationState.Approved)], [], expenses, incomes);
+
+        balance.ExpensesBalance.ShouldBe(-300);
+        balance.IncomesBalance.ShouldBe(1000);
+        balance.Total.ShouldBe(500 - 300 + 1000);
+    }
+
+    [Fact]
+    public void DeletedIncome_DoesNotAffectBalance()
+    {
+        var incomes = new[] { Income(mock.Master.UserId, BudgetItemState.Rejected, 1, 1000, 1, 1000) };
+
+        var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo, [], [], expenses: [], incomes);
+
+        balance.IncomesBalance.ShouldBe(0);
+        balance.Total.ShouldBe(0);
+        balance.AnythingEverHappens().ShouldBeFalse();
+    }
+
+    [Fact]
+    public void PlannedIncome_NotInBalanceAndNotInPlannedExpenses()
+    {
+        // План дохода без факта: в «Прочие доходы» не входит (только факт), и в «Запланировано»
+        // расходов не подмешивается (ADR033 §5)
+        var incomes = new[] { Income(mock.Master.UserId, BudgetItemState.Approved, 2, 1000) };
+
+        var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo, [], [], expenses: [], incomes);
+
+        balance.IncomesBalance.ShouldBe(0);
+        balance.PlannedExpenses.ShouldBe(0);
+        balance.Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public void IncomesOfOtherMaster_DoNotAffectBalance()
+    {
+        var other = mock.CreateMaster();
+        var incomes = new[] { Income(other.UserId, BudgetItemState.Approved, 1, 1000, 1, 1000) };
+
+        var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo, [], [], expenses: [], incomes);
+
+        balance.IncomesBalance.ShouldBe(0);
+        balance.AnythingEverHappens().ShouldBeFalse();
     }
 }

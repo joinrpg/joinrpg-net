@@ -35,6 +35,16 @@ public record BudgetItemViewModel(
     public UserLinkViewModel MasterLink => new(MasterId, MasterName, ViewMode.Show);
 }
 
+/// <summary>Строка сводки статей бюджета по категории: суммы в разрезе состояний согласования.
+/// У доходов «одобрено» — «не удалён», <see cref="ProposedCost"/> не показывается. Итоговая строка
+/// помечена <see cref="IsTotal"/>.</summary>
+public record BudgetSummaryRowViewModel(
+    string CategoryPath,
+    decimal ApprovedPlannedCost,
+    decimal ApprovedActualCost,
+    decimal ProposedCost,
+    bool IsTotal = false);
+
 /// <summary>
 /// Модель формы создания/редактирования статьи бюджета (расхода или дохода). Description — сырой markdown-текст.
 /// Подписи, зависящие от вида статьи, ставит диалог. Границы цен — в <see cref="Validate"/>:

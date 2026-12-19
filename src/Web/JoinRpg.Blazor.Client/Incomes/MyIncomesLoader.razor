@@ -1,0 +1,54 @@
+@using JoinRpg.Blazor.Client.ApiClients
+@using JoinRpg.DomainTypes.Finances
+@using JoinRpg.Web.Finances.BudgetItems
+@inject IIncomesClient Client
+@inject ILogger<MyIncomesLoader> Logger
+
+@* Раздел «Мои доходы» на странице «Мои деньги» (ADR033 §5): доходы, деньги по которым на руках
+   у мастера страницы (не смотрящего!), — итог полученного и общий грид без колонки «Мастер». Только просмотр, как
+   «Мои расходы»: действия — на странице «Доходы». Заголовок раздела (<h3>) — в самой странице. *@
+@if (error is not null)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+}
+else if (incomes is null)
+{
+    <JoinLoadingMessage />
+}
+else
+{
+    @* «Получено» — факт неудалённых доходов: то же, что колонка «Прочие доходы» баланса. *@
+    <p>
+        Получено: <b><JoinPrice Price="ReceivedTotal" /></b>
+    </p>
+    <BudgetItemsGrid Kind="BudgetItemKind.Income" Items="incomes" ShowMaster="false" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ProjectIdentification ProjectId { get; set; } = null!;
+
+    /// <summary>Мастер страницы: финансист может открыть страницу чужого мастера и должен видеть его доходы, а не свои.</summary>
+    [Parameter, EditorRequired]
+    public UserIdentification MasterId { get; set; } = null!;
+
+    private IReadOnlyList<BudgetItemViewModel>? incomes;
+    private string? error;
+
+    private decimal ReceivedTotal => incomes?
+        .Where(income => income.State != BudgetItemStateView.Rejected)
+        .Sum(income => income.ActualCost ?? 0) ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            incomes = await Client.GetMyIncomes(ProjectId, MasterId);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Ошибка загрузки доходов мастера {MasterId} по проекту {ProjectId}", MasterId, ProjectId);
+            error = "Не удалось загрузить доходы. Обновите страницу и попробуйте ещё раз.";
+        }
+    }
+}

@@ -5,6 +5,7 @@
         <th>Собрано взносов</th>
         <th>Получено от других мастеров</th>
         <th>Отправлено другим мастерам</th>
+        <th>Прочие доходы</th>
         <th>Расходы</th>
         <th>Запланировано</th>
     </TableHeader>
@@ -17,6 +18,7 @@
                 <td><JoinPrice Price="row.FeeBalance" /></td>
                 <td><JoinPrice Price="row.ReceiveBalance" /></td>
                 <td><JoinPrice Price="row.SendBalance" /></td>
+                <td><JoinPrice Price="row.IncomesBalance" /></td>
                 <td><JoinPrice Price="row.ExpensesBalance" /></td>
                 <td><JoinPrice Price="row.PlannedExpenses" /></td>
             </tr>
@@ -38,6 +40,7 @@
                 <td><JoinPrice Price="row.FeeBalance" /></td>
                 <td><JoinPrice Price="row.ReceiveBalance" /></td>
                 <td><JoinPrice Price="row.SendBalance" /></td>
+                <td><JoinPrice Price="row.IncomesBalance" /></td>
                 <td><JoinPrice Price="row.ExpensesBalance" /></td>
                 <td><JoinPrice Price="row.PlannedExpenses" /></td>
             </tr>
@@ -45,7 +48,7 @@
     </ItemTemplate>
     <EmptyContent>
         <tr>
-            <td colspan="7">Движений денег пока нет</td>
+            <td colspan="8">Движений денег пока нет</td>
         </tr>
     </EmptyContent>
 </JoinItemsTable>
@@ -73,6 +76,7 @@
         FeeBalance: Rows.Sum(row => row.FeeBalance),
         ReceiveBalance: Rows.Sum(row => row.ReceiveBalance),
         SendBalance: Rows.Sum(row => row.SendBalance),
+        IncomesBalance: Rows.Sum(row => row.IncomesBalance),
         ExpensesBalance: Rows.Sum(row => row.ExpensesBalance),
         PlannedExpenses: Rows.Sum(row => row.PlannedExpenses))
     {

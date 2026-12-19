@@ -20,9 +20,9 @@ public class MasterBalanceTableTest : BunitContext
     private static MasterBalanceRowViewModel Row(
         int userId, string name,
         decimal total, decimal fee, decimal received, decimal sent, decimal expenses, decimal planned,
-        string? detailsLink = null)
+        decimal incomes = 0, string? detailsLink = null)
         => new(new UserLinkViewModel(new UserIdentification(userId), name, ViewMode.Show),
-            total, fee, received, sent, expenses, planned, detailsLink);
+            total, fee, received, sent, incomes, expenses, planned, detailsLink);
 
     [Fact]
     public void RendersRowsWithDetailsLinks()
@@ -40,6 +40,7 @@ public class MasterBalanceTableTest : BunitContext
         cut.Markup.ShouldContain("Собрано взносов");
         cut.Markup.ShouldContain("Получено от других мастеров");
         cut.Markup.ShouldContain("Отправлено другим мастерам");
+        cut.Markup.ShouldContain("Прочие доходы");
         cut.Markup.ShouldContain("Расходы");
         cut.Markup.ShouldContain("Запланировано");
 
@@ -63,15 +64,15 @@ public class MasterBalanceTableTest : BunitContext
         var cut = Render<MasterBalanceTable>(p => p
             .Add(x => x.Rows,
             [
-                Row(1, "Вася", total: 700, fee: 1000, received: 200, sent: 0, expenses: -500, planned: -300),
+                Row(1, "Вася", total: 850, fee: 1000, received: 200, sent: 0, expenses: -500, planned: -300, incomes: 150),
                 Row(2, "Марья", total: 300.50m, fee: 500, received: 0, sent: -200, expenses: 0, planned: 0),
             ])
             .Add(x => x.ShowTotal, true));
 
-        // Цены по порядку: две строки мастеров (по 7 колонок), потом строка «Итого».
+        // Цены по порядку: две строки мастеров («Прочие доходы» — перед «Расходами»), потом строка «Итого».
         cut.FindAll(".join-price").Select(e => e.TextContent).ToArray()
-            .ShouldBe(["700 ₽", "1000 ₽", "200 ₽", "0 ₽", "-500 ₽", "-300 ₽", "300,5 ₽", "500 ₽", "0 ₽", "-200 ₽", "0 ₽", "0 ₽",
-                       "1000,5 ₽", "1500 ₽", "200 ₽", "-200 ₽", "-500 ₽", "-300 ₽"]);
+            .ShouldBe(["850 ₽", "1000 ₽", "200 ₽", "0 ₽", "150 ₽", "-500 ₽", "-300 ₽", "300,5 ₽", "500 ₽", "0 ₽", "-200 ₽", "0 ₽", "0 ₽", "0 ₽",
+                       "1150,5 ₽", "1500 ₽", "200 ₽", "-200 ₽", "150 ₽", "-500 ₽", "-300 ₽"]);
 
         var totalRow = cut.FindAll("tr").Single(tr => tr.TextContent.Contains("Итого"));
         // Строка «Итого» выделена классом, жирность задаётся стилем для ячеек.
@@ -81,7 +82,7 @@ public class MasterBalanceTableTest : BunitContext
 
         // JoinPrice — прямой потомок ячеек: обёртка вокруг него ломает
         // scoped-правило td:has(> .join-price), выравнивающее суммы вправо.
-        totalRow.QuerySelectorAll("td > .join-price").Count.ShouldBe(6);
+        totalRow.QuerySelectorAll("td > .join-price").Count.ShouldBe(7);
     }
 
     [Fact]

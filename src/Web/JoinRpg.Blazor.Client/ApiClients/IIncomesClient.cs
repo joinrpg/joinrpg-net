@@ -12,8 +12,11 @@ public interface IIncomesClient
 {
     Task<IReadOnlyList<BudgetItemViewModel>> GetIncomes(ProjectIdentification projectId);
 
-    /// <summary>Доходы, деньги по которым на руках у текущего мастера.</summary>
-    Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId);
+    /// <summary>
+    /// Доходы, деньги по которым на руках у мастера <paramref name="masterId"/> (мастера страницы «Мои деньги»);
+    /// без него — у текущего пользователя.
+    /// </summary>
+    Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId, UserIdentification? masterId = null);
 
     /// <summary>Полные пути категорий доходов для подсказок поля «Категория».</summary>
     Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId);

@@ -10,8 +10,10 @@ public class IncomesClient(HttpClient httpClient, CsrfTokenProvider csrfTokenPro
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/incomes/list"))
             .ReadFromJsonOrThrowProblem<IReadOnlyList<BudgetItemViewModel>>();
 
-    public async Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId)
-        => await (await httpClient.GetAsync($"webapi/{projectId.Value}/incomes/my"))
+    public async Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId, UserIdentification? masterId = null)
+        => await (await httpClient.GetAsync(masterId is null
+                ? $"webapi/{projectId.Value}/incomes/my"
+                : $"webapi/{projectId.Value}/incomes/my?masterId={masterId.Value}"))
             .ReadFromJsonOrThrowProblem<IReadOnlyList<BudgetItemViewModel>>();
 
     public async Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)

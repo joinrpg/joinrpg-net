@@ -89,7 +89,7 @@ else
 
     protected override void OnInitialized()
     {
-        createRequested = HasCreateFlag(NavigationManager.Uri);
+        createRequested = CreateQueryFlag.IsRequested(NavigationManager);
     }
 
     protected override async Task OnInitializedAsync()
@@ -115,32 +115,8 @@ else
         {
             createRequested = false;
             await StartCreate();
-            await CleanCreateParamFromAddress();
+            await CreateQueryFlag.CleanFromAddress(NavigationManager, Js);
         }
-    }
-
-    // Параметр выполнил свою задачу: убираем его из адреса, чтобы F5 не открывал
-    // диалог заново. Остров отрисован без Blazor Router, и NavigationManager тут
-    // не годится: NavigateTo перезагрузил бы страницу целиком (замерено, ADR027 §5).
-    // Пишем адрес напрямую через history.replaceState: ни событий навигации, ни перезагрузки.
-    private async Task CleanCreateParamFromAddress()
-    {
-        var cleanPath = new Uri(NavigationManager.Uri).AbsolutePath;
-        try
-        {
-            await Js.InvokeVoidAsync("history.replaceState", null, "", cleanPath).AsTask();
-        }
-        catch (JSDisconnectedException)
-        {
-            // Circuit уже закрыт — чистить адрес некому.
-        }
-    }
-
-    private static bool HasCreateFlag(string absoluteUri)
-    {
-        var query = new Uri(absoluteUri).Query.TrimStart('?');
-        return query.Split('&', StringSplitOptions.RemoveEmptyEntries)
-            .Any(parameter => parameter.Split('=', 2)[0] == "create");
     }
 
     private async Task LoadAll()

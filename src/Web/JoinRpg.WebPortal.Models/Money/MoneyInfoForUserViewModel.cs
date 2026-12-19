@@ -16,7 +16,8 @@ public class MoneyInfoForUserViewModel(IReadOnlyCollection<MoneyTransfer> transf
     ICurrentUserAccessor currentUserId,
     ProjectInfo projectInfo,
     UserProfileDetailsBuilder cardBuilder,
-    IReadOnlyCollection<BudgetItemInfo> expenses)
+    IReadOnlyCollection<BudgetItemInfo> expenses,
+    IReadOnlyCollection<BudgetItemInfo> incomes)
 {
     public UserProfileDetailsViewModel UserDetails { get; } = cardBuilder.Build(master, projectInfo, currentUserId.UserIdentificationOrDefault, currentUserId.IsAdmin);
     public int ProjectId { get; } = projectInfo.ProjectId;
@@ -32,7 +33,7 @@ public class MoneyInfoForUserViewModel(IReadOnlyCollection<MoneyTransfer> transf
 
     public FinOperationListViewModel Operations { get; } = new FinOperationListViewModel(projectInfo, urlHelper, operations, operationsData, currentUserId.UserIdentificationOrDefault);
 
-    public MasterBalanceViewModel Balance { get; } = new MasterBalanceViewModel(master, projectInfo, operations, transfers, expenses);
+    public MasterBalanceViewModel Balance { get; } = new MasterBalanceViewModel(master, projectInfo, operations, transfers, expenses, incomes);
 
     public IReadOnlyCollection<PaymentTypeSummaryViewModel> PaymentTypeSummary { get; } = payments;
 }

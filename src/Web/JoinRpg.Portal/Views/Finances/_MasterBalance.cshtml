@@ -19,6 +19,9 @@
             @Html.DisplayNameFor(model => model.SendBalance)
         </th>
         <th>
+            @Html.DisplayNameFor(model => model.IncomesBalance)
+        </th>
+        <th>
             @Html.DisplayNameFor(model => model.ExpensesBalance)
         </th>
         <th>
@@ -42,6 +45,9 @@
         </td>
         <td>
             @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = (decimal)item.SendBalance }))
+        </td>
+        <td>
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = item.IncomesBalance }))
         </td>
         <td>
             @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = item.ExpensesBalance }))
