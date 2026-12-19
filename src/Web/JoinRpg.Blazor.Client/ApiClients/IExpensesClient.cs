@@ -36,6 +36,7 @@ public interface IExpensesClient
     Task RejectExpense(BudgetItemIdentification expenseId, string? comment);
 }
 
-/// <summary>Фактическая трата по расходу; JSON-имена полей совпадают с сервисным <c>ExpenseActualRequest</c>
-/// (там дата — <c>OccurredAt</c> с JSON-именем <c>spentAt</c>).</summary>
+/// <summary>Фактическая трата по расходу — тело <c>POST webapi/{projectId}/expenses/SetActual</c>: серверный
+/// контроллер принимает этот же тип и перекладывает его в доменный <c>BudgetItemActual</c>. JSON-имена полей
+/// (<c>actualQuantity</c>, <c>actualPrice</c>, <c>spentAt</c>) — контракт webapi.</summary>
 public sealed record ExpenseActualDto(int ActualQuantity, decimal ActualPrice, DateOnly SpentAt);

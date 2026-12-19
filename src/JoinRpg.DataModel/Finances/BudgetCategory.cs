@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using JoinRpg.DomainTypes.Finances;
 using JoinRpg.Helpers;
 
 namespace JoinRpg.DataModel;
@@ -40,6 +41,9 @@ public class BudgetCategory : IProjectEntity, IDeletableSubEntity
     public IntList ParentCategoriesImpl { get; set; } = new IntList();
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Вид статей категории (ADR033): деревья категорий расходов и доходов не пересекаются.</summary>
+    public BudgetItemKind Kind { get; set; } = BudgetItemKind.Expense;
 
     public bool CanBePermanentlyDeleted => false;
 

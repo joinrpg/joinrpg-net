@@ -1,5 +1,6 @@
 using JoinRpg.Data.Write.Interfaces;
 using JoinRpg.DataModel;
+using JoinRpg.DomainTypes.Finances;
 
 namespace JoinRpg.Services.Impl.Finances;
 
@@ -15,8 +16,10 @@ internal class BudgetCategoryResolver(
     /// <summary>
     /// Разрешает введённый путь («Аренда базы\Жилые корпуса») в существующее дерево категорий,
     /// создавая отсутствующие уровни. Возвращает лист и полный путь id от корня.
+    /// Ищет и создаёт только в дереве вида <paramref name="kind"/> (ADR033 §3): одноимённый путь
+    /// у расходов и у доходов — разные категории.
     /// </summary>
-    public async Task<ResolvedCategory> ResolveCategoryPath(ProjectIdentification projectId, string categoryPath)
+    public async Task<ResolvedCategory> ResolveCategoryPath(ProjectIdentification projectId, string categoryPath, BudgetItemKind kind)
     {
         var segments = categoryPath.Split('\\')
             .Select(segment => segment.Trim())
@@ -24,10 +27,10 @@ internal class BudgetCategoryResolver(
             .ToArray();
         if (segments.Length == 0)
         {
-            throw new JoinValidationException("TODO[Localize]: категория расхода не может быть пустой");
+            throw new JoinValidationException("TODO[Localize]: категория не может быть пустой");
         }
 
-        var existing = await budgetItemRepository.GetCategories(projectId);
+        var existing = await budgetItemRepository.GetCategories(projectId, kind);
         // Ключ 0 = корневой уровень (ParentCategoryId == null); id категорий положительные.
         var siblingsByParent = existing
             .GroupBy(c => c.ParentCategoryId?.BudgetCategoryId ?? 0)
@@ -63,6 +66,7 @@ internal class BudgetCategoryResolver(
                 ProjectId = projectId.Value,
                 Name = segment,
                 IsActive = true,
+                Kind = kind,
             };
             if (parentEntity is null)
             {
@@ -101,8 +105,9 @@ internal class BudgetCategoryResolver(
             await unitOfWork.SaveChangesAsync();
             pathIds.AddRange(created.Select(c => c.BudgetCategoryId));
             logger.LogInformation(
-                "Создано {createdCount} категорий расходов по пути «{categoryPath}» в проекте {projectId}",
+                "Создано {createdCount} категорий вида {kind} по пути «{categoryPath}» в проекте {projectId}",
                 created.Count,
+                kind,
                 categoryPath,
                 projectId.Value);
         }

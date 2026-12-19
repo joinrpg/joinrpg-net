@@ -16,5 +16,5 @@ public class ExpenseCategoriesController(IBudgetItemRepository expenseRepository
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyCollection<BudgetCategoryInfo>>> List(ProjectIdentification projectId)
-        => Ok(await expenseRepository.GetCategories(projectId));
+        => Ok(await expenseRepository.GetCategories(projectId, BudgetItemKind.Expense));
 }

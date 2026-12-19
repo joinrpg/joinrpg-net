@@ -29,7 +29,8 @@ public class ExpenseSummaryViewModelTest
             OccurredAt: null,
             state,
             MasterId: new UserIdentification(2),
-            CreatedById: new UserIdentification(2));
+            CreatedById: new UserIdentification(2),
+            BudgetItemKind.Expense);
 
     [Fact]
     public void Build_GroupsByCategoryPath_AndSumsByState()

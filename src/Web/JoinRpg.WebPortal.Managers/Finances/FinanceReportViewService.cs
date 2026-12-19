@@ -69,7 +69,7 @@ public class FinanceReportViewService(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         var transfers = await financeReportRepository.GetAllMoneyTransfers(projectId);
         var operations = project.FinanceOperations.ToArray();
-        var expenses = await expenseRepository.GetBudgetItems(projectId);
+        var expenses = await expenseRepository.GetBudgetItems(projectId, BudgetItemKind.Expense);
 
         var masterIds = MasterBalanceBuilder.GetMasterIds(operations, transfers, expenses, projectInfo);
         var masters = await userRepository.GetRequiredUserInfos(masterIds);

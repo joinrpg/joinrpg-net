@@ -107,5 +107,35 @@ public class BudgetItemMapperTest
         mappedLeaf.IsActive.ShouldBeTrue();
         mappedLeaf.HasActiveDirectExpenses.ShouldBeTrue();
         mappedLeaf.FullPath.ShouldBe("Аренда базы\\Жилые корпуса");
+        mappedLeaf.Kind.ShouldBe(BudgetItemKind.Expense);
+    }
+
+    [Fact]
+    public void IncomeMapsWithKind()
+    {
+        var income = new BudgetItem
+        {
+            BudgetItemId = 12,
+            ProjectId = ProjectId.Value,
+            Name = "Спонсорский взнос",
+            MasterId = 7,
+            CreatedById = 7,
+            PlannedQuantity = 1,
+            PlannedPrice = 10000,
+            State = BudgetItemState.Approved,
+            Kind = BudgetItemKind.Income,
+            CategoryPathIds = [3],
+        };
+        var category = new BudgetCategory
+        {
+            BudgetCategoryId = 3,
+            ProjectId = ProjectId.Value,
+            Name = "Антураж",
+            ParentCategoryIds = [],
+            Kind = BudgetItemKind.Income,
+        };
+
+        BudgetItemMapper.Map(income, CategoryNames).Kind.ShouldBe(BudgetItemKind.Income);
+        BudgetItemMapper.MapCategory(category, hasActiveDirectExpenses: true, CategoryNames).Kind.ShouldBe(BudgetItemKind.Income);
     }
 }

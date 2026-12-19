@@ -41,7 +41,8 @@ public class MoneyInfoForUserViewModelTest
             OccurredAt: null,
             state,
             MasterId: new UserIdentification(masterUserId),
-            CreatedById: new UserIdentification(masterUserId));
+            CreatedById: new UserIdentification(masterUserId),
+            BudgetItemKind.Expense);
 
     private MoneyInfoForUserViewModel BuildViewModel(params BudgetItemInfo[] expenses)
         => BuildViewModel(new FakeCurrentUserAccessor(), expenses);

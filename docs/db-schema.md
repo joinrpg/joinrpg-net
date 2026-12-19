@@ -683,7 +683,8 @@ erDiagram
         int ActualQuantity "null = расход только спланирован"
         decimal(18,2) ActualPrice
         datetime OccurredAt "дата статьи (у расхода — дата траты), null = не указана"
-        enum State "BudgetItemState: Proposed / Approved / Rejected"
+        enum State "BudgetItemState: Proposed / Approved / Rejected (у дохода — удалён)"
+        enum Kind "BudgetItemKind: Expense = 0 / Income = 1, не меняется"
         datetime CreatedAt
         int CreatedById FK
         datetime UpdatedAt
@@ -697,6 +698,7 @@ erDiagram
         int ParentCategoryId FK "null = корень"
         string ParentCategoriesImpl_ListIds "путь от корня до родителя (IntList)"
         bool IsActive
+        enum Kind "BudgetItemKind: деревья расходов и доходов раздельны"
     }
 
     BudgetItemApprovals {
@@ -738,12 +740,15 @@ erDiagram
 на `Users` (`SenderId`, `ReceiverId`, `CreatedById`, `ChangedById`) видны в блоке таблицы,
 линиями не нарисованы. Там же ответственный мастер типа оплаты — `PaymentTypes.UserId`.
 
-`BudgetItems` — статьи бюджета проекта, пока только расходы ([ADR030](adr030-expenses.md),
-переименованы в [ADR033](adr033-budget-incomes.md)): план (`PlannedQuantity × PlannedPrice`)
-и позже факт (`ActualQuantity × ActualPrice`, оба null, пока расход только спланирован). Согласование —
-состояние `State` плюс история в `BudgetItemApprovals`. У статьи — снапшот пути категорий
-(`CategoryPathImpl_ListIds`), по нему грид фильтрует поддерево без рекурсивных запросов;
-`BudgetItems.MasterId` — мастер, понёсший расход (линией не нарисован, как у MoneyTransfers).
+`BudgetItems` — статьи бюджета проекта: расходы ([ADR030](adr030-expenses.md)) и прочие доходы
+([ADR033](adr033-budget-incomes.md)), вид — `Kind`; у категорий тот же `Kind`, деревья расходов и
+доходов не пересекаются. План (`PlannedQuantity × PlannedPrice`)
+и позже факт (`ActualQuantity × ActualPrice`, оба null, пока статья только спланирована). Согласование
+расхода — состояние `State` плюс история в `BudgetItemApprovals`; доход согласования не проходит, он сразу
+`Approved`, а мягкое удаление переводит его в `Rejected` с записью в `BudgetItemApprovals`. У статьи —
+снапшот пути категорий (`CategoryPathImpl_ListIds`), по нему грид фильтрует поддерево без рекурсивных
+запросов; `BudgetItems.MasterId` — мастер, понёсший расход или получивший доход (линией не нарисован,
+как у MoneyTransfers).
 
 ---
 

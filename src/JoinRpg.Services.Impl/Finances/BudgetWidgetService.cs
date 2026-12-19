@@ -19,7 +19,7 @@ internal class BudgetWidgetService(
         var from = periods.Single(period => period.Kind == BudgetPeriodKind.CompletedYear).Start;
 
         var operations = await financeOperationsRepository.GetApprovedMoneyOperations(budgetProject, from);
-        var expenses = await budgetItemRepository.GetBudgetItems(budgetProject);
+        var expenses = await budgetItemRepository.GetBudgetItems(budgetProject, BudgetItemKind.Expense);
 
         var sums = periods.Select(period =>
         {

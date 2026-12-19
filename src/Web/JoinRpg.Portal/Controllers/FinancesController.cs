@@ -1,6 +1,7 @@
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.DataModel;
+using JoinRpg.DomainTypes.Finances;
 using JoinRpg.Interfaces;
 using JoinRpg.Portal.Controllers.Common;
 using JoinRpg.Portal.Helpers;
@@ -134,7 +135,7 @@ public class FinancesController(
             .ToArray();
 
 
-        var expenses = await expenseRepository.GetBudgetItemsByMaster(projectId, user.UserId);
+        var expenses = await expenseRepository.GetBudgetItemsByMaster(projectId, user.UserId, BudgetItemKind.Expense);
 
         var viewModel = new MoneyInfoForUserViewModel(transfers,
             user,
