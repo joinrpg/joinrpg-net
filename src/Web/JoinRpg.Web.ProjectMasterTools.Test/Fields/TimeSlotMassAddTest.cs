@@ -146,5 +146,8 @@ public class TimeSlotMassAddTest : BunitContext
         public Task CreateVariants(FieldValuesMassAddRequest request) => throw new NotSupportedException();
         public Task<ProjectFieldSettingsViewModel> GetFieldSettings(ProjectIdentification projectId) => throw new NotSupportedException();
         public Task SaveFieldSettings(ProjectFieldSettingsViewModel model) => throw new NotSupportedException();
+        public Task<ProjectFieldFormViewModel> GetFieldForEdit(ProjectFieldIdentification fieldId) => throw new NotSupportedException();
+        public Task<ProjectFieldIdentification> CreateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
+        public Task UpdateField(ProjectFieldFormViewModel model) => throw new NotSupportedException();
     }
 }

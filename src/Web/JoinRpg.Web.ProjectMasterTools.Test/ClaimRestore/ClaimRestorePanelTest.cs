@@ -953,6 +953,7 @@ public class ClaimRestorePanelTest : BunitContext
         public Uri GetDetailsUri(CharacterIdentification characterId) => new("/character", UriKind.Relative);
         public Uri GetAddClaimUri(CharacterIdentification characterId) => new("/character", UriKind.Relative);
         public Uri GetEditUri(CharacterIdentification characterId) => new("/character", UriKind.Relative);
+        public Uri GetListUri(ProjectIdentification projectId) => new("/fields", UriKind.Relative);
         public Uri GetEditUri(ProjectFieldIdentification fieldId) => new("/field", UriKind.Relative);
         public Uri GetCreateVariantUri(ProjectFieldIdentification fieldId) => new("/field", UriKind.Relative);
         public Uri GetEditVariantUri(ProjectFieldVariantIdentification variantId) => new("/field", UriKind.Relative);
