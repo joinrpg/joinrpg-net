@@ -247,7 +247,7 @@ erDiagram
         string Name "nvarchar(256)"
         int ProjectId FK "null = глобальный канал"
         int Kind "тип канала: 1 = Telegram"
-        string SettingsJson "настройки канала JSON-ом, формат зависит от Kind (chat id для Telegram)"
+        string SettingsJson "настройки канала JSON-ом, формат зависит от Kind (chat id и тема форума для Telegram)"
         bool IsActive
     }
 

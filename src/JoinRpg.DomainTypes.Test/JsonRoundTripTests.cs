@@ -26,4 +26,16 @@ public class JsonRoundTripTests
             IsActive: true);
         instance.ShouldRoundTripThroughJson();
     }
+
+    [Fact]
+    public void PostingChannelInfoWithThreadShouldRoundTripThroughJson()
+    {
+        var instance = new PostingChannelInfo(
+            new PostingChannelIdentification(1),
+            "Тема форума",
+            BoundProjectId: null,
+            new TelegramChannelSettings(new TelegramChatId(-100111), new TelegramMessageThreadId(42)),
+            IsActive: true);
+        instance.ShouldRoundTripThroughJson();
+    }
 }

@@ -4,6 +4,10 @@
 
 ## Не выпущено
 
+### Добавлено
+- `TelegramMessageThreadId` — тема (топик) форума супергруппы Telegram, `message_thread_id` в Bot API. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
+- `TelegramSendTarget` — адресат отправки в Telegram: `TelegramChatId` и необязательная тема; `TelegramChatId` преобразуется в него неявно. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
+
 ## 2026.9.919 — 2026-12-17
 
 Видимых изменений нет.
