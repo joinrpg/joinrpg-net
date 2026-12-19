@@ -8,7 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace JoinRpg.Portal.Controllers.XGameApi;
 
 [Route("x-game-api/{projectId}/characters"), XGameMasterAuthorize()]
-public class CharacterApiController(ICharacterApiViewService characterApiViewService) : XGameApiController()
+public class CharacterApiController(
+    ICharacterApiViewService characterApiViewService,
+    ISearchApiViewService searchApiViewService) : XGameApiController()
 {
 
     /// <summary>
@@ -50,6 +52,26 @@ public class CharacterApiController(ICharacterApiViewService characterApiViewSer
         }
 
         return Ok(await characterApiViewService.GetCharactersByIds(new ProjectIdentification(projectId), ids));
+    }
+
+    /// <summary>
+    /// Search characters by name within the project (same search as MCP search_characters).
+    /// Returns only id and name — load details via by-ids.
+    /// </summary>
+    /// <param name="projectId">Project ID</param>
+    /// <param name="name">Part of the character name (or character id)</param>
+    [HttpGet]
+    [Route("search")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IEnumerable<CharacterSearchResult>>> Search(int projectId, [FromQuery] string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return BadRequest("name is required");
+        }
+
+        return Ok(await searchApiViewService.SearchCharacters(new ProjectIdentification(projectId), name));
     }
 
     /// <summary>

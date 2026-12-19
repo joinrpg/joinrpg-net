@@ -73,6 +73,14 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<List<CharacterInfo>>())!;
     }
 
+    /// <summary>GET /x-game-api/{projectId}/characters/search?name=... — search characters by name</summary>
+    public async Task<IReadOnlyList<CharacterSearchResult>> SearchCharactersAsync(int projectId, string name)
+    {
+        var response = await httpClient.GetAsync($"/x-game-api/{projectId}/characters/search?name={Uri.EscapeDataString(name)}");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<List<CharacterSearchResult>>())!;
+    }
+
     /// <summary>GET /x-game-api/{projectId}/groups/{groupId}/characters — details for all characters of a group</summary>
     public async Task<IReadOnlyList<CharacterInfo>> GetGroupCharactersAsync(int projectId, int groupId)
     {
