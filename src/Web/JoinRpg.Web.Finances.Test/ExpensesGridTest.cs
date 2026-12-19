@@ -150,7 +150,7 @@ public class ExpensesGridTest : BunitContext
     private static readonly ExpenseViewModel[] SampleExpenses =
     [
         new(
-            new ExpenseIdentification(new ProjectIdentification(1), 1),
+            new BudgetItemIdentification(new ProjectIdentification(1), 1),
             "Аренда зала",
             "Аренда базы\\Жилые корпуса",
             PlannedQuantity: 2,
@@ -163,7 +163,7 @@ public class ExpensesGridTest : BunitContext
             CreatedByName: "Пётр Создателев",
             MasterId: new UserIdentification(15)),
         new(
-            new ExpenseIdentification(new ProjectIdentification(1), 2),
+            new BudgetItemIdentification(new ProjectIdentification(1), 2),
             "Канцелярия",
             "Оргвзнос\\Расходники",
             PlannedQuantity: 10,
@@ -175,7 +175,7 @@ public class ExpensesGridTest : BunitContext
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
-            new ExpenseIdentification(new ProjectIdentification(1), 3),
+            new BudgetItemIdentification(new ProjectIdentification(1), 3),
             "Транспорт",
             "Оргвзнос\\Логистика",
             PlannedQuantity: 3,
@@ -187,7 +187,7 @@ public class ExpensesGridTest : BunitContext
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
-            new ExpenseIdentification(new ProjectIdentification(1), 4),
+            new BudgetItemIdentification(new ProjectIdentification(1), 4),
             "Отклонённая аренда",
             "Аренда базы\\Поле",
             PlannedQuantity: 1,
@@ -199,7 +199,7 @@ public class ExpensesGridTest : BunitContext
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
-            new ExpenseIdentification(new ProjectIdentification(1), 5),
+            new BudgetItemIdentification(new ProjectIdentification(1), 5),
             "Отклонённые расходники",
             "Оргвзнос\\Расходники",
             PlannedQuantity: 5,

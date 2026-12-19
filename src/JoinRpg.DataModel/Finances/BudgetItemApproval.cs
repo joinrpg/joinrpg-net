@@ -8,18 +8,18 @@ namespace JoinRpg.DataModel;
 /// Запись истории согласования расхода (ADR030): состояние, в которое перевели, кто и когда.
 /// Живёт и удаляется вместе с расходом.
 /// </summary>
-public class ExpenseApproval
+public class BudgetItemApproval
 {
     [Key]
-    public int ExpenseApprovalId { get; set; }
+    public int BudgetItemApprovalId { get; set; }
 
-    public int ExpenseId { get; set; }
+    public int BudgetItemId { get; set; }
 
-    [ForeignKey(nameof(ExpenseId))]
-    public virtual Expense Expense { get; set; }
+    [ForeignKey(nameof(BudgetItemId))]
+    public virtual BudgetItem BudgetItem { get; set; }
 
     /// <summary>Состояние, в которое перевели.</summary>
-    public ExpenseState State { get; set; }
+    public BudgetItemState State { get; set; }
 
     [ForeignKey(nameof(ApprovedById))]
     public virtual User ApprovedBy { get; set; }

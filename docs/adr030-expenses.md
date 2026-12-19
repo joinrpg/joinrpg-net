@@ -1,5 +1,10 @@
 # ADR030: Расходы проекта
 
+> Решение развито в [ADR033](adr033-budget-incomes.md): сущности расходов переименованы в статьи
+> бюджета — `Expense` → `BudgetItem`, `ExpenseCategory` → `BudgetCategory`, `ExpenseApproval` →
+> `BudgetItemApproval` (таблицы и колонки тоже, `SpentAt` → `OccurredAt`). Ниже — исходный текст
+> ADR030 со старыми именами.
+
 Проблема:
 ==
 

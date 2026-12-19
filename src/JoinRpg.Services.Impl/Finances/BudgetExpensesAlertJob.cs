@@ -11,7 +11,7 @@ namespace JoinRpg.Services.Impl.Finances;
 /// </summary>
 [JobDelay(9)] // 09:00 UTC = 12:00 МСК
 internal class BudgetExpensesAlertJob(
-    IExpenseRepository expenseRepository,
+    IBudgetItemRepository budgetItemRepository,
     IProjectMetadataRepository projectMetadataRepository,
     MasterEmailService masterEmailService,
     IOptions<BudgetOptions> budgetOptions,
@@ -40,7 +40,7 @@ internal class BudgetExpensesAlertJob(
             return;
         }
 
-        if (await expenseRepository.HasActualExpensesInPeriod(projectId, previousMonthStart, currentMonthStart))
+        if (await budgetItemRepository.HasActualExpensesInPeriod(projectId, previousMonthStart, currentMonthStart))
         {
             logger.LogInformation("В бюджете проекта {projectId} есть фактические расходы за {month:yyyy-MM}, алерт не нужен", projectId, previousMonthStart);
             return;

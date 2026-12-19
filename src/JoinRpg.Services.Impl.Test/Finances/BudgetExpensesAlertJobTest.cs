@@ -27,7 +27,7 @@ public class BudgetExpensesAlertJobTest
     private readonly FakeNotificationService notificationService = new();
 
     private BudgetExpensesAlertJob CreateJob(
-        IExpenseRepository expenseRepository,
+        IBudgetItemRepository expenseRepository,
         MockedProject mock,
         DateTimeOffset now)
     {
@@ -115,19 +115,19 @@ public class BudgetExpensesAlertJobTest
         notificationService.Queued.ShouldBeEmpty();
     }
 
-    private sealed class StubExpenseRepository(Func<ProjectIdentification, Task<bool>> hasActualExpensesInPeriod) : IExpenseRepository
+    private sealed class StubExpenseRepository(Func<ProjectIdentification, Task<bool>> hasActualExpensesInPeriod) : IBudgetItemRepository
     {
         public DateTime? LastFromUtc { get; private set; }
 
         public DateTime? LastToUtc { get; private set; }
 
-        public Task<IReadOnlyCollection<DomainTypes.Finances.ExpenseInfo>> GetExpenses(ProjectIdentification projectId)
+        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetItemInfo>> GetBudgetItems(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
-        public Task<IReadOnlyCollection<DomainTypes.Finances.ExpenseInfo>> GetExpensesByMaster(ProjectIdentification projectId, UserIdentification masterId)
+        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetItemInfo>> GetBudgetItemsByMaster(ProjectIdentification projectId, UserIdentification masterId)
             => throw new NotSupportedException();
 
-        public Task<IReadOnlyCollection<DomainTypes.Finances.ExpenseCategoryInfo>> GetCategories(ProjectIdentification projectId)
+        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
         public Task<bool> HasActualExpensesInPeriod(ProjectIdentification projectId, DateTime fromUtc, DateTime toUtc)

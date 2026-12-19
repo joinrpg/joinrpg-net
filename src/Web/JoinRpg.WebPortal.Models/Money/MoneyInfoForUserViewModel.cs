@@ -16,7 +16,7 @@ public class MoneyInfoForUserViewModel(IReadOnlyCollection<MoneyTransfer> transf
     ICurrentUserAccessor currentUserId,
     ProjectInfo projectInfo,
     UserProfileDetailsBuilder cardBuilder,
-    IReadOnlyCollection<ExpenseInfo> expenses)
+    IReadOnlyCollection<BudgetItemInfo> expenses)
 {
     public UserProfileDetailsViewModel UserDetails { get; } = cardBuilder.Build(master, projectInfo, currentUserId.UserIdentificationOrDefault, currentUserId.IsAdmin);
     public int ProjectId { get; } = projectInfo.ProjectId;

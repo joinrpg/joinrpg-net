@@ -1,10 +1,10 @@
 namespace JoinRpg.DomainTypes.Finances;
 
 /// <summary>
-/// Арифметика стоимости расхода (ADR030): план и факт — количество × цена.
-/// Общая для <see cref="ExpenseInfo"/> и кода, работающего с сущностью расхода напрямую.
+/// Арифметика стоимости статьи бюджета (ADR030): план и факт — количество × цена.
+/// Общая для <see cref="BudgetItemInfo"/> и кода, работающего с сущностью статьи напрямую.
 /// </summary>
-public static class ExpenseCost
+public static class BudgetItemCost
 {
     /// <summary>Плановая стоимость: количество × цена.</summary>
     public static decimal Planned(int quantity, decimal price) => quantity * price;

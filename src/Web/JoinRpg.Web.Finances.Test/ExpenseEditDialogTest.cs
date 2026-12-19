@@ -76,7 +76,7 @@ public class ExpenseEditDialogTest : BunitContext
         var cut = RenderDialog();
         var model = new ExpenseEditViewModel
         {
-            ExpenseId = new ExpenseIdentification(ProjectId, 42),
+            ExpenseId = new BudgetItemIdentification(ProjectId, 42),
             Name = "Аренда зала",
             CategoryPath = "Аренда базы",
             MasterId = new UserIdentification(1),
@@ -194,7 +194,7 @@ public class ExpenseEditDialogTest : BunitContext
     public void EditModeHidesAddAnotherCheckbox()
     {
         var cut = RenderDialog();
-        var model = new ExpenseEditViewModel { ExpenseId = new ExpenseIdentification(ProjectId, 42) };
+        var model = new ExpenseEditViewModel { ExpenseId = new BudgetItemIdentification(ProjectId, 42) };
         _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, ExpenseStateView.Proposed));
 
         cut.FindAll("dialog input[type=checkbox]").ShouldBeEmpty();

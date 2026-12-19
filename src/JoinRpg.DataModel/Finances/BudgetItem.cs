@@ -6,15 +6,15 @@ using JoinRpg.Helpers;
 namespace JoinRpg.DataModel;
 
 /// <summary>
-/// Расход проекта (ADR030). План — всегда, факт — позже (оба Actual* null, пока расход только
-/// спланирован). Согласование — состояние <see cref="State"/> плюс история в <see cref="ExpenseApproval"/>.
+/// Статья бюджета проекта (ADR030, ADR033) — пока только расход. План — всегда, факт — позже (оба Actual* null,
+/// пока расход только спланирован). Согласование — состояние <see cref="State"/> плюс история в <see cref="BudgetItemApproval"/>.
 /// </summary>
-public class Expense : IProjectEntity, ICreatedUpdatedTrackedForEntity, IValidatableObject
+public class BudgetItem : IProjectEntity, ICreatedUpdatedTrackedForEntity, IValidatableObject
 {
     [Key]
-    public int ExpenseId { get; set; }
+    public int BudgetItemId { get; set; }
 
-    int IOrderableEntity.Id => ExpenseId;
+    int IOrderableEntity.Id => BudgetItemId;
 
     public int ProjectId { get; set; }
 
@@ -33,7 +33,7 @@ public class Expense : IProjectEntity, ICreatedUpdatedTrackedForEntity, IValidat
     public int MasterId { get; set; }
 
     [ForeignKey(nameof(CategoryId))]
-    public virtual ExpenseCategory Category { get; set; }
+    public virtual BudgetCategory Category { get; set; }
     public int CategoryId { get; set; }
 
     /// <summary>Id всех категорий пути от корня до листа — снапшот на момент создания/смены категории,
@@ -58,9 +58,9 @@ public class Expense : IProjectEntity, ICreatedUpdatedTrackedForEntity, IValidat
 
     /// <summary>Дата (без времени) расхода; может быть указана и у планового расхода (без факта).
     /// Хранилище — datetime: EF6 не умеет DateOnly, доменный тип — <see cref="DateOnly"/>.</summary>
-    public DateTime? SpentAt { get; set; }
+    public DateTime? OccurredAt { get; set; }
 
-    public ExpenseState State { get; set; }
+    public BudgetItemState State { get; set; }
 
     public DateTime CreatedAt { get; set; }
     [ForeignKey(nameof(CreatedById))]

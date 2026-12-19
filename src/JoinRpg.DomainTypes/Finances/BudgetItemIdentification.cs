@@ -5,8 +5,8 @@ namespace JoinRpg.DomainTypes.Finances;
 
 [method: JsonConstructor]
 [TypedEntityId]
-public partial record ExpenseCategoryIdentification(
+public partial record BudgetItemIdentification(
     ProjectIdentification ProjectId,
-    int ExpenseCategoryId) : IProjectEntityId
+    int BudgetItemId) : IProjectEntityId
 {
 }

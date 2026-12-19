@@ -5,12 +5,12 @@ namespace JoinRpg.Services.Impl.Finances;
 
 /// <summary>
 /// Разрешает введённый пользователем путь категории («Аренда базы\Жилые корпуса») в существующее
-/// дерево категорий расхода (ADR030), создавая отсутствующие уровни (find-or-create).
+/// дерево категорий статей бюджета (ADR030, ADR033), создавая отсутствующие уровни (find-or-create).
 /// </summary>
-internal class ExpenseCategoryResolver(
+internal class BudgetCategoryResolver(
     IUnitOfWork unitOfWork,
-    IExpenseRepository expenseRepository,
-    ILogger<ExpenseCategoryResolver> logger)
+    IBudgetItemRepository budgetItemRepository,
+    ILogger<BudgetCategoryResolver> logger)
 {
     /// <summary>
     /// Разрешает введённый путь («Аренда базы\Жилые корпуса») в существующее дерево категорий,
@@ -27,10 +27,10 @@ internal class ExpenseCategoryResolver(
             throw new JoinValidationException("TODO[Localize]: категория расхода не может быть пустой");
         }
 
-        var existing = await expenseRepository.GetCategories(projectId);
+        var existing = await budgetItemRepository.GetCategories(projectId);
         // Ключ 0 = корневой уровень (ParentCategoryId == null); id категорий положительные.
         var siblingsByParent = existing
-            .GroupBy(c => c.ParentCategoryId?.ExpenseCategoryId ?? 0)
+            .GroupBy(c => c.ParentCategoryId?.BudgetCategoryId ?? 0)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         // Проходим по существующему дереву, пока сегменты находятся (сравнение имён
@@ -46,7 +46,7 @@ internal class ExpenseCategoryResolver(
             {
                 break;
             }
-            parentId = found.CategoryId.ExpenseCategoryId;
+            parentId = found.CategoryId.BudgetCategoryId;
             pathIds.Add(parentId.Value);
             skip++;
         }
@@ -54,11 +54,11 @@ internal class ExpenseCategoryResolver(
         // Остаток пути создаём: навигация ParentCategory связывает цепочку, FK и снапшоты
         // путей проставляем после SaveChanges — identity id появляются только там.
         var remaining = segments.Skip(skip).ToArray();
-        var created = new List<ExpenseCategory>();
-        ExpenseCategory? parentEntity = null;
+        var created = new List<BudgetCategory>();
+        BudgetCategory? parentEntity = null;
         foreach (var segment in remaining)
         {
-            var entity = new ExpenseCategory
+            var entity = new BudgetCategory
             {
                 ProjectId = projectId.Value,
                 Name = segment,
@@ -77,7 +77,7 @@ internal class ExpenseCategoryResolver(
                 // (EF6 зафиксирует FK в том же SaveChanges) и дочистим после.
                 entity.ParentCategory = parentEntity;
             }
-            _ = unitOfWork.GetDbSet<ExpenseCategory>().Add(entity);
+            _ = unitOfWork.GetDbSet<BudgetCategory>().Add(entity);
             created.Add(entity);
             parentEntity = entity;
         }
@@ -91,15 +91,15 @@ internal class ExpenseCategoryResolver(
             {
                 entity.ParentCategoryId = ancestorId;
                 entity.ParentCategoryIds = [.. ancestorPath];
-                ancestorId = entity.ExpenseCategoryId;
-                ancestorPath.Add(entity.ExpenseCategoryId);
+                ancestorId = entity.BudgetCategoryId;
+                ancestorPath.Add(entity.BudgetCategoryId);
             }
             // Снапшоты выставлены после вставки, поэтому требуют своего сохранения — на нашем контексте:
             // IUnitOfWork транзиентен, и контекст сервиса (он сохраняет расход) эти категории не трекает.
             // Без этого SaveChanges снапшоты путей терялись: FK родителя в БД был корректен, а
             // ParentCategoriesImpl_ListIds — пустой, и подсказки отдавали "Селектел" вместо "Хостинг\Селектел".
             await unitOfWork.SaveChangesAsync();
-            pathIds.AddRange(created.Select(c => c.ExpenseCategoryId));
+            pathIds.AddRange(created.Select(c => c.BudgetCategoryId));
             logger.LogInformation(
                 "Создано {createdCount} категорий расходов по пути «{categoryPath}» в проекте {projectId}",
                 created.Count,

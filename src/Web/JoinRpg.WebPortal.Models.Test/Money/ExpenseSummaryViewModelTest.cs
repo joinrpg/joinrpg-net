@@ -7,9 +7,9 @@ public class ExpenseSummaryViewModelTest
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
-    private static ExpenseInfo Expense(
+    private static BudgetItemInfo Expense(
         int id,
-        ExpenseState state,
+        BudgetItemState state,
         int plannedQuantity,
         decimal plannedPrice,
         int? actualQuantity = null,
@@ -17,16 +17,16 @@ public class ExpenseSummaryViewModelTest
         int[]? categoryIds = null,
         params string[] categoryPath)
         => new(
-            new ExpenseIdentification(ProjectId, id),
+            new BudgetItemIdentification(ProjectId, id),
             $"Расход {id}",
             Description: null,
-            [.. categoryPath.Select((name, index) => new ExpenseCategoryBriefInfo(
-                new ExpenseCategoryIdentification(ProjectId, categoryIds?[index] ?? 100 + index), name))],
+            [.. categoryPath.Select((name, index) => new BudgetCategoryBriefInfo(
+                new BudgetCategoryIdentification(ProjectId, categoryIds?[index] ?? 100 + index), name))],
             plannedQuantity,
             plannedPrice,
             actualQuantity,
             actualPrice,
-            SpentAt: null,
+            OccurredAt: null,
             state,
             MasterId: new UserIdentification(2),
             CreatedById: new UserIdentification(2));
@@ -34,11 +34,11 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_GroupsByCategoryPath_AndSumsByState()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Approved, 2, 100, 2, 90, categoryIds: [100, 101], categoryPath: ["Аренда базы", "Жилые корпуса"]),
-            Expense(2, ExpenseState.Proposed, 1, 50, categoryIds: [100, 101], categoryPath: ["Аренда базы", "Жилые корпуса"]),
-            Expense(3, ExpenseState.Approved, 3, 10, categoryIds: [300], categoryPath: ["Транспорт"]),
+            Expense(1, BudgetItemState.Approved, 2, 100, 2, 90, categoryIds: [100, 101], categoryPath: ["Аренда базы", "Жилые корпуса"]),
+            Expense(2, BudgetItemState.Proposed, 1, 50, categoryIds: [100, 101], categoryPath: ["Аренда базы", "Жилые корпуса"]),
+            Expense(3, BudgetItemState.Approved, 3, 10, categoryIds: [300], categoryPath: ["Транспорт"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -71,9 +71,9 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_ParentCategoryWithoutDirectExpenses_AppearsWithSubtreeSums()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Approved, 1, 100, 1, 100, categoryPath: ["Аренда базы", "Жилые корпуса"]),
+            Expense(1, BudgetItemState.Approved, 1, 100, 1, 100, categoryPath: ["Аренда базы", "Жилые корпуса"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -96,9 +96,9 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_RejectedOnlySubtree_DoesNotCreateParentRow()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Rejected, 1, 100, 1, 100, categoryPath: ["Аренда базы", "Жилые корпуса"]),
+            Expense(1, BudgetItemState.Rejected, 1, 100, 1, 100, categoryPath: ["Аренда базы", "Жилые корпуса"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -115,9 +115,9 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_EmptyCategoryPath_DoesNotCreateRow()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Approved, 1, 100, 1, 100, categoryPath: []),
+            Expense(1, BudgetItemState.Approved, 1, 100, 1, 100, categoryPath: []),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -133,10 +133,10 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_ExcludesRejectedFromAllSums()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Rejected, 1, 100, 1, 100, categoryIds: [100], categoryPath: ["Аренда базы"]),
-            Expense(2, ExpenseState.Proposed, 2, 20, categoryIds: [300], categoryPath: ["Транспорт"]),
+            Expense(1, BudgetItemState.Rejected, 1, 100, 1, 100, categoryIds: [100], categoryPath: ["Аренда базы"]),
+            Expense(2, BudgetItemState.Proposed, 2, 20, categoryIds: [300], categoryPath: ["Транспорт"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -152,10 +152,10 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_SameNameDifferentIds_AreSeparateRows()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Approved, 1, 100, categoryIds: [100], categoryPath: ["Прочее"]),
-            Expense(2, ExpenseState.Approved, 1, 200, categoryIds: [200], categoryPath: ["Прочее"]),
+            Expense(1, BudgetItemState.Approved, 1, 100, categoryIds: [100], categoryPath: ["Прочее"]),
+            Expense(2, BudgetItemState.Approved, 1, 200, categoryIds: [200], categoryPath: ["Прочее"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -170,9 +170,9 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_ProposedWithActual_UsesActualCost()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Proposed, 2, 50, 2, 45, categoryPath: ["Аренда базы"]),
+            Expense(1, BudgetItemState.Proposed, 2, 50, 2, 45, categoryPath: ["Аренда базы"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -184,9 +184,9 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_ApprovedWithoutActual_CountsOnlyIntoPlanned()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Approved, 3, 10, categoryPath: ["Аренда базы"]),
+            Expense(1, BudgetItemState.Approved, 3, 10, categoryPath: ["Аренда базы"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);
@@ -199,10 +199,10 @@ public class ExpenseSummaryViewModelTest
     [Fact]
     public void Build_SumsKopeckCostsAcrossExpenses()
     {
-        ExpenseInfo[] expenses =
+        BudgetItemInfo[] expenses =
         [
-            Expense(1, ExpenseState.Approved, 1, 49.90m, categoryIds: [100], categoryPath: ["Аренда базы"]),
-            Expense(2, ExpenseState.Approved, 1, 100.10m, categoryIds: [100], categoryPath: ["Аренда базы"]),
+            Expense(1, BudgetItemState.Approved, 1, 49.90m, categoryIds: [100], categoryPath: ["Аренда базы"]),
+            Expense(2, BudgetItemState.Approved, 1, 100.10m, categoryIds: [100], categoryPath: ["Аренда базы"]),
         ];
 
         var summary = ExpenseSummaryBuilder.Build(expenses);

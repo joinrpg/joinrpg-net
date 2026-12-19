@@ -25,15 +25,15 @@ public class MasterBalanceOverProjectInfoTest
         State = state,
     };
 
-    private static ExpenseInfo Expense(
+    private static BudgetItemInfo Expense(
         int masterUserId,
-        ExpenseState state,
+        BudgetItemState state,
         int plannedQuantity,
         int plannedPrice,
         int? actualQuantity = null,
         int? actualPrice = null)
         => new(
-            new ExpenseIdentification(ProjectId, masterUserId),
+            new BudgetItemIdentification(ProjectId, masterUserId),
             $"Расход {masterUserId}",
             Description: null,
             [],
@@ -41,7 +41,7 @@ public class MasterBalanceOverProjectInfoTest
             plannedPrice,
             actualQuantity,
             actualPrice,
-            SpentAt: null,
+            OccurredAt: null,
             state,
             MasterId: new UserIdentification(masterUserId),
             CreatedById: new UserIdentification(masterUserId));
@@ -97,7 +97,7 @@ public class MasterBalanceOverProjectInfoTest
     public void ApprovedExpenseWithActual_ReducesTotal()
     {
         var cash = mock.CreateCashPaymentType(mock.Master);
-        var expenses = new[] { Expense(mock.Master.UserId, ExpenseState.Approved, 2, 100, 2, 90) };
+        var expenses = new[] { Expense(mock.Master.UserId, BudgetItemState.Approved, 2, 100, 2, 90) };
 
         var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo,
             [Operation(cash, 500, FinanceOperationState.Approved)], [], expenses);
@@ -111,7 +111,7 @@ public class MasterBalanceOverProjectInfoTest
     public void ApprovedExpenseWithoutActual_GoesToPlannedButNotTotal()
     {
         var cash = mock.CreateCashPaymentType(mock.Master);
-        var expenses = new[] { Expense(mock.Master.UserId, ExpenseState.Approved, 3, 100) };
+        var expenses = new[] { Expense(mock.Master.UserId, BudgetItemState.Approved, 3, 100) };
 
         var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo,
             [Operation(cash, 500, FinanceOperationState.Approved)], [], expenses);
@@ -125,7 +125,7 @@ public class MasterBalanceOverProjectInfoTest
     public void RejectedExpense_DoesNotAffectBalance()
     {
         var cash = mock.CreateCashPaymentType(mock.Master);
-        var expenses = new[] { Expense(mock.Master.UserId, ExpenseState.Rejected, 1, 100, 1, 100) };
+        var expenses = new[] { Expense(mock.Master.UserId, BudgetItemState.Rejected, 1, 100, 1, 100) };
 
         var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo,
             [Operation(cash, 500, FinanceOperationState.Approved)], [], expenses);
@@ -139,7 +139,7 @@ public class MasterBalanceOverProjectInfoTest
     [Fact]
     public void ProposedExpenseWithActual_GoesToPlannedButNotExpenses()
     {
-        var expenses = new[] { Expense(mock.Master.UserId, ExpenseState.Proposed, 2, 100, 2, 80) };
+        var expenses = new[] { Expense(mock.Master.UserId, BudgetItemState.Proposed, 2, 100, 2, 80) };
 
         var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo,
             [], [], expenses);
@@ -153,7 +153,7 @@ public class MasterBalanceOverProjectInfoTest
     public void ExpensesOfOtherMaster_DoNotAffectBalance()
     {
         var other = mock.CreateMaster();
-        var expenses = new[] { Expense(other.UserId, ExpenseState.Approved, 1, 100, 1, 100) };
+        var expenses = new[] { Expense(other.UserId, BudgetItemState.Approved, 1, 100, 1, 100) };
 
         var balance = new MasterBalanceViewModel(mock.MasterInfo, mock.ProjectInfo,
             [], [], expenses);
@@ -167,7 +167,7 @@ public class MasterBalanceOverProjectInfoTest
     public void MasterWithOnlyExpenses_AppearsInSummary()
     {
         var other = mock.CreateMaster();
-        var expenses = new[] { Expense(other.UserId, ExpenseState.Approved, 1, 100, 1, 100) };
+        var expenses = new[] { Expense(other.UserId, BudgetItemState.Approved, 1, 100, 1, 100) };
         var otherInfo = mock.TryGetUserInfo(new UserIdentification(other.UserId))!;
 
         var ids = MasterBalanceBuilder.GetMasterIds([], [], expenses, mock.ProjectInfo);

@@ -30,10 +30,10 @@ internal sealed class FakeDbSet<T>(ICollection<T> data)
     private IQueryable<T> Query => data.AsQueryable();
 
     /// <summary>
-    /// EF6 раздаёт identity-ключи при SaveChanges, но сервисы вроде ExpenseService строят
+    /// EF6 раздаёт identity-ключи при SaveChanges, но сервисы вроде BudgetItemService строят
     /// цепочки новых сущностей (путь категорий) и читают id ещё до сохранения — настоящая БД
     /// в этот момент недоступна, поэтому фейк раздаёт ключи сразу при Add (конвенция
-    /// «Id» / «{ИмяТипа}Id», как у ExpenseId / ExpenseCategoryId).
+    /// «Id» / «{ИмяТипа}Id», как у BudgetItemId / BudgetCategoryId).
     /// </summary>
     private void AssignIdentity(T entity)
     {

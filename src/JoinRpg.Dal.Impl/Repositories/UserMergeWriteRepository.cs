@@ -202,6 +202,10 @@ public static class UserReferences
     /// <summary>Ссылка с поглощаемого просто переписывается на основного.</summary>
     public static readonly UserReference[] Reassigned =
     [
+        new("BudgetItemApprovals", "ApprovedById"),
+        new("BudgetItems", "CreatedById"),
+        new("BudgetItems", "MasterId"),
+        new("BudgetItems", "UpdatedById"),
         new("CaptainAccessRuleEntities", "CaptainUserId"),
         new("CharacterGroups", "CreatedById"),
         new("CharacterGroups", "ResponsibleMasterUserId"),
@@ -213,10 +217,6 @@ public static class UserReferences
         new("Claims", "PlayerUserId"),
         new("Claims", "ResponsibleMasterUserId"),
         new("Comments", "AuthorUserId"),
-        new("ExpenseApprovals", "ApprovedById"),
-        new("Expenses", "CreatedById"),
-        new("Expenses", "MasterId"),
-        new("Expenses", "UpdatedById"),
         new("ForumThreads", "AuthorUserId"),
         new("GameReport2DTemplate", "CreatedById"),
         new("GameReport2DTemplate", "UpdatedById"),

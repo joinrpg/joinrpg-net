@@ -33,10 +33,10 @@ public partial class UriLocatorRouteTests
             ExpectedEndpoint.ActionOf<FinancesController>(nameof(FinancesController.Setup)),
             new { projectId = 1620 },
             fragment: $"#{FinancePaymentTypesPanel.AnchorId}"),
-        Case<IUriLocator<ExpenseIdentification>>(l => l.GetUri(new ExpenseIdentification(ProjectId, 8)),
+        Case<IUriLocator<BudgetItemIdentification>>(l => l.GetUri(new BudgetItemIdentification(ProjectId, 8)),
             ExpectedEndpoint.PageAt("/GamePages/Expenses"),
             new { projectId = 1620 }),
-        Case<IUriLocator<ExpenseCategoryIdentification>>(l => l.GetUri(new ExpenseCategoryIdentification(ProjectId, 9)),
+        Case<IUriLocator<BudgetCategoryIdentification>>(l => l.GetUri(new BudgetCategoryIdentification(ProjectId, 9)),
             ExpectedEndpoint.PageAt("/GamePages/Expenses"),
             new { projectId = 1620 }),
     ];

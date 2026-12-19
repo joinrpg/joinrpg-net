@@ -36,7 +36,7 @@ public class MasterBalanceViewModel
         ProjectInfo projectInfo,
         IReadOnlyCollection<FinanceOperation> masterOperations,
         IReadOnlyCollection<MoneyTransfer> masterTransfers,
-        IReadOnlyCollection<ExpenseInfo>? expenses = null)
+        IReadOnlyCollection<BudgetItemInfo>? expenses = null)
     {
         ArgumentNullException.ThrowIfNull(master);
         ArgumentNullException.ThrowIfNull(masterOperations);
@@ -56,7 +56,7 @@ public class MasterBalanceViewModel
             .Where(fo => fo.GetPaymentMasterId(projectInfo) == master.UserId)
             .Sum(fo => fo.MoneyAmount);
 
-        // Эффекты расхода на баланс (в т.ч. правило «Rejected не считается») — в доменном типе ExpenseInfo.
+        // Эффекты расхода на баланс (в т.ч. правило «Rejected не считается») — в доменном типе BudgetItemInfo.
         var ownExpenses = (expenses ?? [])
             .Where(e => e.MasterId == master.UserId)
             .ToArray();

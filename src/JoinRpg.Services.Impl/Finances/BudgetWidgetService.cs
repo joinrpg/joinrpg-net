@@ -11,7 +11,7 @@ namespace JoinRpg.Services.Impl.Finances;
 /// </summary>
 internal class BudgetWidgetService(
     IFinanceOperationsRepository financeOperationsRepository,
-    IExpenseRepository expenseRepository) : IBudgetWidgetService
+    IBudgetItemRepository budgetItemRepository) : IBudgetWidgetService
 {
     public async Task<BudgetReport> LoadBudgetReport(ProjectIdentification budgetProject, DateOnly today)
     {
@@ -19,7 +19,7 @@ internal class BudgetWidgetService(
         var from = periods.Single(period => period.Kind == BudgetPeriodKind.CompletedYear).Start;
 
         var operations = await financeOperationsRepository.GetApprovedMoneyOperations(budgetProject, from);
-        var expenses = await expenseRepository.GetExpenses(budgetProject);
+        var expenses = await budgetItemRepository.GetBudgetItems(budgetProject);
 
         var sums = periods.Select(period =>
         {
@@ -27,9 +27,9 @@ internal class BudgetWidgetService(
                 .Where(operation => InPeriod(period, operation.Date))
                 .Sum(operation => (decimal)operation.AmountRubles);
             var expense = expenses
-                .Where(e => e.State == ExpenseState.Approved
+                .Where(e => e.State == BudgetItemState.Approved
                     && e.ActualCost is not null
-                    && e.SpentAt is { } spentAt
+                    && e.OccurredAt is { } spentAt
                     && spentAt >= from
                     && InPeriod(period, spentAt))
                 .Sum(e => e.ActualCost ?? 0m);

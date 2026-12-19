@@ -13,8 +13,8 @@ public sealed partial class UriLocator :
     IUriLocator<FinanceOperationIdentification>,
     IUriLocator<MoneyTransferIdentification>,
     IUriLocator<PaymentTypeIdentification>,
-    IUriLocator<ExpenseIdentification>,
-    IUriLocator<ExpenseCategoryIdentification>
+    IUriLocator<BudgetItemIdentification>,
+    IUriLocator<BudgetCategoryIdentification>
 {
     Uri IExpensesUriLocator.GetExpensesUri(ProjectIdentification projectId) => ExpensesUri(projectId);
 
@@ -31,9 +31,9 @@ public sealed partial class UriLocator :
         => Link($"/{target.ProjectId.Value}/money/setup#{FinancePaymentTypesPanel.AnchorId}");
 
     // Отдельных страниц у расхода и статьи расходов нет — ведём на расходы проекта.
-    Uri IUriLocator<ExpenseIdentification>.GetUri(ExpenseIdentification target) => ExpensesUri(target.ProjectId);
+    Uri IUriLocator<BudgetItemIdentification>.GetUri(BudgetItemIdentification target) => ExpensesUri(target.ProjectId);
 
-    Uri IUriLocator<ExpenseCategoryIdentification>.GetUri(ExpenseCategoryIdentification target) => ExpensesUri(target.ProjectId);
+    Uri IUriLocator<BudgetCategoryIdentification>.GetUri(BudgetCategoryIdentification target) => ExpensesUri(target.ProjectId);
 
     private Uri ExpensesUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/money/expenses");
 

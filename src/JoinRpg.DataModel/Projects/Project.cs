@@ -75,11 +75,11 @@ public class Project : IProjectEntity
     /// <summary>Шаблоны бейджей. В <c>ProjectInfo</c> не загружаются — нужны редко, грузятся отдельно</summary>
     public virtual ICollection<ProjectBadgeTemplate> ProjectBadgeTemplates { get; set; }
 
-    /// <summary>Расходы проекта (ADR030). В <c>ProjectInfo</c> не загружаются — нужны редко, грузятся отдельно</summary>
-    public virtual ICollection<Expense> Expenses { get; set; }
+    /// <summary>Статьи бюджета проекта (ADR030, ADR033). В <c>ProjectInfo</c> не загружаются — нужны редко, грузятся отдельно</summary>
+    public virtual ICollection<BudgetItem> BudgetItems { get; set; }
 
-    /// <summary>Категории расходов (ADR030). В <c>ProjectInfo</c> не загружаются — нужны редко, грузятся отдельно</summary>
-    public virtual ICollection<ExpenseCategory> ExpenseCategories { get; set; }
+    /// <summary>Категории статей бюджета (ADR030, ADR033). В <c>ProjectInfo</c> не загружаются — нужны редко, грузятся отдельно</summary>
+    public virtual ICollection<BudgetCategory> BudgetCategories { get; set; }
 
     /// <summary>
     /// Типы проживания проекта (палатка, домик, номер…). Только навигация поверх уже существующего

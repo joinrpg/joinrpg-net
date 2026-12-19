@@ -27,17 +27,17 @@ public class ExpenseSummaryViewModel
 
 public static class ExpenseSummaryBuilder
 {
-    public static ExpenseSummaryViewModel Build(IReadOnlyCollection<ExpenseInfo> expenses)
+    public static ExpenseSummaryViewModel Build(IReadOnlyCollection<BudgetItemInfo> expenses)
     {
         ArgumentNullException.ThrowIfNull(expenses);
 
         // Строка выводится, только если в категорию что-то входит: суммы категории включают
         // весь подкатегорный поддерево, поэтому «входит» — в любую подкатегорию. Отклонённые
-        // расходы не дают ни одной суммы (эффекты состояний — в доменном типе ExpenseInfo),
+        // расходы не дают ни одной суммы (эффекты состояний — в доменном типе BudgetItemInfo),
         // поэтому категории только из них отсекаются общим фильтром строк, где все суммы нулевые.
         // Ключ — CategoryId листа префикса: категории с одинаковым именем, но разными id
         // — разные строки.
-        var sums = new Dictionary<ExpenseCategoryIdentification, (string Path, decimal Planned, decimal Actual, decimal Proposed)>();
+        var sums = new Dictionary<BudgetCategoryIdentification, (string Path, decimal Planned, decimal Actual, decimal Proposed)>();
         foreach (var expense in expenses)
         {
             var segments = expense.CategoryPath.ToArray();
@@ -48,12 +48,12 @@ public static class ExpenseSummaryBuilder
                     ? existing
                     : (Path: string.Join("\\", segments.Take(length).Select(s => s.Name)), Planned: 0m, Actual: 0m, Proposed: 0m);
                 sum.Actual += expense.ActualBalanceEffect;
-                if (expense.State == ExpenseState.Approved)
+                if (expense.State == BudgetItemState.Approved)
                 {
                     sum.Planned += expense.PlannedCost;
                 }
 
-                if (expense.State == ExpenseState.Proposed)
+                if (expense.State == BudgetItemState.Proposed)
                 {
                     sum.Proposed += expense.PlannedBalanceEffect;
                 }
@@ -77,9 +77,9 @@ public static class ExpenseSummaryBuilder
         return new ExpenseSummaryViewModel(
             [.. rows, new ExpenseSummaryRow(
                 "Итого",
-                ApprovedPlannedCost: expenses.Where(e => e.State == ExpenseState.Approved).Sum(e => e.PlannedCost),
+                ApprovedPlannedCost: expenses.Where(e => e.State == BudgetItemState.Approved).Sum(e => e.PlannedCost),
                 ApprovedActualCost: expenses.Sum(e => e.ActualBalanceEffect),
-                ProposedCost: expenses.Where(e => e.State == ExpenseState.Proposed).Sum(e => e.PlannedBalanceEffect),
+                ProposedCost: expenses.Where(e => e.State == BudgetItemState.Proposed).Sum(e => e.PlannedBalanceEffect),
                 IsTotal: true)]);
     }
 }

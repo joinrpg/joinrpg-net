@@ -172,15 +172,15 @@ public static class ProjectEntityIdParser
             return true;
         }
 
-        if (ExpenseIdentification.TryParse(value, null, out var expense))
+        if (BudgetItemIdentification.TryParse(value, null, out var budgetItem))
         {
-            id = expense;
+            id = budgetItem;
             return true;
         }
 
-        if (ExpenseCategoryIdentification.TryParse(value, null, out var expenseCategory))
+        if (BudgetCategoryIdentification.TryParse(value, null, out var budgetCategory))
         {
-            id = expenseCategory;
+            id = budgetCategory;
             return true;
         }
 
