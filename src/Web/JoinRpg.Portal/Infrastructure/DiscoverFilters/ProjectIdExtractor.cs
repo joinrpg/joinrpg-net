@@ -15,6 +15,22 @@ internal static class ProjectIdExtractor
         return null;
     }
 
+    /// <summary>
+    /// Есть ли в выбранном маршруте непустой <c>{projectId}</c>. Если есть, <paramref name="projectId"/> —
+    /// результат его разбора: <c>null</c> значит, что значение не разбирается в <see cref="ProjectIdentification"/>
+    /// (например, мусор от сканеров SQL-инъекций), и такой запрос не может относиться ни к одному проекту.
+    /// </summary>
+    public static bool TryGetRouteProjectId(this HttpRequest request, out ProjectIdentification? projectId)
+    {
+        if (!request.RouteValues.TryGetValue(Constants.ProjectIdName, out var raw) || raw is not string { Length: > 0 } text)
+        {
+            projectId = null;
+            return false;
+        }
+        projectId = ProjectIdentification.TryParse(text, null, out var parsed) ? parsed : null;
+        return true;
+    }
+
     public static ProjectIdentification? TryExtractFromQuery(this IQueryCollection query)
     {
         if (query.ContainsKey(Constants.ProjectIdName))
@@ -36,35 +52,5 @@ internal static class ProjectIdExtractor
         {
             return null;
         }
-    }
-
-    public static ProjectIdentification? TryExtractFromPath(this PathString path)
-    {
-        if (path.Value is null)
-        {
-            return null;
-        }
-
-        var pathSpan = path.Value.AsSpan();
-        foreach (var segmentRange in pathSpan.Split('/'))
-        {
-            if (segmentRange.Start.Value == 0 && segmentRange.End.Value == 0) // пропускаем первый пустой
-            {
-                continue;
-            }
-
-            if (ApiPathHelper.IsApiPathSegment(pathSpan[segmentRange]))
-            {
-                continue; // пропускаем префикс API
-            }
-
-            if (ProjectIdentification.TryParse(pathSpan[segmentRange], null, out var projectId))
-            {
-                return projectId;
-            }
-            return null;
-        }
-
-        return null;
     }
 }

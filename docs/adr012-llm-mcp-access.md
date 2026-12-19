@@ -53,13 +53,13 @@ ChatGPT и прочие.
 (репозитории, `ProjectInfo`, доменные сервисы), а выигрыш от изоляции не окупает
 дублирования хостинга и конфигурации.
 
-Важно: `/mcp` **не проходит** через `DiscoverProjectMiddleware` — первый сегмент пути
-не парсится как `projectId`, — поэтому атрибут `[RequireMaster]` там не работает.
+Важно: для `/mcp` `DiscoverProjectMiddleware` проект не определяет — в маршруте `/mcp` нет
+`{projectId}`, а id проекта приходит в аргументах инструмента, — поэтому атрибут
+`[RequireMaster]` там не работает.
 Права проверяет каждый view-сервис самостоятельно
 (`ProjectInfo.HasMasterAccess(userId, permission)`), что соответствует правилу
 [structure.md](structure.md): «Services.Impl проверяют права самостоятельно, не доверяя
 входным данным». На запись права дополнительно проверяет `CharacterServiceImpl`.
-Сегмент `mcp` добавляется в `ApiPathHelper.IsApiPathSegment`.
 
 ### 2. Только OAuth 2.1 через IdPortal; personal access token не заводим
 
