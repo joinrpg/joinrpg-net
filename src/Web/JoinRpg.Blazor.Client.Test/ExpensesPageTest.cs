@@ -21,7 +21,7 @@ public class ExpensesPageTest : BunitContext
     private static readonly ProjectIdentification ProjectId = new(1);
 
     private static readonly ExpenseViewModel Expense = new(
-        new ExpenseIdentification(ProjectId, 1),
+        new BudgetItemIdentification(ProjectId, 1),
         "Аренда зала",
         "Аренда базы\\Жилые корпуса",
         PlannedQuantity: 2,
@@ -152,8 +152,8 @@ public class ExpensesPageTest : BunitContext
         expensesClient.Expenses =
         [
             Expense with { SpentAt = new DateOnly(2026, 10, 1) },
-            Expense with { ExpenseId = new ExpenseIdentification(ProjectId, 2), Name = "Свежий расход", SpentAt = new DateOnly(2026, 11, 5) },
-            Expense with { ExpenseId = new ExpenseIdentification(ProjectId, 3), Name = "Расход без даты", SpentAt = null },
+            Expense with { ExpenseId = new BudgetItemIdentification(ProjectId, 2), Name = "Свежий расход", SpentAt = new DateOnly(2026, 11, 5) },
+            Expense with { ExpenseId = new BudgetItemIdentification(ProjectId, 3), Name = "Расход без даты", SpentAt = null },
         ];
         var cut = Render<ExpensesPage>(p => p.Add(x => x.ProjectId, ProjectId));
 
@@ -185,7 +185,7 @@ public class ExpensesPageTest : BunitContext
             Expense, // факта нет
             Expense with
             {
-                ExpenseId = new ExpenseIdentification(ProjectId, 2),
+                ExpenseId = new BudgetItemIdentification(ProjectId, 2),
                 Name = "Расход с фактом",
                 ActualQuantity = 1,
                 ActualPrice = 500,
@@ -273,7 +273,7 @@ public class ExpensesPageTest : BunitContext
         expensesClient.Expenses =
         [
             Expense with { State = ExpenseStateView.Approved },
-            Expense with { ExpenseId = new ExpenseIdentification(ProjectId, 2), Name = "Свежий расход", State = ExpenseStateView.Approved },
+            Expense with { ExpenseId = new BudgetItemIdentification(ProjectId, 2), Name = "Свежий расход", State = ExpenseStateView.Approved },
         ];
         var cut = Render<ExpensesPage>(p => p.Add(x => x.ProjectId, ProjectId));
 
@@ -527,8 +527,8 @@ public class ExpensesPageTest : BunitContext
         public Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId)
             => WithOptionalYield(AsyncLoad, () => (IReadOnlyList<ExpenseViewModel>)(MyExpenses ?? Expenses));
 
-        public Task<IReadOnlyCollection<ExpenseCategoryInfo>> GetCategories(ProjectIdentification projectId)
-            => WithOptionalYield(AsyncLoad, () => (IReadOnlyCollection<ExpenseCategoryInfo>)[]);
+        public Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
+            => WithOptionalYield(AsyncLoad, () => (IReadOnlyCollection<BudgetCategoryInfo>)[]);
 
         /// <summary>Результат <c>CanManageMoney</c>; false — обычный игрок без права на деньги.</summary>
         public bool CanManageMoneyResult { get; set; }
@@ -544,35 +544,35 @@ public class ExpensesPageTest : BunitContext
         /// <summary>Исключение, которое бросит <c>CreateExpense</c>; null — сохранение успешно.</summary>
         public ServerProblemException? CreateFailure { get; set; }
 
-        public Task<ExpenseIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
+        public Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
         {
             if (CreateFailure is { } failure)
             {
-                return Task.FromException<ExpenseIdentification>(failure);
+                return Task.FromException<BudgetItemIdentification>(failure);
             }
             Created = model;
-            return Task.FromResult(new ExpenseIdentification(projectId, 99));
+            return Task.FromResult(new BudgetItemIdentification(projectId, 99));
         }
 
         /// <summary>Модель последнего вызова <c>EditExpense</c>.</summary>
         public ExpenseEditViewModel? Edited { get; private set; }
 
-        public Task EditExpense(ExpenseIdentification expenseId, ExpenseEditViewModel model)
+        public Task EditExpense(BudgetItemIdentification expenseId, ExpenseEditViewModel model)
         {
             Edited = model;
             return Task.CompletedTask;
         }
 
-        public Task SetExpenseActual(ExpenseIdentification expenseId, ExpenseActualDto model)
+        public Task SetExpenseActual(BudgetItemIdentification expenseId, ExpenseActualDto model)
             => throw new NotSupportedException();
 
-        public Task ApproveExpense(ExpenseIdentification expenseId, string? comment)
+        public Task ApproveExpense(BudgetItemIdentification expenseId, string? comment)
             => throw new NotSupportedException();
 
         /// <summary>Id расхода из последнего вызова <c>RejectExpense</c>; null — вызова не было.</summary>
-        public ExpenseIdentification? Rejected { get; private set; }
+        public BudgetItemIdentification? Rejected { get; private set; }
 
-        public Task RejectExpense(ExpenseIdentification expenseId, string? comment)
+        public Task RejectExpense(BudgetItemIdentification expenseId, string? comment)
         {
             Rejected = expenseId;
             return Task.CompletedTask;

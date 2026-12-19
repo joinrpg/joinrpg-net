@@ -3,7 +3,7 @@ namespace JoinRpg.DomainTypes.Finances;
 /// <summary>
 /// Состояние согласования расхода (ADR030).
 /// </summary>
-public enum ExpenseState
+public enum BudgetItemState
 {
     Proposed,
     Approved,
@@ -11,8 +11,8 @@ public enum ExpenseState
 }
 
 /// <summary>Сегмент снапшота пути категории расхода (от корня к листу).</summary>
-public record ExpenseCategoryBriefInfo(
-    ExpenseCategoryIdentification CategoryId,
+public record BudgetCategoryBriefInfo(
+    BudgetCategoryIdentification CategoryId,
     string Name);
 
 /// <summary>
@@ -23,10 +23,10 @@ public record ExpenseCategoryBriefInfo(
 /// расход не в состоянии Rejected — по этому флагу сервис строит подсказки путей.</param>
 /// <param name="FullPath">Полный путь категории от корня через «\» (например
 /// «Аренда базы\Жилые корпуса») — тот же формат, что вводится в поле «Категория».</param>
-public record ExpenseCategoryInfo(
-    ExpenseCategoryIdentification CategoryId,
+public record BudgetCategoryInfo(
+    BudgetCategoryIdentification CategoryId,
     string Name,
-    ExpenseCategoryIdentification? ParentCategoryId,
+    BudgetCategoryIdentification? ParentCategoryId,
     bool IsActive,
     bool HasActiveDirectExpenses,
     string FullPath);
@@ -35,23 +35,23 @@ public record ExpenseCategoryInfo(
 /// Расход проекта (ADR030): план (количество × цена) и, позже, факт (количество × цена).
 /// Description — markdown. Доменный тип данных — сущность DataModel за пределы Dal не прокидывается.
 /// </summary>
-public record ExpenseInfo(
-    ExpenseIdentification ExpenseId,
+public record BudgetItemInfo(
+    BudgetItemIdentification BudgetItemId,
     string Name,
     MarkdownString? Description,
-    IReadOnlyCollection<ExpenseCategoryBriefInfo> CategoryPath,
+    IReadOnlyCollection<BudgetCategoryBriefInfo> CategoryPath,
     int PlannedQuantity,
     decimal PlannedPrice,
     int? ActualQuantity,
     decimal? ActualPrice,
-    DateOnly? SpentAt,
-    ExpenseState State,
+    DateOnly? OccurredAt,
+    BudgetItemState State,
     UserIdentification MasterId,
     UserIdentification CreatedById)
 {
-    public decimal PlannedCost => ExpenseCost.Planned(PlannedQuantity, PlannedPrice);
+    public decimal PlannedCost => BudgetItemCost.Planned(PlannedQuantity, PlannedPrice);
 
-    public decimal? ActualCost => ExpenseCost.Actual(ActualQuantity, ActualPrice);
+    public decimal? ActualCost => BudgetItemCost.Actual(ActualQuantity, ActualPrice);
 
     /// <summary>
     /// Влияние расхода на «Деньги на руках» мастера: фактическая сумма, если расход одобрен,
@@ -59,7 +59,7 @@ public record ExpenseInfo(
     /// </summary>
     public decimal ActualBalanceEffect => State switch
     {
-        ExpenseState.Approved => ActualCost ?? 0,
+        BudgetItemState.Approved => ActualCost ?? 0,
         _ => 0,
     };
 
@@ -70,8 +70,8 @@ public record ExpenseInfo(
     /// </summary>
     public decimal PlannedBalanceEffect => State switch
     {
-        ExpenseState.Rejected => 0,
-        ExpenseState.Approved when ActualCost is not null => 0,
+        BudgetItemState.Rejected => 0,
+        BudgetItemState.Approved when ActualCost is not null => 0,
         _ => ActualCost ?? PlannedCost,
     };
 }

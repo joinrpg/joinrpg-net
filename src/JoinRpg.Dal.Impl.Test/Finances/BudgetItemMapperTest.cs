@@ -10,9 +10,9 @@ using Xunit;
 namespace JoinRpg.Dal.Impl.Test.Finances;
 
 /// <summary>
-/// Юнит-тесты чистого маппинга <see cref="ExpenseMapper"/> (ADR030). БД не используется.
+/// Юнит-тесты чистого маппинга <see cref="BudgetItemMapper"/> (ADR030). БД не используется.
 /// </summary>
-public class ExpenseMapperTest
+public class BudgetItemMapperTest
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
@@ -26,9 +26,9 @@ public class ExpenseMapperTest
     [Fact]
     public void PlannedExpenseMapsWithoutActual()
     {
-        var expense = new Expense
+        var expense = new BudgetItem
         {
-            ExpenseId = 10,
+            BudgetItemId = 10,
             ProjectId = ProjectId.Value,
             Name = "Корпус №1",
             Description = new MarkdownDbValue(),
@@ -36,30 +36,30 @@ public class ExpenseMapperTest
             CreatedById = 7,
             PlannedQuantity = 2,
             PlannedPrice = 15000,
-            State = ExpenseState.Proposed,
+            State = BudgetItemState.Proposed,
             CategoryPathIds = [1, 2],
         };
 
-        var info = ExpenseMapper.Map(expense, CategoryNames);
+        var info = BudgetItemMapper.Map(expense, CategoryNames);
 
-        info.ExpenseId.ShouldBe(expense.GetId());
+        info.BudgetItemId.ShouldBe(expense.GetId());
         info.Name.ShouldBe("Корпус №1");
         info.PlannedCost.ShouldBe(30000);
         info.ActualCost.ShouldBeNull();
-        info.State.ShouldBe(ExpenseState.Proposed);
+        info.State.ShouldBe(BudgetItemState.Proposed);
         info.MasterId.ShouldBe(new UserIdentification(7));
         info.CreatedById.ShouldBe(new UserIdentification(7));
         info.CategoryPath.Select(c => c.Name).ShouldBe(["Аренда базы", "Жилые корпуса"]);
         info.CategoryPath.Select(c => c.CategoryId)
-            .ShouldBe([new ExpenseCategoryIdentification(ProjectId, 1), new ExpenseCategoryIdentification(ProjectId, 2)]);
+            .ShouldBe([new BudgetCategoryIdentification(ProjectId, 1), new BudgetCategoryIdentification(ProjectId, 2)]);
     }
 
     [Fact]
     public void ActualMapsWithCost()
     {
-        var expense = new Expense
+        var expense = new BudgetItem
         {
-            ExpenseId = 11,
+            BudgetItemId = 11,
             ProjectId = ProjectId.Value,
             Name = "Макеты",
             MasterId = 8,
@@ -68,32 +68,32 @@ public class ExpenseMapperTest
             PlannedPrice = 2000,
             ActualQuantity = 4,
             ActualPrice = 1900,
-            SpentAt = new DateTime(2026, 10, 1),
-            State = ExpenseState.Approved,
+            OccurredAt = new DateTime(2026, 10, 1),
+            State = BudgetItemState.Approved,
             CategoryPathIds = [3],
         };
 
-        var info = ExpenseMapper.Map(expense, CategoryNames);
+        var info = BudgetItemMapper.Map(expense, CategoryNames);
 
         info.ActualCost.ShouldBe(7600);
-        info.SpentAt.ShouldBe(new DateOnly(2026, 10, 1));
+        info.OccurredAt.ShouldBe(new DateOnly(2026, 10, 1));
         info.CategoryPath.Single().Name.ShouldBe("Антураж");
     }
 
     [Fact]
     public void CategoryMapsWithParent()
     {
-        var root = new ExpenseCategory
+        var root = new BudgetCategory
         {
-            ExpenseCategoryId = 1,
+            BudgetCategoryId = 1,
             ProjectId = ProjectId.Value,
             Name = "Аренда базы",
             ParentCategoryId = null,
             ParentCategoryIds = [],
         };
-        var leaf = new ExpenseCategory
+        var leaf = new BudgetCategory
         {
-            ExpenseCategoryId = 2,
+            BudgetCategoryId = 2,
             ProjectId = ProjectId.Value,
             Name = "Жилые корпуса",
             ParentCategoryId = 1,
@@ -101,9 +101,9 @@ public class ExpenseMapperTest
         };
         var names = new Dictionary<int, string> { [1] = "Аренда базы", [2] = "Жилые корпуса" };
 
-        ExpenseMapper.MapCategory(root, hasActiveDirectExpenses: false, names).ParentCategoryId.ShouldBeNull();
-        var mappedLeaf = ExpenseMapper.MapCategory(leaf, hasActiveDirectExpenses: true, names);
-        mappedLeaf.ParentCategoryId.ShouldBe(new ExpenseCategoryIdentification(ProjectId, 1));
+        BudgetItemMapper.MapCategory(root, hasActiveDirectExpenses: false, names).ParentCategoryId.ShouldBeNull();
+        var mappedLeaf = BudgetItemMapper.MapCategory(leaf, hasActiveDirectExpenses: true, names);
+        mappedLeaf.ParentCategoryId.ShouldBe(new BudgetCategoryIdentification(ProjectId, 1));
         mappedLeaf.IsActive.ShouldBeTrue();
         mappedLeaf.HasActiveDirectExpenses.ShouldBeTrue();
         mappedLeaf.FullPath.ShouldBe("Аренда базы\\Жилые корпуса");

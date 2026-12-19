@@ -75,7 +75,7 @@
     private ExpenseStateView? State { get; set; }
 
     /// <summary>Факт уже внесён (сохранённые количество и цена факта); определяет комбинированный статус в бейдже.</summary>
-    private bool HasActualCost => ExpenseCost.Actual(Model.ActualQuantity, Model.ActualPrice) is not null;
+    private bool HasActualCost => BudgetItemCost.Actual(Model.ActualQuantity, Model.ActualPrice) is not null;
 
     /// <summary>Показать диалог. Возвращает заполненную модель или <c>null</c>, если пользователь отменил.</summary>
     public async Task<ExpenseEditViewModel?> ShowAsync(ExpenseEditViewModel model, ExpenseStateView? state)

@@ -74,7 +74,7 @@ else
     public ProjectIdentification ProjectId { get; set; } = null!;
 
     private IReadOnlyList<ExpenseViewModel>? expenses;
-    private HashSet<ExpenseIdentification>? myExpenseIds;
+    private HashSet<BudgetItemIdentification>? myExpenseIds;
     private IReadOnlyCollection<string>? categorySuggestions;
     private UserIdentification? currentUser;
     private bool canManageMoney;
@@ -283,7 +283,7 @@ else
         }
     }
 
-    private async Task Decide(ButtonClickEventArgs args, ExpenseViewModel expense, Func<ExpenseIdentification, string?, Task> decision)
+    private async Task Decide(ButtonClickEventArgs args, ExpenseViewModel expense, Func<BudgetItemIdentification, string?, Task> decision)
     {
         actionError = null;
         try

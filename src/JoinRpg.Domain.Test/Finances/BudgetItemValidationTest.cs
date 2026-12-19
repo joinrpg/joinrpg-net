@@ -3,16 +3,16 @@ using JoinRpg.DataModel;
 
 namespace JoinRpg.Domain.Test.Finances;
 
-public class ExpenseValidationTest
+public class BudgetItemValidationTest
 {
-    private static Expense ValidPlannedExpense() => new()
+    private static BudgetItem ValidPlannedExpense() => new()
     {
         Name = "Аренда базы",
         PlannedQuantity = 2,
         PlannedPrice = 15000,
     };
 
-    private static string[] Validate(Expense expense)
+    private static string[] Validate(BudgetItem expense)
         => [.. expense.Validate(new ValidationContext(expense))
             .SelectMany(r => r.MemberNames)];
 
@@ -26,7 +26,7 @@ public class ExpenseValidationTest
     {
         var expense = ValidPlannedExpense();
         expense.Name = name;
-        Validate(expense).ShouldContain(nameof(Expense.Name));
+        Validate(expense).ShouldContain(nameof(BudgetItem.Name));
     }
 
     [Theory]
@@ -36,7 +36,7 @@ public class ExpenseValidationTest
     {
         var expense = ValidPlannedExpense();
         expense.PlannedQuantity = quantity;
-        Validate(expense).ShouldContain(nameof(Expense.PlannedQuantity));
+        Validate(expense).ShouldContain(nameof(BudgetItem.PlannedQuantity));
     }
 
     [Theory]
@@ -46,7 +46,7 @@ public class ExpenseValidationTest
     {
         var expense = ValidPlannedExpense();
         expense.PlannedPrice = price;
-        Validate(expense).ShouldContain(nameof(Expense.PlannedPrice));
+        Validate(expense).ShouldContain(nameof(BudgetItem.PlannedPrice));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class ExpenseValidationTest
     {
         var expense = ValidPlannedExpense();
         expense.ActualPrice = 1000;
-        Validate(expense).ShouldContain(nameof(Expense.ActualPrice));
+        Validate(expense).ShouldContain(nameof(BudgetItem.ActualPrice));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class ExpenseValidationTest
     {
         var expense = ValidPlannedExpense();
         expense.ActualQuantity = 1;
-        Validate(expense).ShouldContain(nameof(Expense.ActualQuantity));
+        Validate(expense).ShouldContain(nameof(BudgetItem.ActualQuantity));
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public class ExpenseValidationTest
         var expense = ValidPlannedExpense();
         expense.ActualQuantity = quantity;
         expense.ActualPrice = 1000;
-        Validate(expense).ShouldContain(nameof(Expense.ActualQuantity));
+        Validate(expense).ShouldContain(nameof(BudgetItem.ActualQuantity));
     }
 
     [Theory]
@@ -84,7 +84,7 @@ public class ExpenseValidationTest
         var expense = ValidPlannedExpense();
         expense.ActualQuantity = 1;
         expense.ActualPrice = price;
-        Validate(expense).ShouldContain(nameof(Expense.ActualPrice));
+        Validate(expense).ShouldContain(nameof(BudgetItem.ActualPrice));
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class ExpenseValidationTest
         var expense = ValidPlannedExpense();
         expense.ActualQuantity = 2;
         expense.ActualPrice = 14000;
-        expense.SpentAt = new DateTime(2026, 10, 1);
+        expense.OccurredAt = new DateTime(2026, 10, 1);
         Validate(expense).ShouldBeEmpty();
     }
 
@@ -120,7 +120,7 @@ public class ExpenseValidationTest
         // Больше двух знаков: SQL Server молча округлит decimal(18,2) — цена станет 0,00
         var expense = ValidPlannedExpense();
         expense.PlannedPrice = 0.001m;
-        Validate(expense).ShouldContain(nameof(Expense.PlannedPrice));
+        Validate(expense).ShouldContain(nameof(BudgetItem.PlannedPrice));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class ExpenseValidationTest
         // Не влезает в decimal(18,2): умерло бы arithmetic overflow в БД вместо валидации
         var expense = ValidPlannedExpense();
         expense.PlannedPrice = 10000000000000000m;
-        Validate(expense).ShouldContain(nameof(Expense.PlannedPrice));
+        Validate(expense).ShouldContain(nameof(BudgetItem.PlannedPrice));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class ExpenseValidationTest
         var expense = ValidPlannedExpense();
         expense.ActualQuantity = 2;
         expense.ActualPrice = 0.001m;
-        Validate(expense).ShouldContain(nameof(Expense.ActualPrice));
+        Validate(expense).ShouldContain(nameof(BudgetItem.ActualPrice));
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class ExpenseValidationTest
     {
         // Дата — единое опциональное поле: может быть указана и у планового расхода (без факта)
         var expense = ValidPlannedExpense();
-        expense.SpentAt = new DateTime(2026, 10, 1);
+        expense.OccurredAt = new DateTime(2026, 10, 1);
         Validate(expense).ShouldBeEmpty();
     }
 }

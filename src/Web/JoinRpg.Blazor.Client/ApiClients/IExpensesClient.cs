@@ -13,7 +13,7 @@ public interface IExpensesClient
 
     Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId);
 
-    Task<IReadOnlyCollection<ExpenseCategoryInfo>> GetCategories(ProjectIdentification projectId);
+    Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId);
 
     /// <summary>Может ли текущий мастер одобрять и отклонять расходы — для кнопок на странице.</summary>
     Task<bool> CanManageMoney(ProjectIdentification projectId);
@@ -24,16 +24,17 @@ public interface IExpensesClient
     /// <summary>Текущий пользователь — мастер по умолчанию в форме нового расхода.</summary>
     Task<UserIdentification> GetCurrentUser(ProjectIdentification projectId);
 
-    Task<ExpenseIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model);
+    Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model);
 
-    Task EditExpense(ExpenseIdentification expenseId, ExpenseEditViewModel model);
+    Task EditExpense(BudgetItemIdentification expenseId, ExpenseEditViewModel model);
 
-    Task SetExpenseActual(ExpenseIdentification expenseId, ExpenseActualDto model);
+    Task SetExpenseActual(BudgetItemIdentification expenseId, ExpenseActualDto model);
 
-    Task ApproveExpense(ExpenseIdentification expenseId, string? comment);
+    Task ApproveExpense(BudgetItemIdentification expenseId, string? comment);
 
-    Task RejectExpense(ExpenseIdentification expenseId, string? comment);
+    Task RejectExpense(BudgetItemIdentification expenseId, string? comment);
 }
 
-/// <summary>Фактическая трата по расходу; имена полей совпадают с сервисным <c>ExpenseActualRequest</c>.</summary>
+/// <summary>Фактическая трата по расходу; JSON-имена полей совпадают с сервисным <c>ExpenseActualRequest</c>
+/// (там дата — <c>OccurredAt</c> с JSON-именем <c>spentAt</c>).</summary>
 public sealed record ExpenseActualDto(int ActualQuantity, decimal ActualPrice, DateOnly SpentAt);

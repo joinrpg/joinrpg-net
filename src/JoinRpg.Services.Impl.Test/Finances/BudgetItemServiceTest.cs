@@ -10,20 +10,20 @@ namespace JoinRpg.Services.Impl.Test.Finances;
 
 /// <summary>
 /// Юнит-тесты сервиса расходов проекта (ADR030). ТДД: написаны против контракта
-/// <see cref="IExpenseService"/>, сервис <c>ExpenseService</c> появится позже.
+/// <see cref="IBudgetItemService"/>, сервис <c>BudgetItemService</c> появится позже.
 /// </summary>
-public class ExpenseServiceTest
+public class BudgetItemServiceTest
 {
     private readonly MockedProject mock = new();
     private readonly FakeUnitOfWork unitOfWork;
     private readonly FakeProjectMetadataRepository metadataRepository;
-    private readonly FakeExpenseRepository expenseRepository;
+    private readonly FakeBudgetItemRepository expenseRepository;
 
-    private readonly List<Expense> expenses = [];
-    private readonly List<ExpenseCategory> categories = [];
-    private readonly List<ExpenseApproval> approvals = [];
+    private readonly List<BudgetItem> expenses = [];
+    private readonly List<BudgetCategory> categories = [];
+    private readonly List<BudgetItemApproval> approvals = [];
 
-    public ExpenseServiceTest()
+    public BudgetItemServiceTest()
     {
         // Мок проекта по умолчанию имеет ProjectId = 0 — как у несохранённой сущности,
         // поэтому баг «не проставлен ProjectId у расхода» на нём невиден. Задаём ненулевой.
@@ -31,22 +31,22 @@ public class ExpenseServiceTest
         mock.ReInitProjectInfo();
         unitOfWork = new FakeUnitOfWork(mock);
         metadataRepository = new FakeProjectMetadataRepository(mock);
-        expenseRepository = new FakeExpenseRepository(categories, expenses);
-        unitOfWork.UseDbSet<Expense>(expenses);
-        unitOfWork.UseDbSet<ExpenseCategory>(categories);
-        unitOfWork.UseDbSet<ExpenseApproval>(approvals);
+        expenseRepository = new FakeBudgetItemRepository(categories, expenses);
+        unitOfWork.UseDbSet<BudgetItem>(expenses);
+        unitOfWork.UseDbSet<BudgetCategory>(categories);
+        unitOfWork.UseDbSet<BudgetItemApproval>(approvals);
     }
 
     private ProjectIdentification ProjectId => mock.ProjectInfo.ProjectId;
 
-    private ExpenseService CreateService(int currentUserId, bool isAdmin = false)
+    private BudgetItemService CreateService(int currentUserId, bool isAdmin = false)
         => new(
             unitOfWork,
             metadataRepository,
             new FakeCurrentUserAccessor(currentUserId, isAdmin),
             expenseRepository,
-            new ExpenseCategoryResolver(unitOfWork, expenseRepository, NullLogger<ExpenseCategoryResolver>.Instance),
-            NullLogger<ExpenseService>.Instance);
+            new BudgetCategoryResolver(unitOfWork, expenseRepository, NullLogger<BudgetCategoryResolver>.Instance),
+            NullLogger<BudgetItemService>.Instance);
 
     private static CreateExpenseRequest CreateRequest(
         UserIdentification masterId,
@@ -85,7 +85,7 @@ public class ExpenseServiceTest
         return master;
     }
 
-    private async Task<ExpenseIdentification> CreateExpenseAsMaster(int currentUserId = 0, int plannedQuantity = 2, decimal plannedPrice = 5000)
+    private async Task<BudgetItemIdentification> CreateExpenseAsMaster(int currentUserId = 0, int plannedQuantity = 2, decimal plannedPrice = 5000)
     {
         var masterId = currentUserId == 0 ? mock.Master.UserId : currentUserId;
         return await CreateService(masterId).CreateExpense(
@@ -103,8 +103,8 @@ public class ExpenseServiceTest
             CreateRequest(new UserIdentification(mock.Master.UserId)));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expenseId.ExpenseId.ShouldBe(expense.ExpenseId);
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expenseId.BudgetItemId.ShouldBe(expense.BudgetItemId);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
         expense.ProjectId.ShouldBe(ProjectId.Value);
         expense.MasterId.ShouldBe(mock.Master.UserId);
         expense.CreatedById.ShouldBe(mock.Master.UserId);
@@ -116,12 +116,12 @@ public class ExpenseServiceTest
         var leaf = categories.Single(c => c.Name == "Жилые корпуса");
         root.ParentCategoryId.ShouldBeNull();
         root.ParentCategoryIds.ShouldBeEmpty();
-        leaf.ParentCategoryId.ShouldBe(root.ExpenseCategoryId);
-        leaf.ParentCategoryIds.ShouldBe([root.ExpenseCategoryId]);
+        leaf.ParentCategoryId.ShouldBe(root.BudgetCategoryId);
+        leaf.ParentCategoryIds.ShouldBe([root.BudgetCategoryId]);
 
         // Снапшот пути от корня к листу, по нему грид фильтрует поддерево
-        expense.CategoryId.ShouldBe(leaf.ExpenseCategoryId);
-        expense.CategoryPathIds.ShouldBe([root.ExpenseCategoryId, leaf.ExpenseCategoryId]);
+        expense.CategoryId.ShouldBe(leaf.BudgetCategoryId);
+        expense.CategoryPathIds.ShouldBe([root.BudgetCategoryId, leaf.BudgetCategoryId]);
     }
 
     [Fact]
@@ -132,12 +132,12 @@ public class ExpenseServiceTest
         // и выставляет снапшоты путей на своём контексте; расход сохраняется на контексте сервиса,
         // который эти категории не трекает. Не сохрани резолвер снапшоты сам — мутации пропадают:
         // в БД FK родителя корректен (задан до вставки), а ParentCategoriesImpl_ListIds пуст.
-        var resolverCategories = new List<ExpenseCategory>();
-        var serviceExpenses = new List<Expense>();
+        var resolverCategories = new List<BudgetCategory>();
+        var serviceExpenses = new List<BudgetItem>();
         var resolverUoW = new FakeUnitOfWork(mock);
-        resolverUoW.UseDbSet<ExpenseCategory>(resolverCategories);
+        resolverUoW.UseDbSet<BudgetCategory>(resolverCategories);
         var serviceUoW = new FakeUnitOfWork(mock);
-        serviceUoW.UseDbSet<Expense>(serviceExpenses);
+        serviceUoW.UseDbSet<BudgetItem>(serviceExpenses);
 
         // «База данных» резолвера — состояние его контекста, зафиксированное при каждом SaveChanges.
         var persistedSnapshots = new Dictionary<int, string>();
@@ -145,26 +145,26 @@ public class ExpenseServiceTest
         {
             foreach (var category in resolverCategories)
             {
-                persistedSnapshots[category.ExpenseCategoryId] = category.ParentCategoriesImpl.ListIds;
+                persistedSnapshots[category.BudgetCategoryId] = category.ParentCategoriesImpl.ListIds;
             }
         };
 
-        var repository = new FakeExpenseRepository(resolverCategories, serviceExpenses);
-        var service = new ExpenseService(
+        var repository = new FakeBudgetItemRepository(resolverCategories, serviceExpenses);
+        var service = new BudgetItemService(
             serviceUoW,
             metadataRepository,
             new FakeCurrentUserAccessor(mock.Master.UserId),
             repository,
-            new ExpenseCategoryResolver(resolverUoW, repository, NullLogger<ExpenseCategoryResolver>.Instance),
-            NullLogger<ExpenseService>.Instance);
+            new BudgetCategoryResolver(resolverUoW, repository, NullLogger<BudgetCategoryResolver>.Instance),
+            NullLogger<BudgetItemService>.Instance);
 
         await service.CreateExpense(ProjectId, CreateRequest(new UserIdentification(mock.Master.UserId)));
 
         var root = resolverCategories.Single(c => c.Name == "Аренда базы");
         var leaf = resolverCategories.Single(c => c.Name == "Жилые корпуса");
         // Снапшот пути листа обязан доехать до «БД», а не остаться только в памяти контекста резолвера.
-        persistedSnapshots[leaf.ExpenseCategoryId].ShouldBe(root.ExpenseCategoryId.ToString());
-        persistedSnapshots[root.ExpenseCategoryId].ShouldBe("");
+        persistedSnapshots[leaf.BudgetCategoryId].ShouldBe(root.BudgetCategoryId.ToString());
+        persistedSnapshots[root.BudgetCategoryId].ShouldBe("");
     }
 
     [Fact]
@@ -226,10 +226,10 @@ public class ExpenseServiceTest
         await service.ApproveExpense(expenseId, new MarkdownString("Ок"));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.State.ShouldBe(BudgetItemState.Approved);
         var approval = approvals.ShouldHaveSingleItem();
-        approval.ExpenseId.ShouldBe(expense.ExpenseId);
-        approval.State.ShouldBe(ExpenseState.Approved);
+        approval.BudgetItemId.ShouldBe(expense.BudgetItemId);
+        approval.State.ShouldBe(BudgetItemState.Approved);
         approval.ApprovedById.ShouldBe(mock.Master.UserId);
         approval.Comment.Contents.ShouldBe("Ок");
     }
@@ -243,9 +243,9 @@ public class ExpenseServiceTest
         await service.RejectExpense(expenseId, new MarkdownString("Не по смете"));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Rejected);
+        expense.State.ShouldBe(BudgetItemState.Rejected);
         var approval = approvals.ShouldHaveSingleItem();
-        approval.State.ShouldBe(ExpenseState.Rejected);
+        approval.State.ShouldBe(BudgetItemState.Rejected);
         approval.ApprovedById.ShouldBe(mock.Master.UserId);
         approval.Comment.Contents.ShouldBe("Не по смете");
     }
@@ -269,7 +269,7 @@ public class ExpenseServiceTest
                 null));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
         expense.Name.ShouldBe("Аренда домика (уточнено)");
         expense.PlannedQuantity.ShouldBe(3);
         expense.PlannedPrice.ShouldBe(4500);
@@ -288,7 +288,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 5000));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.State.ShouldBe(BudgetItemState.Approved);
         expense.PlannedQuantity.ShouldBe(1);
         expense.PlannedPrice.ShouldBe(5000);
     }
@@ -306,7 +306,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -322,7 +322,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 5000));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -335,7 +335,7 @@ public class ExpenseServiceTest
             ProjectId,
             CreateRequest(new UserIdentification(mock.Master.UserId), spentAt: spentAt));
 
-        expenses.ShouldHaveSingleItem().SpentAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
+        expenses.ShouldHaveSingleItem().OccurredAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
     }
 
     [Fact]
@@ -352,8 +352,8 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000, spentAt: spentAt));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.SpentAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.OccurredAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
+        expense.State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -370,8 +370,8 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 3, plannedPrice: 5000, spentAt: spentAt));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.SpentAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.OccurredAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
+        expense.State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -380,13 +380,13 @@ public class ExpenseServiceTest
         var service = CreateService(mock.Master.UserId);
         var expenseId = await CreateExpenseAsMaster();
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(2, 5000, new DateOnly(2026, 9, 1)));
-        expenses.ShouldHaveSingleItem().SpentAt.ShouldNotBeNull();
+        expenses.ShouldHaveSingleItem().OccurredAt.ShouldNotBeNull();
 
         await service.EditExpense(
             expenseId,
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000));
 
-        expenses.ShouldHaveSingleItem().SpentAt.ShouldBeNull();
+        expenses.ShouldHaveSingleItem().OccurredAt.ShouldBeNull();
     }
 
     [Fact]
@@ -401,10 +401,10 @@ public class ExpenseServiceTest
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(3, 5000, spentAt));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
         expense.ActualQuantity.ShouldBe(3);
         expense.ActualPrice.ShouldBe(5000);
-        expense.SpentAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
+        expense.OccurredAt.ShouldBe(spentAt.ToDateTime(TimeOnly.MinValue));
     }
 
     [Fact]
@@ -420,7 +420,7 @@ public class ExpenseServiceTest
 
         await Should.ThrowAsync<NoAccessToProjectException>(() => noMoneyService.ApproveExpense(expenseId, new MarkdownString("Ок")));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         approvals.ShouldBeEmpty();
     }
 
@@ -449,7 +449,7 @@ public class ExpenseServiceTest
             CreateRequest(new UserIdentification(otherMaster.UserId)));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expenseId.ExpenseId.ShouldBe(expense.ExpenseId);
+        expenseId.BudgetItemId.ShouldBe(expense.BudgetItemId);
         expense.MasterId.ShouldBe(otherMaster.UserId);
         expense.CreatedById.ShouldBe(mock.Master.UserId);
     }
@@ -523,12 +523,12 @@ public class ExpenseServiceTest
         var polygon = categories.Single(c => c.Name == "Полигон");
         root.ParentCategoryId.ShouldBeNull();
         root.ParentCategoryIds.ShouldBeEmpty();
-        polygon.ParentCategoryId.ShouldBe(root.ExpenseCategoryId);
-        polygon.ParentCategoryIds.ShouldBe([root.ExpenseCategoryId]);
+        polygon.ParentCategoryId.ShouldBe(root.BudgetCategoryId);
+        polygon.ParentCategoryIds.ShouldBe([root.BudgetCategoryId]);
 
         var secondExpense = expenses[1];
-        secondExpense.CategoryId.ShouldBe(polygon.ExpenseCategoryId);
-        secondExpense.CategoryPathIds.ShouldBe([root.ExpenseCategoryId, polygon.ExpenseCategoryId]);
+        secondExpense.CategoryId.ShouldBe(polygon.BudgetCategoryId);
+        secondExpense.CategoryPathIds.ShouldBe([root.BudgetCategoryId, polygon.BudgetCategoryId]);
     }
 
     [Theory]
@@ -576,14 +576,14 @@ public class ExpenseServiceTest
         var rootA = categories.Single(c => c.Name == "А" && c.ParentCategoryId is null);
         var b = categories.Single(c => c.Name == "Б");
         var leafA = categories.Single(c => c.Name == "А" && c.ParentCategoryId is not null);
-        b.ParentCategoryId.ShouldBe(rootA.ExpenseCategoryId);
-        b.ParentCategoryIds.ShouldBe([rootA.ExpenseCategoryId]);
-        leafA.ParentCategoryId.ShouldBe(b.ExpenseCategoryId);
-        leafA.ParentCategoryIds.ShouldBe([rootA.ExpenseCategoryId, b.ExpenseCategoryId]);
+        b.ParentCategoryId.ShouldBe(rootA.BudgetCategoryId);
+        b.ParentCategoryIds.ShouldBe([rootA.BudgetCategoryId]);
+        leafA.ParentCategoryId.ShouldBe(b.BudgetCategoryId);
+        leafA.ParentCategoryIds.ShouldBe([rootA.BudgetCategoryId, b.BudgetCategoryId]);
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.CategoryId.ShouldBe(leafA.ExpenseCategoryId);
-        expense.CategoryPathIds.ShouldBe([rootA.ExpenseCategoryId, b.ExpenseCategoryId, leafA.ExpenseCategoryId]);
+        expense.CategoryId.ShouldBe(leafA.BudgetCategoryId);
+        expense.CategoryPathIds.ShouldBe([rootA.BudgetCategoryId, b.BudgetCategoryId, leafA.BudgetCategoryId]);
     }
 
     [Fact]
@@ -706,12 +706,12 @@ public class ExpenseServiceTest
         await service.ApproveExpense(expenseId, null);
         // 5×200=1000 больше плана 500 — согласование сбросилось, одобряем повторно
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 20)));
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(4, 200, new DateOnly(2026, 8, 21)));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -724,7 +724,7 @@ public class ExpenseServiceTest
         // Факта не было; 2×100=200 меньше плана 3×100=300
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(2, 100, new DateOnly(2026, 8, 20)));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -736,7 +736,7 @@ public class ExpenseServiceTest
 
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 100, new DateOnly(2026, 8, 20)));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -746,13 +746,13 @@ public class ExpenseServiceTest
         var expenseId = await CreateExpenseAsMaster(plannedQuantity: 1, plannedPrice: 500);
         await service.ApproveExpense(expenseId, null);
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 20)));
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         // 6×200=1200 больше предыдущего одобренного факта 5×200=1000
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(6, 200, new DateOnly(2026, 8, 21)));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -763,13 +763,13 @@ public class ExpenseServiceTest
         await service.ApproveExpense(expenseId, null);
         // 5×200=1000 выше плана 500 — согласование сбросилось, одобряем повторно
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 20)));
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         // Та же сумма, не выше прежнего факта — одобрение сохраняется
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 21)));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -782,7 +782,7 @@ public class ExpenseServiceTest
         // Факт, равный плану (2×5000 = 2×5000), сброса не требует
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(2, 5000, new DateOnly(2026, 8, 20)));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -876,7 +876,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 3, plannedPrice: 100, actualQuantity: 2, actualPrice: 100));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.State.ShouldBe(BudgetItemState.Approved);
         expense.ActualQuantity.ShouldBe(2);
         expense.ActualPrice.ShouldBe(100);
     }
@@ -893,7 +893,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 100, actualQuantity: 5, actualPrice: 100));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
         expense.ActualQuantity.ShouldBe(5);
         expense.ActualPrice.ShouldBe(100);
     }
@@ -905,7 +905,7 @@ public class ExpenseServiceTest
         var expenseId = await CreateExpenseAsMaster(plannedQuantity: 1, plannedPrice: 500);
         await service.ApproveExpense(expenseId, null);
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 20)));
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         // 6×200=1200 больше предыдущего одобренного факта 5×200=1000
@@ -913,7 +913,7 @@ public class ExpenseServiceTest
             expenseId,
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 500, actualQuantity: 6, actualPrice: 200));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -924,7 +924,7 @@ public class ExpenseServiceTest
         await service.ApproveExpense(expenseId, null);
         // 5×200=1000 больше плана 500 — согласование сбросилось, одобряем повторно
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 20)));
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         // 4×200=800 меньше прежнего факта 1000 — одобрение сохраняется
@@ -932,7 +932,7 @@ public class ExpenseServiceTest
             expenseId,
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 500, actualQuantity: 4, actualPrice: 200));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -944,7 +944,7 @@ public class ExpenseServiceTest
         var expenseId = await CreateExpenseAsMaster();
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(2, 5000, new DateOnly(2026, 8, 20)));
         // Факт, равный плану, сброса не требует; одобряем, чтобы проверить правку текста
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         await service.EditExpense(
@@ -952,7 +952,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000, actualQuantity: 2, actualPrice: 5000));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.State.ShouldBe(BudgetItemState.Approved);
         expense.Name.ShouldBe("Аренда домика (уточнено)");
     }
 
@@ -966,7 +966,7 @@ public class ExpenseServiceTest
         await service.ApproveExpense(expenseId, null);
         // 5×200=1000 выше плана 500 — согласование сбросилось, одобряем повторно
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(5, 200, new DateOnly(2026, 8, 20)));
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
         await service.ApproveExpense(expenseId, null);
 
         // 2×500=1000 — ровно прежний факт 5×200=1000, но выше плана не поднялись
@@ -974,7 +974,7 @@ public class ExpenseServiceTest
             expenseId,
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 500, actualQuantity: 2, actualPrice: 500));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -989,7 +989,7 @@ public class ExpenseServiceTest
             expenseId,
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000, actualQuantity: 2, actualPrice: 5000));
 
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -1006,7 +1006,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 100, actualQuantity: 2, actualPrice: 100));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
         expense.ActualQuantity.ShouldBe(2);
         expense.ActualPrice.ShouldBe(100);
     }
@@ -1022,7 +1022,7 @@ public class ExpenseServiceTest
         await service.SetExpenseActual(expenseId, new ExpenseActualRequest(1, 100.10m, new DateOnly(2026, 8, 20)));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Proposed);
+        expense.State.ShouldBe(BudgetItemState.Proposed);
         expense.ActualPrice.ShouldBe(100.10m);
     }
 
@@ -1039,7 +1039,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 3, plannedPrice: 49.90m));
 
         var expense = expenses.ShouldHaveSingleItem();
-        expense.State.ShouldBe(ExpenseState.Approved);
+        expense.State.ShouldBe(BudgetItemState.Approved);
         expense.PlannedPrice.ShouldBe(49.90m);
     }
 
@@ -1056,7 +1056,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId)));
 
         approvalReset.ShouldBeTrue();
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -1072,7 +1072,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 1, plannedPrice: 100, actualQuantity: 5, actualPrice: 100));
 
         approvalReset.ShouldBeTrue();
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
     }
 
     [Fact]
@@ -1088,7 +1088,7 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000));
 
         approvalReset.ShouldBeFalse();
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Approved);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Approved);
     }
 
     [Fact]
@@ -1104,6 +1104,6 @@ public class ExpenseServiceTest
             EditRequest(new UserIdentification(mock.Master.UserId), plannedQuantity: 2, plannedPrice: 5000));
 
         approvalReset.ShouldBeFalse();
-        expenses.ShouldHaveSingleItem().State.ShouldBe(ExpenseState.Proposed);
+        expenses.ShouldHaveSingleItem().State.ShouldBe(BudgetItemState.Proposed);
     }
 }

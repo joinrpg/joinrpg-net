@@ -13,9 +13,9 @@ public class ExpensesClient(HttpClient httpClient, CsrfTokenProvider csrfTokenPr
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expenses/my"))
             .ReadFromJsonOrThrowProblem<IReadOnlyList<ExpenseViewModel>>();
 
-    public async Task<IReadOnlyCollection<ExpenseCategoryInfo>> GetCategories(ProjectIdentification projectId)
+    public async Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expense-categories"))
-            .ReadFromJsonOrThrowProblem<IReadOnlyCollection<ExpenseCategoryInfo>>();
+            .ReadFromJsonOrThrowProblem<IReadOnlyCollection<BudgetCategoryInfo>>();
 
     public async Task<bool> CanManageMoney(ProjectIdentification projectId)
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expenses/canmanagemoney"))
@@ -29,23 +29,23 @@ public class ExpensesClient(HttpClient httpClient, CsrfTokenProvider csrfTokenPr
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expenses/currentuser"))
             .ReadFromJsonOrThrowProblem<UserIdentification>();
 
-    public async Task<ExpenseIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
+    public async Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
         => await Post(
             $"webapi/{projectId.Value}/expenses/create",
             model,
-            response => response.ReadFromJsonOrThrowProblem<ExpenseIdentification>());
+            response => response.ReadFromJsonOrThrowProblem<BudgetItemIdentification>());
 
-    public async Task EditExpense(ExpenseIdentification expenseId, ExpenseEditViewModel model)
-        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/edit?expenseId={expenseId.ExpenseId}", model, EnsureSuccess);
+    public async Task EditExpense(BudgetItemIdentification expenseId, ExpenseEditViewModel model)
+        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/edit?expenseId={expenseId.BudgetItemId}", model, EnsureSuccess);
 
-    public async Task SetExpenseActual(ExpenseIdentification expenseId, ExpenseActualDto model)
-        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/setactual?expenseId={expenseId.ExpenseId}", model, EnsureSuccess);
+    public async Task SetExpenseActual(BudgetItemIdentification expenseId, ExpenseActualDto model)
+        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/setactual?expenseId={expenseId.BudgetItemId}", model, EnsureSuccess);
 
-    public async Task ApproveExpense(ExpenseIdentification expenseId, string? comment)
-        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/approve?expenseId={expenseId.ExpenseId}", new { Comment = comment }, EnsureSuccess);
+    public async Task ApproveExpense(BudgetItemIdentification expenseId, string? comment)
+        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/approve?expenseId={expenseId.BudgetItemId}", new { Comment = comment }, EnsureSuccess);
 
-    public async Task RejectExpense(ExpenseIdentification expenseId, string? comment)
-        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/reject?expenseId={expenseId.ExpenseId}", new { Comment = comment }, EnsureSuccess);
+    public async Task RejectExpense(BudgetItemIdentification expenseId, string? comment)
+        => await Post($"webapi/{expenseId.ProjectId.Value}/expenses/reject?expenseId={expenseId.BudgetItemId}", new { Comment = comment }, EnsureSuccess);
 
     private static async Task<bool> EnsureSuccess(HttpResponseMessage response)
     {

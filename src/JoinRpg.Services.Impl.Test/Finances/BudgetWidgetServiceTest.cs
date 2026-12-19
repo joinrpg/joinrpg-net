@@ -19,7 +19,7 @@ public class BudgetWidgetServiceTest
     private static readonly DateOnly Today = new(2026, 11, 21);
 
     private readonly ProjectIdentification projectId = new(4);
-    private readonly List<Expense> expenses = [];
+    private readonly List<BudgetItem> expenses = [];
     private readonly List<ApprovedMoneyOperation> operations = [];
     private readonly FakeMoneyOperationsRepository moneyOperationsRepository;
 
@@ -29,13 +29,13 @@ public class BudgetWidgetServiceTest
     }
 
     private BudgetWidgetService CreateService()
-        => new(moneyOperationsRepository, new FakeExpenseRepository([], expenses));
+        => new(moneyOperationsRepository, new FakeBudgetItemRepository([], expenses));
 
     [Fact]
     public async Task LoadBudgetReport_DistributesIncomeAndExpensesAcrossPeriods()
     {
         operations.Add(new ApprovedMoneyOperation(new DateOnly(2026, 9, 15), 5000));
-        expenses.Add(CreateExpense(ExpenseState.Approved, actualQuantity: 1, actualPrice: 3000m, spentAt: new DateOnly(2026, 10, 20)));
+        expenses.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 3000m, spentAt: new DateOnly(2026, 10, 20)));
 
         var report = await CreateService().LoadBudgetReport(projectId, Today);
 
@@ -69,11 +69,11 @@ public class BudgetWidgetServiceTest
     public async Task LoadBudgetReport_SkipsExpensesWithoutFactApprovalOrDate()
     {
         // Одобрен без факта — ActualCost null
-        expenses.Add(CreateExpense(ExpenseState.Approved, spentAt: new DateOnly(2026, 10, 20)));
+        expenses.Add(CreateExpense(BudgetItemState.Approved, spentAt: new DateOnly(2026, 10, 20)));
         // Не одобрен (Proposed), хотя факт и дата есть
-        expenses.Add(CreateExpense(ExpenseState.Proposed, actualQuantity: 1, actualPrice: 4000m, spentAt: new DateOnly(2026, 10, 21)));
+        expenses.Add(CreateExpense(BudgetItemState.Proposed, actualQuantity: 1, actualPrice: 4000m, spentAt: new DateOnly(2026, 10, 21)));
         // Одобрен с фактом, но без даты
-        expenses.Add(CreateExpense(ExpenseState.Approved, actualQuantity: 1, actualPrice: 2000m));
+        expenses.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 2000m));
 
         var report = await CreateService().LoadBudgetReport(projectId, Today);
 
@@ -110,7 +110,7 @@ public class BudgetWidgetServiceTest
         operations.Add(new ApprovedMoneyOperation(new DateOnly(2025, 6, 1), 12000));
         // Раньше Start завершённого года: репозиторий отфильтрует, в отчёте не учитывается
         operations.Add(new ApprovedMoneyOperation(new DateOnly(2024, 12, 31), 99999));
-        expenses.Add(CreateExpense(ExpenseState.Approved, actualQuantity: 1, actualPrice: 5000m, spentAt: new DateOnly(2025, 7, 15)));
+        expenses.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 5000m, spentAt: new DateOnly(2025, 7, 15)));
 
         var report = await CreateService().LoadBudgetReport(projectId, Today);
 
@@ -140,8 +140,8 @@ public class BudgetWidgetServiceTest
         ]);
     }
 
-    private Expense CreateExpense(
-        ExpenseState state,
+    private BudgetItem CreateExpense(
+        BudgetItemState state,
         int? actualQuantity = null,
         decimal? actualPrice = null,
         DateOnly? spentAt = null)
@@ -155,7 +155,7 @@ public class BudgetWidgetServiceTest
             PlannedPrice = 5000m,
             ActualQuantity = actualQuantity,
             ActualPrice = actualPrice,
-            SpentAt = spentAt?.ToDateTime(TimeOnly.MinValue),
+            OccurredAt = spentAt?.ToDateTime(TimeOnly.MinValue),
             State = state,
         };
 

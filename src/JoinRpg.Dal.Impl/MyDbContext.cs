@@ -34,11 +34,11 @@ public class MyDbContext : DbContext, IUnitOfWork
 
     public DbSet<Claim> ClaimSet => Set<Claim>();
 
-    public DbSet<Expense> ExpensesSet => Set<Expense>();
+    public DbSet<BudgetItem> BudgetItemsSet => Set<BudgetItem>();
 
-    public DbSet<ExpenseCategory> ExpenseCategoriesSet => Set<ExpenseCategory>();
+    public DbSet<BudgetCategory> BudgetCategoriesSet => Set<BudgetCategory>();
 
-    public DbSet<ExpenseApproval> ExpenseApprovalsSet => Set<ExpenseApproval>();
+    public DbSet<BudgetItemApproval> BudgetItemApprovalsSet => Set<BudgetItemApproval>();
 
     internal ILogger<MyDbContext>? Logger { get; }
 
@@ -260,36 +260,36 @@ public class MyDbContext : DbContext, IUnitOfWork
         modelBuilder.Entity<ProjectBadgeTemplate>().HasRequired(t => t.UpdatedBy)
             .WithMany().HasForeignKey(t => t.UpdatedById).WillCascadeOnDelete(false);
 
-        // Expense configuration (ADR030)
-        modelBuilder.Entity<Expense>()
+        // BudgetItem configuration (ADR030, ADR033)
+        modelBuilder.Entity<BudgetItem>()
             .HasRequired(e => e.Project)
-            .WithMany(p => p.Expenses)
+            .WithMany(p => p.BudgetItems)
             .HasForeignKey(e => e.ProjectId)
             .WillCascadeOnDelete(true);
-        modelBuilder.Entity<Expense>().HasIndex(e => e.ProjectId);
-        modelBuilder.Entity<Expense>().HasRequired(e => e.Master)
+        modelBuilder.Entity<BudgetItem>().HasIndex(e => e.ProjectId);
+        modelBuilder.Entity<BudgetItem>().HasRequired(e => e.Master)
             .WithMany().HasForeignKey(e => e.MasterId).WillCascadeOnDelete(false);
-        modelBuilder.Entity<Expense>().HasRequired(e => e.Category)
+        modelBuilder.Entity<BudgetItem>().HasRequired(e => e.Category)
             .WithMany().HasForeignKey(e => e.CategoryId).WillCascadeOnDelete(false);
-        modelBuilder.Entity<Expense>().HasRequired(e => e.CreatedBy)
+        modelBuilder.Entity<BudgetItem>().HasRequired(e => e.CreatedBy)
             .WithMany().HasForeignKey(e => e.CreatedById).WillCascadeOnDelete(false);
-        modelBuilder.Entity<Expense>().HasRequired(e => e.UpdatedBy)
+        modelBuilder.Entity<BudgetItem>().HasRequired(e => e.UpdatedBy)
             .WithMany().HasForeignKey(e => e.UpdatedById).WillCascadeOnDelete(false);
 
-        modelBuilder.Entity<ExpenseCategory>()
+        modelBuilder.Entity<BudgetCategory>()
             .HasRequired(c => c.Project)
-            .WithMany(p => p.ExpenseCategories)
+            .WithMany(p => p.BudgetCategories)
             .HasForeignKey(c => c.ProjectId)
             .WillCascadeOnDelete(true);
-        modelBuilder.Entity<ExpenseCategory>().HasIndex(c => c.ProjectId);
-        modelBuilder.Entity<ExpenseCategory>().HasOptional(c => c.ParentCategory)
+        modelBuilder.Entity<BudgetCategory>().HasIndex(c => c.ProjectId);
+        modelBuilder.Entity<BudgetCategory>().HasOptional(c => c.ParentCategory)
             .WithMany().HasForeignKey(c => c.ParentCategoryId).WillCascadeOnDelete(false);
 
-        modelBuilder.Entity<ExpenseApproval>()
-            .HasRequired(a => a.Expense)
-            .WithMany().HasForeignKey(a => a.ExpenseId)
+        modelBuilder.Entity<BudgetItemApproval>()
+            .HasRequired(a => a.BudgetItem)
+            .WithMany().HasForeignKey(a => a.BudgetItemId)
             .WillCascadeOnDelete(true);
-        modelBuilder.Entity<ExpenseApproval>().HasRequired(a => a.ApprovedBy)
+        modelBuilder.Entity<BudgetItemApproval>().HasRequired(a => a.ApprovedBy)
             .WithMany().HasForeignKey(a => a.ApprovedById).WillCascadeOnDelete(false);
 
         modelBuilder.Entity<ProjectField>().HasRequired(f => f.CreatedBy)

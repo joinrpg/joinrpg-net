@@ -22,15 +22,15 @@ public class MoneyInfoForUserViewModelTest
 
     private static readonly ProjectIdentification ProjectId = new(1);
 
-    private static ExpenseInfo Expense(
+    private static BudgetItemInfo Expense(
         int masterUserId,
-        ExpenseState state,
+        BudgetItemState state,
         int plannedQuantity,
         int plannedPrice,
         int? actualQuantity = null,
         int? actualPrice = null)
         => new(
-            new ExpenseIdentification(ProjectId, masterUserId),
+            new BudgetItemIdentification(ProjectId, masterUserId),
             $"Расход {masterUserId}",
             Description: null,
             [],
@@ -38,12 +38,12 @@ public class MoneyInfoForUserViewModelTest
             plannedPrice,
             actualQuantity,
             actualPrice,
-            SpentAt: null,
+            OccurredAt: null,
             state,
             MasterId: new UserIdentification(masterUserId),
             CreatedById: new UserIdentification(masterUserId));
 
-    private MoneyInfoForUserViewModel BuildViewModel(params ExpenseInfo[] expenses)
+    private MoneyInfoForUserViewModel BuildViewModel(params BudgetItemInfo[] expenses)
         => new(
             transfers: [],
             mock.MasterInfo,
@@ -59,7 +59,7 @@ public class MoneyInfoForUserViewModelTest
     [Fact]
     public void Balance_CountsMasterExpenses()
     {
-        var viewModel = BuildViewModel(Expense(mock.Master.UserId, ExpenseState.Approved, 2, 100, 2, 90));
+        var viewModel = BuildViewModel(Expense(mock.Master.UserId, BudgetItemState.Approved, 2, 100, 2, 90));
 
         viewModel.Balance.ExpensesBalance.ShouldBe(-180);
         viewModel.Balance.Total.ShouldBe(-180);
@@ -70,7 +70,7 @@ public class MoneyInfoForUserViewModelTest
     {
         var other = mock.CreateMaster();
 
-        var viewModel = BuildViewModel(Expense(other.UserId, ExpenseState.Approved, 1, 100, 1, 100));
+        var viewModel = BuildViewModel(Expense(other.UserId, BudgetItemState.Approved, 1, 100, 1, 100));
 
         viewModel.Balance.ExpensesBalance.ShouldBe(0);
         viewModel.Balance.Total.ShouldBe(0);

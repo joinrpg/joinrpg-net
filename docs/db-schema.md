@@ -670,8 +670,8 @@ erDiagram
         string Text_Contents "markdown"
     }
 
-    Expenses {
-        int ExpenseId PK
+    BudgetItems {
+        int BudgetItemId PK
         int ProjectId FK
         string Name
         string Description_Contents "markdown, null = без описания"
@@ -682,16 +682,16 @@ erDiagram
         decimal(18,2) PlannedPrice "цена за единицу в рублях"
         int ActualQuantity "null = расход только спланирован"
         decimal(18,2) ActualPrice
-        datetime SpentAt "null = факт не заполнен"
-        enum State "ExpenseState: Proposed / Approved / Rejected"
+        datetime OccurredAt "дата статьи (у расхода — дата траты), null = не указана"
+        enum State "BudgetItemState: Proposed / Approved / Rejected"
         datetime CreatedAt
         int CreatedById FK
         datetime UpdatedAt
         int UpdatedById FK
     }
 
-    ExpenseCategories {
-        int ExpenseCategoryId PK
+    BudgetCategories {
+        int BudgetCategoryId PK
         int ProjectId FK
         string Name
         int ParentCategoryId FK "null = корень"
@@ -699,10 +699,10 @@ erDiagram
         bool IsActive
     }
 
-    ExpenseApprovals {
-        int ExpenseApprovalId PK
-        int ExpenseId FK
-        enum State "ExpenseState, в которое перевели"
+    BudgetItemApprovals {
+        int BudgetItemApprovalId PK
+        int BudgetItemId FK
+        enum State "BudgetItemState, в которое перевели"
         int ApprovedById FK "финансовый администратор"
         datetime Timestamp
         string Comment_Contents "markdown, null = без комментария"
@@ -718,11 +718,11 @@ erDiagram
     Claims ||--o{ RecurrentPayments : ""
     PaymentTypes ||--o{ RecurrentPayments : ""
     MoneyTransfers ||--|| TransferTexts : ""
-    Projects ||--o{ Expenses : ""
-    Projects ||--o{ ExpenseCategories : ""
-    Expenses ||--o{ ExpenseApprovals : ""
-    ExpenseCategories |o--o{ ExpenseCategories : "ParentCategory"
-    Expenses }o--|| ExpenseCategories : "CategoryId"
+    Projects ||--o{ BudgetItems : ""
+    Projects ||--o{ BudgetCategories : ""
+    BudgetItems ||--o{ BudgetItemApprovals : ""
+    BudgetCategories |o--o{ BudgetCategories : "ParentCategory"
+    BudgetItems }o--|| BudgetCategories : "CategoryId"
 ```
 
 Главная неочевидность: **у `FinanceOperations` первичный ключ — `CommentId`**.
@@ -738,11 +738,12 @@ erDiagram
 на `Users` (`SenderId`, `ReceiverId`, `CreatedById`, `ChangedById`) видны в блоке таблицы,
 линиями не нарисованы. Там же ответственный мастер типа оплаты — `PaymentTypes.UserId`.
 
-`Expenses` — расходы проекта ([ADR030](adr030-expenses.md)): план (`PlannedQuantity × PlannedPrice`)
+`BudgetItems` — статьи бюджета проекта, пока только расходы ([ADR030](adr030-expenses.md),
+переименованы в [ADR033](adr033-budget-incomes.md)): план (`PlannedQuantity × PlannedPrice`)
 и позже факт (`ActualQuantity × ActualPrice`, оба null, пока расход только спланирован). Согласование —
-состояние `State` плюс история в `ExpenseApprovals`. У расхода — снапшот пути категорий
+состояние `State` плюс история в `BudgetItemApprovals`. У статьи — снапшот пути категорий
 (`CategoryPathImpl_ListIds`), по нему грид фильтрует поддерево без рекурсивных запросов;
-`Expenses.MasterId` — мастер, понёсший расход (линией не нарисован, как у MoneyTransfers).
+`BudgetItems.MasterId` — мастер, понёсший расход (линией не нарисован, как у MoneyTransfers).
 
 ---
 

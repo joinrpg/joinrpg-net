@@ -16,7 +16,7 @@ namespace JoinRpg.WebPortal.Managers.Finances;
 public class FinanceReportViewService(
     IProjectRepository projectRepository,
     IFinanceReportRepository financeReportRepository,
-    IExpenseRepository expenseRepository,
+    IBudgetItemRepository expenseRepository,
     IUserRepository userRepository,
     IProjectMetadataRepository projectMetadataRepository,
     ICurrentUserAccessor currentUserAccessor)
@@ -69,7 +69,7 @@ public class FinanceReportViewService(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         var transfers = await financeReportRepository.GetAllMoneyTransfers(projectId);
         var operations = project.FinanceOperations.ToArray();
-        var expenses = await expenseRepository.GetExpenses(projectId);
+        var expenses = await expenseRepository.GetBudgetItems(projectId);
 
         var masterIds = MasterBalanceBuilder.GetMasterIds(operations, transfers, expenses, projectInfo);
         var masters = await userRepository.GetRequiredUserInfos(masterIds);
@@ -82,7 +82,7 @@ public class FinanceReportViewService(
         ProjectInfo ProjectInfo,
         IReadOnlyCollection<FinanceOperation> Operations,
         IReadOnlyCollection<MoneyTransfer> Transfers,
-        IReadOnlyCollection<ExpenseInfo> Expenses,
+        IReadOnlyCollection<BudgetItemInfo> Expenses,
         IReadOnlyCollection<UserInfo> Masters);
 }
 

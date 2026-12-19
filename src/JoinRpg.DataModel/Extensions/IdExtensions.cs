@@ -76,10 +76,10 @@ public static class IdExtensions
     public static ClaimIdentification? GetApprovedClaimIdOrDefault(this Character character)
         => ClaimIdentification.FromOptional(character.ProjectId, character.ApprovedClaimId);
 
-    /// <summary>Идентификатор расхода.</summary>
-    public static ExpenseIdentification GetId(this Expense expense) => new(expense.ProjectId, expense.ExpenseId);
+    /// <summary>Идентификатор статьи бюджета.</summary>
+    public static BudgetItemIdentification GetId(this BudgetItem budgetItem) => new(budgetItem.ProjectId, budgetItem.BudgetItemId);
 
-    /// <summary>Идентификатор категории расхода.</summary>
-    public static ExpenseCategoryIdentification GetId(this ExpenseCategory category)
-        => new(category.ProjectId, category.ExpenseCategoryId);
+    /// <summary>Идентификатор категории статьи бюджета.</summary>
+    public static BudgetCategoryIdentification GetId(this BudgetCategory category)
+        => new(category.ProjectId, category.BudgetCategoryId);
 }

@@ -6,15 +6,15 @@ using JoinRpg.DomainTypes.Finances;
 
 namespace JoinRpg.Services.Impl.Finances;
 
-internal class ExpenseService(
+internal class BudgetItemService(
     IUnitOfWork unitOfWork,
     IProjectMetadataRepository metadataRepository,
     ICurrentUserAccessor currentUserAccessor,
-    IExpenseRepository expenseRepository,
-    ExpenseCategoryResolver categoryResolver,
-    ILogger<ExpenseService> logger) : IExpenseService
+    IBudgetItemRepository budgetItemRepository,
+    BudgetCategoryResolver categoryResolver,
+    ILogger<BudgetItemService> logger) : IBudgetItemService
 {
-    public async Task<ExpenseIdentification> CreateExpense(ProjectIdentification projectId, CreateExpenseRequest request)
+    public async Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, CreateExpenseRequest request)
     {
         var projectInfo = await RequestMasterAccess(projectId);
         _ = projectInfo.RequestMasterAccess(request.MasterId);
@@ -23,7 +23,7 @@ internal class ExpenseService(
         var category = await categoryResolver.ResolveCategoryPath(projectInfo.ProjectId, request.CategoryPath);
 
         var now = DateTime.UtcNow;
-        var expense = new Expense
+        var expense = new BudgetItem
         {
             ProjectId = projectInfo.ProjectId.Value,
             Name = request.Name,
@@ -35,22 +35,22 @@ internal class ExpenseService(
             PlannedPrice = request.PlannedPrice,
             ActualQuantity = request.ActualQuantity,
             ActualPrice = request.ActualPrice,
-            SpentAt = request.SpentAt?.ToDateTime(TimeOnly.MinValue),
-            State = ExpenseState.Proposed,
+            OccurredAt = request.OccurredAt?.ToDateTime(TimeOnly.MinValue),
+            State = BudgetItemState.Proposed,
         };
         EntityAudit.MarkCreated(expense, now, currentUserAccessor.UserId);
-        _ = unitOfWork.GetDbSet<Expense>().Add(expense);
+        _ = unitOfWork.GetDbSet<BudgetItem>().Add(expense);
         await unitOfWork.SaveChangesAsync();
         logger.LogInformation(
             "Создан расход {expenseId} в проекте {projectId}: {name}, мастер {masterId}",
-            expense.ExpenseId,
+            expense.BudgetItemId,
             projectId.Value,
             expense.Name,
             expense.MasterId);
-        return new ExpenseIdentification(projectId, expense.ExpenseId);
+        return new BudgetItemIdentification(projectId, expense.BudgetItemId);
     }
 
-    public async Task<bool> EditExpense(ExpenseIdentification expenseId, EditExpenseRequest request)
+    public async Task<bool> EditExpense(BudgetItemIdentification expenseId, EditExpenseRequest request)
     {
         var projectInfo = await RequestMasterAccess(expenseId.ProjectId);
         var expense = await LoadExpense(expenseId);
@@ -69,8 +69,8 @@ internal class ExpenseService(
 
         var category = await categoryResolver.ResolveCategoryPath(expenseId.ProjectId, request.CategoryPath);
 
-        var previousPlannedCost = ExpenseCost.Planned(expense.PlannedQuantity, expense.PlannedPrice);
-        var newPlannedCost = ExpenseCost.Planned(request.PlannedQuantity, request.PlannedPrice);
+        var previousPlannedCost = BudgetItemCost.Planned(expense.PlannedQuantity, expense.PlannedPrice);
+        var newPlannedCost = BudgetItemCost.Planned(request.PlannedQuantity, request.PlannedPrice);
         // Правила сброса одобрения (см. SetExpenseActual) считаем до изменения расхода.
         // Факт-правило — только при реальной смене факта: та же пара, пересланная формой,
         // одобрение не сбрасывает; сверяем факт с результирующим (новым) планом.
@@ -80,8 +80,8 @@ internal class ExpenseService(
             || request.ActualQuantity is null
             || ActualChangeKeepsApproval(
                 newPlannedCost,
-                ExpenseCost.Actual(expense.ActualQuantity, expense.ActualPrice),
-                ExpenseCost.Planned(request.ActualQuantity.Value, request.ActualPrice.Value));
+                BudgetItemCost.Actual(expense.ActualQuantity, expense.ActualPrice),
+                BudgetItemCost.Planned(request.ActualQuantity.Value, request.ActualPrice.Value));
 
         expense.Name = request.Name;
         expense.Description = new MarkdownDbValue(request.Description?.Value);
@@ -92,48 +92,48 @@ internal class ExpenseService(
         expense.PlannedPrice = request.PlannedPrice;
         expense.ActualQuantity = request.ActualQuantity;
         expense.ActualPrice = request.ActualPrice;
-        expense.SpentAt = request.SpentAt?.ToDateTime(TimeOnly.MinValue);
+        expense.OccurredAt = request.OccurredAt?.ToDateTime(TimeOnly.MinValue);
         // Одобрение сохраняем, только если не вырос ни план, ни факт (правила #6180):
         // равенство допустимо, сброс — только при росте выше прежнего уровня или плана.
-        var wasApproved = expense.State == ExpenseState.Approved;
+        var wasApproved = expense.State == BudgetItemState.Approved;
         expense.State = wasApproved && planKeepsApproval && actualKeepsApproval
-            ? ExpenseState.Approved
-            : ExpenseState.Proposed;
+            ? BudgetItemState.Approved
+            : BudgetItemState.Proposed;
         EntityAudit.MarkChanged(expense, DateTime.UtcNow, currentUserAccessor.UserId);
         await unitOfWork.SaveChangesAsync();
         logger.LogInformation(
             "Изменён расход {expenseId} в проекте {projectId}: {name}",
-            expense.ExpenseId,
+            expense.BudgetItemId,
             expenseId.ProjectId.Value,
             expense.Name);
         // Сообщаем вызывающему коду, что в этой правке одобрение сброшено (Approved → Proposed)
         return wasApproved && !(planKeepsApproval && actualKeepsApproval);
     }
 
-    public async Task SetExpenseActual(ExpenseIdentification expenseId, ExpenseActualRequest request)
+    public async Task SetExpenseActual(BudgetItemIdentification expenseId, ExpenseActualRequest request)
     {
         var projectInfo = await RequestMasterAccess(expenseId.ProjectId);
         var expense = await LoadExpense(expenseId);
         RequestOwnExpenseAccess(projectInfo, expense);
 
-        var plannedCost = ExpenseCost.Planned(expense.PlannedQuantity, expense.PlannedPrice);
-        var previousActual = ExpenseCost.Actual(expense.ActualQuantity, expense.ActualPrice);
-        var newCost = ExpenseCost.Planned(request.ActualQuantity, request.ActualPrice);
+        var plannedCost = BudgetItemCost.Planned(expense.PlannedQuantity, expense.PlannedPrice);
+        var previousActual = BudgetItemCost.Actual(expense.ActualQuantity, expense.ActualPrice);
+        var newCost = BudgetItemCost.Planned(request.ActualQuantity, request.ActualPrice);
 
         expense.ActualQuantity = request.ActualQuantity;
         expense.ActualPrice = request.ActualPrice;
-        expense.SpentAt = request.SpentAt.ToDateTime(TimeOnly.MinValue);
+        expense.OccurredAt = request.OccurredAt.ToDateTime(TimeOnly.MinValue);
         // Одобрение сохраняем, только если факт не вырос: не выше прежнего факта или не выше
         // плана (равенство плану допустимо). Иначе согласование требуется заново.
-        expense.State = expense.State == ExpenseState.Approved
+        expense.State = expense.State == BudgetItemState.Approved
             && ActualChangeKeepsApproval(plannedCost, previousActual, newCost)
-            ? ExpenseState.Approved
-            : ExpenseState.Proposed;
+            ? BudgetItemState.Approved
+            : BudgetItemState.Proposed;
         EntityAudit.MarkChanged(expense, DateTime.UtcNow, currentUserAccessor.UserId);
         await unitOfWork.SaveChangesAsync();
         logger.LogInformation(
             "Записан факт расхода {expenseId} в проекте {projectId}: {actualQuantity} шт. по {actualPrice}",
-            expense.ExpenseId,
+            expense.BudgetItemId,
             expenseId.ProjectId.Value,
             expense.ActualQuantity,
             expense.ActualPrice);
@@ -156,7 +156,7 @@ internal class ExpenseService(
 
     /// <summary>Мастер без <see cref="Permission.CanManageMoney"/> может править только свои
     /// расходы (понёс сам) или созданные собой.</summary>
-    private void RequestOwnExpenseAccess(ProjectInfo projectInfo, Expense expense)
+    private void RequestOwnExpenseAccess(ProjectInfo projectInfo, BudgetItem expense)
     {
         if (projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManageMoney))
         {
@@ -170,27 +170,27 @@ internal class ExpenseService(
         }
     }
 
-    public async Task ApproveExpense(ExpenseIdentification expenseId, MarkdownString? comment)
-        => await ChangeState(expenseId, ExpenseState.Approved, comment);
+    public async Task ApproveExpense(BudgetItemIdentification expenseId, MarkdownString? comment)
+        => await ChangeState(expenseId, BudgetItemState.Approved, comment);
 
-    public async Task RejectExpense(ExpenseIdentification expenseId, MarkdownString? comment)
-        => await ChangeState(expenseId, ExpenseState.Rejected, comment);
+    public async Task RejectExpense(BudgetItemIdentification expenseId, MarkdownString? comment)
+        => await ChangeState(expenseId, BudgetItemState.Rejected, comment);
 
     public async Task<IReadOnlyCollection<string>> LoadCategoryPathSuggestions(ProjectIdentification projectId)
     {
         _ = await RequestMasterAccess(projectId);
-        var allCategories = await expenseRepository.GetCategories(projectId);
-        var categoriesById = allCategories.ToDictionary(c => c.CategoryId.ExpenseCategoryId);
+        var allCategories = await budgetItemRepository.GetCategories(projectId);
+        var categoriesById = allCategories.ToDictionary(c => c.CategoryId.BudgetCategoryId);
 
         // Сначала категории с не отклонёнными расходами, потом все их предки; исключаем дубли
         // по id — категория может попасть и самостоятельно, и как родитель другой попавшей.
         var suitableCategoryIds = new HashSet<int>();
         foreach (var category in allCategories.Where(c => c.HasActiveDirectExpenses))
         {
-            for (ExpenseCategoryInfo? current = category; current is not null;
-                current = current.ParentCategoryId is { } parent ? categoriesById[parent.ExpenseCategoryId] : null)
+            for (BudgetCategoryInfo? current = category; current is not null;
+                current = current.ParentCategoryId is { } parent ? categoriesById[parent.BudgetCategoryId] : null)
             {
-                _ = suitableCategoryIds.Add(current.CategoryId.ExpenseCategoryId);
+                _ = suitableCategoryIds.Add(current.CategoryId.BudgetCategoryId);
             }
         }
 
@@ -201,7 +201,7 @@ internal class ExpenseService(
             .ToArray();
     }
 
-    private async Task ChangeState(ExpenseIdentification expenseId, ExpenseState state, MarkdownString? comment)
+    private async Task ChangeState(BudgetItemIdentification expenseId, BudgetItemState state, MarkdownString? comment)
     {
         _ = await RequestMasterAccess(expenseId.ProjectId, Permission.CanManageMoney);
         var expense = await LoadExpense(expenseId);
@@ -209,9 +209,9 @@ internal class ExpenseService(
 
         expense.State = state;
         EntityAudit.MarkChanged(expense, now, currentUserAccessor.UserId);
-        _ = unitOfWork.GetDbSet<ExpenseApproval>().Add(new ExpenseApproval
+        _ = unitOfWork.GetDbSet<BudgetItemApproval>().Add(new BudgetItemApproval
         {
-            ExpenseId = expense.ExpenseId,
+            BudgetItemId = expense.BudgetItemId,
             State = state,
             ApprovedById = currentUserAccessor.UserId,
             Timestamp = now,
@@ -220,7 +220,7 @@ internal class ExpenseService(
         await unitOfWork.SaveChangesAsync();
         logger.LogInformation(
             "Расход {expenseId} в проекте {projectId} переведён в состояние {state} пользователем {userId}",
-            expense.ExpenseId,
+            expense.BudgetItemId,
             expenseId.ProjectId.Value,
             state,
             currentUserAccessor.UserId);
@@ -233,10 +233,10 @@ internal class ExpenseService(
         return projectInfo;
     }
 
-    private async Task<Expense> LoadExpense(ExpenseIdentification expenseId)
+    private async Task<BudgetItem> LoadExpense(BudgetItemIdentification expenseId)
     {
-        var expense = await unitOfWork.GetDbSet<Expense>()
-            .SingleOrDefaultAsync(e => e.ExpenseId == expenseId.ExpenseId && e.ProjectId == expenseId.ProjectId.Value);
-        return expense ?? throw new JoinRpgEntityNotFoundException([expenseId.ExpenseId], nameof(Expense));
+        var expense = await unitOfWork.GetDbSet<BudgetItem>()
+            .SingleOrDefaultAsync(e => e.BudgetItemId == expenseId.BudgetItemId && e.ProjectId == expenseId.ProjectId.Value);
+        return expense ?? throw new JoinRpgEntityNotFoundException([expenseId.BudgetItemId], nameof(BudgetItem));
     }
 }

@@ -12,9 +12,9 @@ namespace JoinRpg.Portal.Controllers.WebApi;
 [Route("/webapi/{projectId}/expense-categories")]
 [RequireMaster]
 [ApiController]
-public class ExpenseCategoriesController(IExpenseRepository expenseRepository) : ControllerBase
+public class ExpenseCategoriesController(IBudgetItemRepository expenseRepository) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyCollection<ExpenseCategoryInfo>>> List(ProjectIdentification projectId)
+    public async Task<ActionResult<IReadOnlyCollection<BudgetCategoryInfo>>> List(ProjectIdentification projectId)
         => Ok(await expenseRepository.GetCategories(projectId));
 }

@@ -21,8 +21,8 @@ namespace JoinRpg.Portal.Controllers.WebApi;
 [RequireMaster]
 [ApiController]
 public class ExpensesController(
-    IExpenseRepository expenseRepository,
-    IExpenseService expenseService,
+    IBudgetItemRepository expenseRepository,
+    IBudgetItemService expenseService,
     ICurrentUserAccessor currentUserAccessor,
     IProjectMetadataRepository projectMetadataRepository,
     IExportDataService exportDataService,
@@ -32,14 +32,14 @@ public class ExpensesController(
     public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> List(ProjectIdentification projectId)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(ToDtos(projectInfo, await expenseRepository.GetExpenses(projectId)));
+        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItems(projectId)));
     }
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> My(ProjectIdentification projectId)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(ToDtos(projectInfo, await expenseRepository.GetExpensesByMaster(projectId, currentUserAccessor.UserIdentification)));
+        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItemsByMaster(projectId, currentUserAccessor.UserIdentification)));
     }
 
     /// <summary>Может ли текущий мастер одобрять и отклонять расходы — для кнопок на странице.</summary>
@@ -65,11 +65,11 @@ public class ExpensesController(
     public async Task<ActionResult> Export(ProjectIdentification projectId, string? export)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var expenses = await expenseRepository.GetExpenses(projectId);
+        var expenses = await expenseRepository.GetBudgetItems(projectId);
         var exportType = ExportTypeNameParserHelper.ToExportType(export) ?? ExportType.ExcelXml;
         var masterNames = MasterNames(projectInfo);
         var items = expenses.Select(expense => new ExpenseExportItem(
-            expense.ExpenseId.ExpenseId,
+            expense.BudgetItemId.BudgetItemId,
             string.Join("\\", expense.CategoryPath.Select(segment => segment.Name)),
             expense.Name,
             masterNames[expense.MasterId],
@@ -78,14 +78,14 @@ public class ExpensesController(
             expense.ActualQuantity,
             expense.ActualPrice,
             expense.State.ToView().GetDisplayName(),
-            expense.SpentAt,
+            expense.OccurredAt,
             expense.Description)).ToArray();
         var generator = exportDataService.GetGenerator(exportType, items, new ExpenseExporter(uriService));
         return GeneratorResultHelper.Result(projectInfo.ProjectName.Value + ": Расходы", generator);
     }
 
     [HttpPost]
-    public async Task<ActionResult<ExpenseIdentification>> Create(ProjectIdentification projectId, ExpenseEditViewModel model)
+    public async Task<ActionResult<BudgetItemIdentification>> Create(ProjectIdentification projectId, ExpenseEditViewModel model)
     {
         var id = await expenseService.CreateExpense(projectId, new CreateExpenseRequest(
             model.MasterId!,
@@ -109,7 +109,7 @@ public class ExpensesController(
     // expenseId биндится типизированным: голое число смёрживается биндером с projectId маршрута
     // и проверяется на совпадение проекта (ProjectEntityIdModelBinder).
     [HttpPost]
-    public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] ExpenseIdentification expenseId, ExpenseEditViewModel model)
+    public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseEditViewModel model)
     {
         var approvalReset = await expenseService.EditExpense(expenseId, new EditExpenseRequest(
             model.MasterId!,
@@ -135,7 +135,7 @@ public class ExpensesController(
     }
 
     [HttpPost]
-    public async Task<ActionResult> SetActual(ProjectIdentification projectId, [FromQuery] ExpenseIdentification expenseId, ExpenseActualRequest model)
+    public async Task<ActionResult> SetActual(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseActualRequest model)
     {
         await expenseService.SetExpenseActual(expenseId, model);
         return Ok();
@@ -143,7 +143,7 @@ public class ExpensesController(
 
     [HttpPost]
     [RequireMaster(Permission.CanManageMoney)]
-    public async Task<ActionResult> Approve(ProjectIdentification projectId, [FromQuery] ExpenseIdentification expenseId, ExpenseCommentRequest? comment)
+    public async Task<ActionResult> Approve(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseCommentRequest? comment)
     {
         await expenseService.ApproveExpense(expenseId, ToMarkdown(comment?.Comment));
         return Ok();
@@ -151,7 +151,7 @@ public class ExpensesController(
 
     [HttpPost]
     [RequireMaster(Permission.CanManageMoney)]
-    public async Task<ActionResult> Reject(ProjectIdentification projectId, [FromQuery] ExpenseIdentification expenseId, ExpenseCommentRequest? comment)
+    public async Task<ActionResult> Reject(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseCommentRequest? comment)
     {
         await expenseService.RejectExpense(expenseId, ToMarkdown(comment?.Comment));
         return Ok();
@@ -160,16 +160,16 @@ public class ExpensesController(
     private static MarkdownString? ToMarkdown(string? markdown)
         => string.IsNullOrWhiteSpace(markdown) ? null : new MarkdownString(markdown);
 
-    private static ExpenseViewModel ToDto(ExpenseInfo expense, Dictionary<UserIdentification, string> masterNames)
+    private static ExpenseViewModel ToDto(BudgetItemInfo expense, Dictionary<UserIdentification, string> masterNames)
         => new(
-            expense.ExpenseId,
+            expense.BudgetItemId,
             expense.Name,
             string.Join("\\", expense.CategoryPath.Select(segment => segment.Name)),
             expense.PlannedQuantity,
             expense.PlannedPrice,
             expense.ActualQuantity,
             expense.ActualPrice,
-            expense.SpentAt,
+            expense.OccurredAt,
             expense.State.ToView(),
             masterNames[expense.MasterId],
             masterNames[expense.CreatedById],
@@ -182,7 +182,7 @@ public class ExpensesController(
             .Concat(projectInfo.FormerMasters)
             .ToDictionary(master => master.UserId, master => master.UserInfo.DisplayName.DisplayName);
 
-    private static ExpenseViewModel[] ToDtos(ProjectInfo projectInfo, IReadOnlyCollection<ExpenseInfo> expenses)
+    private static ExpenseViewModel[] ToDtos(ProjectInfo projectInfo, IReadOnlyCollection<BudgetItemInfo> expenses)
     {
         var masterNames = MasterNames(projectInfo);
         return expenses.Select(expense => ToDto(expense, masterNames)).ToArray();

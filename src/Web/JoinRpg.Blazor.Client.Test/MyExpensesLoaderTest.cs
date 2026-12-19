@@ -47,7 +47,7 @@ public class MyExpensesLoaderTest : BunitContext
     private static readonly ExpenseViewModel[] Expenses =
     [
         new(
-            new ExpenseIdentification(ProjectId, 1),
+            new BudgetItemIdentification(ProjectId, 1),
             "Аренда зала",
             "Аренда базы\\Жилые корпуса",
             PlannedQuantity: 2,
@@ -59,7 +59,7 @@ public class MyExpensesLoaderTest : BunitContext
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
-            new ExpenseIdentification(ProjectId, 2),
+            new BudgetItemIdentification(ProjectId, 2),
             "Канцелярия",
             "Оргвзнос\\Расходники",
             PlannedQuantity: 10,
@@ -71,7 +71,7 @@ public class MyExpensesLoaderTest : BunitContext
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
-            new ExpenseIdentification(ProjectId, 3),
+            new BudgetItemIdentification(ProjectId, 3),
             "Лишний реквизит",
             "Реквизит",
             PlannedQuantity: 5,
@@ -92,7 +92,7 @@ public class MyExpensesLoaderTest : BunitContext
         public Task<IReadOnlyList<ExpenseViewModel>> GetExpenses(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
-        public Task<IReadOnlyCollection<ExpenseCategoryInfo>> GetCategories(ProjectIdentification projectId)
+        public Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
         public Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)
@@ -103,19 +103,19 @@ public class MyExpensesLoaderTest : BunitContext
 
         public Task<bool> CanManageMoney(ProjectIdentification projectId) => throw new NotSupportedException();
 
-        public Task<ExpenseIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
+        public Task<BudgetItemIdentification> CreateExpense(ProjectIdentification projectId, ExpenseEditViewModel model)
             => throw new NotSupportedException();
 
-        public Task EditExpense(ExpenseIdentification expenseId, ExpenseEditViewModel model)
+        public Task EditExpense(BudgetItemIdentification expenseId, ExpenseEditViewModel model)
             => throw new NotSupportedException();
 
-        public Task SetExpenseActual(ExpenseIdentification expenseId, ExpenseActualDto model)
+        public Task SetExpenseActual(BudgetItemIdentification expenseId, ExpenseActualDto model)
             => throw new NotSupportedException();
 
-        public Task ApproveExpense(ExpenseIdentification expenseId, string? comment)
+        public Task ApproveExpense(BudgetItemIdentification expenseId, string? comment)
             => throw new NotSupportedException();
 
-        public Task RejectExpense(ExpenseIdentification expenseId, string? comment)
+        public Task RejectExpense(BudgetItemIdentification expenseId, string? comment)
             => throw new NotSupportedException();
     }
 }

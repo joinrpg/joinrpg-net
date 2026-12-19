@@ -8,7 +8,7 @@ namespace JoinRpg.Web.Models;
 public class MoneyInfoTotalViewModel(ProjectInfo project,
     IReadOnlyCollection<MoneyTransfer> transfers,
     IReadOnlyCollection<FinanceOperation> operations,
-    IReadOnlyCollection<ExpenseInfo> expenses,
+    IReadOnlyCollection<BudgetItemInfo> expenses,
     PaymentTypeSummaryViewModel[] payments,
     ICurrentUserAccessor currentUserId,
     IReadOnlyCollection<UserInfo> masters)

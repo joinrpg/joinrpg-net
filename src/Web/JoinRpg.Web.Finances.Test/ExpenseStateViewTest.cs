@@ -9,10 +9,10 @@ namespace JoinRpg.Web.Finances.Test;
 public class ExpenseStateViewTest
 {
     [Theory]
-    [InlineData(ExpenseState.Proposed, ExpenseStateView.Proposed)]
-    [InlineData(ExpenseState.Approved, ExpenseStateView.Approved)]
-    [InlineData(ExpenseState.Rejected, ExpenseStateView.Rejected)]
-    public void MapsDomainStateToView(ExpenseState domainState, ExpenseStateView expected)
+    [InlineData(BudgetItemState.Proposed, ExpenseStateView.Proposed)]
+    [InlineData(BudgetItemState.Approved, ExpenseStateView.Approved)]
+    [InlineData(BudgetItemState.Rejected, ExpenseStateView.Rejected)]
+    public void MapsDomainStateToView(BudgetItemState domainState, ExpenseStateView expected)
         => domainState.ToView().ShouldBe(expected);
 
     [Theory]

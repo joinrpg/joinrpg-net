@@ -24,7 +24,7 @@ public record ExpenseMasterViewModel(
 /// <param name="Description">Описание (markdown), сырой текст.</param>
 /// <param name="MasterId">Мастер, понёсший расход; страница правит расход по id, а не по имени.</param>
 public record ExpenseViewModel(
-    ExpenseIdentification ExpenseId,
+    BudgetItemIdentification ExpenseId,
     string Name,
     string CategoryPath,
     int PlannedQuantity,
@@ -38,9 +38,9 @@ public record ExpenseViewModel(
     string? Description = null,
     UserIdentification? MasterId = null)
 {
-    public decimal PlannedCost => ExpenseCost.Planned(PlannedQuantity, PlannedPrice);
+    public decimal PlannedCost => BudgetItemCost.Planned(PlannedQuantity, PlannedPrice);
 
-    public decimal? ActualCost => ExpenseCost.Actual(ActualQuantity, ActualPrice);
+    public decimal? ActualCost => BudgetItemCost.Actual(ActualQuantity, ActualPrice);
 
     /// <summary>Ссылка на профиль мастера для колонки «Мастер» грида.</summary>
     public UserLinkViewModel MasterLink => new(MasterId, MasterName, ViewMode.Show);
@@ -54,7 +54,7 @@ public record ExpenseViewModel(
 public class ExpenseEditViewModel : IValidatableObject
 {
     /// <summary>Редактируемый расход; <c>null</c> — создание нового.</summary>
-    public ExpenseIdentification? ExpenseId { get; set; }
+    public BudgetItemIdentification? ExpenseId { get; set; }
 
     [Display(Name = "Название")]
     [Required(ErrorMessage = "Укажите название расхода")]

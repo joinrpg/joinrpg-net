@@ -17,11 +17,11 @@ public enum ExpenseStateView
 
 public static class ExpenseStateViewExtensions
 {
-    public static ExpenseStateView ToView(this ExpenseState state) => state switch
+    public static ExpenseStateView ToView(this BudgetItemState state) => state switch
     {
-        ExpenseState.Proposed => ExpenseStateView.Proposed,
-        ExpenseState.Approved => ExpenseStateView.Approved,
-        ExpenseState.Rejected => ExpenseStateView.Rejected,
+        BudgetItemState.Proposed => ExpenseStateView.Proposed,
+        BudgetItemState.Approved => ExpenseStateView.Approved,
+        BudgetItemState.Rejected => ExpenseStateView.Rejected,
         _ => throw new ArgumentOutOfRangeException(nameof(state)),
     };
 }

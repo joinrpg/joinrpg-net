@@ -5,16 +5,16 @@ using JoinRpg.Helpers;
 namespace JoinRpg.DataModel;
 
 /// <summary>
-/// Категория расхода (ADR030) — узел дерева на проект. Путь от корня денормализован в
+/// Категория статьи бюджета (ADR030, ADR033) — узел дерева на проект. Путь от корня денормализован в
 /// <see cref="ParentCategoriesImpl"/> (паттерн CharacterGroup.ParentGroupsImpl). Явных операций
 /// удаления на первом этапе нет — IsActive всегда true.
 /// </summary>
-public class ExpenseCategory : IProjectEntity, IDeletableSubEntity
+public class BudgetCategory : IProjectEntity, IDeletableSubEntity
 {
     [Key]
-    public int ExpenseCategoryId { get; set; }
+    public int BudgetCategoryId { get; set; }
 
-    int IOrderableEntity.Id => ExpenseCategoryId;
+    int IOrderableEntity.Id => BudgetCategoryId;
 
     public int ProjectId { get; set; }
 
@@ -27,7 +27,7 @@ public class ExpenseCategory : IProjectEntity, IDeletableSubEntity
     public int? ParentCategoryId { get; set; }
 
     [ForeignKey(nameof(ParentCategoryId))]
-    public virtual ExpenseCategory? ParentCategory { get; set; }
+    public virtual BudgetCategory? ParentCategory { get; set; }
 
     /// <summary>Id категорий от корня до родителя включительно — снапшот пути (паттерн CharacterGroup.ParentGroupsImpl).</summary>
     [NotMapped]

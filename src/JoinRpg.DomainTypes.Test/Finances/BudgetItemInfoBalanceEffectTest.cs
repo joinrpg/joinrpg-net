@@ -2,18 +2,18 @@ using JoinRpg.DomainTypes.Finances;
 
 namespace JoinRpg.DomainTypes.Test.Finances;
 
-public class ExpenseInfoBalanceEffectTest
+public class BudgetItemInfoBalanceEffectTest
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
-    private static ExpenseInfo Expense(
-        ExpenseState state,
+    private static BudgetItemInfo Expense(
+        BudgetItemState state,
         int plannedQuantity,
         decimal plannedPrice,
         int? actualQuantity = null,
         decimal? actualPrice = null)
         => new(
-            new ExpenseIdentification(ProjectId, 1),
+            new BudgetItemIdentification(ProjectId, 1),
             "Аренда базы",
             Description: null,
             [],
@@ -21,7 +21,7 @@ public class ExpenseInfoBalanceEffectTest
             plannedPrice,
             actualQuantity,
             actualPrice,
-            SpentAt: null,
+            OccurredAt: null,
             state,
             MasterId: new UserIdentification(2),
             CreatedById: new UserIdentification(2));
@@ -29,7 +29,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void ApprovedWithActual_CountsIntoActualEffectOnly()
     {
-        var expense = Expense(ExpenseState.Approved, 2, 100m, 2, 90m);
+        var expense = Expense(BudgetItemState.Approved, 2, 100m, 2, 90m);
 
         expense.ActualBalanceEffect.ShouldBe(180m);
         expense.PlannedBalanceEffect.ShouldBe(0m);
@@ -38,7 +38,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void ApprovedWithoutActual_CountsIntoPlannedEffectOnly()
     {
-        var expense = Expense(ExpenseState.Approved, 2, 100m);
+        var expense = Expense(BudgetItemState.Approved, 2, 100m);
 
         expense.ActualBalanceEffect.ShouldBe(0m);
         expense.PlannedBalanceEffect.ShouldBe(200m);
@@ -47,7 +47,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void ProposedWithoutActual_CountsIntoPlannedEffect()
     {
-        var expense = Expense(ExpenseState.Proposed, 2, 100m);
+        var expense = Expense(BudgetItemState.Proposed, 2, 100m);
 
         expense.ActualBalanceEffect.ShouldBe(0m);
         expense.PlannedBalanceEffect.ShouldBe(200m);
@@ -56,7 +56,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void ProposedWithActual_CountsActualIntoPlannedEffect()
     {
-        var expense = Expense(ExpenseState.Proposed, 2, 100m, 2, 80m);
+        var expense = Expense(BudgetItemState.Proposed, 2, 100m, 2, 80m);
 
         expense.ActualBalanceEffect.ShouldBe(0m);
         expense.PlannedBalanceEffect.ShouldBe(160m);
@@ -65,7 +65,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void RejectedWithActual_CountsIntoNothing()
     {
-        var expense = Expense(ExpenseState.Rejected, 2, 100m, 2, 90m);
+        var expense = Expense(BudgetItemState.Rejected, 2, 100m, 2, 90m);
 
         expense.ActualBalanceEffect.ShouldBe(0m);
         expense.PlannedBalanceEffect.ShouldBe(0m);
@@ -74,7 +74,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void ApprovedWithKopeckActual_CountsIntoActualEffectOnly()
     {
-        var expense = Expense(ExpenseState.Approved, 3, 49.90m, 3, 49.90m);
+        var expense = Expense(BudgetItemState.Approved, 3, 49.90m, 3, 49.90m);
 
         expense.ActualBalanceEffect.ShouldBe(149.70m);
         expense.PlannedBalanceEffect.ShouldBe(0m);
@@ -83,7 +83,7 @@ public class ExpenseInfoBalanceEffectTest
     [Fact]
     public void ProposedWithKopeckPlan_CountsKopeckPlanIntoPlannedEffect()
     {
-        var expense = Expense(ExpenseState.Proposed, 3, 49.90m);
+        var expense = Expense(BudgetItemState.Proposed, 3, 49.90m);
 
         expense.ActualBalanceEffect.ShouldBe(0m);
         expense.PlannedBalanceEffect.ShouldBe(149.70m);

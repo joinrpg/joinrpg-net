@@ -29,7 +29,7 @@ public class FinancesController(
     ICurrentUserAccessor currentUserAccessor,
     IProjectMetadataRepository projectMetadataRepository,
     IClaimsRepository claimsRepository,
-    IExpenseRepository expenseRepository,
+    IBudgetItemRepository expenseRepository,
     UserProfileDetailsBuilder cardBuilder,
     FinanceReportViewService financeReportViewService
         ) : JoinControllerGameBase
@@ -134,7 +134,7 @@ public class FinancesController(
             .ToArray();
 
 
-        var expenses = await expenseRepository.GetExpensesByMaster(projectId, user.UserId);
+        var expenses = await expenseRepository.GetBudgetItemsByMaster(projectId, user.UserId);
 
         var viewModel = new MoneyInfoForUserViewModel(transfers,
             user,

@@ -10,7 +10,7 @@ public static class MasterBalanceBuilder
     public static IReadOnlyCollection<UserIdentification> GetMasterIds(
         IReadOnlyCollection<FinanceOperation> masterOperations,
         IReadOnlyCollection<MoneyTransfer> masterTransfers,
-        IReadOnlyCollection<ExpenseInfo> expenses,
+        IReadOnlyCollection<BudgetItemInfo> expenses,
         ProjectInfo projectInfo)
         => masterOperations.Select(fo => fo.GetPaymentMasterId(projectInfo))
             .WhereNotNull()
@@ -24,7 +24,7 @@ public static class MasterBalanceBuilder
         IReadOnlyCollection<UserInfo> masters,
         IReadOnlyCollection<FinanceOperation> masterOperations,
         IReadOnlyCollection<MoneyTransfer> masterTransfers,
-        IReadOnlyCollection<ExpenseInfo> expenses,
+        IReadOnlyCollection<BudgetItemInfo> expenses,
         ProjectInfo projectInfo)
     {
         var summary = masters.Select(master =>
