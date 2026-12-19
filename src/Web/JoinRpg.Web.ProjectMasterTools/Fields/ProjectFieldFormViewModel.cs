@@ -147,8 +147,8 @@ public class ProjectFieldFormViewModel : IValidatableObject
         }
         if (Price != 0 && !FieldViewType.SupportsPricingOnField())
         {
-            yield return new ValidationResult("Поле этого типа не поддерживает ввод цены.",
-                [nameof(Price)]);
+            // Без привязки к Price: у такого типа строки «Цена» на форме нет, и ошибка под ней не была бы видна
+            yield return new ValidationResult("Поле этого типа не поддерживает ввод цены.");
         }
     }
 }

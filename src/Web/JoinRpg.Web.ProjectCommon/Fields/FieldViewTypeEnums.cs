@@ -72,6 +72,10 @@ public static class ProjectFieldViewTypeHelper
     public static bool SupportsPricingOnField(this ProjectFieldViewType self)
         => ((ProjectFieldType)self).SupportsPricingOnField();
 
+    /// <summary>У поля есть список значений (выбор, мультивыбор, место и время мероприятия).</summary>
+    public static bool HasValuesList(this ProjectFieldViewType self)
+        => ((ProjectFieldType)self).HasValuesList();
+
     /// <summary>
     /// Поле ссылается на пользователей сайта (ADR017) — показывается и редактируется одинаково
     /// для всех таких типов

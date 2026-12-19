@@ -102,6 +102,8 @@ public sealed partial class UriLocator :
     Uri ICharacterGroupUriLocator.GetAddGroupUri(CharacterGroupIdentification id)
         => Link($"/{id.ProjectId.Value}/roles/{id.CharacterGroupId}/addgroup");
 
+    Uri IProjectFieldUriLocator.GetListUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/fields/");
+
     Uri IProjectFieldUriLocator.GetEditUri(ProjectFieldIdentification fieldId) => FieldEditUri(fieldId);
 
     private Uri FieldEditUri(ProjectFieldIdentification fieldId)
