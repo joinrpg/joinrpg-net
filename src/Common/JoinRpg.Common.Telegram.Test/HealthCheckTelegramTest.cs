@@ -283,6 +283,14 @@ public class HealthCheckTelegramTest
             PrimitiveTypes.TelegramChatId chatId,
             CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
+
+        public Task<TelegramChatInfoResult> GetChatAsync(
+            PrimitiveTypes.TelegramChatId chatId,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<TelegramChatInfoResult> GetChatAsync(string username, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
 
     private sealed class StubTelegramBotInfoProvider(TelegramBotInfoResult result) : GetMeOnlyBotInfoProvider

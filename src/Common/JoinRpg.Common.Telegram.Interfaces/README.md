@@ -38,7 +38,7 @@ ITelegramBotInfoProvider GetBotInfo(TelegramBotKey? botKey = null);
 ```
 
 `ITelegramSender` только отправляет. `ITelegramBotInfoProvider` даёт сведения о боте и его чатах:
-`getMe`, недавние чаты и права публикации. `GetRecentChatsAsync` использует `getUpdates` и поэтому
+`getMe`, недавние чаты, сведения о чате по id или username и права публикации. `GetRecentChatsAsync` использует `getUpdates` и поэтому
 несовместим с webhook и long polling того же бота.
 
 `TelegramBotKey` создаётся через `Parse` или неявное приведение из строки: они обрезают пробелы и
@@ -96,6 +96,11 @@ Preparer не обрабатывает PlainText и MarkdownV2.
 `ITelegramBotInfoProvider.CheckAccessAsync` возвращает `Allowed`, `NotMember`, `NoPostingRights` или
 `Unknown` внутри `TelegramChatAccessSucceeded`; Disabled и ошибка транспорта имеют отдельные
 типы результата.
+
+`ITelegramBotInfoProvider.GetChatAsync` по `TelegramChatId` или по username публичного чата
+возвращает `TelegramChatInfoSucceeded` с `TelegramChatInfo` (id, название, тип, включены ли темы форума),
+`TelegramChatInfoNotFound` (чат не найден, недоступен боту или это личный чат), `TelegramChatInfoDisabled`
+или `TelegramChatInfoFailed`.
 
 `GetRecentChatsAsync` — разовый discovery групп, супергрупп и каналов по `my_chat_member`, а не
 полный список или постоянная история. Telegram хранит updates около 24 часов и возвращает не более

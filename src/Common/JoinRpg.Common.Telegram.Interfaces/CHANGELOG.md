@@ -5,6 +5,7 @@
 ## Не выпущено
 
 ### Ломающие изменения
+- `ITelegramBotInfoProvider`: новые методы `GetChatAsync(TelegramChatId)` и `GetChatAsync(string username)` — сведения о чате (`getChat`) с результатом `TelegramChatInfoResult`. Переход: собственные реализации `ITelegramBotInfoProvider` (например, тестовые фейки) должны реализовать оба метода; код, который только вызывает интерфейс, не затронут. ([#6506](https://github.com/joinrpg/joinrpg-net/issues/6506))
 - `TelegramOutgoingMessage`: первый параметр `ChatId` (`TelegramChatId`) заменён на `Target` (`TelegramSendTarget` — чат и необязательная тема форума супергруппы), чтобы отправлять в тему форума. Переход: обновить вместе с `JoinRpg.Common.Telegram` той же версии (иначе `MissingMethodException` при отправке) и пересобрать код; вызовы с `TelegramChatId` собираются без правок благодаря неявному преобразованию, чтение `message.ChatId` заменить на `message.Target.ChatId`. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
 
 ## 2026.9.919 — 2026-12-17

@@ -29,4 +29,18 @@
     <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0006</DiagnosticId>
+    <Target>M:JoinRpg.Common.Telegram.ITelegramBotInfoProvider.GetChatAsync(JoinRpg.Common.PrimitiveTypes.TelegramChatId,System.Threading.CancellationToken)</Target>
+    <Left>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0006</DiagnosticId>
+    <Target>M:JoinRpg.Common.Telegram.ITelegramBotInfoProvider.GetChatAsync(System.String,System.Threading.CancellationToken)</Target>
+    <Left>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Left>
+    <Right>lib/net11.0/JoinRpg.Common.Telegram.Interfaces.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
 </Suppressions>

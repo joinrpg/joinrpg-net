@@ -204,6 +204,12 @@ public class PostingChannelViewServiceTest
 
         public Task<TelegramChatAccessResult> CheckAccessAsync(TelegramChatId chatId, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
+
+        public Task<TelegramChatInfoResult> GetChatAsync(TelegramChatId chatId, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<TelegramChatInfoResult> GetChatAsync(string username, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
 
     private sealed class FakePostingChannelRepository(PostingChannelInfo? channel) : IPostingChannelRepository

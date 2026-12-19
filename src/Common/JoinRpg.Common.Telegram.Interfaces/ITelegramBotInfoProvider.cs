@@ -3,7 +3,7 @@ using JoinRpg.Common.PrimitiveTypes;
 namespace JoinRpg.Common.Telegram;
 
 /// <summary>
-/// Сведения о боте и его чатах: <c>getMe</c>, недавние чаты и права публикации. Экземпляр получают через
+/// Сведения о боте и его чатах: <c>getMe</c>, недавние чаты, сведения о чате по id или username и права публикации. Экземпляр получают через
 /// <see cref="ITelegramServiceFactory.GetBotInfo"/>.
 /// </summary>
 /// <remarks>
@@ -71,5 +71,41 @@ public interface ITelegramBotInfoProvider
     /// <exception cref="OperationCanceledException">Отмена через <paramref name="cancellationToken"/>.</exception>
     Task<TelegramChatAccessResult> CheckAccessAsync(
         TelegramChatId chatId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Запрашивает сведения о групповом чате или канале по идентификатору (<c>getChat</c>).
+    /// </summary>
+    /// <remarks>
+    /// Telegram отдаёт сведения о закрытом чате, только если бот в нём состоит. Ответ Bot API с кодом 400
+    /// или 403 и личный чат дают <see cref="TelegramChatInfoNotFound"/>.
+    /// </remarks>
+    /// <param name="chatId">Идентификатор чата.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>
+    /// <see cref="TelegramChatInfoSucceeded"/>, <see cref="TelegramChatInfoNotFound"/>,
+    /// <see cref="TelegramChatInfoDisabled"/> или <see cref="TelegramChatInfoFailed"/>.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">Отмена через <paramref name="cancellationToken"/>.</exception>
+    Task<TelegramChatInfoResult> GetChatAsync(
+        TelegramChatId chatId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Запрашивает сведения о публичном групповом чате или канале по username (<c>getChat</c> с <c>@username</c>).
+    /// </summary>
+    /// <remarks>
+    /// Ответ Bot API с кодом 400 или 403, личный чат и некорректный username (пустой или не из латиницы, цифр
+    /// и подчёркивания) дают <see cref="TelegramChatInfoNotFound"/>; некорректный username в Telegram не отправляется.
+    /// </remarks>
+    /// <param name="username">Username чата, с <c>@</c> в начале или без; пробелы по краям обрезаются.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>
+    /// <see cref="TelegramChatInfoSucceeded"/>, <see cref="TelegramChatInfoNotFound"/>,
+    /// <see cref="TelegramChatInfoDisabled"/> или <see cref="TelegramChatInfoFailed"/>.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">Отмена через <paramref name="cancellationToken"/>.</exception>
+    Task<TelegramChatInfoResult> GetChatAsync(
+        string username,
         CancellationToken cancellationToken = default);
 }

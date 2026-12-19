@@ -68,5 +68,11 @@ public class TelegramChannelControlServiceTest
             ChatId = chatId;
             return Task.FromResult(result);
         }
+
+        public Task<TelegramChatInfoResult> GetChatAsync(TelegramChatId chatId, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task<TelegramChatInfoResult> GetChatAsync(string username, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
     }
 }
