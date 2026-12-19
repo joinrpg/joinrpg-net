@@ -93,7 +93,7 @@ public class FieldLayerContainerTest
         var projectInfo = MakeProject(MakeField(1));
         var layerData = new Dictionary<int, string?> { { 999, "ghost" } };
 
-        var ex = Should.Throw<KeyNotFoundException>(() =>
+        var ex = Should.Throw<JoinRpgEntityNotFoundException>(() =>
             _ = new FieldLayerContainer(projectInfo, layerData));
 
         ex.Message.ShouldContain("999");
@@ -304,10 +304,11 @@ public class FieldLayerContainerTest
         var projectInfo = MakeProject(MakeField(1));
         var json = """{"999":"ghost"}""";
 
-        var ex = Should.Throw<KeyNotFoundException>(() =>
+        // Данные из БД: порча, а не «не найдено» — 500 в логе, а не тихий 404 (#6504).
+        var ex = Should.Throw<InvalidOperationException>(() =>
             FieldLayerContainer.DeserializeFieldLayer(projectInfo, json));
 
-        ex.Message.ShouldContain("999");
+        ex.InnerException.ShouldBeOfType<JoinRpgEntityNotFoundException>().Message.ShouldContain("999");
     }
 
     [Fact]

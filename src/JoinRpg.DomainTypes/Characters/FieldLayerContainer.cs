@@ -17,7 +17,7 @@ public class FieldLayerContainer
     /// Слой из «сырых» значений полей: из JSON, из формы или из API. Значение нулябельно —
     /// <c>null</c> означает «поле не заполнено».
     /// </summary>
-    /// <exception cref="KeyNotFoundException">
+    /// <exception cref="JoinRpgEntityNotFoundException">
     /// В наборе есть поле, которого нет в проекте.
     /// </exception>
     public FieldLayerContainer(ProjectInfo projectInfo, IReadOnlyDictionary<int, string?> layerData)
@@ -29,7 +29,7 @@ public class FieldLayerContainer
     /// Слой из «сырых» значений полей с типизированными id. <c>null</c> значения — «поле не заполнено».
     /// </summary>
     /// <exception cref="ArgumentException">Поле из другого проекта.</exception>
-    /// <exception cref="KeyNotFoundException">В наборе есть поле, которого нет в проекте.</exception>
+    /// <exception cref="JoinRpgEntityNotFoundException">В наборе есть поле, которого нет в проекте.</exception>
     public FieldLayerContainer(ProjectInfo projectInfo, IReadOnlyDictionary<ProjectFieldIdentification, string?> layerData)
         : this(projectInfo, CreateLayerData(projectInfo, layerData))
     {
@@ -130,7 +130,17 @@ public class FieldLayerContainer
         var dict = string.IsNullOrEmpty(jsonData)
             ? []
             : JsonSerializer.Deserialize<Dictionary<int, string?>>(jsonData) ?? [];
-        return new FieldLayerContainer(projectInfo, dict);
+        try
+        {
+            return new FieldLayerContainer(projectInfo, dict);
+        }
+        catch (JoinRpgEntityNotFoundException ex)
+        {
+            // Id полей здесь из БД, а не из запроса: промах — порча данных. Пусть будет 500 с
+            // записью в логе, а не тихий 404, прячущий целиком сетку или выгрузку (#6504).
+            throw new InvalidOperationException(
+                $"Сохранённые значения полей ссылаются на поле, которого нет в проекте {projectInfo.ProjectId}", ex);
+        }
     }
 
     public FieldWithValue? GetFromLayer(ProjectFieldIdentification fieldId, AccessArguments accessArguments)

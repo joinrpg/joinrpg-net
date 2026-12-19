@@ -1,3 +1,4 @@
+using System.Text.Json;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.DataModel;
@@ -77,6 +78,35 @@ public class CharacterApiViewServiceTests
         var groupId = new CharacterGroupIdentification(Mock.ProjectInfo.ProjectId, Mock.Group.CharacterGroupId);
 
         await Should.ThrowAsync<NoAccessToProjectException>(() => service.ListCharactersByGroup(groupId));
+    }
+
+    // Поле, которого нет в проекте, — ошибка тела запроса (400), а не «не найдено» (404, #6504).
+    // ThrowingCharacterService доказывает, что до сервиса персонажей дело не дошло.
+    [Fact]
+    public async Task CreateCharacter_UnknownField_ThrowsArgumentException()
+    {
+        var service = CreateService(Mock.Master.UserId);
+        var request = new JoinRpg.XGameApi.Contract.CreateCharacterRequest
+        {
+            FieldValues = new() { [9999] = JsonSerializer.SerializeToElement("ghost") },
+        };
+
+        var ex = await Should.ThrowAsync<ArgumentException>(
+            () => service.CreateCharacter(Mock.ProjectInfo.ProjectId, request));
+
+        ex.InnerException.ShouldBeOfType<JoinRpgEntityNotFoundException>();
+    }
+
+    [Fact]
+    public async Task SetCharacterFields_UnknownField_ThrowsArgumentException()
+    {
+        var service = CreateService(Mock.Master.UserId);
+        var characterId = new CharacterIdentification(Mock.ProjectInfo.ProjectId, Mock.Character.CharacterId);
+
+        var ex = await Should.ThrowAsync<ArgumentException>(
+            () => service.SetCharacterFields(characterId, new() { [9999] = JsonSerializer.SerializeToElement("ghost") }));
+
+        ex.InnerException.ShouldBeOfType<JoinRpgEntityNotFoundException>();
     }
 
     private sealed class FakeCharacterRepository(MockedProject mock) : ICharacterRepository

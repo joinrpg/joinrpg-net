@@ -152,7 +152,8 @@ public class ProjectFieldOperationsViewServiceTests
             new FakeProjectMetadataRepository(mock),
             new FakeCurrentUserAccessor(mock.Master.UserId));
 
-        _ = await Should.ThrowAsync<KeyNotFoundException>(
+        // «Не найдено» общий обработчик превращает в 404; KeyNotFoundException давал 500 (#6504).
+        _ = await Should.ThrowAsync<JoinRpgEntityNotFoundException>(
             () => service.GetFieldForEdit(new ProjectFieldIdentification(mock.ProjectInfo.ProjectId, 9999)));
     }
 }
