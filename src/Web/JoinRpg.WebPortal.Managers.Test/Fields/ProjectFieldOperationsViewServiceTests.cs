@@ -30,8 +30,7 @@ public class ProjectFieldOperationsViewServiceTests
             FieldBoundTo = boundTo,
             MandatoryStatus = MandatoryStatusViewType.Required,
             CanPlayerEdit = true,
-            IsPublic = false,
-            CanPlayerView = canPlayerView,
+            Visibility = canPlayerView ? FieldVisibilityViewModel.PlayerAndMaster : FieldVisibilityViewModel.MasterOnly,
             ShowForUnApprovedClaim = false,
             ValidForNpc = true,
             ShowForGroups = [GroupId],
@@ -54,8 +53,7 @@ public class ProjectFieldOperationsViewServiceTests
             FieldBoundTo = FieldBoundToViewModel.Claim,
             MandatoryStatus = MandatoryStatusViewType.Required,
             CanPlayerEdit = true,
-            IsPublic = false,
-            CanPlayerView = true,
+            Visibility = FieldVisibilityViewModel.PlayerAndMaster,
             ShowForUnApprovedClaim = false,
             ValidForNpc = true,
             ShowForGroups = [GroupId],
@@ -98,6 +96,21 @@ public class ProjectFieldOperationsViewServiceTests
     public void CreateRequest_IncludeInPrint_ForCharacterFieldVisibleToPlayer(FieldBoundToViewModel boundTo, bool canPlayerView, bool expected)
         => ProjectFieldOperationsViewService.ToCreateRequest(Creating(boundTo, canPlayerView))
             .IncludeInPrint.ShouldBe(expected);
+
+    [Theory]
+    [InlineData(FieldVisibilityViewModel.MasterOnly, ProjectFieldVisibility.MasterOnly)]
+    [InlineData(FieldVisibilityViewModel.PlayerAndMaster, ProjectFieldVisibility.PlayerAndMaster)]
+    [InlineData(FieldVisibilityViewModel.Public, ProjectFieldVisibility.Public)]
+    public void Visibility_GoesToRequests(FieldVisibilityViewModel visibility, ProjectFieldVisibility expected)
+    {
+        var editing = Editing();
+        editing.Visibility = visibility;
+        var creating = Creating();
+        creating.Visibility = visibility;
+
+        ProjectFieldOperationsViewService.ToUpdateRequest(editing).Visibility.ShouldBe(expected);
+        ProjectFieldOperationsViewService.ToCreateRequest(creating).Visibility.ShouldBe(expected);
+    }
 
     [Fact]
     public void CreateRequest_FromEditForm_Throws()

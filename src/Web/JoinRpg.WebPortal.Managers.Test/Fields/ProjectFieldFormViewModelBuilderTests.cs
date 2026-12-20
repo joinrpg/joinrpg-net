@@ -2,6 +2,7 @@ using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon.Fields;
+using JoinRpg.Web.ProjectMasterTools.Fields;
 using JoinRpg.WebPortal.Managers.Fields;
 
 namespace JoinRpg.WebPortal.Managers.Test.Fields;
@@ -41,8 +42,7 @@ public class ProjectFieldFormViewModelBuilderTests
         model.FieldViewType.ShouldBe(ProjectFieldViewType.Checkbox);
         model.FieldBoundTo.ShouldBe(FieldBoundToViewModel.Claim);
         model.MandatoryStatus.ShouldBe(MandatoryStatusViewType.Recommended);
-        model.IsPublic.ShouldBeFalse();
-        model.CanPlayerView.ShouldBeTrue();
+        model.Visibility.ShouldBe(FieldVisibilityViewModel.PlayerAndMaster);
         model.CanPlayerEdit.ShouldBeTrue();
         model.ShowForUnApprovedClaim.ShouldBeFalse();
         model.DescriptionEditable.ShouldBe("Для игрока");
@@ -54,6 +54,21 @@ public class ProjectFieldFormViewModelBuilderTests
         model.IsActive.ShouldBeFalse();
         model.IsNameField.ShouldBeFalse();
         model.HasPricedVariants.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(false, false, FieldVisibilityViewModel.MasterOnly)]
+    [InlineData(false, true, FieldVisibilityViewModel.PlayerAndMaster)]
+    [InlineData(true, true, FieldVisibilityViewModel.Public)]
+    public void ToFormViewModel_Visibility(bool isPublic, bool canPlayerView, FieldVisibilityViewModel expected)
+    {
+        var field = _mock.AddField(f =>
+        {
+            f.IsPublic = isPublic;
+            f.CanPlayerView = canPlayerView;
+        });
+
+        field.ToFormViewModel().Visibility.ShouldBe(expected);
     }
 
     [Fact]

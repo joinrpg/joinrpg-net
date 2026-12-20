@@ -17,7 +17,7 @@ public class ProjectFieldFormViewModelTest
     private static readonly ProjectIdentification ProjectId = new(123);
     private static readonly ProjectFieldIdentification FieldId = new(ProjectId, 7);
 
-    private static ProjectFieldFormViewModel Creating() => new() { ProjectId = ProjectId, Name = "Поле", CanPlayerView = true };
+    private static ProjectFieldFormViewModel Creating() => new() { ProjectId = ProjectId, Name = "Поле", Visibility = FieldVisibilityViewModel.PlayerAndMaster };
 
     private static ProjectFieldFormViewModel Editing(
         ProjectFieldViewType type = ProjectFieldViewType.String,
@@ -29,8 +29,7 @@ public class ProjectFieldFormViewModelTest
             FieldId = FieldId,
             Name = "Поле",
             FieldViewType = type,
-            CanPlayerView = true,
-            IsPublic = isNameField,
+            Visibility = isNameField ? FieldVisibilityViewModel.Public : FieldVisibilityViewModel.PlayerAndMaster,
             IsNameField = isNameField,
             HasPricedVariants = hasPricedVariants,
         };
@@ -73,34 +72,34 @@ public class ProjectFieldFormViewModelTest
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void PublicFieldHiddenFromPlayer_IsRejected(bool creating)
-    {
-        var model = ForMode(creating);
-        model.IsPublic = true;
-        model.CanPlayerView = false;
-        model.IncludeInPrint = false;
-
-        Validate(model).ShouldBe(["Нельзя скрыть публичное поле от игрока."]);
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
     public void PlayerEditableFieldHiddenFromPlayer_IsRejected(bool creating)
     {
         var model = ForMode(creating);
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
         model.CanPlayerEdit = true;
-        model.CanPlayerView = false;
         model.IncludeInPrint = false;
 
         Validate(model).ShouldBe(["Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля."]);
+    }
+
+    [Theory]
+    [InlineData(FieldVisibilityViewModel.MasterOnly, false, false)]
+    [InlineData(FieldVisibilityViewModel.PlayerAndMaster, true, false)]
+    [InlineData(FieldVisibilityViewModel.Public, true, true)]
+    public void Visibility_GivesFlags(FieldVisibilityViewModel visibility, bool canView, bool isPublic)
+    {
+        var model = Editing();
+        model.Visibility = visibility;
+
+        model.CanPlayerView.ShouldBe(canView);
+        model.IsPublic.ShouldBe(isPublic);
     }
 
     [Fact]
     public void PublicPlayerEditableField_IsValid()
     {
         var model = Editing();
-        model.IsPublic = true;
+        model.Visibility = FieldVisibilityViewModel.Public;
         model.CanPlayerEdit = true;
 
         Validate(model).ShouldBeEmpty();
@@ -166,7 +165,7 @@ public class ProjectFieldFormViewModelTest
     public void Creating_HiddenFieldWithDefaultIncludeInPrint_IsValid()
     {
         var model = Creating();
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
 
         model.IncludeInPrint.ShouldBeTrue();
         Validate(model).ShouldBeEmpty();
@@ -176,7 +175,7 @@ public class ProjectFieldFormViewModelTest
     public void Editing_PrintedFieldHiddenFromPlayer_IsRejected()
     {
         var model = Editing();
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
         model.IncludeInPrint = true;
 
         Validate(model).ShouldBe(["Невозможно включить в распечатки поле, скрытое от игрока."]);
@@ -186,7 +185,7 @@ public class ProjectFieldFormViewModelTest
     public void Editing_NotPrintedFieldHiddenFromPlayer_IsValid()
     {
         var model = Editing();
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
         model.IncludeInPrint = false;
 
         Validate(model).ShouldBeEmpty();
@@ -196,7 +195,7 @@ public class ProjectFieldFormViewModelTest
     public void Editing_NonPublicNameField_IsRejected()
     {
         var model = Editing(isNameField: true);
-        model.IsPublic = false;
+        model.Visibility = FieldVisibilityViewModel.PlayerAndMaster;
 
         Validate(model).ShouldBe(["Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта."]);
     }
@@ -208,7 +207,7 @@ public class ProjectFieldFormViewModelTest
     public void Editing_FieldWithPricedVariantsHiddenFromPlayer_IsRejected()
     {
         var model = Editing(ProjectFieldViewType.Dropdown, hasPricedVariants: true);
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
         model.IncludeInPrint = false;
 
         Validate(model).ShouldBe(["Нельзя скрыть от игрока поле, влияющее на размер взноса."]);
@@ -219,7 +218,7 @@ public class ProjectFieldFormViewModelTest
     {
         var model = Editing(ProjectFieldViewType.Checkbox);
         model.Price = 100;
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
         model.IncludeInPrint = false;
 
         Validate(model).ShouldBe(["Нельзя скрыть от игрока поле, влияющее на размер взноса."]);
@@ -229,7 +228,7 @@ public class ProjectFieldFormViewModelTest
     public void Editing_FreeFieldHiddenFromPlayer_IsValid()
     {
         var model = Editing(ProjectFieldViewType.Dropdown);
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
         model.IncludeInPrint = false;
 
         Validate(model).ShouldBeEmpty();
@@ -268,6 +267,17 @@ public class ProjectFieldFormViewModelTest
         copy.HasPricedVariants.ShouldBeTrue();
         copy.FieldViewType.ShouldBe(ProjectFieldViewType.Dropdown);
         copy.ShowForGroups.ShouldBe(model.ShowForGroups);
+        copy.Visibility.ShouldBe(FieldVisibilityViewModel.Public);
+    }
+
+    [Fact]
+    public void UnknownVisibility_IsRejected()
+    {
+        var model = Editing();
+        model.Visibility = (FieldVisibilityViewModel)7;
+        model.IncludeInPrint = false;
+
+        Validate(model).ShouldContain("Неизвестная видимость поля");
     }
 
     [Fact]

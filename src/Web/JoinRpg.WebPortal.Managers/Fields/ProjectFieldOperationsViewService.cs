@@ -92,7 +92,7 @@ internal class ProjectFieldOperationsViewService(
             model.Name,
             model.DescriptionEditable,
             model.CanPlayerEdit,
-            GetVisibility(model),
+            (ProjectFieldVisibility)model.Visibility,
             (FieldBoundTo)model.FieldBoundTo,
             (MandatoryStatus)model.MandatoryStatus,
             GetShowForGroups(model),
@@ -113,7 +113,7 @@ internal class ProjectFieldOperationsViewService(
             model.Name,
             model.DescriptionEditable,
             model.CanPlayerEdit,
-            GetVisibility(model),
+            (ProjectFieldVisibility)model.Visibility,
             (MandatoryStatus)model.MandatoryStatus,
             GetShowForGroups(model),
             model.ValidForNpc,
@@ -126,8 +126,4 @@ internal class ProjectFieldOperationsViewService(
     // Запрос в обход формы может прислать "showForGroups": null — это «без ограничений», а не 500.
     private static CharacterGroupIdentification[] GetShowForGroups(ProjectFieldFormViewModel model)
         => model.ShowForGroups ?? [];
-
-    // «Публичное, но скрыто от игрока» сюда не доходит: его отсекает валидация формы (ModelState в webapi).
-    private static ProjectFieldVisibility GetVisibility(ProjectFieldFormViewModel model)
-        => ProjectFieldVisibilityExtensions.FromFlags(model.IsPublic, model.CanPlayerView);
 }
