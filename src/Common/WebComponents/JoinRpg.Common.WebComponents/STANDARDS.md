@@ -16,8 +16,9 @@
 - Новые использования JS-плагинов Bootstrap 3 (dropdown, collapse, modal, bootstrap-select) в
   репозитории запрещены, список оставшихся исключений только сокращается.
   Тест: `BootstrapJsPluginsAreNotUsedTest`.
-- Изменение, видимое потребителю, — запись в «Не выпущено» `CHANGELOG.md`, публичный API — в
-  `PublicAPI.Unshipped.txt`. Подробности — [docs/nuget-packages.md](../../../../docs/nuget-packages.md).
+- Изменение, видимое потребителю, — запись в CHANGELOG, публичный API — в `PublicAPI.Unshipped.txt`;
+  и то и другое — во фрагменте задачи `changes/<номер issue>/`. Подробности —
+  [docs/nuget-packages.md](../../../../docs/nuget-packages.md#фрагменты-изменений).
 
 ## A. Оформление
 
