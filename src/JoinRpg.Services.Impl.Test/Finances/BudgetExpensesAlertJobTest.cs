@@ -121,13 +121,13 @@ public class BudgetExpensesAlertJobTest
 
         public DateTime? LastToUtc { get; private set; }
 
-        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetItemInfo>> GetBudgetItems(ProjectIdentification projectId)
+        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetItemInfo>> GetBudgetItems(ProjectIdentification projectId, DomainTypes.Finances.BudgetItemKind kind)
             => throw new NotSupportedException();
 
-        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetItemInfo>> GetBudgetItemsByMaster(ProjectIdentification projectId, UserIdentification masterId)
+        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetItemInfo>> GetBudgetItemsByMaster(ProjectIdentification projectId, UserIdentification masterId, DomainTypes.Finances.BudgetItemKind kind)
             => throw new NotSupportedException();
 
-        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
+        public Task<IReadOnlyCollection<DomainTypes.Finances.BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId, DomainTypes.Finances.BudgetItemKind kind)
             => throw new NotSupportedException();
 
         public Task<bool> HasActualExpensesInPeriod(ProjectIdentification projectId, DateTime fromUtc, DateTime toUtc)

@@ -12,7 +12,7 @@ namespace JoinRpg.Dal.Impl.Test.Finances;
 /// <remarks>
 /// Предикат — единственный источник условия «фактическая трата за период» в запросе
 /// <c>BudgetItemRepositoryImpl.HasActualExpensesInPeriod</c>. Перебираются все значения
-/// <see cref="BudgetItemState"/>, а не только интересные сегодня: новое значение enum
+/// <see cref="BudgetItemKind"/> и <see cref="BudgetItemState"/>, а не только интересные сегодня: новое значение enum
 /// автоматически попадает в перебор. Плюс граничные случаи по факту и обеим
 /// границам полуинтервала (нижняя включается, верхняя — нет).
 /// </remarks>
@@ -21,32 +21,35 @@ public class BudgetItemPredicatesTest
     private static readonly DateTime From = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime To = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    public static TheoryData<BudgetItemState, int?, DateTime?, bool> AllScenarios()
+    public static TheoryData<BudgetItemKind, BudgetItemState, int?, DateTime?, bool> AllScenarios()
     {
-        var data = new TheoryData<BudgetItemState, int?, DateTime?, bool>();
-        foreach (var state in Enum.GetValues<BudgetItemState>())
+        var data = new TheoryData<BudgetItemKind, BudgetItemState, int?, DateTime?, bool>();
+        foreach (var kind in Enum.GetValues<BudgetItemKind>())
         {
-            // Одобренный расход с заполненным фактом и датой внутри периода
-            data.Add(state, 1, From.AddDays(1), state == BudgetItemState.Approved);
+            foreach (var state in Enum.GetValues<BudgetItemState>())
+            {
+                // Одобренный расход с заполненным фактом и датой внутри периода; доход тратой не считается
+                data.Add(kind, state, 1, From.AddDays(1), kind == BudgetItemKind.Expense && state == BudgetItemState.Approved);
+            }
         }
 
         // Одобрен, но факт не заполнен
-        data.Add(BudgetItemState.Approved, null, From.AddDays(1), false);
+        data.Add(BudgetItemKind.Expense, BudgetItemState.Approved, null, From.AddDays(1), false);
 
         // Одобрен, факт заполнен, дата не указана
-        data.Add(BudgetItemState.Approved, 1, null, false);
+        data.Add(BudgetItemKind.Expense, BudgetItemState.Approved, 1, null, false);
 
         // Нижняя граница: дата ровно From — входит
-        data.Add(BudgetItemState.Approved, 1, From, true);
+        data.Add(BudgetItemKind.Expense, BudgetItemState.Approved, 1, From, true);
 
         // Дата до периода — не входит
-        data.Add(BudgetItemState.Approved, 1, From.AddTicks(-1), false);
+        data.Add(BudgetItemKind.Expense, BudgetItemState.Approved, 1, From.AddTicks(-1), false);
 
         // Верхняя граница: дата ровно To — не входит (полуинтервал)
-        data.Add(BudgetItemState.Approved, 1, To, false);
+        data.Add(BudgetItemKind.Expense, BudgetItemState.Approved, 1, To, false);
 
         // Дата в последний момент периода — входит
-        data.Add(BudgetItemState.Approved, 1, To.AddTicks(-1), true);
+        data.Add(BudgetItemKind.Expense, BudgetItemState.Approved, 1, To.AddTicks(-1), true);
 
         return data;
     }
@@ -54,6 +57,7 @@ public class BudgetItemPredicatesTest
     [Theory]
     [MemberData(nameof(AllScenarios))]
     public void ActualSpendingInPeriod_ShouldMatchExpected(
+        BudgetItemKind kind,
         BudgetItemState state,
         int? actualQuantity,
         DateTime? spentAt,
@@ -62,6 +66,7 @@ public class BudgetItemPredicatesTest
         var expense = new BudgetItem
         {
             ProjectId = 1,
+            Kind = kind,
             State = state,
             ActualQuantity = actualQuantity,
             OccurredAt = spentAt,

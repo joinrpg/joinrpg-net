@@ -6,8 +6,8 @@ using JoinRpg.Helpers;
 namespace JoinRpg.DataModel;
 
 /// <summary>
-/// Статья бюджета проекта (ADR030, ADR033) — пока только расход. План — всегда, факт — позже (оба Actual* null,
-/// пока расход только спланирован). Согласование — состояние <see cref="State"/> плюс история в <see cref="BudgetItemApproval"/>.
+/// Статья бюджета проекта (ADR030, ADR033) — расход или прочий доход (<see cref="Kind"/>). План — всегда, факт — позже (оба Actual* null,
+/// пока статья только спланирована). Согласование — состояние <see cref="State"/> плюс история в <see cref="BudgetItemApproval"/>.
 /// </summary>
 public class BudgetItem : IProjectEntity, ICreatedUpdatedTrackedForEntity, IValidatableObject
 {
@@ -61,6 +61,9 @@ public class BudgetItem : IProjectEntity, ICreatedUpdatedTrackedForEntity, IVali
     public DateTime? OccurredAt { get; set; }
 
     public BudgetItemState State { get; set; }
+
+    /// <summary>Вид статьи (ADR033): расход или прочий доход. После создания не меняется.</summary>
+    public BudgetItemKind Kind { get; set; } = BudgetItemKind.Expense;
 
     public DateTime CreatedAt { get; set; }
     [ForeignKey(nameof(CreatedById))]

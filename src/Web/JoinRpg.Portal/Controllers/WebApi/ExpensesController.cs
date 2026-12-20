@@ -1,3 +1,4 @@
+using JoinRpg.Blazor.Client.ApiClients;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Finances;
@@ -32,7 +33,7 @@ public class ExpensesController(
     public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> List(ProjectIdentification projectId)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItems(projectId)));
+        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItems(projectId, BudgetItemKind.Expense)));
     }
 
     /// <summary>
@@ -45,7 +46,7 @@ public class ExpensesController(
     public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> My(ProjectIdentification projectId, [FromQuery] UserIdentification? masterId = null)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItemsByMaster(projectId, masterId ?? currentUserAccessor.UserIdentification)));
+        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItemsByMaster(projectId, masterId ?? currentUserAccessor.UserIdentification, BudgetItemKind.Expense)));
     }
 
     /// <summary>Может ли текущий мастер одобрять и отклонять расходы — для кнопок на странице.</summary>
@@ -59,7 +60,7 @@ public class ExpensesController(
     /// <summary>Полные пути категорий с не отклонёнными расходами и их предков — подсказки поля «Категория».</summary>
     [HttpGet]
     public async Task<ActionResult<IReadOnlyCollection<string>>> CategoryPathSuggestions(ProjectIdentification projectId)
-        => Ok(await expenseService.LoadCategoryPathSuggestions(projectId));
+        => Ok(await expenseService.LoadCategoryPathSuggestions(projectId, BudgetItemKind.Expense));
 
     /// <summary>Текущий пользователь — мастер по умолчанию в форме нового расхода.</summary>
     [HttpGet]
@@ -71,7 +72,7 @@ public class ExpensesController(
     public async Task<ActionResult> Export(ProjectIdentification projectId, string? export)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var expenses = await expenseRepository.GetBudgetItems(projectId);
+        var expenses = await expenseRepository.GetBudgetItems(projectId, BudgetItemKind.Expense);
         var exportType = ExportTypeNameParserHelper.ToExportType(export) ?? ExportType.ExcelXml;
         var masterNames = MasterNames(projectInfo);
         var items = expenses.Select(expense => new ExpenseExportItem(
@@ -93,16 +94,7 @@ public class ExpensesController(
     [HttpPost]
     public async Task<ActionResult<BudgetItemIdentification>> Create(ProjectIdentification projectId, ExpenseEditViewModel model)
     {
-        var id = await expenseService.CreateExpense(projectId, new CreateExpenseRequest(
-            model.MasterId!,
-            model.Name,
-            model.CategoryPath,
-            model.PlannedQuantity!.Value,
-            model.PlannedPrice!.Value,
-            model.SpentAt,
-            ToMarkdown(model.Description),
-            model.ActualQuantity,
-            model.ActualPrice));
+        var id = await expenseService.CreateExpense(projectId, ToFields(model));
         // Финансовый администратор одобряет свой расход молча — отдельным вызовом (отдельная транзакция)
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         if (projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManageMoney))
@@ -117,16 +109,7 @@ public class ExpensesController(
     [HttpPost]
     public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseEditViewModel model)
     {
-        var approvalReset = await expenseService.EditExpense(expenseId, new EditExpenseRequest(
-            model.MasterId!,
-            model.Name,
-            model.CategoryPath,
-            model.PlannedQuantity!.Value,
-            model.PlannedPrice!.Value,
-            model.SpentAt,
-            ToMarkdown(model.Description),
-            model.ActualQuantity,
-            model.ActualPrice));
+        var approvalReset = await expenseService.EditExpense(expenseId, ToFields(model));
         // Одобрение сброшено правкой, а редактирующий — финансовый администратор:
         // восстанавливаем одобрение отдельным вызовом (отдельная транзакция), как при создании
         if (approvalReset)
@@ -141,9 +124,9 @@ public class ExpensesController(
     }
 
     [HttpPost]
-    public async Task<ActionResult> SetActual(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseActualRequest model)
+    public async Task<ActionResult> SetActual(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, ExpenseActualDto model)
     {
-        await expenseService.SetExpenseActual(expenseId, model);
+        await expenseService.SetExpenseActual(expenseId, new BudgetItemActual(model.ActualQuantity, model.ActualPrice, model.SpentAt));
         return Ok();
     }
 
@@ -162,6 +145,18 @@ public class ExpensesController(
         await expenseService.RejectExpense(expenseId, ToMarkdown(comment?.Comment));
         return Ok();
     }
+
+    private static BudgetItemFields ToFields(ExpenseEditViewModel model)
+        => new(
+            model.MasterId!,
+            model.Name,
+            model.CategoryPath,
+            model.PlannedQuantity!.Value,
+            model.PlannedPrice!.Value,
+            model.SpentAt,
+            ToMarkdown(model.Description),
+            model.ActualQuantity,
+            model.ActualPrice);
 
     private static MarkdownString? ToMarkdown(string? markdown)
         => string.IsNullOrWhiteSpace(markdown) ? null : new MarkdownString(markdown);

@@ -22,7 +22,8 @@ internal static class BudgetItemMapper
             item.OccurredAt is { } occurredAt ? DateOnly.FromDateTime(occurredAt) : null,
             item.State,
             new UserIdentification(item.MasterId),
-            new UserIdentification(item.CreatedById));
+            new UserIdentification(item.CreatedById),
+            item.Kind);
 
     /// <summary>Маппит категорию с флагом активных расходов и полным путем от корня
     /// (по снапшоту <see cref="BudgetCategory.ParentCategoryIds"/>, как BudgetCategoryResolver).</summary>
@@ -38,5 +39,6 @@ internal static class BudgetItemMapper
                 : null,
             category.IsActive,
             hasActiveDirectExpenses,
-            FullPath: string.Join("\\", category.ParentCategoryIds.Select(id => categoryNames[id]).Append(category.Name)));
+            FullPath: string.Join("\\", category.ParentCategoryIds.Select(id => categoryNames[id]).Append(category.Name)),
+            category.Kind);
 }

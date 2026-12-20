@@ -1,7 +1,8 @@
 namespace JoinRpg.DomainTypes.Finances;
 
 /// <summary>
-/// Состояние согласования расхода (ADR030).
+/// Состояние согласования статьи бюджета (ADR030). У дохода (ADR033) согласования нет:
+/// он сразу <see cref="Approved"/>, а <see cref="Rejected"/> означает «удалён».
 /// </summary>
 public enum BudgetItemState
 {
@@ -20,7 +21,8 @@ public record BudgetCategoryBriefInfo(
 /// автодополнения поля пути и фильтра грида; пути строит клиент.
 /// </summary>
 /// <param name="HasActiveDirectExpenses">Есть ли у категории хотя бы один привязанный
-/// расход не в состоянии Rejected — по этому флагу сервис строит подсказки путей.</param>
+/// расход не в состоянии Rejected — по этому флагу сервис строит подсказки путей. Считается по
+/// статьям того же вида, что и категория (у категории доходов — по доходам).</param>
 /// <param name="FullPath">Полный путь категории от корня через «\» (например
 /// «Аренда базы\Жилые корпуса») — тот же формат, что вводится в поле «Категория».</param>
 public record BudgetCategoryInfo(
@@ -29,11 +31,13 @@ public record BudgetCategoryInfo(
     BudgetCategoryIdentification? ParentCategoryId,
     bool IsActive,
     bool HasActiveDirectExpenses,
-    string FullPath);
+    string FullPath,
+    BudgetItemKind Kind);
 
 /// <summary>
-/// Расход проекта (ADR030): план (количество × цена) и, позже, факт (количество × цена).
-/// Description — markdown. Доменный тип данных — сущность DataModel за пределы Dal не прокидывается.
+/// Статья бюджета проекта — расход (ADR030) или прочий доход (ADR033): план (количество × цена)
+/// и, позже, факт (количество × цена). Description — markdown. Доменный тип данных — сущность
+/// DataModel за пределы Dal не прокидывается.
 /// </summary>
 public record BudgetItemInfo(
     BudgetItemIdentification BudgetItemId,
@@ -47,31 +51,43 @@ public record BudgetItemInfo(
     DateOnly? OccurredAt,
     BudgetItemState State,
     UserIdentification MasterId,
-    UserIdentification CreatedById)
+    UserIdentification CreatedById,
+    BudgetItemKind Kind)
 {
     public decimal PlannedCost => BudgetItemCost.Planned(PlannedQuantity, PlannedPrice);
 
     public decimal? ActualCost => BudgetItemCost.Actual(ActualQuantity, ActualPrice);
 
     /// <summary>
-    /// Влияние расхода на «Деньги на руках» мастера: фактическая сумма, если расход одобрен,
-    /// иначе 0 (в том числе одобренный без факта и отклонённый).
+    /// Влияние статьи на «Деньги на руках» мастера — неотрицательная сумма, знак ставит место
+    /// использования (расход вычитается, доход прибавляется). У расхода — фактическая сумма, если
+    /// расход одобрен, иначе 0 (в том числе одобренный без факта и отклонённый). У дохода —
+    /// фактическая сумма (0 без факта), если доход не удалён (<see cref="BudgetItemState.Rejected"/>).
     /// </summary>
-    public decimal ActualBalanceEffect => State switch
+    public decimal ActualBalanceEffect => Kind switch
     {
-        BudgetItemState.Approved => ActualCost ?? 0,
-        _ => 0,
+        BudgetItemKind.Income => State == BudgetItemState.Rejected ? 0 : ActualCost ?? 0,
+        _ => State switch
+        {
+            BudgetItemState.Approved => ActualCost ?? 0,
+            _ => 0,
+        },
     };
 
     /// <summary>
     /// Влияние расхода на колонку «Запланировано» баланса мастера: отклонённые — 0,
     /// одобренные с фактом (уже учтены в <see cref="ActualBalanceEffect"/>) — 0,
     /// остальные (одобренные без факта, на рассмотрении) — факт, если он есть, иначе план.
+    /// У дохода — всегда 0: плана доходов в балансах мастеров нет (ADR033 §5).
     /// </summary>
-    public decimal PlannedBalanceEffect => State switch
+    public decimal PlannedBalanceEffect => Kind switch
     {
-        BudgetItemState.Rejected => 0,
-        BudgetItemState.Approved when ActualCost is not null => 0,
-        _ => ActualCost ?? PlannedCost,
+        BudgetItemKind.Income => 0,
+        _ => State switch
+        {
+            BudgetItemState.Rejected => 0,
+            BudgetItemState.Approved when ActualCost is not null => 0,
+            _ => ActualCost ?? PlannedCost,
+        },
     };
 }
