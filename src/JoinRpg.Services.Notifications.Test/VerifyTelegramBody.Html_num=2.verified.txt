@@ -1,9 +1,9 @@
 ﻿<strong>Заголовок</strong>
 
-<p>Привет!</p>
+Привет!
 
-<p>Это <strong>тело</strong> сообщения.</p>
+Это <strong>тело</strong> сообщения.
 
-<p>Подробнее: <a href="https://joinrpg.ru/1/claim/1/edit#comment42" target="_blank" rel="nofollow">комментарий</a></p>
+Подробнее: <a href="https://joinrpg.ru/1/claim/1/edit#comment42" target="_blank" rel="nofollow">комментарий</a>
 
-<p><em>Master</em></p>
+<em>Master</em>

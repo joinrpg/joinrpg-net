@@ -107,8 +107,8 @@ public class TelegramSenderJobServiceTests
         _ = await service.SendAsync(MakeMessage(skipSignature: false, new TelegramChatId(-100)), CancellationToken.None);
 
         preparer.Input.ShouldBe(
-            "<strong>Заголовок</strong>\n\n<p>Тело</p>\n\n" +
-            "<p><a href=\"https://joinrpg.ru/claim/1\" target=\"_blank\" rel=\"nofollow\">Открыть</a></p>\n\n" +
+            "<strong>Заголовок</strong>\n\n<p>Тело</p>\n" +
+            "<p><a href=\"https://joinrpg.ru/claim/1\" target=\"_blank\" rel=\"nofollow\">Открыть</a></p>\n" +
             "<p><em>Master</em></p>");
         sender.Message!.Text.ShouldBe("final");
         sender.Message.Format.ShouldBe(TelegramTextFormat.Html);
