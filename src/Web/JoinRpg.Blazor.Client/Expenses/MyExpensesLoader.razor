@@ -3,7 +3,7 @@
 @inject IExpensesClient Client
 @inject ILogger<MyExpensesLoader> Logger
 
-@* Раздел «Мои расходы» на странице «Мои деньги»: расходы текущего мастера — сводка
+@* Раздел «Мои расходы» на странице «Мои деньги»: расходы мастера страницы (не смотрящего!) — сводка
    и общий грид без колонки «Мастер». Заголовок раздела (<h3>) — в самой странице. *@
 @if (error is not null)
 {
@@ -26,6 +26,10 @@ else
     [Parameter, EditorRequired]
     public ProjectIdentification ProjectId { get; set; } = null!;
 
+    /// <summary>Мастер страницы: финансист может открыть страницу чужого мастера и должен видеть его расходы, а не свои.</summary>
+    [Parameter, EditorRequired]
+    public UserIdentification MasterId { get; set; } = null!;
+
     private IReadOnlyList<ExpenseViewModel>? expenses;
     private string? error;
 
@@ -37,11 +41,11 @@ else
     {
         try
         {
-            expenses = await Client.GetMyExpenses(ProjectId);
+            expenses = await Client.GetMyExpenses(ProjectId, MasterId);
         }
         catch (Exception exception)
         {
-            Logger.LogError(exception, "Ошибка загрузки моих расходов по проекту {ProjectId}", ProjectId);
+            Logger.LogError(exception, "Ошибка загрузки расходов мастера {MasterId} по проекту {ProjectId}", MasterId, ProjectId);
             error = "Не удалось загрузить расходы. Обновите страницу и попробуйте ещё раз.";
         }
     }

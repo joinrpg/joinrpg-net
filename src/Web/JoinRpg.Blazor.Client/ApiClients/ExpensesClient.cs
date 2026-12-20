@@ -9,8 +9,10 @@ public class ExpensesClient(HttpClient httpClient, CsrfTokenProvider csrfTokenPr
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expenses/list"))
             .ReadFromJsonOrThrowProblem<IReadOnlyList<ExpenseViewModel>>();
 
-    public async Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId)
-        => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expenses/my"))
+    public async Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
+        => await (await httpClient.GetAsync(masterId is null
+                ? $"webapi/{projectId.Value}/expenses/my"
+                : $"webapi/{projectId.Value}/expenses/my?masterId={masterId.Value}"))
             .ReadFromJsonOrThrowProblem<IReadOnlyList<ExpenseViewModel>>();
 
     public async Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)

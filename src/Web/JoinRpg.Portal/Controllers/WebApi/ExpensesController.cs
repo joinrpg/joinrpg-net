@@ -35,11 +35,17 @@ public class ExpensesController(
         return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItems(projectId)));
     }
 
+    /// <summary>
+    /// Расходы одного мастера: <paramref name="masterId"/> — мастер страницы «Мои деньги»
+    /// (<c>Finances/ByMaster/{masterId}</c>), без него — текущий пользователь.
+    /// Отдельного права на чужие расходы нет: любой мастер и так видит все расходы проекта
+    /// (<see cref="List"/>), и страницу чужого мастера открывает любой мастер.
+    /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> My(ProjectIdentification projectId)
+    public async Task<ActionResult<IReadOnlyList<ExpenseViewModel>>> My(ProjectIdentification projectId, [FromQuery] UserIdentification? masterId = null)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItemsByMaster(projectId, currentUserAccessor.UserIdentification)));
+        return Ok(ToDtos(projectInfo, await expenseRepository.GetBudgetItemsByMaster(projectId, masterId ?? currentUserAccessor.UserIdentification)));
     }
 
     /// <summary>Может ли текущий мастер одобрять и отклонять расходы — для кнопок на странице.</summary>

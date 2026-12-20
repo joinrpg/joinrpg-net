@@ -11,7 +11,8 @@ public interface IExpensesClient
 {
     Task<IReadOnlyList<ExpenseViewModel>> GetExpenses(ProjectIdentification projectId);
 
-    Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId);
+    /// <summary>Расходы мастера <paramref name="masterId"/> (мастера страницы «Мои деньги»); без него — текущего пользователя.</summary>
+    Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null);
 
     Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId);
 
