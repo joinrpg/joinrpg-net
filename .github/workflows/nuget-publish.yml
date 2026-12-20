@@ -63,6 +63,12 @@ jobs:
       - name: Restore
         run: dotnet restore ${{ steps.locate-project.outputs.PROJECT_FILENAME }}
 
+      # CHANGELOG в пакете — с разделом этой версии: записи «Не выпущено» и фрагментов changes/*/ собраны,
+      # как их соберёт PR после публикации (docs/nuget-packages.md#фрагменты-изменений). Только в рабочей копии.
+      - name: Stamp CHANGELOG for package
+        shell: pwsh
+        run: ./scripts/Stamp-Changelog.ps1 -Version $env:CALCULATED_VERSION -PublishedRef HEAD
+
       - name: Pack
         run: >-
           dotnet pack  ${{ steps.locate-project.outputs.PROJECT_FILENAME }}
@@ -149,7 +155,7 @@ jobs:
 
           $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
           $body = @"
-          Пакеты $env:VERSION опубликованы на nuget.org с коммита $env:PUBLISHED_SHA ([прогон]($run)). Перенесено то, что было на этом коммите: записи «Не выпущено» из CHANGELOG — в раздел версии, строки ``PublicAPI.Unshipped.txt`` — в ``PublicAPI.Shipped.txt``; ``CompatibilitySuppressions.xml`` удалены. Записи CHANGELOG и подавления, изменённые в master после публикации, — в предупреждениях прогона, их надо поправить руками.
+          Пакеты $env:VERSION опубликованы на nuget.org с коммита $env:PUBLISHED_SHA ([прогон]($run)). Перенесено то, что было на этом коммите: записи «Не выпущено» и фрагментов ``changes/*/CHANGELOG.md`` — в раздел версии, строки ``PublicAPI.Unshipped.txt`` (корневого и фрагментов) — в ``PublicAPI.Shipped.txt``; ``CompatibilitySuppressions.xml`` удалены, опубликованные фрагменты — тоже. Записи CHANGELOG и подавления, изменённые в master после публикации, — в предупреждениях прогона, их надо поправить руками.
 
           **CI на этом PR сам не запустится**: PR открыт встроенным токеном GitHub Actions, а на его события workflow не запускаются. Закрой PR и открой заново — проверки запустятся, после этого PR можно вливать.
 

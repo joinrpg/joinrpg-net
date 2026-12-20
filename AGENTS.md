@@ -281,11 +281,13 @@ EF-предикаты и проекции пишутся через `Expression<
 ## NuGet-пакеты
 
 Проекты с `<IsPackable>true</IsPackable>` подключаются из других репозиториев —
-[docs/nuget-packages.md](docs/nuget-packages.md). Изменение видно потребителю — запись в
-«Не выпущено» `CHANGELOG.md` пакета (что писать — [там же](docs/nuget-packages.md#changelog)).
-Ошибки RS0016/RS0017 — изменился публичный API: `pwsh scripts/Update-PublicApi.ps1`.
-Ошибки CP* при упаковке — ломающее изменение API: см.
-[Ломающее изменение](docs/nuget-packages.md#ломающее-изменение).
+[docs/nuget-packages.md](docs/nuget-packages.md). Изменение видно потребителю — запись во
+фрагмент `<пакет>/changes/<номер issue>/CHANGELOG.md`, а не в общий `CHANGELOG.md`: так
+параллельные PR не конфликтуют ([фрагменты изменений](docs/nuget-packages.md#фрагменты-изменений),
+что писать — [CHANGELOG](docs/nuget-packages.md#changelog)).
+Ошибки RS0016/RS0017 — изменился публичный API: `pwsh scripts/Update-PublicApi.ps1 -Change <номер issue>`.
+Ошибки CP* при упаковке — ломающее изменение API:
+`pwsh scripts/Update-CompatibilitySuppressions.ps1 -Project <путь к .csproj> -Change <номер issue>`, см. [Ломающее изменение](docs/nuget-packages.md#ломающее-изменение).
 Поменялся способ подключения, настройки или основные типы — обновить `README.md` пакета.
 Новый пакет — добавить в матрицу `nuget-publish.yml`.
 

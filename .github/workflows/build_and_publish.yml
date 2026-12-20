@@ -127,7 +127,8 @@ jobs:
         name: test-results-${{ github.run_attempt }}
         path: TestResults
 
-  # Изменился публичный API пакета (PublicAPI.*.txt) — в том же PR должен измениться его CHANGELOG.md.
+  # Изменился публичный API пакета (PublicAPI.*.txt, в том числе во фрагменте changes/<задача>/) — в том же
+  # PR должен измениться его CHANGELOG.md или фрагмент changes/*/CHANGELOG.md (docs/nuget-packages.md#фрагменты-изменений).
   nuget-changelog:
     name: NuGet changelog
     if: github.event_name == 'pull_request'
@@ -140,15 +141,29 @@ jobs:
       run: |
         $changed = git diff --name-only "origin/${{ github.base_ref }}...HEAD"
         if ($LASTEXITCODE -ne 0) { exit 1 }
+        # Каталог пакета: для фрагмента <пакет>/changes/<задача>/<файл> — на два уровня выше.
+        function Get-PackageDir([string] $path) {
+          $dir = Split-Path -Parent $path
+          $parent = Split-Path -Parent $dir
+          if ($parent -and (Split-Path -Leaf $parent) -eq 'changes') { return Split-Path -Parent (Split-Path -Parent $dir) }
+          return $dir
+        }
+        $changelogs = @($changed | Where-Object { $_.EndsWith('/CHANGELOG.md') } | ForEach-Object { Get-PackageDir $_ })
         $missing = $changed |
           Where-Object { $_.EndsWith('/PublicAPI.Shipped.txt') -or $_.EndsWith('/PublicAPI.Unshipped.txt') } |
-          ForEach-Object { Split-Path -Parent $_ } |
+          ForEach-Object { Get-PackageDir $_ } |
           Sort-Object -Unique |
-          Where-Object { $changed -notcontains "$_/CHANGELOG.md" }
+          Where-Object { $changelogs -notcontains $_ }
         foreach ($dir in $missing) {
-          Write-Host "::error file=$dir/CHANGELOG.md::Публичный API пакета изменился, а CHANGELOG.md — нет (docs/nuget-packages.md#changelog)"
+          Write-Host "::error file=$dir/CHANGELOG.md::Публичный API пакета изменился, а CHANGELOG — нет: добавьте фрагмент $dir/changes/<задача>/CHANGELOG.md (docs/nuget-packages.md#changelog)"
         }
         if ($missing) { exit 1 }
+
+    # Штамп на HEAD разбирает «Не выпущено» и все фрагменты так же, как после публикации; результат
+    # выбрасывается. Ошибка формата всплывает здесь, а не в прогоне публикации.
+    - name: Check CHANGELOG entries format
+      shell: pwsh
+      run: ./scripts/Stamp-Changelog.ps1 -Version 0.0.0-check -PublishedRef HEAD
 
   verify-publish:
     name: Verify publish

@@ -62,7 +62,8 @@
     </PropertyGroup>
     <ItemGroup Condition="'$(IsPackable)' == 'true' And '$(IsRoslynComponent)' != 'true'">
         <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-        <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+        <!-- Анализатор складывает все файлы с именем PublicAPI.Unshipped.txt: фрагменты changes/<задача>/ — тоже. -->
+        <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;changes/*/PublicAPI.Unshipped.txt" />
     </ItemGroup>
 
     <!--
@@ -74,6 +75,14 @@
         <EnablePackageValidation>true</EnablePackageValidation>
         <ApiCompatPermitUnnecessarySuppressions>true</ApiCompatPermitUnnecessarySuppressions>
     </PropertyGroup>
+    <!--
+    Подавления лежат в корне проекта и во фрагментах changes/<задача>/ (docs/nuget-packages.md#фрагменты-изменений).
+    Если список задан, SDK корневой файл сам не добавляет — перечисляем оба.
+    -->
+    <ItemGroup Condition="'$(IsPackable)' == 'true'">
+        <ApiCompatSuppressionFile Include="CompatibilitySuppressions.xml" Condition="Exists('$(MSBuildProjectDirectory)/CompatibilitySuppressions.xml')" />
+        <ApiCompatSuppressionFile Include="changes/*/CompatibilitySuppressions.xml" />
+    </ItemGroup>
 
     <!-- README пакета читают на nuget.org и агенты потребителя, пакет без него не собираем. -->
     <Target Name="JoinRequirePackageReadme" BeforeTargets="GenerateNuspec"

@@ -11,19 +11,33 @@ Razor-компоненты и типы с [TypedEntityId]/[TypedStringValue]. С
   в Unshipped добавляется `*REMOVED*<символ>`;
 - RS0050 (символ помечен удалённым, но есть в коде — его вернули) — `*REMOVED*<символ>` убирается.
 
+Строка ищется и убирается во всех Unshipped пакета — корневом и во фрагментах changes/*/, а новые
+строки пишутся во фрагмент задачи (-Change). Без -Change — в корневой Unshipped, как раньше; так
+параллельные PR конфликтуют в нём.
+
 Без параметров обрабатывает все проекты с <IsPackable>true</IsPackable>. Порядок работы с
 файлами — docs/nuget-packages.md.
 
 .PARAMETER Project
 Пути к .csproj. По умолчанию — все пакеты в src.
+
+.PARAMETER Change
+Имя фрагмента изменений — обычно номер issue: строки пишутся в changes/<Change>/PublicAPI.Unshipped.txt
+(docs/nuget-packages.md#фрагменты-изменений).
 #>
 param(
-    [string[]] $Project
+    [string[]] $Project,
+    [string] $Change
 )
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'PublicApiFile.ps1')
+. (Join-Path $PSScriptRoot 'ChangeFragments.ps1')
+
+if ($Change -and ($Change.Contains('/') -or $Change.Contains('\') -or $Change.StartsWith('.'))) {
+    throw "-Change — имя каталога, без пути: $Change"
+}
 
 if (-not $Project) {
     $Project = Get-ChildItem -Path (Join-Path $repoRoot 'src') -Filter *.csproj -Recurse |
@@ -93,21 +107,41 @@ foreach ($csproj in $Project) {
     }
 
     $shippedLines = Read-ApiFile $shippedPath
-    $unshippedLines = Read-ApiFile $unshippedPath
+    # Все Unshipped пакета: строку, объявленную в любом из них, анализатор считает объявленной.
+    $unshipped = [ordered]@{ $unshippedPath = Read-ApiFile $unshippedPath }
+    foreach ($fragment in Get-ChangeFragments $dir 'PublicAPI.Unshipped.txt') { $unshipped[$fragment] = Read-ApiFile $fragment }
+    $targetPath = $unshippedPath
+    if ($Change) {
+        $targetPath = Join-Path (Join-Path (Join-Path $dir $changesDirName) $Change) 'PublicAPI.Unshipped.txt'
+        if (-not $unshipped.Contains($targetPath)) { $unshipped[$targetPath] = [System.Collections.Generic.List[string]]::new() }
+    }
+    $target = $unshipped[$targetPath]
+    function Remove-FromUnshipped([string] $line) {
+        $found = $false
+        foreach ($lines in $unshipped.Values) { if ($lines.Remove($line)) { $found = $true } }
+        return $found
+    }
 
     foreach ($symbol in $removed) {
-        if ($unshippedLines.Remove($symbol)) { continue }
-        if ($shippedLines.Contains($symbol)) { $unshippedLines.Add("*REMOVED*$symbol") }
+        if (Remove-FromUnshipped $symbol) { continue }
+        if ($shippedLines.Contains($symbol)) { $target.Add("*REMOVED*$symbol") }
     }
-    foreach ($symbol in $restored) { [void] $unshippedLines.Remove("*REMOVED*$symbol") }
+    foreach ($symbol in $restored) { [void] (Remove-FromUnshipped "*REMOVED*$symbol") }
     foreach ($symbol in $added) {
         # Символ вернули после удаления — снимаем отметку об удалении.
-        if ($unshippedLines.Remove("*REMOVED*$symbol")) { continue }
-        $unshippedLines.Add($symbol)
+        if (Remove-FromUnshipped "*REMOVED*$symbol") { continue }
+        $target.Add($symbol)
     }
 
     Write-ApiFile $shippedPath $shippedLines
-    Write-ApiFile $unshippedPath $unshippedLines
+    foreach ($path in $unshipped.Keys) {
+        if ($path -ne $unshippedPath -and $unshipped[$path].Count -eq 0) {
+            Remove-ChangeFragment $path
+            continue
+        }
+        New-Item -ItemType Directory -Force (Split-Path -Parent $path) | Out-Null
+        Write-ApiFile $path $unshipped[$path]
+    }
     Write-Host "   добавлено $($added.Count), убрано $($removed.Count), возвращено $($restored.Count)"
 }
 
