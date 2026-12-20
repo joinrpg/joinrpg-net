@@ -16,9 +16,14 @@ public class MyExpensesLoaderTest : BunitContext
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
+    // Мастер страницы «Мои деньги» — не обязательно тот, кто её смотрит.
+    private static readonly UserIdentification PageMasterId = new(42);
+
+    private readonly FakeExpensesClient client = new(Expenses);
+
     public MyExpensesLoaderTest()
     {
-        Services.AddSingleton<IExpensesClient>(new FakeExpensesClient(Expenses));
+        Services.AddSingleton<IExpensesClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -26,7 +31,7 @@ public class MyExpensesLoaderTest : BunitContext
     [Fact]
     public void TotalsExcludeRejectedAndApprovedCountsPlannedCost()
     {
-        var cut = Render<MyExpensesLoader>(p => p.Add(x => x.ProjectId, ProjectId));
+        var cut = Render<MyExpensesLoader>(p => p.Add(x => x.ProjectId, ProjectId).Add(x => x.MasterId, PageMasterId));
 
         // 2×1500 + 10×100 = 4000; Rejected (5×1000) не учитывается ни в одной сумме.
         cut.Markup.ShouldContain("Запланировано:");
@@ -37,11 +42,19 @@ public class MyExpensesLoaderTest : BunitContext
     [Fact]
     public void MasterColumnHidden()
     {
-        var cut = Render<MyExpensesLoader>(p => p.Add(x => x.ProjectId, ProjectId));
+        var cut = Render<MyExpensesLoader>(p => p.Add(x => x.ProjectId, ProjectId).Add(x => x.MasterId, PageMasterId));
 
         cut.FindAll("th").ShouldNotContain(header => header.TextContent.Trim() == "Мастер");
         cut.Markup.ShouldNotContain("Иван Мастеров");
         cut.Markup.ShouldContain("Аренда зала");
+    }
+
+    [Fact]
+    public void LoadsExpensesOfPageMasterNotViewer()
+    {
+        _ = Render<MyExpensesLoader>(p => p.Add(x => x.ProjectId, ProjectId).Add(x => x.MasterId, PageMasterId));
+
+        client.RequestedMasterId.ShouldBe(PageMasterId);
     }
 
     private static readonly ExpenseViewModel[] Expenses =
@@ -86,8 +99,14 @@ public class MyExpensesLoaderTest : BunitContext
 
     private sealed class FakeExpensesClient(ExpenseViewModel[] myExpenses) : IExpensesClient
     {
-        public Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId)
-            => Task.FromResult<IReadOnlyList<ExpenseViewModel>>(myExpenses);
+        /// <summary>Мастер, чьи расходы запросил остров; null — «текущего пользователя».</summary>
+        public UserIdentification? RequestedMasterId { get; private set; }
+
+        public Task<IReadOnlyList<ExpenseViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
+        {
+            RequestedMasterId = masterId;
+            return Task.FromResult<IReadOnlyList<ExpenseViewModel>>(myExpenses);
+        }
 
         public Task<IReadOnlyList<ExpenseViewModel>> GetExpenses(ProjectIdentification projectId)
             => throw new NotSupportedException();

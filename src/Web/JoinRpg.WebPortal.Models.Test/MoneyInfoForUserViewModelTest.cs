@@ -44,6 +44,9 @@ public class MoneyInfoForUserViewModelTest
             CreatedById: new UserIdentification(masterUserId));
 
     private MoneyInfoForUserViewModel BuildViewModel(params BudgetItemInfo[] expenses)
+        => BuildViewModel(new FakeCurrentUserAccessor(), expenses);
+
+    private MoneyInfoForUserViewModel BuildViewModel(ICurrentUserAccessor currentUser, params BudgetItemInfo[] expenses)
         => new(
             transfers: [],
             mock.MasterInfo,
@@ -51,7 +54,7 @@ public class MoneyInfoForUserViewModelTest
             operations: [],
             operationsData: new FinOperationListData(new Dictionary<ClaimIdentification, ClaimWithPlayer>(), new Dictionary<UserIdentification, UserInfoHeader>()),
             payments: [],
-            currentUserId: new FakeCurrentUserAccessor(),
+            currentUserId: currentUser,
             projectInfo: mock.ProjectInfo,
             cardBuilder: new UserProfileDetailsBuilder(new FakeAvatarUriResolver()),
             expenses);
@@ -75,6 +78,25 @@ public class MoneyInfoForUserViewModelTest
         viewModel.Balance.ExpensesBalance.ShouldBe(0);
         viewModel.Balance.Total.ShouldBe(0);
         viewModel.Balance.AnythingEverHappens().ShouldBeFalse();
+    }
+
+    [Fact]
+    public void MasterId_IsPageMasterNotViewer()
+    {
+        var viewer = mock.CreateMaster();
+
+        var viewModel = BuildViewModel(new JoinRpg.DataModel.Mocks.Fakes.FakeCurrentUserAccessor(viewer.UserId));
+
+        viewModel.MasterId.ShouldBe(new UserIdentification(mock.Master.UserId));
+        viewModel.IsOwnPage.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void IsOwnPage_WhenMasterViewsOwnPage()
+    {
+        var viewModel = BuildViewModel(new JoinRpg.DataModel.Mocks.Fakes.FakeCurrentUserAccessor(mock.Master.UserId));
+
+        viewModel.IsOwnPage.ShouldBeTrue();
     }
 
     private class FakeUriService : IUriService

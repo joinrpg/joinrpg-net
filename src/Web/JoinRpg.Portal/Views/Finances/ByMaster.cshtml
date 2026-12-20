@@ -25,9 +25,10 @@
 
 @await Html.PartialAsync("_Operations", Model.Operations.Items)
 
-<h3>Мои расходы</h3>
+<h3>@(Model.IsOwnPage ? "Мои расходы" : "Расходы мастера")</h3>
 
 <component type="typeof(JoinRpg.Blazor.Client.Expenses.MyExpensesLoader)"
            render-mode="WebAssembly"
-           param-ProjectId="@(new ProjectIdentification(Model.ProjectId))" />
+           param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
+           param-MasterId="@Model.MasterId" />
 

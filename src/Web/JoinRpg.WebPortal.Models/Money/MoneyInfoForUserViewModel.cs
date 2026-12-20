@@ -20,6 +20,12 @@ public class MoneyInfoForUserViewModel(IReadOnlyCollection<MoneyTransfer> transf
 {
     public UserProfileDetailsViewModel UserDetails { get; } = cardBuilder.Build(master, projectInfo, currentUserId.UserIdentificationOrDefault, currentUserId.IsAdmin);
     public int ProjectId { get; } = projectInfo.ProjectId;
+
+    /// <summary>Мастер страницы — его статьи показывают острова раздела, а не статьи смотрящего.</summary>
+    public UserIdentification MasterId { get; } = master.UserId;
+
+    /// <summary>Мастер смотрит свою страницу («Мои расходы»), а не чужую («Расходы мастера»).</summary>
+    public bool IsOwnPage { get; } = master.UserId == currentUserId.UserIdentificationOrDefault;
     public IReadOnlyCollection<MoneyTransferListItemViewModel> Transfers { get; } = transfers
             .OrderBy(f => f.Id)
             .Select(f => new MoneyTransferListItemViewModel(f, currentUserId, projectInfo)).ToArray();

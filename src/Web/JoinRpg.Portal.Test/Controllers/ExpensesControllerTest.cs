@@ -82,6 +82,19 @@ public class ExpensesControllerTest
     }
 
     [Fact]
+    public async Task MyWithMasterIdLoadsExpensesOfThatMasterNotCurrentUser()
+    {
+        // Страница Finances/ByMaster/{masterId}: финансист смотрит чужого мастера — нужны расходы мастера страницы.
+        var pageMaster = new UserIdentification(77);
+        var repository = new FakeBudgetItemRepository();
+        var controller = CreateController(repository, currentUserId: MasterId);
+
+        _ = await controller.My(ProjectId, pageMaster);
+
+        repository.ByMaster.ShouldBe(pageMaster);
+    }
+
+    [Fact]
     public async Task CreatePassesFormToService()
     {
         var service = new FakeExpenseService();
