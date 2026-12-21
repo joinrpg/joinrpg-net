@@ -23,9 +23,22 @@ public class AccountRegistrationService(
     {
         var trimmedEmail = email.Trim();
 
+        // Проверка адреса — после поиска: если форму обошли, владельцу старого адреса, не проходящего
+        // проверку ниже, честнее сказать «уже зарегистрирован», чем «некорректный email»
         if (await userManager.FindByNameAsync(trimmedEmail) is not null)
         {
             return new RegistrationResult.AlreadyRegistered(trimmedEmail);
+        }
+
+        // Форма проверяет то же самое, но на клиента не полагаемся: адрес вроде user.@example.com
+        // Identity пропустит, а почтовый сервис отвергнет — письмо подтверждения не уйдёт (#4936).
+        if (!Email.IsWellFormed(trimmedEmail))
+        {
+            return new RegistrationResult.Failed(IdentityResult.Failed(new IdentityError
+            {
+                Code = nameof(IdentityErrorDescriber.InvalidEmail),
+                Description = "Некорректный email",
+            }));
         }
 
         var user = new JoinIdentityUser { UserName = trimmedEmail };

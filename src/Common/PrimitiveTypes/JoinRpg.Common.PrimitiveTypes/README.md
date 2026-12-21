@@ -34,6 +34,10 @@ UserIdentification? maybe = UserIdentification.FromOptional(nullableInt);  // nu
 `Email.MaxLength`), у `Email` — ещё наличие `@`. Неверная строка даёт `ArgumentException`.
 `new Email(...)` значение не проверяет.
 
+Эта проверка намеренно лояльна: в базе есть старые адреса, и чтение их владельцев не должно
+падать. Перед сохранением нового адреса (регистрация, смена email) его проверяют строже —
+`Email.IsWellFormed(value)`: dot-atom по RFC 5322 и ASCII-домен. Такой адрес принимает почтовый сервис.
+
 ```csharp
 Email email = "user@example.com";                    // неявно из string, с проверкой
 Email? optional = Email.FromOptional(input);         // пустая строка или пробелы → null

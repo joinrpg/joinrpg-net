@@ -51,7 +51,8 @@ public class LoginViewModel
 public class RegisterViewModel
 {
     [Required(ErrorMessage = "Поле Email обязательно для заполнения")]
-    [EmailAddress]
+    [EmailAddress] // Клиентская проверка в MVC; строгая — WellFormedEmail на сервере
+    [JoinRpg.Common.WebComponents.WellFormedEmail]
     [Display(Name = "Email")]
     public string Email { get; set; }
 

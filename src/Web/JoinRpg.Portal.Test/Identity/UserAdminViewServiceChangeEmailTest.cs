@@ -14,6 +14,7 @@ namespace JoinRpg.Portal.Test.Identity;
 public class UserAdminViewServiceChangeEmailTest
 {
     private const string OtherUserEmail = "other@example.com";
+    private const string InvalidEmailMessage = "Недопустимый email: можно использовать латинские буквы, цифры и символы - . _ @ +, точка не может стоять в начале или в конце имени и идти две подряд, после @ нужен домен вида example.com";
 
     [Fact]
     public async Task ValidEmail_IsSaved()
@@ -57,7 +58,22 @@ public class UserAdminViewServiceChangeEmailTest
         var exception = await Should.ThrowAsync<UserAdminActionRefusedException>(
             service.ChangeEmail(new UserIdentification(store.User.Id), "игрок@example.com"));
 
-        exception.Message.ShouldBe("Недопустимый email: можно использовать латинские буквы, цифры и символы - . _ @ +");
+        exception.Message.ShouldBe(InvalidEmailMessage);
+        store.UpdateCount.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData("new.player.@example.com")] // точка перед @ — такой адрес отвергает почтовый сервис (#4936)
+    [InlineData("new..player@example.com")]
+    [InlineData("new-player@localhost")]
+    public async Task AddressRejectedByMailService_IsRefusedWithReadableMessage(string newEmail)
+    {
+        var (service, store) = Create();
+
+        var exception = await Should.ThrowAsync<UserAdminActionRefusedException>(
+            service.ChangeEmail(new UserIdentification(store.User.Id), newEmail));
+
+        exception.Message.ShouldBe(InvalidEmailMessage);
         store.UpdateCount.ShouldBe(0);
     }
 
