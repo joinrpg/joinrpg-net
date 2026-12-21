@@ -1,0 +1,52 @@
+@*
+    Ссылка на раздел справки docs.joinrpg.ru: иконка «справка» и, если задан Label, текст.
+    Адрес собирается из пути Link внутри docs.joinrpg.ru — передаётся путь, а не полный адрес.
+    Без Label ссылка — одна иконка: подсказку и имя для экранного диктора задаёт Title,
+    без него имя — «Справка».
+
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+@* aria-label — до AdditionalAttributes, чтобы переданный снаружи aria-label его заменял *@
+<a aria-label="@AriaLabel" @attributes="AdditionalAttributes" class="@RootClass" href="https://docs.joinrpg.ru/@Link"><JoinIcon Icon="JoinIconType.Help" Title="@Title" />@if (!string.IsNullOrEmpty(Label))
+{
+    @* Отступ от иконки — margin, а не &nbsp;: пробел внутри ссылки подчёркивается. *@
+    <span class="join-help-link__text">@Label</span>
+}</a>
+
+@code
+{
+    /// <summary>
+    /// Путь к странице внутри docs.joinrpg.ru, например <c>fields/settings_for_role_list.html</c>
+    /// или <c>recovery-2026.html#for-players</c>. Пустая строка — главная страница справки.
+    /// </summary>
+    [Parameter, EditorRequired] public string Link { get; set; } = null!;
+
+    /// <summary>Текст ссылки рядом с иконкой. Если не задан, ссылка — одна иконка.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>
+    /// Подсказка на иконке. У ссылки из одной иконки — ещё и её имя для экранного диктора
+    /// (вместо «Справка» по умолчанию).
+    /// </summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>
+    /// Прочие html-атрибуты ссылки <c>&lt;a&gt;</c>: <c>class</c> дописывается к собственному,
+    /// <c>aria-label</c> заменяет имя по умолчанию, <c>href</c> не переопределяется — адрес задаёт <see cref="Link"/>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? AriaLabel => !string.IsNullOrEmpty(Label) ? null
+        : string.IsNullOrWhiteSpace(Title) ? "Справка" : Title;
+
+    private string RootClass
+    {
+        get
+        {
+            var extra = AdditionalAttributes?.GetValueOrDefault("class")?.ToString();
+            return string.IsNullOrWhiteSpace(extra) ? "join-help-link" : "join-help-link " + extra;
+        }
+    }
+}
