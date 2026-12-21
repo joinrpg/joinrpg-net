@@ -64,21 +64,21 @@ public class ClaimButtonsGroupSizeTest
         var cut = ctx.Render<JoinButtonGroup>(p => p
             .Add(x => x.Size, SizeStyleEnum.Small)
             .AddChildContent(Button(name, size)));
-        return (cut.Find(".join-btn").GetAttribute("class") ?? "").Split(' ');
+        return (cut.Find(".join-button").GetAttribute("class") ?? "").Split(' ');
     }
 
     [Theory]
     [MemberData(nameof(Buttons))]
     public void WithoutOwnSize_TakesGroupSize(string name)
-        => RenderInGroup(name, size: null).ShouldContain("join-btn--sm");
+        => RenderInGroup(name, size: null).ShouldContain("join-button--sm");
 
     [Theory]
     [MemberData(nameof(Buttons))]
     public void OwnSize_WinsOverGroup(string name)
     {
         var classes = RenderInGroup(name, SizeStyleEnum.Large);
-        classes.ShouldContain("join-btn--lg");
-        classes.ShouldNotContain("join-btn--sm");
+        classes.ShouldContain("join-button--lg");
+        classes.ShouldNotContain("join-button--sm");
     }
 
     [Theory]
@@ -88,7 +88,7 @@ public class ClaimButtonsGroupSizeTest
         using var ctx = CreateContext();
         var cut = ctx.Render(Button(name, size: null));
 
-        cut.Find(".join-btn").ClassList.ShouldAllBe(c => c != "join-btn--sm" && c != "join-btn--lg" && c != "join-btn--xs");
+        cut.Find(".join-button").ClassList.ShouldAllBe(c => c != "join-button--sm" && c != "join-button--lg" && c != "join-button--xs");
     }
 
     private sealed class FakeClaimUriLocator : IUriLocator<ClaimIdentification>

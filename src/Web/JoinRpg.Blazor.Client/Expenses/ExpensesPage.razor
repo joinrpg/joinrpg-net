@@ -29,7 +29,7 @@ else
     <p>
         <JoinButtonGroup>
             <JoinButton Preset="ButtonPreset.Add" Label="Новый расход" AutoProgress="false" OnClick="@StartCreate" />
-            <JoinButton Link="@($"/webapi/{ProjectId.Value}/expenses/export?export=xlsx")" Preset="ButtonPreset.Download" Label="Скачать Excel" />
+            <JoinButton Href="@($"/webapi/{ProjectId.Value}/expenses/export?export=xlsx")" Preset="ButtonPreset.Download" Label="Скачать Excel" />
         </JoinButtonGroup>
     </p>
     <ExpenseEditDialog @ref="editDialog" ProjectId="ProjectId" CategorySuggestions="categorySuggestions" @bind-AddAnother="addAnother" />
@@ -50,16 +50,16 @@ else
                     }
                     @if (CanDecide(expense))
                     {
-                        <JoinButton Label="Одобрить" Style="VariationStyleEnum.Success"
+                        <JoinButton Label="Одобрить" Variation="VariationStyleEnum.Success"
                                     AutoConfirm="true" AutoConfirmMessage="@($"Одобрить расход «{expense.Name}»?")"
                                     OnClick="@(args => Decide(args, expense, Client.ApproveExpense))" />
-                        <JoinButton Label="Отклонить" Style="VariationStyleEnum.Danger"
+                        <JoinButton Label="Отклонить" Variation="VariationStyleEnum.Danger"
                                     AutoConfirm="true" AutoConfirmMessage="@($"Отклонить расход «{expense.Name}»?")"
                                     OnClick="@(args => Decide(args, expense, Client.RejectExpense))" />
                     }
                     @if (CanDeclineApproved(expense))
                     {
-                        <JoinButton Label="Отклонить" Style="VariationStyleEnum.Danger"
+                        <JoinButton Label="Отклонить" Variation="VariationStyleEnum.Danger"
                                     AutoConfirm="true" AutoConfirmMessage="@($"Отклонить расход «{expense.Name}»?")"
                                     OnClick="@(args => Decide(args, expense, Client.RejectExpense))" />
                     }

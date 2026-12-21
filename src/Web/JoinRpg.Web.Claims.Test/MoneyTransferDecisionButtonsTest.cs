@@ -2,6 +2,7 @@ using Bunit.TestDoubles;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.Claims.Finance;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -24,6 +25,7 @@ public class MoneyTransferDecisionButtonsTest : BunitContext
         var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private IRenderedComponent<MoneyTransferDecisionButtons> RenderButtons()

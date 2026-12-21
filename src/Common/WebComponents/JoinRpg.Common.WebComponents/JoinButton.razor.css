@@ -8,16 +8,16 @@
  * Свойства, которые Bootstrap задаёт глобально (box-sizing, наследование шрифта кнопкой,
  * сброс margin), заданы здесь явно: кнопка должна выглядеть одинаково и без Bootstrap.
  */
-.join-btn {
-    --join-btn-color: var(--join-variation-default-color);
-    --join-btn-bg: var(--join-variation-default-bg);
-    --join-btn-border: var(--join-variation-default-border);
-    --join-btn-focus-bg: var(--join-variation-default-focus-bg);
-    --join-btn-focus-border: var(--join-variation-default-focus-border);
-    --join-btn-hover-bg: var(--join-variation-default-hover-bg);
-    --join-btn-hover-border: var(--join-variation-default-hover-border);
-    --join-btn-active-hover-bg: var(--join-variation-default-active-hover-bg);
-    --join-btn-active-hover-border: var(--join-variation-default-active-hover-border);
+.join-button {
+    --join-button-color: var(--join-variation-default-color);
+    --join-button-bg: var(--join-variation-default-bg);
+    --join-button-border: var(--join-variation-default-border);
+    --join-button-focus-bg: var(--join-variation-default-focus-bg);
+    --join-button-focus-border: var(--join-variation-default-focus-border);
+    --join-button-hover-bg: var(--join-variation-default-hover-bg);
+    --join-button-hover-border: var(--join-variation-default-hover-border);
+    --join-button-active-hover-bg: var(--join-variation-default-active-hover-bg);
+    --join-button-active-hover-border: var(--join-variation-default-active-hover-border);
 
     box-sizing: border-box;
     display: inline-block;
@@ -31,142 +31,147 @@
     touch-action: manipulation;
     cursor: pointer;
     background-image: none;
-    border: 1px solid var(--join-btn-border);
+    border: 1px solid var(--join-button-border);
     padding: 6px 12px;
     font-size: 14px;
     line-height: 1.42857143;
     border-radius: 4px;
     -webkit-user-select: none;
     user-select: none;
-    color: var(--join-btn-color);
-    background-color: var(--join-btn-bg);
+    color: var(--join-button-color);
+    background-color: var(--join-button-bg);
     text-decoration: none;
 }
 
-.join-btn:focus {
+.join-button:focus {
     outline: 5px auto -webkit-focus-ring-color;
     outline-offset: -2px;
-    color: var(--join-btn-color);
-    background-color: var(--join-btn-focus-bg);
-    border-color: var(--join-btn-focus-border);
+    color: var(--join-button-color);
+    background-color: var(--join-button-focus-bg);
+    border-color: var(--join-button-focus-border);
     text-decoration: none;
 }
 
-.join-btn:hover {
-    color: var(--join-btn-color);
-    background-color: var(--join-btn-hover-bg);
-    border-color: var(--join-btn-hover-border);
+.join-button:hover {
+    color: var(--join-button-color);
+    background-color: var(--join-button-hover-bg);
+    border-color: var(--join-button-hover-border);
     text-decoration: none;
 }
 
-.join-btn:active {
+.join-button:active {
     outline: 0;
-    background-color: var(--join-btn-hover-bg);
-    border-color: var(--join-btn-hover-border);
-    box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    background-color: var(--join-button-hover-bg);
+    border-color: var(--join-button-hover-border);
+    box-shadow: var(--join-shadow-inset);
 }
 
-.join-btn:active:hover,
-.join-btn:active:focus {
-    background-color: var(--join-btn-active-hover-bg);
-    border-color: var(--join-btn-active-hover-border);
+.join-button:active:hover,
+.join-button:active:focus {
+    background-color: var(--join-button-active-hover-bg);
+    border-color: var(--join-button-active-hover-border);
 }
 
-.join-btn:active:focus {
+.join-button:active:focus {
     outline: 5px auto -webkit-focus-ring-color;
     outline-offset: -2px;
 }
 
-.join-btn[disabled],
-.join-btn[disabled]:hover,
-.join-btn[disabled]:focus,
-.join-btn[disabled]:active {
+.join-button[disabled],
+.join-button[disabled]:hover,
+.join-button[disabled]:focus,
+.join-button[disabled]:active,
+.join-button[aria-disabled="true"],
+.join-button[aria-disabled="true"]:hover,
+.join-button[aria-disabled="true"]:focus,
+.join-button[aria-disabled="true"]:active {
     cursor: not-allowed;
     opacity: 0.65;
     box-shadow: none;
-    background-color: var(--join-btn-bg);
-    border-color: var(--join-btn-border);
+    background-color: var(--join-button-bg);
+    border-color: var(--join-button-border);
 }
 
-a.join-btn[disabled] {
+/* Неактивная ссылка выводится без href с aria-disabled="true": гасим и наведение, и курсор-руку. */
+.join-button[aria-disabled="true"] {
     pointer-events: none;
 }
 
-.join-btn--primary {
-    --join-btn-color: var(--join-variation-primary-color);
-    --join-btn-bg: var(--join-variation-primary-bg);
-    --join-btn-border: var(--join-variation-primary-border);
-    --join-btn-focus-bg: var(--join-variation-primary-focus-bg);
-    --join-btn-focus-border: var(--join-variation-primary-focus-border);
-    --join-btn-hover-bg: var(--join-variation-primary-hover-bg);
-    --join-btn-hover-border: var(--join-variation-primary-hover-border);
-    --join-btn-active-hover-bg: var(--join-variation-primary-active-hover-bg);
-    --join-btn-active-hover-border: var(--join-variation-primary-active-hover-border);
+.join-button--primary {
+    --join-button-color: var(--join-variation-primary-color);
+    --join-button-bg: var(--join-variation-primary-bg);
+    --join-button-border: var(--join-variation-primary-border);
+    --join-button-focus-bg: var(--join-variation-primary-focus-bg);
+    --join-button-focus-border: var(--join-variation-primary-focus-border);
+    --join-button-hover-bg: var(--join-variation-primary-hover-bg);
+    --join-button-hover-border: var(--join-variation-primary-hover-border);
+    --join-button-active-hover-bg: var(--join-variation-primary-active-hover-bg);
+    --join-button-active-hover-border: var(--join-variation-primary-active-hover-border);
 }
 
-.join-btn--success {
-    --join-btn-color: var(--join-variation-success-color);
-    --join-btn-bg: var(--join-variation-success-bg);
-    --join-btn-border: var(--join-variation-success-border);
-    --join-btn-focus-bg: var(--join-variation-success-focus-bg);
-    --join-btn-focus-border: var(--join-variation-success-focus-border);
-    --join-btn-hover-bg: var(--join-variation-success-hover-bg);
-    --join-btn-hover-border: var(--join-variation-success-hover-border);
-    --join-btn-active-hover-bg: var(--join-variation-success-active-hover-bg);
-    --join-btn-active-hover-border: var(--join-variation-success-active-hover-border);
+.join-button--success {
+    --join-button-color: var(--join-variation-success-color);
+    --join-button-bg: var(--join-variation-success-bg);
+    --join-button-border: var(--join-variation-success-border);
+    --join-button-focus-bg: var(--join-variation-success-focus-bg);
+    --join-button-focus-border: var(--join-variation-success-focus-border);
+    --join-button-hover-bg: var(--join-variation-success-hover-bg);
+    --join-button-hover-border: var(--join-variation-success-hover-border);
+    --join-button-active-hover-bg: var(--join-variation-success-active-hover-bg);
+    --join-button-active-hover-border: var(--join-variation-success-active-hover-border);
 }
 
-.join-btn--info {
-    --join-btn-color: var(--join-variation-info-color);
-    --join-btn-bg: var(--join-variation-info-bg);
-    --join-btn-border: var(--join-variation-info-border);
-    --join-btn-focus-bg: var(--join-variation-info-focus-bg);
-    --join-btn-focus-border: var(--join-variation-info-focus-border);
-    --join-btn-hover-bg: var(--join-variation-info-hover-bg);
-    --join-btn-hover-border: var(--join-variation-info-hover-border);
-    --join-btn-active-hover-bg: var(--join-variation-info-active-hover-bg);
-    --join-btn-active-hover-border: var(--join-variation-info-active-hover-border);
+.join-button--info {
+    --join-button-color: var(--join-variation-info-color);
+    --join-button-bg: var(--join-variation-info-bg);
+    --join-button-border: var(--join-variation-info-border);
+    --join-button-focus-bg: var(--join-variation-info-focus-bg);
+    --join-button-focus-border: var(--join-variation-info-focus-border);
+    --join-button-hover-bg: var(--join-variation-info-hover-bg);
+    --join-button-hover-border: var(--join-variation-info-hover-border);
+    --join-button-active-hover-bg: var(--join-variation-info-active-hover-bg);
+    --join-button-active-hover-border: var(--join-variation-info-active-hover-border);
 }
 
-.join-btn--warning {
-    --join-btn-color: var(--join-variation-warning-color);
-    --join-btn-bg: var(--join-variation-warning-bg);
-    --join-btn-border: var(--join-variation-warning-border);
-    --join-btn-focus-bg: var(--join-variation-warning-focus-bg);
-    --join-btn-focus-border: var(--join-variation-warning-focus-border);
-    --join-btn-hover-bg: var(--join-variation-warning-hover-bg);
-    --join-btn-hover-border: var(--join-variation-warning-hover-border);
-    --join-btn-active-hover-bg: var(--join-variation-warning-active-hover-bg);
-    --join-btn-active-hover-border: var(--join-variation-warning-active-hover-border);
+.join-button--warning {
+    --join-button-color: var(--join-variation-warning-color);
+    --join-button-bg: var(--join-variation-warning-bg);
+    --join-button-border: var(--join-variation-warning-border);
+    --join-button-focus-bg: var(--join-variation-warning-focus-bg);
+    --join-button-focus-border: var(--join-variation-warning-focus-border);
+    --join-button-hover-bg: var(--join-variation-warning-hover-bg);
+    --join-button-hover-border: var(--join-variation-warning-hover-border);
+    --join-button-active-hover-bg: var(--join-variation-warning-active-hover-bg);
+    --join-button-active-hover-border: var(--join-variation-warning-active-hover-border);
 }
 
-.join-btn--danger {
-    --join-btn-color: var(--join-variation-danger-color);
-    --join-btn-bg: var(--join-variation-danger-bg);
-    --join-btn-border: var(--join-variation-danger-border);
-    --join-btn-focus-bg: var(--join-variation-danger-focus-bg);
-    --join-btn-focus-border: var(--join-variation-danger-focus-border);
-    --join-btn-hover-bg: var(--join-variation-danger-hover-bg);
-    --join-btn-hover-border: var(--join-variation-danger-hover-border);
-    --join-btn-active-hover-bg: var(--join-variation-danger-active-hover-bg);
-    --join-btn-active-hover-border: var(--join-variation-danger-active-hover-border);
+.join-button--danger {
+    --join-button-color: var(--join-variation-danger-color);
+    --join-button-bg: var(--join-variation-danger-bg);
+    --join-button-border: var(--join-variation-danger-border);
+    --join-button-focus-bg: var(--join-variation-danger-focus-bg);
+    --join-button-focus-border: var(--join-variation-danger-focus-border);
+    --join-button-hover-bg: var(--join-variation-danger-hover-bg);
+    --join-button-hover-border: var(--join-variation-danger-hover-border);
+    --join-button-active-hover-bg: var(--join-variation-danger-active-hover-bg);
+    --join-button-active-hover-border: var(--join-variation-danger-active-hover-border);
 }
 
-.join-btn--lg {
+.join-button--lg {
     padding: 10px 16px;
     font-size: 18px;
     line-height: 1.3333333;
     border-radius: 6px;
 }
 
-.join-btn--sm {
+.join-button--sm {
     padding: 5px 10px;
     font-size: 12px;
     line-height: 1.5;
     border-radius: 3px;
 }
 
-.join-btn--xs {
+.join-button--xs {
     padding: 1px 5px;
     font-size: 12px;
     line-height: 1.5;

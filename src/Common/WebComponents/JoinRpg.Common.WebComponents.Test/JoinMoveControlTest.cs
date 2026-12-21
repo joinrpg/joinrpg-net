@@ -164,7 +164,7 @@ public class JoinMoveControlTest
         var buttons = MoveButtonClasses(RenderInGroup(ctx, skipGroup: true, size: null));
 
         buttons.Length.ShouldBe(3);
-        buttons.ShouldAllBe(c => c.Contains("join-btn--sm"));
+        buttons.ShouldAllBe(c => c.Contains("join-button--sm"));
     }
 
     [Fact]
@@ -174,6 +174,6 @@ public class JoinMoveControlTest
         var buttons = MoveButtonClasses(RenderInGroup(ctx, skipGroup: true, size: SizeStyleEnum.ExtraSmall));
 
         buttons.Length.ShouldBe(3);
-        buttons.ShouldAllBe(c => c.Contains("join-btn--xs") && !c.Contains("join-btn--sm"));
+        buttons.ShouldAllBe(c => c.Contains("join-button--xs") && !c.Contains("join-button--sm"));
     }
 }

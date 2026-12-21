@@ -3,6 +3,7 @@ using Bunit;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Web.AdminTools.PscbPayments;
 using JoinRpg.XGameApi.Contract.Pscb;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -32,6 +33,7 @@ public class PscbPaymentsPanelTest : BunitContext
         var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private static PscbPaymentListRow Row(PscbPaymentMatchState? matchState, string orderId, string? blockReason = null)

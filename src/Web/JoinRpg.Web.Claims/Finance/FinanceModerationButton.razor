@@ -9,7 +9,7 @@
 @inject ILogger<FinanceModerationButton> Logger
 
 <JoinButton Label="Подтвердить / отклонить…"
-            Style="VariationStyleEnum.Warning"
+            Variation="VariationStyleEnum.Warning"
             Size="@Size"
             AutoProgress="false"
             OnClick="OpenDialog" />
@@ -55,7 +55,7 @@
         @* Стили футера JoinDialog — scoped и на эту разметку не действуют; перенос нужен на узком экране *@
         <div style="display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: flex-end; flex: 1 1 auto; min-width: 0;">
         <JoinButton Preset="ButtonPreset.Cancel" AutoProgress="false" Disabled="@inProgress" OnClick="CloseDialog" />
-        <JoinButton Label="@SubmitLabel" Icon="@SubmitIcon" Style="@SubmitStyle" AutoProgress="false"
+        <JoinButton Label="@SubmitLabel" Icon="@SubmitIcon" Variation="@SubmitStyle" AutoProgress="false"
                     InProgress="@inProgress" Disabled="@inProgress" OnClick="Submit" />
         </div>
     </FooterContent>

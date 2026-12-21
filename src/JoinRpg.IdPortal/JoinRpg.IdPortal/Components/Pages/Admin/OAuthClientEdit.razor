@@ -15,7 +15,7 @@
     @if (notFound)
     {
         <JoinAlert Variation="VariationStyleEnum.Danger">Клиент «@ClientId» не найден.</JoinAlert>
-        <JoinButton Link="/admin/oauthclients" Label="К списку клиентов" />
+        <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
     }
     else if (Input is null)
     {
@@ -36,7 +36,7 @@
         {
             <JoinAlert Variation="VariationStyleEnum.Info">Клиент «@ClientId» обновлён.</JoinAlert>
         }
-        <JoinButton Link="/admin/oauthclients" Label="К списку клиентов" />
+        <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
     }
     else
     {
@@ -82,7 +82,7 @@
             {
                 <FormRow Label="Client Secret">
                     <JoinButton Label="Перегенерировать секрет"
-                                Style="VariationStyleEnum.Warning"
+                                Variation="VariationStyleEnum.Warning"
                                 AutoConfirm="true"
                                 AutoConfirmMessage="Старый секрет перестанет работать. Продолжить?"
                                 OnClick="RegenerateSecretAsync" />
@@ -105,7 +105,7 @@
             }
 
             <JoinButton Submit="true" Preset="ButtonPreset.Save" />
-            <JoinButton Link="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
+            <JoinButton Href="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
         </EditForm>
     }
 </JoinAdminAuthorizeView>

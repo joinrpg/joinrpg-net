@@ -3,6 +3,7 @@ using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.AdminTools.KogdaIgra;
 using JoinRpg.Web.ProjectCommon.KogdaIgra;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
@@ -20,6 +21,7 @@ public class KogdaIgraUpdaterTest : BunitContext
     public KogdaIgraUpdaterTest()
     {
         Services.AddSingleton<IKogdaIgraSyncClient>(syncClient);
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private static KogdaIgraShortViewModel Game(int id, string name, int? year, KogdaIgraGameStatus? status)

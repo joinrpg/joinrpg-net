@@ -4,6 +4,7 @@ using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Claims;
 using JoinRpg.Web.Claims.Comments;
 using JoinRpg.Web.Claims.Finance;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -28,6 +29,7 @@ public class FinanceModerationButtonTest : BunitContext
         var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private IRenderedComponent<FinanceModerationButton> RenderButton()
@@ -243,7 +245,7 @@ public class FinanceModerationButtonTest : BunitContext
             c => c.Operation,
             new FinanceModerationOperationView(OperationId, "Оплата", 500, new DateOnly(2026, 10, 25), null)));
 
-        cut.Find(".join-btn").ClassList.ShouldContain("join-btn--xs");
+        cut.Find(".join-button").ClassList.ShouldContain("join-button--xs");
     }
 
     /// <summary>В обсуждении заявки кнопка покрупнее (Small), чтобы её было легче нажать.</summary>
@@ -256,8 +258,8 @@ public class FinanceModerationButtonTest : BunitContext
                 new FinanceModerationOperationView(OperationId, "Оплата", 500, new DateOnly(2026, 10, 25), null))
             .Add(c => c.Size, SizeStyleEnum.Small));
 
-        cut.Find(".join-btn").ClassList.ShouldContain("join-btn--sm");
-        cut.Find(".join-btn").ClassList.ShouldNotContain("join-btn--xs");
+        cut.Find(".join-button").ClassList.ShouldContain("join-button--sm");
+        cut.Find(".join-button").ClassList.ShouldNotContain("join-button--xs");
     }
 
     /// <summary>Оба клиента диалога: решение по операции и простой комментарий к ней.</summary>

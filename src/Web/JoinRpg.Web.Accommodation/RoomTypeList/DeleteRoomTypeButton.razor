@@ -4,7 +4,7 @@
 @inject NavigationManager NavigationManager
 @inject ILogger<DeleteRoomTypeButton> Logger
 
-<JoinButton Icon="JoinIconType.Delete" Style="VariationStyleEnum.Warning" Size="SizeStyleEnum.Small" Title="Удалить"
+<JoinButton Icon="JoinIconType.Delete" Variation="VariationStyleEnum.Warning" Size="SizeStyleEnum.Small" Title="Удалить"
             AutoConfirm="true" AutoConfirmMessage="@($"Удалить тип размещения «{Name}»?")"
             OnClick="Delete" />
 <JoinMessageDialog @ref="errorDialog" Type="MessageDialogType.Fail">@error</JoinMessageDialog>

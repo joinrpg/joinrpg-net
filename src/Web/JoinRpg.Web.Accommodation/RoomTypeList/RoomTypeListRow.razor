@@ -50,17 +50,17 @@
     <td>
         <JoinButtonGroup Size="SizeStyleEnum.Small">
             <JoinButton Icon="JoinIconType.MenuHorizontal" Title="@($"Показать список заявок на тип поселения «{Model.Name}»")"
-                        Link="@UriLocator.GetRoomTypeClaimListUri(RoomTypeId).ToString()" />
+                        Href="@UriLocator.GetRoomTypeClaimListUri(RoomTypeId).ToString()" />
             @* Гостевому типу расселение не требуется — комнат у него нет (#1945). *@
             @if (Model.CanAssignRooms && !Model.IsInfinite)
             {
                 <JoinButton Icon="JoinIconType.Accommodation" Title="Расселение"
-                            Link="@UriLocator.GetRoomTypeDetailsUri(RoomTypeId).ToString()" />
+                            Href="@UriLocator.GetRoomTypeDetailsUri(RoomTypeId).ToString()" />
             }
             @if (Model.CanManageRooms)
             {
-                <JoinButton Icon="JoinIconType.Edit" Style="VariationStyleEnum.Primary" Title="Изменить"
-                            Link="@UriLocator.GetEditRoomTypeUri(RoomTypeId).ToString()" />
+                <JoinButton Icon="JoinIconType.Edit" Variation="VariationStyleEnum.Primary" Title="Изменить"
+                            Href="@UriLocator.GetEditRoomTypeUri(RoomTypeId).ToString()" />
             }
             @if (Model.CanManageRooms && Model.Occupancy.Occupied == 0)
             {

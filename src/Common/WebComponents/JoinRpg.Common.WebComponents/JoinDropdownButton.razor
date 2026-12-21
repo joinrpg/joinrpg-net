@@ -7,7 +7,7 @@
     без него меню закрывается повторным кликом по кнопке.
 *@
 <details class="join-dropdown @(Split ? "join-dropdown--split" : "")">
-    <summary class="join-dropdown__toggle @StyleModifiers.Build("join-btn", Style, Size, GroupSize)" aria-label="@AriaLabel" title="@AriaLabel">
+    <summary class="join-dropdown__toggle @StyleModifiers.Build("join-button", Style, Size, GroupSize)" aria-label="@AriaLabel" title="@AriaLabel">
         @if (ToggleContent is not null)
         {
             @ToggleContent

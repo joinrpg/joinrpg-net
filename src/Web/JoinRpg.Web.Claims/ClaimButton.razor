@@ -1,7 +1,7 @@
 
 @inject IUriLocator<ClaimIdentification> uriLocator
 
-<JoinButton Link="@uri.AbsoluteUri" Size="@Size" Title="@Claim.PlayerName.ToLongString()" Preset="ButtonPreset.Claim" Label="@Claim.CharacterName" />
+<JoinButton Href="@uri.AbsoluteUri" Size="@Size" Title="@Claim.PlayerName.ToLongString()" Preset="ButtonPreset.Claim" Label="@Claim.CharacterName" />
 
 @code {
     [Parameter]

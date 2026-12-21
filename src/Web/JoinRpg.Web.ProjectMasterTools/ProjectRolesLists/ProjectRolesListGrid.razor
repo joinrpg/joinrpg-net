@@ -14,7 +14,7 @@
   ReadOnlyReason="@(_model.HasEditAccess ? null : "Только просмотр: управлять сетками ролей можно с правом редактировать ролевку.")">
   <Header>Сетки ролей</Header>
   <HeaderActions>
-    <JoinButton Preset="ButtonPreset.Add" Link="@($"/{ProjectId.Value}/tools/roleslist/edit")" Label="Добавить сетку" />
+    <JoinButton Preset="ButtonPreset.Add" Href="@($"/{ProjectId.Value}/tools/roleslist/edit")" Label="Добавить сетку" />
   </HeaderActions>
   <Description>
     <p>
@@ -37,7 +37,7 @@
     }
   </ItemContent>
   <ItemActions Context="item">
-    <JoinButton Preset="ButtonPreset.Edit" Link="@EditLink(item)" Label="" Title="@($"Редактировать сетку «{item.RolesList.Name}»")" />
+    <JoinButton Preset="ButtonPreset.Edit" Href="@EditLink(item)" Label="" Title="@($"Редактировать сетку «{item.RolesList.Name}»")" />
     @if (!item.IsDefault)
     {
       @* Без автопрогресса: при ошибке строка не пересоздаётся, и кнопка застряла бы «в процессе». *@

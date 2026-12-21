@@ -18,7 +18,7 @@
                 <td>@style</td>
                 @foreach (var size in sizes)
                 {
-                    <td><JoinButton Label="Кнопка" Style="@style" Size="@size" OnClick="ExitProgress" /></td>
+                    <td><JoinButton Label="Кнопка" Variation="@style" Size="@size" OnClick="ExitProgress" /></td>
                 }
             </tr>
         }
@@ -62,12 +62,12 @@
             </td>
         </tr>
         <tr>
-            <td>Ссылка (Link)</td>
-            <td><JoinButton Label="Ссылка" Link="#" /></td>
+            <td>Ссылка (Href)</td>
+            <td><JoinButton Label="Ссылка" Href="#" /></td>
         </tr>
         <tr>
             <td>Ссылка с подсказкой</td>
-            <td><JoinButton Label="Ссылка с подсказкой" Title="Подсказка к ссылке" Link="#" /></td>
+            <td><JoinButton Label="Ссылка с подсказкой" Title="Подсказка к ссылке" Href="#" /></td>
         </tr>
         <tr>
             <td>Недоступная (Disabled + DisabledTitle)</td>
@@ -80,8 +80,24 @@
             </td>
         </tr>
         <tr>
+            <td>Неактивная ссылка (Href + Disabled)</td>
+            <td><JoinButton Label="Неактивная ссылка" Href="#" Disabled="true" DisabledTitle="Ссылка недоступна" /></td>
+        </tr>
+        <tr>
+            <td>Дополнительный класс (class)</td>
+            <td><JoinButton Label="С классом" Variation="VariationStyleEnum.Primary" class="demo-extra-class" OnClick="ExitProgress" /></td>
+        </tr>
+        <tr>
+            <td>Долгое действие (прогресс на время OnClick)</td>
+            <td><JoinButton Label="Проверить" ProgressLabel="Проверяем…" OnClick="LongOperation" /></td>
+        </tr>
+        <tr>
+            <td>Одноразовое действие (EnterDisabledState)</td>
+            <td><JoinButton Label="Только один раз" OnClick="DisableAfterClick" /></td>
+        </tr>
+        <tr>
             <td>В процессе (InProgress)</td>
-            <td><JoinButton Label="Сохранить" ProgressLabel="Сохраняем..." InProgress="true" OnClick="ExitProgress" /></td>
+            <td><JoinButton Label="Сохранить" ProgressLabel="Сохраняем…" InProgress="true" OnClick="ExitProgress" /></td>
         </tr>
         <tr>
             <td>Только иконка (Preset = Up)</td>
@@ -118,4 +134,16 @@
     ];
 
     private static void ExitProgress(ButtonClickEventArgs args) => args.ExitProgressState = true;
+
+    private static async Task LongOperation(ButtonClickEventArgs args)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(3));
+        args.ExitProgressState = true;
+    }
+
+    private static void DisableAfterClick(ButtonClickEventArgs args)
+    {
+        args.ExitProgressState = true;
+        args.EnterDisabledState = true;
+    }
 }

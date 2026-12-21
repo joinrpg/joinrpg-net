@@ -5,6 +5,7 @@ using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectMasterTools.ClaimRestore;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -29,6 +30,7 @@ public class FinanceRestorePanelTest : BunitContext
         Services.AddSingleton<IFinanceRestoreClient>(client);
         Services.AddSingleton<IUriLocator<ClaimIdentification>>(new FakeLocator());
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private static FinanceRestoreOperationView Op(string key, int? suggested, bool canApply = true)

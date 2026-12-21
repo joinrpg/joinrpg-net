@@ -1,4 +1,5 @@
 using JoinRpg.Common.PrimitiveTypes;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JoinRpg.Common.WebComponents.Test;
@@ -12,6 +13,7 @@ public class JoinUserLinkEditorTest
     {
         var ctx = CreateContextWithoutResolveClient();
         _ = ctx.Services.AddSingleton<IUserLinkResolveClient>(client ?? new FakeUserLinkResolveClient());
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         return ctx;
     }
 
@@ -324,6 +326,7 @@ public class JoinUserLinkEditorTest
     public void WithoutResolveClient_WorksAsPlainInput()
     {
         using var ctx = CreateContextWithoutResolveClient();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinUserLinkEditor>(p => p
             .Add(x => x.Values, ["123"]));
 

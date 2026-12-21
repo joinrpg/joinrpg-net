@@ -41,10 +41,10 @@ public class DialogButton
     public JoinIconType? Icon { get; set; }
 
     /// <summary>
-    /// Button style. Transferred to the <see cref="JoinButton.Style"/> property.
+    /// Цветовой вариант кнопки. Передаётся в <see cref="JoinButton.Variation"/>.
     /// </summary>
     /// <seealso cref="VariationStyleEnum"/>
-    public VariationStyleEnum? Style { get; set; }
+    public VariationStyleEnum? Variation { get; set; }
 
     /// <summary>
     /// Initializes a new instance of custom dialog button.
@@ -52,7 +52,7 @@ public class DialogButton
     /// <param name="name"></param>
     /// <param name="label"></param>
     /// <param name="icon"></param>
-    /// <param name="style"></param>
+    /// <param name="variation"></param>
     /// <param name="alignment"></param>
     /// <param name="disabled"></param>
     /// <param name="cancel"></param>
@@ -62,7 +62,7 @@ public class DialogButton
         string name,
         string label,
         JoinIconType? icon = null,
-        VariationStyleEnum? style = null,
+        VariationStyleEnum? variation = null,
         DialogButtonAlignment alignment = DialogButtonAlignment.Right,
         bool disabled = false,
         bool cancel = false)
@@ -80,7 +80,7 @@ public class DialogButton
         }
 
         Icon = icon;
-        Style = style;
+        Variation = variation;
         Alignment = alignment;
         Disabled = disabled;
         Cancel = cancel;
@@ -94,7 +94,7 @@ public class DialogButton
     /// <param name="disabled"></param>
     /// <param name="label"></param>
     /// <param name="icon"></param>
-    /// <param name="style"></param>
+    /// <param name="variation"></param>
     /// <param name="cancel"></param>
     /// <exception cref="ArgumentException"></exception>
     public DialogButton(
@@ -103,7 +103,7 @@ public class DialogButton
         bool disabled = false,
         string? label = null,
         JoinIconType? icon = null,
-        VariationStyleEnum? style = null,
+        VariationStyleEnum? variation = null,
         bool cancel = false)
     {
         if (preset == ButtonPreset.None)
@@ -117,7 +117,7 @@ public class DialogButton
         Disabled = disabled;
         Label = label?.Trim();
         Icon = icon;
-        Style = style;
+        Variation = variation;
         Cancel = cancel;
     }
 
@@ -125,14 +125,14 @@ public class DialogButton
     {
         if (self.Preset != ButtonPreset.None)
         {
-            return new DialogButton(self.Preset, label: self.Label, style: self.Style);
+            return new DialogButton(self.Preset, label: self.Label, variation: self.ExplicitVariation);
         }
         else
         {
             // У кнопки из одной иконки подписи нет, а кнопке подтверждения в диалоге она нужна:
             // берём подсказку — это и есть имя действия («Удалить»).
             var label = string.IsNullOrWhiteSpace(self.Label) ? self.Title : self.Label;
-            return new DialogButton(name: "button", label: string.IsNullOrWhiteSpace(label) ? "Да" : label, style: self.Style);
+            return new DialogButton(name: "button", label: string.IsNullOrWhiteSpace(label) ? "Да" : label, variation: self.ExplicitVariation);
         }
     }
 }

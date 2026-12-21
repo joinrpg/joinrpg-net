@@ -56,7 +56,8 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 ## Статический SSR
 
 Статические страницы (без `@rendermode`, формы постятся нативно или enhanced, биндинг через
-`[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton`, `FormRow`,
+`[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton` (ссылка `Href` и `Submit`;
+кнопка с `OnClick` или `AutoConfirm` там неактивна), `FormRow`,
 `FormRowFor`, `JoinErrorMessage`, `JoinCheckbox`, `JoinTextInput`, `JoinPasswordInput` и `JoinEditForm` с
 `Static="true"` (рендерится без гейта интерактивности, `method="post"` принудительно). Внутри
 такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,

@@ -109,7 +109,7 @@
     <FormRow>
         @if (model.IsCreating)
         {
-            <JoinButton Preset="ButtonPreset.Add" Style="VariationStyleEnum.Success" Submit="true" Disabled="@saving" />
+            <JoinButton Preset="ButtonPreset.Add" Variation="VariationStyleEnum.Success" Submit="true" Disabled="@saving" />
         }
         else if (model.IsActive)
         {
@@ -119,7 +119,7 @@
         {
             <JoinButton Preset="ButtonPreset.Restore" Submit="true" Disabled="@saving" />
         }
-        <JoinButton Preset="ButtonPreset.Cancel" Label="Назад к списку полей" Link="@ListUri" Disabled="@saving" />
+        <JoinButton Preset="ButtonPreset.Cancel" Label="Назад к списку полей" Href="@ListUri" Disabled="@saving" />
         @if (error is not null)
         {
             <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>

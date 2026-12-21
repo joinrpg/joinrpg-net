@@ -3,7 +3,7 @@
 
 @if (IsAvailable)
 {
-    <JoinButton Link="@UriLocator.GetAddClaimUri(Model.CharacterId).ToString()"
+    <JoinButton Href="@UriLocator.GetAddClaimUri(Model.CharacterId).ToString()"
                 Preset="@(Model.IsHot ? ButtonPreset.HotClaim : ButtonPreset.Claim)"
                 Label="@ButtonLabel"
                 Size="SizeStyleEnum.ExtraSmall"

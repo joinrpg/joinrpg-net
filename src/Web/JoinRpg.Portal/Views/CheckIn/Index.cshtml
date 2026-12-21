@@ -18,7 +18,7 @@
     {
       <component type="typeof(JoinButton)"
                  render-mode="Static"
-                 param-Link="@Url.Action("Badges", "Print", new { ProjectId = Model.ProjectId.Value, CharacterIds = new CompressedIntList([checkedIn.CharacterId]).ToString() })"
+                 param-Href="@Url.Action("Badges", "Print", new { ProjectId = Model.ProjectId.Value, CharacterIds = new CompressedIntList([checkedIn.CharacterId]).ToString() })"
                  param-Preset="@ButtonPreset.Print"
                  param-Label="@("Напечатать бейдж")" />
     }

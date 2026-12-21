@@ -19,20 +19,20 @@ public class JoinButtonStyleTest
     }
 
     [Theory]
-    [InlineData(null, null, "join-btn")]
-    [InlineData(VariationStyleEnum.None, SizeStyleEnum.Medium, "join-btn")]
-    [InlineData(VariationStyleEnum.Primary, SizeStyleEnum.Large, "join-btn join-btn--primary join-btn--lg")]
-    [InlineData(VariationStyleEnum.Success, SizeStyleEnum.Small, "join-btn join-btn--success join-btn--sm")]
-    [InlineData(VariationStyleEnum.Info, SizeStyleEnum.ExtraSmall, "join-btn join-btn--info join-btn--xs")]
-    [InlineData(VariationStyleEnum.Warning, null, "join-btn join-btn--warning")]
-    [InlineData(VariationStyleEnum.Danger, null, "join-btn join-btn--danger")]
+    [InlineData(null, null, "join-button")]
+    [InlineData(VariationStyleEnum.None, SizeStyleEnum.Medium, "join-button")]
+    [InlineData(VariationStyleEnum.Primary, SizeStyleEnum.Large, "join-button join-button--primary join-button--lg")]
+    [InlineData(VariationStyleEnum.Success, SizeStyleEnum.Small, "join-button join-button--success join-button--sm")]
+    [InlineData(VariationStyleEnum.Info, SizeStyleEnum.ExtraSmall, "join-button join-button--info join-button--xs")]
+    [InlineData(VariationStyleEnum.Warning, null, "join-button join-button--warning")]
+    [InlineData(VariationStyleEnum.Danger, null, "join-button join-button--danger")]
     public void RendersOwnClasses(VariationStyleEnum? style, SizeStyleEnum? size, string expected)
     {
         using var ctx = CreateContext();
 
         var cut = ctx.Render<JoinButton>(p => p
             .Add(x => x.Label, "Кнопка")
-            .Add(x => x.Style, style)
+            .Add(x => x.Variation, style)
             .Add(x => x.Size, size));
 
         cut.Find("button").GetAttribute("class").ShouldBe(expected);
@@ -50,12 +50,12 @@ public class JoinButtonStyleTest
         var cut = ctx.Render<JoinButton>(p => p
             .Add(x => x.Label, "Кнопка")
             .Add(x => x.Preset, ButtonPreset.Delete)
-            .Add(x => x.Link, link)
+            .Add(x => x.Href, link)
             .Add(x => x.Title, withTitle ? "Подсказка" : null));
 
         var element = cut.Find(link is null ? "button" : "a");
-        element.ClassList.ShouldContain("join-btn");
-        element.ClassList.ShouldContain("join-btn--danger");
+        element.ClassList.ShouldContain("join-button");
+        element.ClassList.ShouldContain("join-button--danger");
         element.ClassList.ShouldAllBe(c => c != "btn" && !c.StartsWith("btn-"));
     }
 }

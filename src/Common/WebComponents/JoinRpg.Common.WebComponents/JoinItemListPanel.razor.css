@@ -152,6 +152,6 @@
   opacity: 0.65;
   box-shadow: none;
   /* Переменные JoinButton: без них при наведении фон сменился бы, и кнопка выглядела бы живой. */
-  background-color: var(--join-btn-bg);
-  border-color: var(--join-btn-border);
+  background-color: var(--join-button-bg);
+  border-color: var(--join-button-border);
 }

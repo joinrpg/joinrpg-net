@@ -1,15 +1,15 @@
 <JoinButtonGroup>
-    <JoinButton Preset="ButtonPreset.Setup" Link="@FieldsLink" Label="Список полей" />
+    <JoinButton Preset="ButtonPreset.Setup" Href="@FieldsLink" Label="Список полей" />
     @* Без права настраивать проект эти страницы мастера не пустят — не ведём туда. *@
     @if (HasEditAccess)
     {
         @if (Blocked)
         {
-            <JoinButton Preset="ButtonPreset.Setup" Link="@UnblockLink" Label="Снять блокировку" />
+            <JoinButton Preset="ButtonPreset.Setup" Href="@UnblockLink" Label="Снять блокировку" />
         }
         @if (Active)
         {
-            <JoinButton Preset="ButtonPreset.Delete" Link="@CloseLink" Label="Закрыть проект" />
+            <JoinButton Preset="ButtonPreset.Delete" Href="@CloseLink" Label="Закрыть проект" />
         }
     }
 </JoinButtonGroup>

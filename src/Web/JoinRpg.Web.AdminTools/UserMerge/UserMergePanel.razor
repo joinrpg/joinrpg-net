@@ -89,7 +89,7 @@
                         Для подтверждения введите номер поглощаемого аккаунта (@preview.Secondary.User.UserId?.Value):
                         <input class="form-control" @bind="confirmation" @bind:event="oninput" />
                     </label>
-                    <JoinButton Label="Объединить" Style="VariationStyleEnum.Danger"
+                    <JoinButton Label="Объединить" Variation="VariationStyleEnum.Danger"
                                 Disabled="@(confirmation?.Trim() != preview.Secondary.User.UserId?.Value.ToString())"
                                 OnClick="Merge" InProgress="merging" AutoProgress="false" />
                 </div>

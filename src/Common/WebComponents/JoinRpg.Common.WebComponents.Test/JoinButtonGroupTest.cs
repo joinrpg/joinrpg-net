@@ -1,4 +1,5 @@
 using JoinRpg.Common.WebComponents.Dialog;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -16,6 +17,7 @@ public class JoinButtonGroupTest
         var ctx = new BunitContext();
         ctx.Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         return ctx;
     }
 
@@ -48,7 +50,7 @@ public class JoinButtonGroupTest
                 .Add(x => x.Label, "Кнопка")
                 .Add(x => x.Title, title)));
 
-        ButtonClasses(cut, "button").ShouldHaveSingleItem().Split(' ').ShouldContain("join-btn--sm");
+        ButtonClasses(cut, "button").ShouldHaveSingleItem().Split(' ').ShouldContain("join-button--sm");
     }
 
     [Fact]
@@ -62,8 +64,8 @@ public class JoinButtonGroupTest
                 .Add(x => x.Size, SizeStyleEnum.Large)));
 
         var classes = ButtonClasses(cut, "button").ShouldHaveSingleItem().Split(' ');
-        classes.ShouldContain("join-btn--lg");
-        classes.ShouldNotContain("join-btn--sm");
+        classes.ShouldContain("join-button--lg");
+        classes.ShouldNotContain("join-button--sm");
     }
 
     [Fact]
@@ -79,7 +81,7 @@ public class JoinButtonGroupTest
 
         var dialogButtons = ButtonClasses(cut, "dialog .join-dialog-footer button");
         dialogButtons.ShouldNotBeEmpty();
-        dialogButtons.ShouldAllBe(c => !c.Split(' ', StringSplitOptions.None).Contains("join-btn--sm"));
+        dialogButtons.ShouldAllBe(c => !c.Split(' ', StringSplitOptions.None).Contains("join-button--sm"));
     }
 
     /// <summary>
@@ -98,7 +100,7 @@ public class JoinButtonGroupTest
 
         var dialogButtons = ButtonClasses(cut, "dialog .join-dialog-footer button");
         dialogButtons.Length.ShouldBe(2);
-        dialogButtons.ShouldAllBe(c => !c.Split(' ', StringSplitOptions.None).Contains("join-btn--sm"));
+        dialogButtons.ShouldAllBe(c => !c.Split(' ', StringSplitOptions.None).Contains("join-button--sm"));
     }
 
     [Fact]
@@ -113,7 +115,7 @@ public class JoinButtonGroupTest
                 .AddChildContent<JoinButton>(b => b.Add(x => x.Label, "Кнопка"))));
 
         cut.FindAll("[role=group]").Count.ShouldBe(1);
-        ButtonClasses(cut, "button").ShouldHaveSingleItem().Split(' ').ShouldContain("join-btn--sm");
+        ButtonClasses(cut, "button").ShouldHaveSingleItem().Split(' ').ShouldContain("join-button--sm");
     }
 
     [Fact]
@@ -122,6 +124,6 @@ public class JoinButtonGroupTest
         using var ctx = CreateContext();
         var cut = ctx.Render<JoinButton>(b => b.Add(x => x.Label, "Кнопка"));
 
-        cut.Find("button").ClassList.ShouldAllBe(c => c != "join-btn--sm" && c != "join-btn--lg" && c != "join-btn--xs");
+        cut.Find("button").ClassList.ShouldAllBe(c => c != "join-button--sm" && c != "join-button--lg" && c != "join-button--xs");
     }
 }

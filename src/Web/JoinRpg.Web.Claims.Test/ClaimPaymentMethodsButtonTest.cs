@@ -1,5 +1,6 @@
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Web.Claims.Finance;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -20,6 +21,7 @@ public class ClaimPaymentMethodsButtonTest : BunitContext
         var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private static ClaimPaymentMethodView Method(string name, string? paymentLink = null, string? description = null,

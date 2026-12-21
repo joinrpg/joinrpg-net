@@ -5,6 +5,7 @@ using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.ProjectCommon.Projects;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -39,6 +40,13 @@ public class ProblemProjectsPanelTest : BunitContext
         joinDialogModule.SetupVoid("closeModal", _ => true);
     }
 
+    /// <summary>Панель с кнопками, которым нужен интерактивный рендер; RendererInfo — после регистрации сервисов теста.</summary>
+    private IRenderedComponent<ProblemProjectsPanel> RenderPanel()
+    {
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
+        return Render<ProblemProjectsPanel>();
+    }
+
     private static Task ClickClose(IRenderedComponent<ProblemProjectsPanel> cut, string projectName)
         => cut.FindAll("tr").Single(r => r.TextContent.Contains(projectName))
             .QuerySelector("button")!.ClickAsync(new MouseEventArgs());
@@ -54,10 +62,10 @@ public class ProblemProjectsPanelTest : BunitContext
     [Fact]
     public void PrerenderedListIsRestoredWithoutSecondLoad()
     {
-        _ = Render<ProblemProjectsPanel>();
+        _ = RenderPanel();
         state.TriggerOnPersisting();
 
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         client.LoadCount.ShouldBe(1);
         cut.FindAll("tr").ShouldContain(r => r.TextContent.Contains(Stale.ProjectName));
@@ -68,7 +76,7 @@ public class ProblemProjectsPanelTest : BunitContext
     [Fact]
     public void UnblockIsOfferedOnlyForBlocked()
     {
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         cut.FindAll("tr").Single(r => r.TextContent.Contains(Blocked.ProjectName)).TextContent.ShouldContain("снять блокировку");
         cut.FindAll("tr").Single(r => r.TextContent.Contains(Stale.ProjectName)).TextContent.ShouldNotContain("снять блокировку");
@@ -78,7 +86,7 @@ public class ProblemProjectsPanelTest : BunitContext
     [Fact]
     public async Task ConfirmedClose_ClosesProjectAndRemovesItFromList()
     {
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         var closing = ClickClose(cut, Stale.ProjectName);
         cut.Find("dialog").TextContent.ShouldContain(Stale.ProjectName);
@@ -92,7 +100,7 @@ public class ProblemProjectsPanelTest : BunitContext
     [Fact]
     public async Task CancelledClose_DoesNotCloseProject()
     {
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         var closing = ClickClose(cut, Stale.ProjectName);
         await ClickDialogButton(cut, "Отменить");
@@ -105,7 +113,7 @@ public class ProblemProjectsPanelTest : BunitContext
     [Fact]
     public async Task AfterCancel_SameProjectCanBeClosed()
     {
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         var cancelling = ClickClose(cut, Stale.ProjectName);
         await ClickDialogButton(cut, "Отменить");
@@ -128,7 +136,7 @@ public class ProblemProjectsPanelTest : BunitContext
         var next = Stale with { ProjectId = new ProjectIdentification(3), ProjectName = "Ещё одна брошенная игра" };
         var twoStale = new FakeProjectAdminClient([], [Stale, next]);
         Services.AddSingleton<IProjectAdminClient>(twoStale);
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         var first = ClickClose(cut, Stale.ProjectName);
         await ClickDialogButton(cut, "Закрыть проект");
@@ -145,7 +153,7 @@ public class ProblemProjectsPanelTest : BunitContext
     [Fact]
     public async Task ReloadFailureAfterClose_IsShown()
     {
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
         client.FailReload = true;
 
         var closing = ClickClose(cut, Stale.ProjectName);
@@ -159,7 +167,7 @@ public class ProblemProjectsPanelTest : BunitContext
     public async Task ServerRefusal_IsShownAboveTable()
     {
         client.FailWith = new ServerProblemException("Проект находится в архиве");
-        var cut = Render<ProblemProjectsPanel>();
+        var cut = RenderPanel();
 
         var closing = ClickClose(cut, Stale.ProjectName);
         await ClickDialogButton(cut, "Закрыть проект");

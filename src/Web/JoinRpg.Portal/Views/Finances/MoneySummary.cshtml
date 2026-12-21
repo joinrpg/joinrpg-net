@@ -30,9 +30,9 @@
     Расходы (<a href="@ExpensesUriLocator.GetExpensesUri(new ProjectIdentification(Model.ProjectId))">подробнее</a>)
     <component type="typeof(JoinButton)"
                render-mode="Static"
-               param-Link="@(ExpensesUriLocator.GetExpensesUri(new ProjectIdentification(Model.ProjectId)).ToString() + "?create=1")"
+               param-Href="@(ExpensesUriLocator.GetExpensesUri(new ProjectIdentification(Model.ProjectId)).ToString() + "?create=1")"
                param-Preset="ButtonPreset.Add"
-               param-Style="VariationStyleEnum.Success"
+               param-Variation="VariationStyleEnum.Success"
                param-Label="@("Новый расход")" />
 </h3>
 
@@ -54,9 +54,9 @@
     Переводы
     <component type="typeof(JoinButton)"
                render-mode="Static"
-               param-Link="@(Url.Action("Create", "Transfer", new { Model.ProjectId }))"
+               param-Href="@(Url.Action("Create", "Transfer", new { Model.ProjectId }))"
                param-Preset="ButtonPreset.Add"
-               param-Style="VariationStyleEnum.Success"
+               param-Variation="VariationStyleEnum.Success"
                param-Label="@("Отметить перевод")" />
 </h3>
 
