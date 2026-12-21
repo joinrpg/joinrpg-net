@@ -1,0 +1,39 @@
+@*
+    Номер телефона со ссылкой tel: и иконкой телефона. Обёртка над JoinContactLink.
+    Номер — свободный текст: если в его начале нет цифр, он выводится текстом без ссылки
+    (и тогда не сворачивается в иконку).
+    Режим: статический.
+*@
+@if (Contact is not null)
+{
+    <JoinContactLink Icon="JoinIconType.Phone" Href="@GetTelHref(Contact)" Collapse="Collapse" Title="@($"Телефон: {Contact.Value}")" AdditionalAttributes="AdditionalAttributes">@Contact.Value</JoinContactLink>
+}
+
+@code {
+    /// <summary>Номер телефона. Если не задан, компонент ничего не выводит.</summary>
+    [Parameter]
+    public PhoneNumber? Contact { get; set; }
+
+    /// <summary>Показать только иконку-ссылку с подсказкой «Телефон: номер», без текста.</summary>
+    [Parameter]
+    public bool Collapse { get; set; }
+
+    /// <summary>Прочие HTML-атрибуты — передаются в <see cref="JoinContactLink.AdditionalAttributes"/>.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    // Номер вводится свободным текстом («8 (916) 123-45-67, после 18:00»),
+    // поэтому для tel: берём начало строки до первого символа, которого не бывает в номере,
+    // и оставляем из него только ведущий плюс и цифры.
+    private static string? GetTelHref(PhoneNumber phone)
+    {
+        var value = phone.Value.Trim();
+        var number = value.TakeWhile(ch => char.IsAsciiDigit(ch) || ch is ' ' or '+' or '-' or '(' or ')' or '.');
+        var digits = string.Concat(number.Where(char.IsAsciiDigit));
+        if (digits.Length == 0)
+        {
+            return null;
+        }
+        return value.StartsWith('+') ? $"tel:+{digits}" : $"tel:{digits}";
+    }
+}

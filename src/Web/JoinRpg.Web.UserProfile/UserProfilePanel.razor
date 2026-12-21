@@ -20,7 +20,7 @@
                     }
                     @if (Model.Email is not null)
                     {
-                        <br /><EmailLink Contact="Model.Email" />
+                        <br /><JoinEmailLink Contact="Model.Email" />
                         @if (!Model.EmailConfirmed && Model.ViewAsAdmin)
                         {
                             <JoinIcon Icon="JoinIconType.Info" Title="Email не подтвержден" />
@@ -28,7 +28,7 @@
                     }
                     @if (Model.PhoneNumber is not null)
                     {
-                        <br /><PhoneLink Contact="Model.PhoneNumber" />
+                        <br /><JoinPhoneLink Contact="Model.PhoneNumber" />
                     }
                     @if (Model.AgeMarker is not null)
                     {
@@ -42,15 +42,15 @@
                     }
                     @if (Model.Telegram?.PrettyName is not null)
                     {
-                        <br /><TelegramLink Contact="Model.Telegram" />
+                        <br /><JoinTelegramLink Contact="Model.Telegram" />
                     }
                     @if (Model.Livejournal is not null)
                     {
-                        <br /><LiveJournalLink Contact="Model.Livejournal" />
+                        <br /><JoinLiveJournalLink Contact="Model.Livejournal" />
                     }
                     @if (Model.Vk is not null)
                     {
-                        <br /><VkLink Contact="Model.Vk" />
+                        <br /><JoinVkLink Contact="Model.Vk" />
                     }
                     @if (Model.AllrpgId is not null and not 0)
                     {

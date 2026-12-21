@@ -7,25 +7,25 @@
     @if (Contacts.Email is not null)
     {
         rendered = true;
-        <EmailLink Contact="Contacts.Email" />
+        <JoinEmailLink Contact="Contacts.Email" />
     }
     @if (Contacts.Vk is not null)
     {
         @if (rendered) { <text>,&nbsp;</text> }
         rendered = true;
-        <VkLink Contact="Contacts.Vk" />
+        <JoinVkLink Contact="Contacts.Vk" />
     }
     @if (Contacts.Telegram is not null)
     {
         @if (rendered) { <text>,&nbsp;</text> }
         rendered = true;
-        <TelegramLink Contact="Contacts.Telegram" />
+        <JoinTelegramLink Contact="Contacts.Telegram" />
     }
     @if (Contacts.LiveJournal is not null)
     {
         @if (rendered) { <text>,&nbsp;</text> }
         rendered = true;
-        <LiveJournalLink Contact="Contacts.LiveJournal" />
+        <JoinLiveJournalLink Contact="Contacts.LiveJournal" />
     }
 }
 

@@ -1,0 +1,74 @@
+@*
+    Контактная ссылка: иконка (или текстовый префикс), затем ссылка с текстом, без переноса строки.
+    Основа семейства контактных ссылок — JoinEmailLink, JoinPhoneLink, JoinTelegramLink, JoinVkLink,
+    JoinLiveJournalLink: они строят адрес и подсказку из типизированного контакта, а сюда передают
+    готовые Icon, Href и Title. Напрямую используйте для контакта, у которого своей обёртки нет.
+    С Collapse="true" выводится одна иконка-ссылка с подсказкой.
+    Режим: статический.
+*@
+@if (Collapse && Icon is not null && Href is not null)
+{
+    <span class="@MergeClass("join-contact-link join-contact-link--collapsed")" @attributes="OtherAttributes">
+        <JoinIconButton Icon="@Icon" Link="@Href" Title="@Title" />
+    </span>
+}
+else
+{
+    <span class="@(Href is null ? MergeClass("join-contact-link") : "join-contact-link")" @attributes="@(Href is null ? OtherAttributes : null)">
+        @if (Icon is not null)
+        {
+            <span class="join-contact-link__icon"><JoinIcon Icon="@Icon.Value" /></span>
+        }
+        @if (Prefix is not null)
+        {
+            <span class="join-contact-link__prefix">@Prefix</span><text>&nbsp;</text>
+        }
+        @if (Href is not null)
+        {
+            <a href="@Href" class="@MergeClass("join-contact-link__link")" @attributes="OtherAttributes">@ChildContent</a>
+        }
+        else
+        {
+            @ChildContent
+        }
+    </span>
+}
+
+@code {
+    /// <summary>Иконка перед ссылкой. Без неё <see cref="Collapse"/> не сворачивает ссылку.</summary>
+    [Parameter] public JoinIconType? Icon { get; set; }
+
+    /// <summary>Текстовый префикс перед ссылкой (после иконки), например «Город:».</summary>
+    [Parameter] public string? Prefix { get; set; }
+
+    /// <summary>Адрес ссылки. Если не задан, содержимое выводится текстом, без ссылки.</summary>
+    [Parameter] public string? Href { get; set; }
+
+    /// <summary>Текст ссылки.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Показать только иконку-ссылку, без текста. Работает, когда заданы <see cref="Icon"/> и <see cref="Href"/>.</summary>
+    [Parameter] public bool Collapse { get; set; }
+
+    /// <summary>Подсказка и имя для скринридера у свёрнутой ссылки — текста у неё нет.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>data-*</c>, <c>target</c>…). Выводятся на ссылку <c>&lt;a&gt;</c>,
+    /// а если ссылки нет или она свёрнута в иконку (<see cref="Collapse"/>) — на корневой элемент.
+    /// Переданный <c>class</c> дописывается к собственным классам компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IEnumerable<KeyValuePair<string, object>>? OtherAttributes
+        => AdditionalAttributes?.Where(attribute => !IsClass(attribute.Key));
+
+    private string MergeClass(string ownClass)
+    {
+        var extra = AdditionalAttributes?.FirstOrDefault(attribute => IsClass(attribute.Key)).Value?.ToString();
+        return string.IsNullOrWhiteSpace(extra) ? ownClass : $"{ownClass} {extra}";
+    }
+
+    private static bool IsClass(string name) => string.Equals(name, "class", StringComparison.OrdinalIgnoreCase);
+}

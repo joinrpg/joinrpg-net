@@ -1,0 +1,118 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Collapse.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Collapse.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.ContactLink() -> void
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Href.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Href.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Icon.get -> JoinRpg.Common.WebComponents.JoinIconType?
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Icon.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Prefix.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Prefix.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Title.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.ContactLink.Title.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EmailLink
+*REMOVED*JoinRpg.Common.WebComponents.EmailLink.Collapse.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.EmailLink.Collapse.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EmailLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.Email?
+*REMOVED*JoinRpg.Common.WebComponents.EmailLink.Contact.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EmailLink.EmailLink() -> void
+*REMOVED*JoinRpg.Common.WebComponents.LiveJournalLink
+*REMOVED*JoinRpg.Common.WebComponents.LiveJournalLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.LiveJournalId?
+*REMOVED*JoinRpg.Common.WebComponents.LiveJournalLink.Contact.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.LiveJournalLink.LiveJournalLink() -> void
+*REMOVED*JoinRpg.Common.WebComponents.PhoneLink
+*REMOVED*JoinRpg.Common.WebComponents.PhoneLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.PhoneNumber?
+*REMOVED*JoinRpg.Common.WebComponents.PhoneLink.Contact.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.PhoneLink.PhoneLink() -> void
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.Collapse.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.Collapse.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.TelegramSocialLink?
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.Contact.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.Link.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.TelegramLink.Link.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.VkLink
+*REMOVED*JoinRpg.Common.WebComponents.VkLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.VkSocialLink?
+*REMOVED*JoinRpg.Common.WebComponents.VkLink.Contact.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.VkLink.Link.get -> JoinRpg.Common.PrimitiveTypes.VkId?
+*REMOVED*JoinRpg.Common.WebComponents.VkLink.Link.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.VkLink.VkLink() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.ContactLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.EmailLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.LiveJournalLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.PhoneLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.TelegramLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.VkLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinContactLink
+JoinRpg.Common.WebComponents.JoinContactLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinContactLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinContactLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinContactLink.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinContactLink.Collapse.get -> bool
+JoinRpg.Common.WebComponents.JoinContactLink.Collapse.set -> void
+JoinRpg.Common.WebComponents.JoinContactLink.Href.get -> string?
+JoinRpg.Common.WebComponents.JoinContactLink.Href.set -> void
+JoinRpg.Common.WebComponents.JoinContactLink.Icon.get -> JoinRpg.Common.WebComponents.JoinIconType?
+JoinRpg.Common.WebComponents.JoinContactLink.Icon.set -> void
+JoinRpg.Common.WebComponents.JoinContactLink.JoinContactLink() -> void
+JoinRpg.Common.WebComponents.JoinContactLink.Prefix.get -> string?
+JoinRpg.Common.WebComponents.JoinContactLink.Prefix.set -> void
+JoinRpg.Common.WebComponents.JoinContactLink.Title.get -> string?
+JoinRpg.Common.WebComponents.JoinContactLink.Title.set -> void
+JoinRpg.Common.WebComponents.JoinEmailLink
+JoinRpg.Common.WebComponents.JoinEmailLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinEmailLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinEmailLink.Collapse.get -> bool
+JoinRpg.Common.WebComponents.JoinEmailLink.Collapse.set -> void
+JoinRpg.Common.WebComponents.JoinEmailLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.Email?
+JoinRpg.Common.WebComponents.JoinEmailLink.Contact.set -> void
+JoinRpg.Common.WebComponents.JoinEmailLink.JoinEmailLink() -> void
+JoinRpg.Common.WebComponents.JoinIconType.LiveJournal = 71 -> JoinRpg.Common.WebComponents.JoinIconType
+JoinRpg.Common.WebComponents.JoinLiveJournalLink
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.Collapse.get -> bool
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.Collapse.set -> void
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.LiveJournalId?
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.Contact.set -> void
+JoinRpg.Common.WebComponents.JoinLiveJournalLink.JoinLiveJournalLink() -> void
+JoinRpg.Common.WebComponents.JoinPhoneLink
+JoinRpg.Common.WebComponents.JoinPhoneLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPhoneLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPhoneLink.Collapse.get -> bool
+JoinRpg.Common.WebComponents.JoinPhoneLink.Collapse.set -> void
+JoinRpg.Common.WebComponents.JoinPhoneLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.PhoneNumber?
+JoinRpg.Common.WebComponents.JoinPhoneLink.Contact.set -> void
+JoinRpg.Common.WebComponents.JoinPhoneLink.JoinPhoneLink() -> void
+JoinRpg.Common.WebComponents.JoinTelegramLink
+JoinRpg.Common.WebComponents.JoinTelegramLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTelegramLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTelegramLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTelegramLink.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinTelegramLink.Collapse.get -> bool
+JoinRpg.Common.WebComponents.JoinTelegramLink.Collapse.set -> void
+JoinRpg.Common.WebComponents.JoinTelegramLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.TelegramSocialLink?
+JoinRpg.Common.WebComponents.JoinTelegramLink.Contact.set -> void
+JoinRpg.Common.WebComponents.JoinTelegramLink.JoinTelegramLink() -> void
+JoinRpg.Common.WebComponents.JoinTelegramLink.UserName.get -> string?
+JoinRpg.Common.WebComponents.JoinTelegramLink.UserName.set -> void
+JoinRpg.Common.WebComponents.JoinVkLink
+JoinRpg.Common.WebComponents.JoinVkLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinVkLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinVkLink.Collapse.get -> bool
+JoinRpg.Common.WebComponents.JoinVkLink.Collapse.set -> void
+JoinRpg.Common.WebComponents.JoinVkLink.Contact.get -> JoinRpg.Common.PrimitiveTypes.VkSocialLink?
+JoinRpg.Common.WebComponents.JoinVkLink.Contact.set -> void
+JoinRpg.Common.WebComponents.JoinVkLink.JoinVkLink() -> void
+JoinRpg.Common.WebComponents.JoinVkLink.UserName.get -> JoinRpg.Common.PrimitiveTypes.VkId?
+JoinRpg.Common.WebComponents.JoinVkLink.UserName.set -> void
+~override JoinRpg.Common.WebComponents.JoinContactLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinEmailLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinLiveJournalLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinPhoneLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinTelegramLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinVkLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
