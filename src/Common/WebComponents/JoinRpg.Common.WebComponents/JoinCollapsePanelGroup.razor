@@ -2,6 +2,7 @@
     Аккордеон из JoinCollapsePanel: панели внутри группы получают общее имя через каскад,
     поэтому открыта не больше одной.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <div class="join-collapse-panel-group">
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent

@@ -2,6 +2,7 @@
     Маленькая иконка-ссылка (без btn-обёртки) с подсказкой. Иконка берётся из пресета
     (как в JoinButton) либо из явного Icon. Используется для компактных действий рядом с текстом.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <Tooltip Title="@ActualTitle">
     @* Текста у ссылки нет, иконка aria-hidden, подсказка скрыта до наведения — имя для скринридера даёт aria-label *@
     <a href="@Link" class="join-icon-button" aria-label="@ActualTitle">@if (ResolvedIcon is not null)

@@ -9,6 +9,7 @@ namespace JoinRpg.Common.WebComponents;
 /// унаследованный параметр <see cref="JoinTable.TableBody"/> не используется и запрещён —
 /// тело таблицы всегда строится из <see cref="Items"/>.
 /// </summary>
+[RenderCategory(RenderCategory.Static)]
 public class JoinItemsTable<TItem> : JoinTable
 {
     private RenderFragment? _itemsBody;

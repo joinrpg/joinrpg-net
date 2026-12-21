@@ -1,4 +1,5 @@
-﻿<span class="join-message-icon @IconClassNames">
+﻿@attribute [RenderCategory(RenderCategory.Static)]
+<span class="join-message-icon @IconClassNames">
     @if (Icon is not null)
     {
         <JoinIcon Icon="@Icon.Value" />

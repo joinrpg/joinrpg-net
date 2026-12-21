@@ -3,6 +3,7 @@
     Иконка Joinrpg. Единственный способ показать иконку в Blazor-разметке.
     В .cshtml используйте тег-хелпер <join-icon icon="..." />.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <Tooltip Title="@Title">
     <svg class="@Html.CssClass" style="@Html.InlineStyle" aria-hidden="true" focusable="false" @attributes="InputAttributes">
         <use href="@Html.SymbolHref"></use>

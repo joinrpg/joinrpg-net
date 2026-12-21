@@ -2,6 +2,7 @@
 @inject ILogger<JoinDialog> Logger;
 @using System.Diagnostics
 @implements IAsyncDisposable
+@attribute [RenderCategory(RenderCategory.Interactive)]
 
 <dialog class="join-dialog" @ref="_dialogRef" @onclose="DialogCloseHandler" style="@_styles">
     @* Диалог часто рендерится внутри JoinButtonGroup (подтверждение у кнопки, сортировка у JoinMoveControl),

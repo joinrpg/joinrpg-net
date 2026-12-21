@@ -8,6 +8,7 @@
     Режим: статический.
 *@
 @using System.Globalization
+@attribute [RenderCategory(RenderCategory.Static)]
 
 <span @attributes="AdditionalAttributes" class="@CssClass">@Price.ToString("0.##", RussianCulture)@(" ")<span class="join-price__currency">₽</span></span>
 

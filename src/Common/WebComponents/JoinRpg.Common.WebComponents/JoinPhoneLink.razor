@@ -4,6 +4,7 @@
     (и тогда не сворачивается в иконку).
     Режим: статический.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 @if (Contact is not null)
 {
     <JoinContactLink Icon="JoinIconType.Phone" Href="@GetTelHref(Contact)" Collapse="Collapse" Title="@($"Телефон: {Contact.Value}")" AdditionalAttributes="AdditionalAttributes">@Contact.Value</JoinContactLink>

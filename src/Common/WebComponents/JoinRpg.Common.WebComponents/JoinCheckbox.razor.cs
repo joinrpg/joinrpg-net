@@ -23,6 +23,7 @@ namespace JoinRpg.Common.WebComponents;
 /// его сам; в <see cref="JoinEditForm"/> Static имя — полный путь, <c>Input.RulesApproved</c>).
 /// </para>
 /// </remarks>
+[RenderCategory(RenderCategory.Hybrid)]
 public partial class JoinCheckbox
 {
     [CascadingParameter]

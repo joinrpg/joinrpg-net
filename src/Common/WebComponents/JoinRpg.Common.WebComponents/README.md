@@ -55,11 +55,14 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 
 ## Статический SSR
 
-Статические страницы (без `@rendermode`, формы постятся нативно или enhanced, биндинг через
-`[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton` (ссылка `Href` и `Submit`;
-кнопка с `OnClick` или `AutoConfirm` там неактивна), `FormRow`,
-`FormRowFor`, `JoinErrorMessage`, `JoinCheckbox`, `JoinTextInput`, `JoinPasswordInput` и `JoinEditForm` с
-`Static="true"` (рендерится без гейта интерактивности, `method="post"` принудительно). Внутри
+Где работает компонент, объявляет атрибут `[RenderCategory]` на его классе (стандарт 19 в
+[STANDARDS.md](STANDARDS.md)): `Static` и `Hybrid` можно использовать на статических страницах (без
+`@rendermode`, формы постятся нативно или enhanced, биндинг через `[SupplyParameterFromForm]`),
+`Interactive` — нет. Исключения внутри статических и гибридных компонентов: у `JoinButton` без
+интерактивности работают ссылка `Href` и `Submit`, а кнопка с `OnClick` или `AutoConfirm` неактивна;
+выбор пункта `JoinTypedDropdownButton` без `ToLink` срабатывает только в интерактивном режиме;
+`JoinEditForm` работает без интерактивности только с `Static="true"` (рендерится без гейта
+интерактивности, `method="post"` принудительно). Внутри
 такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,
 как у штатного `InputText`: только так `[SupplyParameterFromForm] Input` его свяжет. Явный `Name`
 (например, у `JoinTextInput`) должен содержать этот путь сам. Путь выводится только из цепочки

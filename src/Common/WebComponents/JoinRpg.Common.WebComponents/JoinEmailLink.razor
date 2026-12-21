@@ -2,6 +2,7 @@
     Ссылка на адрес электронной почты (mailto:) с иконкой почты. Обёртка над JoinContactLink.
     Режим: статический.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 @if (Contact is not null)
 {
     <JoinContactLink Icon="JoinIconType.Email" Href="@($"mailto:{Contact.Value.Trim()}")" Collapse="Collapse" Title="@($"Почта: {Contact.Value.Trim()}")" AdditionalAttributes="AdditionalAttributes">@Contact.Value.Trim()</JoinContactLink>

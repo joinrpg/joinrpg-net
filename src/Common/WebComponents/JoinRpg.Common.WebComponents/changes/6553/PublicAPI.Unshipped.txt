@@ -1,0 +1,8 @@
+#nullable enable
+JoinRpg.Common.WebComponents.RenderCategory
+JoinRpg.Common.WebComponents.RenderCategory.Hybrid = 1 -> JoinRpg.Common.WebComponents.RenderCategory
+JoinRpg.Common.WebComponents.RenderCategory.Interactive = 2 -> JoinRpg.Common.WebComponents.RenderCategory
+JoinRpg.Common.WebComponents.RenderCategory.Static = 0 -> JoinRpg.Common.WebComponents.RenderCategory
+JoinRpg.Common.WebComponents.RenderCategoryAttribute
+JoinRpg.Common.WebComponents.RenderCategoryAttribute.Category.get -> JoinRpg.Common.WebComponents.RenderCategory
+JoinRpg.Common.WebComponents.RenderCategoryAttribute.RenderCategoryAttribute(JoinRpg.Common.WebComponents.RenderCategory category) -> void

@@ -6,6 +6,7 @@
     Закрытие по клику мимо и по Esc — делегированный слушатель в JoinRpg.Common.WebComponents.lib.module.js;
     без него меню закрывается повторным кликом по кнопке.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <details class="join-dropdown @(Split ? "join-dropdown--split" : "")">
     <summary class="join-dropdown__toggle @StyleModifiers.Build("join-button", Style, Size, GroupSize)" aria-label="@AriaLabel" title="@AriaLabel">
         @if (ToggleContent is not null)

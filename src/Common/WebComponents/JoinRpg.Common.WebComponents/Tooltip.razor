@@ -6,6 +6,7 @@
     это JS-инициализатор Blazor, его подключает сам фреймворк при старте интерактивного рантайма,
     а для страниц Portal из одних статических компонентов — ещё и тег в layout'е.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 @if(string.IsNullOrWhiteSpace(Title) && TooltipContent is null)
 {
     @ChildContent

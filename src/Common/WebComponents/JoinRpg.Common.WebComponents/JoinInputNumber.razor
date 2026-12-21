@@ -1,6 +1,7 @@
 @typeparam TValue
 @using System.Globalization
 @using System.Linq.Expressions
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 <input type="number" id="@inputId" name="@Name" value="@displayValue" min="@(minProvided ? Format(Min) : null)" max="@(maxProvided ? Format(Max) : null)" @onchange="UpdateValue" @attributes="AdditionalAttributes" />
 
 @code {
