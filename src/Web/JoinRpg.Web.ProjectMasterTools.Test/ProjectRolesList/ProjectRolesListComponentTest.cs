@@ -64,7 +64,7 @@ public class ProjectRolesListComponentTest : BunitContext
             parameters => parameters.Add(p => p.ProjectId, _projectId));
 
         // Assert
-        var addLink = cut.Find("a.join-btn");
+        var addLink = cut.Find("a.join-button");
         addLink.GetAttribute("href").ShouldBe("/123/tools/roleslist/edit");
         addLink.TextContent.ShouldContain("Добавить сетку");
     }
@@ -83,7 +83,7 @@ public class ProjectRolesListComponentTest : BunitContext
         // Assert
         cut.Find(".join-item-list-panel__read-only").TextContent.ShouldContain("Только просмотр");
         cut.FindAll("li.join-item-list-panel__item").Count.ShouldBe(1);
-        cut.FindAll(".join-btn").ShouldBeEmpty();
+        cut.FindAll(".join-button").ShouldBeEmpty();
     }
 
     [Fact]

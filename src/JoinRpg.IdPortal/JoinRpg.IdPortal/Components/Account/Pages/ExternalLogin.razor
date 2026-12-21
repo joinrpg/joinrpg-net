@@ -54,7 +54,7 @@ else if (state == PageState.Confirmation)
         </div>
         <div class="form-group">
             <div class="col-md-offset-2 col-md-10">
-                <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Style="VariationStyleEnum.Success" />
+                <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Variation="VariationStyleEnum.Success" />
             </div>
         </div>
         <JoinTextInput Type="TextInputType.Hidden" Name="Input.ProviderName" Value="@(Input!.ProviderName ?? providerName ?? "")" />

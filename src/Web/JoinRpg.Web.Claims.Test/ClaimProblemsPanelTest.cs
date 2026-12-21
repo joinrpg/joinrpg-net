@@ -1,5 +1,6 @@
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -29,11 +30,14 @@ public class ClaimProblemsPanelTest : BunitContext
     private static readonly ProblemViewModel SensitiveDataNotAllowed =
         new(new ProfileRelatedProblem(ClaimProblemType.SensitiveDataNotAllowed, ProblemSeverity.Warning));
 
+    private readonly FakeClaimOperationClient operationClient = new();
+
     public ClaimProblemsPanelTest()
     {
-        Services.AddSingleton<IClaimOperationClient>(new FakeClaimOperationClient());
+        Services.AddSingleton<IClaimOperationClient>(operationClient);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         JSInterop.Mode = JSRuntimeMode.Loose;
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private IRenderedComponent<ClaimProblemsPanel> RenderPanel(
@@ -127,8 +131,7 @@ public class ClaimProblemsPanelTest : BunitContext
     [Fact]
     public async Task AutoAcceptButtonCallsClient()
     {
-        var client = new FakeClaimOperationClient();
-        Services.AddSingleton<IClaimOperationClient>(client);
+        var client = operationClient;
         var claimId = new ClaimIdentification(new ProjectIdentification(1), 5);
 
         var cut = Render<ClaimProblemsPanel>(p => p

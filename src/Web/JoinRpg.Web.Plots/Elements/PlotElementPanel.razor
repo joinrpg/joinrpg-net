@@ -56,7 +56,7 @@
         {
             @if (Model.PublishedVersion is { } published && published.Version < Model.CurrentVersion.Version)
             {
-                <JoinButton Link="@PlotUriLocator.GetVersionUri(published).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия (опубликованная)">
+                <JoinButton Href="@PlotUriLocator.GetVersionUri(published).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия (опубликованная)">
                     <JoinIcon Icon="JoinIconType.GoToFirst" />
                     <JoinEventTime Model="Model.PrevModifiedAt" /> — опубликованная версия
                 </JoinButton>
@@ -64,29 +64,29 @@
             @if (Model.PrevModifiedAt is not null
                  && (Model.PublishedVersion is null || Model.PublishedVersion.Version != Model.CurrentVersion.Version - 1))
             {
-                <JoinButton Link="@PlotUriLocator.GetVersionUri(Model.Version(Model.CurrentVersion.Version - 1)).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия">
+                <JoinButton Href="@PlotUriLocator.GetVersionUri(Model.Version(Model.CurrentVersion.Version - 1)).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия">
                     <JoinIcon Icon="JoinIconType.GoToPrev" />
                     <JoinEventTime Model="Model.PrevModifiedAt" />
                 </JoinButton>
             }
 
             <JoinButton Preset="ButtonPreset.Print" Label="Печать" Size="SizeStyleEnum.Small"
-                        Link="@PlotUriLocator.GetPrintVersionUri(Model.CurrentVersion).ToString()" />
+                        Href="@PlotUriLocator.GetPrintVersionUri(Model.CurrentVersion).ToString()" />
 
             @if (Model.NextModifiedAt is null)
             {
                 <JoinButton Preset="ButtonPreset.Edit" Size="SizeStyleEnum.Small"
-                            Link="@PlotUriLocator.GetEditElementUri(Model.ElementId).ToString()" />
+                            Href="@PlotUriLocator.GetEditElementUri(Model.ElementId).ToString()" />
             }
 
             <PlotElementControls Model="Controls" @rendermode="@(RendererInfo.IsInteractive ? null : ControlsRenderMode)" />
 
             <JoinButton Preset="ButtonPreset.Copy" Size="SizeStyleEnum.Small"
-                        Link="@PlotUriLocator.GetCopyElementUri(Model.ElementId).ToString()" />
+                        Href="@PlotUriLocator.GetCopyElementUri(Model.ElementId).ToString()" />
 
             @if (Model.NextModifiedAt is not null)
             {
-                <JoinButton Link="@PlotUriLocator.GetVersionUri(Model.Version(Model.CurrentVersion.Version + 1)).ToString()" Size="SizeStyleEnum.Small" Title="Следующая версия">
+                <JoinButton Href="@PlotUriLocator.GetVersionUri(Model.Version(Model.CurrentVersion.Version + 1)).ToString()" Size="SizeStyleEnum.Small" Title="Следующая версия">
                     <JoinEventTime Model="Model.NextModifiedAt" />
                     <JoinIcon Icon="JoinIconType.GoToNext" />
                 </JoinButton>
@@ -105,7 +105,7 @@
                 <b>Сетка ролей: @(Model.RolesListName ?? "сетка удалена")</b>
                 @if (Model.RolesListId is not null)
                 {
-                    <JoinButton Link="@RolesListUriLocator.GetUri(Model.RolesListId).ToString()" Size="SizeStyleEnum.Small" Title="Открыть страницу сетки">
+                    <JoinButton Href="@RolesListUriLocator.GetUri(Model.RolesListId).ToString()" Size="SizeStyleEnum.Small" Title="Открыть страницу сетки">
                         Открыть сетку
                     </JoinButton>
                 }

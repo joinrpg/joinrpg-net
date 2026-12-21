@@ -22,21 +22,21 @@
                 <JoinButtonGroup Size="SizeStyleEnum.Small">
                     @if (project.IsMaster)
                     {
-                        <JoinButton Link="@($"/{project.ProjectId.Value}/home")"
-                                    Style="VariationStyleEnum.Info"
+                        <JoinButton Href="@($"/{project.ProjectId.Value}/home")"
+                                    Variation="VariationStyleEnum.Info"
                                     Title="У меня есть права мастера на этой игре"
                                     Label="Мой проект" />
                     }
 
-                    <JoinButton Link="@projectUriLocator.GetRolesListUri(project.ProjectId).ToString()"
-                                Style="VariationStyleEnum.Primary"
+                    <JoinButton Href="@projectUriLocator.GetRolesListUri(project.ProjectId).ToString()"
+                                Variation="VariationStyleEnum.Primary"
                                 Title="Сетка ролей"
                                 Label="Сетка ролей" />
 
                     @if (!project.IsMaster && project.PublishPlot)
                     {
-                        <JoinButton Link="@($"/{project.ProjectId.Value}/plots/index")"
-                                    Style="VariationStyleEnum.Info"
+                        <JoinButton Href="@($"/{project.ProjectId.Value}/plots/index")"
+                                    Variation="VariationStyleEnum.Info"
                                     Label="Материалы" />
                     }
 

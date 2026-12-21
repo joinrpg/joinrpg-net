@@ -2,6 +2,7 @@ using Bunit.TestDoubles;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.Claims.Finance;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -25,6 +26,7 @@ public class ChangeFeeButtonTest : BunitContext
         joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private static ChangeFeeView CreateView(bool hasFieldsWithFee = false)
@@ -159,7 +161,7 @@ public class ChangeFeeButtonTest : BunitContext
     {
         var cut = Render<ChangeFeeButton>(parameters => parameters.Add(c => c.View, CreateView()));
 
-        cut.Find(".join-btn").ClassList.ShouldContain("join-btn--xs");
+        cut.Find(".join-button").ClassList.ShouldContain("join-button--xs");
     }
 
     private class FakeChangeFeeClient : IChangeFeeClient

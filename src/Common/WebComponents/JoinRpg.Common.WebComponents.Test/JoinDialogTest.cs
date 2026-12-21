@@ -42,6 +42,7 @@ public class JoinDialogTest
         ctx.Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         _ = ctx.JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
 
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinDialog>(parameters => parameters
             .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
             .Add(d => d.FooterContent, (RenderFragment)(b => b.AddContent(0, "Свои кнопки"))));
@@ -57,6 +58,7 @@ public class JoinDialogTest
         ctx.Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         _ = ctx.JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
 
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinDialog>(parameters => parameters
             .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог"))));
 
@@ -70,6 +72,7 @@ public class JoinDialogTest
     {
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinDialog>(parameters => parameters
             .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
             .Add(d => d.Buttons, DialogButtons.SaveCancel));
@@ -87,6 +90,7 @@ public class JoinDialogTest
     {
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinDialog>(parameters => parameters
             .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
             .Add(d => d.Buttons, DialogButtons.SaveCancel));
@@ -103,6 +107,7 @@ public class JoinDialogTest
     {
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinDialog>(parameters => parameters
             .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
             .Add(d => d.Buttons, DialogButtons.SaveCancel));
@@ -120,6 +125,7 @@ public class JoinDialogTest
     {
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinDialog>(parameters => parameters
             .Add(d => d.ChildContent, (RenderFragment)(b => b.AddContent(0, "Диалог")))
             .Add(d => d.Buttons, [new DialogButton(ButtonPreset.Ok), new DialogButton(ButtonPreset.Save)]));

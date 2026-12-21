@@ -201,6 +201,7 @@ public class JoinTypedDropdownButtonTest
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
 
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         return ctx;
     }
 

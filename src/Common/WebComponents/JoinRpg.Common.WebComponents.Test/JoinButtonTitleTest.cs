@@ -37,7 +37,7 @@ public class JoinButtonTitleTest
         using var ctx = CreateContext();
         var cut = ctx.Render<JoinButton>(p => p
             .Add(x => x.Icon, JoinIconType.Edit)
-            .Add(x => x.Link, "/x")
+            .Add(x => x.Href, "/x")
             .Add(x => x.Title, "Изменить персонажа"));
 
         cut.Find(".join-tooltip").TextContent.ShouldBe("Изменить персонажа");
@@ -52,6 +52,7 @@ public class JoinButtonTitleTest
     public void IconOnlyButtonWithAutoConfirm_DialogButtonIsNamedByTitle()
     {
         using var ctx = CreateContext();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinButton>(p => p
             .Add(x => x.Icon, JoinIconType.Delete)
             .Add(x => x.Title, "Удалить")

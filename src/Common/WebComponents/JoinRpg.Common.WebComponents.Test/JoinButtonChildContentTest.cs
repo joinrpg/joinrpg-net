@@ -21,7 +21,7 @@ public class JoinButtonChildContentTest
         using var ctx = CreateContext();
         var cut = ctx.Render<JoinButton>(p => p
             .Add(x => x.Preset, ButtonPreset.Edit)
-            .Add(x => x.Link, "/x")
+            .Add(x => x.Href, "/x")
             .AddChildContent("<b>02.03.2026</b>"));
 
         var link = cut.Find("a");

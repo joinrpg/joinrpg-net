@@ -15,6 +15,7 @@ public class JoinMessageDialogTest
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         return ctx;
     }
 

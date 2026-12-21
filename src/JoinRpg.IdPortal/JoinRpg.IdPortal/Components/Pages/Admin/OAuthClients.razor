@@ -10,8 +10,8 @@
 
 <JoinAdminAuthorizeView Roles="@Security.AdminRoleName">
     <h3>OAuth-клиенты</h3>
-    <JoinButton Link="/admin/oauthclients/create" Preset="ButtonPreset.Create" />
-    <JoinButton Link="/admin/oauthclients/create-resource-server" Label="Создать resource server" />
+    <JoinButton Href="/admin/oauthclients/create" Preset="ButtonPreset.Create" />
+    <JoinButton Href="/admin/oauthclients/create-resource-server" Label="Создать resource server" />
 
     @if (clients is null)
     {
@@ -47,7 +47,7 @@
                         </ul>
                     </td>
                     <td>
-                        <JoinButton Link="@($"/admin/oauthclients/{client.ClientId}/edit")" Preset="ButtonPreset.Edit" />
+                        <JoinButton Href="@($"/admin/oauthclients/{client.ClientId}/edit")" Preset="ButtonPreset.Edit" />
                         <JoinButton Preset="ButtonPreset.Delete"
                                    AutoConfirm="true"
                                    AutoConfirmMessage="@($"Вы уверены, что хотите удалить OAuth-клиента «{client.DisplayName}»?")"

@@ -87,7 +87,7 @@
                                 : null;
                             <component type="typeof(JoinButton)"
                                        render-mode="Static"
-                                       param-Link="@Url.Action("Delete", "Character", new {Model.ProjectId, Model.CharacterId}, null)"
+                                       param-Href="@Url.Action("Delete", "Character", new {Model.ProjectId, Model.CharacterId}, null)"
                                        param-Preset="ButtonPreset.Delete"
                                        param-Label="@("Удалить персонажа")"
                                        param-Disabled="@(deleteDisabledReason is not null)"

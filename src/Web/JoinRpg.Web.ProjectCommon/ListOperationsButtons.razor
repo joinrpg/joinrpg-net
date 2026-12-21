@@ -12,7 +12,7 @@
     @if (ExportWithoutPersonalDataUri is not null)
     {
         <JoinButtonGroup>
-            <JoinButton Link="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
+            <JoinButton Href="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
             <JoinDropdownButton AriaLabel="Другие варианты выгрузки" Split="true">
                 <JoinMenuItem Href="@ExportWithoutPersonalDataUri" Icon="JoinIconType.Download" Label="Скачать в Excel (без персональных данных)" />
             </JoinDropdownButton>
@@ -20,7 +20,7 @@
     }
     else
     {
-        <JoinButton Link="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
+        <JoinButton Href="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
     }
     @if (ProjectId is not null)
     {
@@ -29,16 +29,16 @@
             var createUri = CharacterGroupId is not null
                 ? CharacterGroupUriLocator.GetCreateCharacterUri(CharacterGroupId)
                 : ProjectUriLocator.GetCreateCharacterUri(ProjectId);
-            <JoinButton Link="@createUri.ToString()" Preset="ButtonPreset.Add" Label="Добавить персонажа" />
+            <JoinButton Href="@createUri.ToString()" Preset="ButtonPreset.Add" Label="Добавить персонажа" />
         }
         @if (ClaimIds.Count > 0)
         {
-            <JoinButton Link="@ProjectUriLocator.GetMassMailUri(ProjectId, ClaimIds).ToString()" Preset="ButtonPreset.Email" Label="Написать всем" />
+            <JoinButton Href="@ProjectUriLocator.GetMassMailUri(ProjectId, ClaimIds).ToString()" Preset="ButtonPreset.Email" Label="Написать всем" />
         }
         @if (CharacterIds.Count > 0)
         {
             <JoinButtonGroup>
-                <JoinButton Link="@ProjectUriLocator.GetPrintCharactersUri(ProjectId, CharacterIds).ToString()" Preset="ButtonPreset.Print" Label="Распечатать все" />
+                <JoinButton Href="@ProjectUriLocator.GetPrintCharactersUri(ProjectId, CharacterIds).ToString()" Preset="ButtonPreset.Print" Label="Распечатать все" />
                 <JoinDropdownButton AriaLabel="Другие варианты печати" Split="true">
                     <JoinMenuItem Href="@ProjectUriLocator.GetPrintBadgesUri(ProjectId, CharacterIds).ToString()" Icon="JoinIconType.Print" Label="Распечатать бейджи" />
                     <JoinMenuItem Href="@ProjectUriLocator.GetPrintHandoutUri(ProjectId, CharacterIds).ToString()" Icon="JoinIconType.Print" Label="Распечатать раздатку" />

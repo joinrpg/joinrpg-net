@@ -60,13 +60,13 @@ else
             {
                 @* Ссылка, а не OnClick: при пререндере кнопка работает и до загрузки WebAssembly. *@
                 <JoinButton Preset="ButtonPreset.Edit"
-                            Link="@ProjectUriLocator.GetRoleGridEditUri(rolesListId).ToString()"
+                            Href="@ProjectUriLocator.GetRoleGridEditUri(rolesListId).ToString()"
                             Label="Настройки сетки" />
             }
             @* У сетки из вводной печать ещё не определена (ADR029, печать вводной — отдельный шаг). *@
             @if (AccessViaPlotElement is null)
             {
-                <JoinButton Preset="ButtonPreset.Print" Link="@PrintUri" Label="Печать" />
+                <JoinButton Preset="ButtonPreset.Print" Href="@PrintUri" Label="Печать" />
             }
         }
     </div>

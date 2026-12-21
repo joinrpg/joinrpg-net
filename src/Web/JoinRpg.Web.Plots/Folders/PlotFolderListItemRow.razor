@@ -31,12 +31,12 @@
               @if (List.HasEditAccess && Item.Status != PlotStatus.Deleted)
               {
                   <JoinButtonGroup Size="SizeStyleEnum.Small">
-                      <JoinButton Link="@createElementUri"
+                      <JoinButton Href="@createElementUri"
                                   Preset="ButtonPreset.Add"
                                   Label="Добавить вводную" />
                       @if (List.HasPlotEditorAccess)
                       {
-                          <JoinButton Link="@deletePlotUri"
+                          <JoinButton Href="@deletePlotUri"
                                       Preset="ButtonPreset.Delete"
                                       Label="Удалить" />
 

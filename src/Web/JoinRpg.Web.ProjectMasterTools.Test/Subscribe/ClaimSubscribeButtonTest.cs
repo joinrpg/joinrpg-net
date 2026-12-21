@@ -4,6 +4,7 @@ using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Web.ProjectMasterTools.Subscribe;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -22,6 +23,7 @@ public class ClaimSubscribeButtonTest : BunitContext
     {
         Services.AddSingleton<IGameSubscribeClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     [Fact]

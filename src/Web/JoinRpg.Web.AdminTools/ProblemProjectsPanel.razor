@@ -35,7 +35,7 @@
 <AutoConfirmDialog @ref="closeDialog"
                    Caption="@($"Закрытие проекта «{projectToClose?.ProjectName}»")"
                    Type="MessageDialogType.Alert"
-                   ConfirmButton="@(new DialogButton("close", "Закрыть проект", style: VariationStyleEnum.Danger))">
+                   ConfirmButton="@(new DialogButton("close", "Закрыть проект", variation: VariationStyleEnum.Danger))">
     <p>
         Закрытый проект не будет доступен в списке игр, на него нельзя будет больше заявиться или добавить новых мастеров, оставить комментарии в заявках или сделать рассылку по игрокам.
     </p>
@@ -105,7 +105,7 @@
                             <a href="@ProjectUriLocator.GetUnblockUri(project.ProjectId)">снять блокировку</a>
                         }
                         <JoinButton Label="Закрыть…"
-                                    Style="VariationStyleEnum.Danger"
+                                    Variation="VariationStyleEnum.Danger"
                                     Size="SizeStyleEnum.ExtraSmall"
                                     OnClick="args => CloseProjectAsync(args, project)" />
                     </td>

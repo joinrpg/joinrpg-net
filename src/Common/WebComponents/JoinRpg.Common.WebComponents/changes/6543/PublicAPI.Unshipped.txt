@@ -1,0 +1,15 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.DialogButton.DialogButton(JoinRpg.Common.WebComponents.ButtonPreset preset, JoinRpg.Common.WebComponents.DialogButtonAlignment alignment = JoinRpg.Common.WebComponents.DialogButtonAlignment.Right, bool disabled = false, string? label = null, JoinRpg.Common.WebComponents.JoinIconType? icon = null, JoinRpg.Common.WebComponents.VariationStyleEnum? style = null, bool cancel = false) -> void
+*REMOVED*JoinRpg.Common.WebComponents.DialogButton.DialogButton(string! name, string! label, JoinRpg.Common.WebComponents.JoinIconType? icon = null, JoinRpg.Common.WebComponents.VariationStyleEnum? style = null, JoinRpg.Common.WebComponents.DialogButtonAlignment alignment = JoinRpg.Common.WebComponents.DialogButtonAlignment.Right, bool disabled = false, bool cancel = false) -> void
+*REMOVED*JoinRpg.Common.WebComponents.DialogButton.Style.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.DialogButton.Style.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinButton.CascadingEditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
+*REMOVED*JoinRpg.Common.WebComponents.JoinButton.CascadingEditContext.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinButton.EditContextValidationStateChanged(object? sender, Microsoft.AspNetCore.Components.Forms.ValidationStateChangedEventArgs? _) -> void
+JoinRpg.Common.WebComponents.DialogButton.DialogButton(JoinRpg.Common.WebComponents.ButtonPreset preset, JoinRpg.Common.WebComponents.DialogButtonAlignment alignment = JoinRpg.Common.WebComponents.DialogButtonAlignment.Right, bool disabled = false, string? label = null, JoinRpg.Common.WebComponents.JoinIconType? icon = null, JoinRpg.Common.WebComponents.VariationStyleEnum? variation = null, bool cancel = false) -> void
+JoinRpg.Common.WebComponents.DialogButton.DialogButton(string! name, string! label, JoinRpg.Common.WebComponents.JoinIconType? icon = null, JoinRpg.Common.WebComponents.VariationStyleEnum? variation = null, JoinRpg.Common.WebComponents.DialogButtonAlignment alignment = JoinRpg.Common.WebComponents.DialogButtonAlignment.Right, bool disabled = false, bool cancel = false) -> void
+JoinRpg.Common.WebComponents.DialogButton.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.DialogButton.Variation.set -> void
+JoinRpg.Common.WebComponents.JoinButton.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinButton.Href.get -> string?
+JoinRpg.Common.WebComponents.JoinButton.Href.set -> void

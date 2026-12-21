@@ -7,7 +7,7 @@
     <JoinButtonGroup>
         <JoinButton Preset="ButtonPreset.Add"
                     Label="Добавить значение"
-                    Link="@UriLocator.GetCreateVariantUri(FieldId).ToString()" />
+                    Href="@UriLocator.GetCreateVariantUri(FieldId).ToString()" />
         @if (SupportsMassAdding)
         {
             <FieldValuesMassAddButton FieldId="FieldId" />
@@ -80,7 +80,7 @@
                                             Size="SizeStyleEnum.Small"
                                             Label=""
                                             Title="Изменить"
-                                            Link="@UriLocator.GetEditVariantUri(item.VariantId).ToString()" />
+                                            Href="@UriLocator.GetEditVariantUri(item.VariantId).ToString()" />
                                 <JoinButton Preset="ButtonPreset.Delete"
                                             Size="SizeStyleEnum.Small"
                                             Label=""
@@ -93,7 +93,7 @@
                             {
                                 <JoinButton Preset="ButtonPreset.Restore"
                                             Size="SizeStyleEnum.Small"
-                                            Link="@UriLocator.GetEditVariantUri(item.VariantId).ToString()" />
+                                            Href="@UriLocator.GetEditVariantUri(item.VariantId).ToString()" />
                             }
                             <JoinMoveControl TItem="FieldVariantListItemViewModel"
                                           Items="Items"

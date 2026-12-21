@@ -34,7 +34,7 @@ public class JoinDropdownButtonTest
             .Add(x => x.Size, SizeStyleEnum.Small));
 
         cut.Find("summary").GetAttribute("class")
-            .ShouldBe("join-dropdown__toggle join-btn join-btn--primary join-btn--sm");
+            .ShouldBe("join-dropdown__toggle join-button join-button--primary join-button--sm");
     }
 
     [Fact]

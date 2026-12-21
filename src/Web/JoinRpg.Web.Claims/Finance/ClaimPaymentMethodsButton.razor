@@ -30,8 +30,8 @@
                         {
                             case PaymentLinkKind.Redirect:
                                 <JoinButton Label="Перейти к оплате"
-                                            Link="@method.PaymentLink!.AbsoluteUri"
-                                            Style="VariationStyleEnum.Primary"
+                                            Href="@method.PaymentLink!.AbsoluteUri"
+                                            Variation="VariationStyleEnum.Primary"
                                             Size="SizeStyleEnum.Small"
                                             target="_blank"
                                             rel="noopener" />

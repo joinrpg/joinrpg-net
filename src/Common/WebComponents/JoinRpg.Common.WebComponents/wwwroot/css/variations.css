@@ -147,4 +147,7 @@
   /* Подсветка объекта, скрытого от игроков и видимого только мастерам: ссылка JoinUserLink
      в режиме ShowAsPrivate, .world-object-hidden портала. */
   --join-hidden-object-bg: #dfe4e6;
+
+  /* Тень нажатой кнопки — .btn:active в Bootstrap 3.4.0. */
+  --join-shadow-inset: inset 0 3px 5px rgba(0, 0, 0, 0.125);
 }

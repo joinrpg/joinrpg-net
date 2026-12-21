@@ -32,7 +32,7 @@
             Пропишите эти значения в конфиг Portal как <code>Mcp__ClientId</code> и
             <code>Mcp__ClientSecret</code> — без них <code>/mcp</code> не регистрируется.
         </JoinAlert>
-        <JoinButton Link="/admin/oauthclients" Label="К списку клиентов" />
+        <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
     }
     else
     {
@@ -47,7 +47,7 @@
             </FormRowFor>
 
             <JoinButton Submit="true" Preset="ButtonPreset.Create" />
-            <JoinButton Link="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
+            <JoinButton Href="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
         </EditForm>
     }
 </JoinAdminAuthorizeView>

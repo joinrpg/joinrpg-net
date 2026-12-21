@@ -89,8 +89,8 @@
                         @if (Model.CanManageRooms)
                         {
                             <JoinButtonGroup Size="SizeStyleEnum.Small">
-                                <JoinButton Icon="JoinIconType.Edit" Style="VariationStyleEnum.Primary" Title="Переименовать комнату" Disabled="@busy" AutoProgress="false" OnClick="@(_ => Rename(room))" data-action="rename" />
-                                <JoinButton Icon="JoinIconType.Delete" Style="VariationStyleEnum.Warning" Title="Удалить комнату" Disabled="@(busy || room.IsOccupied)" AutoProgress="false" OnClick="@(_ => Delete(room))" data-action="delete" />
+                                <JoinButton Icon="JoinIconType.Edit" Variation="VariationStyleEnum.Primary" Title="Переименовать комнату" Disabled="@busy" AutoProgress="false" OnClick="@(_ => Rename(room))" data-action="rename" />
+                                <JoinButton Icon="JoinIconType.Delete" Variation="VariationStyleEnum.Warning" Title="Удалить комнату" Disabled="@(busy || room.IsOccupied)" AutoProgress="false" OnClick="@(_ => Delete(room))" data-action="delete" />
                             </JoinButtonGroup>
                         }
                     </td>
