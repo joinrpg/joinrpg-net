@@ -130,7 +130,7 @@
                         {
                             <UnreadCommentsCountBadge Count="claim.UnreadCommentsCount" />@Space
                         }
-                        <EventTime Model="claim.UpdateDate" />
+                        <JoinEventTime Model="claim.UpdateDate" />
                         @* Автор последнего обновления («мной»/«игроком»/ссылка): сервер шлёт его
                            только в мастерском скоупе (ADR027 §4), у капитана поле пустое. *@
                         @if (claim.LastModifiedBy is { } lastModifiedBy)

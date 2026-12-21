@@ -339,8 +339,7 @@ public class ClaimsGridTest : BunitContext
     [Fact]
     public void UpdateDateIsSeparatedFromLastModifiedByWithSpace()
     {
-        var now = DateTimeOffset.UtcNow;
-        var updated = now.AddDays(-10);
+        var updated = DateTimeOffset.UtcNow.AddDays(-10);
         var item = NewItem(unreadCommentsCount: 3);
         var claim = item.Claims[0] with
         {
@@ -351,17 +350,16 @@ public class ClaimsGridTest : BunitContext
 
         var cut = RenderGrid(UgScopeView.Master);
 
-        // У границы года (≈24.12–01.01 UTC) дата уходит в прошлый год, и EventTime рисует
-        // полную дату вместо «dd MMMM» — ожидание считаем по той же логике.
-        var expectedDate = updated.Year != now.Year ? updated.Date.ToShortDateString() : updated.ToString("dd MMMM");
         cut.WaitForAssertion(() =>
         {
             var cell = cut.FindAll("td").Single(td => td.InnerHtml.Contains("мной"));
             // Пробелы стоят и после бейджа непрочитанных, и между датой и автором —
-            // «3 06 ноября мной», а не «306 ноябрямной». Статические узлы из одних пробелов
-            // Blazor вырезает, поэтому держимся за InnerHtml.
-            cell.InnerHtml.ShouldContain($" {expectedDate}");
-            cell.InnerHtml.ShouldContain($"{expectedDate} <a");
+            // «3 06 ноября мной», а не «306 ноябрямной». Дата — JoinEventTime в обёртке подсказки:
+            // проверяем текстовые узлы по обе стороны обёртки.
+            var dateWrapper = cell.QuerySelector("time.join-event-time")!.Closest(".join-tooltip-container")!;
+            dateWrapper.PreviousSibling.ShouldBeAssignableTo<IText>().Data.ShouldBe(" ");
+            dateWrapper.NextSibling.ShouldBeAssignableTo<IText>().Data.ShouldBe(" ");
+            dateWrapper.NextElementSibling!.TagName.ShouldBe("A");
         });
     }
 

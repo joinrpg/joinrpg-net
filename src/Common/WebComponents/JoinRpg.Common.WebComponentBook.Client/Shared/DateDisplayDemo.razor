@@ -1,25 +1,27 @@
-<h3>DateRangeDisplay</h3>
+<h3>JoinDateRange</h3>
 
-<p>Диапазон дат коротко, полные даты — в подсказке. <code>HideCurrentYear</code> убирает текущий год.</p>
+<p>Диапазон дат коротко, дни недели — в подсказке. <code>HideCurrentYear</code> убирает текущий год.</p>
 
 <ul>
-    <li>Один день: <DateRangeDisplay Start="@today" End="@today" /></li>
-    <li>В одном месяце: <DateRangeDisplay Start="@(new DateOnly(today.Year, 3, 10))" End="@(new DateOnly(today.Year, 3, 12))" /></li>
-    <li>Через границу года: <DateRangeDisplay Start="@(new DateOnly(today.Year, 12, 30))" End="@(new DateOnly(today.Year + 1, 1, 2))" /></li>
-    <li>Без текущего года: <DateRangeDisplay Start="@(new DateOnly(today.Year, 7, 10))" End="@(new DateOnly(today.Year, 7, 13))" HideCurrentYear="true" /></li>
+    <li>Один день: <JoinDateRange Start="@today" End="@today" /></li>
+    <li>В одном месяце: <JoinDateRange Start="@(new DateOnly(today.Year, 3, 10))" End="@(new DateOnly(today.Year, 3, 12))" /></li>
+    <li>Через границу года: <JoinDateRange Start="@(new DateOnly(today.Year, 12, 30))" End="@(new DateOnly(today.Year + 1, 1, 2))" /></li>
+    <li>Без текущего года: <JoinDateRange Start="@(new DateOnly(today.Year, 7, 10))" End="@(new DateOnly(today.Year, 7, 13))" HideCurrentYear="true" /></li>
 </ul>
 
-<h3>EventTime</h3>
+<h3>JoinEventTime</h3>
 
-<p>Время события относительно текущего момента: «только что», «3 часа назад», «4 дня назад», дата.</p>
+<p>Время события относительно текущего момента: «только что», «3 часа назад», «вчера», «4 дня назад», дата. Сутки — по московскому времени, точное время — в подсказке.</p>
 
 <ul>
-    <li><EventTime Model="@(now.AddSeconds(-5))" /></li>
-    <li><EventTime Model="@(now.AddMinutes(-7))" /></li>
-    <li><EventTime Model="@(now.AddHours(-3))" /></li>
-    <li><EventTime Model="@(now.AddDays(-4))" /></li>
-    <li><EventTime Model="@(now.AddDays(-30))" /></li>
-    <li><EventTime Model="@(now.AddDays(-400))" /></li>
+    <li><JoinEventTime Model="@(now.AddSeconds(-5))" /></li>
+    <li><JoinEventTime Model="@(now.AddMinutes(-7))" /></li>
+    <li><JoinEventTime Model="@(now.AddHours(-3))" /></li>
+    <li><JoinEventTime Model="@(now.AddDays(-1))" /></li>
+    <li><JoinEventTime Model="@(now.AddDays(-4))" /></li>
+    <li><JoinEventTime Model="@(now.AddDays(-30))" /></li>
+    <li><JoinEventTime Model="@(now.AddDays(-400))" /></li>
+    <li>В будущем: <JoinEventTime Model="@(now.AddDays(3))" /></li>
 </ul>
 
 @code {

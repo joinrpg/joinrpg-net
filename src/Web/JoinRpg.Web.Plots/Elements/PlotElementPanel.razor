@@ -26,7 +26,7 @@
         {
             <span>
                 <b>Изменено: </b>
-                <EventTime Model="Model.ModifiedAt" />
+                <JoinEventTime Model="Model.ModifiedAt" />
                 @if (Model.Author is not null)
                 {
                     <UserLink Model="Model.Author" />
@@ -58,7 +58,7 @@
             {
                 <JoinButton Link="@PlotUriLocator.GetVersionUri(published).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия (опубликованная)">
                     <JoinIcon Icon="JoinIconType.GoToFirst" />
-                    <EventTime Model="Model.PrevModifiedAt" /> — опубликованная версия
+                    <JoinEventTime Model="Model.PrevModifiedAt" /> — опубликованная версия
                 </JoinButton>
             }
             @if (Model.PrevModifiedAt is not null
@@ -66,7 +66,7 @@
             {
                 <JoinButton Link="@PlotUriLocator.GetVersionUri(Model.Version(Model.CurrentVersion.Version - 1)).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия">
                     <JoinIcon Icon="JoinIconType.GoToPrev" />
-                    <EventTime Model="Model.PrevModifiedAt" />
+                    <JoinEventTime Model="Model.PrevModifiedAt" />
                 </JoinButton>
             }
 
@@ -87,7 +87,7 @@
             @if (Model.NextModifiedAt is not null)
             {
                 <JoinButton Link="@PlotUriLocator.GetVersionUri(Model.Version(Model.CurrentVersion.Version + 1)).ToString()" Size="SizeStyleEnum.Small" Title="Следующая версия">
-                    <EventTime Model="Model.NextModifiedAt" />
+                    <JoinEventTime Model="Model.NextModifiedAt" />
                     <JoinIcon Icon="JoinIconType.GoToNext" />
                 </JoinButton>
             }

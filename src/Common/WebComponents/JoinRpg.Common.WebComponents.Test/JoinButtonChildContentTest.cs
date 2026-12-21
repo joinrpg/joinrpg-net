@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
-/// <summary>Подпись кнопки — разметка, а не строка: например, дата из EventTime.</summary>
+/// <summary>Подпись кнопки — разметка, а не строка: например, дата из JoinEventTime.</summary>
 public class JoinButtonChildContentTest
 {
     private static BunitContext CreateContext()

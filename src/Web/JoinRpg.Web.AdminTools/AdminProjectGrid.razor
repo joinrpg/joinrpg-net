@@ -62,7 +62,7 @@
                     <ul>
                         @foreach (var kiLink in project.KiLinks)
                         {
-                            <li><a href="@kiLink.KogdaIgraUri"> @kiLink.Name</a> (<DateRangeDisplay Start="kiLink.Begin"  End="kiLink.End" />) </li>
+                            <li><a href="@kiLink.KogdaIgraUri"> @kiLink.Name</a> (<JoinDateRange Start="kiLink.Begin"  End="kiLink.End" />) </li>
                         }
                     </ul>
                 }
