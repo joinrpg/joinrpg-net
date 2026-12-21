@@ -15,7 +15,7 @@ namespace JoinRpg.Domain.Test;
 /// невыразимо). Единственная запрещённая комбинация видимости и права менять — «игрок может менять
 /// поле, которого не видит»
 /// (<see cref="FieldSettingsRules"/>, <see cref="FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer"/>;
-/// в MVC-форме — <c>GameFieldViewModelBase.Validate</c>). Мок раньше запрещал заодно и «публичное + игрок
+/// в форме поля — <c>ProjectFieldFormViewModel.Validate</c>). Мок раньше запрещал заодно и «публичное + игрок
 /// может менять», из-за чего реальный баг потери значения такого поля в непринятой заявке жил
 /// незамеченным.
 /// </remarks>

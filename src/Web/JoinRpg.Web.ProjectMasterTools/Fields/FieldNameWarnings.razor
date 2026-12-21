@@ -1,17 +1,10 @@
 @using JoinRpg.DomainTypes.ProjectMetadata
-@using Microsoft.JSInterop
-@implements IAsyncDisposable
 @inject IProjectFieldUriLocator UriLocator
-@inject IJSRuntime Js
-@inject ILogger<FieldNameWarnings> Logger
 @preservewhitespace true
 
 @* Подсказки к названию поля при создании/редактировании поля: дублирует ли поле профиль
-   и не собирает ли медданные (#6369). Два режима:
-   - на MVC-форме (InputId задан, по умолчанию "field_Name") поле ввода серверное — с валидацией и без
-     потери набранного до старта WASM; остров только слушает его через JS;
-   - внутри Blazor-формы (InputId = null) JS не используется: форма сама передаёт текущее название
-     параметром Name. *@
+   и не собирает ли медданные (#6369). Форма поля (FieldEditForm) передаёт текущее название
+   параметром Name. *@
 @if (sensitiveData.IsEmpty)
 {
     return;
@@ -52,54 +45,11 @@
     [Parameter, EditorRequired]
     public ProjectIdentification ProjectId { get; set; } = null!;
 
-    /// <summary>
-    /// Название поля. С <see cref="InputId"/> — значение на момент рендера страницы (для пререндера),
-    /// дальше подсказки следят за полем ввода; без него — текущее значение из Blazor-формы.
-    /// </summary>
+    /// <summary>Текущее название поля из формы.</summary>
     [Parameter]
     public string? Name { get; set; }
 
-    /// <summary>
-    /// id серверного поля ввода названия, за которым следить через JS.
-    /// <c>null</c> — не подписываться: название приходит только параметром <see cref="Name"/>.
-    /// </summary>
-    [Parameter]
-    public string? InputId { get; set; } = "field_Name";
-
     private FieldNameSensitiveData sensitiveData = FieldNameSensitiveDataClassifier.Classify("");
-    private DotNetObjectReference<FieldNameWarnings>? selfRef;
 
     protected override void OnParametersSet() => sensitiveData = FieldNameSensitiveDataClassifier.Classify(Name ?? "");
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender || InputId is null)
-        {
-            return;
-        }
-        try
-        {
-            selfRef = DotNetObjectReference.Create(this);
-            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "/_content/JoinRpg.Web.ProjectMasterTools/field-name-warnings.js");
-            await module.InvokeVoidAsync("subscribe", InputId, selfRef);
-        }
-        catch (Exception ex)
-        {
-            // Без подписки остаются подсказки к исходному названию — форма работает и так.
-            Logger.LogError(ex, "Не удалось подписаться на поле названия {InputId}", InputId);
-        }
-    }
-
-    [JSInvokable]
-    public void OnNameChanged(string? name)
-    {
-        sensitiveData = FieldNameSensitiveDataClassifier.Classify(name ?? "");
-        StateHasChanged();
-    }
-
-    public ValueTask DisposeAsync()
-    {
-        selfRef?.Dispose();
-        return ValueTask.CompletedTask;
-    }
 }

@@ -1,0 +1,16 @@
+@page "/{projectId:int}/fields/create"
+@using JoinRpg.Web.ProjectMasterTools.Fields
+@model JoinRpg.Portal.Pages.GamePages.FieldCreateModel
+
+@{
+    ViewData["Title"] = "Добавление нового поля";
+}
+
+@* Навигация с заголовком страницы — общая с MVC-списком полей *@
+@await Html.PartialAsync("~/Views/GameField/_FieldNavigation.cshtml", Model.Navigation)
+
+@(await Html.RenderComponentAsync<FieldEditForm>(RenderMode.WebAssemblyPrerendered, new
+{
+    Model.ProjectId,
+    Model = Model.Form,
+}))

@@ -1,4 +1,6 @@
 @using JoinRpg.WebPortal.Models.FieldSetup
+@using JoinRpg.Web.ProjectCommon
+@inject IProjectFieldUriLocator FieldUriLocator
 @model GameFieldDropdownValueEditViewModel
 @{
   ViewBag.Title = "Изменение значения поля «" + Model.FieldName + "»";
@@ -103,7 +105,7 @@
     <hr />
     <div class="col-md-offset-2 col-md-10">
       <button type="submit" class="btn btn-success">@(Model.IsActive ? "Сохранить" : "Восстановить")</button>
-      @Html.ActionLink("Назад к списку значений", "Edit", new { Model.ProjectFieldId, Model.ProjectId }, new { @class = "btn btn-default" })
+      <a href="@FieldUriLocator.GetEditUri(new ProjectFieldIdentification(new ProjectIdentification(Model.ProjectId), Model.ProjectFieldId))" class="btn btn-default">Назад к списку значений</a>
     </div>
   </div>
 </div>

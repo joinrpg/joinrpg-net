@@ -66,6 +66,8 @@ internal class WebApiExceptionHandler(IProblemDetailsService problemDetailsServi
         JoinRpgNameFieldShouldBePublicException => (StatusCodes.Status409Conflict, "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта"),
         JoinRpgNameFieldDeleteException => (StatusCodes.Status409Conflict, "Невозможно удалить поле, потому что оно привязано к имени персонажа"),
         JoinRpgFieldSettingsViolationException violation => (StatusCodes.Status409Conflict, FieldSettingsViolationTexts.GetText(violation)),
+        // Форма создания поля — остров: текст тот же, что показывала прежняя MVC-форма
+        JoinFieldScheduleShouldBeUniqueException => (StatusCodes.Status409Conflict, "Невозможно добавить второе поле с настройками расписания"),
         _ => null,
     };
 }

@@ -3,7 +3,7 @@ using JoinRpg.Domain;
 namespace JoinRpg.Portal.Infrastructure;
 
 /// <summary>
-/// Тексты для пользователя о нарушении правил настроек поля — общие для webapi и MVC-форм.
+/// Тексты для пользователя о нарушении правил настроек поля — для отказа webapi (форма поля — Blazor-остров).
 /// </summary>
 internal static class FieldSettingsViolationTexts
 {

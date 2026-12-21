@@ -20,7 +20,7 @@
 
     <FormRowFor For="@(() => model.Name)">
         <JoinTextInput @bind-Value="model.Name" Immediate="true" />
-        <FieldNameWarnings ProjectId="@ProjectId" Name="@model.Name" InputId="@null" />
+        <FieldNameWarnings ProjectId="@ProjectId" Name="@model.Name" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.FieldViewType)">

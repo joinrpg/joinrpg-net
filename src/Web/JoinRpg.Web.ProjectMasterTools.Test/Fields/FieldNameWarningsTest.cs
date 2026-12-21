@@ -12,25 +12,10 @@ public class FieldNameWarningsTest : BunitContext
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
-    public FieldNameWarningsTest()
-    {
-        JSInterop.Mode = JSRuntimeMode.Loose;
-        Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
-    }
+    public FieldNameWarningsTest() => Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
 
     private IRenderedComponent<FieldNameWarnings> RenderWarnings(string? name = null)
         => Render<FieldNameWarnings>(p => p.Add(c => c.ProjectId, ProjectId).Add(c => c.Name, name));
-
-    [Fact]
-    public void SubscribesToServerInput()
-    {
-        var module = JSInterop.SetupModule("/_content/JoinRpg.Web.ProjectMasterTools/field-name-warnings.js");
-        module.SetupVoid("subscribe", _ => true);
-
-        _ = RenderWarnings();
-
-        module.VerifyInvoke("subscribe").Arguments[0].ShouldBe("field_Name");
-    }
 
     [Fact]
     public void NeutralName_NoWarnings()
@@ -54,32 +39,9 @@ public class FieldNameWarningsTest : BunitContext
         => RenderWarnings("Пищевые аллергии").FindAll(".join-alert").ShouldBeEmpty();
 
     [Fact]
-    public void NameTyped_WarningsFollowInput()
+    public void WarningsFollowNameParameter()
     {
         var cut = RenderWarnings("Квента");
-
-        cut.InvokeAsync(() => cut.Instance.OnNameChanged("ФИО"));
-        cut.FindAll(".join-alert").Count.ShouldBe(1);
-
-        cut.InvokeAsync(() => cut.Instance.OnNameChanged("Квента"));
-        cut.FindAll(".join-alert").ShouldBeEmpty();
-    }
-
-    // Режим Blazor-формы: JS не трогаем, подсказки следуют за параметром Name.
-    [Fact]
-    public void WithoutInputId_DoesNotSubscribe()
-    {
-        JSInterop.Mode = JSRuntimeMode.Strict;
-
-        _ = Render<FieldNameWarnings>(p => p.Add(c => c.ProjectId, ProjectId).Add(c => c.Name, "Квента").Add(c => c.InputId, null));
-
-        JSInterop.Invocations.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void WithoutInputId_WarningsFollowNameParameter()
-    {
-        var cut = Render<FieldNameWarnings>(p => p.Add(c => c.ProjectId, ProjectId).Add(c => c.Name, "Квента").Add(c => c.InputId, null));
         cut.FindAll(".join-alert").ShouldBeEmpty();
 
         cut.Render(p => p.Add(c => c.Name, "ФИО"));

@@ -78,8 +78,8 @@ public class GameFieldControllerTimeSlotValueTest
         var controller = new GameFieldController(
             fieldSetupService: null!,
             manager: null!,
-            currentProjectAccessor: null!,
-            new FakeProjectMetadataRepository(mock));
+            new FakeProjectMetadataRepository(mock),
+            fieldUriLocator: null!);
         var viewModel = new GameFieldDropdownValueCreateViewModel
         {
             ProjectId = field.Id.ProjectId,
