@@ -4,8 +4,12 @@
 
 <p>Аватар пользователя: картинка заданного размера в рамке. Здесь вместо аватара — иконка каталога.</p>
 
-<JoinAvatar Uri="@avatar" Size="32" />
-<JoinAvatar Uri="@avatar" Size="64" />
+<p>Размер в пикселях (<code>SizePx</code>) — 32 и 64. По умолчанию картинка декоративная (<code>alt=""</code>).</p>
+<JoinAvatar Uri="@avatar" SizePx="32" />
+<JoinAvatar Uri="@avatar" SizePx="64" />
+
+<p>Аватар без имени рядом — с <code>Alt</code>; прочие атрибуты (<code>loading</code>) уходят на <code>&lt;img&gt;</code>.</p>
+<JoinAvatar Uri="@avatar" SizePx="64" Alt="Аватар пользователя" loading="lazy" />
 
 @code {
     private Uri avatar = null!;

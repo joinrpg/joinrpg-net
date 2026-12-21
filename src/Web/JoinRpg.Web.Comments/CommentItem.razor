@@ -11,7 +11,7 @@
         <div class="join-comment__avatar">
             @if (Comment.AuthorAvatarUri is { } avatarUri)
             {
-                <JoinAvatar Uri="avatarUri" Size="AvatarSize" />
+                <JoinAvatar Uri="avatarUri" SizePx="AvatarSize" />
             }
         </div>
         <div class="join-comment__main @(Comment.IsVisibleToPlayer ? null : "world-object-hidden")">
