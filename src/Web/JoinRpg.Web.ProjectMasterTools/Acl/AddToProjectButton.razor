@@ -1,6 +1,6 @@
 @using JoinRpg.Web.ProjectCommon.Projects
 
-<TypedDropdownButton TKey="ProjectIdentification" TItem="ProjectLinkViewModel"
+<JoinTypedDropdownButton TKey="ProjectIdentification" TItem="ProjectLinkViewModel"
     Label="Поставить доступ в проект"
     Items="Items"
     ToListItem="@(p => TypedSelectList.CreateItem(Value: p.ProjectId, Text: p.ProjectName))"

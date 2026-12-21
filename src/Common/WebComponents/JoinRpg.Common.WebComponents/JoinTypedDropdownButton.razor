@@ -1,0 +1,154 @@
+@*
+    Кнопка-меню, пункты которой строятся из списка объектов: каждый объект превращается в пункт через
+    ToListItem, а пункт либо ведёт по ссылке (ToLink), либо отдаёт объект в OnClick — с подтверждением
+    или без. В отличие от JoinDropdownButton с JoinMenuItem, пункты не перечисляются в разметке руками;
+    в отличие от TypedSelector, меню ничего не выбирает и не хранит — оно запускает действие над пунктом.
+    Отключённый пункт (TypedSelectListItem.Disabled) виден, но не нажимается.
+
+    Режим: гибридный — с ToLink пункты обычные ссылки и работают без Blazor; с OnClick до загрузки
+    WebAssembly пункты неактивны, иначе нажатие пропало бы.
+*@
+@typeparam TKey where TKey : notnull
+@typeparam TItem
+@using JoinRpg.Common.WebComponents.Dialog
+
+@if (Items is null)
+{
+    <JoinLoadingMessage />
+}
+else if (Items.Length > 0)
+{
+    @* JoinDropdownButton: нативный <details>, без JS Bootstrap; клик по пункту закрывает меню *@
+    <JoinDropdownButton Label="@Label" Style="@Variation" Size="@Size" AriaLabel="@Title" AlignRight="@AlignRight" Split="@Split">
+        @foreach (var item in Items)
+        {
+            var val = ToListItem(item);
+            if (val.Disabled || ClickNotReady)
+            {
+                @* Без href ссылка не фокусируется и не переходит; lib.module.js не закрывает по ней меню.
+                   role="link" — чтобы экранный диктор прочитал aria-disabled («ссылка, недоступна») *@
+                <li><a role="link" aria-disabled="true">@val.Text</a></li>
+            }
+            else if (ToLink is not null)
+            {
+                <li><a href="@ToLink(item)">@val.Text</a></li>
+            }
+            else
+            {
+                <li><a href="#" @onclick="() => ItemClicked(item)" @onclick:preventDefault>@val.Text</a></li>
+            }
+        }
+    </JoinDropdownButton>
+}
+
+@if (AutoConfirm)
+{
+    <AutoConfirmDialog @ref="_confirmDialogRef" Type="MessageDialogType.None" ConfirmButton="new DialogButton(ButtonPreset.Yes)">@ActualConfirmMessage</AutoConfirmDialog>
+}
+
+@code {
+    /// <summary>Текст на кнопке.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = null!;
+
+    /// <summary>
+    /// Объекты, из которых строятся пункты меню. <c>null</c> — список ещё загружается (выводится
+    /// <see cref="JoinLoadingMessage"/>), пустой — компонент не выводит ничего.
+    /// </summary>
+    [Parameter] public TItem[]? Items { get; set; }
+
+    /// <summary>
+    /// Пункт меню для объекта: <see cref="TypedSelectListItem{TKey}.Text"/> — текст пункта,
+    /// <see cref="TypedSelectListItem{TKey}.Disabled"/> — пункт виден, но не нажимается.
+    /// </summary>
+    [Parameter, EditorRequired] public Func<TItem, TypedSelectListItem<TKey>> ToListItem { get; set; } = null!;
+
+    /// <summary>
+    /// Действие по нажатию пункта, получает его объект. Нужен интерактивный режим: до загрузки
+    /// WebAssembly пункты неактивны. Задаётся ровно одно из <see cref="OnClick"/> и <see cref="ToLink"/>.
+    /// </summary>
+    [Parameter] public EventCallback<TItem> OnClick { get; set; }
+
+    /// <summary>
+    /// Адрес пункта: пункты выводятся обычными ссылками (<c>&lt;a href&gt;</c>) вместо <see cref="OnClick"/>.
+    /// Интерактивный режим не нужен, но и <see cref="AutoConfirm"/> с ним не работает.
+    /// </summary>
+    [Parameter] public Func<TItem, string>? ToLink { get; set; }
+
+    /// <summary>Вариант кнопки — та же шкала, что у <see cref="JoinButton"/>.</summary>
+    [Parameter] public VariationStyleEnum? Variation { get; set; }
+
+    /// <summary>Размер кнопки — та же шкала, что у <see cref="JoinButton"/>.</summary>
+    [Parameter] public SizeStyleEnum? Size { get; set; }
+
+    /// <summary>Подсказка к кнопке и её имя для экранного диктора (<see cref="JoinDropdownButton.AriaLabel"/>).</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>
+    /// Прижать меню к правому краю кнопки — когда кнопка у правого края страницы
+    /// (<see cref="JoinDropdownButton.AlignRight"/>).
+    /// </summary>
+    [Parameter] public bool AlignRight { get; set; }
+
+    /// <summary>Половина «разделённой кнопки» в <see cref="JoinButtonGroup"/> (<see cref="JoinDropdownButton.Split"/>).</summary>
+    [Parameter] public bool Split { get; set; }
+
+    /// <summary>
+    /// Спрашивать подтверждение перед <see cref="OnClick"/>. Только вместе с <see cref="OnClick"/>;
+    /// требует <see cref="AutoConfirmMessage"/>.
+    /// </summary>
+    [Parameter] public bool AutoConfirm { get; set; }
+
+    /// <summary>
+    /// Текст подтверждения, обязателен при <see cref="AutoConfirm"/>. Подстановка <c>{name}</c>
+    /// заменяется текстом нажатого пункта.
+    /// </summary>
+    [Parameter] public string? AutoConfirmMessage { get; set; }
+
+    private AutoConfirmDialog? _confirmDialogRef;
+    private TItem? _pendingItem;
+
+    // В режиме OnClick до загрузки WebAssembly нажатие некому обработать — пункты неактивны.
+    private bool ClickNotReady => ToLink is null && !RendererInfo.IsInteractive;
+
+    private string? ActualConfirmMessage =>
+        _pendingItem is null ? null : AutoConfirmMessage?.Replace("{name}", ToListItem(_pendingItem).Text);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        if (ToLink is null == !OnClick.HasDelegate)
+        {
+            throw new InvalidOperationException($"Exactly one of {nameof(ToLink)} and {nameof(OnClick)} must be set");
+        }
+
+        if (AutoConfirm)
+        {
+            if (ToLink is not null)
+            {
+                throw new InvalidOperationException($"{nameof(AutoConfirm)} can not be used together with {nameof(ToLink)}");
+            }
+
+            if (string.IsNullOrWhiteSpace(AutoConfirmMessage))
+            {
+                throw new InvalidOperationException($"The {nameof(AutoConfirmMessage)} is required when {nameof(AutoConfirm)} is true");
+            }
+        }
+    }
+
+    private async Task ItemClicked(TItem item)
+    {
+        _pendingItem = item;
+
+        var confirmed = true;
+        if (AutoConfirm)
+        {
+            confirmed = await _confirmDialogRef!.ConfirmAsync();
+        }
+
+        if (confirmed)
+        {
+            await OnClick.InvokeAsync(item);
+        }
+    }
+}

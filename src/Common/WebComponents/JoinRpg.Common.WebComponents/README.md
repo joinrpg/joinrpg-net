@@ -31,7 +31,7 @@ dotnet add package JoinRpg.Common.WebComponents
    только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 
 3. Скрипт (подсказки `Tooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
-   `TypedDropdownButton`, `TypedSelector` и `EnumTypedSelector`, раскрытие `JoinCollapsePanel`). Blazor загружает его
+   `JoinTypedDropdownButton`, `TypedSelector` и `EnumTypedSelector`, раскрытие `JoinCollapsePanel`). Blazor загружает его
    сам при старте интерактивного рантайма; на
    странице из одних статических компонентов добавьте тег. Адрес — тот же, что у Blazor: с
    MapStaticAssets `~/` в `.cshtml` и `@Assets[...]` в `App.razor`, иначе на странице с островом
@@ -49,7 +49,7 @@ dotnet add package JoinRpg.Common.WebComponents
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `RegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector` и `EnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
-`TypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
+`JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 Строка формы (`FormRow`, `FormRowFor`) самодостаточна — обёртка вокруг формы не нужна.
 
 ## Статический SSR
