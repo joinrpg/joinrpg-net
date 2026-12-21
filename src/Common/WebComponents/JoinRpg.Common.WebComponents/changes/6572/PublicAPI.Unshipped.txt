@@ -1,0 +1,18 @@
+#nullable enable
+*REMOVED*override JoinRpg.Common.WebComponents.JoinTextArea.OnInitialized() -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.CopyButtonLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.CopyButtonLabel.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.HasCopyButton.get -> bool
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.HasCopyButton.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.HintContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.HintContent.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.Name.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.ReadOnly.get -> bool
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.ReadOnly.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.ShowHint.get -> bool
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.ShowHint.set -> void
+JoinRpg.Common.WebComponents.JoinTextArea.CopyButtonLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinTextArea.CopyButtonLabel.set -> void
+JoinRpg.Common.WebComponents.JoinTextArea.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinTextArea.Name.set -> void

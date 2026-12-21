@@ -1,39 +1,77 @@
 @*
     Текстовое поле для Markdown: JoinTextArea с подсказкой о разметке под ним,
-    как у MVC-шаблона MarkdownString.cshtml.
+    как у MVC-шаблона MarkdownString.cshtml. Для обычного текста без разметки — JoinTextArea.
 *@
 @using System.Linq.Expressions
 @* Иначе Blazor склеит текст подсказки со ссылкой и тегами. *@
 @preservewhitespace true
 
-<JoinTextArea Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" Rows="@Rows" Placeholder="@Placeholder" MaxLength="@MaxLength" ShowCounter="@ShowCounter" @attributes="AdditionalAttributes" />
-<JoinDescription>Можно использовать <a href="https://commonmark.org/help/" target="_blank">Markdown</a> (**<b>полужирный</b>**, _<i>курсив</i>_)</JoinDescription>
+<JoinTextArea Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" Name="@Name" Rows="@Rows" Placeholder="@Placeholder" ReadOnly="@ReadOnly" HasCopyButton="@HasCopyButton" CopyButtonLabel="@CopyButtonLabel" MaxLength="@MaxLength" ShowCounter="@ShowCounter" @attributes="AdditionalAttributes" />
+@if (ShowHint)
+{
+    <JoinDescription>@(HintContent ?? DefaultHint)</JoinDescription>
+}
 
 @code {
+    private static readonly RenderFragment DefaultHint = @<text>Можно использовать <a href="https://commonmark.org/help/" target="_blank" rel="noopener">Markdown</a> (**<b>полужирный</b>**, _<i>курсив</i>_)</text>;
+
+    /// <summary>Текст поля в Markdown; изменение снаружи отражается в поле, как у <see cref="JoinTextArea.Value"/>.</summary>
     [Parameter]
     [EditorRequired]
     public string Value { get; set; } = "";
 
+    /// <summary>Вызывается с новым текстом, когда пользователь закончил ввод.</summary>
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
 
+    /// <summary>Привязываемое свойство: из него берутся имя поля и поле для <c>EditContext</c>.</summary>
     [Parameter]
     public Expression<Func<string>>? ValueExpression { get; set; }
 
+    /// <summary>
+    /// Имя поля формы. Нужно для постинга поля из MVC-формы; при null берётся имя из
+    /// <see cref="ValueExpression"/>, если оно задано.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Высота поля в строках.</summary>
     [Parameter]
     public int Rows { get; set; } = 4;
 
+    /// <summary>Текст-подсказка в пустом поле (атрибут <c>placeholder</c>).</summary>
     [Parameter]
     public string? Placeholder { get; set; }
 
-    /// <summary>Maximum text length; when set, the <c>maxlength</c> attribute is rendered on the textarea.</summary>
+    /// <summary>Поле только для чтения, как <see cref="JoinTextArea.ReadOnly"/>.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Кнопка копирования текста, как <see cref="JoinTextArea.HasCopyButton"/>.</summary>
+    [Parameter]
+    public bool HasCopyButton { get; set; }
+
+    /// <summary>Подсказка и имя для экранного диктора у кнопки копирования, как <see cref="JoinTextArea.CopyButtonLabel"/>.</summary>
+    [Parameter]
+    public string CopyButtonLabel { get; set; } = "Скопировать";
+
+    /// <summary>Максимальная длина текста; если задана, у поля выводится атрибут <c>maxlength</c>.</summary>
     [Parameter]
     public int? MaxLength { get; set; }
 
-    /// <summary>When true (and <see cref="MaxLength"/> is set), shows a small muted counter «current/maximum» under the field.</summary>
+    /// <summary>Показать под полем счётчик «текущая/максимальная длина» (только вместе с <see cref="MaxLength"/>).</summary>
     [Parameter]
     public bool ShowCounter { get; set; }
 
+    /// <summary>Показывать подсказку о Markdown под полем. По умолчанию — да.</summary>
+    [Parameter]
+    public bool ShowHint { get; set; } = true;
+
+    /// <summary>Своя подсказка вместо стандартной «Можно использовать Markdown…».</summary>
+    [Parameter]
+    public RenderFragment? HintContent { get; set; }
+
+    /// <summary>Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на <c>textarea</c>.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }
