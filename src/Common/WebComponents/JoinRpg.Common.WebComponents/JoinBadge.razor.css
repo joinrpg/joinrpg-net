@@ -1,8 +1,9 @@
-/* Базовое оформление бейджа, как у .label в Bootstrap 3: фон (ниже, по вариациям),
-   белый текст, padding, радиус. Классы собственные (JoinBadgeStyle), поэтому стили
-   Bootstrap и потребителя на бейдж не ложатся — этот класс единственный источник
-   оформления. */
+/* Базовое оформление бейджа, как у .label в Bootstrap 3: фон варианта по умолчанию
+   (остальные варианты — модификаторами ниже), белый текст, padding, радиус. Классы
+   собственные (StyleModifiers), поэтому стили Bootstrap и потребителя на бейдж не ложатся —
+   этот класс единственный источник оформления. */
 .join-badge {
+  background-color: var(--join-variation-default-label-bg);
   font-size: 0.75em;
   display: inline;
   padding: 0.2em 0.6em 0.3em;
@@ -16,10 +17,6 @@
 }
 
 /* Цвета вариантов — общая палитра пакета (css/variations.css). */
-.join-badge--default {
-  background-color: var(--join-variation-default-label-bg);
-}
-
 .join-badge--primary {
   background-color: var(--join-variation-primary-bg);
 }

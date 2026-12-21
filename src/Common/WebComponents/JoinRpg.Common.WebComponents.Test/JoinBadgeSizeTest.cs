@@ -39,6 +39,6 @@ public class JoinBadgeSizeTest
             }
         });
 
-        cut.Find("span").ClassList.ShouldBe(["join-badge", "join-badge--default"]);
+        cut.Find("span").ClassList.ShouldBe(["join-badge"]);
     }
 }

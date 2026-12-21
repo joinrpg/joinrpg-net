@@ -19,8 +19,8 @@ public class JoinButtonStyleTest
     }
 
     [Theory]
-    [InlineData(null, null, "join-btn join-btn--default")]
-    [InlineData(VariationStyleEnum.None, SizeStyleEnum.Medium, "join-btn join-btn--default")]
+    [InlineData(null, null, "join-btn")]
+    [InlineData(VariationStyleEnum.None, SizeStyleEnum.Medium, "join-btn")]
     [InlineData(VariationStyleEnum.Primary, SizeStyleEnum.Large, "join-btn join-btn--primary join-btn--lg")]
     [InlineData(VariationStyleEnum.Success, SizeStyleEnum.Small, "join-btn join-btn--success join-btn--sm")]
     [InlineData(VariationStyleEnum.Info, SizeStyleEnum.ExtraSmall, "join-btn join-btn--info join-btn--xs")]

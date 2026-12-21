@@ -1,4 +1,4 @@
-<div class="join-panel @VariationModifier">
+<div class="@RootClass">
     @if (Header is not null)
     {
         <div class="join-panel__heading">@Header</div>
@@ -24,14 +24,5 @@
     [Parameter] public RenderFragment? Footer { get; set; }
     [Parameter] public VariationStyleEnum? Variation { get; set; } = null;
 
-    private string VariationModifier => Variation switch
-    {
-        null or VariationStyleEnum.None => "join-panel--default",
-        VariationStyleEnum.Primary => "join-panel--primary",
-        VariationStyleEnum.Success => "join-panel--success",
-        VariationStyleEnum.Warning => "join-panel--warning",
-        VariationStyleEnum.Danger => "join-panel--danger",
-        VariationStyleEnum.Info => "join-panel--info",
-        _ => throw new ArgumentException("Incorrect variation", nameof(Variation)),
-    };
+    private string RootClass => StyleModifiers.Build("join-panel", Variation);
 }

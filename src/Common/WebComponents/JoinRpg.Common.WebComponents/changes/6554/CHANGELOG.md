@@ -1,0 +1,2 @@
+### Изменено
+- `JoinButton`, `JoinDropdownButton`, `JoinBadge`, `JoinAlert`, `JoinPanel`, `JoinCollapsePanel`: у варианта по умолчанию (`Variation`/`Style` не задан или `None`) больше нет класса-модификатора `--default` (`join-btn--default`, `join-badge--default`, `join-alert--default`, `join-panel--default`, `join-collapse-panel--default`) — его оформление у корневого класса, вид не изменился. Стили и тесты, опиравшиеся на `…--default`, перевесьте на корневой класс. ([#6554](https://github.com/joinrpg/joinrpg-net/issues/6554))
