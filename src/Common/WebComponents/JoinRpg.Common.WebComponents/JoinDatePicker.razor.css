@@ -1,5 +1,5 @@
 /*
- * Собственные стили JoinRpgDatePicker. Значения перенесены из Bootstrap 3.4.0 (.form-control),
+ * Собственные стили JoinDatePicker. Значения перенесены из Bootstrap 3.4.0 (.form-control),
  * чтобы поле в островах выглядело так же, как ручные form-control в cshtml, — но без опоры
  * на классы Bootstrap (по образцу JoinTextInput.razor.css / JoinInputNumber.razor.css).
  */

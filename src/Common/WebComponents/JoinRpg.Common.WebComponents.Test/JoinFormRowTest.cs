@@ -142,8 +142,8 @@ public class JoinFormRowTest
     [InlineData(nameof(JoinMarkdownTextArea), "TEXTAREA")]
     [InlineData(nameof(JoinCheckbox), "INPUT")]
     [InlineData(nameof(JoinInputNumber<>), "INPUT")]
-    [InlineData(nameof(JoinRpgDatePicker), "INPUT")]
-    [InlineData(nameof(JoinRpgTimePicker), "INPUT")]
+    [InlineData(nameof(JoinDatePicker), "INPUT")]
+    [InlineData(nameof(JoinTimePicker), "INPUT")]
     [InlineData(nameof(JoinEnumSelector<>), "SELECT")]
     [InlineData(nameof(JoinTimeZoneSelector), "SUMMARY")] // клик по подписи открывает список скриптом — см. JoinTypedSelector
     public void FormRowFor_LinksLabelToField(string field, string tagName)
@@ -189,7 +189,7 @@ public class JoinFormRowTest
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
-            .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
+            .AddChildContent<JoinDatePicker>(f => f.Add(x => x.Name, "date"))
             .AddChildContent<JoinTimeZoneSelector>());
 
         var summary = cut.Find("summary");
@@ -235,8 +235,8 @@ public class JoinFormRowTest
         using var ctx = new BunitContext();
         var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
-            .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
-            .AddChildContent<JoinRpgTimePicker>(f => f.Add(x => x.Name, "time")));
+            .AddChildContent<JoinDatePicker>(f => f.Add(x => x.Name, "date"))
+            .AddChildContent<JoinTimePicker>(f => f.Add(x => x.Name, "time")));
 
         var target = cut.Find("label").GetAttribute("for");
         cut.FindAll($"[id='{target}']").ShouldHaveSingleItem().GetAttribute("type").ShouldBe("date");
@@ -293,13 +293,13 @@ public class JoinFormRowTest
                 builder.OpenComponent<JoinInputNumber<int>>(0);
                 builder.AddComponentParameter(1, nameof(JoinInputNumber<>.ValueExpression), (System.Linq.Expressions.Expression<Func<int>>)(() => model.Number));
                 break;
-            case nameof(JoinRpgDatePicker):
-                builder.OpenComponent<JoinRpgDatePicker>(0);
-                builder.AddComponentParameter(1, nameof(JoinRpgDatePicker.Name), "date");
+            case nameof(JoinDatePicker):
+                builder.OpenComponent<JoinDatePicker>(0);
+                builder.AddComponentParameter(1, nameof(JoinDatePicker.Name), "date");
                 break;
-            case nameof(JoinRpgTimePicker):
-                builder.OpenComponent<JoinRpgTimePicker>(0);
-                builder.AddComponentParameter(1, nameof(JoinRpgTimePicker.Name), "time");
+            case nameof(JoinTimePicker):
+                builder.OpenComponent<JoinTimePicker>(0);
+                builder.AddComponentParameter(1, nameof(JoinTimePicker.Name), "time");
                 break;
             case nameof(JoinEnumSelector<>):
                 builder.OpenComponent<JoinEnumSelector<DayOfWeek>>(0);
