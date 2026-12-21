@@ -53,10 +53,10 @@
                     @foreach (var fee in model.Fees)
                     {
                         <tr @key="fee.ProjectFeeSettingId">
-                            <td><PriceElement Price="fee.Fee" /></td>
+                            <td><JoinPrice Price="fee.Fee" /></td>
                             @if (model.PreferentialFeeEnabled)
                             {
-                                <td><PriceElement Price="@(fee.PreferentialFee ?? fee.Fee)" /></td>
+                                <td><JoinPrice Price="@(fee.PreferentialFee ?? fee.Fee)" /></td>
                             }
                             <td>@fee.StartDate.ToShortDateString()</td>
                             <td>

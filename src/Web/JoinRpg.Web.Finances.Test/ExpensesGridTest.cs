@@ -31,13 +31,12 @@ public class ExpensesGridTest : BunitContext
         cut.Markup.ShouldContain("Аренда базы\\Жилые корпуса");
         cut.Markup.ShouldContain("Аренда зала");
         cut.Markup.ShouldContain("Иван Мастеров");
-        // ₽ — псевдоэлемент PriceElement (CSS), в разметке только числа
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 = 2800");
+        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
         cut.Markup.ShouldContain("Ранее планировалось 2 × 1500 ₽ = 3000 ₽");
         cut.Markup.ShouldContain("Потрачен");
         cut.Markup.ShouldContain("Запрошен");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("10 × 100 = 1000");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 = 600");
+        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("10 × 100 ₽ = 1000 ₽");
+        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 ₽ = 600 ₽");
         cut.Markup.ShouldContain("15.02.2026");
     }
 
@@ -57,7 +56,7 @@ public class ExpensesGridTest : BunitContext
     {
         var cut = RenderGrid();
 
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 = 600");
+        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 ₽ = 600 ₽");
         cut.Markup.ShouldNotContain("Ранее планировалось 3 × 200");
     }
 
@@ -66,7 +65,7 @@ public class ExpensesGridTest : BunitContext
     {
         var cut = RenderGrid();
 
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 = 2800");
+        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
         cut.Markup.ShouldContain("Ранее планировалось 2 × 1500 ₽ = 3000 ₽");
         // use href символа иконки Info
         cut.Markup.ShouldContain("info-circle");
@@ -129,7 +128,7 @@ public class ExpensesGridTest : BunitContext
         cut.FindAll("th").ShouldNotContain(header => header.TextContent.Trim() == "Мастер");
         cut.Markup.ShouldNotContain("Иван Мастеров");
         cut.Markup.ShouldContain("Аренда зала");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 = 2800");
+        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
     }
 
     [Fact]

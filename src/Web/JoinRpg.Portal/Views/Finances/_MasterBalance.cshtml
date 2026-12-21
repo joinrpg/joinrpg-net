@@ -32,22 +32,22 @@
             @Html.DisplayFor(modelItem => item.Master)
         </td>
         <td>
-            @(await Html.RenderComponentAsync<PriceElement>(RenderMode.Static, new { Price = item.Total }))
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = item.Total }))
         </td>
         <td>
-            @(await Html.RenderComponentAsync<PriceElement>(RenderMode.Static, new { Price = (decimal)item.FeeBalance }))
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = (decimal)item.FeeBalance }))
         </td>
         <td>
-            @(await Html.RenderComponentAsync<PriceElement>(RenderMode.Static, new { Price = (decimal)item.ReceiveBalance }))
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = (decimal)item.ReceiveBalance }))
         </td>
         <td>
-            @(await Html.RenderComponentAsync<PriceElement>(RenderMode.Static, new { Price = (decimal)item.SendBalance }))
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = (decimal)item.SendBalance }))
         </td>
         <td>
-            @(await Html.RenderComponentAsync<PriceElement>(RenderMode.Static, new { Price = item.ExpensesBalance }))
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = item.ExpensesBalance }))
         </td>
         <td>
-            @(await Html.RenderComponentAsync<PriceElement>(RenderMode.Static, new { Price = item.PlannedExpenses }))
+            @(await Html.RenderComponentAsync<JoinPrice>(RenderMode.Static, new { Price = item.PlannedExpenses }))
         </td>
     </tr>
 }

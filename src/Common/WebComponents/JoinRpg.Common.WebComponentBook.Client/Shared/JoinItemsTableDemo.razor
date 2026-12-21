@@ -7,7 +7,7 @@
 </p>
 
 <h4>Список игр</h4>
-<p>Ячейка «Взнос» выводится через <code>PriceElement</code>.</p>
+<p>Ячейка «Взнос» выводится через <code>JoinPrice</code>.</p>
 <JoinItemsTable TItem="Game" Items="Games" Bordered="true" Hover="true">
     <TableHeader>
         <th>Название</th>
@@ -18,7 +18,7 @@
         <tr>
             <td>@game.Name</td>
             <td>@game.Master</td>
-            <td><PriceElement Price="game.Fee" /></td>
+            <td><JoinPrice Price="game.Fee" /></td>
         </tr>
     </ItemTemplate>
 </JoinItemsTable>
@@ -35,7 +35,7 @@
         <tr>
             <td>@game.Name</td>
             <td>@game.Master</td>
-            <td><PriceElement Price="game.Fee" /></td>
+            <td><JoinPrice Price="game.Fee" /></td>
         </tr>
     </ItemTemplate>
     <EmptyContent>

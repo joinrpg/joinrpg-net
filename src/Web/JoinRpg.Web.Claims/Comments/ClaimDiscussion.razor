@@ -17,7 +17,7 @@
             <div>
                 @if (finance.OperationText is not null)
                 {
-                    <div><b>@finance.OperationText</b>: <PriceElement Price="finance.MoneyAmount" /></div>
+                    <div><b>@finance.OperationText</b>: <JoinPrice Price="finance.MoneyAmount" /></div>
                 }
                 @if (finance.Transfer is { } transfer)
                 {

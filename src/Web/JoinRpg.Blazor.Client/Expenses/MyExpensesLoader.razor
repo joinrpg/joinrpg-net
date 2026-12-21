@@ -17,7 +17,7 @@ else
 {
     @* «Одобрено» — сумма PlannedCost по Approved (факт может отсутствовать); Rejected не учитывается ни в одной сумме. *@
     <p>
-        Запланировано: <b><PriceElement Price="PlannedTotal" /></b> / Одобрено: <b><PriceElement Price="ApprovedTotal" /></b>
+        Запланировано: <b><JoinPrice Price="PlannedTotal" /></b> / Одобрено: <b><JoinPrice Price="ApprovedTotal" /></b>
     </p>
     <ExpensesGrid Expenses="expenses" ShowMaster="false" />
 }
