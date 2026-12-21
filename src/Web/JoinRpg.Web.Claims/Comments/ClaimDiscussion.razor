@@ -43,7 +43,7 @@
 
                 @if (finance.IsDeclined)
                 {
-                    <div><JoinBadge Variation="VariationStyleEnum.Warning" Title="Мастер не подтверждает оплату" Text="Мастер не подтверждает оплату" /></div>
+                    <div><JoinBadge Variation="VariationStyleEnum.Warning" Title="Мастер не подтверждает оплату" Label="Мастер не подтверждает оплату" /></div>
                 }
                 else if (finance.IsProposed)
                 {
@@ -55,7 +55,7 @@
                         }
                         else
                         {
-                            <JoinBadge Title="Ждет одобрения мастером" Text="Ждет одобрения мастером" />
+                            <JoinBadge Title="Ждет одобрения мастером" Label="Ждет одобрения мастером" />
                         }
                     </div>
                 }

@@ -17,7 +17,7 @@
                 </h4>
                 @if (project.Status == ProjectLifecycleStatus.Blocked)
                 {
-                    <JoinBadge Variation="VariationStyleEnum.Warning" Title="Проект заблокирован на время восстановления данных" Text="Заблокирован" />
+                    <JoinBadge Variation="VariationStyleEnum.Warning" Title="Проект заблокирован на время восстановления данных" Label="Заблокирован" />
                 }
                 <JoinButtonGroup Size="SizeStyleEnum.Small">
                     @if (project.IsMaster)

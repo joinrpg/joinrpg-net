@@ -7,7 +7,7 @@
         @* Виден и в свёрнутой панели: без взноса принимать оплату нельзя. *@
         @if (model is { Fees.Count: 0 })
         {
-            <JoinBadge Variation="VariationStyleEnum.Danger" Text="Взнос не настроен" />
+            <JoinBadge Variation="VariationStyleEnum.Danger" Label="Взнос не настроен" />
         }
     </HeaderExtra>
     <ChildContent>

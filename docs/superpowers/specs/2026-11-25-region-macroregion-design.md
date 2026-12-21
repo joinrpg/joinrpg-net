@@ -135,7 +135,7 @@ JSON-сериализация — по умолчанию (числом), спе
   - снапшот числовых значений обоих enum'ов по образцу `EnumVerifyTest` (образец живёт в
     `JoinRpg.DomainTypes.Test`, сюда переносим подход) — значения являются внешним контрактом
     с КогдаИгрой, случайная перенумерация должна ломать тест.
-- `JoinRpg.Common.WebComponents.Test` (bUnit, образец `JoinBadgeTooltipContentTest`):
+- `JoinRpg.Common.WebComponents.Test` (bUnit, образец `JoinBadgeTitleContentTest`):
   - `RegionBadge` рендерит короткое имя и tooltip с полным именем;
   - теория: `GetName`/`GetShortName` не пусты для всех членов обоих enum'ов.
 

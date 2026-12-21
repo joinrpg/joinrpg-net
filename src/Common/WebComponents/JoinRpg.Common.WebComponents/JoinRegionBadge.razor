@@ -5,7 +5,7 @@
     Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<JoinBadge @attributes="AdditionalAttributes" Text="@Region.GetShortName()" Title="@Region.GetName()" Variation="@(Variation ?? VariationStyleEnum.Info)" Size="@Size" />
+<JoinBadge @attributes="AdditionalAttributes" Label="@Region.GetShortName()" Title="@Region.GetName()" Variation="@(Variation ?? VariationStyleEnum.Info)" Size="@Size" />
 
 @code {
     /// <summary>Регион, который показывает бейдж.</summary>

@@ -15,15 +15,15 @@
             <div style="margin-top: 0.3em;">
                 @if (Model.IsInfinite)
                 {
-                    <JoinBadge Variation="VariationStyleEnum.Info" Text="Бесконечное" />@(" ")
+                    <JoinBadge Variation="VariationStyleEnum.Info" Label="Бесконечное" />@(" ")
                 }
                 @if (!Model.IsPlayerSelectable)
                 {
-                    <JoinBadge Variation="VariationStyleEnum.Warning" Text="Закрыто для участников" />@(" ")
+                    <JoinBadge Variation="VariationStyleEnum.Warning" Label="Закрыто для участников" />@(" ")
                 }
                 @if (Model.IsAutoFilledAccommodation)
                 {
-                    <JoinBadge Variation="VariationStyleEnum.Success" Text="Автозаполнение" />
+                    <JoinBadge Variation="VariationStyleEnum.Success" Label="Автозаполнение" />
                 }
             </div>
         }

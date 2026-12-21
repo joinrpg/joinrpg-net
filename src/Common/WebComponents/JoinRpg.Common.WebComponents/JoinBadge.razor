@@ -1,3 +1,14 @@
+@*
+    Бейдж: короткая цветная метка в строке текста — статус, признак, счётчик («Принята», «TODO»).
+    Аналог .label из Bootstrap 3, оформление своё. В отличие от JoinAlert — не блок-сообщение,
+    а строчный элемент; JoinRegionBadge — готовый бейдж региона поверх этого компонента.
+
+    Содержимое — Label (строка) или ChildContent (разметка). Бейдж может показывать флаг:
+    For="false" скрывает его целиком, а с @bind-For подписью по умолчанию становится имя
+    свойства из [Display] (ForExpression) — так выводится список включённых опций.
+
+    Режим: статический.
+*@
 @using System.Linq.Expressions
 @attribute [RenderCategory(RenderCategory.Static)]
 
@@ -5,37 +16,82 @@
 {
     return;
 }
-<JoinTooltip Title="@Title" TitleContent="@TooltipContent">
-    <span @attributes="@InputAttributes" class="@StyleModifiers.Build("join-badge", Variation, Size)">
-        @TryGetLabel()
-        @Text
-        @ChildContent
+<JoinTooltip Title="@Title" TitleContent="@TitleContent">
+    <span @attributes="@AdditionalAttributes" class="@CssClass">
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            @(Label ?? TryGetForLabel())
+        }
     </span>
 </JoinTooltip>
 
 @code {
+    /// <summary>
+    /// Флаг, который показывает бейдж: <c>false</c> — бейдж не выводится совсем,
+    /// <c>true</c> и <c>null</c> (не задан) — выводится.
+    /// </summary>
     [Parameter]
     public bool? For { get; set; }
 
+    /// <summary>
+    /// Выражение флага <see cref="For"/> (задаётся через <c>@bind-For</c>). Имя свойства из
+    /// <c>[Display]</c> — подпись бейджа, если не заданы ни <see cref="Label"/>, ни <see cref="ChildContent"/>.
+    /// </summary>
     [Parameter]
     public Expression<Func<bool>>? ForExpression { get; set; }
 
-
+    /// <summary>
+    /// Содержимое бейджа разметкой. Если задано вместе с <see cref="Label"/>, выводится
+    /// разметка, а <see cref="Label"/> не показывается.
+    /// </summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Текст бейджа. Для разметки — <see cref="ChildContent"/>; если заданы оба, выводится разметка.
+    /// Без обоих — имя свойства из <see cref="ForExpression"/>.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>Цветовой вариант; <c>null</c> и <see cref="VariationStyleEnum.None"/> — нейтральный серый.</summary>
     [Parameter] public VariationStyleEnum? Variation { get; set; }
+
+    /// <summary>
+    /// Кегль бейджа в пикселях по шкале пакета; <c>null</c> и <see cref="SizeStyleEnum.Medium"/> —
+    /// 0.75 от окружающего текста.
+    /// </summary>
     [Parameter] public SizeStyleEnum? Size { get; set; }
 
+    /// <summary>Подсказка по наведению; <c>null</c> или пустая строка — без подсказки.</summary>
     [Parameter]
-    public string Title { get; set; } = null!;
+    public string? Title { get; set; }
 
-    /// <summary>Содержимое подсказки бейджа разметкой, если простой строки <see cref="Title"/> мало.</summary>
-    [Parameter] public RenderFragment? TooltipContent { get; set; }
+    /// <summary>
+    /// Подсказка разметкой, если простой строки <see cref="Title"/> мало. Если заданы оба,
+    /// выводится разметка.
+    /// </summary>
+    [Parameter] public RenderFragment? TitleContent { get; set; }
 
-    [Parameter]
-    public string? Text { get; set; }
-
+    /// <summary>
+    /// Прочие атрибуты элемента бейджа (<c>id</c>, <c>data-*</c>, <c>aria-*</c>). Переданный
+    /// <c>class</c> дописывается к собственным классам бейджа.
+    /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? InputAttributes { get; set; }
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private string? TryGetLabel() => ForExpression?.AsPropertyAccess()?.GetDisplayName();
+    private string CssClass
+    {
+        get
+        {
+            var own = StyleModifiers.Build("join-badge", Variation, Size);
+            var extra = AdditionalAttributes?.GetValueOrDefault("class")?.ToString();
+            return string.IsNullOrWhiteSpace(extra) ? own : own + " " + extra;
+        }
+    }
+
+    private string? TryGetForLabel() => ForExpression?.AsPropertyAccess()?.GetDisplayName();
 }

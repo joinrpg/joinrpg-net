@@ -4,15 +4,15 @@
 
 @if (failed)
 {
-    <JoinBadge Variation="VariationStyleEnum.Warning" Title="Не удалось выполнить проверку" Text="Ошибка проверки" />
+    <JoinBadge Variation="VariationStyleEnum.Warning" Title="Не удалось выполнить проверку" Label="Ошибка проверки" />
 }
 else if (access is null)
 {
-    <JoinBadge Variation="VariationStyleEnum.Info" Title="" Text="Проверяется…" />
+    <JoinBadge Variation="VariationStyleEnum.Info" Title="" Label="Проверяется…" />
 }
 else
 {
-    <JoinBadge Variation="@VariationFor(access)" Title="@(access.Reason ?? "")" Text="@TextFor(access)" />
+    <JoinBadge Variation="@VariationFor(access)" Title="@(access.Reason ?? "")" Label="@TextFor(access)" />
 }
 
 @code {
