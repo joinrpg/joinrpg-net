@@ -7,13 +7,36 @@ namespace JoinRpg.Portal.Infrastructure.XApi;
 
 internal static class Swagger
 {
+    private const string ApiDescription = """
+    Публичный API сайта [JoinRPG](https://joinrpg.ru).
+
+    **Авторизация**
+    1. `POST /x-api/token` с полями формы `username` (ваш email на joinrpg.ru), `password` и `grant_type=password`.
+    2. Возьмите `access_token` из ответа.
+    3. Передавайте его в заголовке `Authorization: Bearer <access_token>` или вставьте в **Authorize** выше.
+
+    ---
+
+    Public API of [JoinRPG](https://joinrpg.ru).
+
+    **Authorization**
+    1. `POST /x-api/token` with form fields `username` (your joinrpg.ru email), `password` and `grant_type=password`.
+    2. Take `access_token` from the response.
+    3. Send it as `Authorization: Bearer <access_token>`, or paste it into **Authorize** above.
+    """;
+
     internal static IServiceCollection AddJoinXApiSwagger(this IServiceCollection services)
     {
         return services.AddOpenApi("v1", options =>
         {
             _ = options.AddDocumentTransformer((document, _, _) =>
             {
-                document.Info = new OpenApiInfo { Title = "My API", Version = "v1" };
+                document.Info = new OpenApiInfo
+                {
+                    Title = "JoinRpg x-api / x-game-api",
+                    Version = "v1",
+                    Description = ApiDescription
+                };
                 return Task.CompletedTask;
             })
             .AddDocumentTransformer(new JwtSecuritySchemeTransformer())
@@ -23,7 +46,7 @@ internal static class Swagger
     }
     internal static void ConfigureUI(SwaggerUIOptions c)
     {
-        c.SwaggerEndpoint("/openapi/v1.json", "My API V1");
+        c.SwaggerEndpoint("/openapi/v1.json", "JoinRpg x-api / x-game-api v1");
         c.ConfigObject.DeepLinking = true;
     }
 
