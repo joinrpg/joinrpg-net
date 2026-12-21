@@ -20,7 +20,7 @@
             <ValidationSummary />
             <JoinPanel>
                 <Header>Бейдж</Header>
-                <Body>
+                <ChildContent>
             <FormRowFor For="@(() => model.Name)">
                 <JoinTextInput @bind-Value="model.Name" />
             </FormRowFor>
@@ -33,12 +33,12 @@
             <FormRowFor For="@(() => model.BackgroundUrl)">
                 <JoinTextInput @bind-Value="model.BackgroundUrl" />
             </FormRowFor>
-                </Body>
+                </ChildContent>
             </JoinPanel>
 
             <JoinPanel>
                 <Header>Строки</Header>
-                <Body>
+                <ChildContent>
                     <JoinDescription>
                         Каждая строка выровнена по центру. Шрифт подбирается от максимального вниз, пока текст не влезет
                         в ширину бейджа; если не влезает и на минимальном — переносится на вторую строку
@@ -80,7 +80,7 @@
                         </TableBody>
                     </JoinTable>
                     <JoinButton Preset="ButtonPreset.Add" Label="Добавить строку" OnClick="AddLine" />
-                </Body>
+                </ChildContent>
             </JoinPanel>
 
             <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@(IsEditMode ? "Сохранить изменения" : "Создать шаблон")" Disabled="@saving" />

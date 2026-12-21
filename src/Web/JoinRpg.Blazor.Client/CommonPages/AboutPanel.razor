@@ -1,7 +1,7 @@
 @using JoinRpg.Common.PrimitiveTypes
 <JoinPanel>
     <Header><h4>Команда сайта</h4></Header>
-    <Body>
+    <ChildContent>
         @foreach (var (user, role) in team)
         {
             <div><b><JoinUserLink Model="user" /></b> — @role</div>
@@ -13,12 +13,12 @@
                     Href="https://rating.bastilia.ru/project/joinrpg"
                     Size="SizeStyleEnum.Large" />
 
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 <JoinPanel>
     <Header><h4>Донаты</h4></Header>
-    <Body>
+    <ChildContent>
         <p style="text-align:center">
             <JoinButton Label="Донаты"
                         Href="/about/donate"
@@ -30,12 +30,12 @@
             того, что наша работа важна для вас.
         </p>
         <BudgetWidget Model="BudgetWidget" />
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 <JoinPanel>
     <Header><h4>Как еще помочь</h4></Header>
-    <Body>
+    <ChildContent>
         <p>
             Помимо донатов, JoinRpg — это открытый проект, в который может внести вклад каждый:
             <ul>
@@ -45,7 +45,7 @@
             </ul>
             Обо всем этом можно поговорить <JoinTelegramLink UserName="+QGY9nm81elDmiBX3">в чате</JoinTelegramLink>, а еще там можно обсудить JoinRpg с другими мастерами.
         </p>
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 @code {

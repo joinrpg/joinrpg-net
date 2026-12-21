@@ -11,7 +11,7 @@
 
 <JoinPanel>
     <Header>Права доступа</Header>
-    <Body>
+    <ChildContent>
         <JoinEditForm FormName="MasterPermissions" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
             <MasterPermissionFields Permissions="Model.Permissions" />
 
@@ -26,7 +26,7 @@
                 }
             </FormRow>
         </JoinEditForm>
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 @if (success)

@@ -16,7 +16,7 @@
                 <span class="notification-time">@item.Time.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
             </div>
         </Header>
-        <Body>@((MarkupString)item.BodyHtml)</Body>
+        <ChildContent>@((MarkupString)item.BodyHtml)</ChildContent>
     </JoinPanel>
 }
 

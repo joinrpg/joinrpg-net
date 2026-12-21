@@ -33,6 +33,13 @@
   --join-variation-default-panel-heading-bg: #f5f5f5;
   --join-variation-default-panel-heading-color: #333;
 
+  /* Панель вне вариаций (.panel и .panel-footer в Bootstrap 3.4.0): фон, тень, подвал.
+     Подвал не зависит от вариации, как в Bootstrap. */
+  --join-panel-bg: #fff;
+  --join-panel-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  --join-panel-footer-bg: #f5f5f5;
+  --join-panel-footer-border: #ddd;
+
   /* Приглушённый текст (.text-muted в Bootstrap 3): счётчики, второстепенные подписи.
      Не фасет вариации: у вариаций фасет text — цветной текст. */
   --join-text-muted: #777;

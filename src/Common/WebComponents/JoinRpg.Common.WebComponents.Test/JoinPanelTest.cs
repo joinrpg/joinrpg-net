@@ -1,7 +1,7 @@
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// JoinPanel оформляется собственными стилями (JoinPanel.razor.css) вместо классов
+/// JoinPanel оформляется общим CSS пакета (css/join-panel.css) вместо классов
 /// Bootstrap 3 (panel, panel-heading, panel-body, panel-footer, panel-*). Тест проверяет
 /// разметку: классы панели и её частей и то, что классов Bootstrap в ней не осталось.
 /// </summary>
@@ -13,7 +13,7 @@ public class JoinPanelTest
         => ctx.Render<JoinPanel>(p =>
         {
             p.Add(x => x.Header, "<b>заголовок</b>");
-            p.Add(x => x.Body, "<p>содержимое</p>");
+            p.Add(x => x.ChildContent, "<p>содержимое</p>");
             p.Add(x => x.Footer, "<i>футер</i>");
             configure?.Invoke(p);
         });
@@ -51,17 +51,28 @@ public class JoinPanelTest
     }
 
     [Fact]
-    public void ChildContent_UsedWhenBodyIsNotSet()
+    public void ChildContent_IsTheBody()
     {
         using var ctx = new BunitContext();
         var cut = ctx.Render<JoinPanel>(p => p
             .Add(x => x.ChildContent, "<p>содержимое</p>"));
 
-        cut.Find(".join-panel__body").TextContent.ShouldBe("содержимое");
+        cut.FindAll(".join-panel__body").ShouldHaveSingleItem().TextContent.ShouldBe("содержимое");
+    }
+
+#pragma warning disable CS0618 // Проверяем устаревший Body, пока он не удалён.
+    [Fact]
+    public void ObsoleteBody_StillRendersTheBody()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinPanel>(p => p
+            .Add(x => x.Body, "<p>тело</p>"));
+
+        cut.FindAll(".join-panel__body").ShouldHaveSingleItem().TextContent.ShouldBe("тело");
     }
 
     [Fact]
-    public void Body_WinsOverChildContent()
+    public void ObsoleteBody_WinsOverChildContent_AsBefore()
     {
         using var ctx = new BunitContext();
         var cut = ctx.Render<JoinPanel>(p => p
@@ -70,15 +81,31 @@ public class JoinPanelTest
 
         cut.FindAll(".join-panel__body").ShouldHaveSingleItem().TextContent.ShouldBe("тело");
     }
+#pragma warning restore CS0618
 
     [Fact]
     public void HeaderAndFooter_OmittedWhenNotSet()
     {
         using var ctx = new BunitContext();
         var cut = ctx.Render<JoinPanel>(p => p
-            .Add(x => x.Body, "<p>содержимое</p>"));
+            .Add(x => x.ChildContent, "<p>содержимое</p>"));
 
         cut.FindAll(".join-panel__heading").ShouldBeEmpty();
         cut.FindAll(".join-panel__footer").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AdditionalAttributes_GoToRoot_ClassIsAppended()
+    {
+        using var ctx = new BunitContext();
+        var cut = Render(ctx, p => p
+            .Add(x => x.Variation, VariationStyleEnum.Info)
+            .AddUnmatched("id", "my-panel")
+            .AddUnmatched("data-test", "x")
+            .AddUnmatched("class", "extra"));
+
+        var root = cut.Find("#my-panel");
+        root.GetAttribute("data-test").ShouldBe("x");
+        root.GetAttribute("class").ShouldBe("join-panel join-panel--info extra");
     }
 }

@@ -4,7 +4,7 @@
 @* Аватарку и контакты готовит сервер до рендера (UserProfileDetailsViewModel.Avatar): компонент ничего не грузит. *@
 <div class="profile-panel">
     <JoinPanel Footer="@(Model.Reason == AccessReasonView.NoAccess ? null : footer)">
-        <Body>
+        <ChildContent>
             <div class="profile-card">
                 @if (Model.Avatar is { } avatar)
                 {
@@ -63,7 +63,7 @@
                     }
                 </div>
             </div>
-        </Body>
+        </ChildContent>
     </JoinPanel>
 </div>
 

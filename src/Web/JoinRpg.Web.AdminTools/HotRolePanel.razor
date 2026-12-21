@@ -4,7 +4,7 @@
 @inject ICharacterUriLocator linkLocator
 <JoinPanel>
   <Header><CharacterLink Model="Model.CharacterLink" /> из проекта <ProjectLink Model="Model.ProjectLink" /></Header>
-  <Body>
+  <ChildContent>
         <h4>@Model.CharacterLink.Name</h4>
         @linkLocator.GetAddClaimUri(Model.CharacterLink.CharacterId)
         <p>@Model.CharacterDesc</p>
@@ -14,7 +14,7 @@
             <p><KogdaIgraDetails Model="Model.KogdaIgraCard" /></p>
         }
         <p>@Model.ProjectDesc</p>
-  </Body>
+  </ChildContent>
 </JoinPanel>
 @code {
     [Parameter]

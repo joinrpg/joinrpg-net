@@ -1,14 +1,14 @@
 @attribute [RenderCategory(RenderCategory.Static)]
 <JoinPanel>
     <Header>Версия</Header>
-    <Body>
+    <ChildContent>
         Версия: @Version
         @if (CommitSha is not null && CommitUrl is not null)
         {
             <br />
             <text>Коммит: </text><a href="@CommitUrl" target="_blank">@CommitSha</a>
         }
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 @code {

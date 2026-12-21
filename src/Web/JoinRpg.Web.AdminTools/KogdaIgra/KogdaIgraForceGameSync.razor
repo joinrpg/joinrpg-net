@@ -3,7 +3,7 @@
 
 <JoinPanel>
     <Header>Принудительное обновление игры</Header>
-    <Body>
+    <ChildContent>
         <KogdaIgraGameSelector KogdaIgraIds="selectedIds" KogdaIgraIdsChanged="HandleSelectionChanged" />
 
         @if (result is not null)
@@ -19,7 +19,7 @@
         }
 
         <JoinButton Label="Принудительно обновить" OnClick="OnForceResyncClicked" Preset="ButtonPreset.Download" />
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 @code {

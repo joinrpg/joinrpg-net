@@ -3,7 +3,7 @@
 @attribute [RenderCategory(RenderCategory.Static)]
 <JoinPanel Variation="VariationStyleEnum.Warning">
     <Header><b>Данные для техподдержки</b></Header>
-    <Body>
+    <ChildContent>
         @if (ActivityId is not null)
         {
             <p><b>ActivityId</b>: @ActivityId</p>
@@ -32,7 +32,7 @@
                 @(" ")<text>(коммит @CommitSha)</text>
             }
         </p>
-    </Body>
+    </ChildContent>
     <Footer><i>Пожалуйста, присылайте данные текстом, а не скриншотом</i></Footer>
 </JoinPanel>
 

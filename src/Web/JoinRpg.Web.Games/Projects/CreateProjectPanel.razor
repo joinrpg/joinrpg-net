@@ -33,7 +33,7 @@
 
 <JoinPanel>
     <Header>Создание новой базы заявок</Header>
-    <Body>
+    <ChildContent>
         @* До загрузки WebAssembly форма не показывается (гейт внутри JoinEditForm): пререндеренная разметка собрала бы ввод,
            который Blazor при гидратации острова тихо стер бы (селектор снова «(нет)», поля пустые). *@
         <JoinEditForm FormName="CreateProject" EditContext="@editContext" OnValidSubmit="HandleValidSubmit" GateMessage="Загружаем форму...">
@@ -83,7 +83,7 @@
                 <JoinButton Preset="ButtonPreset.Create" Submit="true" Disabled="@formInvalid" />
             </FormRow>
         </JoinEditForm>
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 
