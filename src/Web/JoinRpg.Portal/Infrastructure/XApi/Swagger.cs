@@ -10,19 +10,7 @@ internal static class Swagger
     private const string ApiDescription = """
     Публичный API сайта [JoinRPG](https://joinrpg.ru).
 
-    **Авторизация**
-    1. `POST /x-api/token` с полями формы `username` (ваш email на joinrpg.ru), `password` и `grant_type=password`.
-    2. Возьмите `access_token` из ответа.
-    3. Передавайте его в заголовке `Authorization: Bearer <access_token>` или вставьте в **Authorize** выше.
-
-    ---
-
-    Public API of [JoinRPG](https://joinrpg.ru).
-
-    **Authorization**
-    1. `POST /x-api/token` with form fields `username` (your joinrpg.ru email), `password` and `grant_type=password`.
-    2. Take `access_token` from the response.
-    3. Send it as `Authorization: Bearer <access_token>`, or paste it into **Authorize** above.
+    Документация и описание авторизации: https://docs.joinrpg.ru/api/api-docs.html
     """;
 
     internal static IServiceCollection AddJoinXApiSwagger(this IServiceCollection services)
