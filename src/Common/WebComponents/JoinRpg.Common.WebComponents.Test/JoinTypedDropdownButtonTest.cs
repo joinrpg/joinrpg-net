@@ -139,7 +139,7 @@ public class JoinTypedDropdownButtonTest
             .Add(x => x.ToListItem, ToListItem)
             .Add(x => x.OnClick, (Item item) => { }));
 
-        var items = cut.FindAll(".join-dropdown__menu a");
+        var items = cut.FindAll(".join-dropdown-button__menu a");
         items.Count.ShouldBe(2);
         items.ShouldAllBe(a => !a.HasAttribute("href") && a.GetAttribute("aria-disabled") == "true");
     }
@@ -156,13 +156,17 @@ public class JoinTypedDropdownButtonTest
             .Add(x => x.Variation, VariationStyleEnum.Danger)
             .Add(x => x.Title, "Действия с заявкой")
             .Add(x => x.AlignRight, true)
-            .Add(x => x.Split, true));
+            .Add(x => x.Split, true)
+            .Add(x => x.Disabled, true)
+            .AddUnmatched("data-test", "typed"));
 
         var dropdown = cut.FindComponent<JoinDropdownButton>().Instance;
-        dropdown.Style.ShouldBe(VariationStyleEnum.Danger);
-        dropdown.AriaLabel.ShouldBe("Действия с заявкой");
+        dropdown.Variation.ShouldBe(VariationStyleEnum.Danger);
+        dropdown.Title.ShouldBe("Действия с заявкой");
         dropdown.AlignRight.ShouldBeTrue();
         dropdown.Split.ShouldBeTrue();
+        dropdown.Disabled.ShouldBeTrue();
+        cut.Find("details").GetAttribute("data-test").ShouldBe("typed");
     }
 
     [Fact]

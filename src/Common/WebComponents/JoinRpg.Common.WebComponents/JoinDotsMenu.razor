@@ -1,10 +1,17 @@
 @*
     Кнопка-«три точки» с меню действий: JoinDropdownButton с иконкой вместо подписи. Открывается
     браузером (нативный <details>), JS Bootstrap не нужен. Пункты меню — JoinMenuItem, заголовок —
-    JoinMenuHeader. Имя и подсказка кнопки — «действия», потому что на ней одна иконка.
+    JoinMenuHeader. На кнопке одна иконка, поэтому её имя и подсказка — Title («Действия» по умолчанию).
+
+    Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<JoinDropdownButton Size="Size" AriaLabel="действия">
+<JoinDropdownButton Size="ActualSize"
+                    Variation="Variation"
+                    Title="@Title"
+                    AlignRight="AlignRight"
+                    Disabled="Disabled"
+                    AdditionalAttributes="AdditionalAttributes">
     <ToggleContent>
         <JoinIcon Icon="JoinIconType.MenuVertical" />
     </ToggleContent>
@@ -12,11 +19,40 @@
 </JoinDropdownButton>
 
 @code {
+    /// <summary>Пункты меню — <see cref="JoinMenuItem"/> и <see cref="JoinMenuHeader"/>.</summary>
     [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
 
     /// <summary>
-    /// Размер кнопки — та же шкала, что у <see cref="JoinButton"/>, чтобы меню
-    /// совпадало по высоте с кнопками рядом.
+    /// Размер кнопки — та же шкала, что у <see cref="JoinButton"/>. Если не задан — размер окружающей
+    /// <see cref="JoinButtonGroup"/>, а вне группы — <see cref="SizeStyleEnum.Small"/>.
     /// </summary>
-    [Parameter] public SizeStyleEnum Size { get; set; } = SizeStyleEnum.Small;
+    [Parameter] public SizeStyleEnum? Size { get; set; }
+
+    /// <summary>Вариант кнопки — та же шкала, что у <see cref="JoinButton"/>.</summary>
+    [Parameter] public VariationStyleEnum? Variation { get; set; }
+
+    /// <summary>
+    /// Подсказка к кнопке и её имя для экранного диктора: на кнопке одна иконка. Уточните, если на
+    /// странице несколько меню («Действия с группой»).
+    /// </summary>
+    [Parameter] public string Title { get; set; } = "Действия";
+
+    /// <summary>Прижать меню к правому краю кнопки — когда кнопка у правого края строки.</summary>
+    [Parameter] public bool AlignRight { get; set; }
+
+    /// <summary>Кнопка неактивна: меню не раскрывается (<see cref="JoinDropdownButton.Disabled"/>).</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Размер, заданный окружающей <see cref="JoinButtonGroup"/>.</summary>
+    [CascadingParameter(Name = JoinButtonGroup.GroupSizeCascadeName)]
+    private SizeStyleEnum? GroupSize { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты корневого <c>&lt;details&gt;</c> (<see cref="JoinDropdownButton.AdditionalAttributes"/>).
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    // Маленький размер по умолчанию — только вне группы: в группе «три точки» совпадают по высоте с соседями.
+    private SizeStyleEnum? ActualSize => Size ?? (GroupSize is null ? SizeStyleEnum.Small : null);
 }

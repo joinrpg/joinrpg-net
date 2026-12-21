@@ -1,0 +1,17 @@
+### Ломающие изменения
+- `JoinDropdownButton`: параметр `Style` переименован в `Variation`, `AriaLabel` — в `Title` (стандарт 9). Переход: заменить имена параметров в разметке. Подсказка теперь — `Tooltip` (сверху кнопки), а не атрибут `title`; `aria-label` выводится из `Title` только у кнопки без видимого текста. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- `JoinMenuItem`: убран `ChildContent` — подпись задаётся только `Label`, он теперь обязателен (стандарт 10). Переход: `<JoinMenuItem Href="…">текст</JoinMenuItem>` → `<JoinMenuItem Href="…" Label="текст" />`. `Href` больше не обязателен: пункт задаётся `Href` или `OnClick`. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- `JoinDotsMenu.Size` стал `SizeStyleEnum?`: без своего размера «три точки» внутри `JoinButtonGroup` берут размер группы, вне группы — по-прежнему маленькие. Имя кнопки по умолчанию — «Действия» с заглавной. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- BEM-блок `join-dropdown` переименован в `join-dropdown-button` (`join-dropdown-button__toggle`, `__menu`, `--split` и т. д.); у пункта меню свой блок `join-menu-item` (`join-menu-item__link`), у заголовка — `join-menu-header` вместо `join-dropdown__header` (стандарт 2). Переход: поправить свои стили и селекторы тестов. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+
+- Меню больше не оформляет произвольные `<li><a>` в `ChildContent` `JoinDropdownButton`/`JoinDotsMenu` (правила `::deep > li > a` удалены): пункты оформляет сам `JoinMenuItem`, заголовки — `JoinMenuHeader`. Переход: заменить ручную разметку пунктов на `JoinMenuItem`. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- Стили кнопки (блок `join-button`) перенесены из scoped CSS `JoinButton` в `css/join-button.css` (входит в `css/join-components.css`): кнопка `JoinDropdownButton` больше не копирует их (стандарт 6). Хост без `join-components.css` теперь получает `JoinButton` совсем без оформления, а не только без цветов; специфичность правил кнопки ниже на атрибут scoped CSS, поэтому правила хоста вида «класс + тег» (`.nav > li > a`) могут их перебить. Переход: подключить `css/join-components.css`, как описано в README. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+
+### Добавлено
+- `JoinDropdownButton`, `JoinDotsMenu`, `JoinTypedDropdownButton`: параметр `Disabled` — меню не раскрывается; `AdditionalAttributes` на корневом `<details>` (переданный `class` дописывается). ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- `JoinDotsMenu`: параметры `Title` (имя и подсказка, по умолчанию «Действия»), `Variation`, `AlignRight` — как у `JoinDropdownButton`. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- `JoinMenuItem`: `Disabled` (пункт без `href`, с `aria-disabled="true"`), `OnClick` (действие вместо ссылки; до загрузки WebAssembly пункт неактивен), `AdditionalAttributes` на ссылке (`target`, `rel`, `data-*`). `JoinMenuHeader`: `AdditionalAttributes`. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+- Переменные меню в `css/variations.css`: `--join-menu-bg`, `--join-menu-border`, `--join-menu-shadow`, `--join-menu-item-color`, `--join-menu-item-hover-color`, `--join-menu-item-hover-bg`. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))
+
+### Изменено
+- `JoinTypedDropdownButton` выводит пункты через `JoinMenuItem`. ([#6587](https://github.com/joinrpg/joinrpg-net/issues/6587))

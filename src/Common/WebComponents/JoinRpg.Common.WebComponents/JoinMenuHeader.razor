@@ -1,6 +1,30 @@
+@*
+    Заголовок группы пунктов в меню JoinDropdownButton и JoinDotsMenu: некликабельная подпись над
+    пунктами JoinMenuItem («Персонаж», «Заявка»).
+
+    Режим: статический.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
-<li class="join-dropdown__header">@Label</li>
+<li class="@CssClass" @attributes="OtherAttributes">@Label</li>
 
 @code {
-    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>Текст заголовка.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = null!;
+
+    /// <summary>
+    /// Прочие HTML-атрибуты элемента заголовка (<c>&lt;li&gt;</c>). Переданный <c>class</c> дописывается
+    /// к собственному классу заголовка.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass => AdditionalAttributes?.TryGetValue("class", out var extra) == true
+        && extra?.ToString() is { Length: > 0 } extraClass
+        ? "join-menu-header " + extraClass
+        : "join-menu-header";
+
+    private IReadOnlyDictionary<string, object>? OtherAttributes
+        => AdditionalAttributes?.ContainsKey("class") == true
+            ? AdditionalAttributes.Where(a => a.Key != "class").ToDictionary()
+            : AdditionalAttributes;
 }

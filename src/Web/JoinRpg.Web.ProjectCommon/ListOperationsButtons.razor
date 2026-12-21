@@ -13,7 +13,7 @@
     {
         <JoinButtonGroup>
             <JoinButton Href="@ExportUri" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
-            <JoinDropdownButton AriaLabel="Другие варианты выгрузки" Split="true">
+            <JoinDropdownButton Title="Другие варианты выгрузки" Split="true">
                 <JoinMenuItem Href="@ExportWithoutPersonalDataUri" Icon="JoinIconType.Download" Label="Скачать в Excel (без персональных данных)" />
             </JoinDropdownButton>
         </JoinButtonGroup>
@@ -39,7 +39,7 @@
         {
             <JoinButtonGroup>
                 <JoinButton Href="@ProjectUriLocator.GetPrintCharactersUri(ProjectId, CharacterIds).ToString()" Preset="ButtonPreset.Print" Label="Распечатать все" />
-                <JoinDropdownButton AriaLabel="Другие варианты печати" Split="true">
+                <JoinDropdownButton Title="Другие варианты печати" Split="true">
                     <JoinMenuItem Href="@ProjectUriLocator.GetPrintBadgesUri(ProjectId, CharacterIds).ToString()" Icon="JoinIconType.Print" Label="Распечатать бейджи" />
                     <JoinMenuItem Href="@ProjectUriLocator.GetPrintHandoutUri(ProjectId, CharacterIds).ToString()" Icon="JoinIconType.Print" Label="Распечатать раздатку" />
                     <JoinMenuItem Href="@ProjectUriLocator.GetPrintStickersUri(ProjectId, CharacterIds).ToString()" Icon="JoinIconType.Print" Label="Распечатать наклейки на конверты" />

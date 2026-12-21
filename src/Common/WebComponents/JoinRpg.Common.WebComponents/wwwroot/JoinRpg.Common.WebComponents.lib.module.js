@@ -246,8 +246,8 @@ document.addEventListener('click', event => {
 // Открытое меню одно: клик по другому закрывает прежнее. Атрибут open Blazor не рендерит,
 // поэтому трогать его можно и в интерактивных островах.
 
-const POPUP_SELECTOR = 'details.join-dropdown, details.join-typed-selector';
-const OPEN_POPUP_SELECTOR = 'details.join-dropdown[open], details.join-typed-selector[open]';
+const POPUP_SELECTOR = 'details.join-dropdown-button, details.join-typed-selector';
+const OPEN_POPUP_SELECTOR = 'details.join-dropdown-button[open], details.join-typed-selector[open]';
 
 function closePopups(except) {
     document.querySelectorAll(OPEN_POPUP_SELECTOR).forEach(popup => {
@@ -262,7 +262,7 @@ document.addEventListener('click', event => {
     // Клик по пункту меню тоже закрывает меню: пункт может и не уводить со страницы (скачивание, новая вкладка).
     // У списка клик внутри панели не закрывает: в нём ищут и отмечают несколько пунктов.
     // Отключённый пункт (aria-disabled) ничего не делает — и меню не закрывает.
-    const keepOpen = target?.closest('.join-dropdown__menu a:not([aria-disabled="true"]), .join-dropdown__menu button')
+    const keepOpen = target?.closest('.join-dropdown-button__menu a:not([aria-disabled="true"]), .join-dropdown-button__menu button')
         ? null
         : target?.closest(POPUP_SELECTOR);
     closePopups(keepOpen ?? null);
@@ -297,9 +297,10 @@ document.addEventListener('focusout', event => {
 const SELECT_SELECTOR = 'details.join-typed-selector';
 
 // Внутри отключённого <fieldset> (панель настроек без права) пункты отключает сам браузер, а <summary> — нет,
-// и список раскрывался бы. Так же гасим неактивный список (JoinTypedSelector.Disabled → aria-disabled).
+// и список раскрывался бы. Так же гасим неактивный список (JoinTypedSelector.Disabled → aria-disabled)
+// и неактивную кнопку меню (JoinDropdownButton.Disabled → aria-disabled).
 // Enter и пробел на <summary> тоже приходят сюда кликом.
-const POPUP_SUMMARY_SELECTOR = 'details.join-typed-selector > summary, details.join-dropdown > summary';
+const POPUP_SUMMARY_SELECTOR = 'details.join-typed-selector > summary, details.join-dropdown-button > summary';
 
 document.addEventListener('click', event => {
     const summary = event.target instanceof Element ? event.target.closest(POPUP_SUMMARY_SELECTOR) : null;
