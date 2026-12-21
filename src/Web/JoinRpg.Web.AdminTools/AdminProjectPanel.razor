@@ -2,7 +2,7 @@
 @using System.ComponentModel.DataAnnotations
 @inject ILogger<AdminProjectPanel> logger
 <div style="margin:0.5em; margin-top:2em">
-    <span class="h3">Игры</span> <EnumSelector TValue="StatusEnum" SelectedValue="StatusFilter" SelectedValueChanged="UpdateFilter" />
+    <span class="h3">Игры</span> <JoinEnumSelector TValue="StatusEnum" Value="StatusFilter" ValueChanged="UpdateFilter" />
     <JoinIcon Icon="JoinIconType.Info" Title="@StatusFilter.GetDescription()" />
 </div>
 <AdminProjectGrid Criteria="@Criteria" />

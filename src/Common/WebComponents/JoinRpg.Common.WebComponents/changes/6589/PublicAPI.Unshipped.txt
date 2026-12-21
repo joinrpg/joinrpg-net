@@ -1,0 +1,32 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.EditContext.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.EnumSelector() -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.Name.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValue.get -> TValue
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValue.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>!
+*REMOVED*JoinRpg.Common.WebComponents.EnumSelector<TValue>.SelectedValueExpression.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.EnumSelector<TValue>.OnInitialized() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.EnumSelector<TValue>.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.EnumSelector<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.JoinEnumSelector() -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Name.set -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Value.get -> TValue
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Value.set -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>?
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.ValueExpression.set -> void
+override JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -144,7 +144,7 @@ public class JoinFormRowTest
     [InlineData(nameof(JoinInputNumber<>), "INPUT")]
     [InlineData(nameof(JoinRpgDatePicker), "INPUT")]
     [InlineData(nameof(JoinRpgTimePicker), "INPUT")]
-    [InlineData(nameof(EnumSelector<>), "SELECT")]
+    [InlineData(nameof(JoinEnumSelector<>), "SELECT")]
     [InlineData(nameof(JoinTimeZoneSelector), "SUMMARY")] // клик по подписи открывает список скриптом — см. JoinTypedSelector
     public void FormRowFor_LinksLabelToField(string field, string tagName)
     {
@@ -301,9 +301,9 @@ public class JoinFormRowTest
                 builder.OpenComponent<JoinRpgTimePicker>(0);
                 builder.AddComponentParameter(1, nameof(JoinRpgTimePicker.Name), "time");
                 break;
-            case nameof(EnumSelector<>):
-                builder.OpenComponent<EnumSelector<DayOfWeek>>(0);
-                builder.AddComponentParameter(1, nameof(EnumSelector<>.Name), "day");
+            case nameof(JoinEnumSelector<>):
+                builder.OpenComponent<JoinEnumSelector<DayOfWeek>>(0);
+                builder.AddComponentParameter(1, nameof(JoinEnumSelector<>.Name), "day");
                 break;
             case nameof(JoinTimeZoneSelector):
                 builder.OpenComponent<JoinTimeZoneSelector>(0);

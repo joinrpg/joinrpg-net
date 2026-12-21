@@ -1,0 +1,99 @@
+@*
+    Выпадающий список значений enum на нативном <select>; подпись пункта — [Display(Name)] значения.
+    Соседи: EnumTypedSelector — список с поиском и подстрочником из [Display(Description)];
+    EnumRadioButtonGroup — все значения сразу, радиокнопками с описаниями.
+    Режим: гибридный — без Blazor <select> с name постится обычной формой, в острове поверх работают
+    привязка Value и уведомления EditContext.
+*@
+@using System.Linq.Expressions
+@typeparam TValue where TValue : struct, Enum
+@attribute [RenderCategory(RenderCategory.Hybrid)]
+<select @attributes="AdditionalAttributes"
+        class="@CssClass"
+        id="@inputId"
+        name="@InputName"
+        disabled="@Disabled"
+        value="@Value"
+        @onchange="UpdateSelected">
+    @* value на <select> Blazor ставит DOM-свойством — оно переключает пункт, даже если пользователь уже
+       выбирал его руками; selected на пунктах — для пререндера и статической страницы. *@
+    @foreach (var enumValue in Enum.GetValues<TValue>())
+    {
+        <option value="@enumValue" selected="@enumValue.Equals(Value)">@enumValue.GetDisplayName()</option>
+    }
+</select>
+
+@code {
+    private const string BlockClass = "join-enum-selector";
+
+    [CascadingParameter]
+    private EditContext? EditContext { get; set; }
+
+    /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
+    [CascadingParameter]
+    private InputNameScope? NameScope { get; set; }
+
+    [CascadingParameter]
+    private FormRowLabelTarget? LabelTarget { get; set; }
+
+    /// <summary>Выбранное значение (для <c>@bind-Value</c>).</summary>
+    [Parameter, EditorRequired]
+    public TValue Value { get; set; }
+
+    /// <summary>Вызывается, когда пользователь выбрал другое значение.</summary>
+    [Parameter]
+    public EventCallback<TValue> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Выражение привязки; задаётся <c>@bind-Value</c>. Из него берётся имя поля, и только с ним выбор
+    /// уведомляет <see cref="Microsoft.AspNetCore.Components.Forms.EditContext"/> формы.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<TValue>>? ValueExpression { get; set; }
+
+    /// <summary>
+    /// Имя поля формы (атрибут <c>name</c>). Если не задано — выводится из <see cref="ValueExpression"/>
+    /// с учётом формы, в которой лежит поле.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Неактивный список: выбрать значение нельзя, и обычной формой поле не постится.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>) — выводятся на <c>&lt;select&gt;</c>.
+    /// Переданный <c>class</c> дописывается к собственному классу, явный <c>id</c> получает подпись <see cref="FormRowFor{T}"/>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private FieldIdentifier? fieldIdentifier;
+    private string? inputId;
+
+    private string? InputName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier ?? default, ValueExpression);
+
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra?.ToString() is { Length: > 0 } extraClass
+            ? $"{BlockClass} {extraClass}"
+            : BlockClass;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        // Пересоздаём при каждом вызове: родитель может подменить модель формы.
+        fieldIdentifier = ValueExpression is not null ? FieldIdentifier.Create(ValueExpression) : null;
+        var explicitId = FormRowLabelTarget.ExplicitId(AdditionalAttributes);
+        inputId = LabelTarget?.Claim(this, explicitId) ?? explicitId;
+    }
+
+    private async Task UpdateSelected(ChangeEventArgs eventArgs)
+    {
+        await ValueChanged.InvokeAsync(Enum.Parse<TValue>(eventArgs.Value!.ToString()!));
+        if (EditContext is not null && fieldIdentifier is not null)
+        {
+            EditContext.NotifyFieldChanged(fieldIdentifier.Value);
+        }
+    }
+}
