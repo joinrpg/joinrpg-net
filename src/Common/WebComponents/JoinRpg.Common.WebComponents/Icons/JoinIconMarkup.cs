@@ -16,6 +16,18 @@ public readonly record struct JoinIconHtml(
     string SymbolHref);
 
 /// <summary>
+/// Атрибуты доступности иконки: результат <see cref="JoinIconMarkup.DescribeAccessibility"/>.
+/// <c>null</c> — атрибут не выводится.
+/// </summary>
+/// <param name="Role">Значение атрибута role.</param>
+/// <param name="AriaLabel">Значение атрибута aria-label — название иконки для экранного диктора.</param>
+/// <param name="AriaHidden">Значение атрибута aria-hidden.</param>
+public readonly record struct JoinIconAccessibility(
+    string? Role,
+    string? AriaLabel,
+    string? AriaHidden);
+
+/// <summary>
 /// Разметка иконки, общая для Blazor-компонента <c>JoinIcon</c> и тег-хелпера MVC.
 /// Иконка — это всегда <c>&lt;svg&gt;</c> со ссылкой на символ спрайта, других способов нет.
 /// </summary>
@@ -105,14 +117,44 @@ public static class JoinIconMarkup
     }
 
     /// <summary>
-    /// Атрибуты доступности. Без подсказки иконка декоративна и прячется от скринридера,
-    /// с подсказкой — становится картинкой с названием.
+    /// Как иконку прочтёт экранный диктор. Без подсказки иконка декоративна и прячется от него,
+    /// с подсказкой — становится картинкой, названием которой служит подсказка.
+    /// </summary>
+    /// <remarks>
+    /// Название задаётся через <c>aria-label</c>, а не только вложенным тегом <c>title</c>: компонент
+    /// показывает подсказку через <c>Tooltip</c>, и вложенный <c>title</c> дал бы вторую, браузерную.
+    /// Тег-хелпер вдобавок выводит вложенный <c>title</c> — это его способ показать подсказку;
+    /// при заданном <c>aria-label</c> он становится описанием с тем же текстом.
+    /// </remarks>
+    /// <param name="title">Всплывающая подсказка.</param>
+    public static JoinIconAccessibility DescribeAccessibility(string? title)
+        => string.IsNullOrWhiteSpace(title)
+            ? new JoinIconAccessibility(Role: null, AriaLabel: null, AriaHidden: "true")
+            : new JoinIconAccessibility(Role: "img", AriaLabel: title, AriaHidden: null);
+
+    /// <summary>
+    /// Атрибуты доступности строкой html: то же, что <see cref="DescribeAccessibility"/>, плюс <c>focusable="false"</c>.
     /// </summary>
     /// <param name="title">Всплывающая подсказка.</param>
     public static string BuildAccessibilityAttributes(string? title)
-        => string.IsNullOrWhiteSpace(title)
-            ? " aria-hidden=\"true\" focusable=\"false\""
-            : " role=\"img\" focusable=\"false\"";
+    {
+        var accessibility = DescribeAccessibility(title);
+        var builder = new StringBuilder();
+        if (accessibility.Role is not null)
+        {
+            builder.Append(" role=\"").Append(accessibility.Role).Append('"');
+        }
+        if (accessibility.AriaLabel is not null)
+        {
+            builder.Append(" aria-label=\"").Append(WebUtility.HtmlEncode(accessibility.AriaLabel)).Append('"');
+        }
+        if (accessibility.AriaHidden is not null)
+        {
+            builder.Append(" aria-hidden=\"").Append(accessibility.AriaHidden).Append('"');
+        }
+        builder.Append(" focusable=\"false\"");
+        return builder.ToString();
+    }
 
     /// <summary>
     /// Содержимое тега svg: ссылка на символ спрайта и, если задана, подсказка.

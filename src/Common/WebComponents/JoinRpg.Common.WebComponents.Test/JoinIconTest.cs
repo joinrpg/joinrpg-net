@@ -1,3 +1,6 @@
+using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
+
 namespace JoinRpg.Common.WebComponents.Test;
 
 public class JoinIconTest
@@ -119,6 +122,114 @@ public class JoinIconTest
             NormalizeMarkup(tagHelperMarkup).ShouldBe(NormalizeMarkup(componentMarkup), $"Иконка {icon}");
         }
     }
+
+    /// <summary>
+    /// Атрибуты svg иконки с подсказкой у <see cref="JoinIconMarkup.BuildHtml"/> и компонента совпадают.
+    /// Сам тег-хелпер сверяется с компонентом в <c>JoinRpg.Portal.Test.JoinIconTagHelperTest</c>.
+    /// </summary>
+    [Fact]
+    public void WithTitle_BuildHtmlSvgAttributesMatchComponent()
+    {
+        using var ctx = new BunitContext();
+        var componentSvg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.Info)
+            .Add(x => x.Size, SizeStyleEnum.Large)
+            .Add(x => x.Title, "Не подтверждён")).Find("svg");
+        var tagHelperSvg = new HtmlParser()
+            .ParseDocument(JoinIconMarkup.BuildHtml(JoinIconType.Info, SizeStyleEnum.Large, "Не подтверждён"))
+            .QuerySelector("svg")
+            .ShouldNotBeNull();
+
+        DescribeAttributes(componentSvg).ShouldBe(DescribeAttributes(tagHelperSvg));
+    }
+
+    [Fact]
+    public void WithTitle_IsImageNamedByTitle()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.Info)
+            .Add(x => x.Title, "Не подтверждён")).Find("svg");
+
+        svg.HasAttribute("aria-hidden").ShouldBeFalse();
+        svg.GetAttribute("role").ShouldBe("img");
+        svg.GetAttribute("aria-label").ShouldBe("Не подтверждён");
+    }
+
+    [Fact]
+    public void WithoutTitle_IsHiddenFromScreenReader()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p.Add(x => x.Icon, JoinIconType.Info)).Find("svg");
+
+        svg.GetAttribute("aria-hidden").ShouldBe("true");
+        svg.HasAttribute("role").ShouldBeFalse();
+        svg.HasAttribute("aria-label").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void PassedAriaLabel_WithoutTitle_NamesImage()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.Info)
+            .AddUnmatched("aria-label", "Внимание")).Find("svg");
+
+        svg.HasAttribute("aria-hidden").ShouldBeFalse();
+        svg.GetAttribute("role").ShouldBe("img");
+        svg.GetAttribute("aria-label").ShouldBe("Внимание");
+    }
+
+    [Fact]
+    public void PassedAriaHidden_WithTitle_IsKept()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.Info)
+            .Add(x => x.Title, "Не подтверждён")
+            .AddUnmatched("aria-hidden", "true")).Find("svg");
+
+        svg.GetAttribute("aria-hidden").ShouldBe("true");
+    }
+
+    [Fact]
+    public void PassedClass_IsAppendedToOwn()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.MandatoryStar)
+            .AddUnmatched("class", "extra")).Find("svg");
+
+        svg.ClassList.ShouldBe(["join-icon", "join-icon--danger", "extra"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void PassedStyle_IsAppendedToSize()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.Delete)
+            .Add(x => x.Size, SizeStyleEnum.Large)
+            .AddUnmatched("style", "margin-right: 2px")).Find("svg");
+
+        var style = svg.GetAttribute("style").ShouldNotBeNull();
+        style.ShouldContain("font-size: 1.5em");
+        style.ShouldContain("margin-right: 2px");
+    }
+
+    [Fact]
+    public void PassedStyle_WithoutSize_IsKept()
+    {
+        using var ctx = new BunitContext();
+        var svg = ctx.Render<JoinIcon>(p => p
+            .Add(x => x.Icon, JoinIconType.Delete)
+            .AddUnmatched("style", "margin-right: 2px")).Find("svg");
+
+        svg.GetAttribute("style").ShouldBe("margin-right: 2px");
+    }
+
+    private static string[] DescribeAttributes(IElement element)
+        => [.. element.Attributes.Select(a => $"{a.Name}={a.Value}").Order()];
 
     private static string NormalizeMarkup(string markup)
         => markup.Replace(" />", ">").Replace("/>", ">").Replace("\"", "'").Trim();

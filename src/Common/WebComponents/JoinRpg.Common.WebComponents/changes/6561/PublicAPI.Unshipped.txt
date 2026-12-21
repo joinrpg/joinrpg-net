@@ -1,0 +1,22 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinIcon.InputAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinIcon.InputAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinIcon.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinIcon.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinIconAccessibility
+JoinRpg.Common.WebComponents.JoinIconAccessibility.AriaHidden.get -> string?
+JoinRpg.Common.WebComponents.JoinIconAccessibility.AriaHidden.init -> void
+JoinRpg.Common.WebComponents.JoinIconAccessibility.AriaLabel.get -> string?
+JoinRpg.Common.WebComponents.JoinIconAccessibility.AriaLabel.init -> void
+JoinRpg.Common.WebComponents.JoinIconAccessibility.Deconstruct(out string? Role, out string? AriaLabel, out string? AriaHidden) -> void
+JoinRpg.Common.WebComponents.JoinIconAccessibility.Equals(JoinRpg.Common.WebComponents.JoinIconAccessibility other) -> bool
+JoinRpg.Common.WebComponents.JoinIconAccessibility.JoinIconAccessibility() -> void
+JoinRpg.Common.WebComponents.JoinIconAccessibility.JoinIconAccessibility(string? Role, string? AriaLabel, string? AriaHidden) -> void
+JoinRpg.Common.WebComponents.JoinIconAccessibility.Role.get -> string?
+JoinRpg.Common.WebComponents.JoinIconAccessibility.Role.init -> void
+override JoinRpg.Common.WebComponents.JoinIconAccessibility.GetHashCode() -> int
+static JoinRpg.Common.WebComponents.JoinIconAccessibility.operator !=(JoinRpg.Common.WebComponents.JoinIconAccessibility left, JoinRpg.Common.WebComponents.JoinIconAccessibility right) -> bool
+static JoinRpg.Common.WebComponents.JoinIconAccessibility.operator ==(JoinRpg.Common.WebComponents.JoinIconAccessibility left, JoinRpg.Common.WebComponents.JoinIconAccessibility right) -> bool
+static JoinRpg.Common.WebComponents.JoinIconMarkup.DescribeAccessibility(string? title) -> JoinRpg.Common.WebComponents.JoinIconAccessibility
+~override JoinRpg.Common.WebComponents.JoinIconAccessibility.Equals(object obj) -> bool
+~override JoinRpg.Common.WebComponents.JoinIconAccessibility.ToString() -> string
