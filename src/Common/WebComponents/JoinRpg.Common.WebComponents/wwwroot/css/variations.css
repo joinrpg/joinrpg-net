@@ -171,6 +171,10 @@
      .modal-header и .dropdown-menu .divider в Bootstrap 3.4.0. */
   --join-divider-color: #e5e5e5;
 
+  /* Печать (JoinPrintableBadge): чёрный текст на белом фоне — независимо от темы сайта. */
+  --join-print-color: #000;
+  --join-print-bg: #fff;
+
   /* Тень нажатой кнопки — .btn:active в Bootstrap 3.4.0. */
   --join-shadow-inset: inset 0 3px 5px rgba(0, 0, 0, 0.125);
 

@@ -1,0 +1,18 @@
+@namespace JoinRpg.Common.WebComponents
+@implements IAsyncDisposable
+@*
+    Шапка, параметры и логика — в JoinPrintableBadge.razor.cs.
+*@
+<div class="@RootClass" style="@RootStyle" @attributes="OtherAttributes" @ref="badge">
+    @if (!string.IsNullOrWhiteSpace(BackgroundUrl))
+    {
+        <img class="join-printable-badge__background" src="@BackgroundUrl" alt="" />
+    }
+    @foreach (var line in Lines)
+    {
+        <div class="join-printable-badge__line"
+             style="@(line.FromBottom ? "bottom" : "top"): @(line.OffsetMm)mm; font-size: @(line.MaxFontPt)pt; font-weight: @(line.Bold ? "bold" : "normal")"
+             data-min-font-pt="@line.MinFontPt"
+             data-max-font-pt="@line.MaxFontPt">@line.Text</div>
+    }
+</div>

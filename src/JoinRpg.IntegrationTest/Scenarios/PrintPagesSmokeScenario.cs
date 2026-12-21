@@ -155,7 +155,7 @@ public class PrintPagesSmokeScenario(JoinApplicationFactory factory) : IClassFix
         var link = WebUtility.HtmlDecode(choice.DocumentNode.SelectNodes("//a[contains(@href, 'badgeTemplateId=')]").ShouldNotBeNull().First().GetAttributeValue("href", ""));
         var printed = await (await context.MasterClient.GetAsync(link)).AsHtmlDocument();
         printed.DocumentNode.SelectSingleNode("//title").ShouldNotBeNull().InnerText.ShouldStartWith("Бейджи");
-        printed.DocumentNode.SelectNodes("//*[contains(@class, 'join-printable-badge-line')]").ShouldNotBeNull();
+        printed.DocumentNode.SelectNodes("//*[contains(@class, 'join-printable-badge__line')]").ShouldNotBeNull();
     }
 
     // Нет шаблонов — пояснение; ровно один — печать сразу, без страницы выбора.

@@ -59,7 +59,7 @@ public class BadgeTemplateEditFormTest : BunitContext
         var cut = RenderForm(ValidModel());
 
         cut.WaitForAssertion(() =>
-            cut.FindAll(".join-printable-badge-line").Select(l => l.TextContent)
+            cut.FindAll(".join-printable-badge__line").Select(l => l.TextContent)
                 .ShouldBe(["Имя персонажа", "Каэр Морхен"]));
     }
 
@@ -72,7 +72,7 @@ public class BadgeTemplateEditFormTest : BunitContext
         var cut = RenderForm(model);
 
         cut.WaitForAssertion(() =>
-            cut.FindAll(".join-printable-badge-line").Select(l => l.TextContent).First()
+            cut.FindAll(".join-printable-badge__line").Select(l => l.TextContent).First()
                 .ShouldBe("Цирилла Фиона Элен Рианнон"));
     }
 
@@ -86,7 +86,7 @@ public class BadgeTemplateEditFormTest : BunitContext
         var cut = RenderForm(model);
 
         cut.WaitForAssertion(() =>
-            cut.FindAll(".join-printable-badge-line").Select(l => l.TextContent).First().ShouldBe("(удалённое поле)"));
+            cut.FindAll(".join-printable-badge__line").Select(l => l.TextContent).First().ShouldBe("(удалённое поле)"));
     }
 
     // Поле стёрто окончательно — в ответе его нет вовсе.
@@ -98,7 +98,7 @@ public class BadgeTemplateEditFormTest : BunitContext
         var cut = RenderForm(model);
 
         cut.WaitForAssertion(() =>
-            cut.FindAll(".join-printable-badge-line").Select(l => l.TextContent).First().ShouldBe("(удалённое поле)"));
+            cut.FindAll(".join-printable-badge__line").Select(l => l.TextContent).First().ShouldBe("(удалённое поле)"));
     }
 
     // Пояснение к строкам оформляется через JoinDescription, а не Bootstrap-класс help-block (#6325).

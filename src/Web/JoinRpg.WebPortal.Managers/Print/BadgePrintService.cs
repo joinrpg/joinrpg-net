@@ -1,5 +1,5 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
-using JoinRpg.Common.WebComponents.Badges;
+using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Data.Interfaces.ProjectMetadata;

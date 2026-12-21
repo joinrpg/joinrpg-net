@@ -1,4 +1,4 @@
-// Бейджи PrintableBadge.razor: подбор размера шрифта строки под ширину бейджа.
+// Бейджи JoinPrintableBadge.razor: подбор размера шрифта строки под ширину бейджа.
 //
 // От максимального размера (его уже выставила разметка) вниз двоичным поиском, но не ниже минимального.
 // Если и на минимальном строка не влезает — включаем перенос (CSS ограничивает его двумя строками).
@@ -8,8 +8,8 @@
 // шрифтов и перед печатью. Интерактивный компонент (превью в редакторе шаблона) импортирует модуль
 // и вызывает fitBadges после каждой отрисовки.
 
-const BADGE_LINE_SELECTOR = '.join-printable-badge-line';
-const BADGE_WRAP_CLASS = 'join-printable-badge-wrap';
+const BADGE_LINE_SELECTOR = '.join-printable-badge__line';
+const BADGE_WRAP_CLASS = 'join-printable-badge__line--wrap';
 const FONT_STEP_PT = 0.25;
 
 function fitBadgeLine(line) {

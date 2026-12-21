@@ -4,11 +4,11 @@
     box-sizing: border-box;
     break-inside: avoid;
     font-family: Roboto, Arial, sans-serif;
-    color: black;
-    background-color: white;
+    color: var(--join-print-color);
+    background-color: var(--join-print-bg);
 }
 
-.join-printable-badge-background {
+.join-printable-badge__background {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -16,7 +16,7 @@
     object-fit: cover;
 }
 
-.join-printable-badge-line {
+.join-printable-badge__line {
     position: absolute;
     left: 2mm;
     right: 2mm;
@@ -27,7 +27,7 @@
 }
 
     /* Скрипт printable-badge.js ставит класс, когда строка не влезает даже минимальным шрифтом */
-    .join-printable-badge-line.join-printable-badge-wrap {
+    .join-printable-badge__line--wrap {
         white-space: normal;
         overflow-wrap: anywhere;
         display: -webkit-box;

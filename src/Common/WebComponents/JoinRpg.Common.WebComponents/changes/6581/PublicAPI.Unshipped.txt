@@ -1,0 +1,79 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.BackgroundUrl.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.BackgroundUrl.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.DisposeAsync() -> System.Threading.Tasks.ValueTask
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.HeightMm.get -> int
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.HeightMm.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.Lines.get -> System.Collections.Generic.IReadOnlyList<JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine!>!
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.Lines.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.PrintableBadge() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.WidthMm.get -> int
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadge.WidthMm.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Bold.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Bold.init -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Deconstruct(out string! Text, out int OffsetMm, out int MinFontPt, out int MaxFontPt, out bool Bold, out bool FromBottom) -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.FromBottom.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.FromBottom.init -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.MaxFontPt.get -> int
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.MaxFontPt.init -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.MinFontPt.get -> int
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.MinFontPt.init -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.OffsetMm.get -> int
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.OffsetMm.init -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.PrintableBadgeLine(JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine! original) -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.PrintableBadgeLine(string! Text, int OffsetMm, int MinFontPt, int MaxFontPt, bool Bold, bool FromBottom = false) -> void
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Text.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Text.init -> void
+*REMOVED*override JoinRpg.Common.WebComponents.Badges.PrintableBadge.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+*REMOVED*override JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Equals(object? obj) -> bool
+*REMOVED*override JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.GetHashCode() -> int
+*REMOVED*override JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.ToString() -> string!
+*REMOVED*static JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.operator !=(JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine? left, JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine? right) -> bool
+*REMOVED*static JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.operator ==(JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine? left, JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine? right) -> bool
+*REMOVED*virtual JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.<Clone>$() -> JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine!
+*REMOVED*virtual JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.EqualityContract.get -> System.Type!
+*REMOVED*virtual JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.Equals(JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine? other) -> bool
+*REMOVED*virtual JoinRpg.Common.WebComponents.Badges.PrintableBadgeLine.PrintMembers(System.Text.StringBuilder! builder) -> bool
+*REMOVED*~override JoinRpg.Common.WebComponents.Badges.PrintableBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinPrintableBadge
+JoinRpg.Common.WebComponents.JoinPrintableBadge.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPrintableBadge.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPrintableBadge.BackgroundUrl.get -> string?
+JoinRpg.Common.WebComponents.JoinPrintableBadge.BackgroundUrl.set -> void
+JoinRpg.Common.WebComponents.JoinPrintableBadge.DisposeAsync() -> System.Threading.Tasks.ValueTask
+JoinRpg.Common.WebComponents.JoinPrintableBadge.HeightMm.get -> int
+JoinRpg.Common.WebComponents.JoinPrintableBadge.HeightMm.set -> void
+JoinRpg.Common.WebComponents.JoinPrintableBadge.JoinPrintableBadge() -> void
+JoinRpg.Common.WebComponents.JoinPrintableBadge.Lines.get -> System.Collections.Generic.IReadOnlyList<JoinRpg.Common.WebComponents.PrintableBadgeLine!>!
+JoinRpg.Common.WebComponents.JoinPrintableBadge.Lines.set -> void
+JoinRpg.Common.WebComponents.JoinPrintableBadge.WidthMm.get -> int
+JoinRpg.Common.WebComponents.JoinPrintableBadge.WidthMm.set -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine
+JoinRpg.Common.WebComponents.PrintableBadgeLine.Bold.get -> bool
+JoinRpg.Common.WebComponents.PrintableBadgeLine.Bold.init -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.Deconstruct(out string! Text, out int OffsetMm, out int MinFontPt, out int MaxFontPt, out bool Bold, out bool FromBottom) -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.FromBottom.get -> bool
+JoinRpg.Common.WebComponents.PrintableBadgeLine.FromBottom.init -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.MaxFontPt.get -> int
+JoinRpg.Common.WebComponents.PrintableBadgeLine.MaxFontPt.init -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.MinFontPt.get -> int
+JoinRpg.Common.WebComponents.PrintableBadgeLine.MinFontPt.init -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.OffsetMm.get -> int
+JoinRpg.Common.WebComponents.PrintableBadgeLine.OffsetMm.init -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.PrintableBadgeLine(JoinRpg.Common.WebComponents.PrintableBadgeLine! original) -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.PrintableBadgeLine(string! Text, int OffsetMm, int MinFontPt, int MaxFontPt, bool Bold, bool FromBottom = false) -> void
+JoinRpg.Common.WebComponents.PrintableBadgeLine.Text.get -> string!
+JoinRpg.Common.WebComponents.PrintableBadgeLine.Text.init -> void
+override JoinRpg.Common.WebComponents.JoinPrintableBadge.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override JoinRpg.Common.WebComponents.PrintableBadgeLine.Equals(object? obj) -> bool
+override JoinRpg.Common.WebComponents.PrintableBadgeLine.GetHashCode() -> int
+override JoinRpg.Common.WebComponents.PrintableBadgeLine.ToString() -> string!
+static JoinRpg.Common.WebComponents.PrintableBadgeLine.operator !=(JoinRpg.Common.WebComponents.PrintableBadgeLine? left, JoinRpg.Common.WebComponents.PrintableBadgeLine? right) -> bool
+static JoinRpg.Common.WebComponents.PrintableBadgeLine.operator ==(JoinRpg.Common.WebComponents.PrintableBadgeLine? left, JoinRpg.Common.WebComponents.PrintableBadgeLine? right) -> bool
+virtual JoinRpg.Common.WebComponents.PrintableBadgeLine.<Clone>$() -> JoinRpg.Common.WebComponents.PrintableBadgeLine!
+virtual JoinRpg.Common.WebComponents.PrintableBadgeLine.EqualityContract.get -> System.Type!
+virtual JoinRpg.Common.WebComponents.PrintableBadgeLine.Equals(JoinRpg.Common.WebComponents.PrintableBadgeLine? other) -> bool
+virtual JoinRpg.Common.WebComponents.PrintableBadgeLine.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override JoinRpg.Common.WebComponents.JoinPrintableBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

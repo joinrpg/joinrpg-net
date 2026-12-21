@@ -1,4 +1,4 @@
-namespace JoinRpg.Common.WebComponents.Badges;
+namespace JoinRpg.Common.WebComponents;
 
 /// <summary>Строка бейджа: уже вычисленный текст и его раскладка</summary>
 /// <param name="Text">Текст строки</param>
