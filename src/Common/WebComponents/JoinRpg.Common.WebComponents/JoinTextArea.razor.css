@@ -6,6 +6,11 @@
  * Свойства, которые Bootstrap задаёт глобально (box-sizing, наследование шрифта полем,
  * сброс background-image), заданы здесь явно: поле должно выглядеть одинаково и без Bootstrap.
  */
+.join-text-area {
+    position: relative; /* Точка отсчёта для кнопки копирования */
+    display: block;
+}
+
 textarea {
     box-sizing: border-box;
     display: block;
@@ -32,10 +37,30 @@ textarea[readonly] {
     background-color: #eee;
 }
 
+/* Место справа под кнопку копирования, чтобы текст не уходил под неё. */
+.join-text-area--copyable textarea {
+    padding-right: 24px;
+}
+
+.join-text-area__copy {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+}
+
+.join-text-area__copy-button {
+    background: none;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    opacity: 0.5;
+    line-height: 1;
+}
+
 /* Счётчик «текущая/максимальная длина» — как .text-muted.small в Bootstrap 3.4.0;
    нижний отступ — как у label в Bootstrap 3, чтобы счётчик не прилипал к следующему элементу. */
-.join-textarea-counter {
-    color: #777;
+.join-text-area__counter {
+    color: var(--join-text-muted);
     font-size: 85%;
     margin-bottom: 5px;
 }

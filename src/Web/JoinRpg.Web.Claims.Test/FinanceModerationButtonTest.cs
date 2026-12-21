@@ -207,7 +207,7 @@ public class FinanceModerationButtonTest : BunitContext
         await Submit(cut);
 
         cut.WaitForAssertion(() => cut.Find("dialog").TextContent.ShouldContain("Недостаточно прав"));
-        cut.Find("dialog textarea").TextContent.ShouldBe("Денег не пришло");
+        cut.Find("dialog textarea").GetAttribute("value").ShouldBe("Денег не пришло");
         SubmitButton(cut).HasAttribute("disabled").ShouldBeFalse();
     }
 

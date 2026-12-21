@@ -1,117 +1,24 @@
-@using System.Linq.Expressions
-@inject IJSRuntime JSRuntime
-
-<div style="position: relative; display: block;">
-    <textarea @ref="textareaRef" id="@inputId" name="@EffectiveName" rows="@Rows"
+<div class="@RootClass">
+    @* Текст — атрибутом value, а не содержимым тега: содержимое задаёт только начальное значение,
+       и после ввода пользователем браузер перестаёт его показывать. value Blazor ставит DOM-свойством,
+       а при статическом рендере выводит содержимым тега. *@
+    <textarea id="@inputId" name="@EffectiveName" rows="@Rows"
               placeholder="@Placeholder" maxlength="@MaxLength"
-              readonly="@ReadOnly"
-              style="@(HasCopyButton ? "padding-right: 24px;" : null)"
-              @onchange="UpdateValue" @oninput="UpdateCounter" @attributes="AdditionalAttributes">@internalValue</textarea>
+              readonly="@ReadOnly" value="@internalValue"
+              @onchange="UpdateValue" @oninput="UpdateCounter" @attributes="AdditionalAttributes"></textarea>
     @if (HasCopyButton)
     {
-        <button type="button"
-                style="position: absolute; top: 6px; right: 6px; background: none; border: none; padding: 2px; cursor: pointer; opacity: 0.5; line-height: 1;"
-                @onclick="CopyToClipboardAsync"
-                title="Скопировать">
-            <JoinIcon Icon="JoinIconType.Copy" Size="SizeStyleEnum.Small" />
-        </button>
+        <span class="join-text-area__copy">
+            <Tooltip Title="@ActualCopyButtonLabel" Placement="TooltipPlacement.Left">
+                @* Текста у кнопки нет, иконка aria-hidden — имя для экранного диктора даёт aria-label *@
+                <button type="button" class="join-text-area__copy-button" aria-label="@ActualCopyButtonLabel" @onclick="CopyToClipboardAsync">
+                    <JoinIcon Icon="JoinIconType.Copy" Size="SizeStyleEnum.Small" />
+                </button>
+            </Tooltip>
+        </span>
+    }
+    @if (ShowCounter && MaxLength is not null)
+    {
+        <div class="join-text-area__counter">@liveLength/@MaxLength</div>
     }
 </div>
-@if (ShowCounter && MaxLength is not null)
-{
-    <div class="join-textarea-counter">@liveLength/@MaxLength</div>
-}
-
-@code {
-    [CascadingParameter]
-    private EditContext? EditContext { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public string Value { get; set; } = "";
-
-    [Parameter]
-    public EventCallback<string> ValueChanged { get; set; }
-
-    [Parameter]
-    public Expression<Func<string>>? ValueExpression { get; set; }
-
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    [Parameter]
-    public int Rows { get; set; } = 4;
-
-    /// <summary>When true, the textarea is rendered with the <c>readonly</c> attribute.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>When true, a small copy icon is rendered in the top-right corner of the textarea.</summary>
-    [Parameter]
-    public bool HasCopyButton { get; set; }
-
-    /// <summary>Maximum text length; when set, the <c>maxlength</c> attribute is rendered on the textarea.</summary>
-    [Parameter]
-    public int? MaxLength { get; set; }
-
-    /// <summary>When true (and <see cref="MaxLength"/> is set), shows a small muted counter «current/maximum» under the field.</summary>
-    [Parameter]
-    public bool ShowCounter { get; set; }
-
-    [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? AdditionalAttributes { get; set; }
-
-    [CascadingParameter]
-    private FormRowLabelTarget? LabelTarget { get; set; }
-
-    /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
-    [CascadingParameter]
-    private InputNameScope? NameScope { get; set; }
-
-    private string? EffectiveName => InputNameScope.Resolve(explicitName: null, NameScope, FieldIdentifier, ValueExpression);
-
-    private FieldIdentifier FieldIdentifier { get; set; }
-    private string internalValue = "";
-    private int liveLength;
-    private ElementReference textareaRef;
-    private string? inputId;
-
-    protected override void OnParametersSet()
-        => inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
-
-    protected override void OnInitialized()
-    {
-        internalValue = Value;
-        liveLength = Value?.Length ?? 0;
-        if (ValueExpression is not null)
-        {
-            FieldIdentifier = FieldIdentifier.Create(ValueExpression);
-        }
-    }
-
-    private async Task UpdateValue(ChangeEventArgs eventArgs)
-    {
-        internalValue = (string?)eventArgs.Value ?? "";
-        liveLength = internalValue.Length;
-        await ValueChanged.InvokeAsync(internalValue);
-        if (ValueExpression is not null)
-        {
-            EditContext?.NotifyFieldChanged(FieldIdentifier);
-        }
-    }
-
-    private void UpdateCounter(ChangeEventArgs eventArgs)
-        => liveLength = ((string?)eventArgs.Value ?? "").Length;
-
-    private async Task CopyToClipboardAsync()
-    {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", internalValue);
-        }
-        catch (JSDisconnectedException)
-        {
-            // Circuit уже закрыт — копировать некуда.
-        }
-    }
-}

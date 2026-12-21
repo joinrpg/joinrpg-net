@@ -10,6 +10,11 @@
     <JoinTextArea @bind-Value="text" Placeholder="Введите текст" />
 </label>
 <p>Значение: «@text».</p>
+<p>
+    Изменение значения снаружи отражается в поле:
+    <JoinButton Label="Подставить шаблон" AutoProgress="false" OnClick="@(() => text = "Шаблон ответа")" />
+    <JoinButton Label="Очистить" AutoProgress="false" OnClick="@(() => text = "")" />
+</p>
 
 <label>
     Со счётчиком (не больше 100 символов):
@@ -27,6 +32,13 @@
 <label>
     Описание:
     <JoinMarkdownTextArea @bind-Value="markdown" />
+</label>
+
+<label>
+    Своя подсказка вместо стандартной (<code>HintContent</code>; скрыть — <code>ShowHint="false"</code>):
+    <JoinMarkdownTextArea @bind-Value="markdown" Rows="2">
+        <HintContent>Поддерживается <b>Markdown</b>; ссылки откроются в новой вкладке.</HintContent>
+    </JoinMarkdownTextArea>
 </label>
 
 @code {

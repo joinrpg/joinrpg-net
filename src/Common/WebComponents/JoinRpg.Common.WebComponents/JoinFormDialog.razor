@@ -107,8 +107,9 @@
             editContext = new(Model);
             editContext.OnFieldChanged += HandleFieldChanged;
         }
-        // Пересчитываем на каждую перерисовку родителя: не все поля (например, JoinRpgDatePicker)
-        // сообщают EditContext об изменениях, а перерисовку родителя @bind вызывает всегда
+        // Пересчитываем на каждую перерисовку родителя: EditContext узнаёт не обо всех изменениях
+        // модели — поле без ValueExpression (Value + ValueChanged) и правка модели кодом родителя
+        // NotifyFieldChanged не вызывают, а перерисовку родителя @bind и обработчики вызывают всегда
         formInvalid = !IsModelValid();
         return base.OnParametersSetAsync();
     }
