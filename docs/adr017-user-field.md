@@ -24,7 +24,7 @@
   игроков снят на ревью #5023.
 - ⚠️ **§4 Отображение** — частично. Сделан `FieldUserLinksLoader`: один
   `GetUserInfoHeaders` на экран, словарь идёт в `CustomFieldsViewModel` → `FieldValueViewModel.UserLinks`,
-  `DisplayTemplates/FieldValueViewModel.cshtml` рисует компонент `UserLink`. Покрыты страница
+  `DisplayTemplates/FieldValueViewModel.cshtml` рисует компонент `JoinUserLink`. Покрыты страница
   персонажа, заявка, подача заявки, печать, список персонажей и сетка ролей (`ProjectRoleGrid`):
   оба грузят словарь тем же `LoadFieldUserLinks` на весь список, сетка — только по выбранным в неё полям. **Экспорт (`CustomExporter`) и x-api по-прежнему
   отдают сырые id** — они ходят мимо `FieldValueViewModel`, напрямую в `DisplayString`.

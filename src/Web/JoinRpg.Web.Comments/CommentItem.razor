@@ -17,7 +17,7 @@
         <div class="join-comment__main @(Comment.IsVisibleToPlayer ? null : "world-object-hidden")">
             <div class="join-comment__header">
                 <span>@(Comment.IsCommentByPlayer ? "Игрок" : "Мастер")</span>
-                <UserLink Model="Comment.Author" />
+                <JoinUserLink Model="Comment.Author" />
                 написал(а)
                 <EventTime Model="Comment.CreatedAt" />
 

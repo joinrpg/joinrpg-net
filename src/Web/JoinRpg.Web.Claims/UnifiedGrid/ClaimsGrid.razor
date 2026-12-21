@@ -109,7 +109,7 @@
 
 
                     <td>
-                        <UserLink Model="claim.Player" />@if (IsMaster && claim.ClaimId is { } claimId)
+                        <JoinUserLink Model="claim.Player" />@if (IsMaster && claim.ClaimId is { } claimId)
                         {
                             <text> (<a href="@claimUriLocator.GetUri(claimId).ToString()">заявка</a>)</text>
                         }
@@ -135,11 +135,11 @@
                            только в мастерском скоупе (ADR027 §4), у капитана поле пустое. *@
                         @if (claim.LastModifiedBy is { } lastModifiedBy)
                         {
-                            @Space<UserLink Model="lastModifiedBy" ShowIcon="false" />
+                            @Space<JoinUserLink Model="lastModifiedBy" ShowIcon="false" />
                         }
                     </td>
 
-                    <td><UserLink Model="claim.Responsible" /></td>
+                    <td><JoinUserLink Model="claim.Responsible" /></td>
                     <td>
                         <ClaimBalanceView Model="claim.Fee" />
                     </td>

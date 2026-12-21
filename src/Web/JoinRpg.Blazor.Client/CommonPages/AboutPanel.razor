@@ -4,7 +4,7 @@
     <Body>
         @foreach (var (user, role) in team)
         {
-            <div><b><UserLink Model="user" /></b> — @role</div>
+            <div><b><JoinUserLink Model="user" /></b> — @role</div>
         }
         <a href="http://bastilia.ru/about/">#Бастилия</a>
         <br />

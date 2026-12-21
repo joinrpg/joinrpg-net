@@ -18,7 +18,7 @@ public class ExpensesGridTest : BunitContext
     {
         var cut = RenderGrid();
 
-        var link = cut.Find("a.join-user");
+        var link = cut.Find("a.join-user-link");
         link.TextContent.ShouldContain("Иван Мастеров");
         link.GetAttribute("href").ShouldBe("https://example.org/user/15");
     }

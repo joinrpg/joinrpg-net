@@ -2,7 +2,7 @@
 <a href="@TargetUri"><JoinIcon Icon="JoinIconType.Claim" />@Model.CharacterName</a>
 @if (ShowPlayer)
 {
-    <text>&nbsp;(<UserLink Model="Model.ToUserLinkViewModel()" />)</text>
+    <text>&nbsp;(<JoinUserLink Model="Model.ToUserLinkViewModel()" />)</text>
 }
 
 @code {

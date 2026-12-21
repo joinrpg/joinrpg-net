@@ -24,7 +24,7 @@
         @if (mergedInto is not null)
         {
             <JoinAlert Variation="VariationStyleEnum.Success">
-                Аккаунты объединены. Основной аккаунт: <UserLink Model="mergedInto" />
+                Аккаунты объединены. Основной аккаунт: <JoinUserLink Model="mergedInto" />
             </JoinAlert>
         }
 
@@ -53,8 +53,8 @@
         {
             <h4>Что произойдёт</h4>
             <p>
-                <UserLink Model="preview.Secondary.User" /> (@preview.Secondary.Email) будет удалён, всё его — у
-                <UserLink Model="preview.Primary.User" /> (@preview.Primary.Email).
+                <JoinUserLink Model="preview.Secondary.User" /> (@preview.Secondary.Email) будет удалён, всё его — у
+                <JoinUserLink Model="preview.Primary.User" /> (@preview.Primary.Email).
             </p>
 
             @if (preview.Conflicts.Count > 0)

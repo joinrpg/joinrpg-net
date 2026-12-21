@@ -20,7 +20,7 @@
     {
         <input type="hidden" name="userId" value="@log.RecipientId.Value" />
         <span class="form-control-static" style="margin-right: 15px">
-            Получатель: <UserLink Model="log.Recipient!" /> (id @log.RecipientId.Value)
+            Получатель: <JoinUserLink Model="log.Recipient!" /> (id @log.RecipientId.Value)
             <a href="@NotificationLogUrl.For(recipient: null, log.Channel)">[сбросить]</a>
         </span>
     }
@@ -58,12 +58,12 @@
         <HeaderExtra>
             <div>
                 @item.CreatedAt.ToUniversalTime().ToString("dd.MM.yyyy HH:mm:ss")
-                · кому: <UserLink Model="item.Recipient" />
+                · кому: <JoinUserLink Model="item.Recipient" />
                 @if (log.RecipientId is null)
                 {
                     <text>(<a href="@NotificationLogUrl.For(item.RecipientId, log.Channel)">все уведомления</a>)</text>
                 }
-                · от: <UserLink Model="item.Initiator" />
+                · от: <JoinUserLink Model="item.Initiator" />
                 · #@item.Id.Value
             </div>
             <div>

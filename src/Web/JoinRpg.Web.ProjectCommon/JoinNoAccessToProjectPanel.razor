@@ -24,7 +24,7 @@
         <ul>
             @foreach (var user in Model.CanGrantAccess)
             {
-                <li><UserLink Model="user" /></li>
+                <li><JoinUserLink Model="user" /></li>
             }
         </ul>
     }

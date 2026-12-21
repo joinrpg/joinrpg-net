@@ -16,7 +16,7 @@
                 {
                     <tr @key="invite.InviteId">
                         <td style="vertical-align: middle; border: none;">
-                            <UserLink Model="@invite.Counterparty" />
+                            <JoinUserLink Model="@invite.Counterparty" />
                         </td>
                         @* Мастер видит приглашения без кнопок: отвечает только сам игрок (#5656) *@
                         @if (invite.State == InviteState.Unanswered && invite.CanRespond)

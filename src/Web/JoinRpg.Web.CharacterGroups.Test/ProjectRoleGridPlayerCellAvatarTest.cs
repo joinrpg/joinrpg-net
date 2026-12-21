@@ -74,7 +74,7 @@ public class ProjectRoleGridPlayerCellAvatarTest
 
         cut.Find("img.role-grid-avatar").GetAttribute("src").ShouldBe(AvatarUri.AbsoluteUri);
         cut.FindAll(".role-grid-avatar-unknown").ShouldBeEmpty();
-        cut.FindAll("a.join-user svg").ShouldBeEmpty();
+        cut.FindAll("a.join-user-link svg").ShouldBeEmpty();
     }
 
     [Fact]
@@ -96,6 +96,21 @@ public class ProjectRoleGridPlayerCellAvatarTest
         var cut = Render(ctx, PlayerAvatarMode.None, CharacterBusyStatusView.HasPlayer, Player, AvatarUri);
 
         cut.FindAll(".role-grid-avatar").ShouldBeEmpty();
-        cut.FindAll("a.join-user svg").Count.ShouldBe(1);
+        cut.FindAll("a.join-user-link svg").Count.ShouldBe(1);
+    }
+
+    /// <summary>
+    /// Скрытый игрок в сетке ролей — «занято»: роль занята, а кем — не показываем.
+    /// В остальных местах тот же <see cref="UserLinkViewModel.Hidden"/> показывается «скрыто» (#6540).
+    /// </summary>
+    [Fact]
+    public void HiddenPlayer_ShownAsZanyato()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = Render(ctx, PlayerAvatarMode.None, CharacterBusyStatusView.HasPlayer, UserLinkViewModel.Hidden, avatarUri: null);
+
+        cut.Find(".join-user-link--hidden").TextContent.ShouldContain("занято");
+        cut.Markup.ShouldNotContain("скрыто");
     }
 }

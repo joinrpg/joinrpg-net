@@ -37,7 +37,7 @@
     {
       <text>Если варианты исчерпаны, </text>
     }
-    назначить мастера <UserLink Model="@rule.MasterLink" />
+    назначить мастера <JoinUserLink Model="@rule.MasterLink" />
     @if (rule.IsSpecial)
     {
       <JoinBadge Variation="VariationStyleEnum.Info" Title="Удалить это правило невозможно: какой-то ответственный мастер всё равно должен быть назначен">По умолчанию</JoinBadge>

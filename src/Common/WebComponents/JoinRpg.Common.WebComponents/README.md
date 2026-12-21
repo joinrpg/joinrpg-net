@@ -20,7 +20,8 @@ dotnet add package JoinRpg.Common.WebComponents
 2. Статический CSS пакета — в layout, одной ссылкой (scoped-бандл подключается отдельно,
    как обычно). Включает общую палитру вариаций (`--join-variation-*`, без неё `JoinBadge`,
    `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel`, иконка `JoinMessageDialog`
-   теряют фон, а `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет) и иконки:
+   теряют фон, а `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет), подсветку скрытых от игроков
+   объектов (`--join-hidden-object-bg`, без неё `JoinUserLink` в режиме `ShowAsPrivate` без фона) и иконки:
 
    ```html
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
@@ -76,7 +77,7 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 ## Что зарегистрировать у себя
 
 - `IUriLocator<UserLinkViewModel>` (`IUriLocator<T>` — из PrimitiveTypes) — ссылка на профиль пользователя.
-  Обязателен для `UserLink` и `JoinUserLinkEditor`: они получают его через `@inject`.
+  Обязателен для `JoinUserLink` и `JoinUserLinkEditor`: они получают его через `@inject`.
   Модель несёт опциональный `Slug` — человекочитаемый идентификатор профиля; заполняет его хост
   при маппинге своей модели, а локатор решает, строить ссылку по slug или по числовому id.
 - `IUserLinkResolveClient` — превращает введённую строку (ссылку на профиль, id, vk, telegram,
