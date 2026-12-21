@@ -1,0 +1,16 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.Endpoint.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.Endpoint.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.ItemIds.get -> string![]!
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.ItemIds.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.JoinMoveControlNonInteractive() -> void
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.SelfId.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.SelfId.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.SkipGroup.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.SkipGroup.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinTestComponent
+*REMOVED*JoinRpg.Common.WebComponents.JoinTestComponent.JoinTestComponent() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.ElementMoving.JoinMoveControlNonInteractive.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.JoinTestComponent.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -1,6 +1,5 @@
 @page
 @model JoinRpg.Portal.Pages.Admin.IndexModel
-@inject IWebHostEnvironment environment
 @{
     ViewBag.Title = "Администрирование";
 }
@@ -25,8 +24,4 @@
     <li><a asp-page="/Admin/TestMessage">Проверка отправки сообщения</a></li>
     <li><a asp-page="/Admin/UserMerge">Объединение аккаунтов</a></li>
     <li><a asp-page="/Admin/PscbPayments">Платежи ПСКБ</a></li>
-    @if (environment.IsDevelopment())
-    {
-        <li><a asp-page="/Admin/ComponentTestPage">Тесты компонентов</a></li>
-    }
 </ul>
