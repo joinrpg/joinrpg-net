@@ -34,7 +34,7 @@ public class FieldOperationsServerErrorTest : BunitContext
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
-        var dialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var dialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         dialogModule.SetupVoid("showModal", _ => true);
         dialogModule.SetupVoid("closeModal", _ => true);
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -197,7 +197,7 @@ public class FieldOperationsServerErrorTest : BunitContext
     {
         IElement Dialog() => cut.FindAll("dialog").Single(d => d.TextContent.Contains(question));
 
-        var yes = Dialog().QuerySelectorAll(".join-dialog-footer button").First(b => !b.TextContent.Contains("Отмен"));
+        var yes = Dialog().QuerySelectorAll(".join-dialog__footer button").First(b => !b.TextContent.Contains("Отмен"));
         await yes.ClickAsync(new MouseEventArgs());
         await Dialog().TriggerEventAsync("onclose", EventArgs.Empty);
     }
@@ -205,7 +205,7 @@ public class FieldOperationsServerErrorTest : BunitContext
     private static async Task SubmitFormDialogAsync<T>(IRenderedComponent<T> cut)
         where T : IComponent
     {
-        await cut.FindAll(".join-dialog-footer button")[0].ClickAsync(new MouseEventArgs());
+        await cut.FindAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
     }
 

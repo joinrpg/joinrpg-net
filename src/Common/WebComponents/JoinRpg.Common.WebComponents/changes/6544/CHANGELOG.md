@@ -1,0 +1,24 @@
+### Ломающие изменения
+- `JoinDialog`, `JoinMessageDialog`, `JoinMessageIcon`, `AutoConfirmDialog` перенесены из пространства имён `JoinRpg.Common.WebComponents.Dialog` в `JoinRpg.Common.WebComponents` (стандарт 28). Переход: уберите `@using JoinRpg.Common.WebComponents.Dialog` / `using JoinRpg.Common.WebComponents.Dialog;` — хватает `JoinRpg.Common.WebComponents`. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: классы переведены на BEM — `join-dialog-header` → `join-dialog__header`, `join-dialog-caption` → `join-dialog__caption`, `join-dialog-close` → `join-dialog__close`, `join-dialog-body`/`-content`/`-interior` → `join-dialog__body`/`__content`/`__interior`, `join-dialog-footer` → `join-dialog__footer`, `join-dialog-footer-buttons` → `join-dialog__footer-buttons`, `join-dialog-footer-left`/`-middle`/`-right` → модификаторы `join-dialog__footer-buttons--left`/`--middle`/`--right`, у `<li>` — класс `join-dialog__footer-item`. Переход: стили и тесты, опиравшиеся на старые классы, перевесьте на новые. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: защищённые виртуальные `CloseButtonClickHandler`, `DialogButtonClickHandler` и `DoClose` стали закрытыми — наследников не было. Переход: вместо переопределения `DoClose` подпишитесь на `OnClose`. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog.ShowModal`/`ShowModalAsync`/`ShowBoolModalAsync` без интерактивного рендера бросают `InvalidOperationException` (раньше ошибка JS-интеропа только логировалась, окно не открывалось). Переход: на статической странице открывайте окно разметкой, см. «Добавлено». ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: JS-модуль `component-interop.js` импортируется по `./_content/...` (от `<base href>`), а не по `/_content/...`. Переход: в bUnit-тестах `JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js")`. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+
+### Добавлено
+- `JoinDialog` открывается без интерактивности (статическая страница): окну — атрибут `id`, кнопке — `data-join-dialog-open="<id окна>"`; закрывают крестик, кнопка отмены из `Buttons`, любой элемент с `data-join-dialog-close` и Esc. Это делает скрипт пакета `JoinRpg.Common.WebComponents.lib.module.js`. ([#5399](https://github.com/joinrpg/joinrpg-net/issues/5399))
+- `JoinDialog.AdditionalAttributes`: прочие атрибуты выводятся на `<dialog>`, `class` дописывается к `join-dialog`, `style` — к размерам из параметров. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog.HeadingLevel` — уровень заголовка окна (по умолчанию `h2`), `JoinDialog.CloseLabel` — подпись крестика для экранного диктора (по умолчанию «Закрыть»). ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog.DisableSubmit`; `DisableSumbit` (с опечаткой) устарел и будет удалён в следующем выпуске. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- Переменные палитры всплывающих поверхностей `--join-popup-bg`, `--join-popup-border`, `--join-popup-shadow` и разделителя `--join-divider-color` в `css/variations.css`. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+
+### Изменено
+- `JoinDialog`: заголовок — `<h2>` (уровень настраивается), связанный с окном через `aria-labelledby`; если заданы и `Caption`, и `CaptionContent`, выводится разметка, а `Caption` становится `aria-label` окна. Крестик подписан «Закрыть» вместо `Close`. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: цвета — из палитры: рамка и тень окна как у выпадающих меню, разделители шапки и футера светлее (`#e5e5e5`, как в Bootstrap 3). ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`, `DialogButton`, `DialogButtons`, `DialogButtonAlignment`, `DialogCloseEventArgs`: документация на русском. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+
+### Исправлено
+- `JoinDialog`: асинхронный `OnClose` await'ится — `ShowModalAsync` завершается после него, исключение обработчика логируется, а не теряется; из обработчика можно снова открыть окно. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: смена `Caption` на `null` убирает заголовок (раньше строка оставалась в шапке — компонент записывал её в свой параметр `CaptionContent`); при смене `Buttons` не остаются кнопки прежнего набора с выравниванием, которого в новом нет. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: `DisableSubmit` не отключает кнопку отмены, определённую по пресету `Cancel`/`No` (раньше оставалась активной только кнопка с явным `cancel: true`). ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))
+- `JoinDialog`: обрыв circuit Blazor Server при освобождении JS-модуля не уходит в лог исключением. ([#6544](https://github.com/joinrpg/joinrpg-net/issues/6544))

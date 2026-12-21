@@ -1,6 +1,7 @@
 // Подсказки компонента Tooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
-// TypedSelector.razor по клику мимо и по Esc, поиск в статических TypedSelector.
+// TypedSelector.razor по клику мимо и по Esc, поиск в статических TypedSelector, открытие и закрытие
+// окон JoinDialog.razor без интерактивности.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
 // лежать в её wwwroot. Blazor импортирует такой модуль сам — и в Blazor Web App (Portal, IdPortal),
@@ -425,5 +426,31 @@ document.addEventListener('change', event => {
     if (input.type === 'radio' && !byArrow) {
         select.open = false;
         select.querySelector(':scope > summary')?.focus();
+    }
+});
+
+// Окна JoinDialog.razor без интерактивности (статическая страница, остров до загрузки WebAssembly).
+// Открывает окно элемент с data-join-dialog-open="<id окна>", закрывает — элемент с data-join-dialog-close
+// внутри окна (крестик, кнопка отмены). В интерактивном острове те же атрибуты тоже срабатывают: окно
+// закрывается дважды — здесь и через Blazor, повторный close() у закрытого окна ничего не делает,
+// а событие close, по которому Blazor узнаёт о закрытии, браузер шлёт одно.
+document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+
+    const opener = target?.closest('[data-join-dialog-open]');
+    if (opener) {
+        const dialog = document.getElementById(opener.dataset.joinDialogOpen);
+        if (dialog instanceof HTMLDialogElement) {
+            event.preventDefault(); // Кнопка открытия внутри формы не должна её отправлять.
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        }
+        return;
+    }
+
+    const dialog = target?.closest('[data-join-dialog-close]')?.closest('dialog');
+    if (dialog?.open) {
+        dialog.close();
     }
 });

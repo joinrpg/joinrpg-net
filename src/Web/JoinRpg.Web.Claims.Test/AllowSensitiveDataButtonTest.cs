@@ -22,7 +22,7 @@ public class AllowSensitiveDataButtonTest : BunitContext
     {
         Services.AddSingleton<IClaimOperationClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
-        var dialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var dialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         _ = dialogModule.SetupVoid("showModal", _ => true);
         _ = dialogModule.SetupVoid("closeModal", _ => true);
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));

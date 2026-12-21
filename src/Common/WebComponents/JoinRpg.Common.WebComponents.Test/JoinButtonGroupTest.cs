@@ -1,4 +1,3 @@
-using JoinRpg.Common.WebComponents.Dialog;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -79,7 +78,7 @@ public class JoinButtonGroupTest
                 .Add(x => x.AutoConfirm, true)
                 .Add(x => x.AutoConfirmMessage, "Точно?")));
 
-        var dialogButtons = ButtonClasses(cut, "dialog .join-dialog-footer button");
+        var dialogButtons = ButtonClasses(cut, "dialog .join-dialog__footer button");
         dialogButtons.ShouldNotBeEmpty();
         dialogButtons.ShouldAllBe(c => !c.Split(' ', StringSplitOptions.None).Contains("join-button--sm"));
     }
@@ -98,7 +97,7 @@ public class JoinButtonGroupTest
                 .Add(x => x.ChildContent, "Содержимое")
                 .Add(x => x.Buttons, [new DialogButton(ButtonPreset.Ok), new DialogButton(ButtonPreset.Cancel)])));
 
-        var dialogButtons = ButtonClasses(cut, "dialog .join-dialog-footer button");
+        var dialogButtons = ButtonClasses(cut, "dialog .join-dialog__footer button");
         dialogButtons.Length.ShouldBe(2);
         dialogButtons.ShouldAllBe(c => !c.Split(' ', StringSplitOptions.None).Contains("join-button--sm"));
     }

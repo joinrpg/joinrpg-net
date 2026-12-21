@@ -1,4 +1,3 @@
-using JoinRpg.Common.WebComponents.Dialog;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -27,7 +26,7 @@ public class JoinMessageDialogTest
     private static async Task<bool> ClickAndClose(IRenderedComponent<JoinMessageDialog> cut, string buttonText)
     {
         var shown = cut.InvokeAsync(() => cut.Instance.ShowBoolModalAsync());
-        var button = cut.FindAll(".join-dialog-footer button").Single(b => b.TextContent.Contains(buttonText));
+        var button = cut.FindAll(".join-dialog__footer button").Single(b => b.TextContent.Contains(buttonText));
         await button.ClickAsync(new MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
         return await shown;

@@ -23,7 +23,7 @@ public class ChangeFeeButtonTest : BunitContext
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
-        joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        joinDialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
@@ -43,7 +43,7 @@ public class ChangeFeeButtonTest : BunitContext
         => cut.Find("dialog input").Change(text);
 
     private static AngleSharp.Dom.IElement SaveButton(IRenderedComponent<ChangeFeeButton> cut)
-        => cut.FindAll(".join-dialog-footer button").First(b => b.TextContent.Contains("Изменить"));
+        => cut.FindAll(".join-dialog__footer button").First(b => b.TextContent.Contains("Изменить"));
 
     /// <summary>
     /// Клик по стандартной кнопке диалога: кнопка закрывает окно (closeModal),

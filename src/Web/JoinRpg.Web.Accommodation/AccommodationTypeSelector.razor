@@ -1,6 +1,5 @@
 @* Кнопка «Выбрать…/Изменить…» и диалог выбора типа проживания. *@
 @* Кнопка и диалог неразделимы, поэтому это один компонент. *@
-@using JoinRpg.Common.WebComponents.Dialog
 @inject IAccommodationTypeClient Client
 @inject NavigationManager NavigationManager
 @inject ILogger<AccommodationTypeSelector> Logger
@@ -14,7 +13,7 @@
     <JoinDialog @ref="dialog"
                 Caption="Варианты проживания"
                 Buttons="@dialogButtons"
-                DisableSumbit="@(chosenTypeId is null)">
+                DisableSubmit="@(chosenTypeId is null)">
         <ChildContent>
             @if (model.RoomAssigned)
             {

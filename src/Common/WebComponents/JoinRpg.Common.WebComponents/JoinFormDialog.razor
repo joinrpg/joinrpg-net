@@ -1,5 +1,4 @@
 @typeparam TViewModel where TViewModel: class
-@using JoinRpg.Common.WebComponents.Dialog
 @attribute [RenderCategory(RenderCategory.Interactive)]
 
 @if (editContext is not null)
@@ -8,7 +7,7 @@
     <JoinDialog @ref="dialogRef"
                 Buttons="@buttons"
                 Caption="@Caption"
-                DisableSumbit="formInvalid"
+                DisableSubmit="formInvalid"
                 MaxWidth="@MaxWidth"
                 Width="@Width"
                 Height="@Height"

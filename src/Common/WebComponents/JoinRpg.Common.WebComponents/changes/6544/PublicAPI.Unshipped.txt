@@ -1,0 +1,154 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.AutoConfirmDialog() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.Caption.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.Caption.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.ConfirmAsync() -> System.Threading.Tasks.Task<bool>!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.ConfirmButton.get -> JoinRpg.Common.WebComponents.DialogButton!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.ConfirmButton.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.Type.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Buttons.get -> System.Collections.Generic.IReadOnlyCollection<JoinRpg.Common.WebComponents.DialogButton!>?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Buttons.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Caption.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Caption.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.CaptionContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.CaptionContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Close() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.DisableSumbit.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.DisableSumbit.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.FooterContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.FooterContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Height.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Height.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.JoinDialog() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MaxHeight.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MaxHeight.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MaxWidth.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MaxWidth.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MinHeight.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MinHeight.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MinWidth.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.MinWidth.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.OnClose.get -> Microsoft.AspNetCore.Components.EventCallback<JoinRpg.Common.WebComponents.DialogCloseEventArgs!>
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.OnClose.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ShowBoolModalAsync() -> System.Threading.Tasks.Task<bool>!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ShowCloseButton.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ShowCloseButton.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ShowModal() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.ShowModalAsync() -> System.Threading.Tasks.Task<string!>!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Width.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinDialog.Width.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Buttons.get -> System.Collections.Generic.IReadOnlyCollection<JoinRpg.Common.WebComponents.DialogButton!>?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Buttons.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Caption.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Caption.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Close() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.JoinMessageDialog() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.ShowBoolModalAsync() -> System.Threading.Tasks.Task<bool>!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.ShowModalAsync() -> System.Threading.Tasks.Task<string!>!
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.Type.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon.JoinMessageIcon() -> void
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
+*REMOVED*JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon.Type.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.OnParametersSet() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.Dialog.JoinDialog.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+*REMOVED*override JoinRpg.Common.WebComponents.Dialog.JoinDialog.OnParametersSet() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.OnParametersSet() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon.OnParametersSet() -> void
+*REMOVED*virtual JoinRpg.Common.WebComponents.Dialog.JoinDialog.CloseButtonClickHandler() -> void
+*REMOVED*virtual JoinRpg.Common.WebComponents.Dialog.JoinDialog.DialogButtonClickHandler(JoinRpg.Common.WebComponents.DialogButton! db) -> void
+*REMOVED*virtual JoinRpg.Common.WebComponents.Dialog.JoinDialog.DoClose() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.Dialog.AutoConfirmDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.Dialog.JoinDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.AutoConfirmDialog
+JoinRpg.Common.WebComponents.AutoConfirmDialog.AutoConfirmDialog() -> void
+JoinRpg.Common.WebComponents.AutoConfirmDialog.Caption.get -> string?
+JoinRpg.Common.WebComponents.AutoConfirmDialog.Caption.set -> void
+JoinRpg.Common.WebComponents.AutoConfirmDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.AutoConfirmDialog.ChildContent.set -> void
+JoinRpg.Common.WebComponents.AutoConfirmDialog.ConfirmAsync() -> System.Threading.Tasks.Task<bool>!
+JoinRpg.Common.WebComponents.AutoConfirmDialog.ConfirmButton.get -> JoinRpg.Common.WebComponents.DialogButton!
+JoinRpg.Common.WebComponents.AutoConfirmDialog.ConfirmButton.set -> void
+JoinRpg.Common.WebComponents.AutoConfirmDialog.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
+JoinRpg.Common.WebComponents.AutoConfirmDialog.Type.set -> void
+JoinRpg.Common.WebComponents.JoinDialog
+JoinRpg.Common.WebComponents.JoinDialog.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinDialog.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.Buttons.get -> System.Collections.Generic.IReadOnlyCollection<JoinRpg.Common.WebComponents.DialogButton!>?
+JoinRpg.Common.WebComponents.JoinDialog.Buttons.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.Caption.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.Caption.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.CaptionContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinDialog.CaptionContent.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinDialog.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.Close() -> void
+JoinRpg.Common.WebComponents.JoinDialog.CloseLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinDialog.CloseLabel.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.DisableSubmit.get -> bool
+JoinRpg.Common.WebComponents.JoinDialog.DisableSubmit.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.DisableSumbit.get -> bool
+JoinRpg.Common.WebComponents.JoinDialog.DisableSumbit.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.FooterContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinDialog.FooterContent.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.HeadingLevel.get -> int
+JoinRpg.Common.WebComponents.JoinDialog.HeadingLevel.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.Height.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.Height.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.JoinDialog() -> void
+JoinRpg.Common.WebComponents.JoinDialog.MaxHeight.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.MaxHeight.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.MaxWidth.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.MaxWidth.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.MinHeight.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.MinHeight.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.MinWidth.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.MinWidth.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.OnClose.get -> Microsoft.AspNetCore.Components.EventCallback<JoinRpg.Common.WebComponents.DialogCloseEventArgs!>
+JoinRpg.Common.WebComponents.JoinDialog.OnClose.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.ShowBoolModalAsync() -> System.Threading.Tasks.Task<bool>!
+JoinRpg.Common.WebComponents.JoinDialog.ShowCloseButton.get -> bool
+JoinRpg.Common.WebComponents.JoinDialog.ShowCloseButton.set -> void
+JoinRpg.Common.WebComponents.JoinDialog.ShowModal() -> void
+JoinRpg.Common.WebComponents.JoinDialog.ShowModalAsync() -> System.Threading.Tasks.Task<string!>!
+JoinRpg.Common.WebComponents.JoinDialog.Width.get -> string?
+JoinRpg.Common.WebComponents.JoinDialog.Width.set -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog
+JoinRpg.Common.WebComponents.JoinMessageDialog.Buttons.get -> System.Collections.Generic.IReadOnlyCollection<JoinRpg.Common.WebComponents.DialogButton!>?
+JoinRpg.Common.WebComponents.JoinMessageDialog.Buttons.set -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.Caption.get -> string?
+JoinRpg.Common.WebComponents.JoinMessageDialog.Caption.set -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinMessageDialog.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.Close() -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.JoinMessageDialog() -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.ShowBoolModalAsync() -> System.Threading.Tasks.Task<bool>!
+JoinRpg.Common.WebComponents.JoinMessageDialog.ShowModalAsync() -> System.Threading.Tasks.Task<string!>!
+JoinRpg.Common.WebComponents.JoinMessageDialog.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
+JoinRpg.Common.WebComponents.JoinMessageDialog.Type.set -> void
+JoinRpg.Common.WebComponents.JoinMessageIcon
+JoinRpg.Common.WebComponents.JoinMessageIcon.JoinMessageIcon() -> void
+JoinRpg.Common.WebComponents.JoinMessageIcon.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
+JoinRpg.Common.WebComponents.JoinMessageIcon.Type.set -> void
+override JoinRpg.Common.WebComponents.AutoConfirmDialog.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinDialog.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override JoinRpg.Common.WebComponents.JoinDialog.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinMessageDialog.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinMessageIcon.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.AutoConfirmDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinMessageDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinMessageIcon.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

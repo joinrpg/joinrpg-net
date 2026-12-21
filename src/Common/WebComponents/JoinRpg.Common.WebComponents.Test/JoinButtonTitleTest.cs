@@ -59,7 +59,7 @@ public class JoinButtonTitleTest
             .Add(x => x.AutoConfirm, true)
             .Add(x => x.AutoConfirmMessage, "Удалить тип размещения «Палатка»?"));
 
-        cut.FindAll("dialog .join-dialog-footer button").Select(b => b.TextContent.Trim())
+        cut.FindAll("dialog .join-dialog__footer button").Select(b => b.TextContent.Trim())
             .ShouldContain("Удалить");
     }
 

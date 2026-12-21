@@ -128,7 +128,7 @@ public class FinancePaymentTypesPanelTest : BunitContext
             .TriggerEventAsync("oninput", new ChangeEventArgs { Value = "https://pay.example.com/1" });
         var description = dialog.QuerySelector("textarea").ShouldNotBeNull();
         await description.ChangeAsync(new ChangeEventArgs { Value = "Перевод на карту банка" });
-        await dialog.QuerySelectorAll(".join-dialog-footer button")[0].ClickAsync(new MouseEventArgs());
+        await dialog.QuerySelectorAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
         await dialog.TriggerEventAsync("onclose", EventArgs.Empty);
         await click;
 
@@ -155,7 +155,7 @@ public class FinancePaymentTypesPanelTest : BunitContext
         dialog.QuerySelectorAll("input").Select(i => i.GetAttribute("name")).ShouldContain("EditPaymentType.PaymentLink");
 
         // Диалог закрываем: кнопка «Отмена», затем onclose — обработчик клика завершается
-        await dialog.QuerySelectorAll(".join-dialog-footer button").Last(b => b.TextContent.Contains("Отмен")).ClickAsync(new MouseEventArgs());
+        await dialog.QuerySelectorAll(".join-dialog__footer button").Last(b => b.TextContent.Contains("Отмен")).ClickAsync(new MouseEventArgs());
         await dialog.TriggerEventAsync("onclose", EventArgs.Empty);
         await click;
         client.EditedPaymentType.ShouldBeNull();

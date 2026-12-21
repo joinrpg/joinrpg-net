@@ -31,7 +31,7 @@ public class RoomTypeRoomsControlTest : BunitContext
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
-        dialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        dialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         _ = dialogModule.SetupVoid("showModal", _ => true);
         _ = dialogModule.SetupVoid("closeModal", _ => true);
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));

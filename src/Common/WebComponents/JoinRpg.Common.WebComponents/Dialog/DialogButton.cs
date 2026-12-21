@@ -1,42 +1,46 @@
 namespace JoinRpg.Common.WebComponents;
 
+/// <summary>
+/// Описание кнопки футера <see cref="JoinDialog"/> (параметр <see cref="JoinDialog.Buttons"/>).
+/// Нажатие закрывает окно, а <see cref="Name"/> становится результатом <see cref="JoinDialog.ShowModalAsync"/>.
+/// </summary>
 public class DialogButton
 {
     /// <summary>
-    /// Standard button preset.
+    /// Стандартный пресет кнопки: подпись и иконка по умолчанию.
     /// </summary>
     /// <seealso cref="ButtonPreset"/>
     public ButtonPreset Preset { get; set; }
 
     /// <summary>
-    /// true to render button as disabled.
+    /// <c>true</c> — кнопка неактивна.
     /// </summary>
     public bool Disabled { get; set; }
 
     /// <summary>
-    /// When true, this button will be considered as cancel button.
+    /// <c>true</c> — это кнопка отмены: её имя возвращается, когда окно закрыли без кнопки (крестик, Esc),
+    /// <see cref="JoinDialog.DisableSubmit"/> её не отключает, а без интерактивности она закрывает окно сама.
     /// </summary>
     public bool Cancel { get; set; }
 
     /// <summary>
-    /// Button alignment. By default, all buttons are right-aligned.
+    /// Выравнивание кнопки в футере. По умолчанию — справа.
     /// </summary>
     public DialogButtonAlignment Alignment { get; set; }
 
     /// <summary>
-    /// Assigns a name to the button. The name is important to identify button across others.
-    /// When <see cref="Preset"/> is not <see cref="ButtonPreset.None"/>, the value of this
-    /// property is automatically set to the string equivalent of selected enum value.
+    /// Имя кнопки — по нему вызывающий код узнаёт, какую кнопку нажали. У кнопки с пресетом
+    /// (<see cref="Preset"/> не <see cref="ButtonPreset.None"/>) имя — название пресета.
     /// </summary>
     public string Name { get; set; }
 
     /// <summary>
-    /// Text to be displayed on a button. Transferred to the <see cref="JoinButton.Label"/> property.
+    /// Подпись кнопки. Передаётся в <see cref="JoinButton.Label"/>.
     /// </summary>
     public string? Label { get; set; }
 
     /// <summary>
-    /// Icon to be displayed on a button. Transferred to the <see cref="JoinButton.Icon"/> property.
+    /// Иконка кнопки. Передаётся в <see cref="JoinButton.Icon"/>.
     /// </summary>
     public JoinIconType? Icon { get; set; }
 
@@ -47,17 +51,17 @@ public class DialogButton
     public VariationStyleEnum? Variation { get; set; }
 
     /// <summary>
-    /// Initializes a new instance of custom dialog button.
+    /// Создаёт кнопку со своими именем и подписью.
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="label"></param>
-    /// <param name="icon"></param>
-    /// <param name="variation"></param>
-    /// <param name="alignment"></param>
-    /// <param name="disabled"></param>
-    /// <param name="cancel"></param>
-    /// <exception cref="ArgumentNullException"></exception>
-    /// <exception cref="ArgumentException"></exception>
+    /// <param name="name">Имя кнопки (<see cref="Name"/>), непустое.</param>
+    /// <param name="label">Подпись кнопки (<see cref="Label"/>), непустая.</param>
+    /// <param name="icon">Иконка кнопки (<see cref="Icon"/>).</param>
+    /// <param name="variation">Цветовой вариант (<see cref="Variation"/>).</param>
+    /// <param name="alignment">Выравнивание в футере (<see cref="Alignment"/>).</param>
+    /// <param name="disabled">Кнопка неактивна (<see cref="Disabled"/>).</param>
+    /// <param name="cancel">Кнопка отмены (<see cref="Cancel"/>).</param>
+    /// <exception cref="ArgumentNullException">Не задано имя или подпись.</exception>
+    /// <exception cref="ArgumentException">Имя или подпись — пустая строка.</exception>
     public DialogButton(
         string name,
         string label,
@@ -87,16 +91,16 @@ public class DialogButton
     }
 
     /// <summary>
-    /// Initializes a new instance of predefined dialog button.
+    /// Создаёт кнопку по пресету: имя — название пресета, подпись и иконка — из пресета, если не заданы.
     /// </summary>
-    /// <param name="preset"></param>
-    /// <param name="alignment"></param>
-    /// <param name="disabled"></param>
-    /// <param name="label"></param>
-    /// <param name="icon"></param>
-    /// <param name="variation"></param>
-    /// <param name="cancel"></param>
-    /// <exception cref="ArgumentException"></exception>
+    /// <param name="preset">Пресет кнопки (<see cref="Preset"/>), не <see cref="ButtonPreset.None"/>.</param>
+    /// <param name="alignment">Выравнивание в футере (<see cref="Alignment"/>).</param>
+    /// <param name="disabled">Кнопка неактивна (<see cref="Disabled"/>).</param>
+    /// <param name="label">Своя подпись вместо подписи пресета (<see cref="Label"/>).</param>
+    /// <param name="icon">Своя иконка вместо иконки пресета (<see cref="Icon"/>).</param>
+    /// <param name="variation">Цветовой вариант (<see cref="Variation"/>).</param>
+    /// <param name="cancel">Кнопка отмены (<see cref="Cancel"/>).</param>
+    /// <exception cref="ArgumentException">Передан <see cref="ButtonPreset.None"/> — для своей кнопки другой конструктор.</exception>
     public DialogButton(
         ButtonPreset preset,
         DialogButtonAlignment alignment = DialogButtonAlignment.Right,
@@ -121,6 +125,11 @@ public class DialogButton
         Cancel = cancel;
     }
 
+    /// <summary>
+    /// Кнопка подтверждения для окна <c>AutoConfirm</c> у <see cref="JoinButton"/>: пресет, подпись и вариант
+    /// берутся у самой кнопки.
+    /// </summary>
+    /// <param name="self">Кнопка, действие которой подтверждается.</param>
     public static DialogButton FromJoinButton(JoinButton self)
     {
         if (self.Preset != ButtonPreset.None)

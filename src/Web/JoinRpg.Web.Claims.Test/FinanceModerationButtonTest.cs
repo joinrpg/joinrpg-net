@@ -26,7 +26,7 @@ public class FinanceModerationButtonTest : BunitContext
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
-        var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var joinDialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
@@ -52,7 +52,7 @@ public class FinanceModerationButtonTest : BunitContext
 
     /// <summary>Кнопка отправки — последняя в футере, её подпись зависит от выбранного действия.</summary>
     private static AngleSharp.Dom.IElement SubmitButton(IRenderedComponent<FinanceModerationButton> cut)
-        => cut.Find("dialog .join-dialog-footer").QuerySelectorAll("button").Last();
+        => cut.Find("dialog .join-dialog__footer").QuerySelectorAll("button").Last();
 
     private static Task Submit(IRenderedComponent<FinanceModerationButton> cut)
         => SubmitButton(cut).ClickAsync(new MouseEventArgs());
@@ -188,7 +188,7 @@ public class FinanceModerationButtonTest : BunitContext
 
         var submit = Submit(cut);
 
-        cut.WaitForAssertion(() => cut.Find("dialog .join-dialog-footer").QuerySelectorAll("button")
+        cut.WaitForAssertion(() => cut.Find("dialog .join-dialog__footer").QuerySelectorAll("button")
             .ShouldAllBe(b => b.HasAttribute("disabled")));
         pending.SetResult();
         await submit;

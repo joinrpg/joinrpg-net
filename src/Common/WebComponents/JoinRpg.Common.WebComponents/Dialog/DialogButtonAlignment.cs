@@ -1,22 +1,22 @@
 namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
-/// Specifies how to align a button in the footer.
+/// Выравнивание кнопки <see cref="DialogButton"/> в футере окна.
 /// </summary>
 public enum DialogButtonAlignment
 {
     /// <summary>
-    /// Align button on the right.
+    /// Справа.
     /// </summary>
     Right,
 
     /// <summary>
-    /// Align button on the left.
+    /// Слева.
     /// </summary>
     Left,
 
     /// <summary>
-    /// Align button in the middle.
+    /// По центру.
     /// </summary>
     Centered,
 }

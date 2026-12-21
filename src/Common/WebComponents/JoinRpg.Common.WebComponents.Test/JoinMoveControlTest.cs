@@ -98,7 +98,7 @@ public class JoinMoveControlTest
     public void SortDialog_RenderedOnlyAfterButtonClick()
     {
         using var ctx = CreateContext();
-        var dialogModule = ctx.JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var dialogModule = ctx.JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         dialogModule.SetupVoid("showModal", _ => true).SetVoidResult();
         var cut = ctx.Render<JoinMoveControl<Item>>(p => p
             .Add(x => x.Items, Items)
@@ -141,7 +141,7 @@ public class JoinMoveControlTest
     public void SortDialogLabel_DoesNotUseBootstrapControlLabelClass()
     {
         using var ctx = CreateContext();
-        var dialogModule = ctx.JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var dialogModule = ctx.JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         dialogModule.SetupVoid("showModal", _ => true).SetVoidResult();
         var cut = ctx.Render<JoinMoveControl<Item>>(p => p
             .Add(x => x.Items, Items)
