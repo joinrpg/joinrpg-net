@@ -1,31 +1,42 @@
-@* Глобальное объявление над содержимым страницы. Текст — простой, без разметки:
-   Blazor его экранирует, так что конфиг не может внедрить HTML. Адреса http(s)://
-   превращаются в ссылки. *@
-@attribute [RenderCategory(RenderCategory.Static)]
-@if (!string.IsNullOrWhiteSpace(Text))
-{
-    <div class="site-banner">
-        <JoinAlert Variation="VariationStyleEnum.Warning">
-            @foreach (var (text, link) in SplitLinks(Text))
-            {
-                if (link is not null)
-                {
-                    <a href="@link">@text</a>
-                }
-                else
-                {
-                    @text
-                }
-            }
-        </JoinAlert>
-    </div>
-}
+using Microsoft.AspNetCore.Components;
 
-@code {
+namespace JoinRpg.Common.WebComponents;
+
+/// <summary>
+/// Глобальное объявление над содержимым страницы. Текст — простой, без разметки:
+/// Blazor его экранирует, так что конфиг не может внедрить HTML. Адреса http(s)://
+/// превращаются в ссылки. В отличие от <see cref="JoinAlert"/>, принимает строку из конфига, а не разметку,
+/// и с пустым текстом не выводит ничего.
+/// </summary>
+/// <remarks>Режим: статический.</remarks>
+[RenderCategory(RenderCategory.Static)]
+public partial class JoinSiteBanner
+{
     /// <summary>
     /// Текст объявления. Пустой или из одних пробелов — ничего не выводится.
     /// </summary>
     [Parameter] public string? Text { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на корневой элемент.
+    /// Переданный <c>class</c> дописывается к собственному классу компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IEnumerable<KeyValuePair<string, object>>? OtherAttributes
+        => AdditionalAttributes?.Where(attribute => !IsClass(attribute.Key));
+
+    private string RootClass
+    {
+        get
+        {
+            var extra = AdditionalAttributes?.FirstOrDefault(attribute => IsClass(attribute.Key)).Value?.ToString();
+            return string.IsNullOrWhiteSpace(extra) ? "join-site-banner" : $"join-site-banner {extra}";
+        }
+    }
+
+    private static bool IsClass(string name) => string.Equals(name, "class", StringComparison.OrdinalIgnoreCase);
 
     // Знаки, которыми в тексте обычно заканчивается предложение или скобка после адреса, —
     // в ссылку их не включаем.
@@ -93,8 +104,8 @@
         var http = word.IndexOf("http://", StringComparison.OrdinalIgnoreCase);
         var index = (https, http) switch
         {
-            (< 0, < 0) => -1,
-            (< 0, _) => http,
+            ( < 0, < 0) => -1,
+            ( < 0, _) => http,
             (_, < 0) => https,
             _ => Math.Min(https, http),
         };

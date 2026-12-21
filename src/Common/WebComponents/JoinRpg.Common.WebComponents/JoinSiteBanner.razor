@@ -1,0 +1,18 @@
+@if (!string.IsNullOrWhiteSpace(Text))
+{
+    <div class="@RootClass" @attributes="OtherAttributes">
+        <JoinAlert Variation="VariationStyleEnum.Warning">
+            @foreach (var (text, link) in SplitLinks(Text))
+            {
+                if (link is not null)
+                {
+                    <a href="@link">@text</a>
+                }
+                else
+                {
+                    @text
+                }
+            }
+        </JoinAlert>
+    </div>
+}
