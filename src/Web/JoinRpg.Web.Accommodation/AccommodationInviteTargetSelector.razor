@@ -3,8 +3,13 @@
 @using System.Linq.Expressions
 @using Microsoft.AspNetCore.Components.Forms
 @inject IAccommodationInviteClient Client
+@inject ILogger<AccommodationInviteTargetSelector> Logger
 
-@if (model is null)
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+}
+else if (model is null)
 {
     <JoinLoadingMessage />
 }
@@ -92,10 +97,16 @@ else
         }
     }
 
+    private string? loadError;
+
     protected override async Task OnInitializedAsync()
     {
-        model ??= await Client.GetInviteTargets(ClaimId);
-        await ModeChanged.InvokeAsync(HasTargets ? model.Mode : AccommodationInviteMode.None);
+        loadError = await Logger.TryLoadAsync(async () => model ??= await Client.GetInviteTargets(ClaimId));
+        // Не загрузилось — режим остаётся None: кнопку приглашения не показываем
+        if (model is not null)
+        {
+            await ModeChanged.InvokeAsync(HasTargets ? model.Mode : AccommodationInviteMode.None);
+        }
     }
 
     private async Task HandleSelectedChanged(AccommodationGroupIdentification[] values)

@@ -2,6 +2,11 @@
 @inject ILogger<ResponsibleMasterRulesList> logger
 @* Пробелы между текстом правила, ссылкой и бейджем — значимые, без директивы Blazor их вырезает. *@
 @preservewhitespace true
+@if (loadError is not null)
+{
+  <JoinErrorMessage>@loadError</JoinErrorMessage>
+  return;
+}
 @if (_model is null)
 {
   <JoinLoadingMessage />
@@ -66,6 +71,8 @@
 
     private RenderFragment AddRuleForm => @<AddResponsibleMasterRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectIdentification" />;
 
+    private string? loadError;
+
     protected async override Task OnInitializedAsync()
     {
         if (InitialModel != null)
@@ -74,7 +81,7 @@
         }
         else
         {
-            _model = await Client.GetResponsibleMasterRuleList(ProjectIdentification);
+            loadError = await logger.TryLoadAsync(async () => _model = await Client.GetResponsibleMasterRuleList(ProjectIdentification));
         }
     }
 

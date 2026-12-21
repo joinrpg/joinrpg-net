@@ -2,6 +2,11 @@
 @inject ILogger<CaptainRulesList> logger
 @* Пробелы между текстом правила и ссылками — значимые, без директивы Blazor их вырезает. *@
 @preservewhitespace true
+@if (loadError is not null)
+{
+  <JoinErrorMessage>@loadError</JoinErrorMessage>
+  return;
+}
 @if (_model is null)
 {
   <JoinLoadingMessage />
@@ -50,6 +55,8 @@
 
     private RenderFragment AddCaptainForm => @<CaptainRuleForm OnSubmit="PerformAdd" OnCancelAdd="() => Adding = false" ProjectId="@ProjectId" />;
 
+    private string? loadError;
+
     protected async override Task OnInitializedAsync()
     {
         if (InitialModel != null)
@@ -58,7 +65,7 @@
         }
         else
         {
-            _model = await Client.GetList(ProjectId);
+            loadError = await logger.TryLoadAsync(async () => _model = await Client.GetList(ProjectId));
         }
     }
 

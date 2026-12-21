@@ -3,9 +3,14 @@
 @inject ICharacterGroupUriLocator UriLocator
 @inject NavigationManager NavigationManager
 @inject PersistentComponentState ApplicationState
+@inject ILogger<GroupReport> Logger
 @implements IDisposable
 
-@if (_result is null)
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+}
+else if (_result is null)
 {
     <JoinLoadingMessage />
 }
@@ -89,6 +94,7 @@ else
 
     private GroupReportViewModel? _result;
     private PersistingComponentStateSubscription _persistingSubscription;
+    private string? loadError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -96,7 +102,9 @@ else
 
         if (!ApplicationState.TryTakeFromJson<GroupReportViewModel>(nameof(GroupReport), out var result))
         {
-            result = await Client.GetReport(GroupId);
+            // null — сервер не нашёл группу (404); без этой проверки спиннер крутился бы вечно
+            loadError = await Logger.TryLoadAsync(async ()
+                => result = await Client.GetReport(GroupId) ?? throw new ServerProblemException("группа не найдена"));
         }
         _result = result;
     }
@@ -105,6 +113,11 @@ else
 
     private Task PersistData()
     {
+        // Не загрузилось при пререндере — не сохраняем: WASM попробует сам и покажет свою причину
+        if (_result is null)
+        {
+            return Task.CompletedTask;
+        }
         ApplicationState.PersistAsJson(nameof(GroupReport), _result);
         return Task.CompletedTask;
     }

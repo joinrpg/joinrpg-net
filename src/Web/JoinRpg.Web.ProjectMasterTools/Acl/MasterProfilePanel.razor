@@ -2,6 +2,11 @@
 @inject ILogger<MasterProfilePanel> logger
 @implements IDisposable
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+    return;
+}
 @if (Model is null)
 {
     <JoinLoadingMessage />
@@ -45,9 +50,15 @@
     [Parameter]
     public UserIdentification UserId { get; set; } = null!;
 
+    private string? loadError;
+
     protected override async Task OnInitializedAsync()
     {
-        Model ??= await profileClient.GetProfile(ProjectId, UserId);
+        loadError = await logger.TryLoadAsync(async () => Model ??= await profileClient.GetProfile(ProjectId, UserId));
+        if (loadError is not null)
+        {
+            return;
+        }
         editContext = new(Model);
         editContext.OnFieldChanged += HandleFieldChanged;
         messageStore = new(editContext);

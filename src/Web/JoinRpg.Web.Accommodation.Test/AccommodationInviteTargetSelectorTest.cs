@@ -45,6 +45,28 @@ public class AccommodationInviteTargetSelectorTest
             Subtext: "еще не выбрал тип проживания");
 
     /// <summary>
+    /// Сбой загрузки целей — ошибка вместо вечного «Идёт загрузка», кнопка приглашения не появляется (#5756).
+    /// </summary>
+    [Fact]
+    public void LoadFailure_ShowsErrorAndKeepsModeNone()
+    {
+        var client = new FakeAccommodationInviteClient
+        {
+            LoadFailure = new HttpRequestException("Response status code does not indicate success: 502 (Bad Gateway)."),
+        };
+        using var ctx = CreateContext(client);
+        var modes = new List<AccommodationInviteMode>();
+
+        var cut = ctx.Render<AccommodationInviteTargetSelector>(p => p
+            .Add(x => x.ClaimId, ClaimId)
+            .Add(x => x.ModeChanged, mode => modes.Add(mode)));
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain(LoadFailureExtensions.UnknownFailureMessage));
+        cut.Markup.ShouldNotContain("Bad Gateway");
+        modes.ShouldBeEmpty();
+    }
+
+    /// <summary>
     /// В <c>EditForm</c> валидация перерисовывает сообщение об ошибке и состояние кнопки по событию
     /// <c>OnFieldChanged</c>. Без уведомления выбор цели не гасит ошибку — выглядит как «валидация
     /// не отпускает, хотя цель выбрана».

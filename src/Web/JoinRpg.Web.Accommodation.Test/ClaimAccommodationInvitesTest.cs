@@ -175,6 +175,17 @@ public class ClaimAccommodationInvitesTest : BunitContext
         cut.Markup.ShouldNotContain("Bad Gateway");
     }
 
+    /// <summary>Сбой загрузки — ошибка вместо пустоты (#5756).</summary>
+    [Fact]
+    public void LoadRefusalIsShown()
+    {
+        client.LoadFailure = new ServerProblemException("Недостаточно прав для этого действия");
+
+        var cut = RenderInvites();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия"));
+    }
+
     private sealed class FakeUserLinkLocator : IUriLocator<UserLinkViewModel>
     {
         public Uri GetUri(UserLinkViewModel target) => new($"https://example.com/user/{target.UserId!.Value}");

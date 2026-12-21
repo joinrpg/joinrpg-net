@@ -3,6 +3,11 @@
 @inject ILogger<AddMasterPanel> logger
 @implements IDisposable
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+    return;
+}
 @if (Model is null)
 {
     <JoinLoadingMessage />
@@ -55,9 +60,15 @@
     [EditorRequired]
     public string UserProfileUrl { get; set; } = null!;
 
+    private string? loadError;
+
     protected override async Task OnInitializedAsync()
     {
-        Model = await accessClient.GetAddMaster(ProjectId, UserId);
+        loadError = await logger.TryLoadAsync(async () => Model = await accessClient.GetAddMaster(ProjectId, UserId));
+        if (Model is null)
+        {
+            return;
+        }
         editContext = new(Model);
         editContext.OnFieldChanged += HandleFieldChanged;
         messageStore = new(editContext);

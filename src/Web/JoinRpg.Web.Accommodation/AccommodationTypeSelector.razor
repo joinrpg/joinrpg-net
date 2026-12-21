@@ -5,6 +5,10 @@
 @inject NavigationManager NavigationManager
 @inject ILogger<AccommodationTypeSelector> Logger
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+}
 @if (model is not null)
 {
     <JoinButton Label="@(model.SelectedTypeId is null ? "Выбрать…" : "Изменить…")"
@@ -82,11 +86,14 @@
         new DialogButton(ButtonPreset.Cancel),
     ];
 
+    private string? loadError;
+
     protected override async Task OnInitializedAsync()
-    {
-        model ??= await Client.GetAccommodationTypes(ClaimId);
-        chosenTypeId = model.SelectedTypeId;
-    }
+        => loadError = await Logger.TryLoadAsync(async () =>
+        {
+            model ??= await Client.GetAccommodationTypes(ClaimId);
+            chosenTypeId = model.SelectedTypeId;
+        });
 
     private async Task ShowDialog(ButtonClickEventArgs args)
     {

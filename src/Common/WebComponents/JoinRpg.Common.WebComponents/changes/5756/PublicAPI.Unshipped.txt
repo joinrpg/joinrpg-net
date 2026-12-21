@@ -1,0 +1,4 @@
+#nullable enable
+JoinRpg.Common.WebComponents.LoadFailureExtensions
+const JoinRpg.Common.WebComponents.LoadFailureExtensions.UnknownFailureMessage = "Не удалось загрузить данные. Обновите страницу и попробуйте ещё раз." -> string!
+static JoinRpg.Common.WebComponents.LoadFailureExtensions.TryLoadAsync(this Microsoft.Extensions.Logging.ILogger! logger, System.Func<System.Threading.Tasks.Task!>! load) -> System.Threading.Tasks.Task<string?>!

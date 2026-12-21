@@ -7,6 +7,7 @@
 @inject NavigationManager NavigationManager
 @inject IJSRuntime js
 @inject IUriLocator<ClaimIdentification> claimUriLocator
+@inject ILogger<ClaimsGrid> logger
 
 <div style="margin:0.5em">
   <GridHeader Title="@(Scope == UgScopeView.Master ? "Персонажи и заявки" : "Моя команда")"
@@ -32,9 +33,16 @@
   </GridHeader>
 </div>
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+}
 @if (gridPage is null)
 {
-    <JoinLoadingMessage />
+    @if (loadError is null)
+    {
+        <JoinLoadingMessage />
+    }
     return;
 }
 
@@ -187,6 +195,7 @@
     @code {
 
     UgPageViewModel? gridPage;
+    private string? loadError;
 
     /// <summary>
     /// Скоуп грида задаёт страница (ADR027 §1): кабинет капитана и мастерская страница отличаются
@@ -280,7 +289,11 @@
     private async Task ChangePage(int page)
     {
         await LoadPage(page);
-        await RewriteUrl();
+        // Не загрузилась — на экране прежняя страница, и адрес должен указывать на неё
+        if (loadError is null)
+        {
+            await RewriteUrl();
+        }
     }
 
     /// <summary>
@@ -383,14 +396,17 @@
     private async Task LoadPage(int page)
     {
         var request = ++lastRequest;
-        var result = await claimListClient.GetGrid(
+        UgPageViewModel? result = null;
+        var error = await logger.TryLoadAsync(async () => result = await claimListClient.GetGrid(
             ProjectId,
             Scope,
             new UgFilterView(StatusFilter, IsMaster ? ProblemsFilter : UgProblemFilterView.None, IsMaster ? GroupFilter : null, IsMaster ? ResponsibleFilter : null),
-            page);
+            page));
         if (request == lastRequest)
         {
-            gridPage = result;
+            // Не загрузилось — прежняя страница остаётся, над ней ошибка
+            loadError = error;
+            gridPage = result ?? gridPage;
         }
     }
 }

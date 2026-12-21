@@ -49,12 +49,26 @@ public class ClaimSubscribeButtonTest : BunitContext
         cut.Markup.ShouldNotContain("Bad Gateway");
     }
 
+    [Fact]
+    public void ShouldShowLoadRefusalInsteadOfEndlessLoading()
+    {
+        client.LoadFailWith = new ServerProblemException("Недостаточно прав для этого действия");
+        var cut = Render<ClaimSubscribeButton>(parameters => parameters.Add(p => p.ClaimId, ClaimId));
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия"));
+        cut.FindAll("button").ShouldBeEmpty();
+    }
+
     private class FakeGameSubscribeClient : IGameSubscribeClient
     {
         public Exception? FailWith { get; set; }
 
+        public Exception? LoadFailWith { get; set; }
+
         public Task<ClaimSubscribeViewModel> GetSubscribeForClaim(ClaimIdentification claimId)
-            => Task.FromResult(new ClaimSubscribeViewModel { IsDirect = false, ParentSubscribe = SubscriptionOptions.CreateNoneSet() });
+            => LoadFailWith is null
+                ? Task.FromResult(new ClaimSubscribeViewModel { IsDirect = false, ParentSubscribe = SubscriptionOptions.CreateNoneSet() })
+                : Task.FromException<ClaimSubscribeViewModel>(LoadFailWith);
 
         public Task<ClaimSubscribeViewModel> SubscribeClaimToUser(ClaimIdentification claimId)
             => FailWith is null
