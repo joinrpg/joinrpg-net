@@ -1,10 +1,14 @@
 @*
     Маленькая иконка-ссылка (без btn-обёртки) с подсказкой. Иконка берётся из пресета
     (как в JoinButton) либо из явного Icon. Используется для компактных действий рядом с текстом.
+    Отличие от JoinButton с Href и одной иконкой — нет рамки и фона кнопки.
+    Подсказка обязательна: она же имя ссылки для экранного диктора. Если у пресета нет подписи
+    и Title не задан, компонент бросает InvalidOperationException.
+    Режим: статический.
 *@
 <Tooltip Title="@ActualTitle">
     @* Текста у ссылки нет, иконка aria-hidden, подсказка скрыта до наведения — имя для скринридера даёт aria-label *@
-    <a href="@Link" class="join-icon-button" aria-label="@ActualTitle">@if (ResolvedIcon is not null)
+    <a href="@Href" class="@CssClass" aria-label="@ActualTitle" @attributes="OtherAttributes">@if (ResolvedIcon is not null)
         {
             <JoinIcon Icon="@ResolvedIcon.Value" />
         }</a>
@@ -19,15 +23,46 @@
     [Parameter]
     public JoinIconType? Icon { get; set; }
 
-    /// <summary>Ссылка перехода.</summary>
+    /// <summary>Адрес ссылки.</summary>
     [Parameter]
     [EditorRequired]
-    public string Link { get; set; } = null!;
+    public string Href { get; set; } = null!;
 
-    /// <summary>Подсказка. По умолчанию — label пресета.</summary>
+    /// <summary>
+    /// Подсказка и имя ссылки для экранного диктора. Если не задан (или пустой) — подпись пресета;
+    /// если её нет, параметр обязателен.
+    /// </summary>
     [Parameter]
     public string? Title { get; set; }
 
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>data-*</c>, <c>target</c>, <c>rel</c>…). Выводятся на ссылку <c>&lt;a&gt;</c>;
+    /// переданный <c>class</c> дописывается к <c>join-icon-button</c>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
     private JoinIconType? ResolvedIcon => Icon ?? ButtonPresets.All[Preset].Normal.Icon;
-    private string? ActualTitle => Title ?? ButtonPresets.All[Preset].Normal.Label;
+    private string? ActualTitle => string.IsNullOrWhiteSpace(Title) ? ButtonPresets.All[Preset].Normal.Label : Title;
+
+    private string CssClass
+        => AdditionalAttributes?.FirstOrDefault(a => IsClass(a.Key)).Value?.ToString() is { Length: > 0 } extraClass
+            ? "join-icon-button " + extraClass
+            : "join-icon-button";
+
+    private IEnumerable<KeyValuePair<string, object>>? OtherAttributes
+        => AdditionalAttributes?.Where(a => !IsClass(a.Key));
+
+    private static bool IsClass(string name) => string.Equals(name, "class", StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (string.IsNullOrWhiteSpace(ActualTitle))
+        {
+            throw new InvalidOperationException(
+                $"{nameof(JoinIconButton)} requires {nameof(Title)}: preset {Preset} has no label, and an icon-only link needs an accessible name");
+        }
+    }
 }

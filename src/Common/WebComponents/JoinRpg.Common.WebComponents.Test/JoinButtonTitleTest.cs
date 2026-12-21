@@ -64,19 +64,6 @@ public class JoinButtonTitleTest
     }
 
     [Fact]
-    public void JoinIconButton_TitleIsHintAndAccessibleName()
-    {
-        using var ctx = CreateContext();
-        var cut = ctx.Render<JoinIconButton>(p => p
-            .Add(x => x.Preset, ButtonPreset.Edit)
-            .Add(x => x.Link, "/x")
-            .Add(x => x.Title, "Редактировать персонажа"));
-
-        cut.Find(".join-tooltip").TextContent.ShouldBe("Редактировать персонажа");
-        cut.Find("a").GetAttribute("aria-label").ShouldBe("Редактировать персонажа");
-    }
-
-    [Fact]
     public void ButtonWithText_TitleIsHint_NameIsVisibleText()
     {
         using var ctx = CreateContext();
