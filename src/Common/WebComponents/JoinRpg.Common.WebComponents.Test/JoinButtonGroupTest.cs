@@ -33,9 +33,51 @@ public class JoinButtonGroupTest
             .AddChildContent<JoinButton>(b => b.Add(x => x.Label, "Кнопка")));
 
         var group = cut.Find("[role=group]");
-        group.ClassList.ShouldContain("join-btn-group");
+        group.ClassList.ShouldContain("join-button-group");
         group.ClassList.ShouldNotContain("btn-group");
         group.ClassList.ShouldNotContain("btn-group-sm");
+    }
+
+    /// <summary>Название группы для экранного диктора и класс раскладки задаются атрибутами.</summary>
+    [Fact]
+    public void AdditionalAttributes_GoToGroup_ClassIsAppended()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<JoinButtonGroup>(p => p
+            .Add(x => x.Vertical, true)
+            .AddUnmatched("aria-label", "Действия")
+            .AddUnmatched("class", "my-layout")
+            .AddChildContent<JoinButton>(b => b.Add(x => x.Label, "Кнопка")));
+
+        var group = cut.Find("[role=group]");
+        group.GetAttribute("aria-label").ShouldBe("Действия");
+        group.ClassList.ShouldBe(["join-button-group", "join-button-group--vertical", "my-layout"], ignoreOrder: true);
+    }
+
+    /// <summary>
+    /// Группа без размера каскадирует <c>null</c>, а не <see cref="SizeStyleEnum.Medium"/>:
+    /// у вложенных компонентов размер «не задан», а не «средний».
+    /// </summary>
+    [Fact]
+    public void GroupWithoutSize_CascadesNull()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<JoinButtonGroup>(p => p.AddChildContent<GroupSizeProbe>());
+
+        cut.FindComponent<GroupSizeProbe>().Instance.ReceivedSize.ShouldBeNull();
+        cut.FindComponent<GroupSizeProbe>().Instance.Rendered.ShouldBeTrue();
+    }
+
+    /// <summary>Приёмник каскадного размера группы — так его получают JoinButton и JoinDropdownButton.</summary>
+    private class GroupSizeProbe : ComponentBase
+    {
+        // Совпадает с внутренней константой JoinButtonGroup.GroupSizeCascadeName
+        [CascadingParameter(Name = "JoinButtonGroupSize")]
+        public SizeStyleEnum? ReceivedSize { get; set; } = SizeStyleEnum.Large;
+
+        public bool Rendered { get; private set; }
+
+        protected override void OnParametersSet() => Rendered = true;
     }
 
     [Theory]

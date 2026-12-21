@@ -8,21 +8,41 @@
  * не участвует, а из подсчёта первого и последнего сегмента его исключает
  * :nth-child(1 of :not(dialog)). Пробелы между потомками flex тоже игнорирует.
  *
- * Кнопкой считаются и JoinButton (.join-button), и ручные кнопки Bootstrap (.btn): в группах
- * встречаются и те и другие (ссылки a.btn, меню JoinDotsMenu/JoinTypedDropdownButton — через
- * join-button на кнопке JoinDropdownButton).
+ * Кнопкой считается только кнопка пакета (.join-button): JoinButton и кнопка-переключатель
+ * JoinDropdownButton (на ней же JoinDotsMenu и JoinTypedDropdownButton). Ручные кнопки
+ * Bootstrap (.btn) группа не оформляет (стандарт 1).
  */
-/* position: relative — от группы выпадает меню JoinDropdownButton в режиме Split */
-.join-btn-group {
+/*
+ * position: relative — от группы выпадает меню JoinDropdownButton в режиме Split.
+ * flex-wrap: wrap и max-width — длинная группа переносится, а не растягивает страницу (#5740).
+ * Где случился перенос, CSS не знает: на стыке строк скругления остаются срезанными, поэтому
+ * строки разведены row-gap, чтобы рамки соседних строк не слипались. Первый сегмент новой строки
+ * тоже получает margin-left: -1px и выступает за левый край группы на 1px.
+ * Меню JoinDropdownButton в режиме Split выпадает от всей группы — поэтому Split кладут в отдельную
+ * группу из двух кнопок, которая не переносится.
+ */
+.join-button-group {
     position: relative;
     display: inline-flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    max-width: 100%;
     align-items: center;
     vertical-align: middle;
 }
 
-.join-btn-group--vertical {
+/*
+ * В ячейке таблицы группа не переносится: иначе автоматическая раскладка таблицы сужает столбец
+ * действий до самой широкой кнопки и разваливает группу на строки даже на широком экране.
+ * На узком экране таблица прокручивается в своей обёртке (JoinTable, .table-responsive).
+ */
+:is(td, th) .join-button-group {
+    flex-wrap: nowrap;
+}
+
+.join-button-group--vertical {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
 }
 
@@ -31,60 +51,60 @@
  * Делаем обёртку и её внутренний span flex-контейнерами: тогда сегмент ровно по кнопке.
  * Сам span.join-tooltip не трогаем — он скрыт, пока подсказка не показана.
  */
-.join-btn-group ::deep > .join-tooltip-container,
-.join-btn-group ::deep > .join-tooltip-container > span:not(.join-tooltip) {
+.join-button-group ::deep > .join-tooltip-container,
+.join-button-group ::deep > .join-tooltip-container > span:not(.join-tooltip) {
     display: flex;
 }
 
 /* Наведённый сегмент поверх соседей, чтобы общая рамка подсвечивалась целиком */
-.join-btn-group ::deep > :not(dialog) {
+.join-button-group ::deep > :not(dialog) {
     position: relative;
 }
 
-.join-btn-group ::deep > :not(dialog):hover,
-.join-btn-group ::deep > :not(dialog):focus-within {
+.join-button-group ::deep > :not(dialog):hover,
+.join-button-group ::deep > :not(dialog):focus-within {
     z-index: 2;
 }
 
 /* Горизонтальная группа: соседние сегменты делят рамку, скругления только по краям */
-.join-btn-group:not(.join-btn-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) {
+.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) {
     margin-left: -1px;
 }
 
-.join-btn-group:not(.join-btn-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))):is(.btn, .join-button),
-.join-btn-group:not(.join-btn-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) :is(.btn, .join-button) {
+.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))).join-button,
+.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) .join-button {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
 }
 
-.join-btn-group:not(.join-btn-group--vertical) ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))):is(.btn, .join-button),
-.join-btn-group:not(.join-btn-group--vertical) ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))) :is(.btn, .join-button) {
+.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))).join-button,
+.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))) .join-button {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
 /* Вертикальная группа: то же по вертикали, кнопки растянуты на ширину группы */
-.join-btn-group--vertical ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) {
+.join-button-group--vertical ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) {
     margin-top: -1px;
 }
 
-.join-btn-group--vertical ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))):is(.btn, .join-button),
-.join-btn-group--vertical ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) :is(.btn, .join-button) {
+.join-button-group--vertical ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))).join-button,
+.join-button-group--vertical ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) .join-button {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
 }
 
-.join-btn-group--vertical ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))):is(.btn, .join-button),
-.join-btn-group--vertical ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))) :is(.btn, .join-button) {
+.join-button-group--vertical ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))).join-button,
+.join-button-group--vertical ::deep > :not(dialog):not(:nth-last-child(1 of :not(dialog))) .join-button {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
 }
 
-.join-btn-group--vertical ::deep > .join-tooltip-container > span:not(.join-tooltip) {
+.join-button-group--vertical ::deep > .join-tooltip-container > span:not(.join-tooltip) {
     flex: 1;
 }
 
-.join-btn-group--vertical ::deep > :not(dialog):is(.btn, .join-button),
-.join-btn-group--vertical ::deep > :not(dialog) :is(.btn, .join-button) {
+.join-button-group--vertical ::deep > :not(dialog).join-button,
+.join-button-group--vertical ::deep > :not(dialog) .join-button {
     width: 100%;
 }

@@ -16,10 +16,24 @@
     </JoinButtonGroup>
 </p>
 
+<h4>Перенос длинной группы на узком экране</h4>
+<p>
+    Контейнер шириной 300px. Группа не растягивает страницу, а переносится на следующую строку;
+    скругления на стыке строк остаются срезанными — CSS не знает, где случился перенос.
+</p>
+<div style="width: 300px; border: 1px solid silver">
+    <JoinButtonGroup>
+        <JoinButton Label="Добавить тип размещения" Href="#" />
+        <JoinButton Label="Игроки без поселения…" Href="#" />
+        <JoinButton Label="Список расселения (Excel)" Href="#" />
+        <JoinButton Label="Выселить всех" OnClick="ExitProgress" />
+    </JoinButtonGroup>
+</div>
+
 <h4>Вертикальная группа</h4>
-<p>Так группа используется в панели действий администратора: все кнопки должны растягиваться на одну ширину.</p>
+<p>Так группа используется в панели действий администратора: все кнопки должны растягиваться на одну ширину. Название группы — атрибутом <code>aria-label</code> или <code>aria-labelledby</code>.</p>
 <div style="width: 300px">
-    <JoinButtonGroup Vertical="true">
+    <JoinButtonGroup Vertical="true" aria-label="Действия">
         <JoinButton Label="Без подсказки" OnClick="ExitProgress" />
         <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="ExitProgress" />
         <JoinButton Label="С подтверждением"
