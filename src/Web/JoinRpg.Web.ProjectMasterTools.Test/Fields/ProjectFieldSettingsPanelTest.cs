@@ -29,7 +29,7 @@ public class ProjectFieldSettingsPanelTest : BunitContext
         _ = Services.AddJoinRpgWebComponents();
         _ = AddBunitPersistentComponentState();
         Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
-        // TypedSelector читает RendererInfo — без него bUnit падает при рендере. Интерактивный обязателен:
+        // JoinTypedSelector читает RendererInfo — без него bUnit падает при рендере. Интерактивный обязателен:
         // панель на JoinEditForm, а статический рендер гейтится до загрузки WASM.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }

@@ -95,7 +95,7 @@ public class AccommodationInviteTargetSelectorTest
             .Add(x => x.ValueChanged, v => model.Target = v));
 
         // Первый input — пустой пункт «(выберите, кого пригласить)».
-        cut.FindAll(".join-select__list input")[2].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[2].Change(true);
 
         model.Target.ShouldBe(secondTarget.TargetId);
         changedFields.ShouldBe([nameof(FormModel.Target)]);

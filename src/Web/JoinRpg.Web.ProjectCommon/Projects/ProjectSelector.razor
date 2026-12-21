@@ -2,14 +2,14 @@
 @inject IProjectListClient client
 @inject SelectorListCache cache
 
-<TypedSelector TKey="ProjectIdentification" TItem="ProjectLinkViewModel"
+<JoinTypedSelector TKey="ProjectIdentification" TItem="ProjectLinkViewModel"
     Name="@Name"
     Items="items"
     KeySelector="@(i => i.ProjectId)"
     ToListItem="@(i => TypedSelectList.CreateItem(
         Value: i.ProjectId,
         Text: i.ProjectName))"
-    SelectedValues="@Selected"
+    Values="@Selected"
     SelectedItemsChanged="@HandleSelectedChanged"
     Multiple="false"
     />

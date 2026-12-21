@@ -1,0 +1,76 @@
+@typeparam TKey where TKey : notnull
+@typeparam TItem
+
+@if (Items is null)
+{
+    <JoinLoadingMessage />
+}
+else
+{
+    <details @attributes="OtherAttributes"
+             class="@CssClass"
+             style="@RootStyle"
+             data-join-typed-selector-static="@(RendererInfo.IsInteractive ? null : "")"
+             data-empty-text="@EmptyText">
+        <summary class="join-typed-selector__toggle"
+                 id="@toggleId"
+                 title="@(toggleId is null ? summaryText : null)"
+                 aria-labelledby="@(toggleId is null ? null : $"{LabelTarget!.LabelId} {ValueId}")"
+                 aria-disabled="@(Disabled ? "true" : null)">
+            <span class="join-typed-selector__value" id="@ValueId">@summaryText</span>
+            <span class="join-typed-selector__caret"></span>
+        </summary>
+        <div class="join-typed-selector__panel">
+            @if (HasSearch)
+            {
+                <input type="search"
+                       class="join-typed-selector__search"
+                       placeholder="@SearchPlaceholder"
+                       aria-label="@SearchLabel"
+                       autocomplete="off"
+                       disabled="@Disabled"
+                       value="@query"
+                       @oninput="OnQueryChanged" />
+            }
+            <ul class="join-typed-selector__list">
+                @if (ShowEmptyItem)
+                {
+                    <li hidden="@(HasSearch && !TypedSelectSearch.Matches(emptySearch, query))"
+                        data-search="@(HasSearch ? emptySearch : null)">
+                        <label class="join-typed-selector__item @(Disabled ? "join-typed-selector__item--disabled" : "")">
+                            <input type="radio"
+                                   name="@InputName"
+                                   value=""
+                                   checked="@(!options.Any(o => IsChecked(o.Key)))"
+                                   disabled="@Disabled"
+                                   @onchange="SelectEmptyAsync" />
+                            <span class="join-typed-selector__text">@EmptyText</span>
+                        </label>
+                    </li>
+                }
+                @foreach (var option in options)
+                {
+                    var selected = IsChecked(option.Key);
+                    var disabled = Disabled || option.Item.Disabled;
+                    <li @key="option.Key"
+                        hidden="@(HasSearch && !TypedSelectSearch.Matches(option.Search, query))"
+                        data-search="@(HasSearch ? option.Search : null)">
+                        <label class="join-typed-selector__item @(disabled ? "join-typed-selector__item--disabled" : "")">
+                            <input type="@(Multiple ? "checkbox" : "radio")"
+                                   name="@InputName"
+                                   value="@option.Key"
+                                   checked="@selected"
+                                   disabled="@disabled"
+                                   @onchange="args => ToggleAsync(option.Key, args)" />
+                            <span class="join-typed-selector__text">@option.Item.Text</span>
+                            @if (!string.IsNullOrEmpty(option.Item.Subtext))
+                            {
+                                <small class="join-typed-selector__subtext">@option.Item.Subtext</small>
+                            }
+                        </label>
+                    </li>
+                }
+            </ul>
+        </div>
+    </details>
+}

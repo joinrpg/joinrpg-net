@@ -9,18 +9,18 @@
     <JoinErrorMessage>@loadError</JoinErrorMessage>
     return;
 }
-<TypedSelector TKey="ClaimIdentification" TItem="ClaimLinkViewModel"
-               Name="@Name"
-               Items="claims"
-               KeySelector="@(c => c.ClaimId)"
-               ToListItem="@(c => TypedSelectList.CreateItem(
+<JoinTypedSelector TKey="ClaimIdentification" TItem="ClaimLinkViewModel"
+                   Name="@Name"
+                   Items="claims"
+                   KeySelector="@(c => c.ClaimId)"
+                   ToListItem="@(c => TypedSelectList.CreateItem(
                    Value: c.ClaimId,
                    Text: c.CharacterName,
                    Subtext: c.PlayerName.ToLongString(),
                    ExtraSearch: c.OtherPlayerNicks))"
-               SelectedValues="@Selected"
-               SelectedItemsChanged="HandleSelectedItemsChanged"
-               Multiple="false"
+                   Values="@Selected"
+                   SelectedItemsChanged="HandleSelectedItemsChanged"
+                   Multiple="false"
                />
 
 @code {

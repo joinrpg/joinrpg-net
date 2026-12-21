@@ -34,7 +34,7 @@ public class SingleFieldSelectorTest
         ctx.Services.AddSingleton<IProjectFieldsClient>(new StubFieldsClient());
         _ = ctx.Services.AddJoinRpgWebComponents();
         _ = ctx.AddBunitPersistentComponentState();
-        // Non-interactive: так TypedSelector рендерится в MVC-формах (render-mode="Static").
+        // Non-interactive: так JoinTypedSelector рендерится в MVC-формах (render-mode="Static").
         ctx.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         return ctx;
     }
@@ -49,9 +49,9 @@ public class SingleFieldSelectorTest
             .Add(x => x.FieldType, ProjectFieldType.String)
             .Add(x => x.BoundTo, FieldBoundTo.Character));
 
-        cut.FindAll(".join-select__list .join-select__text").Select(o => o.TextContent).ShouldBe(["Строка персонажа"]);
+        cut.FindAll(".join-typed-selector__list .join-typed-selector__text").Select(o => o.TextContent).ShouldBe(["Строка персонажа"]);
         // Одиночный выбор — radio, а не checkbox.
-        cut.FindAll(".join-select__list input").Select(i => i.GetAttribute("type")).ShouldBe(["radio"]);
+        cut.FindAll(".join-typed-selector__list input").Select(i => i.GetAttribute("type")).ShouldBe(["radio"]);
     }
 
     [Fact]
@@ -64,8 +64,8 @@ public class SingleFieldSelectorTest
             .Add(x => x.AllowEmpty, true)
             .Add(x => x.EmptyText, EmptyText));
 
-        cut.FindAll(".join-select__list .join-select__text")[0].TextContent.ShouldBe(EmptyText);
-        cut.FindAll(".join-select__list input")[0].HasAttribute("checked").ShouldBeTrue();
+        cut.FindAll(".join-typed-selector__list .join-typed-selector__text")[0].TextContent.ShouldBe(EmptyText);
+        cut.FindAll(".join-typed-selector__list input")[0].HasAttribute("checked").ShouldBeTrue();
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class SingleFieldSelectorTest
             .Add(x => x.AllowEmpty, true)
             .Add(x => x.EmptyText, EmptyText));
 
-        var options = cut.FindAll(".join-select__list input");
+        var options = cut.FindAll(".join-typed-selector__list input");
         options[0].HasAttribute("checked").ShouldBeFalse();
         options[1].HasAttribute("checked").ShouldBeTrue();
     }
@@ -96,8 +96,8 @@ public class SingleFieldSelectorTest
             .Add(x => x.AllowEmpty, true)
             .Add(x => x.EmptyText, EmptyText));
 
-        var texts = cut.FindAll(".join-select__list .join-select__text").Select(o => o.TextContent).ToList();
-        var inputs = cut.FindAll(".join-select__list input");
+        var texts = cut.FindAll(".join-typed-selector__list .join-typed-selector__text").Select(o => o.TextContent).ToList();
+        var inputs = cut.FindAll(".join-typed-selector__list input");
         inputs[texts.IndexOf("Удалённая строка")].HasAttribute("checked").ShouldBeTrue();
         cut.Markup.ShouldContain("Удалено");
     }

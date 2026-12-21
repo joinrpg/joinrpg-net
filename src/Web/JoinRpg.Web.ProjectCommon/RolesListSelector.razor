@@ -2,16 +2,16 @@
 @inject IRolesListSelectorClient client
 @inject SelectorListCache cache
 
-<TypedSelector TKey="ProjectRolesListIdentification" TItem="ProjectRolesListDto"
-               Name="@Name"
-               Items="rolesLists"
-               KeySelector="@(r => r.ProjectRolesListId)"
-               ToListItem="@(r => TypedSelectList.CreateItem(
+<JoinTypedSelector TKey="ProjectRolesListIdentification" TItem="ProjectRolesListDto"
+                   Name="@Name"
+                   Items="rolesLists"
+                   KeySelector="@(r => r.ProjectRolesListId)"
+                   ToListItem="@(r => TypedSelectList.CreateItem(
                    Value: r.ProjectRolesListId,
                    Text: r.Name))"
-               SelectedValues="initial"
-               SelectedItemsChanged="HandleSelectedItemsChanged"
-               Multiple="false"
+                   Values="initial"
+                   SelectedItemsChanged="HandleSelectedItemsChanged"
+                   Multiple="false"
                />
 
 @code {

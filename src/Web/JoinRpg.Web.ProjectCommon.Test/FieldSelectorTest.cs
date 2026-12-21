@@ -65,7 +65,7 @@ public class FieldSelectorTest
             .Add(x => x.SelectedFieldIdsExpression, () => model.FieldIds)
             .Add(x => x.SelectedFieldIdsChanged, ids => model.FieldIds = ids));
 
-        cut.FindAll(".join-select__list input")[0].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[0].Change(true);
 
         model.FieldIds.ShouldBe([CharacterStringId]);
         changedFields.ShouldBe([nameof(FormModel.FieldIds)]);

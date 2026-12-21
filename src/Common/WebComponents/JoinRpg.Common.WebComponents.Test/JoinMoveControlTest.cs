@@ -198,7 +198,7 @@ public class JoinMoveControlTest
 
         // Диалог сначала появляется в разметке и только потом открывается: showModal нужен уже отрисованный <dialog>.
         cut.WaitForAssertion(() => dialogModule.VerifyInvoke("showModal"));
-        cut.FindAll(".join-select__list input:not([value=''])").Select(i => i.GetAttribute("value")).ShouldBe(["1", "3"]);
+        cut.FindAll(".join-typed-selector__list input:not([value=''])").Select(i => i.GetAttribute("value")).ShouldBe(["1", "3"]);
     }
 
     /// <summary>

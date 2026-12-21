@@ -145,7 +145,7 @@ public class JoinFormRowTest
     [InlineData(nameof(JoinRpgDatePicker), "INPUT")]
     [InlineData(nameof(JoinRpgTimePicker), "INPUT")]
     [InlineData(nameof(EnumSelector<>), "SELECT")]
-    [InlineData(nameof(TimeZoneSelector), "SUMMARY")] // клик по подписи открывает список скриптом — см. TypedSelector
+    [InlineData(nameof(TimeZoneSelector), "SUMMARY")] // клик по подписи открывает список скриптом — см. JoinTypedSelector
     public void FormRowFor_LinksLabelToField(string field, string tagName)
     {
         using var ctx = new BunitContext();

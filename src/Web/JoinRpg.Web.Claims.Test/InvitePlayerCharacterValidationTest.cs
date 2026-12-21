@@ -28,7 +28,7 @@ public class InvitePlayerCharacterValidationTest : BunitContext
         _ = AddBunitPersistentComponentState();
         // Ссылки на игроков здесь не важны — проверяем только валидацию выбора персонажа.
         _ = ComponentFactories.AddStub<JoinUserLinkEditor>();
-        // Интерактивный режим: иначе TypedSelector не принимает события ввода.
+        // Интерактивный режим: иначе JoinTypedSelector не принимает события ввода.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -42,8 +42,8 @@ public class InvitePlayerCharacterValidationTest : BunitContext
         cut.Markup.ShouldContain(RequiredMessage);
 
         // Список персонажей грузится асинхронно — дожидаемся появления пунктов селектора.
-        cut.WaitForAssertion(() => cut.FindAll(".join-select__list input").Count.ShouldBe(1));
-        cut.FindAll(".join-select__list input")[0].Change(true);
+        cut.WaitForAssertion(() => cut.FindAll(".join-typed-selector__list input").Count.ShouldBe(1));
+        cut.FindAll(".join-typed-selector__list input")[0].Change(true);
 
         cut.Markup.ShouldNotContain(RequiredMessage);
     }

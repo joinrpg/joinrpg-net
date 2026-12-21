@@ -1,6 +1,6 @@
 @*
-    Одиночный выбор значения enum на TypedSelector: пункты — все значения, текст — [Display(Name)],
-    подстрочник — [Display(Description)]. Разметка та же, что у TypedSelector: radio с value = имя значения.
+    Одиночный выбор значения enum на JoinTypedSelector: пункты — все значения, текст — [Display(Name)],
+    подстрочник — [Display(Description)]. Разметка та же, что у JoinTypedSelector: radio с value = имя значения.
     Для enum без алиасов (одинаковые значения дали бы дубли @key) и не [Flags].
     Как поле формы — через @bind-Value: ValueExpression даёт имя поля и уведомление EditContext.
 *@
@@ -8,15 +8,15 @@
 @typeparam TValue where TValue : struct, Enum
 @attribute [RenderCategory(RenderCategory.Hybrid)]
 
-<TypedSelector TKey="TValue" TItem="TValue"
-               Name="@EffectiveName"
-               Items="items"
-               KeySelector="@(v => v)"
-               ToListItem="@ToListItem"
-               SelectedValues="@([Value])"
-               SelectedValuesChanged="@OnPicked"
-               Width="@Width"
-               Multiple="false" />
+<JoinTypedSelector TKey="TValue" TItem="TValue"
+                   Name="@EffectiveName"
+                   Items="items"
+                   KeySelector="@(v => v)"
+                   ToListItem="@ToListItem"
+                   Values="@([Value])"
+                   ValuesChanged="@OnPicked"
+                   Width="@Width"
+                   Multiple="false" />
 
 @code {
     private static readonly TValue[] items = Enum.GetValues<TValue>();
@@ -29,7 +29,7 @@
     [Parameter] public Expression<Func<TValue>>? ValueExpression { get; set; }
     /// <summary>Имя поля формы. Без него — имя из <see cref="ValueExpression"/>, если оно задано.</summary>
     [Parameter] public string? Name { get; set; }
-    /// <summary>CSS-ширина, см. <see cref="TypedSelector{TKey, TItem}.Width"/>.</summary>
+    /// <summary>CSS-ширина, см. <see cref="JoinTypedSelector{TKey, TItem}.Width"/>.</summary>
     [Parameter] public string? Width { get; set; }
 
     /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>

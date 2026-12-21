@@ -2,15 +2,15 @@
 @inject IProjectFieldsClient fieldsClient
 @inject SelectorListCache cache
 
-<TypedSelector TKey="ProjectFieldIdentification" TItem="ProjectFieldDto"
+<JoinTypedSelector TKey="ProjectFieldIdentification" TItem="ProjectFieldDto"
     Items="_items"
     KeySelector="@(f => f.FieldId)"
     ToListItem="@(f => TypedSelectList.CreateItem(
         Value: f.FieldId,
         Text: f.Name,
         Subtext: !f.IsActive ? "Удалено" : f.BoundTo == FieldBoundTo.Character ? "Персонаж" : "Заявка"))"
-    SelectedValues="@SelectedFieldIds"
-    SelectedValuesChanged="@HandleSelectedValuesChanged"
+    Values="@SelectedFieldIds"
+    ValuesChanged="@HandleSelectedValuesChanged"
     Multiple="@Multiple"
     AllowEmpty="@AllowEmpty"
     EmptyText="@EmptyText" />

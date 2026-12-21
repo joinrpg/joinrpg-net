@@ -29,7 +29,7 @@ public class BootstrapJsPluginsAreNotUsedTest
         "Модальное окно Bootstrap — используйте JoinDialog / JoinMessageDialog / JoinFormDialog.";
 
     private const string Select =
-        "Выпадающий список — используйте TypedSelector (или обёртку над ним).";
+        "Выпадающий список — используйте JoinTypedSelector (или обёртку над ним).";
 
     private static readonly ForbiddenMarker[] ForbiddenMarkers =
     [
@@ -72,7 +72,7 @@ public class BootstrapJsPluginsAreNotUsedTest
             ThisTest),
         new("selectpicker", Select,
             ThisTest),
-        // Путь, а не просто имя библиотеки: в комментариях TypedSelector имя упоминается как образец поведения.
+        // Путь, а не просто имя библиотеки: в комментариях JoinTypedSelector имя упоминается как образец поведения.
         new("/bootstrap-select", Select,
             ThisTest),
     ];

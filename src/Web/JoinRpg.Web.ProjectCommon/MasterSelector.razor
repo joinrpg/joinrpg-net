@@ -4,7 +4,7 @@
 @inject IMasterClient client
 @inject SelectorListCache cache
 
-<TypedSelector TKey="UserIdentification" TItem="UserInfoHeader"
+<JoinTypedSelector TKey="UserIdentification" TItem="UserInfoHeader"
     Name="@Name"
     Items="items"
     KeySelector="@(m => m.UserId)"
@@ -13,7 +13,7 @@
         Text: m.DisplayName.DisplayName,
         Subtext: m.DisplayName.FullName ?? "",
         ExtraSearch: m.DisplayName.FullName ?? ""))"
-    SelectedValues="@Selected"
+    Values="@Selected"
     SelectedItemsChanged="@HandleSelectedChanged"
     Multiple="false"
     AllowEmpty="@AllowEmpty"
@@ -29,7 +29,7 @@
     /// <summary>Пустой пункт «любой» — для фильтров, где отсутствие выбора тоже значение.</summary>
     [Parameter] public bool AllowEmpty { get; set; } = false;
     [Parameter] public string EmptyText { get; set; } = "Любой мастер";
-    /// <summary>TypedSelector показывает EmptyText и на кнопке «ничего не выбрано»: без AllowEmpty оставляем его родной «(нет)».</summary>
+    /// <summary>JoinTypedSelector показывает EmptyText и на кнопке «ничего не выбрано»: без AllowEmpty оставляем его родной «(нет)».</summary>
     private string EmptyItemText => AllowEmpty ? EmptyText : "(нет)";
     [Parameter] [EditorRequired] public ProjectIdentification ProjectId { get; set; }
     [Parameter] public UserIdentification? MasterId { get; set; }

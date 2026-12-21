@@ -2,16 +2,16 @@
 @inject IPlotClient client
 @inject SelectorListCache cache
 
-<TypedSelector TKey="PlotFolderIdentification" TItem="PlotFolderDto"
-               Name="@Name"
-               Items="folders"
-               KeySelector="@(f => f.PlotFolderId)"
-               ToListItem="@(f => TypedSelectList.CreateItem(
+<JoinTypedSelector TKey="PlotFolderIdentification" TItem="PlotFolderDto"
+                   Name="@Name"
+                   Items="folders"
+                   KeySelector="@(f => f.PlotFolderId)"
+                   ToListItem="@(f => TypedSelectList.CreateItem(
                    Value: f.PlotFolderId,
                    Text: f.Name))"
-               SelectedValues="initial"
-               SelectedItemsChanged="HandleSelectedItemsChanged"
-               Multiple="false"
+                   Values="initial"
+                   SelectedItemsChanged="HandleSelectedItemsChanged"
+                   Multiple="false"
                />
 
 @code {

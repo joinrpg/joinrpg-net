@@ -1,0 +1,163 @@
+/*
+ * Кнопка — как .btn-default из Bootstrap 3.4.0, панель — как .dropdown-menu, поиск — как .form-control, чтобы
+ * селектор выглядел так же, как прежний bootstrap-select. Ширина по умолчанию — те же 220px; параметр Width её меняет.
+ * Цвета — из палитры (css/variations.css): кнопка — вариация default, панель и пункты — переменные меню,
+ * поле поиска и неактивная кнопка — переменные полей ввода.
+ */
+.join-typed-selector {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    width: 220px;
+    max-width: 100%;
+}
+
+.join-typed-selector__toggle {
+    list-style: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: var(--join-variation-default-color);
+    background-color: var(--join-variation-default-bg);
+    border: 1px solid var(--join-variation-default-border);
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .join-typed-selector__toggle::-webkit-details-marker {
+        display: none;
+    }
+
+    .join-typed-selector__toggle:hover,
+    .join-typed-selector__toggle:focus {
+        background-color: var(--join-variation-default-hover-bg);
+        border-color: var(--join-variation-default-hover-border);
+    }
+
+    .join-typed-selector[open] > .join-typed-selector__toggle {
+        background-color: var(--join-variation-default-hover-bg);
+        border-color: var(--join-variation-default-hover-border);
+        box-shadow: var(--join-shadow-inset);
+    }
+
+/* Неактивный (Disabled или внутри отключённого <fieldset>) — как отключённый .form-control: пункты отключает
+   разметка или сам браузер, а раскрыть список не даёт lib.module.js. */
+.join-typed-selector__toggle[aria-disabled="true"],
+.join-typed-selector__toggle[aria-disabled="true"]:hover,
+.join-typed-selector__toggle[aria-disabled="true"]:focus,
+fieldset:disabled .join-typed-selector__toggle,
+fieldset:disabled .join-typed-selector__toggle:hover,
+fieldset:disabled .join-typed-selector__toggle:focus {
+    background-color: var(--join-input-disabled-bg);
+    border-color: var(--join-input-border);
+    cursor: not-allowed;
+}
+
+.join-typed-selector__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+/* Стрелка — треугольник из рамки, как .caret у Bootstrap 3 */
+.join-typed-selector__caret {
+    flex: none;
+    margin-left: 8px;
+    width: 0;
+    height: 0;
+    border-top: 4px solid;
+    border-right: 4px solid transparent;
+    border-left: 4px solid transparent;
+}
+
+/* Панель шире кнопки, если пункты длинные: их надо прочитать целиком */
+.join-typed-selector__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(40em, 90vw);
+    margin-top: 2px;
+    padding: 5px 0;
+    font-size: 14px;
+    text-align: left;
+    background-color: var(--join-menu-bg);
+    background-clip: padding-box;
+    border: 1px solid var(--join-menu-border);
+    border-radius: 4px;
+    box-shadow: var(--join-menu-shadow);
+}
+
+/* У нижнего края окна, где снизу панели не хватает места, а сверху его больше, панель раскрывается вверх
+   (как dropupAuto у bootstrap-select). Модификатор ставит lib.module.js при открытии. */
+.join-typed-selector__panel--up {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 2px;
+}
+
+.join-typed-selector__search {
+    box-sizing: border-box;
+    display: block;
+    width: calc(100% - 16px);
+    margin: 0 8px 5px;
+    padding: 4px 8px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: var(--join-input-color);
+    background-color: var(--join-input-bg);
+    border: 1px solid var(--join-input-border);
+    border-radius: 3px;
+}
+
+/* Около 10 пунктов, дальше прокрутка — как data-size="10" у bootstrap-select */
+.join-typed-selector__list {
+    max-height: 300px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.join-typed-selector__item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    padding: 3px 12px;
+    font-weight: normal;
+    line-height: 1.42857143;
+    color: var(--join-menu-item-color);
+    cursor: pointer;
+}
+
+    .join-typed-selector__item:hover,
+    .join-typed-selector__item:focus-within {
+        background-color: var(--join-menu-item-hover-bg);
+    }
+
+    .join-typed-selector__item input {
+        flex: none;
+        margin: 0;
+    }
+
+.join-typed-selector__item--disabled {
+    color: var(--join-text-muted);
+    cursor: not-allowed;
+}
+
+.join-typed-selector__subtext {
+    color: var(--join-text-muted);
+}

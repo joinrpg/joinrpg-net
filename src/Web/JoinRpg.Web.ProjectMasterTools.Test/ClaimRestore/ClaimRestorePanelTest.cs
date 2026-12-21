@@ -326,7 +326,7 @@ public class ClaimRestorePanelTest : BunitContext
         var cut = Render<ClaimRestorePanel>(p => p.Add(c => c.ProjectId, ProjectId));
 
         cut.Find("table.restore-claims .planned-character").TextContent.ShouldBe("будет создан: Потерянный (№ 900)");
-        cut.FindAll("table.restore-claims details.join-select").ShouldBeEmpty();
+        cut.FindAll("table.restore-claims details.join-typed-selector").ShouldBeEmpty();
         cut.Find(".export-responsible").TextContent.ShouldContain("ответственный по выгрузке: Мастер — назначьте после восстановления");
     }
 
@@ -796,9 +796,9 @@ public class ClaimRestorePanelTest : BunitContext
 
         var cut = Render<ClaimRestorePanel>(p => p.Add(c => c.ProjectId, ProjectId));
 
-        var picker = cut.Find("details.join-select");
-        var options = picker.QuerySelectorAll(".join-select__item");
-        options[0].QuerySelector(".join-select__text")!.TextContent.ShouldBe("Новый персонаж");
+        var picker = cut.Find("details.join-typed-selector");
+        var options = picker.QuerySelectorAll(".join-typed-selector__item");
+        options[0].QuerySelector(".join-typed-selector__text")!.TextContent.ShouldBe("Новый персонаж");
         options[0].QuerySelector("input")!.HasAttribute("checked").ShouldBeTrue();
         cut.Markup.ShouldContain("подходят по имени");
         cut.FindAll("input[placeholder='Имя нового персонажа']").ShouldHaveSingleItem();
@@ -808,7 +808,7 @@ public class ClaimRestorePanelTest : BunitContext
         charactersClient.RequestedListTypes.ShouldNotBeEmpty();
 
         var twinValue = options.Single(o => o.TextContent.Contains("Близнец")).QuerySelector("input")!.GetAttribute("value")!;
-        cut.Find($"details.join-select input[value='{twinValue}']").Change(true);
+        cut.Find($"details.join-typed-selector input[value='{twinValue}']").Change(true);
 
         cut.FindAll("input[placeholder='Имя нового персонажа']").ShouldBeEmpty();
         ClickApply(cut);

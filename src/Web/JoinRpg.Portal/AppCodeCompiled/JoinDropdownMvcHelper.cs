@@ -7,7 +7,7 @@ namespace JoinRpg.Portal.AppCodeCompiled;
 
 public static class JoinDropdownMvcHelper
 {
-    [Obsolete("Надо использовать MasterSelector/CharacterSelector/CharacterGroupSelector или сделать свою поверх TypedSelector")]
+    [Obsolete("Надо использовать MasterSelector/CharacterSelector/CharacterGroupSelector или сделать свою поверх JoinTypedSelector")]
     public static IHtmlContent DropDownListFor<TModel, TValue>(
         this IHtmlHelper<TModel> self,
         Expression<Func<TModel, TValue>> expression,

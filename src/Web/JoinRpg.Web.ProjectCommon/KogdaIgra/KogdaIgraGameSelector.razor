@@ -2,18 +2,18 @@
 @inject IKogdaIgraSyncClient client
 @inject SelectorListCache cache
 
-<TypedSelector TKey="KogdaIgraIdentification" TItem="KogdaIgraShortViewModel"
-               Name="@Name"
-               Items="itemModels"
-               KeySelector="@(m => m.KogdaIgraId)"
-               ToListItem="@(m => TypedSelectList.CreateItem(
+<JoinTypedSelector TKey="KogdaIgraIdentification" TItem="KogdaIgraShortViewModel"
+                   Name="@Name"
+                   Items="itemModels"
+                   KeySelector="@(m => m.KogdaIgraId)"
+                   ToListItem="@(m => TypedSelectList.CreateItem(
                    Value: m.KogdaIgraId,
                    Text: m.Name,
                    Subtext: m.ToSelectorSubtext()))"
-               SelectedValues="@KogdaIgraIds"
-               SelectedValuesChanged="@HandleSelectedValuesChanged"
-               SelectedItemsChanged="@KogdaIgrasChanged"
-               Multiple="@Multiple"
+                   Values="@KogdaIgraIds"
+                   ValuesChanged="@HandleSelectedValuesChanged"
+                   SelectedItemsChanged="@KogdaIgrasChanged"
+                   Multiple="@Multiple"
                />
 
 @code {

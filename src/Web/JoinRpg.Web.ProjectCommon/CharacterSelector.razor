@@ -2,19 +2,19 @@
 @inject ICharactersClient client
 @inject SelectorListCache cache
 
-<TypedSelector TKey="CharacterIdentification" TItem="CharacterDto"
-               Name="@Name"
-               Items="chars"
-               KeySelector="@(c => c.CharacterId)"
-               ToListItem="@(c => TypedSelectList.CreateItem(
+<JoinTypedSelector TKey="CharacterIdentification" TItem="CharacterDto"
+                   Name="@Name"
+                   Items="chars"
+                   KeySelector="@(c => c.CharacterId)"
+                   ToListItem="@(c => TypedSelectList.CreateItem(
                    Value: c.CharacterId,
                    Text: c.Name,
                    Subtext: c.Description))"
-               SelectedValues="SelectedCharacterIds"
-               SelectedItemsChanged="HandleSelectedItemsChanged"
-               Multiple="@Multiple"
-               AllowEmpty="@AllowEmpty"
-               EmptyText="@EmptyText"
+                   Values="SelectedCharacterIds"
+                   SelectedItemsChanged="HandleSelectedItemsChanged"
+                   Multiple="@Multiple"
+                   AllowEmpty="@AllowEmpty"
+                   EmptyText="@EmptyText"
                />
 <p>@SelectedCharactersText</p>
 

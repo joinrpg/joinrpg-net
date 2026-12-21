@@ -58,7 +58,7 @@ public class MasterSelectorTest
             .Add(x => x.MasterIdExpression, () => model.MasterId)
             .Add(x => x.MasterIdChanged, id => model.MasterId = id));
 
-        cut.FindAll(".join-select__list input")[1].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[1].Change(true);
 
         model.MasterId.ShouldBe(SecondMaster.UserId);
         changedFields.ShouldBe([nameof(FormModel.MasterId)]);

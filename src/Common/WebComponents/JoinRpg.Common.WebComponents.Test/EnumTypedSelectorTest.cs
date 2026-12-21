@@ -27,8 +27,8 @@ public class EnumTypedSelectorTest
         using var ctx = CreateContext();
         var cut = ctx.Render<EnumTypedSelector<Fruit>>();
 
-        cut.FindAll(".join-select__text").Select(e => e.TextContent).ShouldBe(["Яблоко", "Груша"]);
-        cut.FindAll(".join-select__subtext").Select(e => e.TextContent).ShouldBe(["Красное"]);
+        cut.FindAll(".join-typed-selector__text").Select(e => e.TextContent).ShouldBe(["Яблоко", "Груша"]);
+        cut.FindAll(".join-typed-selector__subtext").Select(e => e.TextContent).ShouldBe(["Красное"]);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class EnumTypedSelectorTest
 
         cut.Find("input[value='Pear']").HasAttribute("checked").ShouldBeTrue();
         cut.Find("input[value='Apple']").HasAttribute("checked").ShouldBeFalse();
-        cut.Find(".join-select__value").TextContent.ShouldBe("Груша");
+        cut.Find(".join-typed-selector__value").TextContent.ShouldBe("Груша");
     }
 
     [Fact]
