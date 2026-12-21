@@ -8,9 +8,9 @@
     <ItemTemplate>
         <tr class="@(row.IsTotal ? "total" : null)">
             <td>@row.CategoryPath</td>
-            <td class="text-right"><PriceElement Price="row.ApprovedPlannedCost" /></td>
-            <td class="text-right"><PriceElement Price="row.ApprovedActualCost" /></td>
-            <td class="text-right"><PriceElement Price="row.ProposedCost" /></td>
+            <td class="text-right"><JoinPrice Price="row.ApprovedPlannedCost" /></td>
+            <td class="text-right"><JoinPrice Price="row.ApprovedActualCost" /></td>
+            <td class="text-right"><JoinPrice Price="row.ProposedCost" /></td>
         </tr>
     </ItemTemplate>
     <EmptyContent>

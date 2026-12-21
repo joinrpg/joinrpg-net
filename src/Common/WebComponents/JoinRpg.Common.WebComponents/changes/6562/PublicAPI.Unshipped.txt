@@ -1,0 +1,13 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.PriceElement
+*REMOVED*JoinRpg.Common.WebComponents.PriceElement.Price.get -> decimal
+*REMOVED*JoinRpg.Common.WebComponents.PriceElement.Price.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.PriceElement.PriceElement() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.PriceElement.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinPrice
+JoinRpg.Common.WebComponents.JoinPrice.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPrice.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPrice.JoinPrice() -> void
+JoinRpg.Common.WebComponents.JoinPrice.Price.get -> decimal
+JoinRpg.Common.WebComponents.JoinPrice.Price.set -> void
+~override JoinRpg.Common.WebComponents.JoinPrice.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

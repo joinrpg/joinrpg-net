@@ -66,7 +66,7 @@ public static class MvcHtmlHelpers
     /// <summary>
     /// Renders specified number as a price to html tag
     /// </summary>
-    [Obsolete("Используй Blazor-компонент PriceElement из JoinRpg.Common.WebComponents")]
+    [Obsolete("Используй Blazor-компонент JoinPrice из JoinRpg.Common.WebComponents")]
     public static IHtmlContent RenderPriceElement(this IHtmlHelper self, int price, string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);

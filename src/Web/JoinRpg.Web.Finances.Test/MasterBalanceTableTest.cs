@@ -69,9 +69,9 @@ public class MasterBalanceTableTest : BunitContext
             .Add(x => x.ShowTotal, true));
 
         // Цены по порядку: две строки мастеров (по 7 колонок), потом строка «Итого».
-        cut.FindAll(".price-value").Select(e => e.TextContent.Trim()).ToArray()
-            .ShouldBe(["700", "1000", "200", "0", "-500", "-300", "300,5", "500", "0", "-200", "0", "0",
-                       "1000,5", "1500", "200", "-200", "-500", "-300"]);
+        cut.FindAll(".join-price").Select(e => e.TextContent).ToArray()
+            .ShouldBe(["700 ₽", "1000 ₽", "200 ₽", "0 ₽", "-500 ₽", "-300 ₽", "300,5 ₽", "500 ₽", "0 ₽", "-200 ₽", "0 ₽", "0 ₽",
+                       "1000,5 ₽", "1500 ₽", "200 ₽", "-200 ₽", "-500 ₽", "-300 ₽"]);
 
         var totalRow = cut.FindAll("tr").Single(tr => tr.TextContent.Contains("Итого"));
         // Строка «Итого» выделена классом, жирность задаётся стилем для ячеек.
@@ -79,9 +79,9 @@ public class MasterBalanceTableTest : BunitContext
         totalRow.QuerySelectorAll("b").ShouldBeEmpty();
         totalRow.QuerySelectorAll("a").ShouldBeEmpty();
 
-        // PriceElement — прямой потомок ячеек: обёртка вокруг него ломает
-        // scoped-правило td:has(> .price-value), выравнивающее суммы вправо.
-        totalRow.QuerySelectorAll("td > .price-value").Count.ShouldBe(6);
+        // JoinPrice — прямой потомок ячеек: обёртка вокруг него ломает
+        // scoped-правило td:has(> .join-price), выравнивающее суммы вправо.
+        totalRow.QuerySelectorAll("td > .join-price").Count.ShouldBe(6);
     }
 
     [Fact]
@@ -93,6 +93,6 @@ public class MasterBalanceTableTest : BunitContext
 
         cut.Markup.ShouldContain("Движений денег пока нет");
         cut.Markup.ShouldNotContain("Итого");
-        cut.FindAll(".price-value").ShouldBeEmpty();
+        cut.FindAll(".join-price").ShouldBeEmpty();
     }
 }

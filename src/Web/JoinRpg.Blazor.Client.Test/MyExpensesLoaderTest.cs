@@ -36,7 +36,7 @@ public class MyExpensesLoaderTest : BunitContext
         // 2×1500 + 10×100 = 4000; Rejected (5×1000) не учитывается ни в одной сумме.
         cut.Markup.ShouldContain("Запланировано:");
         cut.Markup.ShouldContain("Одобрено:");
-        cut.FindAll("b").Select(e => e.TextContent.Trim()).ToArray().ShouldBe(["4000", "3000"]);
+        cut.FindAll("b").Select(e => e.TextContent.Trim()).ToArray().ShouldBe(["4000 ₽", "3000 ₽"]);
     }
 
     [Fact]

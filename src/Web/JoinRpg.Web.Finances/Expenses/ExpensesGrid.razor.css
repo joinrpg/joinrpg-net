@@ -6,6 +6,6 @@
     text-decoration: line-through;
 }
 
-::deep td:has(> .price-value) {
+::deep td:has(> .join-price) {
     text-align: right;
 }

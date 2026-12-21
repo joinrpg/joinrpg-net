@@ -24,8 +24,8 @@ public class ExpenseSummaryTableTest : BunitContext
         cut.Markup.ShouldContain("На рассмотрении");
 
         // Цены по порядку: строки (план/факт/на рассмотрении), потом строка «Итого».
-        cut.FindAll(".price-value").Select(e => e.TextContent.Trim()).ToArray()
-            .ShouldBe(["3000", "2800", "500", "1000", "0", "0", "4000", "2800", "500"]);
+        cut.FindAll(".join-price").Select(e => e.TextContent).ToArray()
+            .ShouldBe(["3000 ₽", "2800 ₽", "500 ₽", "1000 ₽", "0 ₽", "0 ₽", "4000 ₽", "2800 ₽", "500 ₽"]);
 
         // Денежные колонки выравнены по правому краю.
         cut.FindAll("th.text-right").Count.ShouldBe(3);
@@ -47,8 +47,8 @@ public class ExpenseSummaryTableTest : BunitContext
             ]));
 
         // Копейки показываются только если есть
-        cut.FindAll(".price-value").Select(e => e.TextContent.Trim()).ToArray()
-            .ShouldBe(["49,9", "149,7", "0"]);
+        cut.FindAll(".join-price").Select(e => e.TextContent).ToArray()
+            .ShouldBe(["49,9 ₽", "149,7 ₽", "0 ₽"]);
     }
 
     [Fact]

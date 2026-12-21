@@ -20,7 +20,7 @@
         <p>
             <b>@Operation.Title</b>@if (Operation.Money != 0)
             {
-                @(": ")<PriceElement Price="@Operation.Money" />
+                @(": ")<JoinPrice Price="@Operation.Money" />
             },
             @Operation.OperationDate.ToString("dd.MM.yyyy")
             @if (Operation.PaymentTypeName is not null)

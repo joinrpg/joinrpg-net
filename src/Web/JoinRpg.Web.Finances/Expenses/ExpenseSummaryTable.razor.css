@@ -2,6 +2,6 @@
     font-weight: bold;
 }
 
-::deep td:has(> .price-value) {
+::deep td:has(> .join-price) {
     text-align: right;
 }
