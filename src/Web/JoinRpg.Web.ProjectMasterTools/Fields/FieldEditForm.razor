@@ -49,12 +49,8 @@
         <EnumRadioButtonGroup @bind-SelectedValue="model.MandatoryStatus" />
     </FormRowFor>
 
-    <FormRowFor For="@(() => model.IsPublic)">
-        <JoinCheckbox @bind-Value="model.IsPublic" />
-    </FormRowFor>
-
-    <FormRowFor For="@(() => model.CanPlayerView)">
-        <JoinCheckbox @bind-Value="model.CanPlayerView" />
+    <FormRowFor For="@(() => model.Visibility)">
+        <EnumRadioButtonGroup @bind-SelectedValue="model.Visibility" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.CanPlayerEdit)">

@@ -37,11 +37,16 @@ public class ProjectFieldFormViewModel : IValidatableObject
     [Display(Name = "Обязательное?")]
     public MandatoryStatusViewType MandatoryStatus { get; set; }
 
-    [Display(Name = "Публичное (видно всем)")]
-    public bool IsPublic { get; set; }
+    [Display(Name = "Кому видно")]
+    // Число вне перечисления из запроса в обход формы — ошибка валидации, а не молчаливое «видно игроку»
+    [EnumDataType(typeof(FieldVisibilityViewModel), ErrorMessage = "Неизвестная видимость поля")]
+    public FieldVisibilityViewModel Visibility { get; set; }
 
-    [Display(Name = "Видно игроку")]
-    public bool CanPlayerView { get; set; }
+    [JsonIgnore]
+    public bool IsPublic => Visibility == FieldVisibilityViewModel.Public;
+
+    [JsonIgnore]
+    public bool CanPlayerView => Visibility != FieldVisibilityViewModel.MasterOnly;
 
     [Display(
         Name = "Игрок может менять",
@@ -92,15 +97,10 @@ public class ProjectFieldFormViewModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (IsPublic && !CanPlayerView)
-        {
-            yield return new ValidationResult("Нельзя скрыть публичное поле от игрока.",
-                [nameof(CanPlayerView), nameof(IsPublic)]);
-        }
         if (CanPlayerEdit && !CanPlayerView)
         {
             yield return new ValidationResult("Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля.",
-                [nameof(CanPlayerView), nameof(CanPlayerEdit)]);
+                [nameof(Visibility), nameof(CanPlayerEdit)]);
         }
         if (FieldViewType == ProjectFieldViewType.Header && MandatoryStatus != MandatoryStatusViewType.Optional)
         {
@@ -133,17 +133,17 @@ public class ProjectFieldFormViewModel : IValidatableObject
         {
             yield return new ValidationResult(
                 "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта.",
-                [nameof(IsPublic)]);
+                [nameof(Visibility)]);
         }
         if (!CanPlayerView && IncludeInPrint)
         {
             yield return new ValidationResult("Невозможно включить в распечатки поле, скрытое от игрока.",
-                [nameof(CanPlayerView), nameof(IncludeInPrint)]);
+                [nameof(Visibility), nameof(IncludeInPrint)]);
         }
         if (!CanPlayerView && FieldViewType.SupportsPricing() && (HasPricedVariants || Price != 0))
         {
             yield return new ValidationResult("Нельзя скрыть от игрока поле, влияющее на размер взноса.",
-                [nameof(CanPlayerView)]);
+                [nameof(Visibility)]);
         }
         if (Price != 0 && !FieldViewType.SupportsPricingOnField())
         {

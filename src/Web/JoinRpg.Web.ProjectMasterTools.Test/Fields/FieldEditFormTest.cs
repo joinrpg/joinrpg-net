@@ -45,7 +45,7 @@ public class FieldEditFormTest : BunitContext
         ProjectId = ProjectId,
         Name = "Квента",
         FieldViewType = type,
-        CanPlayerView = true,
+        Visibility = FieldVisibilityViewModel.PlayerAndMaster,
     };
 
     private static ProjectFieldFormViewModel EditModel(
@@ -58,7 +58,7 @@ public class FieldEditFormTest : BunitContext
             Name = "Сила",
             FieldViewType = type,
             FieldBoundTo = boundTo,
-            CanPlayerView = true,
+            Visibility = FieldVisibilityViewModel.PlayerAndMaster,
             IsActive = isActive,
         };
 
@@ -162,14 +162,16 @@ public class FieldEditFormTest : BunitContext
     public void InvalidModel_NotSentAndErrorShown()
     {
         var model = CreateModel();
-        model.IsPublic = true;
-        model.CanPlayerView = false;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
+        model.CanPlayerEdit = true;
         var cut = RenderForm(model);
 
         cut.Find("form").Submit();
 
         // Ошибка видна под полями и не дублируется в общей сводке
-        Row(cut, "Публичное (видно всем)")!.TextContent.ShouldContain("Нельзя скрыть публичное поле от игрока.");
+        const string error = "Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля.";
+        Row(cut, "Кому видно")!.TextContent.ShouldContain(error);
+        Row(cut, "Игрок может менять")!.TextContent.ShouldContain(error);
         cut.FindAll(".validation-errors li").ShouldBeEmpty();
         client.Created.ShouldBeEmpty();
         CurrentUri.ShouldNotBe(ListUri);

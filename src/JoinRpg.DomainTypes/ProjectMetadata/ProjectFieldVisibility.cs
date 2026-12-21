@@ -9,13 +9,13 @@ public enum ProjectFieldVisibility
 
 /// <summary>
 /// Перевод между <see cref="ProjectFieldVisibility"/> и парой флагов «публичное» / «видно игроку»,
-/// которыми видимость хранится в БД и задаётся в MVC-форме поля.
+/// которыми видимость хранится в БД.
 /// </summary>
 public static class ProjectFieldVisibilityExtensions
 {
     /// <summary>
     /// Видимость по флагам. Публичное поле, скрытое от игрока, невыразимо — такую комбинацию
-    /// вызывающий должен отсечь раньше (её запрещают форма поля и валидация сущности в БД).
+    /// вызывающий должен отсечь раньше (её запрещает валидация сущности в БД).
     /// </summary>
     /// <exception cref="ArgumentException">Поле публичное, но скрыто от игрока.</exception>
     public static ProjectFieldVisibility FromFlags(bool isPublic, bool canPlayerView)
