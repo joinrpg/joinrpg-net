@@ -1,0 +1,7 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinAlert.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinAlert.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinErrorMessage.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinErrorMessage.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinLoadingMessage.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinLoadingMessage.AdditionalAttributes.set -> void

@@ -1,7 +1,21 @@
-﻿@attribute [RenderCategory(RenderCategory.Static)]
-<JoinAlert Variation="VariationStyleEnum.Danger">@ChildContent</JoinAlert>
+@*
+    Сообщение об ошибке: JoinAlert в варианте Danger с ролью alert — экранный диктор зачитает
+    его сразу. Для заглушки на время загрузки — JoinLoadingMessage.
 
-@code{
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<JoinAlert Variation="VariationStyleEnum.Danger" role="alert" @attributes="AdditionalAttributes">@ChildContent</JoinAlert>
+
+@code {
+    /// <summary>Текст ошибки; по умолчанию «Произошла ошибка…».</summary>
     [Parameter]
-    public RenderFragment? ChildContent { get; set; } = @<text>Произошла ошибка...</text>;
+    public RenderFragment? ChildContent { get; set; } = @<text>Произошла ошибка…</text>;
+
+    /// <summary>
+    /// Прочие HTML-атрибуты — передаются в <see cref="JoinAlert.AdditionalAttributes"/>
+    /// (выводятся на корневой элемент, <c>class</c> дописывается); переданный <c>role</c> заменяет собственный.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 }
