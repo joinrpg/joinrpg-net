@@ -1,0 +1,2 @@
+<input type="checkbox" id="@inputId" name="@EffectiveName" value="true" @onchange="UpdateValue" checked="@internalValue" @attributes="AdditionalAttributes" class="@CssClass" />
+<input type="hidden" name="@EffectiveName" value="@(IsDisabled && internalValue ? "true" : "false")" />

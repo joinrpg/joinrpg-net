@@ -22,7 +22,7 @@
             }
             <JoinFormDialog FormName="BindToKi" SubmitButtonPreset="ButtonPreset.Link" Model="model" @ref="dialog" Height="500px">
                 <FormRowFor For="@(() => model.DisableKogdaIgraMapping)">
-                    <CheckboxInput @bind-Value="model.DisableKogdaIgraMapping" />
+                    <JoinCheckbox @bind-Value="model.DisableKogdaIgraMapping" />
                 </FormRowFor>
                 @if (!model.DisableKogdaIgraMapping)
                 {

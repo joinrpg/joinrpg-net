@@ -32,7 +32,7 @@
     </FormRowFor>
 
     <FormRowFor For="@(() => model.AcceptRules)">
-        <CheckboxInput @bind-Value="model.AcceptRules" />
+        <JoinCheckbox @bind-Value="model.AcceptRules" />
     </FormRowFor>
 
     <FormRow Label="Поле без модели" Description="Подпись и пояснение заданы у FormRow явно.">

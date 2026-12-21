@@ -1,0 +1,32 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.AdditionalAttributes.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.CheckboxInput() -> void
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.FieldIdentifier.get -> Microsoft.AspNetCore.Components.Forms.FieldIdentifier
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.FieldIdentifier.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.Name.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.Value.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.Value.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.ValueChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<bool>!>!
+*REMOVED*JoinRpg.Common.WebComponents.CheckboxInput.ValueExpression.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.CheckboxInput.OnInitialized() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.CheckboxInput.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.CheckboxInput.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinCheckbox
+JoinRpg.Common.WebComponents.JoinCheckbox.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinCheckbox.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinCheckbox.JoinCheckbox() -> void
+JoinRpg.Common.WebComponents.JoinCheckbox.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinCheckbox.Name.set -> void
+JoinRpg.Common.WebComponents.JoinCheckbox.Value.get -> bool
+JoinRpg.Common.WebComponents.JoinCheckbox.Value.set -> void
+JoinRpg.Common.WebComponents.JoinCheckbox.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+JoinRpg.Common.WebComponents.JoinCheckbox.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinCheckbox.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<bool>!>?
+JoinRpg.Common.WebComponents.JoinCheckbox.ValueExpression.set -> void
+override JoinRpg.Common.WebComponents.JoinCheckbox.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinCheckbox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -63,19 +63,19 @@
             </FormRowFor>
 
             <FormRow Label="Scope: вход на сайт (OIDC)">
-                <label><CheckboxInput @bind-Value="Input.IncludeOpenId" /> openid</label><br />
-                <label><CheckboxInput @bind-Value="Input.IncludeEmail" /> email</label><br />
-                <label><CheckboxInput @bind-Value="Input.IncludePhone" /> phone</label><br />
-                <label><CheckboxInput @bind-Value="Input.IncludeProfile" /> profile</label>
+                <label><JoinCheckbox @bind-Value="Input.IncludeOpenId" /> openid</label><br />
+                <label><JoinCheckbox @bind-Value="Input.IncludeEmail" /> email</label><br />
+                <label><JoinCheckbox @bind-Value="Input.IncludePhone" /> phone</label><br />
+                <label><JoinCheckbox @bind-Value="Input.IncludeProfile" /> profile</label>
             </FormRow>
 
             <FormRow Label="Scope: доступ к данным проектов (MCP)">
-                <label><CheckboxInput @bind-Value="Input.IncludeJoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
-                <label><CheckboxInput @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label>
+                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
+                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label>
             </FormRow>
 
             <FormRow Label="Refresh token">
-                <label><CheckboxInput @bind-Value="Input.AllowRefreshToken" /> разрешить обновление токена без повторного входа</label>
+                <label><JoinCheckbox @bind-Value="Input.AllowRefreshToken" /> разрешить обновление токена без повторного входа</label>
             </FormRow>
 
             @if (wasConfidentialBefore)

@@ -23,7 +23,7 @@ public class CharacterTypeSelectorTest
     /// <summary>
     /// Значение, которое получит биндинг: первое из отправляемых браузером (hidden — всегда,
     /// checkbox — только отмеченный и не заблокированный), или <c>null</c>, если поле не постится.
-    /// Не зависит от того, в каком порядке <c>CheckboxInput</c> рендерит свои input'ы.
+    /// Не зависит от того, в каком порядке <c>JoinCheckbox</c> рендерит свои input'ы.
     /// </summary>
     private static string? Posted(IRenderedComponent<CharacterTypeSelector> cut, string name)
         => cut.FindAll($"input[name='{name}']")

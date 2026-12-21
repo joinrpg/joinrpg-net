@@ -75,7 +75,7 @@ public class FormRowTest
     [InlineData(nameof(JoinPasswordInput), "INPUT")]
     [InlineData(nameof(JoinTextArea), "TEXTAREA")]
     [InlineData(nameof(JoinMarkdownTextArea), "TEXTAREA")]
-    [InlineData(nameof(CheckboxInput), "INPUT")]
+    [InlineData(nameof(JoinCheckbox), "INPUT")]
     [InlineData(nameof(JoinInputNumber<>), "INPUT")]
     [InlineData(nameof(JoinRpgDatePicker), "INPUT")]
     [InlineData(nameof(JoinRpgTimePicker), "INPUT")]
@@ -220,9 +220,9 @@ public class FormRowTest
                 builder.OpenComponent<JoinMarkdownTextArea>(0);
                 builder.AddComponentParameter(1, nameof(JoinMarkdownTextArea.Value), model.Text);
                 break;
-            case nameof(CheckboxInput):
-                builder.OpenComponent<CheckboxInput>(0);
-                builder.AddComponentParameter(1, nameof(CheckboxInput.ValueExpression), (System.Linq.Expressions.Expression<Func<bool>>)(() => model.Flag));
+            case nameof(JoinCheckbox):
+                builder.OpenComponent<JoinCheckbox>(0);
+                builder.AddComponentParameter(1, nameof(JoinCheckbox.ValueExpression), (System.Linq.Expressions.Expression<Func<bool>>)(() => model.Flag));
                 break;
             case nameof(JoinInputNumber<>):
                 builder.OpenComponent<JoinInputNumber<int>>(0);

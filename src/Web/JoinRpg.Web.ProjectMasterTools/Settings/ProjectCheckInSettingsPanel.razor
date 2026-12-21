@@ -20,10 +20,10 @@
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
                 <FormRowFor For="@(() => Model.InProgress)">
-                    <CheckboxInput @bind-Value="Model.InProgress" />
+                    <JoinCheckbox @bind-Value="Model.InProgress" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.ShowCheckInBlockersToPlayers)">
-                    <CheckboxInput @bind-Value="Model.ShowCheckInBlockersToPlayers" />
+                    <JoinCheckbox @bind-Value="Model.ShowCheckInBlockersToPlayers" />
                 </FormRowFor>
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />

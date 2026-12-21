@@ -4,8 +4,8 @@ namespace JoinRpg.IdPortal.Test.Infrastructure;
 
 public class HtmlFormHelpersTest
 {
-    // Разметка CheckboxInput: checkbox со значением true перед hidden.
-    private static string CheckboxInput(bool isChecked, bool isDisabled = false)
+    // Разметка JoinCheckbox: checkbox со значением true перед hidden.
+    private static string JoinCheckbox(bool isChecked, bool isDisabled = false)
         => $"""
             <input type="checkbox" name="Flag" value="true" {(isChecked ? "checked" : "")} {(isDisabled ? "disabled" : "")} />
             <input type="hidden" name="Flag" value="{(isDisabled && isChecked ? "true" : "false")}" />
@@ -19,14 +19,14 @@ public class HtmlFormHelpersTest
     }
 
     [Fact]
-    public void CheckedCheckboxInput_PostsTrue() => Fields(CheckboxInput(isChecked: true))["Flag"].ShouldBe("true");
+    public void CheckedJoinCheckbox_PostsTrue() => Fields(JoinCheckbox(isChecked: true))["Flag"].ShouldBe("true");
 
     [Fact]
-    public void UncheckedCheckboxInput_PostsFalse() => Fields(CheckboxInput(isChecked: false))["Flag"].ShouldBe("false");
+    public void UncheckedJoinCheckbox_PostsFalse() => Fields(JoinCheckbox(isChecked: false))["Flag"].ShouldBe("false");
 
     [Fact]
-    public void DisabledCheckboxInput_PostsCurrentValue()
-        => Fields(CheckboxInput(isChecked: true, isDisabled: true))["Flag"].ShouldBe("true");
+    public void DisabledJoinCheckbox_PostsCurrentValue()
+        => Fields(JoinCheckbox(isChecked: true, isDisabled: true))["Flag"].ShouldBe("true");
 
     [Fact]
     public void DisabledFieldIsNotPosted()

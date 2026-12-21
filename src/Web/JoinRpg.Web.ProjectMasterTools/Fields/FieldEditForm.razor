@@ -50,19 +50,19 @@
     </FormRowFor>
 
     <FormRowFor For="@(() => model.IsPublic)">
-        <CheckboxInput @bind-Value="model.IsPublic" />
+        <JoinCheckbox @bind-Value="model.IsPublic" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.CanPlayerView)">
-        <CheckboxInput @bind-Value="model.CanPlayerView" />
+        <JoinCheckbox @bind-Value="model.CanPlayerView" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.CanPlayerEdit)">
-        <CheckboxInput @bind-Value="model.CanPlayerEdit" />
+        <JoinCheckbox @bind-Value="model.CanPlayerEdit" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.ShowForUnApprovedClaim)">
-        <CheckboxInput @bind-Value="model.ShowForUnApprovedClaim" />
+        <JoinCheckbox @bind-Value="model.ShowForUnApprovedClaim" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.DescriptionEditable)">
@@ -92,14 +92,14 @@
     @if (model.IsCreating || model.FieldBoundTo == FieldBoundToViewModel.Character)
     {
         <FormRowFor For="@(() => model.ValidForNpc)">
-            <CheckboxInput @bind-Value="model.ValidForNpc" />
+            <JoinCheckbox @bind-Value="model.ValidForNpc" />
         </FormRowFor>
     }
 
     @if (!model.IsCreating)
     {
         <FormRowFor For="@(() => model.IncludeInPrint)">
-            <CheckboxInput @bind-Value="model.IncludeInPrint" />
+            <JoinCheckbox @bind-Value="model.IncludeInPrint" />
         </FormRowFor>
 
         @if (model.FieldViewType.SupportsPricingOnField())

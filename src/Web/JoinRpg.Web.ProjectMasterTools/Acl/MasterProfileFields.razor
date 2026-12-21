@@ -9,7 +9,7 @@
 </FormRowFor>
 
 <FormRowFor For="@(() => Model.IsPublic)">
-    <CheckboxInput @bind-Value="Model.IsPublic" />
+    <JoinCheckbox @bind-Value="Model.IsPublic" />
 </FormRowFor>
 
 @code {

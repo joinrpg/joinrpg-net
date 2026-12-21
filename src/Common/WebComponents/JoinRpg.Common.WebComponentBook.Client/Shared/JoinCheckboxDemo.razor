@@ -1,0 +1,42 @@
+<h3>JoinCheckbox</h3>
+
+<p>
+    Галочка «да/нет» для поля типа bool. Постится формой и без интерактивности (пара checkbox + hidden,
+    как у MVC), поэтому годится и для статических форм. Изменение значения снаружи отражается в галочке.
+</p>
+
+<label>
+    <JoinCheckbox @bind-Value="isChecked" />
+    Отмеченная
+</label>
+
+<label>
+    <JoinCheckbox @bind-Value="isUnchecked" />
+    Снятая
+</label>
+
+<label>
+    <JoinCheckbox Value="true" disabled />
+    Отключённая (отмеченная)
+</label>
+
+<label>
+    <JoinCheckbox Value="false" disabled />
+    Отключённая (снятая)
+</label>
+
+<p>
+    Значения: @isChecked, @isUnchecked.
+    <JoinButton Label="Переключить обе" OnClick="ToggleAll" />
+</p>
+
+@code {
+    private bool isChecked = true;
+    private bool isUnchecked;
+
+    private void ToggleAll()
+    {
+        isChecked = !isChecked;
+        isUnchecked = !isUnchecked;
+    }
+}

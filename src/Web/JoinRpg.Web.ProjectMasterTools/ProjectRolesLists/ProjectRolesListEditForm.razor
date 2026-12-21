@@ -22,7 +22,7 @@
                                       EmptyText="Все персонажи" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.PublicMode)">
-        <CheckboxInput @bind-Value="_model.PublicMode" />
+        <JoinCheckbox @bind-Value="_model.PublicMode" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.ContactsColumn)">
         <EnumRadioButtonGroup @bind-SelectedValue="_model.ContactsColumn" />
