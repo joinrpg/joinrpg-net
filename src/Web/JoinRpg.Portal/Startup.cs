@@ -21,6 +21,7 @@ using JoinRpg.Portal.Infrastructure;
 using JoinRpg.Portal.Infrastructure.Authentication;
 using JoinRpg.Portal.Infrastructure.DiscoverFilters;
 using JoinRpg.Portal.Infrastructure.HealthChecks;
+using JoinRpg.Portal.Infrastructure.IslandState;
 using JoinRpg.Portal.Infrastructure.Jobs;
 using JoinRpg.Portal.Infrastructure.Logging;
 using JoinRpg.Portal.Infrastructure.Logging.Filters;
@@ -104,6 +105,7 @@ public class Startup(WebApplicationBuilder builder)
                 options.Filters.Add<SerilogProjectRazorPagesFilter>();
                 options.Filters.Add(new SetIsProductionFilterAttribute());
                 options.Filters.Add(new AddFullUriFilter());
+                options.Filters.Add<CurrentProjectAccessResultFilter>();
 
                 options.ModelBinderProviders.Insert(0, new ProjectEntityIdModelBinderProvider());
                 options.ModelBinderProviders.Insert(0, new CharacterTypeInfoModelBinderProvider());
@@ -182,7 +184,7 @@ public class Startup(WebApplicationBuilder builder)
 
         services.AddJoinAdvertisement();
 
-        services.AddRazorComponents().AddInteractiveWebAssemblyComponents();
+        _ = services.AddRazorComponents().AddInteractiveWebAssemblyComponents().AddCurrentUserStateServer();
         _ = services.AddJoinRpgWebComponents();
 
         // Общий локатор ссылок (ADR032). UriServiceImpl регистрируется в Autofac позже и перекрыл бы

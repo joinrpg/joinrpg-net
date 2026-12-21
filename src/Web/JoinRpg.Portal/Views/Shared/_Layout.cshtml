@@ -78,6 +78,8 @@
     @RenderSection("Scripts", required: false)
 
     <partial name="Layout/_YandexPartial" />
-    <persist-component-state />
+    @* Режим явно: без него состояние пишется, только если на странице есть пререндеренный остров,
+       и острова без пререндеринга не получают CurrentUserState/CurrentProjectAccessState *@
+    <persist-component-state persist-mode="Microsoft.AspNetCore.Mvc.TagHelpers.PersistenceMode.WebAssembly" />
 </body>
 </html>
