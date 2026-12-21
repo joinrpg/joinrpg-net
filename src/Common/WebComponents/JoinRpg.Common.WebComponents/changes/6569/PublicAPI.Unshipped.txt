@@ -1,0 +1,5 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinEditForm.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinEditForm.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinEditForm.PrerenderDisabled.get -> bool
+JoinRpg.Common.WebComponents.JoinEditForm.PrerenderDisabled.set -> void

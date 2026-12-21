@@ -1,5 +1,8 @@
+using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
@@ -8,7 +11,8 @@ namespace JoinRpg.Common.WebComponents.Test;
 /// префиксными именами полей постилась бы нативно и ломала бы биндинг), в интерактивном —
 /// поля получают имена с префиксом FormName, обработчики EditForm пробрасываются.
 /// Режим Static (для статических SSR-страниц): форма рендерится без гейта, имена полей — полный
-/// путь привязки, method="post" принудительно.
+/// путь привязки, method="post" принудительно. С PrerenderDisabled до интерактивности форма видна,
+/// но заблокирована <c>&lt;fieldset disabled&gt;</c>.
 /// </summary>
 public class JoinEditFormTest
 {
@@ -170,6 +174,145 @@ public class JoinEditFormTest
             .AddChildContent("<p>форма</p>"));
 
         cut.Find("form").GetAttribute("method").ShouldBe("post");
+    }
+
+    /// <summary>Модель с обязательным полем — для проверки сообщений валидации.</summary>
+    private class RequiredModel
+    {
+        [Required(ErrorMessage = "Заполните имя")]
+        public string Name { get; set; } = "";
+    }
+
+    /// <summary>
+    /// Родитель формы, как у потребителя: JoinEditForm с Model= и колбэком отправки, после которого
+    /// родитель перерисовывается (EventCallback с получателем — самим родителем).
+    /// </summary>
+    private sealed class InvalidSubmitHost : ComponentBase
+    {
+        private readonly RequiredModel model = new();
+
+        public int InvalidCount { get; private set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<JoinEditForm>(0);
+            builder.AddComponentParameter(1, nameof(JoinEditForm.FormName), "C");
+            builder.AddComponentParameter(2, nameof(JoinEditForm.Model), model);
+            builder.AddComponentParameter(3, nameof(JoinEditForm.OnInvalidSubmit),
+                EventCallback.Factory.Create<EditContext>(this, () => InvalidCount++));
+            builder.AddComponentParameter(4, nameof(JoinEditForm.ChildContent), (RenderFragment)(b =>
+            {
+                b.OpenComponent<DataAnnotationsValidator>(0);
+                b.CloseComponent();
+                b.OpenComponent<ValidationMessage<string>>(1);
+                b.AddComponentParameter(2, nameof(ValidationMessage<string>.For), (Expression<Func<string>>)(() => model.Name));
+                b.CloseComponent();
+            }));
+            builder.CloseComponent();
+        }
+    }
+
+    /// <summary>
+    /// #6397: с Model= и OnInvalidSubmit сообщения валидации не показывались. Родитель перерисовывался после
+    /// колбэка, JoinEditForm передавал EditForm явный EditContext=null — и EditForm заводил новый EditContext,
+    /// а сообщения оставались в старом.
+    /// </summary>
+    [Fact]
+    public void ModelAndOnInvalidSubmit_ParentRerender_KeepsValidationMessages()
+    {
+        using var ctx = NewContext(interactive: true);
+        var cut = ctx.Render<InvalidSubmitHost>();
+
+        cut.Find("form").Submit();
+
+        cut.Instance.InvalidCount.ShouldBe(1);
+        cut.Find(".validation-message").TextContent.ShouldBe("Заполните имя");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AdditionalAttributes_ReachForm(bool staticMode)
+    {
+        using var ctx = NewContext(interactive: true);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.Static, staticMode)
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddUnmatched("class", "my-form")
+            .AddUnmatched("id", "my-form-id")
+            .AddUnmatched("autocomplete", "off")
+            .AddChildContent("<p>форма</p>"));
+
+        var form = cut.Find("form");
+        form.GetAttribute("class").ShouldBe("my-form");
+        form.GetAttribute("id").ShouldBe("my-form-id");
+        form.GetAttribute("autocomplete").ShouldBe("off");
+    }
+
+    [Fact]
+    public void FormNameChange_ChangesFieldNamePrefix()
+    {
+        using var ctx = NewContext(interactive: true);
+        var model = new FormModel();
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "First")
+            .Add(x => x.EditContext, new EditContext(model))
+            .AddChildContent<JoinTextInput>(f => f
+                .Add(x => x.Value, model.Name)
+                .Add(x => x.ValueChanged, _ => { })
+                .Add(x => x.ValueExpression, () => model.Name)));
+
+        cut.Render(p => p.Add(x => x.FormName, "Second"));
+
+        cut.Find("input").GetAttribute("name").ShouldBe("Second.Name");
+    }
+
+    /// <summary>#6528: до загрузки WebAssembly форма видна, но заблокирована — ни ввода, ни нативной отправки.</summary>
+    [Fact]
+    public void PrerenderDisabled_NonInteractiveRender_ShowsFormInsideDisabledFieldset()
+    {
+        using var ctx = NewContext(interactive: false);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.PrerenderDisabled, true)
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddChildContent("<p class=\"content\">форма</p>"));
+
+        cut.Find("form fieldset[disabled] .content").TextContent.ShouldBe("форма");
+        cut.Markup.ShouldNotContain("Идет загрузка");
+    }
+
+    [Fact]
+    public void PrerenderDisabled_InteractiveRender_FieldsetEnabled()
+    {
+        using var ctx = NewContext(interactive: true);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.PrerenderDisabled, true)
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddChildContent("<p class=\"content\">форма</p>"));
+
+        cut.Find("form fieldset .content").TextContent.ShouldBe("форма");
+        cut.FindAll("fieldset[disabled]").ShouldBeEmpty();
+    }
+
+    /// <summary>Префиксные имена до интерактивности безопасны: поля в отключённом fieldset браузер не постит.</summary>
+    [Fact]
+    public void PrerenderDisabled_FieldNamePrefixedWithFormName()
+    {
+        using var ctx = NewContext(interactive: false);
+        var model = new FormModel();
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.PrerenderDisabled, true)
+            .Add(x => x.EditContext, new EditContext(model))
+            .AddChildContent<JoinTextInput>(f => f
+                .Add(x => x.Value, model.Name)
+                .Add(x => x.ValueChanged, _ => { })
+                .Add(x => x.ValueExpression, () => model.Name)));
+
+        cut.Find("fieldset[disabled] input").GetAttribute("name").ShouldBe("Test.Name");
     }
 
     [Fact]

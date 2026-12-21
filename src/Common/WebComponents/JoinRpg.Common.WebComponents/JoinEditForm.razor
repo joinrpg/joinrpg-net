@@ -1,12 +1,17 @@
 @*
-    Форма с «правильным» поведением полей: каскадирует область имён (см. InputNameScope).
-    В режиме по умолчанию поля ввода с производным именем рендерят name с префиксом FormName
-    (например, name="AddPaymentType.Name" вместо name="Name") — браузерное автодополнение
-    перестаёт предлагать имя пользователя в нерелевантных полях.
+    Форма с «правильным» поведением полей: обёртка над EditForm, которая каскадирует область имён
+    (см. InputNameScope). В отличие от голого EditForm, поля ввода пакета с производным именем
+    рендерят name с префиксом FormName (например, name="AddPaymentType.Name" вместо name="Name") —
+    браузерное автодополнение перестаёт предлагать имя пользователя в нерелевантных полях.
 
-    Содержимое гейтится JoinInteractiveGate: префиксные имена безопасны только когда форма
-    не постится нативно — пререндеренная форма с ними сломала бы биндинг. Поэтому форма
-    показывается только при работающей Blazor-интерактивности, как уже принято у CreateProjectPanel.
+    Режим: гибридный — зависит от параметра Static.
+
+    По умолчанию (интерактивная форма острова) содержимое гейтится JoinInteractiveGate: префиксные
+    имена безопасны только когда форма не постится нативно — пререндеренная форма с ними сломала бы
+    биндинг. Поэтому до загрузки WebAssembly вместо формы показывается заглушка, как уже принято
+    у CreateProjectPanel. С PrerenderDisabled="true" вместо заглушки пререндеренная форма видна сразу,
+    но заблокирована <fieldset disabled>: браузер не даёт ни вводить (ввод при загрузке WebAssembly
+    стёрся бы), ни отправлять форму нативно.
 
     Режим Static — для статических SSR-страниц (нативный/enhanced постинг с
     [SupplyParameterFromForm]): гейт снимается, method="post" рендерится принудительно, а вместо
@@ -17,44 +22,54 @@
 @attribute [RenderCategory(RenderCategory.Hybrid)]
 @if (Static)
 {
-    <EditForm FormName="@FormName" Model="@Model" EditContext="@EditContext"
-              OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
-              @attributes="StaticAttributes">
-        <CascadingValue Value="InputNameScope.ExpressionPath" IsFixed="true">
-            @ChildContent
-        </CascadingValue>
-    </EditForm>
+    @RenderForm(InputNameScope.ExpressionPath, disableUntilInteractive: false)
+}
+else if (PrerenderDisabled)
+{
+    @RenderForm(inputNameScope, disableUntilInteractive: true)
 }
 else
 {
     <JoinInteractiveGate Message="@GateMessage">
-        <EditForm FormName="@FormName" Model="@Model" EditContext="@EditContext"
-                  OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
-                  @attributes="AdditionalAttributes">
-            <CascadingValue Value="inputNameScope" IsFixed="true">
-                @ChildContent
-            </CascadingValue>
-        </EditForm>
+        @RenderForm(inputNameScope, disableUntilInteractive: false)
     </JoinInteractiveGate>
 }
 
 @code {
-    /// <summary>Имя формы. Используется и EditForm'ом, и как префикс имён полей ввода.</summary>
+    /// <summary>
+    /// Имя формы. Используется и EditForm'ом, и как префикс имён полей ввода. Смена имени меняет
+    /// префикс у уже отрисованных полей.
+    /// </summary>
     [Parameter, EditorRequired]
     public string FormName { get; set; } = null!;
 
+    /// <summary>
+    /// Модель формы: по ней создаётся <see cref="Microsoft.AspNetCore.Components.Forms.EditContext"/>,
+    /// как у <c>EditForm</c>. Задаётся ровно одно из <see cref="Model"/> и <see cref="EditContext"/>.
+    /// </summary>
     [Parameter]
     public object? Model { get; set; }
 
+    /// <summary>
+    /// Готовый контекст формы — когда потребителю нужен доступ к нему (валидация, подписки).
+    /// Задаётся ровно одно из <see cref="Model"/> и <see cref="EditContext"/>, и выбор не меняется
+    /// у уже отрисованной формы: переход с EditContext на Model бросит исключение, как у <c>EditForm</c>.
+    /// </summary>
     [Parameter]
     public EditContext? EditContext { get; set; }
 
+    /// <summary>
+    /// Отправка формы без проверки: валидировать обработчик должен сам. Нельзя задавать вместе
+    /// с <see cref="OnValidSubmit"/> и <see cref="OnInvalidSubmit"/>, как у <c>EditForm</c>.
+    /// </summary>
     [Parameter]
     public EventCallback OnSubmit { get; set; }
 
+    /// <summary>Отправка формы, прошедшей валидацию.</summary>
     [Parameter]
     public EventCallback<EditContext> OnValidSubmit { get; set; }
 
+    /// <summary>Попытка отправить форму, не прошедшую валидацию; сообщения об ошибках уже в контексте.</summary>
     [Parameter]
     public EventCallback<EditContext> OnInvalidSubmit { get; set; }
 
@@ -67,7 +82,18 @@ else
     [Parameter]
     public bool Static { get; set; }
 
-    /// <summary>Текст заглушки на время пререндера. null — стандартный текст загрузки. В режиме <see cref="Static"/> игнорируется.</summary>
+    /// <summary>
+    /// До загрузки WebAssembly показывать пререндеренную форму заблокированной (внутри
+    /// <c>&lt;fieldset disabled&gt;</c>) вместо заглушки загрузки. Ссылки внутри формы остаются
+    /// кликабельными. В режиме <see cref="Static"/> игнорируется.
+    /// </summary>
+    [Parameter]
+    public bool PrerenderDisabled { get; set; }
+
+    /// <summary>
+    /// Текст заглушки на время пререндера. null — стандартный текст загрузки. В режимах <see cref="Static"/>
+    /// и <see cref="PrerenderDisabled"/> игнорируется.
+    /// </summary>
     [Parameter]
     public string? GateMessage { get; set; }
 
@@ -75,23 +101,70 @@ else
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; } = null!;
 
+    /// <summary>
+    /// Прочие атрибуты элемента <c>&lt;form&gt;</c> (<c>class</c>, <c>id</c>, <c>autocomplete</c>…).
+    /// В режиме <see cref="Static"/> <c>method</c> всегда <c>post</c>.
+    /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private InputNameScope inputNameScope = null!;
+    private string? inputNameScopeFormName;
 
-    /// <summary>Атрибуты статической формы: method="post" принудительно, даже если caller передал другой.</summary>
-    private Dictionary<string, object> StaticAttributes
+    /// <summary>
+    /// Атрибуты и параметры EditForm. Model и EditContext передаются, только когда заданы: явный
+    /// EditContext=null EditForm понимает как сброс контекста и на каждом рендере родителя заводит новый
+    /// EditContext по Model — сообщения валидации оставались в старом и не показывались (#6397).
+    /// </summary>
+    private Dictionary<string, object> FormAttributes
     {
         get
         {
             var attrs = AdditionalAttributes is null
                 ? new Dictionary<string, object>()
                 : new Dictionary<string, object>(AdditionalAttributes);
-            attrs["method"] = "post";
+            if (Model is not null)
+            {
+                attrs[nameof(EditForm.Model)] = Model;
+            }
+            if (EditContext is not null)
+            {
+                attrs[nameof(EditForm.EditContext)] = EditContext;
+            }
+            if (Static)
+            {
+                attrs["method"] = "post"; // Даже если потребитель передал другой.
+            }
             return attrs;
         }
     }
 
-    protected override void OnParametersSet() => inputNameScope = InputNameScope.Prefixed(FormName);
+    private RenderFragment RenderForm(InputNameScope scope, bool disableUntilInteractive) =>
+        @<EditForm FormName="@FormName"
+                   OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
+                   @attributes="FormAttributes">
+            @* Не IsFixed: при смене FormName поля должны получить новую область. *@
+            <CascadingValue Value="scope">
+                @if (disableUntilInteractive)
+                {
+                    <fieldset class="join-edit-form__fieldset" disabled="@(!RendererInfo.IsInteractive)">
+                        @ChildContent
+                    </fieldset>
+                }
+                else
+                {
+                    @ChildContent
+                }
+            </CascadingValue>
+        </EditForm>;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (inputNameScopeFormName != FormName)
+        {
+            inputNameScope = InputNameScope.Prefixed(FormName);
+            inputNameScopeFormName = FormName;
+        }
+    }
 }

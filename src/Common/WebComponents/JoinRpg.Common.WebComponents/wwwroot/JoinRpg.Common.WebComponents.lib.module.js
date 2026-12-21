@@ -341,6 +341,12 @@ document.addEventListener('click', event => {
     if (!select) {
         return;
     }
+    // В отключённом <fieldset> (панель без права, форма до загрузки WebAssembly) список не открываем —
+    // как и клик по самой кнопке списка выше.
+    if (select.closest('fieldset:disabled')) {
+        event.preventDefault();
+        return;
+    }
     event.preventDefault();
     select.open = true;
     (select.querySelector('.join-select__search') ?? summary).focus();
