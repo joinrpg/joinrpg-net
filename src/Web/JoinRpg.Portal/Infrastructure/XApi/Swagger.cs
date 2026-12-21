@@ -10,7 +10,7 @@ internal static class Swagger
     private const string ApiDescription = """
     Публичный API сайта [JoinRPG](https://joinrpg.ru).
 
-    Документация и описание авторизации: https://docs.joinrpg.ru/api/api-docs.html
+    Документация и описание авторизации: [docs.joinrpg.ru/api](https://docs.joinrpg.ru/api/api-docs.html)
     """;
 
     internal static IServiceCollection AddJoinXApiSwagger(this IServiceCollection services)
