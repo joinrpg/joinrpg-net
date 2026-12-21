@@ -1,0 +1,21 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.Region.get -> JoinRpg.Common.PrimitiveTypes.Region
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.Region.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.RegionBadge() -> void
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.Size.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.RegionBadge.Variation.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.RegionBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinRegionBadge
+JoinRpg.Common.WebComponents.JoinRegionBadge.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinRegionBadge.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinRegionBadge.JoinRegionBadge() -> void
+JoinRpg.Common.WebComponents.JoinRegionBadge.Region.get -> JoinRpg.Common.PrimitiveTypes.Region
+JoinRpg.Common.WebComponents.JoinRegionBadge.Region.set -> void
+JoinRpg.Common.WebComponents.JoinRegionBadge.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?
+JoinRpg.Common.WebComponents.JoinRegionBadge.Size.set -> void
+JoinRpg.Common.WebComponents.JoinRegionBadge.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.JoinRegionBadge.Variation.set -> void
+~override JoinRpg.Common.WebComponents.JoinRegionBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

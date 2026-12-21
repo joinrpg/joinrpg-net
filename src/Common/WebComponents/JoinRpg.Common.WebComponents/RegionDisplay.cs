@@ -54,7 +54,7 @@ public static class RegionDisplay
         [Region.Kalmykiya] = ("Калмыкия", "Клмк"),
         [Region.RostovskayaOblast] = ("Ростовская область", "Рств"),
         [Region.KrasnodarskiyKray] = ("Краснодарский край", "Крсдар"),
-        [Region.StavropolskiyKray] = ("Ставропольский Край", "Стврп"),
+        [Region.StavropolskiyKray] = ("Ставропольский край", "Стврп"),
         [Region.TambovskayaOblast] = ("Тамбовская область", "Тмбв"),
         [Region.Buryatiya] = ("Бурятия", "Бурят"),
         [Region.AltayRespublika] = ("Алтай (Республика)", "Алт"),
