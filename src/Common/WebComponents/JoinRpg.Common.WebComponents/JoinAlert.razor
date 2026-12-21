@@ -20,5 +20,5 @@
     /// </summary>
     [Parameter] public JoinIconType? Icon { get; set; }
 
-    private string style => JoinAlertStyle.Build(Variation, Icon is not null);
+    private string style => StyleModifiers.Build("join-alert", Variation) + (Icon is not null ? " join-alert--with-icon" : "");
 }

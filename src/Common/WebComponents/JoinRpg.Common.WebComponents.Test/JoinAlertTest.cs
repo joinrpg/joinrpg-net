@@ -37,8 +37,8 @@ public class JoinAlertTest
     }
 
     [Theory]
-    [InlineData(null, "join-alert join-alert--default")]
-    [InlineData(VariationStyleEnum.None, "join-alert join-alert--default")]
+    [InlineData(null, "join-alert")]
+    [InlineData(VariationStyleEnum.None, "join-alert")]
     [InlineData(VariationStyleEnum.Primary, "join-alert join-alert--primary")]
     [InlineData(VariationStyleEnum.Success, "join-alert join-alert--success")]
     [InlineData(VariationStyleEnum.Info, "join-alert join-alert--info")]

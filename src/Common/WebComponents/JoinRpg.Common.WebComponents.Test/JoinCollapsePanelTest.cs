@@ -31,8 +31,8 @@ public class JoinCollapsePanelTest
     }
 
     [Theory]
-    [InlineData(null, "join-collapse-panel join-collapse-panel--default")]
-    [InlineData(VariationStyleEnum.None, "join-collapse-panel join-collapse-panel--default")]
+    [InlineData(null, "join-collapse-panel")]
+    [InlineData(VariationStyleEnum.None, "join-collapse-panel")]
     [InlineData(VariationStyleEnum.Primary, "join-collapse-panel join-collapse-panel--primary")]
     [InlineData(VariationStyleEnum.Success, "join-collapse-panel join-collapse-panel--success")]
     [InlineData(VariationStyleEnum.Warning, "join-collapse-panel join-collapse-panel--warning")]

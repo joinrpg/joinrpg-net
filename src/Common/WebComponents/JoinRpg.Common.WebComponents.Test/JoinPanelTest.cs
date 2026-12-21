@@ -19,8 +19,8 @@ public class JoinPanelTest
         });
 
     [Theory]
-    [InlineData(null, "join-panel join-panel--default")]
-    [InlineData(VariationStyleEnum.None, "join-panel join-panel--default")]
+    [InlineData(null, "join-panel")]
+    [InlineData(VariationStyleEnum.None, "join-panel")]
     [InlineData(VariationStyleEnum.Primary, "join-panel join-panel--primary")]
     [InlineData(VariationStyleEnum.Success, "join-panel join-panel--success")]
     [InlineData(VariationStyleEnum.Warning, "join-panel join-panel--warning")]

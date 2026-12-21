@@ -177,7 +177,7 @@ else
     private AutoConfirmDialog? _confirmDialogRef;
 
     private string ButtonType => Submit ? "submit" : "button";
-    private string RenderedStyle => JoinButtonStyle.Build(ActualStyle, Size ?? GroupSize);
+    private string RenderedStyle => StyleModifiers.Build("join-btn", ActualStyle, Size, GroupSize);
     private bool PreventSubmit => Disabled || InProgress;
     private string? ActualTitle => Disabled ? DisabledTitle ?? Title : Title;
 
