@@ -77,10 +77,12 @@
     outline-offset: -2px;
 }
 
-.join-button[disabled],
-.join-button[disabled]:hover,
-.join-button[disabled]:focus,
-.join-button[disabled]:active,
+/* :disabled, а не [disabled]: кнопка внутри <fieldset disabled> неактивна без собственного атрибута
+   (так JoinItemListPanel блокирует действия до загрузки WebAssembly). */
+.join-button:disabled,
+.join-button:disabled:hover,
+.join-button:disabled:focus,
+.join-button:disabled:active,
 .join-button[aria-disabled="true"],
 .join-button[aria-disabled="true"]:hover,
 .join-button[aria-disabled="true"]:focus,

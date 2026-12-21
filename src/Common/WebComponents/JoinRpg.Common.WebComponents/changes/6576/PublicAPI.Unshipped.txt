@@ -1,0 +1,8 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.CountLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.CountLabel.set -> void
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.HeadingLevel.get -> int
+JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.HeadingLevel.set -> void
+override JoinRpg.Common.WebComponents.JoinItemListPanel<TItem>.OnParametersSet() -> void

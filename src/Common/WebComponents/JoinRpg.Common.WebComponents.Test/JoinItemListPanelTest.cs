@@ -128,4 +128,97 @@ public class JoinItemListPanelTest
         cut.FindAll("button").ShouldBeEmpty();
         cut.FindAll(".join-item-list-panel__add-form").ShouldBeEmpty();
     }
+
+    [Fact]
+    public void AdditionalAttributes_GoToSectionAndClassIsAppended()
+    {
+        using var ctx = new BunitContext();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", true));
+        var cut = ctx.Render<JoinItemListPanel<string>>(p => p
+            .Add(x => x.Header, Header)
+            .Add(x => x.Items, ["первое"])
+            .Add(x => x.ItemContent, Content)
+            .AddUnmatched("id", "rules")
+            .AddUnmatched("data-kind", "captain")
+            .AddUnmatched("class", "extra"));
+
+        var section = cut.Find("section");
+        section.Id.ShouldBe("rules");
+        section.GetAttribute("data-kind").ShouldBe("captain");
+        section.ClassList.ShouldContain("join-item-list-panel");
+        section.ClassList.ShouldContain("extra");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void HeadingLevel_ChangesTitleTag(int level)
+    {
+        using var ctx = new BunitContext();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", true));
+        var cut = ctx.Render<JoinItemListPanel<string>>(p => p
+            .Add(x => x.Header, Header)
+            .Add(x => x.Items, [])
+            .Add(x => x.ItemContent, Content)
+            .Add(x => x.HeadingLevel, level));
+
+        var title = cut.Find(".join-item-list-panel__title");
+        title.TagName.ShouldBe($"H{level}");
+        title.TextContent.ShouldBe("Правила");
+    }
+
+    [Fact]
+    public void HeadingLevel_DefaultsToH3()
+    {
+        using var ctx = new BunitContext();
+        var cut = Render(ctx, []);
+
+        cut.Find(".join-item-list-panel__title").TagName.ShouldBe("H3");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    public void HeadingLevel_OutOfRange_Throws(int level)
+    {
+        using var ctx = new BunitContext();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", true));
+
+        Should.Throw<ArgumentOutOfRangeException>(() => ctx.Render<JoinItemListPanel<string>>(p => p
+            .Add(x => x.Header, Header)
+            .Add(x => x.Items, [])
+            .Add(x => x.ItemContent, Content)
+            .Add(x => x.HeadingLevel, level)));
+    }
+
+    [Fact]
+    public void CountLabel_IsOverridable()
+    {
+        using var ctx = new BunitContext();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", true));
+        var cut = ctx.Render<JoinItemListPanel<string>>(p => p
+            .Add(x => x.Header, Header)
+            .Add(x => x.Items, ["первое", "второе", "третье"])
+            .Add(x => x.ItemContent, Content)
+            .Add(x => x.CountLabel, "Правил:"));
+
+        cut.Find(".join-item-list-panel__count").TextContent.ShouldBe("Правил: 3");
+    }
+
+    /// <summary>
+    /// Неактивный вид кнопок в заблокированном fieldset даёт сама <see cref="JoinButton"/> (по <c>:disabled</c>),
+    /// а не копия её правил в CSS карточки (стандарт 6).
+    /// </summary>
+    [Fact]
+    public void Css_DoesNotStyleButtons()
+    {
+        var css = File.ReadAllText(Path.Combine(
+            RepositoryLocator.FindRoot(),
+            "src", "Common", "WebComponents", "JoinRpg.Common.WebComponents", "JoinItemListPanel.razor.css"));
+
+        css.ShouldNotContain("button");
+    }
 }
