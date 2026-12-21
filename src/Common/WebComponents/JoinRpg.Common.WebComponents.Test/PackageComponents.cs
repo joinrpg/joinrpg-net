@@ -35,4 +35,13 @@ internal static class PackageComponents
     /// </summary>
     internal static RenderCategory? DeclaredRenderCategory(Type type)
         => type.GetCustomAttribute<RenderCategoryAttribute>(inherit: false)?.Category;
+
+    /// <summary>Публичные свойства компонента с <see cref="ParameterAttribute"/>, включая унаследованные.</summary>
+    internal static IEnumerable<PropertyInfo> ParametersOf(Type type) =>
+        type
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(property => property.GetCustomAttribute<ParameterAttribute>() is not null);
+
+    /// <summary>Ключ исключения: <c>Компонент</c> или <c>Компонент.Параметр</c>.</summary>
+    internal static string KeyOf(PropertyInfo property) => $"{NameOf(property.ReflectedType!)}.{property.Name}";
 }
