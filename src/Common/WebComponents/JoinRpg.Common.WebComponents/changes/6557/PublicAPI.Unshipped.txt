@@ -1,0 +1,31 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.DateRangeDisplay.End.get -> System.DateOnly
+*REMOVED*JoinRpg.Common.WebComponents.DateRangeDisplay.End.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.DateRangeDisplay.HideCurrentYear.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.DateRangeDisplay.HideCurrentYear.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.DateRangeDisplay.Start.get -> System.DateOnly
+*REMOVED*JoinRpg.Common.WebComponents.DateRangeDisplay.Start.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EventTime
+*REMOVED*JoinRpg.Common.WebComponents.EventTime.EventTime() -> void
+*REMOVED*JoinRpg.Common.WebComponents.EventTime.Model.get -> System.DateTimeOffset?
+*REMOVED*JoinRpg.Common.WebComponents.EventTime.Model.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.DateRangeDisplay.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.EventTime.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinDateRange
+JoinRpg.Common.WebComponents.JoinDateRange.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinDateRange.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinDateRange.End.get -> System.DateOnly
+JoinRpg.Common.WebComponents.JoinDateRange.End.set -> void
+JoinRpg.Common.WebComponents.JoinDateRange.HideCurrentYear.get -> bool
+JoinRpg.Common.WebComponents.JoinDateRange.HideCurrentYear.set -> void
+JoinRpg.Common.WebComponents.JoinDateRange.JoinDateRange() -> void
+JoinRpg.Common.WebComponents.JoinDateRange.Start.get -> System.DateOnly
+JoinRpg.Common.WebComponents.JoinDateRange.Start.set -> void
+JoinRpg.Common.WebComponents.JoinEventTime
+JoinRpg.Common.WebComponents.JoinEventTime.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinEventTime.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinEventTime.JoinEventTime() -> void
+JoinRpg.Common.WebComponents.JoinEventTime.Model.get -> System.DateTimeOffset?
+JoinRpg.Common.WebComponents.JoinEventTime.Model.set -> void
+~override JoinRpg.Common.WebComponents.JoinDateRange.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinEventTime.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

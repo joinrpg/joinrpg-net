@@ -1,0 +1,73 @@
+@*
+    Время события относительно текущего момента — для «когда создано / обновлено / оставлен комментарий».
+    Внутри текущего дня — «только что» (до 20 секунд), «меньше минуты назад», «7 минут назад»,
+    «3 часа назад»; дальше по разнице календарных дат — «вчера», «позавчера», «4 дня назад» (до недели);
+    старше недели — «20 декабря», а если событие в другом году или старше полугода — «20.12.2025».
+    Событие в будущем — дата «20.12.2026»; до минуты в будущем (часы браузера отстают) — «только что». Точные дата и время — в подсказке.
+
+    Календарные сутки считаются по московскому времени, как остальные даты сайта. Формат русский
+    независимо от культуры потока (в интерактивном острове это язык браузера).
+    Текущее время берётся из TimeProvider в DI, если он зарегистрирован, иначе — системное.
+    Для периода дат без времени — JoinDateRange.
+
+    Режим: статический.
+*@
+@using System.Globalization
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider ServiceProvider
+
+@if (Model is { } value)
+{
+    var local = TimeZoneInfo.ConvertTime(value, RussianDateFormat.MoscowTimeZone);
+    <Tooltip Title="@local.ToString("d MMMM yyyy, HH:mm 'МСК'", RussianDateFormat.Culture)">
+        <time @attributes="AdditionalAttributes" class="@CssClass" datetime="@value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)">@FormatRelative(value)</time>
+    </Tooltip>
+}
+
+@code
+{
+    /// <summary>Момент события. <c>null</c> — события не было, компонент ничего не выводит.</summary>
+    [Parameter]
+    public DateTimeOffset? Model { get; set; }
+
+    /// <summary>Атрибуты, выводимые на элемент <c>&lt;time&gt;</c>; <c>class</c> дописывается к собственному.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-event-time {extra}"
+            : "join-event-time";
+
+    private string FormatRelative(DateTimeOffset value)
+    {
+        var now = (ServiceProvider.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow();
+        var culture = RussianDateFormat.Culture;
+        var localValue = TimeZoneInfo.ConvertTime(value, RussianDateFormat.MoscowTimeZone);
+
+        // В интерактивном острове «сейчас» — часы браузера, они могут отставать от сервера:
+        // только что сохранённое событие в пределах минуты «в будущем» — это «только что», а не дата.
+        if (value > now + TimeSpan.FromMinutes(1))
+        {
+            return localValue.ToString("d", culture);
+        }
+
+        var localNow = TimeZoneInfo.ConvertTime(now, RussianDateFormat.MoscowTimeZone);
+        var days = DateOnly.FromDateTime(localNow.DateTime).DayNumber - DateOnly.FromDateTime(localValue.DateTime).DayNumber;
+        var span = now - value;
+
+        return days switch
+        {
+            0 when span.TotalHours >= 1 => $"{CountHelper.DisplayCount((int)span.TotalHours, "час", "часа", "часов")} назад",
+            0 when span.TotalMinutes >= 1 => $"{CountHelper.DisplayCount((int)span.TotalMinutes, "минуту", "минуты", "минут")} назад",
+            _ when span <= TimeSpan.Zero => "только что",
+            0 when span.TotalSeconds > 20 => "меньше минуты назад",
+            0 => "только что",
+            1 => "вчера",
+            2 => "позавчера",
+            <= 7 => $"{CountHelper.DisplayCount(days, "день", "дня", "дней")} назад",
+            _ when days > 180 || localValue.Year != localNow.Year => localValue.ToString("d", culture),
+            _ => localValue.ToString("dd MMMM", culture),
+        };
+    }
+}

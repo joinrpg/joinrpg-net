@@ -19,7 +19,7 @@
                 <span>@(Comment.IsCommentByPlayer ? "Игрок" : "Мастер")</span>
                 <JoinUserLink Model="Comment.Author" />
                 написал(а)
-                <EventTime Model="Comment.CreatedAt" />
+                <JoinEventTime Model="Comment.CreatedAt" />
 
                 @if (!Comment.IsVisibleToPlayer)
                 {

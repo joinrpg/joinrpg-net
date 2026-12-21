@@ -1,0 +1,51 @@
+@*
+    Период дат без времени (даты игры, мероприятия) коротко: «1 марта 2026», «1–5 марта 2026»,
+    «1 марта–5 апреля 2026», через границу года — «01.03.2026–05.04.2027». В подсказке — дни недели:
+    «воскресенье–четверг». Однодневный период выводится элементом <time> с датой в datetime.
+    Формат русский независимо от культуры потока (в интерактивном острове это язык браузера).
+    Если End раньше Start, границы меняются местами: компонент показывает данные, а не падает.
+    Для момента события относительно текущего времени («вчера», «3 часа назад») — JoinEventTime.
+
+    Режим: статический.
+*@
+@using System.Globalization
+
+<Tooltip Title="@DateRangeFormatter.FormatTooltip(Range, RussianDateFormat.Culture)">
+    @if (Range.IsSingleDay)
+    {
+        <time @attributes="AdditionalAttributes" class="@CssClass" datetime="@Range.Begin.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Display</time>
+    }
+    else
+    {
+        <span @attributes="AdditionalAttributes" class="@CssClass">@Display</span>
+    }
+</Tooltip>
+
+@code {
+    /// <summary>Первый день периода, включительно.</summary>
+    [Parameter]
+    [EditorRequired]
+    public DateOnly Start { get; set; }
+
+    /// <summary>Последний день периода, включительно. Для однодневного периода равен <see cref="Start"/>.</summary>
+    [Parameter]
+    [EditorRequired]
+    public DateOnly End { get; set; }
+
+    /// <summary>Не выводить год, если период целиком в текущем году.</summary>
+    [Parameter]
+    public bool HideCurrentYear { get; set; }
+
+    /// <summary>Атрибуты, выводимые на корневой элемент; <c>class</c> дописывается к собственному.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private DateRange Range => End < Start ? new DateRange(End, Start) : new DateRange(Start, End);
+
+    private string Display => DateRangeFormatter.FormatDisplay(Range, RussianDateFormat.Culture, HideCurrentYear);
+
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-date-range {extra}"
+            : "join-date-range";
+}
