@@ -5,7 +5,7 @@
 {
     var badge = new PermissionBadgeViewModel(permission.Permission, permission.Value);
     <FormRow Label="@badge.DisplayName" Description="@badge.Description">
-        <CheckboxInput @bind-Value="permission.Value" />
+        <JoinCheckbox @bind-Value="permission.Value" />
     </FormRow>
 }
 

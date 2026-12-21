@@ -42,7 +42,7 @@
                 <JoinTextInput @bind-Value="Model.ProjectName" />
             </FormRowFor>
             <FormRowFor For="@(() => Model.RulesApproved)">
-                <CheckboxInput @bind-Value="Model.RulesApproved" />
+                <JoinCheckbox @bind-Value="Model.RulesApproved" />
             </FormRowFor>
             <FormRowFor For="@(() => Model.ProjectType)">
                 <EnumRadioButtonGroup @bind-SelectedValue="Model.ProjectType"/>

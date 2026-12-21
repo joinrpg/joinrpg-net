@@ -25,12 +25,12 @@
                     <JoinMarkdownTextArea @bind-Value="Model.ProjectAnnounce" Rows="6" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.EnableAccommodation)">
-                    <CheckboxInput @bind-Value="Model.EnableAccommodation" />
+                    <JoinCheckbox @bind-Value="Model.EnableAccommodation" />
                 </FormRowFor>
                 @if (Model.EnableAccommodation)
                 {
                     <FormRowFor For="@(() => Model.PlayerInvitesEnabled)">
-                        <CheckboxInput @bind-Value="Model.PlayerInvitesEnabled" />
+                        <JoinCheckbox @bind-Value="Model.PlayerInvitesEnabled" />
                     </FormRowFor>
                 }
             </fieldset>

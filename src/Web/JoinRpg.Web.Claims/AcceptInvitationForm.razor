@@ -29,7 +29,7 @@
                     @if (RequestedSensitiveData.IsAnyRequested())
                     {
                         <FormRowFor For="@(() => model.SensitiveDataAllowed)">
-                            <CheckboxInput @bind-Value="model.SensitiveDataAllowed" />
+                            <JoinCheckbox @bind-Value="model.SensitiveDataAllowed" />
                             <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
                         </FormRowFor>
                     }

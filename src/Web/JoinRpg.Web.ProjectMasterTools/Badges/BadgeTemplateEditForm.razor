@@ -73,7 +73,7 @@
                                     </td>
                                     <td class="badge-line-number"><JoinInputNumber @bind-Value="line.MinFontPt" ParsingErrorMessage="Укажите минимальный шрифт целым числом пунктов" /></td>
                                     <td class="badge-line-number"><JoinInputNumber @bind-Value="line.MaxFontPt" ParsingErrorMessage="Укажите максимальный шрифт целым числом пунктов" /></td>
-                                    <td><CheckboxInput @bind-Value="line.Bold" /></td>
+                                    <td><JoinCheckbox @bind-Value="line.Bold" /></td>
                                     <td><JoinButton Preset="ButtonPreset.Delete" Label="Убрать" OnClick="@(() => model.Lines.Remove(line))" /></td>
                                 </tr>
                             }

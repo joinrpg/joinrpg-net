@@ -56,7 +56,7 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 
 Статические страницы (без `@rendermode`, формы постятся нативно или enhanced, биндинг через
 `[SupplyParameterFromForm]`) могут использовать: `JoinAlert`, `JoinButton`, `FormRow`,
-`FormRowFor`, `JoinErrorMessage`, `CheckboxInput`, `JoinTextInput`, `JoinPasswordInput` и `JoinEditForm` с
+`FormRowFor`, `JoinErrorMessage`, `JoinCheckbox`, `JoinTextInput`, `JoinPasswordInput` и `JoinEditForm` с
 `Static="true"` (рендерится без гейта интерактивности, `method="post"` принудительно). Внутри
 такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,
 как у штатного `InputText`: только так `[SupplyParameterFromForm] Input` его свяжет. Явный `Name`

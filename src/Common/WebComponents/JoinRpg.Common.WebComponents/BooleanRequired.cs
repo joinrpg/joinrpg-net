@@ -3,10 +3,11 @@ using System.ComponentModel.DataAnnotations;
 namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
-/// Makes boolean fields required (i.e. checkbox must be checked)
+/// Обязательная галочка: свойство типа <see cref="bool"/> валидно, только если оно <c>true</c>
+/// (например, согласие с правилами в <see cref="JoinCheckbox"/>).
 /// </summary>
 /// <remarks>
-/// Includes [Required] attribute logic, therefore no sense to use both attributes at once
+/// Наследует <see cref="RequiredAttribute"/>, поэтому ставить оба атрибута на одно свойство незачем.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Property)]
 public class BooleanRequiredAttribute : RequiredAttribute

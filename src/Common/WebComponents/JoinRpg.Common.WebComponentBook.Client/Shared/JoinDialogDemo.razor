@@ -59,7 +59,7 @@
         <JoinMarkdownTextArea @bind-Value="formModel.Description" Rows="3" />
     </FormRowFor>
     <FormRowFor For="@(() => formModel.Hidden)">
-        <CheckboxInput @bind-Value="formModel.Hidden" />
+        <JoinCheckbox @bind-Value="formModel.Hidden" />
     </FormRowFor>
 </JoinFormDialog>
 

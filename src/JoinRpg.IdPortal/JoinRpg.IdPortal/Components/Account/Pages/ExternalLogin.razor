@@ -47,7 +47,7 @@ else if (state == PageState.Confirmation)
         }
         <div class="form-group">
             <label>
-                <CheckboxInput @bind-Value="Input!.RulesApproved" />
+                <JoinCheckbox @bind-Value="Input!.RulesApproved" />
                 Согласен с правилами
             </label>
             <ValidationMessage For="() => Input!.RulesApproved" class="text-danger" />

@@ -101,7 +101,7 @@ else
             </FormRowFor>
 
             <FormRowFor For="@(() => model.IsInfinite)">
-                <CheckboxInput id="roomtype-infinite" @bind-Value="model.IsInfinite" />
+                <JoinCheckbox id="roomtype-infinite" @bind-Value="model.IsInfinite" />
             </FormRowFor>
 
             @if (!model.IsInfinite)
@@ -113,7 +113,7 @@ else
             }
 
             <FormRowFor For="@(() => model.IsPlayerSelectable)">
-                <CheckboxInput @bind-Value="model.IsPlayerSelectable" />
+                <JoinCheckbox @bind-Value="model.IsPlayerSelectable" />
             </FormRowFor>
 
             <FormRowFor For="@(() => model.Description)">

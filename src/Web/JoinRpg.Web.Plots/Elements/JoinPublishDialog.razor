@@ -10,7 +10,7 @@
     @ref="formDialog"
 >
     <FormRowFor For="@(() => Model.SendNotification)">
-        <CheckboxInput @bind-Value="Model.SendNotification" />
+        <JoinCheckbox @bind-Value="Model.SendNotification" />
     </FormRowFor>
     <FormRowFor For="@(() => Model.CommentText)" hidden="@(!Model.SendNotification)">
         <JoinTextInput @bind-Value="Model.CommentText" />

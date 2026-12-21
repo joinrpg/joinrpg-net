@@ -48,7 +48,7 @@
   <FormRow Label="Игрок может подать заявку"
            Description="Если выключить — игрок не сможет подать заявку, но мастера смогут пригласить игрока или перенести заявку.">
     @* На шаблон по умолчанию ведёт кнопка «Подать заявку в проект» — закрыть его для игроков значит сломать её. *@
-    <CheckboxInput @bind-Value="@isAcceptingClaims" Name="@(Name + ".IsAcceptingClaims")" disabled="@IsDefaultTemplate" />
+    <JoinCheckbox @bind-Value="@isAcceptingClaims" Name="@(Name + ".IsAcceptingClaims")" disabled="@IsDefaultTemplate" />
     @if (IsDefaultTemplate)
     {
       <JoinIcon Icon="JoinIconType.Info" Title="На шаблон по умолчанию игроки подают заявку в проект, закрыть его для заявок нельзя. Шаблон по умолчанию можно поменять в настройках" />
@@ -60,7 +60,7 @@
 {
   <FormRow Label="Горячая роль">
     <ChildContent>
-      <CheckboxInput @bind-Value="@isHot" Name="@(Name + ".IsHot")" />
+      <JoinCheckbox @bind-Value="@isHot" Name="@(Name + ".IsHot")" />
     </ChildContent>
     <DescriptionFragment>
       Горячая роль специальным образом выделяется в ролевке. Если ваш проект публичный, горячая роль будет автоматически рекламироваться в канале <TelegramLink Link="zovem_joinrpg">«Зовем на игру»</TelegramLink>

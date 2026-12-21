@@ -1,0 +1,118 @@
+using System.Linq.Expressions;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+
+namespace JoinRpg.Common.WebComponents;
+
+/// <summary>
+/// Галочка «да/нет» — поле ввода для <see cref="bool"/>. Для выбора одного из нескольких значений enum —
+/// <see cref="EnumRadioButtonGroup{TEnum}"/> или <see cref="EnumSelector{TEnum}"/>, для текста — <see cref="JoinTextInput"/>.
+/// </summary>
+/// <remarks>
+/// <para>Режим: гибридный.</para>
+/// <para>
+/// Классическая схема MVC: checkbox со значением true стоит ПЕРЕД hidden. MVC биндит bool по первому значению,
+/// поэтому отмеченная галочка постит ["true", "false"], снятая — ["false"]. Так правка галочки доходит до сервера
+/// и без JS — пока остров пререндерен, а WASM ещё не загрузился.
+/// Отключённый checkbox не постится, поэтому тогда hidden несёт текущее значение, а не false.
+/// </para>
+/// <para>
+/// Статик-безопасен: в статическом SSR обработчик @onchange не рендерится, а пара checkbox+hidden
+/// постится нативно, поэтому контрол пригоден для статических форм (в т.ч. внутри <see cref="JoinEditForm"/> Static).
+/// Для постинга нужно имя поля: явный <see cref="Name"/> или <see cref="ValueExpression"/> (<c>@bind-Value</c> задаёт
+/// его сам; в <see cref="JoinEditForm"/> Static имя — полный путь, <c>Input.RulesApproved</c>).
+/// </para>
+/// </remarks>
+public partial class JoinCheckbox
+{
+    [CascadingParameter]
+    private EditContext? EditContext { get; set; }
+
+    /// <summary>
+    /// Отмечена ли галочка. Изменение снаружи отражается в галочке; если родитель перерисовался с прежним
+    /// значением, выбор пользователя не сбрасывается.
+    /// </summary>
+    [Parameter]
+    public bool Value { get; set; }
+
+    /// <summary>Вызывается с новым значением, когда пользователь отмечает или снимает галочку.</summary>
+    [Parameter]
+    public EventCallback<bool> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Выражение привязки (задаётся <c>@bind-Value</c>). Из него берутся имя поля формы и поле
+    /// для <see cref="Microsoft.AspNetCore.Components.Forms.EditContext"/>. Без него компонент работает, но не
+    /// уведомляет <c>EditContext</c> об изменении и без явного <see cref="Name"/> не постится.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<bool>>? ValueExpression { get; set; }
+
+    /// <summary>
+    /// Имя поля формы. Если задано — побеждает имя из <see cref="ValueExpression"/> и префикс формы
+    /// (<see cref="JoinEditForm"/>); иначе имя выводится из <see cref="ValueExpression"/>.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Атрибуты видимого чекбокса. Переданный <c>class</c> дописывается к <c>join-checkbox</c>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    [CascadingParameter]
+    private FormRowLabelTarget? LabelTarget { get; set; }
+
+    /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
+    [CascadingParameter]
+    private InputNameScope? NameScope { get; set; }
+
+    private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
+
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-checkbox {extra}"
+            : "join-checkbox";
+
+    private FieldIdentifier fieldIdentifier;
+
+    private bool internalValue;
+
+    /// <summary>Значение <see cref="Value"/> при прошлой установке параметров: с ним сравниваем, менял ли его родитель.</summary>
+    private bool? lastValue;
+
+    private string? inputId;
+
+    /// <summary>
+    /// Blazor не выводит атрибут со значением false/null, так что disabled="@false" чекбокс не отключает.
+    /// </summary>
+    private bool IsDisabled
+        => AdditionalAttributes?.TryGetValue("disabled", out var disabled) == true && disabled is not (null or false);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // Перезаписываем только если родитель поменял Value: при перерисовке с прежним значением
+        // (односторонний Value без ValueChanged) выбор пользователя не теряется.
+        if (lastValue != Value)
+        {
+            internalValue = Value;
+            lastValue = Value;
+        }
+        if (ValueExpression is not null)
+        {
+            fieldIdentifier = FieldIdentifier.Create(ValueExpression);
+        }
+        inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
+    }
+
+    private async Task UpdateValue(ChangeEventArgs eventArgs)
+    {
+        internalValue = eventArgs.Value is bool isChecked ? isChecked : !internalValue;
+        await ValueChanged.InvokeAsync(internalValue);
+        if (ValueExpression is not null)
+        {
+            EditContext?.NotifyFieldChanged(fieldIdentifier);
+        }
+    }
+}

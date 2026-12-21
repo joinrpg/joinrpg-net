@@ -27,10 +27,10 @@
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
                 <FormRowFor For="@(() => Model.WarnOnOverPayment)">
-                    <CheckboxInput @bind-Value="Model.WarnOnOverPayment" />
+                    <JoinCheckbox @bind-Value="Model.WarnOnOverPayment" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.PreferentialFeeEnabled)">
-                    <CheckboxInput @bind-Value="Model.PreferentialFeeEnabled" />
+                    <JoinCheckbox @bind-Value="Model.PreferentialFeeEnabled" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.PreferentialFeeConditions)">
                     <JoinMarkdownTextArea @bind-Value="Model.PreferentialFeeConditions" Rows="4" />

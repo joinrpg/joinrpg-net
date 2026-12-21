@@ -134,7 +134,7 @@ public class JoinEditFormTest
             .Add(x => x.FormName, "login")
             .Add(x => x.Static, true)
             .Add(x => x.EditContext, new EditContext(Input))
-            .AddChildContent<CheckboxInput>(f => f
+            .AddChildContent<JoinCheckbox>(f => f
                 .Add(x => x.Value, Input.Flag)
                 .Add(x => x.ValueChanged, _ => { })
                 .Add(x => x.ValueExpression, () => Input.Flag)));

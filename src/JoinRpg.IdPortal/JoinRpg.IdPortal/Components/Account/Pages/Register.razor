@@ -47,7 +47,7 @@
                     <JoinPasswordInput @bind-Value="Input.ConfirmPassword" Purpose="PasswordPurpose.New" />
                 </FormRowFor>
                 <FormRowFor For="() => Input.RulesApproved">
-                    <CheckboxInput @bind-Value="Input.RulesApproved" />
+                    <JoinCheckbox @bind-Value="Input.RulesApproved" />
                 </FormRowFor>
                 @if (isRecaptchaConfigured)
                 {

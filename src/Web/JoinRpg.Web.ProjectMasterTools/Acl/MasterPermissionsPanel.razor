@@ -13,8 +13,7 @@
     <Header>Права доступа</Header>
     <Body>
         <JoinEditForm FormName="MasterPermissions" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
-            @* @key: после сохранения модель перечитывается, а CheckboxInput берёт значение только при создании. *@
-            <MasterPermissionFields @key="Model" Permissions="Model.Permissions" />
+            <MasterPermissionFields Permissions="Model.Permissions" />
 
             <FormRow>
                 @if (Model.IsFormerMaster)

@@ -30,13 +30,13 @@
                и текст потеряется (ADR026 §3) — поэтому галочка отмечена и не снимается.
                Отключённый чекбокс не постится, значение несёт его скрытое поле. *@
             <FormRow Label="Только другим мастерам" FieldName="HideFromUser" Description="Ответ на скрытый от игрока комментарий тоже скрыт">
-                <CheckboxInput Value="true" ValueExpression="() => HideFromUser" disabled="@true" />
+                <JoinCheckbox Value="true" ValueExpression="() => HideFromUser" disabled="@true" />
             </FormRow>
         }
         else
         {
             <FormRow Label="Только другим мастерам" FieldName="HideFromUser">
-                <CheckboxInput Value="false" ValueExpression="() => HideFromUser" />
+                <JoinCheckbox Value="false" ValueExpression="() => HideFromUser" />
             </FormRow>
         }
     }

@@ -9,7 +9,7 @@ public static class HtmlFormHelpers
     /// Extracts input fields that the browser would post (including hidden Blazor SSR handler fields and antiforgery token).
     /// Optionally filters by form name attribute or first found form.
     /// Как браузер, пропускает disabled и неотмеченные checkbox/radio. Повторы имени, в отличие от браузера,
-    /// схлопывает в первое значение — так биндит MVC (на этом держится <c>CheckboxInput</c>: checkbox перед hidden).
+    /// схлопывает в первое значение — так биндит MVC (на этом держится <c>JoinCheckbox</c>: checkbox перед hidden).
     /// Как маппер форм Blazor SSR обходится с повторами, хелпер не воспроизводит.
     /// </summary>
     public static Dictionary<string, string?> GetFormFields(this HtmlDocument doc, string? formSelector = null)

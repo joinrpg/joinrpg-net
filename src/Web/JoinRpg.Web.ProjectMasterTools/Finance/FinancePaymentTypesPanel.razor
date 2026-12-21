@@ -107,7 +107,7 @@
                     <JoinTextInput @bind-Value="editPaymentType.Name" Immediate="true" />
                 </FormRowFor>
                 <FormRowFor For="@(() => editPaymentType.IsDefault)">
-                    <CheckboxInput @bind-Value="editPaymentType.IsDefault" />
+                    <JoinCheckbox @bind-Value="editPaymentType.IsDefault" />
                 </FormRowFor>
             }
             <FormRowFor For="@(() => editPaymentType.PaymentLink)">
