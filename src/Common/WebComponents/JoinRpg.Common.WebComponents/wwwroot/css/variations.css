@@ -11,7 +11,8 @@
  * panel-heading-color. Фасет text — цветной текст на обычном фоне (.text-* в Bootstrap 3):
  * цвет иконок, сообщения об ошибках.
  *
- * В конце — общие цвета вне вариаций (подсветка скрытых от игроков объектов).
+ * В конце — общие цвета вне вариаций: подсветка скрытых от игроков объектов, ссылки,
+ * светлые рамки-разделители и фон наведения.
  */
 :root {
   --join-variation-default-color: #333;
@@ -207,4 +208,13 @@
   --join-menu-item-color: #333;
   --join-menu-item-hover-color: #262626;
   --join-menu-item-hover-bg: #f5f5f5;
+
+  /* Ссылка — a и a:hover в Bootstrap 3.4.0: обычный цвет совпадает с текстом primary. */
+  --join-link-color: var(--join-variation-primary-text);
+  --join-link-hover-color: #23527c;
+
+  /* Светлая рамка-разделитель (ячейки переключателя страниц, таблицы) и фон наведения на
+     нейтральном фоне — .pagination и .table в Bootstrap 3.4.0. */
+  --join-border-subtle: #ddd;
+  --join-hover-bg: #eee;
 }

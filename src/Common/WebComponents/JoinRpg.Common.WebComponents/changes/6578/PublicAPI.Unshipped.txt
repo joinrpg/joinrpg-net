@@ -1,0 +1,5 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinPager.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPager.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPager.PageHref.get -> System.Func<int, string!>!
+JoinRpg.Common.WebComponents.JoinPager.PageHref.set -> void
