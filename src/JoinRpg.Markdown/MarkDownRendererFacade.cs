@@ -43,13 +43,13 @@ public static class MarkDownRendererFacade
     /// Превращает Markdown в HTML для Telegram.
     /// </summary>
     /// <remarks>
-    /// Telegram не понимает блочные теги, и санитайзер выкидывает &lt;p&gt; (см. <see cref="HtmlSanitizers"/>).
-    /// Поэтому абзацы приходится разделять пустой строкой вручную, иначе весь текст слипается в одну простыню.
+    /// Блочные теги (абзацы, списки) остаются как есть: перед отправкой результат проходит через
+    /// ITelegramHtmlPreparer, который сам превращает их в пустые строки и маркеры пунктов.
     /// </remarks>
     public static TelegramHtmlString ToTelegramHtmlString(
         this MarkdownString? markdownString,
         ILinkRenderer? renderer = null)
-        => new(markdownString.ToHtmlString(renderer).Value.Replace("</p>", "</p>\n").TrimEnd());
+        => new(markdownString.ToHtmlString(renderer).Value.TrimEnd());
 
     /// <summary>
     /// Превращает Markdown в MarkupString, который можно вывести без дополнительного Escape HTML

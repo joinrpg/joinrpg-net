@@ -32,7 +32,7 @@ public class TelegramHtmlSanitizerParityTest
 
         var actual = new TelegramHtmlPreparer().Prepare(html).Contents;
 
-        actual.ShouldBe("one\ntwo");
+        actual.ShouldBe("one\n\ntwo");
     }
 
     [Fact]

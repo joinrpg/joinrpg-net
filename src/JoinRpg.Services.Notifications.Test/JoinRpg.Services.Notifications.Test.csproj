@@ -19,6 +19,7 @@
     <ProjectReference Include="..\JoinRpg.Services.Interfaces\JoinRpg.Services.Interfaces.csproj" />
     <ProjectReference Include="..\JoinRpg.DataModel.Mocks\JoinRpg.DataModel.Mocks.csproj" />
     <ProjectReference Include="..\Common\WebInfrastructure\JoinRpg.Common.WebInfrastructure\JoinRpg.Common.WebInfrastructure.csproj" />
+    <ProjectReference Include="..\Common\JoinRpg.Common.Telegram\JoinRpg.Common.Telegram.csproj" />
   </ItemGroup>
 
   <ItemGroup>

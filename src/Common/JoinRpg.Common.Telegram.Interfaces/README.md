@@ -84,7 +84,9 @@ OpenTelemetry-регистраций без зависимости от реал
 
 `ITelegramHtmlPreparer.Prepare(string html)` принимает уже полностью собранный HTML и возвращает
 `TelegramHtmlString`. Реализация очищает разметку по Telegram allowlist и безопасно сокращает
-видимый текст до 4096 символов в UTF-16 code units, как считает Telegram. Вызов явный:
+видимый текст до 4096 символов в UTF-16 code units, как считает Telegram. Блочные теги она
+заменяет текстом: абзацы и списки отделяет пустой строкой, пункты списков получают маркер «• »
+или номер, `<br>` становится переносом (подробнее — README `JoinRpg.Common.Telegram`). Вызов явный:
 `SendAsync` не санитизирует и не обрезает текст.
 Preparer не обрабатывает PlainText и MarkdownV2.
 

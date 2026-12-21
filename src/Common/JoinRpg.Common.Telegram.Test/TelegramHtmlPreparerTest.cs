@@ -14,7 +14,7 @@ public class TelegramHtmlPreparerTest
     {
         var result = Prepare("<p>Добрый день!</p>\n<p>Тест</p>");
 
-        result.Contents.ShouldBe("Добрый день!\nТест");
+        result.Contents.ShouldBe("Добрый день!\n\nТест");
     }
 
     [Fact]
@@ -22,7 +22,7 @@ public class TelegramHtmlPreparerTest
     {
         var result = Prepare("<div>one<br>two</div><ul><li>three</li><li>four</li></ul><p>five</p>");
 
-        result.Contents.ShouldBe("one\ntwo\nthree\nfour\nfive");
+        result.Contents.ShouldBe("one\ntwo\n\n• three\n• four\n\nfive");
     }
 
     [Fact]
@@ -30,7 +30,92 @@ public class TelegramHtmlPreparerTest
     {
         var result = Prepare("<blockquote>quote</blockquote><pre>code</pre>");
 
-        result.Contents.ShouldBe("<blockquote>quote</blockquote>\n<pre>code</pre>");
+        result.Contents.ShouldBe("<blockquote>quote</blockquote>\n\n<pre>code</pre>");
+    }
+
+    [Fact]
+    public void Prepare_WithMarkdigParagraphsAndLists_AddsMarkersAndEmptyLines()
+    {
+        // Markdig: "Абзац\n\n- один\n- два\n\n1. три"
+        var result = Prepare("<p>Абзац</p>\n<ul>\n<li>один</li>\n<li>два</li>\n</ul>\n<ol>\n<li>три</li>\n</ol>\n");
+
+        result.Contents.ShouldBe("Абзац\n\n• один\n• два\n\n1. три");
+    }
+
+    [Fact]
+    public void Prepare_WithOrderedListStart_NumbersFromStart()
+    {
+        var result = Prepare("<ol start=\"3\">\n<li>три</li>\n<li>четыре</li>\n</ol>\n");
+
+        result.Contents.ShouldBe("3. три\n4. четыре");
+    }
+
+    [Fact]
+    public void Prepare_WithNestedLists_MarksEveryLevelWithoutEmptyLines()
+    {
+        var result = Prepare(
+            "<ul>\n<li>a\n<ol>\n<li>b</li>\n<li>c</li>\n</ol>\n</li>\n<li>d</li>\n</ul>\n<p>после</p>\n");
+
+        result.Contents.ShouldBe("• a\n1. b\n2. c\n• d\n\nпосле");
+    }
+
+    [Fact]
+    public void Prepare_WithLooseList_PutsMarkerBeforeItemText()
+    {
+        // Markdig кладёт текст пунктов «рыхлого» списка в <p>.
+        var result = Prepare("<ul>\n<li>\n<p>один</p>\n</li>\n<li>\n<p>два</p>\n</li>\n</ul>\n<p>после</p>\n");
+
+        result.Contents.ShouldBe("• один\n• два\n\nпосле");
+    }
+
+    [Fact]
+    public void Prepare_WithMarkdigHardBreak_DoesNotDoubleNewline()
+    {
+        var result = Prepare("<p>строка<br />\nперенос</p>\n");
+
+        result.Contents.ShouldBe("строка\nперенос");
+    }
+
+    [Fact]
+    public void Prepare_WithMarkdigCodeBlock_KeepsNewlinesInsidePre()
+    {
+        var result = Prepare("<p>код:</p>\n<pre><code>one\n\n\n\ntwo\n</code></pre>\n<p>после</p>\n");
+
+        result.Contents.ShouldBe("код:\n\n<pre><code>one\n\n\n\ntwo\n</code></pre>\n\nпосле");
+    }
+
+    [Fact]
+    public void Prepare_WithItemStartingWithNestedList_DoesNotAddEmptyMarker()
+    {
+        var result = Prepare("<ul><li><ul><li>x</li></ul></li><li>y</li></ul>");
+
+        result.Contents.ShouldBe("• x\n• y");
+    }
+
+    [Fact]
+    public void Prepare_WithBreakAtEndOfInlineElement_DoesNotDoubleNewline()
+    {
+        var result = Prepare("<p><strong>a<br></strong>\nb</p>");
+
+        result.Contents.ShouldBe("<strong>a</strong>\nb");
+    }
+
+    [Theory]
+    [InlineData("<p></p><p>a</p>")]
+    [InlineData("<h1>Заголовок</h1>\n<p>a</p>")]
+    public void Prepare_WithRemovedLeadingBlock_DoesNotStartWithNewlines(string html)
+    {
+        var result = Prepare(html);
+
+        result.Contents.ShouldBe("a");
+    }
+
+    [Fact]
+    public void Prepare_WithManyEmptyLines_CollapsesToOneEmptyLine()
+    {
+        var result = Prepare("one\n\n\n\ntwo<br><br><br>three");
+
+        result.Contents.ShouldBe("one\n\ntwo\n\nthree");
     }
 
     [Fact]
