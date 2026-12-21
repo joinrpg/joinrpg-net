@@ -1,5 +1,5 @@
 // Подсказки компонента Tooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
-// (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и TypedDropdownButton.razor) и списков
+// (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
 // TypedSelector.razor по клику мимо и по Esc, поиск в статических TypedSelector.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
@@ -239,7 +239,7 @@ document.addEventListener('click', event => {
     }
 });
 
-// Меню (JoinDropdownButton.razor и его обёртки JoinDotsMenu.razor и TypedDropdownButton.razor) и
+// Меню (JoinDropdownButton.razor и его обёртки JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и
 // выпадающие списки TypedSelector.razor: открывает и закрывает их браузер (<details>), а здесь —
 // только закрытие по клику мимо и по Esc, как привыкли у выпадающих меню.
 // Открытое меню одно: клик по другому закрывает прежнее. Атрибут open Blazor не рендерит,
@@ -260,7 +260,10 @@ document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : null;
     // Клик по пункту меню тоже закрывает меню: пункт может и не уводить со страницы (скачивание, новая вкладка).
     // У списка клик внутри панели не закрывает: в нём ищут и отмечают несколько пунктов.
-    const keepOpen = target?.closest('.join-dropdown__menu a, .join-dropdown__menu button') ? null : target?.closest(POPUP_SELECTOR);
+    // Отключённый пункт (aria-disabled) ничего не делает — и меню не закрывает.
+    const keepOpen = target?.closest('.join-dropdown__menu a:not([aria-disabled="true"]), .join-dropdown__menu button')
+        ? null
+        : target?.closest(POPUP_SELECTOR);
     closePopups(keepOpen ?? null);
 });
 document.addEventListener('keydown', event => {

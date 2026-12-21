@@ -198,10 +198,10 @@
             background-color: #f5f5f5;
         }
 
-/* Отключённый пункт (TypedDropdownButton) — как .dropdown-menu > .disabled > a в Bootstrap 3.4.0 */
-    .join-dropdown__menu ::deep > li.disabled > a,
-    .join-dropdown__menu ::deep > li.disabled > a:hover,
-    .join-dropdown__menu ::deep > li.disabled > a:focus {
+/* Отключённый пункт (JoinTypedDropdownButton: ссылка без href) — как .dropdown-menu > .disabled > a в Bootstrap 3.4.0 */
+    .join-dropdown__menu ::deep > li > a[aria-disabled="true"],
+    .join-dropdown__menu ::deep > li > a[aria-disabled="true"]:hover,
+    .join-dropdown__menu ::deep > li > a[aria-disabled="true"]:focus {
         color: #777;
         background-color: transparent;
         cursor: not-allowed;

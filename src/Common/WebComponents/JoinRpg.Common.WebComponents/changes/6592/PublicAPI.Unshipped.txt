@@ -1,0 +1,51 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.AutoConfirm.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.AutoConfirm.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.AutoConfirmMessage.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.AutoConfirmMessage.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Items.get -> TItem[]?
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Items.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Label.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Label.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.OnClick.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Size.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Style.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.Style.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.ToLink.get -> System.Func<TItem, string!>?
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.ToLink.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.ToListItem.get -> System.Func<TItem, JoinRpg.Common.WebComponents.TypedSelectListItem<TKey>!>!
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.ToListItem.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.TypedDropdownButton() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.TypedDropdownButton<TKey, TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AlignRight.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AlignRight.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AutoConfirm.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AutoConfirm.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AutoConfirmMessage.get -> string?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AutoConfirmMessage.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Items.get -> TItem[]?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Items.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.JoinTypedDropdownButton() -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Label.get -> string!
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Label.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.OnClick.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Size.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Split.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Split.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Title.get -> string?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Title.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.ToLink.get -> System.Func<TItem, string!>?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.ToLink.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.ToListItem.get -> System.Func<TItem, JoinRpg.Common.WebComponents.TypedSelectListItem<TKey>!>!
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.ToListItem.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Variation.set -> void
+override JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

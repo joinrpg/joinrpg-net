@@ -65,16 +65,16 @@
     </JoinDotsMenu>
 </div>
 
-<h3>TypedDropdownButton</h3>
+<h3>JoinTypedDropdownButton</h3>
 <p>
     Выпадающее меню из списка объектов: пункт строит <code>ToListItem</code>, клик отдаёт объект в
     <code>OnClick</code> (или пункты — ссылки через <code>ToLink</code>). Отключённый пункт не кликается.
 </p>
-<TypedDropdownButton TKey="int" TItem="DemoPlot"
-                     Label="Добавить в сюжет"
-                     Items="plots"
-                     ToListItem="@(p => TypedSelectList.CreateItem(p.Id, p.Name, Disabled: p.Closed))"
-                     OnClick="@(p => chosenPlot = p.Name)" />
+<JoinTypedDropdownButton TKey="int" TItem="DemoPlot"
+                         Label="Добавить в сюжет"
+                         Items="plots"
+                         ToListItem="@(p => TypedSelectList.CreateItem(p.Id, p.Name, Disabled: p.Closed))"
+                         OnClick="@(p => chosenPlot = p.Name)" />
 @if (chosenPlot is not null)
 {
     <p>Выбран сюжет «@chosenPlot».</p>

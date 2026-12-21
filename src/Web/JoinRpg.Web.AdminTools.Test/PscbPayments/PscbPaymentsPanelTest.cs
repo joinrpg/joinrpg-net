@@ -61,7 +61,7 @@ public class PscbPaymentsPanelTest : BunitContext
         => cut.FindAll("button").Single(b => b.TextContent.Contains(text) && b.Closest("dialog") is null);
 
     /// <summary>
-    /// Нажимает кнопку в диалоге подтверждения и закрывает его — как в TypedDropdownButtonTest.
+    /// Нажимает кнопку в диалоге подтверждения и закрывает его — как в JoinTypedDropdownButtonTest.
     /// Кнопка подтверждения носит ту же подпись, что и вызвавшая диалог кнопка.
     /// </summary>
     private async Task AnswerConfirmationAsync(IRenderedComponent<PscbPaymentsPanel> cut, string buttonText)
