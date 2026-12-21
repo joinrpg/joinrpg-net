@@ -7,7 +7,7 @@
 @{
     var versionInfo = JoinRpg.Common.WebInfrastructure.AppVersionInfo.Current;
 }
-<component type="typeof(VersionPanel)" render-mode="Static"
+<component type="typeof(JoinVersionPanel)" render-mode="Static"
            param-Version="versionInfo.Version" param-CommitSha="versionInfo.CommitSha" param-CommitUrl="versionInfo.CommitUrl" />
 <p>Заблокировано проектов после DRP: @Model.BlockedProjects из @JoinRpg.Portal.Pages.Admin.IndexModel.DrpInitiallyBlockedProjects</p>
 <ul>

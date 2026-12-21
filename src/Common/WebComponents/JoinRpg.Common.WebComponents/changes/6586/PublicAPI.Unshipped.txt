@@ -1,0 +1,21 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.CommitSha.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.CommitSha.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.CommitUrl.get -> System.Uri?
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.CommitUrl.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.Version.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.Version.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.VersionPanel.VersionPanel() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.VersionPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinVersionPanel
+JoinRpg.Common.WebComponents.JoinVersionPanel.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinVersionPanel.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinVersionPanel.CommitSha.get -> string?
+JoinRpg.Common.WebComponents.JoinVersionPanel.CommitSha.set -> void
+JoinRpg.Common.WebComponents.JoinVersionPanel.CommitUrl.get -> System.Uri?
+JoinRpg.Common.WebComponents.JoinVersionPanel.CommitUrl.set -> void
+JoinRpg.Common.WebComponents.JoinVersionPanel.JoinVersionPanel() -> void
+JoinRpg.Common.WebComponents.JoinVersionPanel.Version.get -> string!
+JoinRpg.Common.WebComponents.JoinVersionPanel.Version.set -> void
+~override JoinRpg.Common.WebComponents.JoinVersionPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
