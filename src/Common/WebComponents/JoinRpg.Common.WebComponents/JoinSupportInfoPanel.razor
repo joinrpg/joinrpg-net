@@ -1,0 +1,87 @@
+@*
+    Блок «Данные для техподдержки» на странице ошибки. Данные собирает сервер
+    (ErrorSupportInfo в JoinRpg.Common.WebInfrastructure), компонент только показывает.
+    Отличие от JoinVersionPanel: здесь данные конкретного запроса для поиска в логах, без ссылки на коммит.
+
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<JoinPanel @attributes="AdditionalAttributes" Variation="VariationStyleEnum.Warning">
+    <Header><b>Данные для техподдержки</b></Header>
+    <ChildContent>
+        @* Подписи ActivityId, RequestId, Referer, Podname — не по-русски намеренно (исключение из стандарта 23,
+           решение в #6468): это имена полей в логах, по ним техподдержка ищет запрос. *@
+        @if (ActivityId is not null)
+        {
+            <p><b>ActivityId</b>: @ActivityId</p>
+        }
+
+        <p><b>RequestId</b>: "@RequestId"</p>
+
+        @if (!string.IsNullOrWhiteSpace(Path))
+        {
+            <p><b>Путь</b>: <a href="@Path">@Path</a></p>
+        }
+
+        @if (Referer is not null)
+        {
+            <p><b>Referer</b>: <a href="@Referer">@Referer</a></p>
+        }
+
+        <p><b>Podname</b>: @PodName</p>
+
+        <p>
+            <b>Версия</b>: @Version
+            @if (CommitSha is not null)
+            {
+                @* Пробел перед скобкой — выражением: Blazor вырезает пробелы вокруг @if.
+                   Без ссылки на GitHub: ссылка на коммит есть только в админке (JoinVersionPanel). *@
+                @(" ")<text>(коммит @CommitSha)</text>
+            }
+        </p>
+    </ChildContent>
+    <Footer><i>Пожалуйста, присылайте данные текстом, а не скриншотом</i></Footer>
+</JoinPanel>
+
+@code {
+    /// <summary>
+    /// Идентификатор активности (<c>Activity.Id</c>, формат W3C traceparent); не задан — строка не выводится.
+    /// </summary>
+    [Parameter] public string? ActivityId { get; set; }
+
+    /// <summary>
+    /// Идентификатор запроса ASP.NET Core — по нему ищется запрос в логах.
+    /// </summary>
+    [Parameter, EditorRequired] public string RequestId { get; set; } = null!;
+
+    /// <summary>
+    /// Адрес, на котором произошла ошибка; пустой — строка не выводится.
+    /// </summary>
+    [Parameter] public string? Path { get; set; }
+
+    /// <summary>
+    /// Адрес страницы, с которой пришёл пользователь; не задан — строка не выводится.
+    /// </summary>
+    [Parameter] public Uri? Referer { get; set; }
+
+    /// <summary>
+    /// Имя хоста; в Kubernetes это имя пода — по нему ищутся логи конкретной реплики.
+    /// </summary>
+    [Parameter, EditorRequired] public string PodName { get; set; } = null!;
+
+    /// <summary>
+    /// Версия приложения.
+    /// </summary>
+    [Parameter, EditorRequired] public string Version { get; set; } = null!;
+
+    /// <summary>
+    /// Коммит сборки; выводится текстом рядом с версией, без ссылки. Не задан — не выводится.
+    /// </summary>
+    [Parameter] public string? CommitSha { get; set; }
+
+    /// <summary>
+    /// Атрибуты, выводимые на корень панели (например, <c>id</c>); <c>class</c> дописывается к собственным.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

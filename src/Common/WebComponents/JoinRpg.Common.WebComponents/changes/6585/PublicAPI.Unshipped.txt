@@ -1,0 +1,35 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.ActivityId.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.ActivityId.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.CommitSha.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.CommitSha.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.Path.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.Path.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.PodName.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.PodName.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.Referer.get -> System.Uri?
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.Referer.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.RequestId.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.RequestId.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.Version.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.SupportInfoPanel.Version.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.SupportInfoPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.ActivityId.get -> string?
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.ActivityId.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.CommitSha.get -> string?
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.CommitSha.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.JoinSupportInfoPanel() -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.Path.get -> string?
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.Path.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.PodName.get -> string!
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.PodName.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.Referer.get -> System.Uri?
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.Referer.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.RequestId.get -> string!
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.RequestId.set -> void
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.Version.get -> string!
+JoinRpg.Common.WebComponents.JoinSupportInfoPanel.Version.set -> void
+~override JoinRpg.Common.WebComponents.JoinSupportInfoPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
