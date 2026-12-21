@@ -1,0 +1,28 @@
+@*
+    Бейдж региона КогдаИгры: короткое имя («СПб»), полное имя — в подсказке. Это JoinBadge с
+    текстом из RegionDisplay; для произвольного текста — сам JoinBadge.
+
+    Режим: статический.
+*@
+<JoinBadge @attributes="AdditionalAttributes" Text="@Region.GetShortName()" Title="@Region.GetName()" Variation="@(Variation ?? VariationStyleEnum.Info)" Size="@Size" />
+
+@code {
+    /// <summary>Регион, который показывает бейдж.</summary>
+    [Parameter, EditorRequired]
+    public Region Region { get; set; }
+
+    /// <summary>
+    /// Цветовой вариант бейджа. <see langword="null"/> — вид бейджа региона по умолчанию
+    /// (<see cref="VariationStyleEnum.Info"/>); серый бейдж — <see cref="VariationStyleEnum.None"/>.
+    /// </summary>
+    [Parameter]
+    public VariationStyleEnum? Variation { get; set; }
+
+    /// <summary>Размер бейджа; <see langword="null"/> — размер по умолчанию.</summary>
+    [Parameter]
+    public SizeStyleEnum? Size { get; set; }
+
+    /// <summary>Прочие атрибуты бейджа (<c>id</c>, <c>data-*</c>, <c>aria-*</c>) — выводятся на его корневой элемент.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
