@@ -25,19 +25,19 @@
         <JoinCheckbox @bind-Value="_model.PublicMode" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.ContactsColumn)">
-        <EnumRadioButtonGroup @bind-SelectedValue="_model.ContactsColumn" />
+        <JoinEnumRadioGroup @bind-Value="_model.ContactsColumn" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.PlayerAvatar)">
-        <EnumRadioButtonGroup @bind-SelectedValue="_model.PlayerAvatar" />
+        <JoinEnumRadioGroup @bind-Value="_model.PlayerAvatar" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.GroupsColumn)">
-        <EnumRadioButtonGroup @bind-SelectedValue="_model.GroupsColumn" />
+        <JoinEnumRadioGroup @bind-Value="_model.GroupsColumn" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.GroupsViewMode)">
-        <EnumRadioButtonGroup @bind-SelectedValue="_model.GroupsViewMode" />
+        <JoinEnumRadioGroup @bind-Value="_model.GroupsViewMode" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.ShowRolesFilter)">
-        <EnumRadioButtonGroup @bind-SelectedValue="_model.ShowRolesFilter" />
+        <JoinEnumRadioGroup @bind-Value="_model.ShowRolesFilter" />
     </FormRowFor>
     <FormRowFor For="@(() => _model.Fields)">
         <FieldSelector ProjectId="@ProjectId"

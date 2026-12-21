@@ -1,0 +1,37 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.EditContext.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.EnumRadioButtonGroup() -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.Name.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.SelectedValue.get -> TValue
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.SelectedValue.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.SelectedValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.SelectedValueChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.SelectedValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>?
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.SelectedValueExpression.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.Values.get -> System.Collections.Generic.IReadOnlyCollection<TValue>?
+*REMOVED*JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.Values.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.OnInitialized() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.EnumRadioButtonGroup<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Items.get -> System.Collections.Generic.IReadOnlyCollection<TValue>?
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Items.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.JoinEnumRadioGroup() -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Name.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Value.get -> TValue
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Value.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>?
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueExpression.set -> void
+override JoinRpg.Common.WebComponents.FormRow.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

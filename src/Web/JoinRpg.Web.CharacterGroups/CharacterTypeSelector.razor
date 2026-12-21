@@ -1,12 +1,12 @@
 @using JoinRpg.DomainTypes.Characters
 <FormRow Label="Видимость">
-  <EnumRadioButtonGroup @bind-SelectedValue="@characterVisibility" Name="@(Name + ".CharacterVisibility")" />
+  <JoinEnumRadioGroup @bind-Value="@characterVisibility" Name="@(Name + ".CharacterVisibility")" />
 </FormRow>
 
 <FormRow Label="Тип Персонажа">
   @if (!EditTypeDisabled)
   {
-      <EnumRadioButtonGroup @bind-SelectedValue="@characterType" Name="@(Name + ".CharacterType")" />
+      <JoinEnumRadioGroup @bind-Value="@characterType" Name="@(Name + ".CharacterType")" />
   }
   else
   {

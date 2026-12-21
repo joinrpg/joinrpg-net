@@ -1,0 +1,22 @@
+@typeparam TValue where TValue : struct, Enum
+<div @attributes="AdditionalAttributes" class="@RootClass" role="radiogroup" aria-labelledby="@(labelId ?? AdditionalAttributes?.GetValueOrDefault("aria-labelledby"))">
+    @foreach (var enumValue in Items ?? Enum.GetValues<TValue>())
+    {
+        <div class="join-enum-radio-group__item">
+            <label class="join-enum-radio-group__label">
+                <input class="join-enum-radio-group__input" type="radio" name="@EffectiveName" value="@enumValue"
+                       checked="@(enumValue.Equals(Value))" disabled="@Disabled" @onchange="UpdateSelected" />
+                &nbsp;@enumValue.GetDisplayName()
+            </label>
+            @if (enumValue.GetDescription() is string description)
+            {
+                <JoinDescription>@description</JoinDescription>
+            }
+        </div>
+    }
+    @if (Disabled)
+    {
+        @* Отключённая радиокнопка не постится — выбранное значение несёт скрытое поле. *@
+        <input type="hidden" name="@EffectiveName" value="@Value" />
+    }
+</div>

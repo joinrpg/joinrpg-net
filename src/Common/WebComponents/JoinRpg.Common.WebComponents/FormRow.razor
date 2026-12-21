@@ -43,4 +43,7 @@
     private FormRowLabelTarget labelTarget = null!;
 
     protected override void OnInitialized() => labelTarget = new FormRowLabelTarget(FieldName, StateHasChanged);
+
+    // Группа радиокнопок ссылается на подпись через aria-labelledby — без подписи ссылаться не на что.
+    protected override void OnParametersSet() => labelTarget.HasLabel = !string.IsNullOrEmpty(Label);
 }

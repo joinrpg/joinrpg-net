@@ -45,21 +45,21 @@
                 <JoinCheckbox @bind-Value="Model.RulesApproved" />
             </FormRowFor>
             <FormRowFor For="@(() => Model.ProjectType)">
-                <EnumRadioButtonGroup @bind-SelectedValue="Model.ProjectType"/>
+                <JoinEnumRadioGroup @bind-Value="Model.ProjectType"/>
                 <JoinAlert Variation="VariationStyleEnum.Info">Все настройки можно будет изменить после создания проекта.</JoinAlert>
             </FormRowFor>
             <FormRowFor For="@(() => Model.CopyFromProjectId)" hidden="@(Model.ProjectType != ProjectTypeViewModel.CopyFromAnother)">
                 <ProjectSelector @bind-ProjectId="Model.CopyFromProjectId" Criteria="ProjectSelectionCriteria.ForCloning" />
             </FormRowFor>
             <FormRowFor For="@(() => Model.CopySettings)" hidden="@(Model.ProjectType != ProjectTypeViewModel.CopyFromAnother)">
-                <EnumRadioButtonGroup @bind-SelectedValue="Model.CopySettings" />
+                <JoinEnumRadioGroup @bind-Value="Model.CopySettings" />
             </FormRowFor>
             @* При клонировании часовой пояс копируется из исходного проекта *@
             <FormRowFor For="@(() => Model.TimeZoneId)" hidden="@(Model.ProjectType == ProjectTypeViewModel.CopyFromAnother)">
                 <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
             </FormRowFor>
             <FormRowFor For="@(() => Model.KogdaIgraChoice)">
-                <EnumRadioButtonGroup @bind-SelectedValue="Model.KogdaIgraChoice" />
+                <JoinEnumRadioGroup @bind-Value="Model.KogdaIgraChoice" />
                 <JoinAlert Variation="VariationStyleEnum.Info"><a href="https://kogda-igra.ru/" target="_blank" rel="noopener">kogda-igra.ru</a> — календарь ролевых игр от нашей команды.</JoinAlert>
             </FormRowFor>
             <FormRowFor For="@(() => Model.KogdaIgraGameId)" hidden="@(Model.KogdaIgraChoice != KogdaIgraLinkChoiceViewModel.Linked)">

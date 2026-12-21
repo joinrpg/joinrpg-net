@@ -53,6 +53,30 @@ public sealed class FormRowLabelTarget
         return id;
     }
 
+    /// <summary>Выведена ли подпись: у строки без подписи элемента с <see cref="LabelId"/> нет.</summary>
+    internal bool HasLabel { get; set; }
+
+    /// <summary>
+    /// Забрать подпись для составного поля без одного контрола (группы радиокнопок): <c>&lt;label for&gt;</c>
+    /// указал бы только на одну радиокнопку, поэтому поле ссылается на подпись через <c>aria-labelledby</c>,
+    /// а у подписи <c>for</c> не появляется.
+    /// </summary>
+    /// <param name="field">Компонент поля: повторный вызов от него же при перерисовке возвращает тот же id.</param>
+    /// <returns>
+    /// <see cref="LabelId"/> для <c>aria-labelledby</c>; <c>null</c>, если подпись уже забрало другое поле строки
+    /// или подписи у строки нет.
+    /// </returns>
+    internal string? ClaimLabelledBy(object field)
+    {
+        if (owner is not null && !ReferenceEquals(owner, field))
+        {
+            return null;
+        }
+
+        owner = field;
+        return HasLabel ? LabelId : null;
+    }
+
     /// <summary>Достать явный <c>id</c> из атрибутов, собранных через <c>CaptureUnmatchedValues</c>.</summary>
     public static string? ExplicitId(IReadOnlyDictionary<string, object>? attributes)
         => attributes?.TryGetValue("id", out var id) == true ? id?.ToString() : null;
