@@ -7,13 +7,24 @@ namespace JoinRpg.Portal.Infrastructure.XApi;
 
 internal static class Swagger
 {
+    private const string ApiDescription = """
+    Публичный API сайта [JoinRPG](https://joinrpg.ru).
+
+    Документация и описание авторизации: [docs.joinrpg.ru/api](https://docs.joinrpg.ru/api/api-docs.html)
+    """;
+
     internal static IServiceCollection AddJoinXApiSwagger(this IServiceCollection services)
     {
         return services.AddOpenApi("v1", options =>
         {
             _ = options.AddDocumentTransformer((document, _, _) =>
             {
-                document.Info = new OpenApiInfo { Title = "My API", Version = "v1" };
+                document.Info = new OpenApiInfo
+                {
+                    Title = "JoinRpg x-api / x-game-api",
+                    Version = "v1",
+                    Description = ApiDescription
+                };
                 return Task.CompletedTask;
             })
             .AddDocumentTransformer(new JwtSecuritySchemeTransformer())
@@ -23,7 +34,7 @@ internal static class Swagger
     }
     internal static void ConfigureUI(SwaggerUIOptions c)
     {
-        c.SwaggerEndpoint("/openapi/v1.json", "My API V1");
+        c.SwaggerEndpoint("/openapi/v1.json", "JoinRpg x-api / x-game-api v1");
         c.ConfigObject.DeepLinking = true;
     }
 
