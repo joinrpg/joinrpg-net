@@ -10,6 +10,8 @@
  * белого текста кнопок и бейджей). Фасеты панелей: panel-border, panel-heading-bg,
  * panel-heading-color. Фасет text — цветной текст на обычном фоне (.text-* в Bootstrap 3):
  * цвет иконок, сообщения об ошибках.
+ *
+ * В конце — общие цвета вне вариаций (подсветка скрытых от игроков объектов).
  */
 :root {
   --join-variation-default-color: #333;
@@ -137,4 +139,8 @@
 
   /* Текст: .text-danger. */
   --join-variation-danger-text: #a94442;
+
+  /* Подсветка объекта, скрытого от игроков и видимого только мастерам: ссылка JoinUserLink
+     в режиме ShowAsPrivate, .world-object-hidden портала. */
+  --join-hidden-object-bg: #dfe4e6;
 }

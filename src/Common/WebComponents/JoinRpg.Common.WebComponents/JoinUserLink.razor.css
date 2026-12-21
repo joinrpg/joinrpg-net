@@ -1,0 +1,12 @@
+/* Имя пользователя не переносится посреди строки — иконка и имя остаются вместе. */
+.join-user-link {
+    white-space: nowrap;
+}
+
+/*
+ * Ссылка, видимая только мастерам (ViewMode.ShowAsPrivate), — подсветка фоном,
+ * тем же цветом, что и прочие скрытые от игроков объекты портала.
+ */
+.join-user-link--private {
+    background-color: var(--join-hidden-object-bg);
+}

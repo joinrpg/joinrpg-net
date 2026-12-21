@@ -34,7 +34,8 @@ else if (Player.ApplyStatus.IsSlot)
 }
 else if (Player.Link is { } link)
 {
-    <UserLink Model="link" ShowIcon="AvatarSize is null" />
+    @* Скрытый игрок: роль занята, а кем — не показываем. *@
+    <JoinUserLink Model="link" ShowIcon="AvatarSize is null" HiddenLabel="занято" />
 }
 else if (Row.ActiveClaimsCount > 0)
 {

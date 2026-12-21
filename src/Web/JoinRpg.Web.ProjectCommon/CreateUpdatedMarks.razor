@@ -4,7 +4,7 @@
         Создано: <EventTime Model="(DateTimeOffset)Model.CreatedAt" />
         @if (Model.CreatedBy is { } createdBy)
         {
-            <text>&nbsp;</text><UserLink Model="createdBy" />
+            <text>&nbsp;</text><JoinUserLink Model="createdBy" />
         }
         @if (Model.UpdatedAt != Model.CreatedAt)
         {
@@ -12,7 +12,7 @@
             <EventTime Model="(DateTimeOffset)Model.UpdatedAt" />
             @if (Model.UpdatedBy is { } updatedBy && Model.CreatedBy?.UserId != updatedBy.UserId)
             {
-                <text>&nbsp;</text><UserLink Model="updatedBy" />
+                <text>&nbsp;</text><JoinUserLink Model="updatedBy" />
             }
         }
     </span>

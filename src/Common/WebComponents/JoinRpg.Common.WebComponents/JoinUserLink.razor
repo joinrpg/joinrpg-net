@@ -1,0 +1,70 @@
+@*
+    Ссылка на профиль пользователя: иконка-человечек и имя. Только показывает пользователя —
+    указать пользователя в форме позволяет JoinUserLinkEditor; аватарка (JoinAvatar) выводится
+    отдельно, и рядом с ней иконку стоит убрать (ShowIcon="false").
+
+    Как показывать, решает Model.ViewMode: ссылкой, ссылкой с подсветкой «видно только мастерам»,
+    заглушкой без имени (HiddenLabel) или пояснением «пользователь удалён».
+
+    Режим: статический.
+*@
+@inject IUriLocator<UserLinkViewModel> userLinkLocator
+@switch (Model.ViewMode)
+{
+    case JoinRpg.Common.WebComponents.ViewMode.Show:
+    case JoinRpg.Common.WebComponents.ViewMode.ShowAsPrivate:
+        <a @attributes="AdditionalAttributes" class="@RootClass" href="@userLinkLocator.GetUri(Model)">@if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}@Model.DisplayName</a>
+        break;
+    case JoinRpg.Common.WebComponents.ViewMode.Hide:
+        @* Имя из модели не выводится: основной конструктор позволяет собрать Hide с настоящим именем.
+           Локатор не вызывается: ссылки на профиль у скрытого пользователя нет. *@
+        <span @attributes="AdditionalAttributes" class="@RootClass">@if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}<i>@HiddenLabel</i></span>
+        break;
+    case JoinRpg.Common.WebComponents.ViewMode.Deleted:
+        <span @attributes="AdditionalAttributes" class="@RootClass">@if (ShowIcon) {<JoinIcon Icon="JoinIconType.User" />}<i>@Model.DisplayName</i></span>
+        break;
+}
+
+@code {
+    /// <summary>
+    /// Пользователь и режим показа (<see cref="UserLinkViewModel.ViewMode"/>). Готовые модели —
+    /// <see cref="UserLinkViewModel.Hidden"/> и <see cref="UserLinkViewModel.Deleted"/>.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public UserLinkViewModel Model { get; set; } = null!;
+
+    /// <summary>false — без иконки-человечка: рядом уже стоит аватарка</summary>
+    [Parameter]
+    public bool ShowIcon { get; set; } = true;
+
+    /// <summary>
+    /// Текст вместо имени в режиме <see cref="ViewMode.Hide"/>. По умолчанию «скрыто»;
+    /// сетка ролей передаёт «занято» (роль занята, а игрок скрыт).
+    /// </summary>
+    [Parameter]
+    public string HiddenLabel { get; set; } = "скрыто";
+
+    /// <summary>
+    /// Прочие атрибуты корневого элемента: <c>&lt;a&gt;</c> у ссылки, <c>&lt;span&gt;</c> у заглушки
+    /// и у удалённого пользователя. Переданный <c>class</c> дописывается к классам компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string RootClass
+    {
+        get
+        {
+            var root = Model.ViewMode switch
+            {
+                JoinRpg.Common.WebComponents.ViewMode.ShowAsPrivate => "join-user-link join-user-link--private",
+                JoinRpg.Common.WebComponents.ViewMode.Hide => "join-user-link join-user-link--hidden",
+                JoinRpg.Common.WebComponents.ViewMode.Deleted => "join-user-link join-user-link--deleted",
+                _ => "join-user-link",
+            };
+            var extra = AdditionalAttributes?.GetValueOrDefault("class")?.ToString();
+            return string.IsNullOrWhiteSpace(extra) ? root : root + " " + extra;
+        }
+    }
+}

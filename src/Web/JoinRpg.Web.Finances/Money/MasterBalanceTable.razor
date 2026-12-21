@@ -27,7 +27,7 @@
                 <td>
                     @if (row.MasterLink is { } masterLink)
                     {
-                        <UserLink Model="masterLink" />
+                        <JoinUserLink Model="masterLink" />
                     }
                     @if (row.DetailsLink is { } detailsLink)
                     {

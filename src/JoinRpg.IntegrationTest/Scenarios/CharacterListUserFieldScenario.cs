@@ -91,7 +91,7 @@ public class CharacterListUserFieldScenario(JoinApplicationFactory factory) : IC
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var document = await response.AsHtmlDocument();
-        var userLinks = document.DocumentNode.SelectNodes("//table//a[contains(@class, 'join-user')]");
+        var userLinks = document.DocumentNode.SelectNodes("//table//a[contains(@class, 'join-user-link')]");
 
         userLinks.ShouldNotBeNull("в сетке нет ни одной ссылки на пользователя");
         var linkText = WebUtility.HtmlDecode(userLinks.Single().InnerText).Trim();

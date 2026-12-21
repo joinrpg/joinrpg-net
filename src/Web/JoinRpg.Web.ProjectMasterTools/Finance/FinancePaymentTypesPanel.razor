@@ -53,7 +53,7 @@
                             }
                             <span class="@(item.IsActive ? "" : "deleted")">@item.Name</span>
                         </td>
-                        <td><UserLink Model="item.Master" /></td>
+                        <td><JoinUserLink Model="item.Master" /></td>
                         @if (CanEdit)
                         {
                             <td>

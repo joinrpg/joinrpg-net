@@ -1,0 +1,22 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.UserLink.Model.get -> JoinRpg.Common.WebComponents.UserLinkViewModel!
+*REMOVED*JoinRpg.Common.WebComponents.UserLink.Model.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.UserLink.ProfileUri.get -> System.Uri!
+*REMOVED*JoinRpg.Common.WebComponents.UserLink.ShowIcon.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.UserLink.ShowIcon.set -> void
+*REMOVED*static JoinRpg.Common.WebComponents.UserLinkViewModel.Deleted -> JoinRpg.Common.WebComponents.UserLinkViewModel!
+*REMOVED*static JoinRpg.Common.WebComponents.UserLinkViewModel.Hidden -> JoinRpg.Common.WebComponents.UserLinkViewModel!
+*REMOVED*~override JoinRpg.Common.WebComponents.UserLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinUserLink
+JoinRpg.Common.WebComponents.JoinUserLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinUserLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinUserLink.HiddenLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinUserLink.HiddenLabel.set -> void
+JoinRpg.Common.WebComponents.JoinUserLink.JoinUserLink() -> void
+JoinRpg.Common.WebComponents.JoinUserLink.Model.get -> JoinRpg.Common.WebComponents.UserLinkViewModel!
+JoinRpg.Common.WebComponents.JoinUserLink.Model.set -> void
+JoinRpg.Common.WebComponents.JoinUserLink.ShowIcon.get -> bool
+JoinRpg.Common.WebComponents.JoinUserLink.ShowIcon.set -> void
+static readonly JoinRpg.Common.WebComponents.UserLinkViewModel.Deleted -> JoinRpg.Common.WebComponents.UserLinkViewModel!
+static readonly JoinRpg.Common.WebComponents.UserLinkViewModel.Hidden -> JoinRpg.Common.WebComponents.UserLinkViewModel!
+~override JoinRpg.Common.WebComponents.JoinUserLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

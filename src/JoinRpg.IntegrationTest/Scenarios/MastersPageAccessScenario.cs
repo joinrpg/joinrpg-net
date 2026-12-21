@@ -28,7 +28,7 @@ public class MastersPageAccessScenario(JoinApplicationFactory factory) : IClassF
 
         var html = await GetMastersPage(client, projectId);
 
-        html.ShouldContain("class=\"join-user\"");
+        html.ShouldContain("class=\"join-user-link\"");
         html.ShouldNotContain(MasterOnlyMarker);
         // Контакты — по правилам профиля: аноним email мастера не видит.
         html.ShouldNotContain(ownerEmail);
@@ -54,7 +54,7 @@ public class MastersPageAccessScenario(JoinApplicationFactory factory) : IClassF
 
         var html = await GetMastersPage(client, projectId);
 
-        html.ShouldContain("class=\"join-user\"");
+        html.ShouldContain("class=\"join-user-link\"");
         html.ShouldNotContain(MasterOnlyMarker);
         html.ShouldNotContain(ownerEmail);
         html.ShouldNotContain(ManageLinkText);
@@ -243,7 +243,7 @@ public class MastersPageAccessScenario(JoinApplicationFactory factory) : IClassF
         response.Headers.Location.ShouldNotBeNull().ToString().ShouldContain(target, Case.Insensitive);
     }
 
-    private static int CountUserLinks(string html) => html.Split("class=\"join-user\"").Length - 1;
+    private static int CountUserLinks(string html) => html.Split("class=\"join-user-link\"").Length - 1;
 
     private static async Task<string> GetMastersPage(HttpClient client, ProjectIdentification projectId)
     {

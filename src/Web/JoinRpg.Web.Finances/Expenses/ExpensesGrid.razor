@@ -22,7 +22,7 @@
             <td><span class="@StrikeClass(expense)">@expense.Name</span></td>
             @if (ShowMaster)
             {
-                <td><UserLink Model="expense.MasterLink" /></td>
+                <td><JoinUserLink Model="expense.MasterLink" /></td>
             }
             <td class="expense-cost">
                 <span class="@StrikeClass(expense)">

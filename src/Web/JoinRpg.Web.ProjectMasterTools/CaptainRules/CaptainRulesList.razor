@@ -28,7 +28,7 @@
     }
   </Description>
   <ItemContent Context="rule">
-    Для всех заявок группы <CharacterGroupLink Model="@rule.Group" /> считать капитаном <UserLink Model="@rule.PlayerLink" />
+    Для всех заявок группы <CharacterGroupLink Model="@rule.Group" /> считать капитаном <JoinUserLink Model="@rule.PlayerLink" />
   </ItemContent>
   <ItemActions Context="rule">
     <JoinButton Preset="ButtonPreset.Delete" Label="" Title="@($"Удалить доступ капитана в группе {rule.Group.Name}")" OnClick="() => OnRemoveRow(rule)" />

@@ -21,14 +21,15 @@
     <li>ContactLink без ссылки: <ContactLink Icon="JoinIconType.Home" Prefix="Город:">Камелот</ContactLink></li>
 </ul>
 
-<h3>UserLink</h3>
+<h3>JoinUserLink</h3>
 <p>Ссылка на профиль пользователя в разных режимах показа (<code>ViewMode</code>).</p>
 <ul>
-    <li>Обычная: <UserLink Model="@(new UserLinkViewModel(new UserIdentification(1), "Анна Соколова", ViewMode.Show))" /></li>
-    <li>Видна только мастерам: <UserLink Model="@(new UserLinkViewModel(new UserIdentification(2), "Дмитрий Орлов", ViewMode.ShowAsPrivate))" /></li>
-    <li>Скрыта: <UserLink Model="@UserLinkViewModel.Hidden" /></li>
-    <li>Пользователь удалён: <UserLink Model="@UserLinkViewModel.Deleted" /></li>
-    <li>Без иконки: <UserLink Model="@(new UserLinkViewModel(new UserIdentification(1), "Анна Соколова", ViewMode.Show))" ShowIcon="false" /></li>
+    <li>Обычная: <JoinUserLink Model="@(new UserLinkViewModel(new UserIdentification(1), "Анна Соколова", ViewMode.Show))" /></li>
+    <li>Видна только мастерам: <JoinUserLink Model="@(new UserLinkViewModel(new UserIdentification(2), "Дмитрий Орлов", ViewMode.ShowAsPrivate))" /></li>
+    <li>Скрыта: <JoinUserLink Model="@UserLinkViewModel.Hidden" /></li>
+    <li>Скрыта, свой текст заглушки (как в сетке ролей): <JoinUserLink Model="@UserLinkViewModel.Hidden" HiddenLabel="занято" /></li>
+    <li>Пользователь удалён: <JoinUserLink Model="@UserLinkViewModel.Deleted" /></li>
+    <li>Без иконки: <JoinUserLink Model="@(new UserLinkViewModel(new UserIdentification(1), "Анна Соколова", ViewMode.Show))" ShowIcon="false" /></li>
 </ul>
 
 <h3>HelpLink</h3>
