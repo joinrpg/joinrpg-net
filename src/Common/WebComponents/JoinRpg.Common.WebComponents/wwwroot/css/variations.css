@@ -148,6 +148,11 @@
      в режиме ShowAsPrivate, .world-object-hidden портала. */
   --join-hidden-object-bg: #dfe4e6;
 
+  /* Таблица JoinTable: рамки ячеек и обёртки прокрутки (.table в Bootstrap 3.4.0)
+     и фон строки под курсором (.table-hover). */
+  --join-table-border: #ddd;
+  --join-table-row-hover-bg: #f5f5f5;
+
   /* Тень нажатой кнопки — .btn:active в Bootstrap 3.4.0. */
   --join-shadow-inset: inset 0 3px 5px rgba(0, 0, 0, 0.125);
 }

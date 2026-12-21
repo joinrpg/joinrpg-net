@@ -1,0 +1,5 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinTable.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTable.AdditionalAttributes.set -> void
+override JoinRpg.Common.WebComponents.JoinItemsTable<TItem>.BodyContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+virtual JoinRpg.Common.WebComponents.JoinTable.BodyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
