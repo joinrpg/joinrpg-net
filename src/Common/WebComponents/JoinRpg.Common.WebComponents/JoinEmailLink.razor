@@ -1,0 +1,22 @@
+@*
+    Ссылка на адрес электронной почты (mailto:) с иконкой почты. Обёртка над JoinContactLink.
+    Режим: статический.
+*@
+@if (Contact is not null)
+{
+    <JoinContactLink Icon="JoinIconType.Email" Href="@($"mailto:{Contact.Value.Trim()}")" Collapse="Collapse" Title="@($"Почта: {Contact.Value.Trim()}")" AdditionalAttributes="AdditionalAttributes">@Contact.Value.Trim()</JoinContactLink>
+}
+
+@code {
+    /// <summary>Адрес почты. Если не задан, компонент ничего не выводит.</summary>
+    [Parameter]
+    public Email? Contact { get; set; }
+
+    /// <summary>Показать только иконку-ссылку с подсказкой «Почта: адрес», без текста.</summary>
+    [Parameter]
+    public bool Collapse { get; set; }
+
+    /// <summary>Прочие HTML-атрибуты — передаются в <see cref="JoinContactLink.AdditionalAttributes"/>.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

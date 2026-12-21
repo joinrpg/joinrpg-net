@@ -17,17 +17,17 @@
 }
 @if (Model.Vk is not null)
 {
-    <VkLink Link="Model.Vk" />
+    <JoinVkLink UserName="Model.Vk" />
     <br />
 }
 @if (Model.LiveJournal is not null)
 {
-    <LiveJournalLink Contact="Model.LiveJournal" />
+    <JoinLiveJournalLink Contact="Model.LiveJournal" />
     <br />
 }
 @if (Model.TelegramChannel is not null)
 {
-    <text>Telegram: <TelegramLink Link="@Model.TelegramChannel" /></text>
+    <JoinTelegramLink UserName="@Model.TelegramChannel" />
     <br />
 }
 @code {

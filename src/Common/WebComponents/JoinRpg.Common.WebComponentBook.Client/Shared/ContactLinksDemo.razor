@@ -3,22 +3,29 @@
 <h3>Ссылки-контакты</h3>
 
 <p>
-    <code>ContactLink</code> и обёртки над ним для контактов пользователя: иконка или префикс, затем
-    ссылка. С <code>Collapse="true"</code> почта и Telegram сворачиваются в иконку с подсказкой.
-    Неподтверждённые Telegram и ВК помечены значком.
+    <code>JoinContactLink</code> и обёртки над ним для контактов пользователя: иконка (или префикс), затем
+    ссылка. С <code>Collapse="true"</code> любая ссылка семейства сворачивается в иконку с подсказкой
+    «Сеть: контакт». Неподтверждённые Telegram и ВК помечены значком (в свёрнутом виде — нет).
 </p>
 
 <ul>
-    <li>EmailLink: <EmailLink Contact="@(new Email("player@example.com"))" /></li>
-    <li>EmailLink, свёрнутая: <EmailLink Contact="@(new Email("player@example.com"))" Collapse="true" /></li>
-    <li>PhoneLink: <PhoneLink Contact="@(new PhoneNumber("+7 (916) 123-45-67, после 18:00"))" /></li>
-    <li>TelegramLink: <TelegramLink Contact="@(new TelegramSocialLink(new TelegramChatId(12345), new PrefferedName("king_arthur")))" /></li>
-    <li>TelegramLink, не подтверждён: <TelegramLink Contact="@(new TelegramSocialLink(null, new PrefferedName("king_arthur"), isVerified: false))" /></li>
-    <li>TelegramLink, свёрнутая: <TelegramLink Link="king_arthur" Collapse="true" /></li>
-    <li>VkLink: <VkLink Contact="@(new VkSocialLink(123456, new PrefferedName("king.arthur"), isVerified: true))" /></li>
-    <li>VkLink, не подтверждён: <VkLink Contact="@(new VkSocialLink(123456))" /></li>
-    <li>LiveJournalLink: <LiveJournalLink Contact="@(new LiveJournalId("king-arthur"))" /></li>
-    <li>ContactLink без ссылки: <ContactLink Icon="JoinIconType.Home" Prefix="Город:">Камелот</ContactLink></li>
+    <li>JoinEmailLink: <JoinEmailLink Contact="@(new Email("player@example.com"))" /></li>
+    <li>JoinPhoneLink: <JoinPhoneLink Contact="@(new PhoneNumber("+7 (916) 123-45-67, после 18:00"))" /></li>
+    <li>JoinTelegramLink: <JoinTelegramLink Contact="@(new TelegramSocialLink(new TelegramChatId(12345), new PrefferedName("king_arthur")))" /></li>
+    <li>JoinTelegramLink, не подтверждён: <JoinTelegramLink Contact="@(new TelegramSocialLink(null, new PrefferedName("king_arthur"), isVerified: false))" /></li>
+    <li>JoinTelegramLink канала, со своим текстом: <JoinTelegramLink UserName="zovem_joinrpg">«Зовём на игру»</JoinTelegramLink></li>
+    <li>JoinVkLink: <JoinVkLink Contact="@(new VkSocialLink(123456, new PrefferedName("king.arthur"), isVerified: true))" /></li>
+    <li>JoinVkLink, не подтверждён: <JoinVkLink Contact="@(new VkSocialLink(123456))" /></li>
+    <li>JoinLiveJournalLink: <JoinLiveJournalLink Contact="@(new LiveJournalId("king-arthur"))" /></li>
+    <li>JoinContactLink без ссылки: <JoinContactLink Icon="JoinIconType.Home" Prefix="Город:">Камелот</JoinContactLink></li>
+    <li>
+        Свёрнутые:
+        <JoinEmailLink Contact="@(new Email("player@example.com"))" Collapse="true" />
+        <JoinPhoneLink Contact="@(new PhoneNumber("+7 (916) 123-45-67"))" Collapse="true" />
+        <JoinTelegramLink UserName="king_arthur" Collapse="true" />
+        <JoinVkLink Contact="@(new VkSocialLink(123456, new PrefferedName("king.arthur")))" Collapse="true" />
+        <JoinLiveJournalLink Contact="@(new LiveJournalId("king-arthur"))" Collapse="true" />
+    </li>
 </ul>
 
 <h3>UserLink</h3>

@@ -104,6 +104,8 @@ internal static class JoinIconDefinitions
             { JoinIconType.Home, "home" },
 
             { JoinIconType.Vk, "brand-vk" },
+            // У Tabler нет логотипа ЖЖ — показываем журнал.
+            { JoinIconType.LiveJournal, "notebook" },
 
             { JoinIconType.FullScreen, "maximize" },
         }.ToFrozenDictionary();

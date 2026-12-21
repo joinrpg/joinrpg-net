@@ -159,4 +159,7 @@ public enum JoinIconType
 
     /// <summary>Отправить в архив.</summary>
     Archive,
+
+    /// <summary>Живой Журнал (ЖЖ).</summary>
+    LiveJournal,
 }

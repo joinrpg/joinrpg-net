@@ -1,0 +1,44 @@
+@*
+    Ссылка на страницу ВКонтакте (vk.com/…) с иконкой ВК. Обёртка над JoinContactLink.
+    Контакт пользователя передаётся в Contact (неподтверждённый помечается значком), а страница
+    или группа без привязки к пользователю — именем в UserName.
+    Режим: статический.
+*@
+@{
+    // Ссылка — всегда по числовому id, если он есть (он стабилен, в отличие от короткого имени
+    // профиля). А вот отображаемый текст — по PrettyName, если он есть, так он читаемее.
+    var hrefSegment = UserName?.Value ?? (Contact is null ? null : Contact.Id is long id ? $"id{id}" : Contact.PrettyName?.Value);
+    var displaySegment = UserName?.Value ?? Contact?.PrettyName?.Value ?? hrefSegment;
+}
+@if (hrefSegment is not null)
+{
+    <JoinContactLink Icon="JoinIconType.Vk" Href="@($"https://vk.com/{hrefSegment}")" Collapse="Collapse" Title="@($"ВК: {displaySegment}")" AdditionalAttributes="AdditionalAttributes">@displaySegment</JoinContactLink>
+    @if (!Collapse && Contact is not null && !Contact.IsVerified)
+    {
+        <JoinIcon Icon="JoinIconType.Info" Title="ВК не подтверждён" />
+    }
+}
+
+@code {
+    /// <summary>
+    /// ВКонтакте пользователя. Ссылка строится по числовому id, если он известен, иначе по короткому имени.
+    /// Неподтверждённый контакт помечается значком.
+    /// </summary>
+    [Parameter]
+    public VkSocialLink? Contact { get; set; }
+
+    /// <summary>
+    /// Короткое имя страницы или группы ВКонтакте — то, что идёт после <c>vk.com/</c>.
+    /// Если задано, побеждает <see cref="Contact"/>.
+    /// </summary>
+    [Parameter]
+    public VkId? UserName { get; set; }
+
+    /// <summary>Показать только иконку-ссылку с подсказкой «ВК: имя», без текста и значка неподтверждённости.</summary>
+    [Parameter]
+    public bool Collapse { get; set; }
+
+    /// <summary>Прочие HTML-атрибуты — передаются в <see cref="JoinContactLink.AdditionalAttributes"/>.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

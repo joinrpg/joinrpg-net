@@ -1,0 +1,50 @@
+@*
+    Ссылка на Telegram (t.me/…) с иконкой Telegram. Обёртка над JoinContactLink.
+    Контакт пользователя передаётся в Contact (неподтверждённый помечается значком), а канал,
+    чат или бот проекта — именем в UserName. Текст ссылки по умолчанию — имя, его можно заменить ChildContent.
+    Режим: статический.
+*@
+@{
+    var effectiveUserName = UserName ?? Contact?.PrettyName?.Value;
+}
+@if (!string.IsNullOrWhiteSpace(effectiveUserName))
+{
+    <JoinContactLink Icon="JoinIconType.Telegram" Href="@($"https://t.me/{effectiveUserName}")" Collapse="Collapse" Title="@($"Telegram: {effectiveUserName}")" AdditionalAttributes="AdditionalAttributes">
+        @if (ChildContent is null)
+        {
+            @effectiveUserName
+        }
+        else
+        {
+            @ChildContent
+        }
+    </JoinContactLink>
+    @if (!Collapse && Contact is not null && !Contact.IsVerified)
+    {
+        <JoinIcon Icon="JoinIconType.Info" Title="Telegram не подтверждён" />
+    }
+}
+
+@code {
+    /// <summary>
+    /// Telegram пользователя. Ссылка строится по его имени (<c>@username</c>); без имени компонент ничего не выводит.
+    /// Неподтверждённый контакт помечается значком.
+    /// </summary>
+    [Parameter] public TelegramSocialLink? Contact { get; set; }
+
+    /// <summary>
+    /// Имя в Telegram (пользователь, канал, бот) или код приглашения в чат (<c>+…</c>) — то, что идёт после <c>t.me/</c>.
+    /// Если задано, побеждает <see cref="Contact"/>.
+    /// </summary>
+    [Parameter] public string? UserName { get; set; }
+
+    /// <summary>Показать только иконку-ссылку с подсказкой «Telegram: имя», без текста и значка неподтверждённости.</summary>
+    [Parameter] public bool Collapse { get; set; }
+
+    /// <summary>Текст ссылки вместо имени.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Прочие HTML-атрибуты — передаются в <see cref="JoinContactLink.AdditionalAttributes"/>.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

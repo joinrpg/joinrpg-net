@@ -1,0 +1,22 @@
+@*
+    Ссылка на журнал в ЖЖ (имя.lj.ru) с иконкой журнала. Обёртка над JoinContactLink.
+    Режим: статический.
+*@
+@if (Contact is not null)
+{
+    <JoinContactLink Icon="JoinIconType.LiveJournal" Href="@($"https://{Contact.Value}.lj.ru")" Collapse="Collapse" Title="@($"ЖЖ: {Contact.Value}")" AdditionalAttributes="AdditionalAttributes">@Contact.Value</JoinContactLink>
+}
+
+@code {
+    /// <summary>Имя пользователя в ЖЖ. Если не задано, компонент ничего не выводит.</summary>
+    [Parameter]
+    public LiveJournalId? Contact { get; set; }
+
+    /// <summary>Показать только иконку-ссылку с подсказкой «ЖЖ: имя», без текста.</summary>
+    [Parameter]
+    public bool Collapse { get; set; }
+
+    /// <summary>Прочие HTML-атрибуты — передаются в <see cref="JoinContactLink.AdditionalAttributes"/>.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
