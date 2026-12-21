@@ -80,7 +80,7 @@ public class ClaimRestoreRowEditor
     /// <summary>Игрок указан вручную ссылкой — <see cref="PlayerLinks"/>.</summary>
     public bool ManualPlayer { get; set; }
 
-    public List<string> PlayerLinks { get; set; } = [];
+    public IReadOnlyList<string> PlayerLinks { get; set; } = [];
 
     public UserIdentification? ResponsibleMaster { get; set; }
 

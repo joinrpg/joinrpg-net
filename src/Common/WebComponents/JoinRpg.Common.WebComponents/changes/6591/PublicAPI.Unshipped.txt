@@ -1,0 +1,19 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinUserLinkEditor.Values.get -> System.Collections.Generic.List<string!>!
+*REMOVED*JoinRpg.Common.WebComponents.JoinUserLinkEditor.ValuesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.List<string!>!>
+*REMOVED*JoinRpg.Common.WebComponents.JoinUserLinkEditor.ValuesExpression.get -> System.Linq.Expressions.Expression<System.Func<System.Collections.Generic.List<string!>!>!>?
+*REMOVED*override JoinRpg.Common.WebComponents.JoinUserLinkEditor.OnInitializedAsync() -> System.Threading.Tasks.Task!
+*REMOVED*override JoinRpg.Common.WebComponents.JoinUserLinkEditor.OnParametersSet() -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Placeholder.get -> string!
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Placeholder.set -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.ReadOnly.get -> bool
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.ReadOnly.set -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.ValuesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<string!>!>
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.ValuesExpression.get -> System.Linq.Expressions.Expression<System.Func<System.Collections.Generic.IReadOnlyList<string!>!>!>?
+override JoinRpg.Common.WebComponents.JoinUserLinkEditor.OnInitialized() -> void
+override JoinRpg.Common.WebComponents.JoinUserLinkEditor.OnParametersSetAsync() -> System.Threading.Tasks.Task!

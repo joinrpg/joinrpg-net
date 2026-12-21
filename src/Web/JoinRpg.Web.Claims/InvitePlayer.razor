@@ -70,10 +70,10 @@
 
     private static bool HasMultiplePlayers(List<string> userLinks) => userLinks.Count(l => !string.IsNullOrWhiteSpace(l)) > 1;
 
-    private void OnUserLinksChanged(List<string> newUserLinks)
+    private void OnUserLinksChanged(IReadOnlyList<string> newUserLinks)
     {
         var wasMultiplePlayers = HasMultiplePlayers(model.UserLinks);
-        model.UserLinks = newUserLinks;
+        model.UserLinks = [.. newUserLinks];
         if (HasMultiplePlayers(model.UserLinks) && !wasMultiplePlayers)
         {
             // Список персонажей сузился до шаблонов — ранее выбранный персонаж мог в него не попасть.
