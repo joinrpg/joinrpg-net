@@ -19,6 +19,9 @@ public class Program
         builder.Services.AddSingleton<DemoMoveClient>();
         builder.Services.AddSingleton<IMoveClient>(sp => sp.GetRequiredService<DemoMoveClient>());
         _ = builder.Services.AddJoinRpgWebComponents();
+        // Для демо JoinAdminAuthorizeView: AuthorizeView проверяет роли через IAuthorizationService.
+        // Состояние входа демо каскадирует само — AuthenticationStateProvider не нужен.
+        builder.Services.AddAuthorizationCore();
 
         await builder.Build().RunAsync();
     }

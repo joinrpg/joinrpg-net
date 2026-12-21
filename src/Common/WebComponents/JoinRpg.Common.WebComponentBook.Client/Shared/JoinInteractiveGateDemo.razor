@@ -1,0 +1,31 @@
+<h3>JoinInteractiveGate</h3>
+
+<p>
+    Гейт для содержимого WASM-острова, которому нужна интерактивность (формы, ввод). Пока остров
+    пререндерен и WebAssembly не загружен, вместо содержимого показывается заглушка
+    <code>JoinLoadingMessage</code>; после загрузки — само содержимое. Так ввод, сделанный до загрузки,
+    не теряется при гидратации острова.
+</p>
+
+<p>
+    Каталог компонентов — WebAssembly без пререндера, поэтому здесь гейт сразу открыт. Ниже —
+    оба состояния: что видно до загрузки и что после.
+</p>
+
+<h4>До загрузки WebAssembly (заглушка)</h4>
+<JoinLoadingMessage />
+<JoinLoadingMessage Message="Загружаем форму…" />
+<p>Текст заглушки задаёт параметр <code>Message</code>, без него — стандартный текст <code>JoinLoadingMessage</code>.</p>
+
+<h4>После загрузки (содержимое)</h4>
+<JoinInteractiveGate Message="Загружаем форму…">
+    <label>
+        Имя персонажа:
+        <JoinTextInput @bind-Value="name" Placeholder="Например, Гэндальф" />
+    </label>
+    <p>Введено: «@name».</p>
+</JoinInteractiveGate>
+
+@code {
+    private string name = "";
+}
