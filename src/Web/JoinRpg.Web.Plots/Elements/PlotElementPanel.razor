@@ -39,7 +39,7 @@
                                  Items="MoveItems"
                                  Self="Model"
                                  Size="SizeStyleEnum.Small"
-                                 OnMoveCompleted="OnMoveCompleted" />
+                                 ItemsChanged="MoveItemsChanged" />
             }
         }
         @if (!Model.IsMasterOnly)
@@ -129,10 +129,10 @@
     [Parameter] public bool Open { get; set; }
 
     /// <summary>Все вводные сюжета в текущем порядке; null — стрелок перемещения нет.</summary>
-    [Parameter] public IList<PlotElementPanelViewModel>? MoveItems { get; set; }
+    [Parameter] public IReadOnlyList<PlotElementPanelViewModel>? MoveItems { get; set; }
 
-    /// <summary>Порядок изменился — список перерисовывает панели.</summary>
-    [Parameter] public EventCallback OnMoveCompleted { get; set; }
+    /// <summary>Порядок изменился — новый порядок всех вводных; список перерисовывает панели.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<PlotElementPanelViewModel>> MoveItemsChanged { get; set; }
 
     // Кнопки публикации и удаления — остров на статической странице (ShowElementVersion и плоский
     // список). Внутри интерактивного списка вводных рендерятся сами: null наследует режим родителя.

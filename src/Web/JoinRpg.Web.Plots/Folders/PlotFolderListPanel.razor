@@ -32,14 +32,14 @@
     {
         if (Model.HasMasterAccess || item.ElementsCount > 0)
         {
-            <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" OnMoveCompleted="StateHasChanged" @key="item" />
+            <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
         }
     }
     @foreach (var item in folders.Where(f => f.Status == PlotStatus.Deleted))
     {
        if (Model.HasMasterAccess || item.ElementsCount > 0)
         {
-            <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" OnMoveCompleted="StateHasChanged" @key="item" />
+            <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
         }
     }
     </tbody>
@@ -47,8 +47,8 @@
 
 @code
 {
-    /// <summary>Все сюжеты в текущем порядке; JoinMoveControl переставляет на месте.</summary>
-    private List<PlotFolderListItemViewModel> folders = [];
+    /// <summary>Все сюжеты в текущем порядке; после перестановки — новый порядок от JoinMoveControl.</summary>
+    private IReadOnlyList<PlotFolderListItemViewModel> folders = [];
 
     [Parameter]
     [EditorRequired]

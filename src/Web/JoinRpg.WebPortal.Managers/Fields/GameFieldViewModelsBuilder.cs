@@ -8,7 +8,7 @@ internal static class GameFieldViewModelsBuilder
 {
     extension(IEnumerable<ProjectFieldInfo> fields)
     {
-        public IList<GameFieldListItemViewModel> ToViewModels(
+        public IReadOnlyList<GameFieldListItemViewModel> ToViewModels(
         ProjectInfo projectInfo,
         UserIdentification userId)
         => fields.Select(f => ToListItemViewModel(f, projectInfo, userId)).ToArray();

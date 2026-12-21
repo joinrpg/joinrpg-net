@@ -25,7 +25,36 @@ public class JoinMoveControlTest
             => throw new NotSupportedException();
     }
 
-    private static readonly IList<Item> Items = [new("1"), new("2"), new("3")];
+    private static readonly IReadOnlyList<Item> Items = [new("1"), new("2"), new("3")];
+
+    /// <summary>Сервер, который на любое перемещение отвечает заданным порядком и запоминает запрос.</summary>
+    private sealed class FixedOrderMoveClient(params string[] order) : IMoveClient
+    {
+        public string? MoveAfterId { get; private set; }
+        public bool Called { get; private set; }
+
+        public Task<string[]> MoveAfterAsync(string selfId, string parentId, string? moveAfterId)
+        {
+            Called = true;
+            MoveAfterId = moveAfterId;
+            return Task.FromResult(order);
+        }
+    }
+
+    private static IRenderedComponent<JoinMoveControl<Item>> RenderWithCallback(
+        BunitContext ctx, Item[] items, int selfIndex, List<IReadOnlyList<Item>> received)
+        => ctx.Render<JoinMoveControl<Item>>(p => p
+            .Add(x => x.Items, items)
+            .Add(x => x.Self, items[selfIndex])
+            .Add(x => x.ItemsChanged, (IReadOnlyList<Item> order) => received.Add(order)));
+
+    private static string[] Ids(IEnumerable<Item> items) => [.. items.Select(i => i.Id)];
+
+    private static void SetupDialogModule(BunitContext ctx)
+    {
+        var dialogModule = ctx.JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
+        dialogModule.SetupVoid("showModal", _ => true).SetVoidResult();
+    }
 
     private static BunitContext CreateContext(IMoveClient? moveClient = null)
     {
@@ -67,16 +96,75 @@ public class JoinMoveControlTest
         return cut;
     }
 
-    /// <summary>Отказ сервера (например, проект заблокирован) показывается, а порядок не меняется (#5735).</summary>
+    /// <summary>Отказ сервера (например, проект заблокирован) показывается, а нового порядка потребитель не получает (#5735).</summary>
     [Fact]
     public async Task ServerRefusal_IsShown()
     {
         using var ctx = CreateContext(new FailingMoveClient(new ServerProblemException("Проект заблокирован на время восстановления данных")));
+        var received = new List<IReadOnlyList<Item>>();
+        var cut = RenderWithCallback(ctx, [new("1"), new("2"), new("3")], selfIndex: 1, received);
 
-        var cut = await ClickUp(ctx);
+        await cut.Find("button[aria-label='Переместить вверх']").ClickAsync(new MouseEventArgs());
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Проект заблокирован на время восстановления данных"));
-        cut.Instance.Items.Select(i => i.Id).ShouldBe(["1", "2", "3"]);
+        received.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Переместить вверх", null, new[] { "2", "1", "3" })]
+    [InlineData("Переместить вниз", "3", new[] { "1", "3", "2" })]
+    public async Task UpDown_PassesNewOrder_DoesNotChangeItems(string button, string? expectedMoveAfter, string[] serverOrder)
+    {
+        var client = new FixedOrderMoveClient(serverOrder);
+        using var ctx = CreateContext(client);
+        Item[] items = [new("1"), new("2"), new("3")];
+        var received = new List<IReadOnlyList<Item>>();
+        var cut = RenderWithCallback(ctx, items, selfIndex: 1, received);
+
+        await cut.Find($"button[aria-label='{button}']").ClickAsync(new MouseEventArgs());
+
+        client.MoveAfterId.ShouldBe(expectedMoveAfter);
+        Ids(received.ShouldHaveSingleItem()).ShouldBe(serverOrder);
+        Ids(items).ShouldBe(["1", "2", "3"]);
+    }
+
+    /// <summary>
+    /// Сервер вернул не все id (или лишние и повторные): элементы не теряются и не дублируются,
+    /// отсутствующие в ответе идут в конце в прежнем порядке.
+    /// </summary>
+    [Fact]
+    public async Task PartialServerOrder_KeepsEveryItemOnce()
+    {
+        using var ctx = CreateContext(new FixedOrderMoveClient("3", "unknown", "1", "3"));
+        Item[] items = [new("1"), new("2"), new("3"), new("4")];
+        var received = new List<IReadOnlyList<Item>>();
+        var cut = RenderWithCallback(ctx, items, selfIndex: 1, received);
+
+        await cut.Find("button[aria-label='Переместить вверх']").ClickAsync(new MouseEventArgs());
+
+        Ids(received.ShouldHaveSingleItem()).ShouldBe(["3", "1", "2", "4"]);
+    }
+
+    [Fact]
+    public async Task SortDialog_PassesNewOrder()
+    {
+        var client = new FixedOrderMoveClient("1", "3", "2");
+        using var ctx = CreateContext(client);
+        SetupDialogModule(ctx);
+        Item[] items = [new("1"), new("2"), new("3")];
+        var received = new List<IReadOnlyList<Item>>();
+        var cut = RenderWithCallback(ctx, items, selfIndex: 1, received);
+
+        var open = cut.Find("button[aria-label='Переместить в любую позицию']").ClickAsync(new MouseEventArgs());
+        cut.WaitForElement("dialog");
+        await cut.Find(".join-select__list input[value='3']").ChangeAsync(new ChangeEventArgs { Value = "on" });
+        await cut.FindAll("dialog button").Single(b => b.TextContent.Contains("Переместить")).ClickAsync(new MouseEventArgs());
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+        await open;
+
+        client.MoveAfterId.ShouldBe("3");
+        Ids(received.ShouldHaveSingleItem()).ShouldBe(["1", "3", "2"]);
+        Ids(items).ShouldBe(["1", "2", "3"]);
     }
 
     [Fact]
@@ -134,27 +222,32 @@ public class JoinMoveControlTest
     }
 
     /// <summary>
-    /// Оформление подписи в диалоге сортировки — в scoped CSS компонента, опора на Bootstrap
-    /// (class="control-label") запрещена: без Bootstrap CSS подпись должна выглядеть так же (#6146).
+    /// Подпись «Поместить после» называет поле выбора для экранного диктора — и при повторном открытии диалога,
+    /// когда поле выбора уже другое.
     /// </summary>
     [Fact]
-    public void SortDialogLabel_DoesNotUseBootstrapControlLabelClass()
+    public async Task SortDialogLabel_NamesTheSelector_AlsoOnReopen()
     {
         using var ctx = CreateContext();
-        var dialogModule = ctx.JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
-        dialogModule.SetupVoid("showModal", _ => true).SetVoidResult();
+        SetupDialogModule(ctx);
         var cut = ctx.Render<JoinMoveControl<Item>>(p => p
             .Add(x => x.Items, Items)
             .Add(x => x.Self, Items[1]));
 
-        _ = cut.Find("button[aria-label='Переместить в любую позицию']").ClickAsync(new MouseEventArgs());
-
-        cut.WaitForAssertion(() =>
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            var label = cut.Find("dialog label");
-            label.ClassList.ShouldNotContain("control-label");
-            label.ClassList.ShouldContain("join-move__label");
-        });
+            var open = cut.Find("button[aria-label='Переместить в любую позицию']").ClickAsync(new MouseEventArgs());
+            cut.WaitForElement("dialog");
+
+            var labelledBy = cut.Find("dialog .join-select__toggle").GetAttribute("aria-labelledby");
+            labelledBy.ShouldNotBeNull();
+            cut.Find($"[id='{labelledBy.Split(' ')[0]}']").TextContent.ShouldBe("Поместить после");
+
+            await cut.FindAll("dialog button").Single(b => b.TextContent.Contains("Отменить")).ClickAsync(new MouseEventArgs());
+            await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+            await open;
+            cut.FindAll("dialog").ShouldBeEmpty();
+        }
     }
 
     [Fact]

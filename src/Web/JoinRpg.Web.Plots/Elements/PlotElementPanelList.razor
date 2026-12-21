@@ -10,13 +10,13 @@
 <JoinCollapsePanelGroup>
     @foreach (var panel in panels)
     {
-        <PlotElementPanel Model="panel" MoveItems="panels" OnMoveCompleted="StateHasChanged" @key="panel" />
+        <PlotElementPanel Model="panel" MoveItems="panels" MoveItemsChanged="order => panels = order" @key="panel" />
     }
 </JoinCollapsePanelGroup>
 
 @code {
-    /// <summary>Все вводные сюжета в текущем порядке; JoinMoveControl переставляет на месте.</summary>
-    private List<PlotElementPanelViewModel> panels = [];
+    /// <summary>Все вводные сюжета в текущем порядке; после перестановки — новый порядок от JoinMoveControl.</summary>
+    private IReadOnlyList<PlotElementPanelViewModel> panels = [];
 
     [Parameter, EditorRequired] public IReadOnlyList<PlotElementPanelViewModel> Elements { get; set; } = null!;
 

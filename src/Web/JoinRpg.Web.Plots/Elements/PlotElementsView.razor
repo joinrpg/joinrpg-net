@@ -37,7 +37,7 @@
                     @if (ShowEditControls)
                     {
                         <EditPlotElementButton Id="plotText.PlotVersionId.PlotElementId" />
-                        <JoinMoveControl TItem="PlotElementMoveItem" Items="moveItems" Self="item" Size="SizeStyleEnum.Small" OnMoveCompleted="StateHasChanged" />
+                        <JoinMoveControl TItem="PlotElementMoveItem" Items="moveItems" Self="item" Size="SizeStyleEnum.Small" ItemsChanged="order => moveItems = order" />
                     }
                 </div>
 
@@ -64,7 +64,7 @@
 
 @code
 {
-    private List<PlotElementMoveItem> moveItems = [];
+    private IReadOnlyList<PlotElementMoveItem> moveItems = [];
 
     [Parameter]
     [EditorRequired]

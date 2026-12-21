@@ -3,7 +3,7 @@
  * (базовый label из scaffolding — control-label вне .form-horizontal ничего не добавлял),
  * чтобы подпись выглядела так же, но без опоры на классы Bootstrap.
  */
-.join-move__label {
+.join-move-control__label {
     display: inline-block;
     max-width: 100%;
     margin-bottom: 5px;

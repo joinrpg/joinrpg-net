@@ -5,13 +5,15 @@
 <p>
     Кнопки перемещения элемента списка: вверх, вниз и в любую позицию через диалог. Порядок меняет
     сервер (<code>IMoveClient</code>); в каталоге его заменяет фейк, который всегда отвечает успехом.
+    Переданный список контрол не меняет: новый порядок приходит в <code>ItemsChanged</code>, и страница
+    сама кладёт его в свой список.
 </p>
 
 <ul style="list-style: none; padding: 0;">
     @foreach (var item in items)
     {
         <li @key="item.Id" style="margin-bottom: 4px;">
-            <JoinMoveControl TItem="DemoMoveItem" Items="items" Self="item" Size="SizeStyleEnum.Small" OnMoveCompleted="StateHasChanged" />
+            <JoinMoveControl TItem="DemoMoveItem" Items="items" Self="item" Size="SizeStyleEnum.Small" ItemsChanged="order => items = order" />
             @item.DisplayText
         </li>
     }
@@ -20,7 +22,7 @@
 @code {
     private const string ParentId = "demo-plot-folder";
 
-    private readonly List<DemoMoveItem> items =
+    private IReadOnlyList<DemoMoveItem> items =
     [
         new("1", ParentId, "Пролог", "вводная для всех"),
         new("2", ParentId, "Завязка", "тайна старого замка"),

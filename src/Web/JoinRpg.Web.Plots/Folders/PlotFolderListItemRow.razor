@@ -46,7 +46,7 @@
                                            Self="Item"
                                            SkipGroup="true"
                                            Size="SizeStyleEnum.Small"
-                                           OnMoveCompleted="OnMoveCompleted" />
+                                           ItemsChanged="MoveItemsChanged" />
                       }
                   </JoinButtonGroup>
               }
@@ -73,11 +73,11 @@
     /// <summary>Все сюжеты списка в текущем порядке — общий список всех строк острова.</summary>
     [Parameter]
     [EditorRequired]
-    public IList<PlotFolderListItemViewModel> MoveItems { get; set; } = null!;
+    public IReadOnlyList<PlotFolderListItemViewModel> MoveItems { get; set; } = null!;
 
-    /// <summary>Порядок изменился — список перерисовывает таблицу.</summary>
+    /// <summary>Порядок изменился — новый порядок всех сюжетов; список перерисовывает таблицу.</summary>
     [Parameter]
-    public EventCallback OnMoveCompleted { get; set; }
+    public EventCallback<IReadOnlyList<PlotFolderListItemViewModel>> MoveItemsChanged { get; set; }
 
     public string createElementUri = null!;
     public string deletePlotUri = null!;

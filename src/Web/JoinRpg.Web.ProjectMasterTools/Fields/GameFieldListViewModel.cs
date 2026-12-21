@@ -1,3 +1,3 @@
 namespace JoinRpg.Web.ProjectMasterTools.Fields;
 
-public record GameFieldListViewModel(FieldNavigationModel Navigation, IList<GameFieldListItemViewModel> Items);
+public record GameFieldListViewModel(FieldNavigationModel Navigation, IReadOnlyList<GameFieldListItemViewModel> Items);
