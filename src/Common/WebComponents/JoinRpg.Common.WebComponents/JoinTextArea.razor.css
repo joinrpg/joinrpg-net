@@ -27,6 +27,20 @@ textarea {
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
 }
 
+/*
+ * Высота по содержимому (field-sizing, Baseline 2026). Rows с field-sizing: content на высоту
+ * не влияет, поэтому он задаёт минимальную высоту: строки × высота строки + вертикальные
+ * отступы (6px + 6px) и рамка (1px + 1px). Сверху высота ограничена, дальше — прокрутка.
+ * Браузер без поддержки field-sizing правило пропускает: поле высотой Rows строк, как раньше.
+ */
+@supports (field-sizing: content) {
+    textarea {
+        field-sizing: content;
+        min-height: calc(var(--join-text-area-rows, 4) * 1lh + 14px);
+        max-height: 75vh;
+    }
+}
+
 textarea:focus {
     border-color: #66afe9;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);

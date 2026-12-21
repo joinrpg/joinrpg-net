@@ -138,6 +138,25 @@ public class JoinTextAreaTest
         textarea.HasAttribute("style").ShouldBeFalse();
     }
 
+    /// <summary>
+    /// При field-sizing: content атрибут rows на высоту не влияет: минимальную высоту задаёт CSS
+    /// по переменной --join-text-area-rows. Она на обёртке, поэтому style потребителя на textarea её не стирает.
+    /// </summary>
+    [Fact]
+    public void Rows_ReachesMinHeightVariable_EvenWithConsumerStyle()
+    {
+        using var ctx = NewContext();
+        var cut = ctx.Render<JoinTextArea>(p => p
+            .Add(x => x.Value, "")
+            .Add(x => x.Rows, 7)
+            .AddUnmatched("style", "color: red"));
+
+        cut.Find(".join-text-area").GetAttribute("style")!.ShouldContain("--join-text-area-rows: 7");
+        var textarea = cut.Find("textarea");
+        textarea.GetAttribute("rows").ShouldBe("7");
+        textarea.GetAttribute("style").ShouldBe("color: red");
+    }
+
     private class ScopeModel
     {
         public string Name { get; set; } = "";
