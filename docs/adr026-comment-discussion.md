@@ -241,7 +241,7 @@ render-mode="Static" />`. Формы добавления и ответа — о
 `data-toggle="collapse"` и встроенного `toggleCommentEditor` (сначала `JoinCollapsePanel`, потом —
 облегчённый `AddCommentToggle`: summary-ссылка без панели, т.к. тоггл по одному у каждого
 комментария). Статическая форма сама ставит
-`<AntiforgeryToken />` (образец — `JoinMoveControlNonInteractive`, `CheckInOverridePanel`) и
+`<AntiforgeryToken />` (образец — `CheckInOverridePanel`) и
 сохраняет то, что сейчас даёт MVC-шаблон редактора: обязательность текста и кнопку «Отмена».
 Интерактивны только точечные острова внутри статического дерева, по образцу `RoomTypeListPage` →
 `UnOccupyAllButton`. Тот остров — `prerender: false`, а `FinanceModerationButton` сейчас

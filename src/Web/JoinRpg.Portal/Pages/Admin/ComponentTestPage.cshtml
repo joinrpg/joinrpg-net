@@ -1,8 +1,0 @@
-﻿@page "/admin/cmp-tests"
-@model JoinRpg.Portal.Pages.Admin.ComponentTestPage
-@{
-  ViewBag.Title = "Страница экспериментов с компонентами";
-}
-<h3>@ViewBag.Title</h3>
-
-@(await Html.RenderComponentAsync<JoinTestComponent>(RenderMode.WebAssemblyPrerendered))
