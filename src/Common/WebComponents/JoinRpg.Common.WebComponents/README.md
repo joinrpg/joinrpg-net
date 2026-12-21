@@ -38,7 +38,7 @@ dotnet add package JoinRpg.Common.WebComponents
    шрифт. `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужна
    только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 
-3. Скрипт (подсказки `Tooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
+3. Скрипт (подсказки `JoinTooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
    `JoinTypedDropdownButton`, `JoinTypedSelector` и `JoinEnumTypedSelector`, раскрытие `JoinCollapsePanel`, открытие и
    закрытие окон `JoinDialog` без интерактивности). Blazor загружает его
    сам при старте интерактивного рантайма; на
@@ -57,7 +57,7 @@ dotnet add package JoinRpg.Common.WebComponents
 
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
-`JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `JoinFormRow` и `JoinFormRowFor`, `Tooltip`, `JoinTypedSelector` и `JoinEnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
+`JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `JoinFormRow` и `JoinFormRowFor`, `JoinTooltip`, `JoinTypedSelector` и `JoinEnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 Строка формы (`JoinFormRow`, `JoinFormRowFor`) самодостаточна — обёртка вокруг формы не нужна.
 

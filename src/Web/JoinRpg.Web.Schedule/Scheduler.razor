@@ -57,10 +57,10 @@
     private static RenderFragment HeaderWithTooltip(TableHeaderViewModel header, TooltipPlacement placement)
         => string.IsNullOrWhiteSpace(header.Description.Value)
             ? @<text>@header.Name</text>
-            : @<Tooltip Placement="placement">
+            : @<JoinTooltip Placement="placement">
                 <ChildContent>@header.Name</ChildContent>
-                <TooltipContent>@header.Description</TooltipContent>
-            </Tooltip>;
+                <TitleContent>@header.Description</TitleContent>
+            </JoinTooltip>;
 
     /// <summary>
     /// Первая строка и первая колонка сетки заняты шапкой, поэтому сдвиг на 2, а не на 1.

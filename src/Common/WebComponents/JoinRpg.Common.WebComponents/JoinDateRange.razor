@@ -11,7 +11,7 @@
 @attribute [RenderCategory(RenderCategory.Static)]
 @using System.Globalization
 
-<Tooltip Title="@DateRangeFormatter.FormatTooltip(Range, RussianDateFormat.Culture)">
+<JoinTooltip Title="@DateRangeFormatter.FormatTooltip(Range, RussianDateFormat.Culture)">
     @if (Range.IsSingleDay)
     {
         <time @attributes="AdditionalAttributes" class="@CssClass" datetime="@Range.Begin.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Display</time>
@@ -20,7 +20,7 @@
     {
         <span @attributes="AdditionalAttributes" class="@CssClass">@Display</span>
     }
-</Tooltip>
+</JoinTooltip>
 
 @code {
     /// <summary>Первый день периода, включительно.</summary>

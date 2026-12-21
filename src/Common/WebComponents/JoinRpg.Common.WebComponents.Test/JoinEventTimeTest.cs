@@ -118,7 +118,7 @@ public sealed class JoinEventTimeTest : IDisposable
         var cut = Render(new DateTimeOffset(2026, 12, 19, 9, 5, 0, Msk));
 
         cut.Find("time.join-event-time").GetAttribute("datetime").ShouldBe("2026-12-19T06:05:00Z");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("19 декабря 2026, 09:05 МСК");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("19 декабря 2026, 09:05 МСК");
     }
 
     [Fact]

@@ -111,8 +111,8 @@ public class SchedulerTest
         var cut = ctx.Render<Scheduler>(p => p.Add(x => x.Model, model));
 
         var header = cut.Find("div.scheduler-header-column");
-        header.QuerySelector(".join-tooltip-container")!.GetAttribute("data-join-tooltip-placement").ShouldBe("bottom");
-        header.QuerySelector(".join-tooltip p")!.TextContent.ShouldBe("Большой");
+        header.QuerySelector(".join-tooltip")!.GetAttribute("data-join-tooltip-placement").ShouldBe("bottom");
+        header.QuerySelector(".join-tooltip__popup p")!.TextContent.ShouldBe("Большой");
         header.HasAttribute("title").ShouldBeFalse();
     }
 
@@ -125,7 +125,7 @@ public class SchedulerTest
 
         var cut = ctx.Render<Scheduler>(p => p.Add(x => x.Model, model));
 
-        cut.Find("div.scheduler-header-row .join-tooltip-container")
+        cut.Find("div.scheduler-header-row .join-tooltip")
             .GetAttribute("data-join-tooltip-placement").ShouldBe("right");
     }
 

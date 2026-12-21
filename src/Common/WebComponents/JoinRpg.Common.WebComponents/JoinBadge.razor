@@ -5,13 +5,13 @@
 {
     return;
 }
-<Tooltip Title="@Title" TooltipContent="@TooltipContent">
+<JoinTooltip Title="@Title" TitleContent="@TooltipContent">
     <span @attributes="@InputAttributes" class="@StyleModifiers.Build("join-badge", Variation, Size)">
         @TryGetLabel()
         @Text
         @ChildContent
     </span>
-</Tooltip>
+</JoinTooltip>
 
 @code {
     [Parameter]

@@ -15,7 +15,7 @@ public class JoinBadgeTooltipContentTest
             .Add(x => x.ChildContent, "<b>500 / 1000</b>")
             .Add(x => x.TooltipContent, "<span>(переплата 400)</span>"));
 
-        cut.Find(".join-tooltip").InnerHtml.ShouldBe("<span>(переплата 400)</span>");
+        cut.Find(".join-tooltip__popup").InnerHtml.ShouldBe("<span>(переплата 400)</span>");
     }
 
     [Fact]

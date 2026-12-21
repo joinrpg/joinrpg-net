@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// <see cref="JoinButton.Title"/> — подсказка при наведении (<see cref="Tooltip"/>), а у кнопки из одной иконки
+/// <see cref="JoinButton.Title"/> — подсказка при наведении (<see cref="JoinTooltip"/>), а у кнопки из одной иконки
 /// ещё и её имя для скринридера: видимого текста у такой кнопки нет, а подсказка скрыта до наведения.
 /// </summary>
 public class JoinButtonTitleTest
@@ -27,7 +27,7 @@ public class JoinButtonTitleTest
             .Add(x => x.Preset, ButtonPreset.Up)
             .Add(x => x.Title, "Переместить вверх"));
 
-        cut.Find(".join-tooltip").TextContent.ShouldBe("Переместить вверх");
+        cut.Find(".join-tooltip__popup").TextContent.ShouldBe("Переместить вверх");
         cut.Find("button").GetAttribute("aria-label").ShouldBe("Переместить вверх");
     }
 
@@ -40,7 +40,7 @@ public class JoinButtonTitleTest
             .Add(x => x.Href, "/x")
             .Add(x => x.Title, "Изменить персонажа"));
 
-        cut.Find(".join-tooltip").TextContent.ShouldBe("Изменить персонажа");
+        cut.Find(".join-tooltip__popup").TextContent.ShouldBe("Изменить персонажа");
         cut.Find("a").GetAttribute("aria-label").ShouldBe("Изменить персонажа");
     }
 
@@ -71,7 +71,7 @@ public class JoinButtonTitleTest
             .Add(x => x.Label, "Сохранить")
             .Add(x => x.Title, "Сохранить изменения в поле"));
 
-        cut.Find(".join-tooltip").TextContent.ShouldBe("Сохранить изменения в поле");
+        cut.Find(".join-tooltip__popup").TextContent.ShouldBe("Сохранить изменения в поле");
         cut.Find("button").TextContent.Trim().ShouldBe("Сохранить");
     }
 
@@ -88,7 +88,7 @@ public class JoinButtonTitleTest
             .Add(x => x.Self, items[1]));
 
         string[] expected = ["Переместить вверх", "Переместить вниз", "Переместить в любую позицию"];
-        cut.FindAll("[role=group] .join-tooltip").Select(t => t.TextContent).ShouldBe(expected);
+        cut.FindAll("[role=group] .join-tooltip__popup").Select(t => t.TextContent).ShouldBe(expected);
         cut.FindAll("[role=group] button").Select(b => b.GetAttribute("aria-label")).ShouldBe(expected);
     }
 

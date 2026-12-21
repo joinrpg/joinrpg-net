@@ -9,7 +9,7 @@
     скрипт ищет по DOM, и подсказка висела бы поверх открытой панели, пока курсор над ней.
 *@
 <div class="@ClassNames">
-    <Tooltip Title="@Title" Placement="TooltipPlacement.Right" Block="true">
+    <JoinTooltip Title="@Title" Placement="TooltipPlacement.Right" Block="true">
         <div class="appointment-interior">
             <div class="appointment-header">
                 <a href="@characterUriLocator.GetDetailsUri(Model.CharacterId)" target="@Target">@Model.DisplayName</a>
@@ -57,7 +57,7 @@
         {
             <button type="button" class="appointment-click-overlay" popovertarget="@AppointmentDetails.GetId(Model)" aria-label="@Title"></button>
         }
-    </Tooltip>
+    </JoinTooltip>
     @if (WithDetails)
     {
         <AppointmentDetails Model="Model" />

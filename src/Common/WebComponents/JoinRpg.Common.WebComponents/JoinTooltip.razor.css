@@ -1,10 +1,10 @@
-.join-tooltip-container {
+.join-tooltip {
   display: inline-block; /* Чтобы цель и подсказка располагались вместе */
 }
 
 /* Блочный режим (параметр Block): цель растянута на родителя, как содержимое, которое она оборачивает. */
-.join-tooltip-block,
-.join-tooltip-block > .join-tooltip-target {
+.join-tooltip--block,
+.join-tooltip--block > .join-tooltip__target {
   display: block;
   width: 100%;
   height: 100%;
@@ -22,18 +22,22 @@
   всегда. Правило с :popover-open такой браузер отбрасывает целиком (псевдокласс ему
   неизвестен), поэтому подсказки там просто не будет — вместо сломанной вёрстки.
 */
-.join-tooltip {
+.join-tooltip__popup {
   display: none;
   position: fixed;
   inset: auto;
   margin: 0;
   pointer-events: none; /* Подсказка не должна перехватывать курсор у цели */
-  background-color: #000;
-  border: 1px solid #ddd;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: var(--join-tooltip-bg);
+  border: 1px solid var(--join-tooltip-border);
+  box-shadow: 0 4px 6px var(--join-tooltip-shadow);
   border-radius: 4px;
   max-width: 300px;
   padding: 3px 8px;
+  /*
+    Шрифт и сброс текстовых свойств — из .tooltip Bootstrap 3.4.0: подсказка не наследует
+    оформление текста цели (жирный заголовок, курсив, uppercase).
+  */
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 12px;
   font-style: normal;
@@ -49,24 +53,24 @@
   word-spacing: normal;
   word-wrap: normal;
   white-space: normal;
-  color: #fff;
+  color: var(--join-tooltip-color);
 }
 
-.join-tooltip:popover-open {
+.join-tooltip__popup:popover-open {
   display: block;
 }
 
 /*
-  Содержимое подсказки (TooltipContent) рендерит вызывающий компонент, поэтому правила — через ::deep.
+  Содержимое подсказки (TitleContent) рендерит вызывающий компонент, поэтому правила — через ::deep.
   Там бывает HTML из markdown (описания комнат и слотов расписания): синие ссылки Bootstrap
   на чёрном фоне почти не видны, а картинка без ограничения вылезает за max-width подсказки.
 */
-.join-tooltip ::deep a {
-  color: #fff;
+.join-tooltip__popup ::deep a {
+  color: var(--join-tooltip-color);
   text-decoration: underline;
 }
 
-.join-tooltip ::deep img {
+.join-tooltip__popup ::deep img {
   max-width: 100%;
   height: auto;
 }

@@ -12,12 +12,12 @@ else if (Occupancy.PoolOccupied == 0)
 else
 {
     <div>
-        @("Занято: ")<Tooltip Title="@RoomTypeListItemViewModel.FullyOccupiedSeatsTooltip">@Occupancy.FullyOccupiedSeats</Tooltip>
+        @("Занято: ")<JoinTooltip Title="@RoomTypeListItemViewModel.FullyOccupiedSeatsTooltip">@Occupancy.FullyOccupiedSeats</JoinTooltip>
         @if (Occupancy.PartialRoomsCount > 0)
         {
-            @(" + ")<Tooltip Title="@RoomTypeListItemViewModel.PartialOccupiedSeatsTooltip">@Occupancy.PartialOccupiedSeats</Tooltip>
+            @(" + ")<JoinTooltip Title="@RoomTypeListItemViewModel.PartialOccupiedSeatsTooltip">@Occupancy.PartialOccupiedSeats</JoinTooltip>
         }
-        @(" = ")<Tooltip Title="@RoomTypeListItemViewModel.TotalOccupiedTooltip">@Occupancy.PoolOccupied</Tooltip>
+        @(" = ")<JoinTooltip Title="@RoomTypeListItemViewModel.TotalOccupiedTooltip">@Occupancy.PoolOccupied</JoinTooltip>
     </div>
 }
 

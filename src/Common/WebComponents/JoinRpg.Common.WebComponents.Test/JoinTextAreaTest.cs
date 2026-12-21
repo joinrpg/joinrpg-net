@@ -284,7 +284,7 @@ public class JoinTextAreaTest
             => throw new NotSupportedException();
     }
 
-    /// <summary>Кнопка копирования из одной иконки: имя для экранного диктора — aria-label, подсказка — Tooltip, не title.</summary>
+    /// <summary>Кнопка копирования из одной иконки: имя для экранного диктора — aria-label, подсказка — JoinTooltip, не title.</summary>
     [Fact]
     public void CopyButton_HasAccessibleNameWithoutTitle()
     {

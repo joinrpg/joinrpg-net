@@ -12,7 +12,7 @@ public class JoinRegionBadgeTest
         var cut = ctx.Render<JoinRegionBadge>(p => p.Add(x => x.Region, Region.SanktPeterburg));
 
         cut.Find(".join-badge").TextContent.Trim().ShouldBe("СПб");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("Санкт-Петербург");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("Санкт-Петербург");
     }
 
     [Fact]

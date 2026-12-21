@@ -1,0 +1,27 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.Block.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.Block.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.Placement.get -> JoinRpg.Common.WebComponents.TooltipPlacement
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.Placement.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.Title.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.Title.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.TooltipContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.Tooltip.TooltipContent.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.Tooltip.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinTooltip
+JoinRpg.Common.WebComponents.JoinTooltip.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTooltip.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTooltip.Block.get -> bool
+JoinRpg.Common.WebComponents.JoinTooltip.Block.set -> void
+JoinRpg.Common.WebComponents.JoinTooltip.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTooltip.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinTooltip.JoinTooltip() -> void
+JoinRpg.Common.WebComponents.JoinTooltip.Placement.get -> JoinRpg.Common.WebComponents.TooltipPlacement
+JoinRpg.Common.WebComponents.JoinTooltip.Placement.set -> void
+JoinRpg.Common.WebComponents.JoinTooltip.Title.get -> string?
+JoinRpg.Common.WebComponents.JoinTooltip.Title.set -> void
+JoinRpg.Common.WebComponents.JoinTooltip.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinTooltip.TitleContent.set -> void
+~override JoinRpg.Common.WebComponents.JoinTooltip.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

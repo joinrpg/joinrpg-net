@@ -14,10 +14,10 @@
         <span class="h3">@Title</span>
         @if (Counter is { } counter)
         {
-            // Tooltip компонентом, не title-атрибутом: подсказка в top layer, единый вид с остальным UI.
-            <Tooltip Title="@CounterTooltip">
+            // JoinTooltip, не title-атрибутом: подсказка в top layer, единый вид с остальным UI.
+            <JoinTooltip Title="@CounterTooltip">
                 <JoinBadge Variation="VariationStyleEnum.None" Size="SizeStyleEnum.Large">@counter</JoinBadge>
-            </Tooltip>
+            </JoinTooltip>
         }
     </span>
     @ChildContent

@@ -68,7 +68,7 @@ public class JoinMoveControlTest
 
     /// <summary>Классы кнопок перемещения — без кнопок диалога сортировки.</summary>
     private static string[][] MoveButtonClasses(IRenderedComponent<JoinButtonGroup> cut)
-        => [.. cut.FindAll("[role=group] > button, [role=group] > .join-tooltip-container button")
+        => [.. cut.FindAll("[role=group] > button, [role=group] > .join-tooltip button")
             .Select(b => (b.GetAttribute("class") ?? "").Split(' '))];
 
     private static IRenderedComponent<JoinButtonGroup> RenderInGroup(BunitContext ctx, bool skipGroup, SizeStyleEnum? size)

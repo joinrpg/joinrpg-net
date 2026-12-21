@@ -6,13 +6,13 @@
 else
 {
     <div>
-        @("Свободно: ")<Tooltip Title="@RoomTypeListItemViewModel.CapacityTooltip">@Occupancy.Capacity</Tooltip>
-        @(" ✕ ")<Tooltip Title="@RoomTypeListItemViewModel.FullyFreeRoomsTooltip">@Occupancy.FullyFreeRoomsCount</Tooltip>
+        @("Свободно: ")<JoinTooltip Title="@RoomTypeListItemViewModel.CapacityTooltip">@Occupancy.Capacity</JoinTooltip>
+        @(" ✕ ")<JoinTooltip Title="@RoomTypeListItemViewModel.FullyFreeRoomsTooltip">@Occupancy.FullyFreeRoomsCount</JoinTooltip>
         @if (Occupancy.PartialRoomsCount > 0)
         {
-            @(" + ")<Tooltip Title="@RoomTypeListItemViewModel.PartialFreeSeatsTooltip">@Occupancy.PartialFreeSeats</Tooltip>
+            @(" + ")<JoinTooltip Title="@RoomTypeListItemViewModel.PartialFreeSeatsTooltip">@Occupancy.PartialFreeSeats</JoinTooltip>
         }
-        @(" = ")<Tooltip Title="@RoomTypeListItemViewModel.TotalFreeTooltip">@Occupancy.FreeCapacity</Tooltip>
+        @(" = ")<JoinTooltip Title="@RoomTypeListItemViewModel.TotalFreeTooltip">@Occupancy.FreeCapacity</JoinTooltip>
     </div>
 }
 
