@@ -58,7 +58,6 @@ public class ComponentMarkupFollowsStandardsTest
         new("JoinPasswordInput.razor.css", "#6541"),
         new("JoinRpgDatePicker.razor.css", "#6568"),
         new("JoinRpgTimePicker.razor.css", "#6568"),
-        new("JoinTable.razor.css", "#6579"),
         new("JoinTextArea.razor.css", "#6572"),
         new("JoinTextInput.razor.css", "#6541"),
         new("Tooltip.razor.css", "#6565"),
