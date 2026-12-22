@@ -19,29 +19,29 @@
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
                 <FormRowFor For="@(() => Model.Telegram)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Telegram" />
+                    <JoinEnumRadioGroup @bind-Value="Model.Telegram" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.Vkontakte)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Vkontakte" />
+                    <JoinEnumRadioGroup @bind-Value="Model.Vkontakte" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.Fio)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Fio" />
+                    <JoinEnumRadioGroup @bind-Value="Model.Fio" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.Phone)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Phone" />
+                    <JoinEnumRadioGroup @bind-Value="Model.Phone" />
                 </FormRowFor>
                 <FormRow>
                   <h4>Защищенные данные</h4>
                   Не запрашивайте эти данные, если они вам не абсолютно необходимы (например, для поселения). 
                 </FormRow>
                 <FormRowFor For="@(() => Model.Passport)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.Passport" />
+                    <JoinEnumRadioGroup @bind-Value="Model.Passport" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.RegistrationAddress)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.RegistrationAddress" />
+                    <JoinEnumRadioGroup @bind-Value="Model.RegistrationAddress" />
                 </FormRowFor>
                 <FormRowFor For="@(() => Model.BirthDate)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.BirthDate" />
+                    <JoinEnumRadioGroup @bind-Value="Model.BirthDate" />
                 </FormRowFor>
                 @if (RequestsNewSensitiveData)
                 {

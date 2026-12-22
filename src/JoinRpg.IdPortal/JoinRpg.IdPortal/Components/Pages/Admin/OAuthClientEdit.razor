@@ -59,7 +59,7 @@
             </FormRowFor>
 
             <FormRowFor For="() => Input.ClientTypeChoice">
-                <EnumRadioButtonGroup @bind-SelectedValue="Input.ClientTypeChoice" />
+                <JoinEnumRadioGroup @bind-Value="Input.ClientTypeChoice" />
             </FormRowFor>
 
             <FormRow Label="Scope: вход на сайт (OIDC)">

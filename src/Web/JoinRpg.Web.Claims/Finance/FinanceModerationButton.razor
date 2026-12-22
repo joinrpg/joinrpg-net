@@ -36,7 +36,7 @@
 
         <EditForm Model="@form">
             <FormRow Label="Действие">
-                <EnumRadioButtonGroup @bind-SelectedValue="form.Action" />
+                <JoinEnumRadioGroup @bind-Value="form.Action" />
             </FormRow>
             <FormRow Label="@CommentLabel">
                 <JoinMarkdownTextArea @bind-Value="form.CommentText" Rows="4" Placeholder="@CommentPlaceholder" />

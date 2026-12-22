@@ -51,7 +51,7 @@ dotnet add package JoinRpg.Common.WebComponents
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinRpgDatePicker`, `JoinRpgTimePicker`, `JoinDescription`, `FormRow` и `FormRowFor`, `Tooltip`, `TypedSelector` и `EnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
-`JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `EnumRadioButtonGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
+`JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`.
 Строка формы (`FormRow`, `FormRowFor`) самодостаточна — обёртка вокруг формы не нужна.
 
 ## Статический SSR

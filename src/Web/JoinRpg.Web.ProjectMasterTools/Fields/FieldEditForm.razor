@@ -26,7 +26,7 @@
     <FormRowFor For="@(() => model.FieldViewType)">
         @if (model.IsCreating)
         {
-            <EnumRadioButtonGroup @bind-SelectedValue="model.FieldViewType" />
+            <JoinEnumRadioGroup @bind-Value="model.FieldViewType" />
         }
         else
         {
@@ -37,7 +37,7 @@
     <FormRowFor For="@(() => model.FieldBoundTo)">
         @if (model.IsCreating)
         {
-            <EnumRadioButtonGroup @bind-SelectedValue="model.FieldBoundTo" />
+            <JoinEnumRadioGroup @bind-Value="model.FieldBoundTo" />
         }
         else
         {
@@ -46,11 +46,11 @@
     </FormRowFor>
 
     <FormRowFor For="@(() => model.MandatoryStatus)">
-        <EnumRadioButtonGroup @bind-SelectedValue="model.MandatoryStatus" />
+        <JoinEnumRadioGroup @bind-Value="model.MandatoryStatus" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.Visibility)">
-        <EnumRadioButtonGroup @bind-SelectedValue="model.Visibility" />
+        <JoinEnumRadioGroup @bind-Value="model.Visibility" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.CanPlayerEdit)">

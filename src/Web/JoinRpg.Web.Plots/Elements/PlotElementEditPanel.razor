@@ -7,8 +7,8 @@
     @if (Model is PlotElementCreateViewModel createModel)
     {
         <FormRowFor For="@(() => createModel.ElementType)">
-            <EnumRadioButtonGroup @bind-SelectedValue="createModel.ElementType"
-                                  Name="ElementType" />
+            <JoinEnumRadioGroup @bind-Value="createModel.ElementType"
+                                Name="ElementType" />
         </FormRowFor>
 
         <FormRowFor For="@(() => createModel.PlotFolderId)">

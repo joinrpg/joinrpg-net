@@ -24,7 +24,7 @@
     </FormRowFor>
 
     <FormRowFor For="@(() => model.Kind)">
-        <EnumRadioButtonGroup @bind-SelectedValue="model.Kind" />
+        <JoinEnumRadioGroup @bind-Value="model.Kind" />
     </FormRowFor>
 
     <FormRowFor For="@(() => model.Size)">

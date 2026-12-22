@@ -1,0 +1,37 @@
+@using System.ComponentModel.DataAnnotations
+<h3>JoinEnumRadioGroup</h3>
+
+<p>
+    Выбор одного значения enum радиокнопками: подпись варианта — из <code>[Display(Name)]</code>,
+    пояснение — из <code>[Display(Description)]</code>. Все варианты видны сразу — для коротких списков.
+</p>
+<JoinEnumRadioGroup @bind-Value="selected" />
+<p>Выбрано: @selected</p>
+
+<h4>Items — только часть значений, в заданном порядке</h4>
+<JoinEnumRadioGroup @bind-Value="selected" Items="@([DemoClaimStatus.Declined, DemoClaimStatus.Active])" />
+
+<h4>Disabled="true"</h4>
+<JoinEnumRadioGroup @bind-Value="selected" Disabled="true" />
+
+<h4>В строке формы</h4>
+<p>Подпись строки даёт группе доступное имя (<code>role="radiogroup"</code> + <code>aria-labelledby</code>).</p>
+<FormRow Label="Статус заявки">
+    <JoinEnumRadioGroup @bind-Value="selected" />
+</FormRow>
+
+@code {
+    private DemoClaimStatus selected = DemoClaimStatus.Active;
+
+    private enum DemoClaimStatus
+    {
+        [Display(Name = "Активные", Description = "Заявки, которые ещё обсуждаются или уже приняты.")]
+        Active,
+
+        [Display(Name = "Принятые", Description = "Игрок участвует в игре.")]
+        Approved,
+
+        [Display(Name = "Отклонённые")]
+        Declined,
+    }
+}

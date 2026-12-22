@@ -20,7 +20,7 @@
                     </FormRowFor>
                 }
                 <FormRowFor For="@(() => Model.CloneSettings)">
-                    <EnumRadioButtonGroup @bind-SelectedValue="Model.CloneSettings" />
+                    <JoinEnumRadioGroup @bind-Value="Model.CloneSettings" />
                 </FormRowFor>
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
