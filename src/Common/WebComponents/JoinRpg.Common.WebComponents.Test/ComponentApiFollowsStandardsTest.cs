@@ -35,7 +35,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinDotsMenu",
         "JoinDropdownButton",
         "JoinEditForm",
-        "JoinFormDialog",
         "JoinInputNumber",
         "JoinMarkdownTextArea",
         "JoinMenuHeader",
@@ -100,7 +99,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 8: параметры с C#-модификатором <c>required</c>.</summary>
     private static readonly string[] CsharpRequiredDebt =
     [
-        "JoinFormDialog.ChildContent",
         "VersionPanel.Version",
     ];
 

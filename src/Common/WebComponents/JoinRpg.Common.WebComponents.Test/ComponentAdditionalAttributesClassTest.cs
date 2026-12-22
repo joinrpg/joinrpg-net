@@ -58,6 +58,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinEnumRadioGroup"] = (typeof(JoinEnumRadioGroup<VariationStyleEnum>), new() { ["Value"] = default(VariationStyleEnum) }),
         ["JoinErrorMessage"] = (typeof(JoinErrorMessage), []),
         ["JoinEventTime"] = (typeof(JoinEventTime), new() { ["Model"] = new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero) }),
+        ["JoinFormDialog"] = (typeof(JoinFormDialog<FormModel>), new() { ["Model"] = Model, ["FormName"] = "Form", ["SubmitButtonPreset"] = ButtonPreset.Save, ["ChildContent"] = Content }),
         ["JoinFormRow"] = (typeof(JoinFormRow), new() { ["Label"] = "Подпись" }),
         ["JoinFormRowFor"] = (typeof(JoinFormRowFor<string>), new() { ["For"] = (Expression<Func<string>>)(() => Model.Name) }),
         ["JoinHelpLink"] = (typeof(JoinHelpLink), new() { ["Link"] = "page" }),
