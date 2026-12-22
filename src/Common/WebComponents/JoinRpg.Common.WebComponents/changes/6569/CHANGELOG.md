@@ -6,7 +6,7 @@
 
 ### Изменено
 - `JoinEditForm`: документация параметров на русском, режим рендеринга — гибридный; смена `FormName` меняет префикс имён у уже отрисованных полей. ([#6569](https://github.com/joinrpg/joinrpg-net/issues/6569))
-- Клик по подписи `FormRow` не открывает список `TypedSelector` внутри отключённого `<fieldset>`. ([#6528](https://github.com/joinrpg/joinrpg-net/issues/6528))
+- Клик по подписи `JoinFormRow` не открывает список `TypedSelector` внутри отключённого `<fieldset>`. ([#6528](https://github.com/joinrpg/joinrpg-net/issues/6528))
 
 ### Исправлено
 - `JoinEditForm` с `Model=` и `OnInvalidSubmit` (или другим колбэком, после которого перерисовывается родитель) показывает сообщения валидации: форма больше не пересоздаёт `EditContext` на каждом рендере. ([#6397](https://github.com/joinrpg/joinrpg-net/issues/6397))
