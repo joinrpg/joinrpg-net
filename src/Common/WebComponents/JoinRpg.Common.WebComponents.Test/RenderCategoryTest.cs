@@ -14,7 +14,6 @@ public class RenderCategoryTest
     /// </summary>
     private static readonly string[] InteractiveWithoutPreWasmTest =
     [
-        "JoinPager",
     ];
 
     [Fact]
