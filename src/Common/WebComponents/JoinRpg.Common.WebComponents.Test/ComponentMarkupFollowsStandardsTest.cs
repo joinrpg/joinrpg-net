@@ -28,7 +28,6 @@ public class ComponentMarkupFollowsStandardsTest
 
     private static readonly Exemption[] NoBareElementSelectorsExemptions =
     [
-        new("EnumSelector.razor.css", "#6589"),
         new("JoinBadge.razor.css", "#6560"),
         new("JoinInputNumber.razor.css", "#6541"),
         new("JoinPasswordInput.razor.css", "#6541"),
@@ -40,7 +39,6 @@ public class ComponentMarkupFollowsStandardsTest
 
     private static readonly Exemption[] NoLiteralColorsExemptions =
     [
-        new("EnumSelector.razor.css", "#6589"),
         new("JoinAvatar.razor", "#6559"),
         new("JoinBadge.razor.css", "#6560"),
         new("JoinDropdownButton.razor.css", "#6587"),
