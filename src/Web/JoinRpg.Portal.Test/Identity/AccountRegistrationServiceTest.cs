@@ -50,6 +50,20 @@ public class AccountRegistrationServiceTest
     }
 
     [Fact]
+    public async Task Register_EmailWithDotBeforeAt_Fails_DoesNotCreate()
+    {
+        // Identity такой адрес пропускает, а почтовый сервис отвергнет — письмо подтверждения не уйдёт (#4936)
+        var (service, store, emails) = Create();
+
+        var result = await service.RegisterAsync("new.player.@example.com", Password, returnUrl: null);
+
+        var failed = result.ShouldBeOfType<RegistrationResult.Failed>();
+        failed.Result.Errors.ShouldHaveSingleItem().Description.ShouldBe("Некорректный email");
+        store.CreatedUsers.ShouldBeEmpty();
+        emails.ConfirmEmails.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task ConfirmEmail_WithCodeFromLetter_Confirms()
     {
         var (service, _, emails) = Create();

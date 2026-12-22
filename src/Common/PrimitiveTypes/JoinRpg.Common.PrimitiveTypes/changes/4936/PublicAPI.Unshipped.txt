@@ -1,0 +1,2 @@
+#nullable enable
+static JoinRpg.Common.PrimitiveTypes.Email.IsWellFormed(string? value) -> bool

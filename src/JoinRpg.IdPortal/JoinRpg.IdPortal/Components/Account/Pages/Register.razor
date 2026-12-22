@@ -167,7 +167,7 @@
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Поле Email обязательно для заполнения")]
-        [EmailAddress(ErrorMessage = "Некорректный email")]
+        [WellFormedEmail]
         [Display(Name = "Email")]
         public string Email { get; set; } = "";
 

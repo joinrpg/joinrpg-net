@@ -1,0 +1,4 @@
+#nullable enable
+JoinRpg.Common.WebComponents.WellFormedEmailAttribute
+JoinRpg.Common.WebComponents.WellFormedEmailAttribute.WellFormedEmailAttribute() -> void
+override JoinRpg.Common.WebComponents.WellFormedEmailAttribute.IsValid(object? value) -> bool

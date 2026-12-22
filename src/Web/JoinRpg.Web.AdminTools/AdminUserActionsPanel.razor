@@ -212,7 +212,7 @@
 
     public class ChangeEmailFormModel
     {
-        [Required, EmailAddress, Display(Name = "Новый email")]
+        [Required, WellFormedEmail, Display(Name = "Новый email")]
         public string NewEmail { get; set; } = "";
     }
 
