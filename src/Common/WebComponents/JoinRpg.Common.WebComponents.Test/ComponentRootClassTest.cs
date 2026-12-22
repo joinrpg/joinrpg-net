@@ -47,7 +47,6 @@ public class ComponentRootClassTest
     /// </summary>
     private static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
     {
-        ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["Size"] = 32 }),
         ["JoinFormDialog"] = (typeof(JoinFormDialog<FormModel>), new() { ["Model"] = new FormModel(), ["FormName"] = "Form", ["SubmitButtonPreset"] = ButtonPreset.Save, ["ChildContent"] = Content }),
         ["JoinMoveControl"] = (typeof(JoinMoveControl<MoveItem>), new() { ["Items"] = MoveItems, ["Self"] = MoveItems[1] }),
         ["JoinRpgDatePicker"] = (typeof(JoinRpgDatePicker), new() { ["Name"] = "Date" }),
@@ -60,7 +59,6 @@ public class ComponentRootClassTest
     /// <summary>Долг: у первого элемента разметки нет класса <c>join-*</c>. Номер — issue, который его снимает.</summary>
     private static readonly (string Component, int Issue)[] RootClassDebt =
     [
-        ("JoinAvatar", 6559),
         ("JoinEditForm", 6569),
         ("JoinInputNumber", 6541),
         ("JoinPasswordInput", 6541),
