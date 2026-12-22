@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
-/// Общий кэш списков, которые грузят обёртки над <see cref="TypedSelector{TKey, TItem}"/>.
+/// Общий кэш списков, которые грузят обёртки над <see cref="JoinTypedSelector{TKey, TItem}"/>.
 /// Без него N одинаковых селекторов на странице (например, по строке таблицы) делают N одинаковых запросов (#5524).
 /// </summary>
 /// <remarks>

@@ -47,7 +47,7 @@ public class CharacterGroupSelectorTest
         ctx.Services.AddSingleton<ICharacterGroupsClient>(client);
         _ = ctx.Services.AddJoinRpgWebComponents();
         _ = ctx.AddBunitPersistentComponentState();
-        // Non-interactive: так TypedSelector рендерится в MVC-формах (render-mode="Static").
+        // Non-interactive: так JoinTypedSelector рендерится в MVC-формах (render-mode="Static").
         ctx.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         return (ctx, client);
     }
@@ -64,7 +64,7 @@ public class CharacterGroupSelectorTest
 
         var cut = ctx.Render<CharacterGroupSelector>(p => p.Add(x => x.ProjectId, ProjectId));
 
-        var values = cut.FindAll(".join-select__list input").Select(o => o.GetAttribute("value")).ToArray();
+        var values = cut.FindAll(".join-typed-selector__list input").Select(o => o.GetAttribute("value")).ToArray();
 
         var parsed = values.Select(v =>
         {
@@ -89,7 +89,7 @@ public class CharacterGroupSelectorTest
             .Add(x => x.ProjectId, ProjectId)
             .Add(x => x.Multiple, false));
 
-        cut.FindAll(".join-select__list input[type=radio]").Select(i => i.GetAttribute("value"))
+        cut.FindAll(".join-typed-selector__list input[type=radio]").Select(i => i.GetAttribute("value"))
             .ShouldBe([RootGroupId.ToString(), FirstGroupId.ToString(), SecondGroupId.ToString()]);
     }
 
@@ -108,11 +108,11 @@ public class CharacterGroupSelectorTest
             .Add(x => x.Multiple, false)
             .Add(x => x.Mode, CharacterGroupSelectorMode.RootMeansEmpty));
 
-        var values = cut.FindAll(".join-select__list input[type=radio]").Select(i => i.GetAttribute("value")).ToArray();
+        var values = cut.FindAll(".join-typed-selector__list input[type=radio]").Select(i => i.GetAttribute("value")).ToArray();
         values.ShouldNotContain(RootGroupId.ToString());
         // Пустой пункт — первый, с пустым value: постится как «поле не заполнено».
         values.ShouldBe(["", FirstGroupId.ToString(), SecondGroupId.ToString()]);
-        cut.Find(".join-select__list input[value=''] + span").TextContent.ShouldBe("Все группы");
+        cut.Find(".join-typed-selector__list input[value=''] + span").TextContent.ShouldBe("Все группы");
     }
 
     /// <summary>
@@ -131,13 +131,13 @@ public class CharacterGroupSelectorTest
             .Add(x => x.Mode, CharacterGroupSelectorMode.ShowEmptyAndRoot)
             .Add(x => x.EmptyText, "Все персонажи"));
 
-        var values = cut.FindAll(".join-select__list input[type=radio]").Select(i => i.GetAttribute("value")).ToArray();
+        var values = cut.FindAll(".join-typed-selector__list input[type=radio]").Select(i => i.GetAttribute("value")).ToArray();
         values.ShouldBe(["", RootGroupId.ToString(), FirstGroupId.ToString(), SecondGroupId.ToString()]);
-        cut.Find(".join-select__list input[value=''] + span").TextContent.ShouldBe("Все персонажи");
+        cut.Find(".join-typed-selector__list input[value=''] + span").TextContent.ShouldBe("Все персонажи");
     }
 
     /// <summary>
-    /// При <c>Multiple</c> пустой пункт не рендерится вовсе (контракт <c>TypedSelector</c>:
+    /// При <c>Multiple</c> пустой пункт не рендерится вовсе (контракт <c>JoinTypedSelector</c>:
     /// там пусто — это ничего не отмечено), поэтому <see cref="CharacterGroupSelectorMode.RootMeansEmpty"/>
     /// в мульти означает только скрытие корня (кейс полей «показывать только для групп»).
     /// </summary>
@@ -152,7 +152,7 @@ public class CharacterGroupSelectorTest
             .Add(x => x.Multiple, true)
             .Add(x => x.Mode, CharacterGroupSelectorMode.RootMeansEmpty));
 
-        cut.FindAll(".join-select__list input[type=checkbox]").Select(i => i.GetAttribute("value"))
+        cut.FindAll(".join-typed-selector__list input[type=checkbox]").Select(i => i.GetAttribute("value"))
             .ShouldBe([FirstGroupId.ToString(), SecondGroupId.ToString()]);
     }
 
@@ -197,7 +197,7 @@ public class CharacterGroupSelectorTest
             .Add(x => x.ProjectId, ProjectId)
             .Add(x => x.Name, "ParentCharacterGroupIds"));
 
-        cut.FindAll(".join-select__list input").Select(i => i.GetAttribute("name"))
+        cut.FindAll(".join-typed-selector__list input").Select(i => i.GetAttribute("name"))
             .ShouldBe(["ParentCharacterGroupIds", "ParentCharacterGroupIds", "ParentCharacterGroupIds"]);
     }
 

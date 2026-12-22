@@ -68,7 +68,6 @@ public class ComponentRootClassTest
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request-1", ["PodName"] = "portal-1", ["Version"] = "1.2.3" }),
         ["TimeZoneSelector"] = (typeof(TimeZoneSelector), []),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
-        ["TypedSelector"] = (typeof(TypedSelector<int, int>), new() { ["Items"] = Keys, ["KeySelector"] = (Func<int, int>)(key => key), ["ToListItem"] = (Func<int, TypedSelectListItem<int>>)(key => TypedSelectList.CreateItem(key, $"Пункт {key}")) }),
         ["VersionPanel"] = (typeof(VersionPanel), new() { ["Version"] = "1.2.3" }),
     };
 
@@ -94,7 +93,7 @@ public class ComponentRootClassTest
     private static readonly (string Component, int Issue)[] ControlClassDebt =
     [
         ("EnumSelector", 6589),
-        ("EnumTypedSelector", 6593), // радиокнопки TypedSelector
+        ("EnumTypedSelector", 6593), // радиокнопки JoinTypedSelector
         ("JoinInputNumber", 6541),
         ("JoinMarkdownTextArea", 6541), // textarea JoinTextArea
         ("JoinPasswordInput", 6541),
@@ -102,9 +101,9 @@ public class ComponentRootClassTest
         ("JoinRpgTimePicker", 6568),
         ("JoinTextArea", 6541),
         ("JoinTextInput", 6541),
+        ("JoinTypedSelector", 6593),
         ("JoinUserLinkEditor", 6541), // поле JoinTextInput
-        ("TimeZoneSelector", 6593), // радиокнопки TypedSelector
-        ("TypedSelector", 6593),
+        ("TimeZoneSelector", 6593), // радиокнопки JoinTypedSelector
     ];
 
     /// <summary>Компоненты без своего корня — те же, что не перехватывают прочие атрибуты.</summary>

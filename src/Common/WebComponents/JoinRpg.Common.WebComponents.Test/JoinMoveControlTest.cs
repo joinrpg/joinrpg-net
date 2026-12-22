@@ -157,7 +157,7 @@ public class JoinMoveControlTest
 
         var open = cut.Find("button[aria-label='Переместить в любую позицию']").ClickAsync(new MouseEventArgs());
         cut.WaitForElement("dialog");
-        await cut.Find(".join-select__list input[value='3']").ChangeAsync(new ChangeEventArgs { Value = "on" });
+        await cut.Find(".join-typed-selector__list input[value='3']").ChangeAsync(new ChangeEventArgs { Value = "on" });
         await cut.FindAll("dialog button").Single(b => b.TextContent.Contains("Переместить")).ClickAsync(new MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
         await open;
@@ -198,7 +198,7 @@ public class JoinMoveControlTest
 
         // Диалог сначала появляется в разметке и только потом открывается: showModal нужен уже отрисованный <dialog>.
         cut.WaitForAssertion(() => dialogModule.VerifyInvoke("showModal"));
-        cut.FindAll(".join-select__list input:not([value=''])").Select(i => i.GetAttribute("value")).ShouldBe(["1", "3"]);
+        cut.FindAll(".join-typed-selector__list input:not([value=''])").Select(i => i.GetAttribute("value")).ShouldBe(["1", "3"]);
     }
 
     /// <summary>
@@ -239,7 +239,7 @@ public class JoinMoveControlTest
             var open = cut.Find("button[aria-label='Переместить в любую позицию']").ClickAsync(new MouseEventArgs());
             cut.WaitForElement("dialog");
 
-            var labelledBy = cut.Find("dialog .join-select__toggle").GetAttribute("aria-labelledby");
+            var labelledBy = cut.Find("dialog .join-typed-selector__toggle").GetAttribute("aria-labelledby");
             labelledBy.ShouldNotBeNull();
             cut.Find($"[id='{labelledBy.Split(' ')[0]}']").TextContent.ShouldBe("Поместить после");
 

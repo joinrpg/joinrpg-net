@@ -41,18 +41,18 @@
                 MinWidth="22em"
                 MinHeight="30em">
         <ChildContent>
-            @* Связь подписи с полем — как в FormRow: поле забирает id у FormRowLabelTarget
+            @* Связь подписи с полем — как в JoinFormRow: поле забирает id у FormRowLabelTarget
                и ссылается на подпись через aria-labelledby. *@
             <label id="@_targetLabel.LabelId" for="@_targetLabel.InputId" class="join-move-control__label">Поместить после</label>
             <CascadingValue Value="_targetLabel" IsFixed="true">
-                <TypedSelector TKey="string" TItem="TItem"
-                               Items="selectorItems"
-                               KeySelector="@(i => i.Id)"
-                               ToListItem="@(i => TypedSelectList.CreateItem(Value: i.Id, Text: i.DisplayText, Subtext: i.Subtext))"
-                               SelectedValues="@(_selectedTarget is null ? [] : [_selectedTarget])"
-                               SelectedValuesChanged="v => _selectedTarget = v.FirstOrDefault()"
-                               AllowEmpty="true"
-                               EmptyText="Поставить в начало" />
+                <JoinTypedSelector TKey="string" TItem="TItem"
+                                   Items="selectorItems"
+                                   KeySelector="@(i => i.Id)"
+                                   ToListItem="@(i => TypedSelectList.CreateItem(Value: i.Id, Text: i.DisplayText, Subtext: i.Subtext))"
+                                   Values="@(_selectedTarget is null ? [] : [_selectedTarget])"
+                                   ValuesChanged="v => _selectedTarget = v.FirstOrDefault()"
+                                   AllowEmpty="true"
+                                   EmptyText="Поставить в начало" />
             </CascadingValue>
         </ChildContent>
     </JoinDialog>

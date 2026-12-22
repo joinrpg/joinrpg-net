@@ -1,0 +1,63 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.AllowEmpty.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.AllowEmpty.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.EmptyText.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.EmptyText.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Items.get -> TItem[]?
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Items.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.KeySelector.get -> System.Func<TItem, TKey>!
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.KeySelector.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Multiple.get -> bool
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Multiple.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Name.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.SelectedItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TItem[]!>
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.SelectedItemsChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.SelectedValues.get -> TKey[]!
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.SelectedValues.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.SelectedValuesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TKey[]!>
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.SelectedValuesChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.ToListItem.get -> System.Func<TItem, JoinRpg.Common.WebComponents.TypedSelectListItem<TKey>!>!
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.ToListItem.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.TypedSelector() -> void
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Width.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.Width.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.TypedSelector<TKey, TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.AllowEmpty.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.AllowEmpty.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.EmptyText.get -> string!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.EmptyText.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Items.get -> TItem[]?
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Items.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.JoinTypedSelector() -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.KeySelector.get -> System.Func<TItem, TKey>!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.KeySelector.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Multiple.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Multiple.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Name.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.SearchLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.SearchLabel.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.SearchPlaceholder.get -> string!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.SearchPlaceholder.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.SelectedItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TItem[]!>
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.SelectedItemsChanged.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.ToListItem.get -> System.Func<TItem, JoinRpg.Common.WebComponents.TypedSelectListItem<TKey>!>!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.ToListItem.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Values.get -> TKey[]!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Values.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.ValuesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TKey[]!>
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.ValuesChanged.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.ValuesExpression.get -> System.Linq.Expressions.Expression<System.Func<TKey[]!>!>?
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.ValuesExpression.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Width.get -> string?
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Width.set -> void
+override JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

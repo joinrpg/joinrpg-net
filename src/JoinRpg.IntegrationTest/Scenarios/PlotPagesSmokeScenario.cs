@@ -91,7 +91,7 @@ public class PlotPagesSmokeScenario(JoinApplicationFactory factory) : IClassFixt
                 break;
             case PlotPage.EditElement or PlotPage.CreateElementCopy:
                 // CharacterSelector рисует таргет отмеченным пунктом списка.
-                body.SelectNodes("//details[contains(@class, 'join-select')]//input[@checked]")
+                body.SelectNodes("//details[contains(@class, 'join-typed-selector')]//input[@checked]")
                     .ShouldNotBeNull($"На странице {url} нет выбранных таргетов")
                     .Select(o => o.GetAttributeValue("value", ""))
                     .ShouldContain(seed.TargetCharacterId.ToString());

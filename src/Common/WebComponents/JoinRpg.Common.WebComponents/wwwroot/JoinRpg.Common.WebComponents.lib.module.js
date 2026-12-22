@@ -1,6 +1,6 @@
 // Подсказки компонента Tooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
-// TypedSelector.razor по клику мимо и по Esc, поиск в статических TypedSelector, открытие и закрытие
+// JoinTypedSelector.razor по клику мимо и по Esc, поиск в статических JoinTypedSelector, открытие и закрытие
 // окон JoinDialog.razor без интерактивности.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
@@ -241,13 +241,13 @@ document.addEventListener('click', event => {
 });
 
 // Меню (JoinDropdownButton.razor и его обёртки JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и
-// выпадающие списки TypedSelector.razor: открывает и закрывает их браузер (<details>), а здесь —
+// выпадающие списки JoinTypedSelector.razor: открывает и закрывает их браузер (<details>), а здесь —
 // только закрытие по клику мимо и по Esc, как привыкли у выпадающих меню.
 // Открытое меню одно: клик по другому закрывает прежнее. Атрибут open Blazor не рендерит,
 // поэтому трогать его можно и в интерактивных островах.
 
-const POPUP_SELECTOR = 'details.join-dropdown, details.join-select';
-const OPEN_POPUP_SELECTOR = 'details.join-dropdown[open], details.join-select[open]';
+const POPUP_SELECTOR = 'details.join-dropdown, details.join-typed-selector';
+const OPEN_POPUP_SELECTOR = 'details.join-dropdown[open], details.join-typed-selector[open]';
 
 function closePopups(except) {
     document.querySelectorAll(OPEN_POPUP_SELECTOR).forEach(popup => {
@@ -290,24 +290,47 @@ document.addEventListener('focusout', event => {
     }
 });
 
-// TypedSelector.razor. В интерактивном режиме поиск и текст на кнопке ведёт C#. В статическом
-// (data-join-select-static) Blazor в браузере не исполняется — это делают слушатели ниже, а строку
+// JoinTypedSelector.razor. В интерактивном режиме поиск и текст на кнопке ведёт C#. В статическом
+// (data-join-typed-selector-static) Blazor в браузере не исполняется — это делают слушатели ниже, а строку
 // поиска каждого пункта (data-search) уже нормализовал сервер.
 
-const SELECT_SELECTOR = 'details.join-select';
+const SELECT_SELECTOR = 'details.join-typed-selector';
 
 // Внутри отключённого <fieldset> (панель настроек без права) пункты отключает сам браузер, а <summary> — нет,
-// и список раскрывался бы. Enter и пробел на <summary> тоже приходят сюда кликом.
-const POPUP_SUMMARY_SELECTOR = 'details.join-select > summary, details.join-dropdown > summary';
+// и список раскрывался бы. Так же гасим неактивный список (JoinTypedSelector.Disabled → aria-disabled).
+// Enter и пробел на <summary> тоже приходят сюда кликом.
+const POPUP_SUMMARY_SELECTOR = 'details.join-typed-selector > summary, details.join-dropdown > summary';
 
 document.addEventListener('click', event => {
     const summary = event.target instanceof Element ? event.target.closest(POPUP_SUMMARY_SELECTOR) : null;
-    if (summary?.closest('fieldset:disabled')) {
+    if (summary?.closest('fieldset:disabled') || summary?.getAttribute('aria-disabled') === 'true') {
         event.preventDefault();
     }
 }, true);
 
-const STATIC_SELECT_SELECTOR = 'details.join-select[data-join-select-static]';
+// У нижнего края окна панель списка раскрывается вверх, если снизу ей не хватает места, а сверху его больше
+// (как dropupAuto у bootstrap-select, #5899). Меряем при каждом открытии: страницу между открытиями прокручивают.
+// Место считаем по окну: прокручиваемый контейнер с overflow (тело диалога) панель всё равно может обрезать.
+// Модификатор ставим на панель, а не на корень: класс панели в разметке постоянный, и перерисовка острова
+// его не перезапишет. toggle не всплывает — ловим на погружении.
+const SELECT_PANEL_SELECTOR = ':scope > .join-typed-selector__panel';
+const SELECT_PANEL_UP_CLASS = 'join-typed-selector__panel--up';
+
+document.addEventListener('toggle', event => {
+    const select = event.target instanceof HTMLDetailsElement && event.target.matches(SELECT_SELECTOR) ? event.target : null;
+    const panel = select?.open ? select.querySelector(SELECT_PANEL_SELECTOR) : null;
+    if (!panel) {
+        return;
+    }
+    const rect = select.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    // margin-top панели (2px) не входит в offsetHeight — без него панель впритык считалась бы влезающей.
+    const needed = panel.offsetHeight + 2;
+    panel.classList.toggle(SELECT_PANEL_UP_CLASS, needed > spaceBelow && spaceAbove > spaceBelow);
+}, true);
+
+const STATIC_SELECT_SELECTOR = 'details.join-typed-selector[data-join-typed-selector-static]';
 
 // Повторяет TypedSelectSearch.Normalize на C#: менять вместе.
 function normalizeSearch(text) {
@@ -342,25 +365,29 @@ document.addEventListener('click', event => {
         return;
     }
     event.preventDefault();
+    // Неактивный список не раскрываем и по подписи — как и по клику на саму кнопку (слушатель выше).
+    if (summary.closest('fieldset:disabled') || summary.getAttribute('aria-disabled') === 'true') {
+        return;
+    }
     select.open = true;
-    (select.querySelector('.join-select__search') ?? summary).focus();
+    (select.querySelector('.join-typed-selector__search') ?? summary).focus();
 });
 
 function filterStaticSelect(select) {
-    const search = select.querySelector('.join-select__search');
+    const search = select.querySelector('.join-typed-selector__search');
     const words = normalizeSearch(search?.value ?? '').split(' ').filter(word => word !== '');
-    select.querySelectorAll('.join-select__list > li').forEach(item => {
+    select.querySelectorAll('.join-typed-selector__list > li').forEach(item => {
         const itemSearch = item.dataset.search ?? '';
         item.hidden = !words.every(word => itemSearch.includes(word));
     });
 }
 
 function refreshStaticSummary(select) {
-    const texts = [...select.querySelectorAll('.join-select__list input:checked')]
-        .map(checked => checked.closest('label')?.querySelector('.join-select__text')?.textContent ?? '');
+    const texts = [...select.querySelectorAll('.join-typed-selector__list input:checked')]
+        .map(checked => checked.closest('label')?.querySelector('.join-typed-selector__text')?.textContent ?? '');
     const text = texts.length === 0 ? select.dataset.emptyText ?? '' : texts.join(', ');
     const summary = select.querySelector(':scope > summary');
-    const value = summary?.querySelector('.join-select__value');
+    const value = summary?.querySelector('.join-typed-selector__value');
     if (value) {
         value.textContent = text;
         if (!summary.hasAttribute('aria-labelledby')) {
@@ -382,7 +409,7 @@ refreshStaticSelects();
 window.addEventListener('pageshow', refreshStaticSelects);
 
 document.addEventListener('input', event => {
-    const search = event.target instanceof HTMLInputElement && event.target.classList.contains('join-select__search') ? event.target : null;
+    const search = event.target instanceof HTMLInputElement && event.target.classList.contains('join-typed-selector__search') ? event.target : null;
     const select = search?.closest(STATIC_SELECT_SELECTOR);
     if (select) {
         filterStaticSelect(select);
@@ -398,13 +425,13 @@ document.addEventListener('keydown', event => {
     if (!input?.closest(SELECT_SELECTOR)) {
         return;
     }
-    if (input.classList.contains('join-select__search')) {
+    if (input.classList.contains('join-typed-selector__search')) {
         if (event.key !== 'Enter') {
             return;
         }
         // Enter в поле поиска иначе отправит всю форму. Как у bootstrap-select — выбираем первый найденный пункт.
         event.preventDefault();
-        const first = [...input.closest(SELECT_SELECTOR).querySelectorAll('.join-select__list > li:not([hidden]) input:not(:disabled)')][0];
+        const first = [...input.closest(SELECT_SELECTOR).querySelectorAll('.join-typed-selector__list > li:not([hidden]) input:not(:disabled)')][0];
         first?.click();
         return;
     }
@@ -414,7 +441,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('change', event => {
     const input = event.target instanceof HTMLInputElement ? event.target : null;
     const select = input?.closest(SELECT_SELECTOR);
-    if (!select || input.classList.contains('join-select__search')) {
+    if (!select || input.classList.contains('join-typed-selector__search')) {
         return;
     }
     if (select.matches(STATIC_SELECT_SELECTOR)) {

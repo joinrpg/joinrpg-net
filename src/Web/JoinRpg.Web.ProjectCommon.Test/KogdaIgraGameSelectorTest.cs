@@ -71,7 +71,7 @@ public class KogdaIgraGameSelectorTest
             .Add(x => x.KogdaIgraGameIdExpression, () => model.KogdaIgraGameId)
             .Add(x => x.KogdaIgraIdsChanged, ids => model.KogdaIgraGameId = ids.FirstOrDefault()));
 
-        cut.FindAll(".join-select__list input")[1].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[1].Change(true);
 
         model.KogdaIgraGameId.ShouldBe(SecondGame.KogdaIgraId);
         changedFields.ShouldBe([nameof(FormModel.KogdaIgraGameId)]);

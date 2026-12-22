@@ -20,7 +20,7 @@ public sealed class FormRowLabelTarget
     }
 
     /// <summary>
-    /// id самой подписи. Нужен полям, которые не являются labelable-элементом (у <see cref="TypedSelector{TKey, TItem}"/>
+    /// id самой подписи. Нужен полям, которые не являются labelable-элементом (у <see cref="JoinTypedSelector{TKey, TItem}"/>
     /// кнопка — <c>&lt;summary&gt;</c>): <c>&lt;label for&gt;</c> им имя не даёт, и они ссылаются на подпись через <c>aria-labelledby</c>.
     /// </summary>
     public string LabelId => $"{generatedId}-label";

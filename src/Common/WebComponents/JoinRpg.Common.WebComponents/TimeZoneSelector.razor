@@ -1,16 +1,16 @@
 @* Выбор часового пояса из всех IANA-поясов. Значение — IANA-идентификатор, например Europe/Moscow. *@
 @attribute [RenderCategory(RenderCategory.Hybrid)]
-<TypedSelector TKey="string"
-               TItem="TimeZoneListItem"
-               Name="@name"
-               Items="@items"
-               KeySelector="@(z => z.Id)"
-               ToListItem="@(z => TypedSelectList.CreateItem(z.Id, z.DisplayName))"
-               SelectedValues="@selectedValues"
-               AllowEmpty="@(selectedValues.Length == 0)"
-               EmptyText="(не выбран)"
-               Width="26em"
-               SelectedValuesChanged="UpdateSelected" />
+<JoinTypedSelector TKey="string"
+                   TItem="TimeZoneListItem"
+                   Name="@name"
+                   Items="@items"
+                   KeySelector="@(z => z.Id)"
+                   ToListItem="@(z => TypedSelectList.CreateItem(z.Id, z.DisplayName))"
+                   Values="@selectedValues"
+                   AllowEmpty="@(selectedValues.Length == 0)"
+                   EmptyText="(не выбран)"
+                   Width="26em"
+                   ValuesChanged="UpdateSelected" />
 
 @code {
     private TimeZoneListItem[] items = [];

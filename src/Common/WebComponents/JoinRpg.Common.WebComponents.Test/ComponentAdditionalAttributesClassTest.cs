@@ -81,6 +81,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinTelegramLink"] = (typeof(JoinTelegramLink), new() { ["UserName"] = "joinrpg" }),
         ["JoinTextArea"] = (typeof(JoinTextArea), new() { ["Value"] = "" }),
         ["JoinTextInput"] = (typeof(JoinTextInput), new() { ["Value"] = "" }),
+        ["JoinTypedSelector"] = (typeof(JoinTypedSelector<string, string>), new() { ["Items"] = new[] { "запись" }, ["KeySelector"] = (Func<string, string>)(item => item), ["ToListItem"] = (Func<string, TypedSelectListItem<string>>)(item => new(item, item)) }),
         ["JoinUserLink"] = (typeof(JoinUserLink), new() { ["Model"] = new UserLinkViewModel(new UserIdentification(42), "Вася", ViewMode.Show) }),
         ["JoinUserLinkEditor"] = (typeof(JoinUserLinkEditor), new() { ["Values"] = Array.Empty<string>() }),
         ["JoinVkLink"] = (typeof(JoinVkLink), new() { ["Contact"] = new VkSocialLink(123, new PrefferedName("durov"), isVerified: true) }),

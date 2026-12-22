@@ -2,20 +2,20 @@
 @inject ICharacterGroupsClient groupsClient
 @inject SelectorListCache cache
 
-<TypedSelector TKey="CharacterGroupIdentification" TItem="CharacterGroupDto"
-               Name="@Name"
-               Items="groups"
-               KeySelector="@(g => g.CharacterGroupId)"
-               ToListItem="@(g => TypedSelectList.CreateItem(
+<JoinTypedSelector TKey="CharacterGroupIdentification" TItem="CharacterGroupDto"
+                   Name="@Name"
+                   Items="groups"
+                   KeySelector="@(g => g.CharacterGroupId)"
+                   ToListItem="@(g => TypedSelectList.CreateItem(
                    Value: g.CharacterGroupId,
                    Text: g.Name,
                    Subtext: string.Join("→", g.FullPath),
                    ExtraSearch: string.Join(" ", g.FullPath)))"
-               SelectedValues="@SelectedGroupIds"
-               SelectedItemsChanged="HandleSelectedItemsChanged"
-               Multiple="@Multiple"
-               AllowEmpty="@(Mode != CharacterGroupSelectorMode.ShowRoot)"
-               EmptyText="@EmptyItemText"
+                   Values="@SelectedGroupIds"
+                   SelectedItemsChanged="HandleSelectedItemsChanged"
+                   Multiple="@Multiple"
+                   AllowEmpty="@(Mode != CharacterGroupSelectorMode.ShowRoot)"
+                   EmptyText="@EmptyItemText"
                />
 @if (SelectedGroupNames.Length > 1)
 {
@@ -36,7 +36,7 @@
     /// <summary>
     /// Что делать с корневой группой и пустым пунктом «все» — см. <see cref="CharacterGroupSelectorMode"/>.
     /// При <see cref="CharacterGroupSelectorMode.ShowRoot"/> пустого пункта нет: ничего не выбрано —
-    /// это «не отмечен ни один пункт» (контракт <c>TypedSelector</c>), а не отдельное значение.
+    /// это «не отмечен ни один пункт» (контракт <c>JoinTypedSelector</c>), а не отдельное значение.
     /// </summary>
     [Parameter] public CharacterGroupSelectorMode Mode { get; set; } = CharacterGroupSelectorMode.ShowRoot;
     /// <summary>Текст пустого пункта при <see cref="Mode"/>, отличном от <see cref="CharacterGroupSelectorMode.ShowRoot"/>.</summary>
@@ -48,7 +48,7 @@
 
     private CharacterGroupDto[]? groups;
     /// <summary>
-    /// <c>TypedSelector</c> использует EmptyText и как текст пустого пункта, и как подпись кнопки при
+    /// <c>JoinTypedSelector</c> использует EmptyText и как текст пустого пункта, и как подпись кнопки при
     /// «ничего не выбрано». В ShowRoot пустого пункта нет, и «Все группы» там наврало бы — оставляем
     /// его собственный текст по умолчанию.
     /// </summary>

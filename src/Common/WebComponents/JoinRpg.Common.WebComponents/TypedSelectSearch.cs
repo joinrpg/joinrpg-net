@@ -4,7 +4,7 @@ using System.Text;
 namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
-/// Поиск по пунктам <see cref="TypedSelector{TKey, TItem}"/>. Строку пункта нормализует сервер и кладёт в
+/// Поиск по пунктам <see cref="JoinTypedSelector{TKey, TItem}"/>. Строку пункта нормализует сервер и кладёт в
 /// <c>data-search</c>: по ней фильтрует и C# в интерактивном режиме, и делегированный слушатель
 /// в <c>JoinRpg.Common.WebComponents.lib.module.js</c> в статическом. Нормализация запроса в JS
 /// повторяет <see cref="Normalize"/> — менять их надо вместе.

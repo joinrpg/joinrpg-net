@@ -53,7 +53,6 @@ public class ComponentMarkupFollowsStandardsTest
         new("JoinTextArea.razor.css", "#6572"),
         new("JoinTextInput.razor.css", "#6541"),
         new("Tooltip.razor.css", "#6565"),
-        new("TypedSelector.razor.css", "#6593"),
     ];
 
     private static readonly Exemption[] NoStaticInlineStylesExemptions =

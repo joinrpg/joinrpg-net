@@ -101,7 +101,7 @@ public class TransferClaimPaymentScenario(JoinApplicationFactory factory) : ICla
         html.DocumentNode.InnerHtml.Contains("переплата").ShouldBeTrue();
 
         var options = html.DocumentNode
-            .SelectNodes("//details[contains(@class, 'join-select')]//input[@name='RecipientClaimId']")
+            .SelectNodes("//details[contains(@class, 'join-typed-selector')]//input[@name='RecipientClaimId']")
             .ShouldNotBeNull()
             .Select(o => o.GetAttributeValue("value", ""))
             .ToArray();

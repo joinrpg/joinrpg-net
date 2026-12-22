@@ -26,17 +26,17 @@ else if (!HasTargets)
 }
 else
 {
-    <TypedSelector TKey="AccommodationGroupIdentification"
-                   TItem="AccommodationInviteTargetViewModel"
-                   Name="@Name"
-                   Items="@Targets"
-                   KeySelector="@(target => target.TargetId)"
-                   ToListItem="@(target => TypedSelectList.CreateItem(target.TargetId, target.Text, target.Subtext, target.ExtraSearch))"
-                   SelectedValues="@SelectedValues"
-                   SelectedValuesChanged="@HandleSelectedChanged"
-                   Multiple="false"
-                   AllowEmpty="true"
-                   EmptyText="@EmptyText" />
+    <JoinTypedSelector TKey="AccommodationGroupIdentification"
+                       TItem="AccommodationInviteTargetViewModel"
+                       Name="@Name"
+                       Items="@Targets"
+                       KeySelector="@(target => target.TargetId)"
+                       ToListItem="@(target => TypedSelectList.CreateItem(target.TargetId, target.Text, target.Subtext, target.ExtraSearch))"
+                       Values="@SelectedValues"
+                       ValuesChanged="@HandleSelectedChanged"
+                       Multiple="false"
+                       AllowEmpty="true"
+                       EmptyText="@EmptyText" />
 }
 
 @code {

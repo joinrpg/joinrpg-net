@@ -31,7 +31,7 @@ public class SingleCharacterSelectorTest
         ctx.Services.AddSingleton<ICharactersClient>(new StubCharactersClient());
         _ = ctx.Services.AddJoinRpgWebComponents();
         _ = ctx.AddBunitPersistentComponentState();
-        // Non-interactive: так TypedSelector рендерится в MVC-формах (render-mode="Static").
+        // Non-interactive: так JoinTypedSelector рендерится в MVC-формах (render-mode="Static").
         ctx.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         return ctx;
     }
@@ -53,7 +53,7 @@ public class SingleCharacterSelectorTest
 
         var cut = ctx.Render<SingleCharacterSelector>(p => p.Add(x => x.ProjectId, ProjectId));
 
-        var options = cut.FindAll(".join-select__list input");
+        var options = cut.FindAll(".join-typed-selector__list input");
         options.Count.ShouldBe(2);
         cut.Markup.ShouldNotContain(NewCharacterText);
     }
@@ -67,9 +67,9 @@ public class SingleCharacterSelectorTest
             .Add(x => x.ProjectId, ProjectId)
             .Add(x => x.NewCharacterOptionText, NewCharacterText));
 
-        var options = cut.FindAll(".join-select__list input");
+        var options = cut.FindAll(".join-typed-selector__list input");
         options.Count.ShouldBe(3);
-        cut.FindAll(".join-select__list .join-select__text")[0].TextContent.ShouldBe(NewCharacterText);
+        cut.FindAll(".join-typed-selector__list .join-typed-selector__text")[0].TextContent.ShouldBe(NewCharacterText);
         options[0].GetAttribute("value").ShouldBe("");
         options[0].HasAttribute("checked").ShouldBeTrue();
     }
@@ -84,7 +84,7 @@ public class SingleCharacterSelectorTest
             .Add(x => x.SelectedCharacterId, FirstId)
             .Add(x => x.NewCharacterOptionText, NewCharacterText));
 
-        var options = cut.FindAll(".join-select__list input");
+        var options = cut.FindAll(".join-typed-selector__list input");
         options[0].HasAttribute("checked").ShouldBeFalse();
         options[1].HasAttribute("checked").ShouldBeTrue();
     }
@@ -100,9 +100,9 @@ public class SingleCharacterSelectorTest
             .Add(x => x.SelectedCharacterId, FirstId)
             .Add(x => x.SelectedCharacterIdChanged, (CharacterIdentification? id) => reported.Add(id))
             .Add(x => x.NewCharacterOptionText, NewCharacterText));
-        var firstValue = cut.FindAll(".join-select__list input")[1].GetAttribute("value")!;
+        var firstValue = cut.FindAll(".join-typed-selector__list input")[1].GetAttribute("value")!;
 
-        cut.Find(".join-select__list input[value='']").Change(true);
+        cut.Find(".join-typed-selector__list input[value='']").Change(true);
 
         reported.ShouldBe([null]);
 
@@ -136,7 +136,7 @@ public class SingleCharacterSelectorTest
             .Add(x => x.SelectedCharacterIdExpression, () => model.CharacterId)
             .Add(x => x.SelectedCharacterIdChanged, (CharacterIdentification? id) => model.CharacterId = id));
 
-        cut.FindAll(".join-select__list input")[1].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[1].Change(true);
 
         model.CharacterId.ShouldBe(new CharacterIdentification(ProjectId, 20));
         changedFields.ShouldBe([nameof(FormModel.CharacterId)]);

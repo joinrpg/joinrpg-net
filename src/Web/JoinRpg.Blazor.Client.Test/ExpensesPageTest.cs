@@ -143,7 +143,7 @@ public class ExpensesPageTest : BunitContext
         ClickButton(cut, "Новый расход");
 
         // Мастер по умолчанию — текущий пользователь: на переключателе выбрано его имя, а не «(нет)»
-        cut.Find("dialog details.join-select summary .join-select__value").TextContent.Trim().ShouldBe("Иван Мастеров");
+        cut.Find("dialog details.join-typed-selector summary .join-typed-selector__value").TextContent.Trim().ShouldBe("Иван Мастеров");
     }
 
     [Fact]
@@ -414,7 +414,7 @@ public class ExpensesPageTest : BunitContext
             {
                 numberInput.GetAttribute("value").ShouldBeNullOrEmpty();
             }
-            reopened.QuerySelector("details.join-select summary .join-select__value")!.TextContent.Trim().ShouldBe("Иван Мастеров");
+            reopened.QuerySelector("details.join-typed-selector summary .join-typed-selector__value")!.TextContent.Trim().ShouldBe("Иван Мастеров");
             reopened.QuerySelector("input[type=checkbox]")!.HasAttribute("checked").ShouldBeTrue();
         });
     }
@@ -480,8 +480,8 @@ public class ExpensesPageTest : BunitContext
 
     private static void SelectMaster(IRenderedComponent<ExpensesPage> cut, string displayName)
     {
-        var item = cut.FindAll("dialog details.join-select .join-select__item")
-            .Single(i => i.QuerySelector(".join-select__text")!.TextContent.Trim() == displayName);
+        var item = cut.FindAll("dialog details.join-typed-selector .join-typed-selector__item")
+            .Single(i => i.QuerySelector(".join-typed-selector__text")!.TextContent.Trim() == displayName);
         item.QuerySelector("input")!.Change(true);
     }
 

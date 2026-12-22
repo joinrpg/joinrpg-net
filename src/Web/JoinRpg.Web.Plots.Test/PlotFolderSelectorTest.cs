@@ -72,7 +72,7 @@ public class PlotFolderSelectorTest
             .Add(x => x.SelectedIdsExpression, () => model.SelectedIds)
             .Add(x => x.SelectedIdsChanged, ids => model.SelectedIds = ids));
 
-        cut.FindAll(".join-select__list input")[1].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[1].Change(true);
 
         model.SelectedIds.ShouldBe([SecondFolder.PlotFolderId]);
         changedFields.ShouldBe([nameof(FormModel.SelectedIds)]);

@@ -45,7 +45,7 @@ public class ClaimSelectorTest
         ctx.Services.AddSingleton(client ?? new FakeClaimListClient());
         _ = ctx.Services.AddJoinRpgWebComponents();
         _ = ctx.AddBunitPersistentComponentState();
-        // Non-interactive: так TypedSelector рендерится в MVC-формах (render-mode="Static").
+        // Non-interactive: так JoinTypedSelector рендерится в MVC-формах (render-mode="Static").
         ctx.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         return ctx;
     }
@@ -73,7 +73,7 @@ public class ClaimSelectorTest
 
         var cut = ctx.Render<ClaimSelector>(p => p.Add(x => x.ProjectId, ProjectId));
 
-        var values = cut.FindAll(".join-select__list input").Select(o => o.GetAttribute("value")).ToArray();
+        var values = cut.FindAll(".join-typed-selector__list input").Select(o => o.GetAttribute("value")).ToArray();
         values.Length.ShouldBe(2);
 
         var parsed = values.Select(v =>
@@ -126,7 +126,7 @@ public class ClaimSelectorTest
             .Add(x => x.ProjectId, ProjectId)
             .Add(x => x.Name, "ClaimId"));
 
-        cut.FindAll(".join-select__list input").Select(i => i.GetAttribute("name")).ShouldBe(["ClaimId", "ClaimId"]);
+        cut.FindAll(".join-typed-selector__list input").Select(i => i.GetAttribute("name")).ShouldBe(["ClaimId", "ClaimId"]);
     }
 
     /// <summary>Перевод взноса: заявку-источник нельзя выбрать получателем.</summary>
@@ -139,7 +139,7 @@ public class ClaimSelectorTest
             .Add(x => x.ProjectId, ProjectId)
             .Add(x => x.ExceptClaimId, FirstClaimId));
 
-        cut.FindAll(".join-select__list input").Select(o => o.GetAttribute("value")).ShouldBe([SecondClaimId.ToString()]);
+        cut.FindAll(".join-typed-selector__list input").Select(o => o.GetAttribute("value")).ShouldBe([SecondClaimId.ToString()]);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public class ClaimSelectorTest
             .Add(x => x.ClaimIdExpression, () => model.ClaimId)
             .Add(x => x.ClaimIdChanged, id => model.ClaimId = id));
 
-        cut.FindAll(".join-select__list input")[1].Change(true);
+        cut.FindAll(".join-typed-selector__list input")[1].Change(true);
 
         model.ClaimId.ShouldBe(SecondClaimId);
         changedFields.ShouldBe([nameof(FormModel.ClaimId)]);

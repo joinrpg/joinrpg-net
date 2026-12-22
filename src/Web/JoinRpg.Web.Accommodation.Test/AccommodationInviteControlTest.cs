@@ -63,7 +63,7 @@ public class AccommodationInviteControlTest : BunitContext
         var cut = RenderControl();
 
         cut.Markup.ShouldNotContain("Пока еще нельзя никого пригласить");
-        cut.FindAll("details.join-select").ShouldBeEmpty();
+        cut.FindAll("details.join-typed-selector").ShouldBeEmpty();
         cut.FindAll("button").ShouldBeEmpty();
     }
 
@@ -75,7 +75,7 @@ public class AccommodationInviteControlTest : BunitContext
 
         var cut = RenderControl();
 
-        var options = cut.FindAll(".join-select__list input");
+        var options = cut.FindAll(".join-typed-selector__list input");
         // Пустая строка «(выберите, кого пригласить)» плюс две цели
         options.Count.ShouldBe(3);
         cut.Markup.ShouldContain("(группа проживающих)");
@@ -94,7 +94,7 @@ public class AccommodationInviteControlTest : BunitContext
 
         var cut = RenderControl();
 
-        var values = cut.FindAll(".join-select__list input")
+        var values = cut.FindAll(".join-typed-selector__list input")
             .Select(option => option.GetAttribute("value"))
             .ToArray();
 
@@ -167,7 +167,7 @@ public class AccommodationInviteControlTest : BunitContext
 
         var cut = RenderControl();
 
-        cut.FindAll("details.join-select").ShouldBeEmpty();
+        cut.FindAll("details.join-typed-selector").ShouldBeEmpty();
         cut.FindAll("button").ShouldBeEmpty();
         cut.Markup.ShouldNotContain("Пока");
     }

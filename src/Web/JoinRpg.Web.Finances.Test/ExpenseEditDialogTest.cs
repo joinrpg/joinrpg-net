@@ -42,7 +42,7 @@ public class ExpenseEditDialogTest : BunitContext
         cut.FindAll("input[type=number]").Count.ShouldBe(4); // план и факт: количество и цена
         cut.Find("input[type=date]");
         cut.Find("textarea");
-        cut.Find("details.join-select"); // селектор мастера
+        cut.Find("details.join-typed-selector"); // селектор мастера
     }
 
     [Fact]
@@ -231,8 +231,8 @@ public class ExpenseEditDialogTest : BunitContext
 
     private static void SelectMaster(IRenderedComponent<ExpenseEditDialog> cut, string displayName)
     {
-        var item = cut.FindAll("details.join-select .join-select__item")
-            .Single(i => i.QuerySelector(".join-select__text")!.TextContent.Trim() == displayName);
+        var item = cut.FindAll("details.join-typed-selector .join-typed-selector__item")
+            .Single(i => i.QuerySelector(".join-typed-selector__text")!.TextContent.Trim() == displayName);
         item.QuerySelector("input")!.Change(true);
     }
 
