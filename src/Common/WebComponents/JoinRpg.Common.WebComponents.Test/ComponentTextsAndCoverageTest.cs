@@ -59,12 +59,12 @@ public class ComponentTextsAndCoverageTest
     /// </summary>
     private static readonly string[] LatinMarkupTextExceptions =
     [
-        // Подписи SupportInfoPanel — имена полей, по которым ищут в логах; не переводятся. В #6468 решено
+        // Подписи JoinSupportInfoPanel — имена полей, по которым ищут в логах; не переводятся. В #6468 решено
         // про Referer и Podname, ActivityId и RequestId — по аналогии.
-        "SupportInfoPanel.razor: ActivityId",
-        "SupportInfoPanel.razor: Podname",
-        "SupportInfoPanel.razor: Referer",
-        "SupportInfoPanel.razor: RequestId",
+        "JoinSupportInfoPanel.razor: ActivityId",
+        "JoinSupportInfoPanel.razor: Podname",
+        "JoinSupportInfoPanel.razor: Referer",
+        "JoinSupportInfoPanel.razor: RequestId",
     ];
 
     /// <summary>
@@ -95,7 +95,7 @@ public class ComponentTextsAndCoverageTest
     private static readonly string[] FixedMarkupTextFiles =
     [
         "JoinEventTime.razor", // Относительное время («вчера», «5 минут назад») — это и есть вывод компонента.
-        "SupportInfoPanel.razor", // Подписи данных для техподдержки — фиксированный формат.
+        "JoinSupportInfoPanel.razor", // Подписи данных для техподдержки — фиксированный формат.
         "VersionPanel.razor", // Подписи «Версия» и «Коммит» — фиксированный формат.
     ];
 
