@@ -1,6 +1,6 @@
 ### Ломающие изменения
 - `JoinRpgTimePicker` переименован в `JoinTimePicker` без старого имени (стандарт 27). Переход: заменить `<JoinRpgTimePicker` на `<JoinTimePicker`; вне joinrpg компонент не использовался. ([#6568](https://github.com/joinrpg/joinrpg-net/issues/6568))
-- `JoinDatePicker`, `JoinTimePicker`: каскадный `EditContext` больше не публичное свойство. Переход: не требуется — компонент получает его от формы сам. ([#6568](https://github.com/joinrpg/joinrpg-net/issues/6568))
+- `JoinRpgDatePicker`, `JoinRpgTimePicker` (теперь `JoinDatePicker`, `JoinTimePicker`): каскадный `EditContext` больше не публичное свойство. Переход: не требуется — компонент получает его от формы сам. ([#6568](https://github.com/joinrpg/joinrpg-net/issues/6568))
 
 ### Добавлено
 - `JoinDatePicker`, `JoinTimePicker`: параметр `AdditionalAttributes` — прочие атрибуты (`id`, `step`, `aria-*`, `required`, `disabled`) выводятся на `input`; явный `id` использует подпись `FormRow`/`FormRowFor`. ([#6568](https://github.com/joinrpg/joinrpg-net/issues/6568))
