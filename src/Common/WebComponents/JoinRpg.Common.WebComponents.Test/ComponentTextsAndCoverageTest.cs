@@ -20,7 +20,6 @@ public class ComponentTextsAndCoverageTest
     private static readonly string[] ComponentsWithoutTest =
     [
         "JoinAvatar",
-        "JoinMenuHeader",
         "Tooltip",
     ];
 
@@ -67,7 +66,6 @@ public class ComponentTextsAndCoverageTest
     /// </summary>
     private static readonly string[] HardcodedMarkupTextFiles =
     [
-        "JoinDotsMenu.razor",
         "JoinEmailLink.razor",
         "JoinLiveJournalLink.razor",
         "JoinMoveControl.razor",
