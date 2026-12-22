@@ -38,7 +38,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinMenuHeader",
         "JoinMenuItem",
         "JoinMoveControl",
-        "JoinPager",
         "JoinPasswordInput",
         "JoinRpgDatePicker",
         "JoinRpgTimePicker",
