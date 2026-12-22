@@ -53,7 +53,6 @@ public class ComponentApiFollowsStandardsTest
         "PrintableBadge",
         "TimeZoneSelector",
         "Tooltip",
-        "TypedSelector",
         "VersionPanel",
     ];
 
@@ -212,7 +211,6 @@ public class ComponentApiFollowsStandardsTest
         "PrintableBadge",
         "TimeZoneSelector",
         "Tooltip",
-        "TypedSelector",
         "VersionPanel",
     ];
 
