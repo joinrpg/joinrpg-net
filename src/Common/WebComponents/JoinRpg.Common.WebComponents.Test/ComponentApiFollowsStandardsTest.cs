@@ -26,7 +26,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 7: снимается PR'ами по issue компонентов.</summary>
     private static readonly string[] AdditionalAttributesDebt =
     [
-        "EnumSelector",
         "JoinAvatar",
         "JoinBadge",
         "JoinCheckbox",
@@ -191,7 +190,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 27: компоненты, ждущие переименования.</summary>
     private static readonly string[] JoinPrefixDebt =
     [
-        "EnumSelector",
         "JoinRpgDatePicker",
         "JoinRpgTimePicker",
         "Tooltip",
