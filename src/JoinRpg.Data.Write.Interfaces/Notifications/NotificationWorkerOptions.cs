@@ -13,7 +13,8 @@ public class NotificationWorkerOptions
     public byte MaxAttempts { get; set; } = 5;
 
     /// <summary>
-    /// Base pause before the next sending attempt. Actual pause is calculated as <c>attempt^2 * BasePause</c>.
+    /// Base pause before the next sending attempt. Actual pause is calculated as <c>nextAttempt^2 * BasePause</c>,
+    /// where <c>nextAttempt</c> starts from 1, so the first retry waits <c>BasePause</c>.
     /// </summary>
     public TimeSpan BaseAttemptsPause { get; set; } = TimeSpan.FromSeconds(10);
 

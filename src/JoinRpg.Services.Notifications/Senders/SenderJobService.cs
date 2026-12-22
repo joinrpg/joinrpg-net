@@ -269,7 +269,15 @@ internal class SenderJobService<TSender>(IServiceProvider serviceProvider,
     }
 
     private TimeSpan GetNextAttemptDelay(TargetedNotificationMessageForRecipient message)
-        => GetDelay(WorkerOptions.BaseAttemptsPause, message.Attempts, WorkerOptions.HysteresisFactor);
+        => GetNextAttemptDelay(WorkerOptions.BaseAttemptsPause, message.Attempts, WorkerOptions.HysteresisFactor);
+
+    /// <summary>
+    /// Пауза перед следующей попыткой: <c>(attempts + 1)² × basePause</c>. Считаем по номеру
+    /// следующей попытки, а не по числу уже сделанных: иначе после первой неудачи (attempts = 0)
+    /// пауза нулевая и ретрай уходит мгновенно (#4936).
+    /// </summary>
+    internal static TimeSpan GetNextAttemptDelay(TimeSpan basePause, int attempts, double hysteresisFactor)
+        => GetDelay(basePause, attempts + 1, hysteresisFactor);
 
     internal static TimeSpan ApplyRetryAfter(TimeSpan existingDelay, TimeSpan? retryAfter)
         => retryAfter is { } delay && delay > existingDelay ? delay : existingDelay;

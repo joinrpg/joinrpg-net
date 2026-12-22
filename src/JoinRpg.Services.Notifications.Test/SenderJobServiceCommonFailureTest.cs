@@ -101,6 +101,20 @@ public class SenderJobServiceCommonFailureTest
         result.ShouldBe(TimeSpan.FromSeconds(expectedDelaySeconds));
     }
 
+    [Theory]
+    [InlineData(0, 10)] // первая неудача: раньше пауза была нулевой и ретрай уходил мгновенно (#4936)
+    [InlineData(1, 40)]
+    [InlineData(4, 250)]
+    public void GetNextAttemptDelay_GrowsFromBasePauseOnFirstRetry(int attempts, int expectedDelaySeconds)
+    {
+        var result = SenderJobService<CommonFailureSenderJob>.GetNextAttemptDelay(
+            TimeSpan.FromSeconds(10),
+            attempts,
+            hysteresisFactor: 0);
+
+        result.ShouldBe(TimeSpan.FromSeconds(expectedDelaySeconds));
+    }
+
     private sealed class CommonFailureSenderJob : ISenderJob
     {
         public static NotificationChannel Channel => NotificationChannel.ShowInUi;
