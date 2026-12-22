@@ -5,3 +5,4 @@ JoinRpg.Common.WebComponents.JoinMessageDialog.IconLabel.get -> string?
 JoinRpg.Common.WebComponents.JoinMessageDialog.IconLabel.set -> void
 JoinRpg.Common.WebComponents.JoinMessageDialog.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
 JoinRpg.Common.WebComponents.JoinMessageDialog.Variation.set -> void
+static JoinRpg.Common.WebComponents.DialogButtons.ConfirmCancel(JoinRpg.Common.WebComponents.DialogButton! confirm) -> System.Collections.Generic.IReadOnlyCollection<JoinRpg.Common.WebComponents.DialogButton!>!

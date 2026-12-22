@@ -26,10 +26,15 @@ public static class DialogButtons
     ];
 
     /// <summary>
-    /// Кнопка подтверждения и «Отменить» — для окна подтверждения <c>AutoConfirm</c>
-    /// (<see cref="JoinMessageDialog.ShowBoolModalAsync"/>).
+    /// Кнопка подтверждения и «Отменить» (кнопка отмены) — для окна подтверждения: так его строит
+    /// <c>AutoConfirm</c> у <see cref="JoinButton"/>. Результат — через <see cref="JoinMessageDialog.ShowBoolModalAsync"/>
+    /// или <see cref="JoinDialog.ShowBoolModalAsync"/>.
     /// </summary>
-    internal static IReadOnlyCollection<DialogButton> ConfirmCancel(DialogButton confirm)
+    /// <param name="confirm">
+    /// Кнопка подтверждения, например <see cref="DialogButton.FromJoinButton"/>. Не кнопка отмены и не
+    /// <see cref="ButtonPreset.Cancel"/>: иначе окно никогда не вернёт подтверждение.
+    /// </param>
+    public static IReadOnlyCollection<DialogButton> ConfirmCancel(DialogButton confirm)
         => [confirm, new DialogButton(ButtonPreset.Cancel, cancel: true)];
 
     /// <summary>«Сохранить» и «Отменить» справа; «Отменить» — кнопка отмены.</summary>

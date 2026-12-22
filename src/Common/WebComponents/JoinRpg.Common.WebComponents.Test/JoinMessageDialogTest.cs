@@ -203,4 +203,23 @@ public class JoinMessageDialogTest
 
         (await shown).ShouldBeFalse();
     }
+
+    /// <summary>
+    /// Окно подтверждения на <see cref="DialogButtons.ConfirmCancel"/>, как у <c>AutoConfirm</c>: кнопка
+    /// подтверждения — согласие, «Отменить» — отказ.
+    /// </summary>
+    [Theory]
+    [InlineData("Удалить", true)]
+    [InlineData("Отменить", false)]
+    public async Task ConfirmCancel_ConfirmReturnsTrue_CancelReturnsFalse(string buttonText, bool expected)
+    {
+        using var ctx = NewContext();
+        var cut = ctx.Render<JoinMessageDialog>(p => p
+            .Add(x => x.Type, MessageDialogType.Confirmation)
+            .Add(x => x.Buttons, DialogButtons.ConfirmCancel(new DialogButton("delete", "Удалить")))
+            .Add(x => x.ChildContent, (RenderFragment)(b => b.AddContent(0, "Удалить?"))));
+
+        ButtonLabels(cut).ShouldBe(["Удалить", "Отменить"]);
+        (await ClickAndClose(cut, buttonText)).ShouldBe(expected);
+    }
 }
