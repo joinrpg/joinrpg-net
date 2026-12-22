@@ -31,7 +31,7 @@ dotnet add package JoinRpg.Common.WebComponents
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
    ```
 
-   `css/roboto.css` — для `PrintableBadge` (бейджи печатаются Roboto) или если сайту нужен этот
+   `css/roboto.css` — для `JoinPrintableBadge` (бейджи печатаются Roboto) или если сайту нужен этот
    шрифт. `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужна
    только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 

@@ -1,5 +1,3 @@
-using JoinRpg.Common.WebComponents.Badges;
-
 namespace JoinRpg.Web.ProjectMasterTools.Print;
 
 /// <summary>Страница печати бейджей по одному шаблону</summary>

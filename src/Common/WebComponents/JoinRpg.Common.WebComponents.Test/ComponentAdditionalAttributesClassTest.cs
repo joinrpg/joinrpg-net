@@ -74,6 +74,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinPasswordInput"] = (typeof(JoinPasswordInput), new() { ["Value"] = "", ["Purpose"] = PasswordPurpose.Current }),
         ["JoinPhoneLink"] = (typeof(JoinPhoneLink), new() { ["Contact"] = new PhoneNumber("+79161234567") }),
         ["JoinPrice"] = (typeof(JoinPrice), new() { ["Price"] = 1500m }),
+        ["JoinPrintableBadge"] = (typeof(JoinPrintableBadge), new() { ["WidthMm"] = 90, ["HeightMm"] = 55, ["Lines"] = new[] { new PrintableBadgeLine("Геральт", OffsetMm: 18, MinFontPt: 12, MaxFontPt: 32, Bold: true) } }),
         ["JoinRegionBadge"] = (typeof(JoinRegionBadge), new() { ["Region"] = Region.Moskva }),
         ["JoinSiteBanner"] = (typeof(JoinSiteBanner), new() { ["Text"] = "Объявление" }),
         ["JoinSupportInfoPanel"] = (typeof(JoinSupportInfoPanel), new() { ["RequestId"] = "request", ["PodName"] = "pod", ["Version"] = "2026.9.919" }),

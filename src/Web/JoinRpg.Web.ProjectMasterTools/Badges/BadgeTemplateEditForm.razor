@@ -1,5 +1,4 @@
 @using JoinRpg.Common.WebComponents
-@using JoinRpg.Common.WebComponents.Badges
 @using JoinRpg.DomainTypes.ProjectMetadata.Badges
 @using JoinRpg.Web.ProjectCommon.Fields
 @using Microsoft.AspNetCore.Components.Forms
@@ -96,7 +95,7 @@
         @if (model.WidthMm >= BadgeLayoutRules.MinSizeMm && model.HeightMm >= BadgeLayoutRules.MinSizeMm)
         {
             <div style="overflow: auto; outline: 1px dashed silver; display: inline-block">
-                <PrintableBadge WidthMm="@model.WidthMm" HeightMm="@model.HeightMm" BackgroundUrl="@model.BackgroundUrl" Lines="@PreviewLines()" />
+                <JoinPrintableBadge WidthMm="@model.WidthMm" HeightMm="@model.HeightMm" BackgroundUrl="@model.BackgroundUrl" Lines="@PreviewLines()" />
             </div>
         }
     </div>

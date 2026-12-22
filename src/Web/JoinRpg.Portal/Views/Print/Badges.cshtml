@@ -1,4 +1,3 @@
-@using JoinRpg.Common.WebComponents.Badges
 @using JoinRpg.DomainTypes.ProjectMetadata.Badges
 @using JoinRpg.Web.ProjectMasterTools.Print
 @model BadgesPrintViewModel
@@ -109,7 +108,7 @@
                 <div class="badges-row">
                     @foreach (var lines in row)
                     {
-                        <component type="typeof(PrintableBadge)"
+                        <component type="typeof(JoinPrintableBadge)"
                                    render-mode="Static"
                                    param-WidthMm="@Model.WidthMm"
                                    param-HeightMm="@Model.HeightMm"

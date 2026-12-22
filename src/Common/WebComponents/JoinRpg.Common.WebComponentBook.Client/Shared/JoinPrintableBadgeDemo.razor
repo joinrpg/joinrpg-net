@@ -1,6 +1,4 @@
-@using JoinRpg.Common.WebComponents.Badges
-
-<h3>PrintableBadge</h3>
+<h3>JoinPrintableBadge</h3>
 
 <p>
     Бейдж для печати. Размеры — в миллиметрах. Шрифт строки подбирается от максимального вниз,
@@ -14,10 +12,10 @@
 
 @* Пунктирная рамка — только в демо, чтобы был виден размер бейджа без фона *@
 <div class="printable-badge-demo" style="display: flex; gap: 1em; flex-wrap: wrap; align-items: flex-start">
-    <PrintableBadge WidthMm="@widthMm" HeightMm="55" Lines="@Lines(name)" />
-    <PrintableBadge WidthMm="@widthMm" HeightMm="55" Lines="@Lines("Геральт")" />
-    <PrintableBadge WidthMm="@widthMm" HeightMm="55" Lines="@Lines("Эмгыр вар Эмрейс, Белое Пламя, Пляшущее на Курганах Врагов")" />
-    <PrintableBadge WidthMm="@widthMm" HeightMm="55" BackgroundUrl="@SampleBackground" Lines="@Lines("С фоновой картинкой")" />
+    <JoinPrintableBadge WidthMm="@widthMm" HeightMm="55" Lines="@Lines(name)" />
+    <JoinPrintableBadge WidthMm="@widthMm" HeightMm="55" Lines="@Lines("Геральт")" />
+    <JoinPrintableBadge WidthMm="@widthMm" HeightMm="55" Lines="@Lines("Эмгыр вар Эмрейс, Белое Пламя, Пляшущее на Курганах Врагов")" />
+    <JoinPrintableBadge WidthMm="@widthMm" HeightMm="55" BackgroundUrl="@SampleBackground" Lines="@Lines("С фоновой картинкой")" />
 </div>
 
 @code {

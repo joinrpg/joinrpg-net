@@ -1,6 +1,5 @@
 using AngleSharp.Dom;
 using JoinRpg.Common.PrimitiveTypes;
-using JoinRpg.Common.WebComponents.Badges;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -64,7 +63,6 @@ public class ComponentRootClassTest
         ["JoinRpgDatePicker"] = (typeof(JoinRpgDatePicker), new() { ["Name"] = "Date" }),
         ["JoinRpgTimePicker"] = (typeof(JoinRpgTimePicker), new() { ["Name"] = "Time" }),
         ["JoinTypedDropdownButton"] = (typeof(JoinTypedDropdownButton<int, int>), new() { ["Label"] = "Действия", ["Items"] = Keys, ["ToListItem"] = (Func<int, TypedSelectListItem<int>>)(key => TypedSelectList.CreateItem(key, $"Пункт {key}")), ["ToLink"] = (Func<int, string>)(key => $"/item/{key}") }),
-        ["PrintableBadge"] = (typeof(PrintableBadge), new() { ["WidthMm"] = 90, ["HeightMm"] = 55, ["Lines"] = Array.Empty<PrintableBadgeLine>() }),
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request-1", ["PodName"] = "portal-1", ["Version"] = "1.2.3" }),
         ["TimeZoneSelector"] = (typeof(TimeZoneSelector), []),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),

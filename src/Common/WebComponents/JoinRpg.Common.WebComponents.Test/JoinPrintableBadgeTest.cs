@@ -1,16 +1,17 @@
-using JoinRpg.Common.WebComponents.Badges;
 using Microsoft.AspNetCore.Components;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// Контракт <see cref="PrintableBadge"/> со скриптом подгонки шрифта (printable-badge.js): без скрипта строка
+/// Контракт <see cref="JoinPrintableBadge"/> со скриптом подгонки шрифта (printable-badge.js): без скрипта строка
 /// печатается максимальным шрифтом, пределы подгонки скрипт читает из data-атрибутов строки, а интерактивный
 /// бейдж (превью в редакторе) сам вызывает подгонку после отрисовки.
 /// </summary>
-public class PrintableBadgeTest
+public class JoinPrintableBadgeTest
 {
-    private const string ModulePath = "/_content/JoinRpg.Common.WebComponents/printable-badge.js";
+    // Адрес модуля — от базового адреса сайта (у bUnit он http://localhost/), а не от корня домена: иначе при PathBase
+    // модуль не найдётся.
+    private const string ModulePath = "http://localhost/_content/JoinRpg.Common.WebComponents/printable-badge.js";
 
     private static readonly PrintableBadgeLine geralt = new("Геральт", OffsetMm: 18, MinFontPt: 12, MaxFontPt: 32, Bold: true);
 
@@ -25,12 +26,12 @@ public class PrintableBadgeTest
     public void Line_StartsAtMaxFontAndCarriesLimitsForScript()
     {
         using var ctx = StaticContext();
-        var cut = ctx.Render<PrintableBadge>(p => p
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
             .Add(x => x.WidthMm, 90)
             .Add(x => x.HeightMm, 55)
             .Add(x => x.Lines, [geralt]));
 
-        var line = cut.Find(".join-printable-badge-line");
+        var line = cut.Find(".join-printable-badge__line");
         line.TextContent.ShouldBe("Геральт");
         line.GetAttribute("style").ShouldNotBeNull().ShouldContain("font-size: 32pt");
         line.GetAttribute("data-min-font-pt").ShouldBe("12");
@@ -42,12 +43,12 @@ public class PrintableBadgeTest
     public void BottomLine_IsPositionedFromBottom()
     {
         using var ctx = StaticContext();
-        var cut = ctx.Render<PrintableBadge>(p => p
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
             .Add(x => x.WidthMm, 90)
             .Add(x => x.HeightMm, 55)
             .Add(x => x.Lines, [geralt with { OffsetMm = 5, FromBottom = true }]));
 
-        var style = cut.Find(".join-printable-badge-line").GetAttribute("style").ShouldNotBeNull();
+        var style = cut.Find(".join-printable-badge__line").GetAttribute("style").ShouldNotBeNull();
         style.ShouldContain("bottom: 5mm");
         style.ShouldNotContain("top:");
     }
@@ -57,20 +58,20 @@ public class PrintableBadgeTest
     public void Background_IsImageElement()
     {
         using var ctx = StaticContext();
-        var cut = ctx.Render<PrintableBadge>(p => p
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
             .Add(x => x.WidthMm, 90)
             .Add(x => x.HeightMm, 55)
             .Add(x => x.BackgroundUrl, "https://example.com/bg.png")
             .Add(x => x.Lines, []));
 
-        cut.Find("img.join-printable-badge-background").GetAttribute("src").ShouldBe("https://example.com/bg.png");
+        cut.Find("img.join-printable-badge__background").GetAttribute("src").ShouldBe("https://example.com/bg.png");
     }
 
     [Fact]
     public void WithoutBackground_NoImage()
     {
         using var ctx = StaticContext();
-        var cut = ctx.Render<PrintableBadge>(p => p
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
             .Add(x => x.WidthMm, 90)
             .Add(x => x.HeightMm, 55)
             .Add(x => x.Lines, []));
@@ -87,7 +88,7 @@ public class PrintableBadgeTest
         var module = ctx.JSInterop.SetupModule(ModulePath);
         module.SetupVoid("fitBadges", _ => true);
 
-        var cut = ctx.Render<PrintableBadge>(p => p
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
             .Add(x => x.WidthMm, 90)
             .Add(x => x.HeightMm, 55)
             .Add(x => x.Lines, [geralt]));
@@ -102,11 +103,45 @@ public class PrintableBadgeTest
         using var ctx = StaticContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Strict;
 
-        _ = ctx.Render<PrintableBadge>(p => p
+        _ = ctx.Render<JoinPrintableBadge>(p => p
             .Add(x => x.WidthMm, 90)
             .Add(x => x.HeightMm, 55)
             .Add(x => x.Lines, [geralt]));
 
         ctx.JSInterop.Invocations.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AdditionalAttributes_GoToRoot_ClassIsAppended()
+    {
+        using var ctx = StaticContext();
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
+            .Add(x => x.WidthMm, 90)
+            .Add(x => x.HeightMm, 55)
+            .Add(x => x.Lines, [geralt])
+            .AddUnmatched("id", "badge-1")
+            .AddUnmatched("data-character", "42")
+            .AddUnmatched("class", "extra"));
+
+        var root = cut.Find("#badge-1");
+        root.ClassList.ShouldBe(["join-printable-badge", "extra"], ignoreOrder: true);
+        root.GetAttribute("data-character").ShouldBe("42");
+    }
+
+    // style потребителя дополняет размеры бейджа, а не затирает их: без размеров бейдж схлопнется.
+    [Fact]
+    public void AdditionalStyle_KeepsBadgeSize()
+    {
+        using var ctx = StaticContext();
+        var cut = ctx.Render<JoinPrintableBadge>(p => p
+            .Add(x => x.WidthMm, 90)
+            .Add(x => x.HeightMm, 55)
+            .Add(x => x.Lines, [geralt])
+            .AddUnmatched("style", "margin: 1mm"));
+
+        var style = cut.Find(".join-printable-badge").GetAttribute("style").ShouldNotBeNull();
+        style.ShouldContain("width: 90mm");
+        style.ShouldContain("height: 55mm");
+        style.ShouldContain("margin: 1mm");
     }
 }
