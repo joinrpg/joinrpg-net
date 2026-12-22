@@ -8,9 +8,11 @@ Blazor-компоненты joinrpg.ru: кнопки, поля ввода, ди�
 dotnet add package JoinRpg.Common.WebComponents
 ```
 
-Нужен net11.0, `JoinRpg.Common.PrimitiveTypes` придёт зависимостью. Сайт — только в корне
-домена: иконки и скрипт печати бейджей грузятся по `/_content/...` (скрипт окон `JoinDialog` — от
-`<base href>`, ему корень не нужен).
+Нужен net11.0, `JoinRpg.Common.PrimitiveTypes` придёт зависимостью. Сайт может жить не в корне
+домена (`PathBase`): статику пакета компоненты грузят от базового адреса сайта
+(`NavigationManager.BaseUri`), а не по `/_content/...`. На сервере базовый адрес берётся из
+`PathBase` запроса, в браузере — из `<base href>`, поэтому `<base href>` должен указывать на корень
+сайта с учётом `PathBase` (в `.cshtml` — `<base href="~/" />`).
 
 ## Подключение
 

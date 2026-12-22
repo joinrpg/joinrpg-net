@@ -1,4 +1,6 @@
 using JoinRpg.Common.WebComponents;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace JoinRpg.Portal.TagHelpers;
@@ -27,10 +29,16 @@ public class JoinIconTagHelper : TagHelper
     [HtmlAttributeName("size")]
     public SizeStyleEnum? Size { get; set; }
 
+    /// <summary>Контекст представления: из него берётся базовый путь сайта (<c>PathBase</c>).</summary>
+    [ViewContext]
+    [HtmlAttributeNotBound]
+    public ViewContext ViewContext { get; set; } = null!;
+
     /// <inheritdoc />
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
-        var html = JoinIconMarkup.Describe(Icon, Size);
+        // Спрайт — от базового пути сайта, а не от корня домена: сайт может жить в подкаталоге.
+        var html = JoinIconMarkup.Describe(Icon, ViewContext.HttpContext.Request.PathBase.ToUriComponent(), Size);
 
         output.TagName = "svg";
         output.TagMode = TagMode.StartTagAndEndTag;

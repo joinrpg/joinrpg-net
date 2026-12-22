@@ -4,6 +4,8 @@ using AngleSharp.Html.Parser;
 using Bunit;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Portal.TagHelpers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace JoinRpg.Portal.Test;
@@ -32,8 +34,24 @@ public class JoinIconTagHelperTest
         DescribeAttributes(tagHelperSvg).ShouldBe(DescribeAttributes(componentSvg));
     }
 
-    private static IElement RenderTagHelper(JoinIconTagHelper tagHelper)
+    /// <summary>
+    /// Сайт в подкаталоге (<c>PathBase</c>): спрайт берётся от базового пути, а не от корня домена (#5974).
+    /// </summary>
+    [Fact]
+    public void SiteWithPathBase_SpriteIsUnderBasePath()
     {
+        var svg = RenderTagHelper(new JoinIconTagHelper { Icon = JoinIconType.Info }, pathBase: "/app");
+
+        svg.QuerySelector("use").ShouldNotBeNull().GetAttribute("href").ShouldNotBeNull()
+            .ShouldStartWith("/app/_content/JoinRpg.Common.WebComponents/icons/");
+    }
+
+    private static IElement RenderTagHelper(JoinIconTagHelper tagHelper, string pathBase = "")
+    {
+        var httpContext = new DefaultHttpContext();
+        httpContext.Request.PathBase = pathBase;
+        tagHelper.ViewContext = new ViewContext { HttpContext = httpContext };
+
         var context = new TagHelperContext([], new Dictionary<object, object>(), "test");
         var output = new TagHelperOutput(
             "join-icon",
