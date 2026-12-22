@@ -48,7 +48,6 @@ public class ComponentRootClassTest
     private static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
     {
         ["EnumSelector"] = (typeof(EnumSelector<VariationStyleEnum>), new() { ["SelectedValue"] = VariationStyleEnum.Info }),
-        ["EnumTypedSelector"] = (typeof(EnumTypedSelector<VariationStyleEnum>), new() { ["Value"] = VariationStyleEnum.Info }),
         ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["Size"] = 32 }),
         ["JoinDotsMenu"] = (typeof(JoinDotsMenu), new() { ["ChildContent"] = Content }),
         ["JoinDropdownButton"] = (typeof(JoinDropdownButton), new() { ["Label"] = "Действия", ["ChildContent"] = Content }),
@@ -88,7 +87,7 @@ public class ComponentRootClassTest
     private static readonly (string Component, int Issue)[] ControlClassDebt =
     [
         ("EnumSelector", 6589),
-        ("EnumTypedSelector", 6593), // радиокнопки JoinTypedSelector
+        ("JoinEnumTypedSelector", 6593), // радиокнопки JoinTypedSelector
         ("JoinInputNumber", 6541),
         ("JoinMarkdownTextArea", 6541), // textarea JoinTextArea
         ("JoinPasswordInput", 6541),

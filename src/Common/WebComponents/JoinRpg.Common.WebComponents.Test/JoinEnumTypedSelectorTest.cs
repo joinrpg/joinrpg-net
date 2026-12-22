@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
-public class EnumTypedSelectorTest
+public class JoinEnumTypedSelectorTest
 {
     public enum Fruit
     {
@@ -25,7 +25,7 @@ public class EnumTypedSelectorTest
     public void Items_AreAllEnumValues_WithDisplayNameAndDescription()
     {
         using var ctx = CreateContext();
-        var cut = ctx.Render<EnumTypedSelector<Fruit>>();
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>();
 
         cut.FindAll(".join-typed-selector__text").Select(e => e.TextContent).ShouldBe(["Яблоко", "Груша"]);
         cut.FindAll(".join-typed-selector__subtext").Select(e => e.TextContent).ShouldBe(["Красное"]);
@@ -35,7 +35,7 @@ public class EnumTypedSelectorTest
     public void Value_IsChecked()
     {
         using var ctx = CreateContext();
-        var cut = ctx.Render<EnumTypedSelector<Fruit>>(p => p.Add(x => x.Value, Fruit.Pear));
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>(p => p.Add(x => x.Value, Fruit.Pear));
 
         cut.Find("input[value='Pear']").HasAttribute("checked").ShouldBeTrue();
         cut.Find("input[value='Apple']").HasAttribute("checked").ShouldBeFalse();
@@ -46,7 +46,7 @@ public class EnumTypedSelectorTest
     public void ValueChangedByParent_MovesCheck()
     {
         using var ctx = CreateContext();
-        var cut = ctx.Render<EnumTypedSelector<Fruit>>(p => p.Add(x => x.Value, Fruit.Apple));
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>(p => p.Add(x => x.Value, Fruit.Apple));
 
         cut.Render(p => p.Add(x => x.Value, Fruit.Pear));
 
@@ -59,13 +59,51 @@ public class EnumTypedSelectorTest
     {
         using var ctx = CreateContext();
         Fruit? picked = null;
-        var cut = ctx.Render<EnumTypedSelector<Fruit>>(p => p
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>(p => p
             .Add(x => x.Value, Fruit.Apple)
             .Add(x => x.ValueChanged, (Fruit value) => picked = value));
 
         cut.Find("input[value='Pear']").Change(true);
 
         picked.ShouldBe(Fruit.Pear);
+    }
+
+    [Fact]
+    public void AdditionalAttributes_ReachTypedSelectorRoot()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>(p => p
+            .Add(x => x.Value, Fruit.Apple)
+            .AddUnmatched("id", "fruit")
+            .AddUnmatched("data-test", "consumer")
+            .AddUnmatched("class", "consumer-class"));
+
+        var root = cut.Find("details");
+        root.Id.ShouldBe("fruit");
+        root.GetAttribute("data-test").ShouldBe("consumer");
+        root.ClassList.ShouldContain("join-typed-selector");
+        root.ClassList.ShouldContain("consumer-class");
+    }
+
+    [Fact]
+    public void Disabled_DisablesItems()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>(p => p
+            .Add(x => x.Value, Fruit.Apple)
+            .Add(x => x.Disabled, true));
+
+        cut.FindAll("input[type='radio']").ShouldAllBe(input => input.HasAttribute("disabled"));
+        cut.Find("summary").GetAttribute("aria-disabled").ShouldBe("true");
+    }
+
+    [Fact]
+    public void NotDisabled_ItemsEnabled()
+    {
+        using var ctx = CreateContext();
+        var cut = ctx.Render<JoinEnumTypedSelector<Fruit>>(p => p.Add(x => x.Value, Fruit.Apple));
+
+        cut.FindAll("input[type='radio']").ShouldAllBe(input => !input.HasAttribute("disabled"));
     }
 
     private sealed class Model
@@ -85,7 +123,7 @@ public class EnumTypedSelectorTest
 
         var cut = ctx.Render<CascadingValue<EditContext>>(p => p
             .Add(x => x.Value, editContext)
-            .AddChildContent<EnumTypedSelector<Fruit>>(s => s
+            .AddChildContent<JoinEnumTypedSelector<Fruit>>(s => s
                 .Add(x => x.Value, model.Fruit)
                 .Add(x => x.ValueChanged, (Fruit value) => model.Fruit = value)
                 .Add(x => x.ValueExpression, () => model.Fruit)));

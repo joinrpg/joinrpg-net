@@ -29,7 +29,7 @@
       <label style="display:block;">Статус</label>
       @* Описание статуса — подстрочником в самой выпадашке: подпись видна до выбора, иконка
          с tooltip не нужна. *@
-      <EnumTypedSelector TValue="UgStatusFilterView" Value="StatusFilter" ValueChanged="@OnStatusPicked" />
+      <JoinEnumTypedSelector TValue="UgStatusFilterView" Value="StatusFilter" ValueChanged="@OnStatusPicked" />
     </div>
     @if (IsMaster)
     {
@@ -51,7 +51,7 @@
       </div>
       <div>
         <label style="display:block;">Проблемы</label>
-        <EnumTypedSelector TValue="UgProblemFilterView" Value="Problems" ValueChanged="@OnProblemsPicked" />
+        <JoinEnumTypedSelector TValue="UgProblemFilterView" Value="Problems" ValueChanged="@OnProblemsPicked" />
       </div>
     }
   </div>
