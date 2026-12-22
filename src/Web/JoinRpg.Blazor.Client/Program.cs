@@ -1,4 +1,5 @@
 using JoinRpg.Blazor.Client.ApiClients;
+using JoinRpg.Web.ProjectCommon.CurrentUser;
 using JoinRpg.Web.UriLocators;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
@@ -18,6 +19,7 @@ public class Program
         builder.Services.AddUriLocator();
 
         _ = builder.Services.AddJoinRpgWebComponents();
+        _ = builder.Services.AddCurrentUserStateClient();
 
         await builder.Build().RunAsync();
     }
