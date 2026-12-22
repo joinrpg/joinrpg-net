@@ -39,7 +39,6 @@ public class ComponentMarkupFollowsStandardsTest
 
     private static readonly Exemption[] NoLiteralColorsExemptions =
     [
-        new("JoinAvatar.razor", "#6559"),
         new("JoinBadge.razor.css", "#6560"),
         new("JoinInputNumber.razor.css", "#6541"),
         new("JoinPasswordInput.razor.css", "#6541"),
@@ -51,7 +50,6 @@ public class ComponentMarkupFollowsStandardsTest
 
     private static readonly Exemption[] NoStaticInlineStylesExemptions =
     [
-        new("JoinAvatar.razor", "#6559"),
     ];
 
     private sealed record Violation(string File, int Line, string Detail);
