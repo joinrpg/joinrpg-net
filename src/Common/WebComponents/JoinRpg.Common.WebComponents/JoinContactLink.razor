@@ -3,14 +3,14 @@
     Основа семейства контактных ссылок — JoinEmailLink, JoinPhoneLink, JoinTelegramLink, JoinVkLink,
     JoinLiveJournalLink: они строят адрес и подсказку из типизированного контакта, а сюда передают
     готовые Icon, Href и Title. Напрямую используйте для контакта, у которого своей обёртки нет.
-    С Collapse="true" выводится одна иконка-ссылка с подсказкой.
+    С Collapse="true" выводится одна иконка-ссылка с подсказкой (JoinIconButton); Title тогда обязателен.
     Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
 @if (Collapse && Icon is not null && Href is not null)
 {
-    <span class="@MergeClass("join-contact-link join-contact-link--collapsed")" @attributes="OtherAttributes">
-        <JoinIconButton Icon="@Icon" Link="@Href" Title="@Title" />
+    <span class="join-contact-link join-contact-link--collapsed">
+        <JoinIconButton Icon="@Icon" Href="@Href" Title="@Title" AdditionalAttributes="AdditionalAttributes" />
     </span>
 }
 else
@@ -51,12 +51,15 @@ else
     /// <summary>Показать только иконку-ссылку, без текста. Работает, когда заданы <see cref="Icon"/> и <see cref="Href"/>.</summary>
     [Parameter] public bool Collapse { get; set; }
 
-    /// <summary>Подсказка и имя для скринридера у свёрнутой ссылки — текста у неё нет.</summary>
+    /// <summary>
+    /// Подсказка и имя для скринридера у свёрнутой ссылки — текста у неё нет. При <see cref="Collapse"/>
+    /// обязателен: без него <see cref="JoinIconButton"/> бросает <see cref="InvalidOperationException"/>.
+    /// </summary>
     [Parameter] public string? Title { get; set; }
 
     /// <summary>
-    /// Прочие HTML-атрибуты (<c>id</c>, <c>data-*</c>, <c>target</c>…). Выводятся на ссылку <c>&lt;a&gt;</c>,
-    /// а если ссылки нет или она свёрнута в иконку (<see cref="Collapse"/>) — на корневой элемент.
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>data-*</c>, <c>target</c>…). Выводятся на ссылку <c>&lt;a&gt;</c>
+    /// (и в свёрнутом виде, <see cref="Collapse"/>), а если ссылки нет — на корневой элемент.
     /// Переданный <c>class</c> дописывается к собственным классам компонента.
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]

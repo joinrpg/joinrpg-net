@@ -1,0 +1,8 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinIconButton.Link.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.JoinIconButton.Link.set -> void
+JoinRpg.Common.WebComponents.JoinIconButton.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinIconButton.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinIconButton.Href.get -> string!
+JoinRpg.Common.WebComponents.JoinIconButton.Href.set -> void
+override JoinRpg.Common.WebComponents.JoinIconButton.OnParametersSet() -> void

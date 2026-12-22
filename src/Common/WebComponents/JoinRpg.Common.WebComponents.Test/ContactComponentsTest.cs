@@ -65,6 +65,27 @@ public class ContactComponentsTest
     }
 
     [Fact]
+    public void ContactLink_Collapse_AdditionalAttributesGoToLink()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinContactLink>(p => p
+            .Add(x => x.Icon, JoinIconType.Telegram)
+            .Add(x => x.Href, "https://t.me/joinrpg")
+            .Add(x => x.Title, "Telegram: joinrpg")
+            .Add(x => x.Collapse, true)
+            .AddUnmatched("class", "extra")
+            .AddUnmatched("target", "_blank")
+            .AddChildContent("joinrpg"));
+        var link = cut.Find("a");
+        link.GetAttribute("target").ShouldBe("_blank");
+        link.ClassList.ShouldContain("join-icon-button");
+        link.ClassList.ShouldContain("extra");
+        var root = cut.Find(".join-contact-link");
+        root.ClassList.ShouldNotContain("extra");
+        root.HasAttribute("target").ShouldBeFalse();
+    }
+
+    [Fact]
     public void ContactLink_CollapseWithoutHref_RendersText()
     {
         using var ctx = new BunitContext();

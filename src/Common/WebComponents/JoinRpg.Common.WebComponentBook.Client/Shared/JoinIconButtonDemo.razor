@@ -3,12 +3,14 @@
 <p>
     Маленькая иконка-ссылка с подсказкой для компактных действий рядом с текстом. Иконку и подсказку
     берёт из пресета (<code>Preset</code>) или из явных <code>Icon</code> и <code>Title</code>.
+    Подсказка — ещё и имя ссылки для экранного диктора: если у пресета нет подписи, <code>Title</code> обязателен.
+    Прочие атрибуты (<code>target</code>, <code>rel</code>, <code>class</code>) выводятся на ссылку.
 </p>
 
 <p>
     Персонаж «Король Артур»
-    <JoinIconButton Preset="ButtonPreset.Edit" Link="#" />
-    <JoinIconButton Preset="ButtonPreset.Delete" Link="#" />
-    <JoinIconButton Icon="JoinIconType.Telegram" Title="Написать в Telegram" Link="#" />
-    <JoinIconButton Icon="JoinIconType.Help" Title="Справка" Link="https://docs.joinrpg.ru" />
+    <JoinIconButton Preset="ButtonPreset.Edit" Href="#" />
+    <JoinIconButton Preset="ButtonPreset.Delete" Href="#" />
+    <JoinIconButton Icon="JoinIconType.Telegram" Title="Написать в Telegram" Href="#" />
+    <JoinIconButton Icon="JoinIconType.Help" Title="Справка" Href="https://docs.joinrpg.ru" target="_blank" rel="noopener" />
 </p>
