@@ -1,0 +1,5 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinButtonGroup.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum
+JoinRpg.Common.WebComponents.JoinButtonGroup.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinButtonGroup.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinButtonGroup.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?

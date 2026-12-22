@@ -24,10 +24,7 @@ public class ComponentMarkupFollowsStandardsTest
     // Списки исключений — по одному файлу на строку и по алфавиту: PR компонентов вычёркивают
     // свои строки параллельно и не должны конфликтовать.
 
-    private static readonly Exemption[] NoBootstrapClassesExemptions =
-    [
-        new("JoinButtonGroup.razor.css", "#6542"),
-    ];
+    private static readonly Exemption[] NoBootstrapClassesExemptions = [];
 
     private static readonly Exemption[] NoBareElementSelectorsExemptions =
     [

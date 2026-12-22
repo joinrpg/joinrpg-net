@@ -1,0 +1,16 @@
+/* Подпись панели и две вертикальные группы кнопок (действия и дата рождения) друг под другом */
+.admin-user-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.admin-user-actions__title {
+    margin: 0;
+}
+
+/* Пояснение «Дата рождения: …» стоит над своей группой, поэтому отступ сверху от первой */
+.admin-user-actions ::deep > .join-description {
+    margin-top: 6px;
+}

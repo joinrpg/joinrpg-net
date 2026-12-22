@@ -1,11 +1,35 @@
+@*
+    Группа кнопок: склеивает соседние JoinButton (и JoinDropdownButton) в один сегментированный
+    блок — общие рамки, скругления только по краям группы — и передаёт им свой размер (Size)
+    каскадом. Кнопка со своим Size берёт свой; кнопки диалогов внутри группы (подтверждение
+    AutoConfirm, JoinDialog) размер группы не наследуют.
+
+    Горизонтальная группа переносится на следующую строку, если не помещается по ширине, и не
+    растягивает страницу. Скругления на стыке строк не восстанавливаются — CSS не знает, где
+    произошёл перенос; ряды разведены небольшим отступом. Исключение — группа в ячейке
+    таблицы: там она не переносится, а таблица прокручивается. Split-пару JoinDropdownButton кладут
+    в отдельную группу из двух кнопок — её меню выпадает от всей группы.
+
+    Vertical — кнопки друг под другом, растянуты на ширину группы.
+
+    SkipGroup — группа не выводит своего элемента: содержимое рендерится как есть, а размер
+    приходит от внешней группы. Так компонент, который сам оборачивает свои кнопки в группу
+    (JoinMoveControl), можно положить внутрь чужой группы. В этом режиме Size, Vertical и
+    AdditionalAttributes не действуют — выводить их некуда.
+
+    Склеиваются только кнопки пакета (класс join-button); ручные кнопки Bootstrap (.btn) группа
+    не оформляет.
+
+    Режим: статический.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
 @if (SkipGroup)
 {
     @ChildContent
     return;
 }
-<div class="join-btn-group @(Vertical ? "join-btn-group--vertical" : "")" role="group">
-    <CascadingValue Name="@GroupSizeCascadeName" Value="@((SizeStyleEnum?)Size)" IsFixed="true">
+<div @attributes="OtherAttributes" class="@CssClass" role="group">
+    <CascadingValue Name="@GroupSizeCascadeName" Value="@Size" IsFixed="true">
         @ChildContent
     </CascadingValue>
 </div>
@@ -13,17 +37,46 @@
     /// <summary>Имя каскадного параметра, через который группа передаёт свой размер кнопкам.</summary>
     internal const string GroupSizeCascadeName = "JoinButtonGroupSize";
 
+    /// <summary>Кнопки группы: <see cref="JoinButton"/>, <see cref="JoinDropdownButton"/> и обёртки над ними.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// Размер кнопок группы. Кнопка с собственным <see cref="JoinButton.Size"/> берёт свой.
+    /// Размер кнопок группы. Не задан — кнопки размера по умолчанию (средние).
+    /// Кнопка с собственным <see cref="JoinButton.Size"/> берёт свой.
     /// </summary>
-    [Parameter] public SizeStyleEnum Size { get; set; } = SizeStyleEnum.Medium;
-
-    [Parameter] public bool SkipGroup { get; set; } = false;
+    [Parameter] public SizeStyleEnum? Size { get; set; }
 
     /// <summary>
-    /// When true, buttons are stacked vertically and stretched to the group's full width.
+    /// Не выводить элемент группы: содержимое рендерится как есть и берёт размер у внешней группы.
+    /// Для компонентов, которые сами оборачивают кнопки в группу, но иногда лежат внутри чужой.
+    /// <see cref="Size"/>, <see cref="Vertical"/> и <see cref="AdditionalAttributes"/> в этом режиме не действуют.
     /// </summary>
-    [Parameter] public bool Vertical { get; set; } = false;
+    [Parameter] public bool SkipGroup { get; set; }
+
+    /// <summary>Кнопки друг под другом, растянуты на ширину группы.</summary>
+    [Parameter] public bool Vertical { get; set; }
+
+    /// <summary>
+    /// Атрибуты, выводимые на элемент группы (<c>div[role=group]</c>): например, <c>aria-label</c>
+    /// или <c>aria-labelledby</c> с названием группы. <c>class</c> дописывается к собственным классам.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass
+    {
+        get
+        {
+            var own = Vertical ? "join-button-group join-button-group--vertical" : "join-button-group";
+            return AdditionalAttributes?.TryGetValue("class", out var extra) == true
+                && extra?.ToString() is { Length: > 0 } extraClass
+                ? own + " " + extraClass
+                : own;
+        }
+    }
+
+    private IReadOnlyDictionary<string, object>? OtherAttributes
+        => AdditionalAttributes?.ContainsKey("class") == true
+            ? AdditionalAttributes.Where(a => a.Key != "class").ToDictionary()
+            : AdditionalAttributes;
 }

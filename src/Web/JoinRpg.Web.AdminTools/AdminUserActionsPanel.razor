@@ -21,53 +21,57 @@
     <JoinAlert Variation="VariationStyleEnum.Danger">@actionError</JoinAlert>
 }
 
-<JoinButtonGroup Vertical="true">
-    <a href="#" class="disabled btn btn-default">Функции администратора:</a>
+<div class="admin-user-actions">
+    <h3 id="@TitleId" class="admin-user-actions__title">Функции администратора</h3>
 
-    <JoinButton Label="Изменить email" OnClick="OpenChangeEmailDialogAsync" />
+    <JoinButtonGroup Vertical="true" aria-labelledby="@TitleId">
+        <JoinButton Label="Изменить email" OnClick="OpenChangeEmailDialogAsync" />
 
-    <JoinButton
-        Label="@(panel.IsAdmin ? "Убрать из администраторов" : "Сделать администратором")"
-        AutoConfirm="true"
-        AutoConfirmMessage="@(panel.IsAdmin ? "Действительно убрать права администратора на сайте?" : "Действительно выдать права администратора на сайте?")"
-        OnClick="ToggleAdminAsync" />
-
-    <JoinButton
-        Label="@(panel.IsVerifiedUser ? "Отменить подтверждение профиля" : "Подтвердить профиль")"
-        AutoConfirm="true"
-        AutoConfirmMessage="@(panel.IsVerifiedUser ? "Убрать подтверждение действительности ФИО?" : "Вы действительно проверили ФИО и телефон пользователя?")"
-        OnClick="ToggleVerificationAsync" />
-
-    @if (panel.HasVkLink)
-    {
         <JoinButton
-            Label="Отвязать ВК"
+            Label="@(panel.IsAdmin ? "Убрать из администраторов" : "Сделать администратором")"
             AutoConfirm="true"
-            AutoConfirmMessage="Действительно отвязать ВК у этого пользователя?"
-            Disabled="@panel.IsVkOnlyLoginMethod"
-            DisabledTitle="Невозможно удалить единственный способ входа"
-            OnClick="RemoveVkLinkAsync" />
-    }
+            AutoConfirmMessage="@(panel.IsAdmin ? "Действительно убрать права администратора на сайте?" : "Действительно выдать права администратора на сайте?")"
+            OnClick="ToggleAdminAsync" />
 
-    <a href="#" class="disabled btn btn-default">
+        <JoinButton
+            Label="@(panel.IsVerifiedUser ? "Отменить подтверждение профиля" : "Подтвердить профиль")"
+            AutoConfirm="true"
+            AutoConfirmMessage="@(panel.IsVerifiedUser ? "Убрать подтверждение действительности ФИО?" : "Вы действительно проверили ФИО и телефон пользователя?")"
+            OnClick="ToggleVerificationAsync" />
+
+        @if (panel.HasVkLink)
+        {
+            <JoinButton
+                Label="Отвязать ВК"
+                AutoConfirm="true"
+                AutoConfirmMessage="Действительно отвязать ВК у этого пользователя?"
+                Disabled="@panel.IsVkOnlyLoginMethod"
+                DisabledTitle="Невозможно удалить единственный способ входа"
+                OnClick="RemoveVkLinkAsync" />
+        }
+
+        <JoinButton Label="Логи" Title="Посмотреть логи действий пользователя на сайте" Href="@LogLink.AbsoluteUri" />
+
+        <JoinButton Label="Уведомления" Title="Последние уведомления, отправленные пользователю" Href="@NotificationLogUrl.For(recipient: UserId)" />
+    </JoinButtonGroup>
+
+    <JoinDescription>
         Дата рождения: @(panel.BirthDate is null ? "не указана" : panel.BirthDate.Value.ToString("dd.MM.yyyy"))
-    </a>
+    </JoinDescription>
 
-    <JoinButton Label="@(panel.BirthDate is null ? "Указать дату рождения" : "Изменить дату рождения")" OnClick="OpenBirthDateDialogAsync" />
+    <JoinButtonGroup Vertical="true" aria-label="Дата рождения">
+        <JoinButton Label="@(panel.BirthDate is null ? "Указать дату рождения" : "Изменить дату рождения")" OnClick="OpenBirthDateDialogAsync" />
 
-    @if (panel.BirthDate is not null)
-    {
-        <JoinButton
-            Label="Очистить дату рождения"
-            AutoConfirm="true"
-            AutoConfirmMessage="Действительно очистить дату рождения этого пользователя?"
-            OnClick="ClearBirthDateAsync" />
-    }
-
-    <JoinButton Label="Логи" Title="Посмотреть логи действий пользователя на сайте" Href="@LogLink.AbsoluteUri" />
-
-    <JoinButton Label="Уведомления" Title="Последние уведомления, отправленные пользователю" Href="@NotificationLogUrl.For(recipient: UserId)" />
-</JoinButtonGroup>
+        @if (panel.BirthDate is not null)
+        {
+            <JoinButton
+                Label="Очистить дату рождения"
+                AutoConfirm="true"
+                AutoConfirmMessage="Действительно очистить дату рождения этого пользователя?"
+                OnClick="ClearBirthDateAsync" />
+        }
+    </JoinButtonGroup>
+</div>
 
 <JoinFormDialog
     Caption="Изменение email"
@@ -94,6 +98,9 @@
 </JoinFormDialog>
 
 @code {
+    /// <summary>На странице пользователя панель одна, поэтому id заголовка постоянный.</summary>
+    private const string TitleId = "admin-user-actions-title";
+
     [Parameter]
     [EditorRequired]
     public UserIdentification UserId { get; set; } = null!;
