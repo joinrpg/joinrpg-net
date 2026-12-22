@@ -2,7 +2,7 @@
 @inject IJSRuntime Js
 @inject ILogger<JoinDialog> Logger
 @implements IAsyncDisposable
-@attribute [RenderCategory(RenderCategory.Interactive)]
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 
 <dialog @attributes="_attributes" @ref="_dialogRef" @onclose="DialogCloseHandler">
     @* Диалог часто рендерится внутри JoinButtonGroup (подтверждение у кнопки, сортировка у JoinMoveControl),
