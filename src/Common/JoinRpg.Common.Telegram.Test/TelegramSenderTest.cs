@@ -325,7 +325,11 @@ public class TelegramSenderTest
     [Fact]
     public async Task SendAsync_WithBotApiError_RecordsDurationAndLowCardinalityErrorMetric()
     {
+        // Meter статический и общий для всей сборки: тесты других классов идут параллельно
+        // и тоже пишут в него. Слушатель видит все измерения процесса, поэтому берём только
+        // те, что записаны в асинхронном потоке этого теста — его метит AsyncLocal.
         var measurements = new List<MetricMeasurement>();
+        var currentTest = new AsyncLocal<bool> { Value = true };
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, meterListener) =>
         {
@@ -335,10 +339,20 @@ public class TelegramSenderTest
                 meterListener.EnableMeasurementEvents(instrument);
             }
         };
-        listener.SetMeasurementEventCallback<double>((instrument, value, tags, _)
-            => measurements.Add(new MetricMeasurement(instrument.Name, value, tags.ToArray())));
-        listener.SetMeasurementEventCallback<int>((instrument, value, tags, _)
-            => measurements.Add(new MetricMeasurement(instrument.Name, value, tags.ToArray())));
+        listener.SetMeasurementEventCallback<double>((instrument, value, tags, _) =>
+        {
+            if (currentTest.Value)
+            {
+                measurements.Add(new MetricMeasurement(instrument.Name, value, tags.ToArray()));
+            }
+        });
+        listener.SetMeasurementEventCallback<int>((instrument, value, tags, _) =>
+        {
+            if (currentTest.Value)
+            {
+                measurements.Add(new MetricMeasurement(instrument.Name, value, tags.ToArray()));
+            }
+        });
         listener.Start();
         var handler = new TelegramBotApiTestHandler(
             HttpStatusCode.BadRequest,
