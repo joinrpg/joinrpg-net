@@ -81,7 +81,7 @@ public class JoinButtonTitleTest
         using var ctx = CreateContext();
         ctx.Services.AddSingleton<IMoveClient>(new NoMoveClient());
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
-        IList<Item> items = [new("1"), new("2"), new("3")];
+        IReadOnlyList<Item> items = [new("1"), new("2"), new("3")];
 
         var cut = ctx.Render<JoinMoveControl<Item>>(p => p
             .Add(x => x.Items, items)

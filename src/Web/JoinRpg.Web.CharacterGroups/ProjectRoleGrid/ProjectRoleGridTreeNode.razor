@@ -5,9 +5,8 @@
 @* Один узел дерева групп сетки ролей: заголовок группы, её собственные персонажи и
    рекурсивно — дочерние группы. Siblings — список детей родителя (включая этот узел),
    тот же список объектов, что хранится в GroupNode.Children родителя: JoinMoveControl
-   переставляет соседей внутри groupSiblings (свежепроизведённого List<Header>), а
-   OnGroupMoveCompleted переносит новый порядок обратно в Siblings — без похода на сервер
-   за всей сеткой. *@
+   отдаёт новый порядок заголовков соседей (ItemsChanged), а ApplyGroupOrderAsync переносит
+   его обратно в Siblings — без похода на сервер за всей сеткой. *@
 
 <div style="margin-left: @(Node.Header.Depth)em">
     @if (Node.Header.Depth > 0)
@@ -30,7 +29,7 @@
                              Self="Node.Header"
                              SkipGroup="true"
                              Size="SizeStyleEnum.ExtraSmall"
-                             OnMoveCompleted="() => ApplyGroupOrderAsync(groupSiblings)" />
+                             ItemsChanged="ApplyGroupOrderAsync" />
         }
         @if (Node.Header.IsSpecial)
         {
@@ -70,7 +69,7 @@
                                          Self="charRow"
                                          SkipGroup="true"
                                          Size="SizeStyleEnum.ExtraSmall"
-                                         OnMoveCompleted="StateHasChanged" />
+                                         ItemsChanged="@(order => { charBlock.Clear(); charBlock.AddRange(order); })" />
                     }
                     @if (charRow.Player is { } player)
                     {
@@ -150,7 +149,7 @@
     private List<ProjectRoleGridGroupHeaderRowViewModel> GetGroupSiblings() =>
         Siblings.OfType<GroupNode>().Where(n => !n.Header.IsSpecial).Select(n => n.Header).ToList();
 
-    private async Task ApplyGroupOrderAsync(List<ProjectRoleGridGroupHeaderRowViewModel> newGroupOrder)
+    private async Task ApplyGroupOrderAsync(IReadOnlyList<ProjectRoleGridGroupHeaderRowViewModel> newGroupOrder)
     {
         var byHeader = Siblings.OfType<GroupNode>().Where(n => !n.Header.IsSpecial).ToDictionary(n => n.Header);
         var nonGroupNodes = Siblings.Where(n => n is not GroupNode).ToList();

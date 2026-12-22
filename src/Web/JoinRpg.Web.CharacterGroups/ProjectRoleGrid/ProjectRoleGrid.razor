@@ -158,7 +158,7 @@ else
                                                       Self="charRow"
                                                       SkipGroup="true"
                                                       Size="SizeStyleEnum.ExtraSmall"
-                                                      OnMoveCompleted="StateHasChanged" />
+                                                      ItemsChanged="@(order => { charBlock.Clear(); charBlock.AddRange(order); })" />
                                 }
                             </td>
                             @if (charRow.Player is { } player)
@@ -262,8 +262,8 @@ else
 
     // Character-строки одной группы в Model.Rows всегда идут подряд (см. BuildRows в
     // ProjectRoleGridViewModelBuilder), поэтому их можно безопасно схлопывать в изменяемый
-    // список: он же передаётся в JoinMoveControl.Items, и перестановка внутри него сразу
-    // видна в рендере — без похода на сервер за всей сеткой заново.
+    // список: он передаётся в JoinMoveControl.Items, а новый порядок из ItemsChanged
+    // переносится обратно в него — без похода на сервер за всей сеткой заново.
     private void BuildRenderBlocks(ProjectRoleGridViewModel grid)
     {
         _renderBlocks = [];

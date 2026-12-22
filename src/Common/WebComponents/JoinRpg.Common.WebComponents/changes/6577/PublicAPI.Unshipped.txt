@@ -1,0 +1,7 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.Items.get -> System.Collections.Generic.IList<TItem!>!
+*REMOVED*JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.OnMoveCompleted.get -> Microsoft.AspNetCore.Components.EventCallback
+*REMOVED*JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.OnMoveCompleted.set -> void
+JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem!>!
+JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.ItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<TItem!>!>
+JoinRpg.Common.WebComponents.JoinMoveControl<TItem>.ItemsChanged.set -> void

@@ -60,7 +60,7 @@
             <th style="min-width: 12em; width: 12em;"></th>
         </TableHeader>
         <TableBody>
-            @foreach (var item in Items)
+            @foreach (var item in items)
             {
                 <tr title="@item.Label">
                     <td class="@(item.IsActive ? "" : "deleted")">
@@ -96,11 +96,11 @@
                                             Href="@UriLocator.GetEditVariantUri(item.VariantId).ToString()" />
                             }
                             <JoinMoveControl TItem="FieldVariantListItemViewModel"
-                                          Items="Items"
+                                          Items="items"
                                           Self="item"
                                           SkipGroup="true"
                                           Size="SizeStyleEnum.Small"
-                                          OnMoveCompleted="StateHasChanged" />
+                                          ItemsChanged="order => items = order" />
                         </JoinButtonGroup>
                     </td>
                 </tr>
@@ -111,7 +111,7 @@
 
 @code {
     [Parameter, EditorRequired]
-    public IList<FieldVariantListItemViewModel> Items { get; set; } = null!;
+    public IReadOnlyList<FieldVariantListItemViewModel> Items { get; set; } = null!;
 
     [Parameter, EditorRequired]
     public ProjectFieldIdentification FieldId { get; set; } = null!;
@@ -134,7 +134,16 @@
     [Parameter]
     public TimeSlotMassAddViewModel? TimeSlotMassAdd { get; set; }
 
-    private int UnusedCount => Items.Count(i => i.IsActive && !i.WasEverUsed);
+    /// <summary>Значения в текущем порядке; после перестановки — новый порядок от JoinMoveControl.</summary>
+    private IReadOnlyList<FieldVariantListItemViewModel> items = [];
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        items = Items;
+    }
+
+    private int UnusedCount => items.Count(i => i.IsActive && !i.WasEverUsed);
 
     private string? errorMessage;
 

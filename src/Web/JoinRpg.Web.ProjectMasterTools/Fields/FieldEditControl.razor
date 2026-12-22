@@ -57,7 +57,7 @@
     public GameFieldListItemViewModel Item { get; set; } = null!;
 
     [Parameter, EditorRequired]
-    public IList<GameFieldListItemViewModel> AllItems { get; set; } = null!;
+    public IReadOnlyList<GameFieldListItemViewModel> AllItems { get; set; } = null!;
 
     private string? errorMessage;
 
