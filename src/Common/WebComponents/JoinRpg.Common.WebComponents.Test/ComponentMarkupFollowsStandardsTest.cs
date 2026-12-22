@@ -40,7 +40,6 @@ public class ComponentMarkupFollowsStandardsTest
 
     private static readonly Exemption[] NoLiteralColorsExemptions =
     [
-        new("Badges/PrintableBadge.razor.css", "#6581"),
         new("EnumSelector.razor.css", "#6589"),
         new("JoinAvatar.razor", "#6559"),
         new("JoinBadge.razor.css", "#6560"),
