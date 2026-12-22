@@ -2,10 +2,13 @@
 @*
     Иконка Joinrpg. Единственный способ показать иконку в Blazor-разметке.
     В .cshtml используйте тег-хелпер <join-icon icon="..." />.
+    Без Title иконка декоративна и скрыта от экранного диктора, с Title — картинка с этим названием.
+
+    Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
 <Tooltip Title="@Title">
-    <svg class="@Html.CssClass" style="@Html.InlineStyle" aria-hidden="true" focusable="false" @attributes="InputAttributes">
+    <svg @attributes="AdditionalAttributes" class="@CssClass" style="@InlineStyle" role="@Role" aria-label="@AriaLabel" aria-hidden="@AriaHidden" focusable="false">
         <use href="@Html.SymbolHref"></use>
     </svg>
 </Tooltip>
@@ -16,7 +19,10 @@
     [EditorRequired]
     public JoinIconType Icon { get; set; }
 
-    /// <summary>Всплывающая подсказка. Если не задана, подсказки не будет.</summary>
+    /// <summary>
+    /// Всплывающая подсказка и название иконки для экранного диктора.
+    /// Если не задана, подсказки нет, а иконка считается декоративной.
+    /// </summary>
     [Parameter]
     public string? Title { get; set; }
 
@@ -24,9 +30,34 @@
     [Parameter]
     public SizeStyleEnum? Size { get; set; }
 
-    /// <summary>Дополнительные html-атрибуты.</summary>
+    /// <summary>
+    /// Атрибуты, выводимые на <c>svg</c>. <c>class</c> дописывается к собственному,
+    /// <c>style</c> — к размеру из <see cref="Size"/>. Переданный <c>aria-label</c> называет иконку
+    /// для экранного диктора вместо <see cref="Title"/>, переданные <c>role</c> и <c>aria-hidden</c> главнее вычисленных.
+    /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? InputAttributes { get; set; }
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private JoinIconHtml Html => JoinIconMarkup.Describe(Icon, Size);
+
+    // Название — Title; переданный aria-label тоже делает иконку картинкой, а не декорацией.
+    // Переданные role и aria-hidden главнее вычисленных.
+    private JoinIconAccessibility Accessibility
+        => JoinIconMarkup.DescribeAccessibility(ExtraAttribute("aria-label") ?? Title);
+
+    private string? Role => ExtraAttribute("role") ?? Accessibility.Role;
+
+    private string? AriaLabel => Accessibility.AriaLabel;
+
+    private string? AriaHidden => ExtraAttribute("aria-hidden") ?? Accessibility.AriaHidden;
+
+    private string CssClass => Join(Html.CssClass, ExtraAttribute("class"))!;
+
+    private string? InlineStyle => Join(Html.InlineStyle, ExtraAttribute("style"));
+
+    private string? ExtraAttribute(string name)
+        => AdditionalAttributes?.TryGetValue(name, out var value) == true ? value?.ToString() : null;
+
+    private static string? Join(string? own, string? extra)
+        => string.IsNullOrWhiteSpace(extra) ? own : own is null ? extra : $"{own} {extra}";
 }

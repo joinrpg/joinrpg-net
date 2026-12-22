@@ -41,17 +41,23 @@ public class JoinIconTagHelper : TagHelper
             output.Attributes.SetAttribute("style", html.InlineStyle);
         }
 
-        if (string.IsNullOrWhiteSpace(Title))
+        // Читается экранным диктором так же, как компонент JoinIcon.
+        var accessibility = JoinIconMarkup.DescribeAccessibility(Title);
+        if (accessibility.Role is not null)
         {
-            output.Attributes.SetAttribute("aria-hidden", "true");
+            output.Attributes.SetAttribute("role", accessibility.Role);
         }
-        else
+        if (accessibility.AriaLabel is not null)
         {
-            // Подсказка у svg — вложенный тег title, атрибут браузеры не показывают.
-            output.Attributes.SetAttribute("role", "img");
+            output.Attributes.SetAttribute("aria-label", accessibility.AriaLabel);
+        }
+        if (accessibility.AriaHidden is not null)
+        {
+            output.Attributes.SetAttribute("aria-hidden", accessibility.AriaHidden);
         }
         output.Attributes.SetAttribute("focusable", "false");
 
+        // Подсказка у svg — вложенный тег title, атрибут браузеры не показывают.
         _ = output.Content.SetHtmlContent(JoinIconMarkup.BuildContent(html, Title));
     }
 }
