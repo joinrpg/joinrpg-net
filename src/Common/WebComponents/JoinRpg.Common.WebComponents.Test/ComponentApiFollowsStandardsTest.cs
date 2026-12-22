@@ -45,7 +45,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinTextArea",
         "JoinTextInput",
         "JoinTypedDropdownButton",
-        "TimeZoneSelector",
         "Tooltip",
         "VersionPanel",
     ];
@@ -200,7 +199,6 @@ public class ComponentApiFollowsStandardsTest
         "EnumTypedSelector",
         "JoinRpgDatePicker",
         "JoinRpgTimePicker",
-        "TimeZoneSelector",
         "Tooltip",
         "VersionPanel",
     ];

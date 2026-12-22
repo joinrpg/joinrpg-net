@@ -1,0 +1,35 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.EditContext.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.Name.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.TimeZoneSelector() -> void
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.Value.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.Value.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.ValueChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<string?>!>?
+*REMOVED*JoinRpg.Common.WebComponents.TimeZoneSelector.ValueExpression.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.TimeZoneSelector.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.TimeZoneSelector.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.EmptyText.get -> string!
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.EmptyText.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.JoinTimeZoneSelector() -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Name.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Value.get -> string?
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Value.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<string?>!>?
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.ValueExpression.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Width.get -> string?
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Width.set -> void
+override JoinRpg.Common.WebComponents.JoinTimeZoneSelector.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinTimeZoneSelector.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

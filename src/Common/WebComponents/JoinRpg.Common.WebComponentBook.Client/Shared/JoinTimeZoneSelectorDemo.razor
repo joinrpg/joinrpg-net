@@ -1,0 +1,23 @@
+<h3>JoinTimeZoneSelector</h3>
+
+<p>Значение — IANA-идентификатор пояса. Выбор нельзя сбросить: пустой пункт есть, только пока пояс не выбран.</p>
+
+<h4>Пояс выбран</h4>
+<JoinTimeZoneSelector Name="timezone" @bind-Value="@Selected" />
+<p>Выбрано: @(Selected ?? "(ничего)")</p>
+
+<h4>Пояс не выбран, свой EmptyText</h4>
+<JoinTimeZoneSelector Name="timezone-empty" @bind-Value="@Empty" EmptyText="(выберите пояс)" />
+<p>Выбрано: @(Empty ?? "(ничего)")</p>
+
+<h4>Пояса нет в системном списке</h4>
+<JoinTimeZoneSelector Name="timezone-unknown" @bind-Value="@Unknown" />
+
+<h4>Disabled, Width="100%"</h4>
+<JoinTimeZoneSelector Name="timezone-disabled" Value="Europe/Moscow" Disabled="true" Width="100%" />
+
+@code {
+    private string? Selected { get; set; } = "Europe/Moscow";
+    private string? Empty { get; set; }
+    private string? Unknown { get; set; } = "Mars/Olympus_Mons";
+}

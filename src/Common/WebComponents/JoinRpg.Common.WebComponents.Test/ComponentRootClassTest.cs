@@ -61,7 +61,6 @@ public class ComponentRootClassTest
         ["JoinRpgTimePicker"] = (typeof(JoinRpgTimePicker), new() { ["Name"] = "Time" }),
         ["JoinTypedDropdownButton"] = (typeof(JoinTypedDropdownButton<int, int>), new() { ["Label"] = "Действия", ["Items"] = Keys, ["ToListItem"] = (Func<int, TypedSelectListItem<int>>)(key => TypedSelectList.CreateItem(key, $"Пункт {key}")), ["ToLink"] = (Func<int, string>)(key => $"/item/{key}") }),
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request-1", ["PodName"] = "portal-1", ["Version"] = "1.2.3" }),
-        ["TimeZoneSelector"] = (typeof(TimeZoneSelector), []),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
         ["VersionPanel"] = (typeof(VersionPanel), new() { ["Version"] = "1.2.3" }),
     };
@@ -96,9 +95,9 @@ public class ComponentRootClassTest
         ("JoinRpgTimePicker", 6568),
         ("JoinTextArea", 6541),
         ("JoinTextInput", 6541),
+        ("JoinTimeZoneSelector", 6593), // радиокнопки JoinTypedSelector
         ("JoinTypedSelector", 6593),
         ("JoinUserLinkEditor", 6541), // поле JoinTextInput
-        ("TimeZoneSelector", 6593), // радиокнопки JoinTypedSelector
     ];
 
     /// <summary>Компоненты без своего корня — те же, что не перехватывают прочие атрибуты.</summary>

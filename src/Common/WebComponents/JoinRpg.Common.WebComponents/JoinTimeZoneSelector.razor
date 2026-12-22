@@ -1,0 +1,14 @@
+@attribute [RenderCategory(RenderCategory.Hybrid)]
+<JoinTypedSelector TKey="string"
+                   TItem="TimeZoneListItem"
+                   Name="@EffectiveName"
+                   Items="@items"
+                   KeySelector="@(z => z.Id)"
+                   ToListItem="@(z => TypedSelectList.CreateItem(z.Id, z.DisplayName))"
+                   Values="@selectedValues"
+                   AllowEmpty="@(selectedValues.Length == 0)"
+                   EmptyText="@EmptyText"
+                   Width="@Width"
+                   Disabled="@Disabled"
+                   ValuesChanged="UpdateSelected"
+                   @attributes="RootAttributes" />

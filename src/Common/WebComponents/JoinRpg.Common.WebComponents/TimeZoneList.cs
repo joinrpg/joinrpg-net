@@ -3,12 +3,13 @@ using System.Globalization;
 namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
-/// Часовой пояс в списке <see cref="TimeZoneSelector"/>.
+/// Часовой пояс в списке <see cref="JoinTimeZoneSelector"/>.
 /// </summary>
 /// <param name="Id">IANA-идентификатор, например <c>Europe/Moscow</c>.</param>
 /// <param name="BaseUtcOffset">Стандартное (без летнего времени) смещение от UTC.</param>
 public record TimeZoneListItem(string Id, TimeSpan BaseUtcOffset)
 {
+    /// <summary>Текст пункта в списке: смещение и идентификатор, например <c>(UTC+03:00) Europe/Moscow</c>.</summary>
     public string DisplayName { get; } = $"(UTC{FormatOffset(BaseUtcOffset)}) {Id}";
 
     private static string FormatOffset(TimeSpan offset)
@@ -22,6 +23,7 @@ public static class TimeZoneList
 {
     private static readonly Lazy<TimeZoneListItem[]> all = new(Load);
 
+    /// <summary>Все пояса системы с IANA-идентификатором, без повторов. Считается один раз при первом обращении.</summary>
     public static IReadOnlyList<TimeZoneListItem> All => all.Value;
 
     /// <summary>
