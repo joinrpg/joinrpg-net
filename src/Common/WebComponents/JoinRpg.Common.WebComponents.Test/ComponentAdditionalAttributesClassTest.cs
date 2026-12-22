@@ -51,6 +51,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinCollapsePanel"] = (typeof(JoinCollapsePanel), new() { ["Header"] = Content, ["ChildContent"] = Content }),
         ["JoinCollapsePanelGroup"] = (typeof(JoinCollapsePanelGroup), new() { ["ChildContent"] = Content }),
         ["JoinContactLink"] = (typeof(JoinContactLink), new() { ["Icon"] = JoinIconType.Email, ["Href"] = "mailto:test@example.com" }),
+        ["JoinDatePicker"] = (typeof(JoinDatePicker), new() { ["Value"] = new DateOnly(2026, 3, 1) }),
         ["JoinDateRange"] = (typeof(JoinDateRange), new() { ["Start"] = new DateOnly(2026, 3, 1), ["End"] = new DateOnly(2026, 3, 5) }),
         ["JoinDescription"] = (typeof(JoinDescription), new() { ["ChildContent"] = Content }),
         ["JoinDialog"] = (typeof(JoinDialog), new() { ["ChildContent"] = Content }),
@@ -91,6 +92,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinTelegramLink"] = (typeof(JoinTelegramLink), new() { ["UserName"] = "joinrpg" }),
         ["JoinTextArea"] = (typeof(JoinTextArea), new() { ["Value"] = "" }),
         ["JoinTextInput"] = (typeof(JoinTextInput), new() { ["Value"] = "" }),
+        ["JoinTimePicker"] = (typeof(JoinTimePicker), new() { ["Value"] = new TimeOnly(12, 0) }),
         ["JoinTimeZoneSelector"] = (typeof(JoinTimeZoneSelector), []),
         ["JoinTooltip"] = (typeof(JoinTooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
         ["JoinTypedDropdownButton"] = (typeof(JoinTypedDropdownButton<string, string>), new() { ["Label"] = "Меню", ["Items"] = new[] { "запись" }, ["ToListItem"] = (Func<string, TypedSelectListItem<string>>)(item => new(item, item)), ["ToLink"] = (Func<string, string>)(item => $"/{item}") }),
@@ -100,6 +102,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinVersionPanel"] = (typeof(JoinVersionPanel), new() { ["Version"] = "2026.9.919" }),
         ["JoinVkLink"] = (typeof(JoinVkLink), new() { ["Contact"] = new VkSocialLink(123, new PrefferedName("durov"), isVerified: true) }),
 #pragma warning disable CS0618
+        ["JoinRpgDatePicker"] = (typeof(JoinRpgDatePicker), new() { ["Value"] = new DateOnly(2026, 3, 1) }),
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request", ["PodName"] = "pod", ["Version"] = "2026.9.919" }),
         ["TelegramLink"] = (typeof(TelegramLink), new() { ["UserName"] = "joinrpg" }),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
@@ -114,13 +117,16 @@ public class ComponentAdditionalAttributesClassTest
     private static readonly string[] ClassMergeDebt =
     [
         "JoinBadge",
+        "JoinDatePicker",
         "JoinEditForm",
         "JoinInputNumber",
         "JoinMarkdownTextArea",
         "JoinPasswordInput",
         "JoinRegionBadge",
+        "JoinRpgDatePicker",
         "JoinTextArea",
         "JoinTextInput",
+        "JoinTimePicker",
     ];
 
     public static TheoryData<string> CapturingComponents()
