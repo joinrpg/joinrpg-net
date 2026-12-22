@@ -180,13 +180,13 @@ public class JoinEnumSelectorTest
         select.ClassList.ShouldBe(["join-enum-selector", "wide"], ignoreOrder: true);
     }
 
-    /// <summary>Явный id поля внутри FormRowFor — подпись ссылается на него.</summary>
+    /// <summary>Явный id поля внутри JoinFormRowFor — подпись ссылается на него.</summary>
     [Fact]
-    public void ExplicitIdInFormRowFor_LabelPointsToIt()
+    public void ExplicitIdInJoinFormRowFor_LabelPointsToIt()
     {
         using var ctx = new BunitContext();
         var model = new FormModel();
-        var cut = ctx.Render<FormRowFor<Fruit>>(p => p
+        var cut = ctx.Render<JoinFormRowFor<Fruit>>(p => p
             .Add(x => x.For, () => model.Fruit)
             .AddChildContent<JoinEnumSelector<Fruit>>(f => f
                 .Add(x => x.Value, model.Fruit)

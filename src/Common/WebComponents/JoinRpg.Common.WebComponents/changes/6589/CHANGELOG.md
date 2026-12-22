@@ -2,7 +2,7 @@
 - `EnumSelector` переименован в `JoinEnumSelector`; `SelectedValue` / `SelectedValueChanged` / `SelectedValueExpression` → `Value` / `ValueChanged` / `ValueExpression`; `Name` стал `string?`; каскадный `EditContext` больше не публичный; убрана перегрузка `OnInitialized`. Переход: `<EnumSelector @bind-SelectedValue="x" />` → `<JoinEnumSelector @bind-Value="x" />`; стили по селектору `select` внутри компонента — на класс `join-enum-selector`. ([#6589](https://github.com/joinrpg/joinrpg-net/issues/6589))
 
 ### Добавлено
-- `JoinEnumSelector`: параметры `Disabled` и `AdditionalAttributes` (выводятся на `<select>`, переданный `class` дописывается к собственному `join-enum-selector`, явный `id` получает подпись `FormRowFor`). ([#6589](https://github.com/joinrpg/joinrpg-net/issues/6589))
+- `JoinEnumSelector`: параметры `Disabled` и `AdditionalAttributes` (выводятся на `<select>`, переданный `class` дописывается к собственному `join-enum-selector`, явный `id` получает подпись `JoinFormRowFor`). ([#6589](https://github.com/joinrpg/joinrpg-net/issues/6589))
 - `variations.css`: переменные полей ввода `--join-input-color`, `--join-input-bg`, `--join-input-border`, `--join-input-disabled-bg` (как `.form-control` в Bootstrap 3). ([#6589](https://github.com/joinrpg/joinrpg-net/issues/6589))
 
 ### Исправлено
