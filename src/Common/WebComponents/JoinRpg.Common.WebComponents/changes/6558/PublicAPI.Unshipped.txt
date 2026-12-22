@@ -1,0 +1,21 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.HelpLink() -> void
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.Link.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.Link.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.Message.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.Message.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.Title.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.HelpLink.Title.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.HelpLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinHelpLink
+JoinRpg.Common.WebComponents.JoinHelpLink.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinHelpLink.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinHelpLink.JoinHelpLink() -> void
+JoinRpg.Common.WebComponents.JoinHelpLink.Label.get -> string?
+JoinRpg.Common.WebComponents.JoinHelpLink.Label.set -> void
+JoinRpg.Common.WebComponents.JoinHelpLink.Link.get -> string!
+JoinRpg.Common.WebComponents.JoinHelpLink.Link.set -> void
+JoinRpg.Common.WebComponents.JoinHelpLink.Title.get -> string?
+JoinRpg.Common.WebComponents.JoinHelpLink.Title.set -> void
+~override JoinRpg.Common.WebComponents.JoinHelpLink.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

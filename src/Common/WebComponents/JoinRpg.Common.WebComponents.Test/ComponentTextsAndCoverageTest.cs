@@ -20,7 +20,6 @@ public class ComponentTextsAndCoverageTest
     private static readonly string[] ComponentsWithoutTest =
     [
         "AutoConfirmDialog",
-        "HelpLink",
         "JoinAvatar",
         "JoinMenuHeader",
         "JoinMessageIcon",

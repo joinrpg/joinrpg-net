@@ -87,7 +87,7 @@ public static class MvcHtmlHelpers
 
     public static Task<IHtmlContent> HelpLink(this IHtmlHelper self, string link = "", string message = "")
     {
-        return self.RenderComponentAsync<JoinRpg.Common.WebComponents.HelpLink>(RenderMode.Static, new { link, message });
+        return self.RenderComponentAsync<JoinRpg.Common.WebComponents.JoinHelpLink>(RenderMode.Static, new { Link = link, Label = message });
     }
 
     public static TValue GetValue<TModel, TValue>(this IHtmlHelper<TModel> self,
