@@ -197,7 +197,7 @@ public class JoinTypedDropdownButtonTest
         ctx.Services.AddSingleton(typeof(Microsoft.Extensions.Logging.ILogger<>), typeof(NullLogger<>));
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
 
-        var joinDialogModule = ctx.JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var joinDialogModule = ctx.JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
 

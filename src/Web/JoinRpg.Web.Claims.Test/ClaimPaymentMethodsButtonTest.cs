@@ -18,7 +18,7 @@ public class ClaimPaymentMethodsButtonTest : BunitContext
         Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
-        var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var joinDialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
@@ -85,7 +85,7 @@ public class ClaimPaymentMethodsButtonTest : BunitContext
         var cut = RenderButton(Method("Карта", "https://pay.example.com/1"));
 
         // В шапке диалога есть ещё кнопка-крестик — проверяем кнопку футера
-        var closeButton = cut.FindAll(".join-dialog-footer button").ShouldHaveSingleItem();
+        var closeButton = cut.FindAll(".join-dialog__footer button").ShouldHaveSingleItem();
         closeButton.TextContent.ShouldContain("Закрыть");
     }
 

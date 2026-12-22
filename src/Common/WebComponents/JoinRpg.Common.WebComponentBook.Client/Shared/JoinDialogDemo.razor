@@ -1,5 +1,49 @@
 @using System.ComponentModel.DataAnnotations
-@using JoinRpg.Common.WebComponents.Dialog
+
+<h3>JoinDialog</h3>
+
+<p>
+    Модальное окно на нативном <code>&lt;dialog&gt;</code>: заголовок <code>Caption</code> (уровень —
+    <code>HeadingLevel</code>), содержимое и кнопки <code>Buttons</code> или свой футер
+    <code>FooterContent</code>. Из кода окно открывают <code>ShowModalAsync</code> и
+    <code>ShowBoolModalAsync</code>; результат — имя нажатой кнопки.
+</p>
+
+<JoinButton Label="Открыть из кода" AutoProgress="false" OnClick="ShowPlainAsync" />
+
+<JoinDialog @ref="plainDialog" Caption="Сохранить изменения?" Buttons="DialogButtons.SaveCancel" Width="30rem">
+    Изменения в сетке ролей ещё не сохранены.
+</JoinDialog>
+
+@if (plainResult is not null)
+{
+    <p>Результат <code>ShowModalAsync</code>: <code>@plainResult</code>.</p>
+}
+
+<h4>Без интерактивности</h4>
+
+<p>
+    На статической странице окно открывает элемент с атрибутом <code>data-join-dialog-open</code>, где
+    значение — <code>id</code> окна. Закрывают крестик, кнопка отмены, элемент с
+    <code>data-join-dialog-close</code> и Esc. Так в окно кладут обычную форму, которая постится без
+    Blazor; кнопки формы — в <code>FooterContent</code>, связь с формой — атрибутом <code>form</code>.
+    У <code>JoinButton</code> без <code>OnClick</code> — <code>AutoProgress="false"</code>, иначе в
+    интерактивном острове кнопка после нажатия останется в прогрессе.
+</p>
+
+<JoinButton Label="Открыть разметкой" AutoProgress="false" data-join-dialog-open="demo-static-dialog" />
+
+<JoinDialog id="demo-static-dialog" Caption="Добавить тип оплаты" Width="30rem">
+    <ChildContent>
+        <form id="demo-static-dialog-form" method="dialog">
+            <label>Название <input name="name" /></label>
+        </form>
+    </ChildContent>
+    <FooterContent>
+        <JoinButton Label="Добавить" Submit="true" AutoProgress="false" Variation="VariationStyleEnum.Primary" form="demo-static-dialog-form" />
+        <JoinButton Preset="ButtonPreset.Cancel" AutoProgress="false" data-join-dialog-close />
+    </FooterContent>
+</JoinDialog>
 
 <h3>JoinMessageDialog</h3>
 
@@ -85,6 +129,14 @@
         new("ghost", "Остаться призраком"),
         new(ButtonPreset.Cancel, cancel: true),
     ];
+
+    private JoinDialog plainDialog = null!;
+    private string? plainResult;
+
+    private async Task ShowPlainAsync()
+    {
+        plainResult = await plainDialog.ShowModalAsync();
+    }
 
     private readonly Dictionary<MessageDialogType, JoinMessageDialog> messageDialogs = [];
     private JoinMessageDialog customDialog = null!;

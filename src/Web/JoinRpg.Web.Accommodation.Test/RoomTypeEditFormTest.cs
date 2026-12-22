@@ -236,7 +236,7 @@ public class RoomTypeEditFormTest : BunitContext
         var input = cut.Find("#roomtype-category-rename");
         input.GetAttribute("value").ShouldBe("Корпус А");
         input.Input("Корпус Б");
-        await cut.FindAll(".join-dialog-footer button").Single(b => b.TextContent.Contains("Сохранить"))
+        await cut.FindAll(".join-dialog__footer button").Single(b => b.TextContent.Contains("Сохранить"))
             .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
 
@@ -261,7 +261,7 @@ public class RoomTypeEditFormTest : BunitContext
     {
         cut.Find("[data-action='rename-category']").Click();
         cut.Find("#roomtype-category-rename").Input(name);
-        await cut.FindAll(".join-dialog-footer button").Single(b => b.TextContent.Contains("Сохранить"))
+        await cut.FindAll(".join-dialog__footer button").Single(b => b.TextContent.Contains("Сохранить"))
             .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
     }

@@ -259,7 +259,7 @@ public class ExpensesPageTest : BunitContext
             .Click();
 
         var confirmDialog = cut.FindAll("dialog").Single(dialog => dialog.TextContent.Contains("Отклонить расход «Аренда зала»?"));
-        var cancelButton = confirmDialog.QuerySelectorAll(".join-dialog-footer button")[1];
+        var cancelButton = confirmDialog.QuerySelectorAll(".join-dialog__footer button")[1];
         await cancelButton.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await confirmDialog.TriggerEventAsync("onclose", EventArgs.Empty);
 
@@ -288,7 +288,7 @@ public class ExpensesPageTest : BunitContext
         // кнопки «Отклонить»: ищем диалог по полному тексту сообщения
         var confirmDialog = cut.FindAll("dialog").Single(dialog => dialog.TextContent.Contains("Отклонить расход «Аренда зала»?"));
 
-        var confirmButton = confirmDialog.QuerySelectorAll(".join-dialog-footer button")[0];
+        var confirmButton = confirmDialog.QuerySelectorAll(".join-dialog__footer button")[0];
         await confirmButton.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await confirmDialog.TriggerEventAsync("onclose", EventArgs.Empty);
 
@@ -459,21 +459,21 @@ public class ExpensesPageTest : BunitContext
     }
 
     private static string DialogCaption(IRenderedComponent<ExpensesPage> cut)
-        => cut.Find(".join-dialog-caption").TextContent.Trim();
+        => cut.Find(".join-dialog__caption").TextContent.Trim();
 
     private static void ClickButton(IRenderedComponent<ExpensesPage> cut, string label)
         => cut.FindAll("button").Single(button => button.TextContent.Trim() == label).Click();
 
     private static async Task SubmitDialogAsync(IRenderedComponent<ExpensesPage> cut)
     {
-        var footerButtons = cut.FindAll(".join-dialog-footer button");
+        var footerButtons = cut.FindAll(".join-dialog__footer button");
         await footerButtons[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
     }
 
     private static async Task CancelDialogAsync(IRenderedComponent<ExpensesPage> cut)
     {
-        var footerButtons = cut.FindAll(".join-dialog-footer button");
+        var footerButtons = cut.FindAll(".join-dialog__footer button");
         await footerButtons[1].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
     }

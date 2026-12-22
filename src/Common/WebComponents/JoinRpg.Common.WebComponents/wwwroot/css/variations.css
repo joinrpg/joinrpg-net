@@ -153,6 +153,17 @@
   --join-table-border: #ddd;
   --join-table-row-hover-bg: #f5f5f5;
 
+  /* Всплывающие поверхности: фон, рамка и тень .dropdown-menu в Bootstrap 3.4.0. Пока на них
+     переведено только окно JoinDialog; меню JoinDropdownButton и список TypedSelector переходят
+     с литералов на эти переменные по своим issue приведения к стандартам. */
+  --join-popup-bg: #fff;
+  --join-popup-border: rgba(0, 0, 0, 0.15);
+  --join-popup-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+
+  /* Разделитель частей всплывающей поверхности (шапка и футер окна, разделитель меню) —
+     .modal-header и .dropdown-menu .divider в Bootstrap 3.4.0. */
+  --join-divider-color: #e5e5e5;
+
   /* Тень нажатой кнопки — .btn:active в Bootstrap 3.4.0. */
   --join-shadow-inset: inset 0 3px 5px rgba(0, 0, 0, 0.125);
 

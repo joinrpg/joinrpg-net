@@ -9,7 +9,8 @@ dotnet add package JoinRpg.Common.WebComponents
 ```
 
 Нужен net11.0, `JoinRpg.Common.PrimitiveTypes` придёт зависимостью. Сайт — только в корне
-домена: иконки и скрипты диалогов грузятся по `/_content/...`.
+домена: иконки и скрипт печати бейджей грузятся по `/_content/...` (скрипт окон `JoinDialog` — от
+`<base href>`, ему корень не нужен).
 
 ## Подключение
 
@@ -33,7 +34,8 @@ dotnet add package JoinRpg.Common.WebComponents
    только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 
 3. Скрипт (подсказки `Tooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
-   `JoinTypedDropdownButton`, `TypedSelector` и `EnumTypedSelector`, раскрытие `JoinCollapsePanel`). Blazor загружает его
+   `JoinTypedDropdownButton`, `TypedSelector` и `EnumTypedSelector`, раскрытие `JoinCollapsePanel`, открытие и
+   закрытие окон `JoinDialog` без интерактивности). Blazor загружает его
    сам при старте интерактивного рантайма; на
    странице из одних статических компонентов добавьте тег. Адрес — тот же, что у Blazor: с
    MapStaticAssets `~/` в `.cshtml` и `@Assets[...]` в `App.razor`, иначе на странице с островом
@@ -71,6 +73,14 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 `EditForm` (не `JoinEditForm Static`) области имён нет и поле получает голое имя свойства (`Email`) —
 там путь задаётся явно: `<JoinPasswordInput @bind-Value="Input.Password" Name="Input.Password" />`.
 Остальные поля ввода на статических страницах не проверялись.
+
+`JoinDialog` на статической странице открывается разметкой: окну — атрибут `id`, кнопке открытия —
+`data-join-dialog-open="<id окна>"`; закрывают крестик, кнопка отмены из `Buttons`, элемент с
+`data-join-dialog-close`, Esc и `<form method="dialog">` (нужен скрипт из пункта 3). Форму кладут в
+содержимое окна, её кнопки — в `FooterContent`. У `JoinButton` без `OnClick` в таком окне ставьте
+`AutoProgress="false"`, иначе в интерактивном острове она останется в прогрессе. `ShowModal`/`ShowModalAsync`
+и остальные кнопки `Buttons` требуют интерактивности. В пререндеренном острове окно, открытое до загрузки
+WebAssembly, закроется, когда рантайм перерисует остров.
 
 Для пароля — `JoinPasswordInput`: введённое значение не выводится в атрибут `value`, поэтому после
 ошибки валидации пароль не попадает в HTML страницы, а пробелы по краям не обрезаются.

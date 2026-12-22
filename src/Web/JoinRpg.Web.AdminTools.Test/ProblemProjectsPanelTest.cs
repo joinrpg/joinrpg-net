@@ -35,7 +35,7 @@ public class ProblemProjectsPanelTest : BunitContext
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         state = AddBunitPersistentComponentState();
 
-        var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var joinDialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
     }

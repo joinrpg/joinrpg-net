@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using JoinRpg.Common.WebComponents.Dialog;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;

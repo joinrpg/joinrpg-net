@@ -15,7 +15,6 @@ public class RenderCategoryTest
     private static readonly string[] InteractiveWithoutPreWasmTest =
     [
         "AutoConfirmDialog",
-        "JoinDialog",
         "JoinFormDialog",
         "JoinMessageDialog",
         "JoinPager",

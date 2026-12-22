@@ -28,7 +28,7 @@ public class JoinFormDialogTest
             .Add(x => x.ChildContent, builder => builder.AddMarkupContent(0, "<span>поле</span>")));
 
     private static bool SubmitDisabled(IRenderedComponent<JoinFormDialog<FormModel>> cut)
-        => cut.FindAll(".join-dialog-footer button")[0].HasAttribute("disabled");
+        => cut.FindAll(".join-dialog__footer button")[0].HasAttribute("disabled");
 
     /// <summary>
     /// Кнопка отправки следует атрибутам валидации модели и пересчитывается при каждой перерисовке
@@ -107,7 +107,7 @@ public class JoinFormDialogTest
         var cut = RenderDialog(ctx, model);
 
         var shown = cut.InvokeAsync(() => cut.Instance.ShowModalAsync());
-        await cut.FindAll(".join-dialog-footer button")[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await cut.FindAll(".join-dialog__footer button")[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
 
         (await shown).ShouldBeSameAs(model);

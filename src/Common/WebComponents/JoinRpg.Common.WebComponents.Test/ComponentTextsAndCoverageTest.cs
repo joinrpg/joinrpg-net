@@ -33,7 +33,6 @@ public class ComponentTextsAndCoverageTest
     [
         "AutoConfirmDialog",
         "JoinAdminAuthorizeView",
-        "JoinDialog",
         "JoinInteractiveGate",
         "JoinMessageIcon",
     ];
@@ -44,7 +43,6 @@ public class ComponentTextsAndCoverageTest
     /// </summary>
     private static readonly string[] LatinAttributeExceptions =
     [
-        "Dialog/JoinDialog.razor: aria-label=\"Close\"",
     ];
 
     /// <summary>

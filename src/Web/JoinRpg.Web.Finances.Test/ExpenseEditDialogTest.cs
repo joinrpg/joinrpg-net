@@ -66,7 +66,7 @@ public class ExpenseEditDialogTest : BunitContext
         var cut = RenderDialog();
         _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new ExpenseEditViewModel(), state: null));
 
-        cut.Find(".join-dialog-caption").TextContent.Trim().ShouldBe("Новый расход");
+        cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Новый расход");
         FooterButtons(cut)[0].TextContent.Trim().ShouldBe("Добавить");
     }
 
@@ -85,7 +85,7 @@ public class ExpenseEditDialogTest : BunitContext
         };
         _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, ExpenseStateView.Rejected));
 
-        cut.Find(".join-dialog-caption").TextContent.Trim().ShouldBe("Редактирование расхода"); FooterButtons(cut)[0].TextContent.Trim().ShouldBe("Сохранить");
+        cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Редактирование расхода"); FooterButtons(cut)[0].TextContent.Trim().ShouldBe("Сохранить");
         cut.Markup.ShouldContain("Удален");
     }
 
@@ -215,7 +215,7 @@ public class ExpenseEditDialogTest : BunitContext
     }
 
     private static IReadOnlyList<AngleSharp.Dom.IElement> FooterButtons(IRenderedComponent<ExpenseEditDialog> cut)
-        => cut.FindAll(".join-dialog-footer button");
+        => cut.FindAll(".join-dialog__footer button");
 
     private static async Task SubmitAsync(IRenderedComponent<ExpenseEditDialog> cut)
     {

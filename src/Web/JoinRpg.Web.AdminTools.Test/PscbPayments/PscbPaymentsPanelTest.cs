@@ -30,7 +30,7 @@ public class PscbPaymentsPanelTest : BunitContext
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
         // Диалог подтверждения JoinButton грузит JS-модуль и открывает <dialog> через JS.
-        var joinDialogModule = JSInterop.SetupModule("/_content/JoinRpg.Common.WebComponents/component-interop.js");
+        var joinDialogModule = JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
         joinDialogModule.SetupVoid("showModal", _ => true);
         joinDialogModule.SetupVoid("closeModal", _ => true);
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
