@@ -26,7 +26,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 7: снимается PR'ами по issue компонентов.</summary>
     private static readonly string[] AdditionalAttributesDebt =
     [
-        "JoinAvatar",
         "JoinBadge",
         "JoinCheckbox",
         "JoinInputNumber",
@@ -111,7 +110,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 9.</summary>
     private static readonly string[] ParameterVocabularyDebt =
     [
-        "JoinAvatar.Size",
         "JoinBadge.Text",
         "JoinBadge.TooltipContent",
         "JoinButton.Link",
