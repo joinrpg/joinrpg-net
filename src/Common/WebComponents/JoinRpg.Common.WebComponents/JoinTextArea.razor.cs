@@ -60,7 +60,10 @@ public partial class JoinTextArea
     [Parameter]
     public string? Placeholder { get; set; }
 
-    /// <summary>Высота поля в строках (атрибут <c>rows</c>).</summary>
+    /// <summary>
+    /// Высота поля в строках (атрибут <c>rows</c>). В браузерах с поддержкой CSS <c>field-sizing</c>
+    /// это минимальная высота: поле растёт по мере ввода текста (до 75% высоты окна, дальше — прокрутка).
+    /// </summary>
     [Parameter]
     public int Rows { get; set; } = 4;
 

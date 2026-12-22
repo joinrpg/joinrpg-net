@@ -1,4 +1,5 @@
-<div class="@RootClass">
+@* --join-text-area-rows — на обёртке, а не на textarea: style из AdditionalAttributes переписал бы его. *@
+<div class="@RootClass" style="--join-text-area-rows: @Rows">
     @* Текст — атрибутом value, а не содержимым тега: содержимое задаёт только начальное значение,
        и после ввода пользователем браузер перестаёт его показывать. value Blazor ставит DOM-свойством,
        а при статическом рендере выводит содержимым тега. *@
