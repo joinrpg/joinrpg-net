@@ -34,9 +34,10 @@ public class ComponentAdditionalAttributesClassTest
 
     /// <summary>
     /// Как отрендерить компонент: закрытый тип (для generic) и минимальные обязательные параметры.
-    /// Новому компоненту с прочими атрибутами нужен рецепт здесь.
+    /// Новому компоненту с прочими атрибутами нужен рецепт здесь. Рецепты остальных компонентов —
+    /// в <see cref="ComponentRootClassTest"/>, он рендерит по обоим спискам.
     /// </summary>
-    private static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
+    internal static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
     {
 #pragma warning disable CS0618 // Устаревшие наследники со старыми именами тоже перехватывают прочие атрибуты
         ["DateRangeDisplay"] = (typeof(DateRangeDisplay), new() { ["Start"] = new DateOnly(2026, 3, 1), ["End"] = new DateOnly(2026, 3, 5) }),
@@ -181,7 +182,7 @@ public class ComponentAdditionalAttributesClassTest
         }
     }
 
-    private sealed class StubUserLinkLocator : IUriLocator<UserLinkViewModel>
+    internal sealed class StubUserLinkLocator : IUriLocator<UserLinkViewModel>
     {
         public Uri GetUri(UserLinkViewModel target) => new($"https://example.com/user/{target.UserId?.Value}");
     }
