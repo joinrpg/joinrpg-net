@@ -41,8 +41,6 @@ public class ComponentAdditionalAttributesClassTest
 #pragma warning disable CS0618 // Устаревшие наследники со старыми именами тоже перехватывают прочие атрибуты
         ["DateRangeDisplay"] = (typeof(DateRangeDisplay), new() { ["Start"] = new DateOnly(2026, 3, 1), ["End"] = new DateOnly(2026, 3, 5) }),
 #pragma warning restore CS0618
-        ["FormRow"] = (typeof(FormRow), new() { ["Label"] = "Подпись" }),
-        ["FormRowFor"] = (typeof(FormRowFor<string>), new() { ["For"] = (Expression<Func<string>>)(() => Model.Name) }),
         ["JoinAlert"] = (typeof(JoinAlert), new() { ["ChildContent"] = Content }),
         ["JoinBadge"] = (typeof(JoinBadge), new() { ["Text"] = "бейдж" }),
         ["JoinButton"] = (typeof(JoinButton), new() { ["Label"] = "Кнопка" }),
@@ -59,6 +57,8 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinEnumRadioGroup"] = (typeof(JoinEnumRadioGroup<VariationStyleEnum>), new() { ["Value"] = default(VariationStyleEnum) }),
         ["JoinErrorMessage"] = (typeof(JoinErrorMessage), []),
         ["JoinEventTime"] = (typeof(JoinEventTime), new() { ["Model"] = new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero) }),
+        ["JoinFormRow"] = (typeof(JoinFormRow), new() { ["Label"] = "Подпись" }),
+        ["JoinFormRowFor"] = (typeof(JoinFormRowFor<string>), new() { ["For"] = (Expression<Func<string>>)(() => Model.Name) }),
         ["JoinHelpLink"] = (typeof(JoinHelpLink), new() { ["Link"] = "page" }),
         ["JoinIcon"] = (typeof(JoinIcon), new() { ["Icon"] = JoinIconType.Edit }),
         ["JoinIconButton"] = (typeof(JoinIconButton), new() { ["Icon"] = JoinIconType.Edit, ["Href"] = "/edit", ["Title"] = "Изменить" }),
@@ -93,8 +93,6 @@ public class ComponentAdditionalAttributesClassTest
     /// </summary>
     private static readonly string[] ClassMergeDebt =
     [
-        "FormRow",
-        "FormRowFor",
         "JoinBadge",
         "JoinEditForm",
         "JoinInputNumber",

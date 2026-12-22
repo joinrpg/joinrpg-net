@@ -84,12 +84,12 @@
                         SubmitButtonPreset="ButtonPreset.Add"
                         Model="newPaymentType">
             <p>Выберите название и ответственного за это мастера.</p>
-            <FormRowFor For="@(() => newPaymentType.Name)">
+            <JoinFormRowFor For="@(() => newPaymentType.Name)">
                 <JoinTextInput @bind-Value="newPaymentType.Name" Immediate="true" />
-            </FormRowFor>
-            <FormRowFor For="@(() => newPaymentType.MasterId)">
+            </JoinFormRowFor>
+            <JoinFormRowFor For="@(() => newPaymentType.MasterId)">
                 <MasterSelector ProjectId="ProjectId" @bind-MasterId="newPaymentType.MasterId" />
-            </FormRowFor>
+            </JoinFormRowFor>
         </JoinFormDialog>
 
         <JoinFormDialog @ref="editDialog"
@@ -102,19 +102,19 @@
             @* Название и умолчание — только у произвольного метода, у остальных они задаются видом. *@
             @if (editingItem?.Kind == PaymentTypeKind.Custom)
             {
-                <FormRowFor For="@(() => editPaymentType.Name)">
+                <JoinFormRowFor For="@(() => editPaymentType.Name)">
                     <JoinTextInput @bind-Value="editPaymentType.Name" Immediate="true" />
-                </FormRowFor>
-                <FormRowFor For="@(() => editPaymentType.IsDefault)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => editPaymentType.IsDefault)">
                     <JoinCheckbox @bind-Value="editPaymentType.IsDefault" />
-                </FormRowFor>
+                </JoinFormRowFor>
             }
-            <FormRowFor For="@(() => editPaymentType.PaymentLink)">
+            <JoinFormRowFor For="@(() => editPaymentType.PaymentLink)">
                 <JoinTextInput @bind-Value="editPaymentType.PaymentLink" Immediate="true" />
-            </FormRowFor>
-            <FormRowFor For="@(() => editPaymentType.Description)">
+            </JoinFormRowFor>
+            <JoinFormRowFor For="@(() => editPaymentType.Description)">
                 <JoinTextArea @bind-Value="editPaymentType.Description" Rows="4" />
-            </FormRowFor>
+            </JoinFormRowFor>
         </JoinFormDialog>
         <JoinMessageDialog @ref="errorDialog" Type="MessageDialogType.Fail">@error</JoinMessageDialog>
     </ChildContent>

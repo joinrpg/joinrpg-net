@@ -18,7 +18,7 @@ namespace JoinRpg.Common.WebComponents;
 /// уведомляет <see cref="Microsoft.AspNetCore.Components.Forms.EditContext"/>.
 /// </para>
 /// <para>
-/// В строке <see cref="FormRow"/> / <see cref="FormRowFor"/> группа получает доступное имя от подписи строки
+/// В строке <see cref="JoinFormRow"/> / <see cref="JoinFormRowFor"/> группа получает доступное имя от подписи строки
 /// (<c>role="radiogroup"</c> + <c>aria-labelledby</c>): у группы нет одного контрола, на который мог бы указывать
 /// <c>&lt;label for&gt;</c>.
 /// </para>

@@ -18,38 +18,38 @@
             <ValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
-                <FormRowFor For="@(() => Model.Telegram)">
+                <JoinFormRowFor For="@(() => Model.Telegram)">
                     <JoinEnumRadioGroup @bind-Value="Model.Telegram" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.Vkontakte)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.Vkontakte)">
                     <JoinEnumRadioGroup @bind-Value="Model.Vkontakte" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.Fio)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.Fio)">
                     <JoinEnumRadioGroup @bind-Value="Model.Fio" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.Phone)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.Phone)">
                     <JoinEnumRadioGroup @bind-Value="Model.Phone" />
-                </FormRowFor>
-                <FormRow>
+                </JoinFormRowFor>
+                <JoinFormRow>
                   <h4>Защищенные данные</h4>
                   Не запрашивайте эти данные, если они вам не абсолютно необходимы (например, для поселения). 
-                </FormRow>
-                <FormRowFor For="@(() => Model.Passport)">
+                </JoinFormRow>
+                <JoinFormRowFor For="@(() => Model.Passport)">
                     <JoinEnumRadioGroup @bind-Value="Model.Passport" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.RegistrationAddress)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.RegistrationAddress)">
                     <JoinEnumRadioGroup @bind-Value="Model.RegistrationAddress" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.BirthDate)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.BirthDate)">
                     <JoinEnumRadioGroup @bind-Value="Model.BirthDate" />
-                </FormRowFor>
+                </JoinFormRowFor>
                 @if (RequestsNewSensitiveData)
                 {
-                    <FormRow>
+                    <JoinFormRow>
                         <JoinAlert Variation="VariationStyleEnum.Warning">
                             Вы запрашиваете новые защищенные данные. Если игрок ранее давал вам согласие, вам нужно будет запрашивать его снова.
                         </JoinAlert>
-                    </FormRow>
+                    </JoinFormRow>
                 }
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />

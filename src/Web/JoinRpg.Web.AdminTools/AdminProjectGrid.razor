@@ -81,14 +81,14 @@
 {
     <JoinFormDialog FormName="BindToKi" SubmitButtonPreset="ButtonPreset.Link" Model="model" @ref="dialog" Height="500px">
         @model.JoinProject.ProjectName
-        <FormRowFor For="@(() => model.DisableKogdaIgraMapping)">
+        <JoinFormRowFor For="@(() => model.DisableKogdaIgraMapping)">
             <JoinCheckbox @bind-Value="model.DisableKogdaIgraMapping" />
-        </FormRowFor>
+        </JoinFormRowFor>
         @if (!model.DisableKogdaIgraMapping)
         {
-            <FormRowFor For="@(() => model.KogdaIgraIds)">
+            <JoinFormRowFor For="@(() => model.KogdaIgraIds)">
                 <KogdaIgraGameSelector @bind-KogdaIgraIds="model.KogdaIgraIds" InitialList="KogdaIgraCandidates" />
-            </FormRowFor>
+            </JoinFormRowFor>
         }
     </JoinFormDialog>
 }

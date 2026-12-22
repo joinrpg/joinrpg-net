@@ -1,27 +1,27 @@
 ﻿@using JoinRpg.Web.ProjectCommon
-<FormRow Label="Группа">
+<JoinFormRow Label="Группа">
   <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="@SelectedGroup" SelectedGroupId="@Model.GroupId"/>
-</FormRow>
+</JoinFormRow>
 
-<FormRowFor For="@(() => Model.Options.ClaimStatusChange)">
+<JoinFormRowFor For="@(() => Model.Options.ClaimStatusChange)">
   <JoinCheckbox @bind-Value="Model.Options.ClaimStatusChange"></JoinCheckbox>
-</FormRowFor>
+</JoinFormRowFor>
 
-<FormRowFor For="@(() => Model.Options.Comments)">
+<JoinFormRowFor For="@(() => Model.Options.Comments)">
   <JoinCheckbox @bind-Value="Model.Options.Comments"></JoinCheckbox>
-</FormRowFor>
+</JoinFormRowFor>
 
-<FormRowFor For="@(() => Model.Options.FieldChange)">
+<JoinFormRowFor For="@(() => Model.Options.FieldChange)">
   <JoinCheckbox @bind-Value="Model.Options.FieldChange"></JoinCheckbox>
-</FormRowFor>
+</JoinFormRowFor>
 
-<FormRowFor For="@(() => Model.Options.MoneyOperation)">
+<JoinFormRowFor For="@(() => Model.Options.MoneyOperation)">
   <JoinCheckbox @bind-Value="Model.Options.MoneyOperation"></JoinCheckbox>
-</FormRowFor>
+</JoinFormRowFor>
 
-<FormRowFor For="@(() => Model.Options.AccommodationChange)">
+<JoinFormRowFor For="@(() => Model.Options.AccommodationChange)">
   <JoinCheckbox @bind-Value="Model.Options.AccommodationChange"></JoinCheckbox>
-</FormRowFor>
+</JoinFormRowFor>
 
 <br />
 

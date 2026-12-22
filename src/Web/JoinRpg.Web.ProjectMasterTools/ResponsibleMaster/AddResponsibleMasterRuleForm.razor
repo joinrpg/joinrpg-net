@@ -2,12 +2,12 @@
 @inject ILogger<AddResponsibleMasterRuleForm> Logger
 
 <EditForm Model="_model" OnValidSubmit="OnAdd">
-    <FormRow Label="Группа">
+    <JoinFormRow Label="Группа">
         <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="_model.Group" />
-    </FormRow>
-    <FormRow Label="Мастер">
+    </JoinFormRow>
+    <JoinFormRow Label="Мастер">
         <MasterSelector ProjectId="@ProjectId" @bind-Master="_model.Master" />
-    </FormRow>
+    </JoinFormRow>
     <br />
     <JoinButton Preset="ButtonPreset.Add" Submit="true" /> |
     <JoinButton Preset="ButtonPreset.Cancel" OnClick="OnCancelAdd" />

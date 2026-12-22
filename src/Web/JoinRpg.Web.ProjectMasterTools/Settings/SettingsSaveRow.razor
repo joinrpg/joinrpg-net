@@ -1,6 +1,6 @@
 @using JoinRpg.Web.ProjectCommon.Masters
 @* Низ панели настроек: кнопка сохранения или, если права нет, объяснение, почему панель только для просмотра. *@
-<FormRow>
+<JoinFormRow>
     @if (HasEditAccess)
     {
         <JoinButton Preset="ButtonPreset.Save" Submit="true" Disabled="@Disabled" />
@@ -11,7 +11,7 @@
             Только просмотр: чтобы менять эти настройки, нужно право «@(new PermissionBadgeViewModel(Permission, true).DisplayName)».
         </JoinAlert>
     }
-</FormRow>
+</JoinFormRow>
 
 @code {
     [Parameter, EditorRequired] public bool HasEditAccess { get; set; }

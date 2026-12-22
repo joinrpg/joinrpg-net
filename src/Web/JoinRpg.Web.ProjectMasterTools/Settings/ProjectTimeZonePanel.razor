@@ -18,9 +18,9 @@
             <ValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
-                <FormRowFor For="@(() => Model.TimeZoneId)">
+                <JoinFormRowFor For="@(() => Model.TimeZoneId)">
                     <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
-                </FormRowFor>
+                </JoinFormRowFor>
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>

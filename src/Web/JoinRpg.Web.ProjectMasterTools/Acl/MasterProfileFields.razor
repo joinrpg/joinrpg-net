@@ -1,16 +1,16 @@
 @* Поля профиля мастера внутри EditForm: Model — модель EditContext, иначе валидация не привяжется к полям. *@
 
-<FormRowFor For="@(() => Model.Role)">
+<JoinFormRowFor For="@(() => Model.Role)">
     <JoinTextInput @bind-Value="Model.Role" maxlength="100" />
-</FormRowFor>
+</JoinFormRowFor>
 
-<FormRowFor For="@(() => Model.Description)">
+<JoinFormRowFor For="@(() => Model.Description)">
     <JoinMarkdownTextArea @bind-Value="Model.Description" />
-</FormRowFor>
+</JoinFormRowFor>
 
-<FormRowFor For="@(() => Model.IsPublic)">
+<JoinFormRowFor For="@(() => Model.IsPublic)">
     <JoinCheckbox @bind-Value="Model.IsPublic" />
-</FormRowFor>
+</JoinFormRowFor>
 
 @code {
     [Parameter]

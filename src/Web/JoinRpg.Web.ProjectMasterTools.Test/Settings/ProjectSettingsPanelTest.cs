@@ -146,7 +146,7 @@ public class ProjectSettingsPanelTest : BunitContext
         client.SavedMainSettings.ShouldBeNull();
     }
 
-    // Ошибку поля показывает FormRowFor под полем; сводка над формой — только для ошибок всей модели (серверных).
+    // Ошибку поля показывает JoinFormRowFor под полем; сводка над формой — только для ошибок всей модели (серверных).
     [Fact]
     public void FieldErrorIsShownOnce()
     {

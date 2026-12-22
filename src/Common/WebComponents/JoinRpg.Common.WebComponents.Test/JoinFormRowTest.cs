@@ -3,33 +3,98 @@ using Microsoft.AspNetCore.Components;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
-public class FormRowTest
+/// <summary>Контракт строки формы <see cref="JoinFormRow"/> и <see cref="JoinFormRowFor{T}"/>.</summary>
+public class JoinFormRowTest
 {
     [Fact]
-    public void Description_RendersDescriptionText()
+    public void Description_RendersUnderField()
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
-            .Add(x => x.Label, "Label")
-            .Add(x => x.Description, "Some description"));
-        cut.Markup.ShouldContain("Some description");
+        var cut = ctx.Render<JoinFormRow>(p => p
+            .Add(x => x.Label, "Подпись")
+            .Add(x => x.Description, "Пояснение"));
+
+        cut.Find(".join-form-row__field .join-description").TextContent.ShouldBe("Пояснение");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void WithoutDescription_NoEmptyDescription(string? description)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinFormRow>(p => p
+            .Add(x => x.Label, "Подпись")
+            .Add(x => x.Description, description));
+
+        cut.FindAll(".join-description").ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Прочие атрибуты доходят до корня строки, а переданный class дописывается к join-form-row:
+    /// без него строка теряет раскладку и отступы. hidden на корне прячет строку (см. JoinFormRow.razor.css).
+    /// </summary>
+    [Fact]
+    public void AdditionalAttributes_GoToRoot_ClassIsAppended()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinFormRow>(p => p
+            .Add(x => x.Label, "Подпись")
+            .AddUnmatched("id", "row")
+            .AddUnmatched("hidden", true)
+            .AddUnmatched("data-test", "x")
+            .AddUnmatched("class", "extra"));
+
+        var root = cut.Find("#row");
+        root.HasAttribute("hidden").ShouldBeTrue();
+        root.GetAttribute("data-test").ShouldBe("x");
+        root.ClassList.ShouldBe(["join-form-row", "extra"], ignoreOrder: true);
     }
 
     [Fact]
-    public void DescriptionFragment_RendersFragmentContent()
+    public void FormRowFor_AdditionalAttributes_GoToRoot_ClassIsAppended()
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
-            .Add(x => x.Label, "Label")
-            .Add(x => x.DescriptionFragment, builder => builder.AddContent(0, "Fragment description")));
-        cut.Markup.ShouldContain("Fragment description");
+        var model = new Model();
+        var cut = ctx.Render<JoinFormRowFor<string>>(p => p
+            .Add(x => x.For, () => model.Text)
+            .AddUnmatched("id", "row")
+            .AddUnmatched("hidden", true)
+            .AddUnmatched("class", "extra"));
+
+        var root = cut.Find("#row");
+        root.HasAttribute("hidden").ShouldBeTrue();
+        root.ClassList.ShouldBe(["join-form-row", "extra"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void FormRowFor_LabelAndDescriptionFromDisplay()
+    {
+        using var ctx = new BunitContext();
+        var model = new Model();
+        var cut = ctx.Render<JoinFormRowFor<string>>(p => p
+            .Add(x => x.For, () => model.Described));
+
+        cut.Find("label").TextContent.ShouldBe("С пояснением");
+        cut.Find(".join-description").TextContent.ShouldBe("Пояснение из модели");
+    }
+
+    [Fact]
+    public void FormRowFor_WithoutDisplayDescription_NoEmptyDescription()
+    {
+        using var ctx = new BunitContext();
+        var model = new Model();
+        var cut = ctx.Render<JoinFormRowFor<string>>(p => p
+            .Add(x => x.For, () => model.Text));
+
+        cut.FindAll(".join-description").ShouldBeEmpty();
     }
 
     [Fact]
     public void WithoutField_LabelHasNoFor()
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Label")
             .AddChildContent("<button type=\"submit\">Сохранить</button>"));
         cut.Find("label").HasAttribute("for").ShouldBeFalse();
@@ -42,7 +107,7 @@ public class FormRowTest
     public void WithoutLabel_NoLabelElement_FieldRendered(string? label)
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, label)
             .AddChildContent<JoinTextInput>(f => f.Add(x => x.Value, "текст")));
 
@@ -57,7 +122,7 @@ public class FormRowTest
     public void Markup_DoesNotUseBootstrapClasses(string? label)
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, label)
             .AddChildContent("<input />"));
 
@@ -67,7 +132,7 @@ public class FormRowTest
     }
 
     /// <summary>
-    /// Каждое поле из Common, положенное в <see cref="FormRowFor{T}"/> без явного id, само связывается с подписью:
+    /// Каждое поле из Common, положенное в <see cref="JoinFormRowFor{T}"/> без явного id, само связывается с подписью:
     /// клик по подписи ставит фокус в поле.
     /// </summary>
     [Theory]
@@ -87,7 +152,7 @@ public class FormRowTest
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var model = new Model();
-        var cut = ctx.Render<FormRowFor<string>>(p => p
+        var cut = ctx.Render<JoinFormRowFor<string>>(p => p
             .Add(x => x.For, () => model.Text)
             .AddChildContent(Field(field, model)));
 
@@ -106,7 +171,7 @@ public class FormRowTest
         using var ctx = new BunitContext();
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         var model = new Model();
-        var cut = ctx.Render<FormRowFor<string>>(p => p
+        var cut = ctx.Render<JoinFormRowFor<string>>(p => p
             .Add(x => x.For, () => model.Text)
             .AddChildContent(Field(nameof(TimeZoneSelector), model)));
 
@@ -122,7 +187,7 @@ public class FormRowTest
     {
         using var ctx = new BunitContext();
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
             .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
             .AddChildContent<TimeZoneSelector>());
@@ -138,7 +203,7 @@ public class FormRowTest
     {
         using var ctx = new BunitContext();
         var model = new Model();
-        var cut = ctx.Render<FormRowFor<string>>(p => p
+        var cut = ctx.Render<JoinFormRowFor<string>>(p => p
             .Add(x => x.For, () => model.Text)
             .AddChildContent(Field(nameof(JoinTextInput), model)));
 
@@ -150,7 +215,7 @@ public class FormRowTest
     {
         using var ctx = new BunitContext();
         var model = new Model();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Label")
             .AddChildContent<JoinTextInput>(f => f
                 .Add(x => x.Value, model.Text)
@@ -168,7 +233,7 @@ public class FormRowTest
     public void TwoFieldsInRow_LabelPointsToFirst_IdsAreUnique()
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
             .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
             .AddChildContent<JoinRpgTimePicker>(f => f.Add(x => x.Name, "time")));
@@ -187,9 +252,9 @@ public class FormRowTest
         {
             for (var i = 0; i < 2; i++)
             {
-                builder.OpenComponent<FormRowFor<string>>(0);
-                builder.AddComponentParameter(1, nameof(FormRowFor<>.For), (System.Linq.Expressions.Expression<Func<string>>)(() => model.Text));
-                builder.AddComponentParameter(2, nameof(FormRowFor<>.ChildContent), Field(nameof(JoinTextInput), model));
+                builder.OpenComponent<JoinFormRowFor<string>>(0);
+                builder.AddComponentParameter(1, nameof(JoinFormRowFor<>.For), (System.Linq.Expressions.Expression<Func<string>>)(() => model.Text));
+                builder.AddComponentParameter(2, nameof(JoinFormRowFor<>.ChildContent), Field(nameof(JoinTextInput), model));
                 builder.CloseComponent();
             }
         };
@@ -253,6 +318,8 @@ public class FormRowTest
     {
         [Display(Name = "Текст")]
         public string Text { get; set; } = "";
+        [Display(Name = "С пояснением", Description = "Пояснение из модели")]
+        public string Described { get; set; } = "";
         public bool Flag { get; set; }
         public int Number { get; set; }
     }

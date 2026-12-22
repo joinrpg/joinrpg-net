@@ -18,20 +18,20 @@
             <ValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
-                <FormRowFor For="@(() => Model.ProjectName)">
+                <JoinFormRowFor For="@(() => Model.ProjectName)">
                     <JoinTextInput @bind-Value="Model.ProjectName" Immediate="true" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.ProjectAnnounce)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.ProjectAnnounce)">
                     <JoinMarkdownTextArea @bind-Value="Model.ProjectAnnounce" Rows="6" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.EnableAccommodation)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.EnableAccommodation)">
                     <JoinCheckbox @bind-Value="Model.EnableAccommodation" />
-                </FormRowFor>
+                </JoinFormRowFor>
                 @if (Model.EnableAccommodation)
                 {
-                    <FormRowFor For="@(() => Model.PlayerInvitesEnabled)">
+                    <JoinFormRowFor For="@(() => Model.PlayerInvitesEnabled)">
                         <JoinCheckbox @bind-Value="Model.PlayerInvitesEnabled" />
-                    </FormRowFor>
+                    </JoinFormRowFor>
                 }
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />

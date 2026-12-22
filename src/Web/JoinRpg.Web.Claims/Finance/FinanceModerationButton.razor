@@ -34,19 +34,19 @@
         }
 
         <EditForm Model="@form">
-            <FormRow Label="Действие">
+            <JoinFormRow Label="Действие">
                 <JoinEnumRadioGroup @bind-Value="form.Action" />
-            </FormRow>
-            <FormRow Label="@CommentLabel">
+            </JoinFormRow>
+            <JoinFormRow Label="@CommentLabel">
                 <JoinMarkdownTextArea @bind-Value="form.CommentText" Rows="4" Placeholder="@CommentPlaceholder" />
                 <JoinDescription>@CommentHelp</JoinDescription>
-            </FormRow>
+            </JoinFormRow>
             @if (form.Action == FinanceModerationAction.Comment)
             {
                 @* Подтверждение и отклонение игрок видит всегда, скрыть можно только простой комментарий *@
-                <FormRow Label="Только другим мастерам">
+                <JoinFormRow Label="Только другим мастерам">
                     <JoinCheckbox @bind-Value="form.HideFromPlayer" />
-                </FormRow>
+                </JoinFormRow>
             }
         </EditForm>
     </ChildContent>

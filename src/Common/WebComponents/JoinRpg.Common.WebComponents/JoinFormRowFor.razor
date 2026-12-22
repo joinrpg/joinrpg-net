@@ -1,0 +1,51 @@
+@*
+    Строка горизонтальной формы для свойства модели: обёртка над JoinFormRow, которая берёт подпись
+    и пояснение из [Display(Name, Description)] свойства из For, а под полем выводит сообщение
+    валидации из каскадного EditContext.
+
+    Режим: статический. Сообщение валидации появляется только внутри формы с EditContext
+    (JoinEditForm); без неё строка выводит подпись, поле и пояснение.
+*@
+@using System.Linq.Expressions
+@using System.ComponentModel.DataAnnotations
+@using System.Reflection
+@attribute [RenderCategory(RenderCategory.Static)]
+@typeparam T
+
+<JoinFormRow @attributes="@AdditionalAttributes" Label="@(For.AsPropertyAccess()?.GetDisplayName())" FieldName="@For.AsPropertyAccess()?.Name">
+  @ChildContent
+  @if (!string.IsNullOrEmpty(description))
+  {
+    <JoinDescription>@description</JoinDescription>
+  }
+  @if (EditContext is not null)
+  {
+    <ValidationMessage For="For" />
+  }
+</JoinFormRow>
+
+@code {
+    /// <summary>Свойство модели: из его <c>[Display]</c> берутся подпись и пояснение, по нему выводится сообщение валидации.</summary>
+    [Parameter, EditorRequired] public Expression<Func<T>> For { get; set; } = null!;
+
+    /// <summary>Поле (или несколько полей) строки. Подпись строки достаётся первому полю.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>hidden</c>, <c>data-*</c>…) — выводятся на корневой элемент строки.
+    /// Переданный <c>class</c> дописывается к <c>join-form-row</c>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    private string? description;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        var property = For.AsPropertyAccess();
+        description = property?.GetCustomAttribute<DisplayAttribute>()?.GetDescription();
+    }
+}

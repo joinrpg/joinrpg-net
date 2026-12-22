@@ -1,6 +1,6 @@
-<FormRow Label="Переместить заявку">
+<JoinFormRow Label="Переместить заявку">
     <SingleCharacterSelector Name="characterId" ProjectId="@ProjectId" ListType="@listType" AllowEmpty="false" ExcludeCharacterIds="@excludeCharacterIds" />
-</FormRow>
+</JoinFormRow>
 
 @code {
     [Parameter, EditorRequired] public ProjectIdentification ProjectId { get; set; }

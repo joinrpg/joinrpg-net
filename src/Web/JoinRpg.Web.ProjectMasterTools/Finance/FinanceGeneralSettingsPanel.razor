@@ -26,15 +26,15 @@
             <ValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
-                <FormRowFor For="@(() => Model.WarnOnOverPayment)">
+                <JoinFormRowFor For="@(() => Model.WarnOnOverPayment)">
                     <JoinCheckbox @bind-Value="Model.WarnOnOverPayment" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.PreferentialFeeEnabled)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.PreferentialFeeEnabled)">
                     <JoinCheckbox @bind-Value="Model.PreferentialFeeEnabled" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.PreferentialFeeConditions)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.PreferentialFeeConditions)">
                     <JoinMarkdownTextArea @bind-Value="Model.PreferentialFeeConditions" Rows="4" />
-                </FormRowFor>
+                </JoinFormRowFor>
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Permission="Permission.CanManageMoney" Disabled="@formInvalid" />
         </JoinEditForm>

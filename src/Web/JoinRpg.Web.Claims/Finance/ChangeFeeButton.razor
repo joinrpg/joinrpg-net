@@ -30,9 +30,9 @@
             <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
         }
 
-        <FormRowFor For="() => form.Fee">
+        <JoinFormRowFor For="() => form.Fee">
             <JoinTextInput @bind-Value="form.Fee" Variants="@feeVariants" />
-        </FormRowFor>
+        </JoinFormRowFor>
     </ChildContent>
 </JoinDialog>
 

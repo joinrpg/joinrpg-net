@@ -1,0 +1,75 @@
+@*
+    Строка горизонтальной формы: подпись слева, поле справа (на узком экране подпись над полем).
+    Подпись связывается с первым полем строки через FormRowLabelTarget: клик по подписи ставит
+    фокус в поле. Без Label строка оставляет пустую колонку — так под полями ставят кнопки.
+    В отличие от JoinFormRowFor, подпись и пояснение задаются явно, а не берутся из модели.
+
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<div @attributes="AdditionalAttributes" class="@RootClass">
+  @if (string.IsNullOrEmpty(Label))
+  {
+    @* Пустой label — мусор для скринридера; колонка остаётся, чтобы поле стояло вровень со строками с подписью. *@
+    <div class="join-form-row__label"></div>
+  }
+  else
+  {
+    <label id="@labelTarget.LabelId" class="join-form-row__label" for="@labelTarget.InputId">@Label</label>
+  }
+  <div class="join-form-row__field">
+    <CascadingValue Value="labelTarget" IsFixed="true">
+      @ChildContent
+    </CascadingValue>
+    @if (!string.IsNullOrEmpty(Description))
+    {
+      <JoinDescription>@Description</JoinDescription>
+    }
+  </div>
+</div>
+
+@code {
+    /// <summary>Поле (или несколько полей) строки. Подпись строки достаётся первому полю.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Подпись поля. Без неё строка выводит пустую колонку вместо <c>&lt;label&gt;</c> — так ставят кнопки под полями.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>
+    /// Пояснение под полем. Пояснение с разметкой (ссылками, компонентами) кладите в конец
+    /// <see cref="ChildContent"/> через <see cref="JoinDescription"/> — выглядит так же.
+    /// </summary>
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>
+    /// Имя поля — часть сгенерированного id поля ввода, чтобы его было легче узнать в разметке.
+    /// Связь подписи с полем от него не зависит — см. <see cref="FormRowLabelTarget"/>.
+    /// </summary>
+    [Parameter] public string? FieldName { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>hidden</c>, <c>data-*</c>…) — выводятся на корневой элемент строки.
+    /// Переданный <c>class</c> дописывается к <c>join-form-row</c>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private FormRowLabelTarget labelTarget = null!;
+
+    // class стоит после @attributes и побеждает переданный class — поэтому склеиваем их здесь.
+    private string RootClass
+    {
+        get
+        {
+            var extra = AdditionalAttributes?
+                .FirstOrDefault(attribute => string.Equals(attribute.Key, "class", StringComparison.OrdinalIgnoreCase))
+                .Value?.ToString();
+            return string.IsNullOrWhiteSpace(extra) ? "join-form-row" : $"join-form-row {extra}";
+        }
+    }
+
+    protected override void OnInitialized() => labelTarget = new FormRowLabelTarget(FieldName, StateHasChanged);
+
+    // Группа радиокнопок ссылается на подпись через aria-labelledby — без подписи ссылаться не на что.
+    protected override void OnParametersSet() => labelTarget.HasLabel = !string.IsNullOrEmpty(Label);
+}
