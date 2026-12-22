@@ -16,4 +16,11 @@ public sealed class CurrentUserState
     /// <summary>Текущий пользователь; null — аноним.</summary>
     [PersistentState]
     public UserInfoHeader? User { get; set; }
+
+    /// <summary>
+    /// Администратор сайта. Права мастера в проекте не даёт и не подразумевает — они в
+    /// <see cref="CurrentProjectAccessState"/>. У анонима всегда false.
+    /// </summary>
+    [PersistentState]
+    public bool IsAdmin { get; set; }
 }

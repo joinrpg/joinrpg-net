@@ -9,7 +9,9 @@
 
 - **`CurrentUserState`** — `User` (`UserInfoHeader`: id, имя, аватарка) или `null` для анонима.
   Заполняется из `ICurrentUserAccessor`, поэтому имперсонация и все способы входа (cookie, JWT, MCP)
-  учитываются так же, как на сервере. В HTML уезжает только `UserInfoHeader`, а не набор claims из cookie.
+  учитываются так же, как на сервере. В HTML уезжает только `UserInfoHeader` и флаг `IsAdmin`
+  (администратор сайта), а не набор claims из cookie. `IsAdmin` прав мастера в проекте не даёт — для них
+  `CurrentProjectAccessState`.
 - **`CurrentProjectAccessState`** — права в проекте страницы: `HasMasterAccess(projectId, permission)`,
   как `ProjectInfo.HasMasterAccess` на сервере (с `Permission.None` — мастер ли пользователь). `Access`
   равен `null`, если прав нет: страница не из проекта, проект не найден, это страница ошибки (в том числе
@@ -55,6 +57,10 @@ MasterId = CurrentUser.User?.UserId
 - **На клиенте — singleton.** Восстановление берёт сервисы из корневого контейнера; scoped падает с
   `DirectScopedResolvedFromRootException`, и ни один остров страницы не стартует (сервер при этом
   отдаёт 200, ошибка только в консоли браузера).
+- **`AuthorizeView` и `JoinAdminAuthorizeView` в островах Portal не работают:** у Portal нет каскадного
+  `AuthenticationState` (`AddCascadingAuthenticationState`), а в `Blazor.Client` ещё и
+  `AuthenticationStateProvider` с `AddAuthorizationCore` — компонент упадёт с исключением.
+  Вместо них — `CurrentUserState.User` и `CurrentUserState.IsAdmin`.
 - **Тип состояния едет через JSON.** Меняя `UserInfoHeader` или `ProjectAccessDto`, держать зелёным
   `CurrentUserStateJsonTest`.
 
@@ -63,6 +69,6 @@ MasterId = CurrentUser.User?.UserId
 В bUnit зарегистрировать состояние с нужными значениями:
 
 ```csharp
-Services.AddSingleton(new CurrentUserState { User = new(new(4), new("master", null), null) });
+Services.AddSingleton(new CurrentUserState { User = new(new(4), new("master", null), null), IsAdmin = true });
 Services.AddSingleton(new CurrentProjectAccessState { Access = new(projectId, [Permission.None, Permission.CanManageMoney]) });
 ```

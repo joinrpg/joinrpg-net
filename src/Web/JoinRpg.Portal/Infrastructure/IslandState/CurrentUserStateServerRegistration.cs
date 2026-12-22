@@ -18,18 +18,25 @@ public static class CurrentUserStateServerRegistration
     /// </remarks>
     public static IRazorComponentsBuilder AddCurrentUserStateServer(this IRazorComponentsBuilder builder)
     {
-        _ = builder.Services.AddScoped(sp =>
-        {
-            var currentUserAccessor = sp.GetRequiredService<ICurrentUserAccessor>();
-            return new CurrentUserState
-            {
-                User = currentUserAccessor.UserIdOrDefault is null ? null : currentUserAccessor.ToUserInfoHeader(),
-            };
-        });
+        _ = builder.Services.AddScoped(sp => CreateCurrentUserState(sp.GetRequiredService<ICurrentUserAccessor>()));
         _ = builder.Services.AddScoped<CurrentProjectAccessState>();
 
         return builder
             .RegisterPersistentService<CurrentUserState>(RenderMode.InteractiveWebAssembly)
             .RegisterPersistentService<CurrentProjectAccessState>(RenderMode.InteractiveWebAssembly);
+    }
+
+    /// <summary>Состояние текущего пользователя из <see cref="ICurrentUserAccessor"/> (с учётом имперсонации).</summary>
+    public static CurrentUserState CreateCurrentUserState(ICurrentUserAccessor currentUserAccessor)
+    {
+        if (currentUserAccessor.UserIdOrDefault is null)
+        {
+            return new CurrentUserState();
+        }
+        return new CurrentUserState
+        {
+            User = currentUserAccessor.ToUserInfoHeader(),
+            IsAdmin = currentUserAccessor.IsAdmin,
+        };
     }
 }
