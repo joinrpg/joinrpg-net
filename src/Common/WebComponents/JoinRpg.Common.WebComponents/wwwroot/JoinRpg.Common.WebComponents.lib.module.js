@@ -364,6 +364,12 @@ document.addEventListener('click', event => {
     if (!select) {
         return;
     }
+    // В отключённом <fieldset> (панель без права, форма до загрузки WebAssembly) список не открываем —
+    // как и клик по самой кнопке списка выше.
+    if (select.closest('fieldset:disabled')) {
+        event.preventDefault();
+        return;
+    }
     event.preventDefault();
     // Неактивный список не раскрываем и по подписи — как и по клику на саму кнопку (слушатель выше).
     if (summary.closest('fieldset:disabled') || summary.getAttribute('aria-disabled') === 'true') {

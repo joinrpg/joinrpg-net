@@ -1,0 +1,8 @@
+/* Содержимое формы с PrerenderDisabled — в <fieldset> (блокируется до загрузки WebAssembly):
+   без браузерных рамки и отступов, чтобы вёрстка не прыгала, когда блокировка снимается. */
+.join-edit-form__fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

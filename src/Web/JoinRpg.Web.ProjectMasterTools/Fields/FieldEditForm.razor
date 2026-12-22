@@ -9,10 +9,10 @@
     Тип поля и привязку можно выбрать только при создании, при правке они показываются текстом.
     Перекрёстные правила настроек проверяет модель (IValidatableObject), варианты выбора не отключаются.
     Список значений поля сюда не входит — его правит отдельный остров FieldValuesListControl.
-    Режим: интерактивный — ввод гейтит JoinEditForm до загрузки WASM.
+    Режим: интерактивный — до загрузки WASM форма видна, но заблокирована (JoinEditForm PrerenderDisabled).
 *@
 
-<JoinEditForm FormName="FieldEdit" Model="model" OnValidSubmit="OnSave">
+<JoinEditForm FormName="FieldEdit" Model="model" OnValidSubmit="OnSave" PrerenderDisabled="true">
     <DataAnnotationsValidator />
     @* Только ошибки уровня модели: ошибки полей видны под полями, а правило про несколько полей
        в общей сводке повторялось бы по разу на каждое поле *@

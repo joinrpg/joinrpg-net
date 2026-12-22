@@ -7,10 +7,12 @@
     берёт подпись и пояснение из <code>[Display]</code> свойства модели и выводит под полем ошибку
     валидации; <code>JoinFormRow</code> принимает подпись и пояснение явно, а без подписи оставляет пустую
     колонку — так под полями ставят кнопки. Нажмите «Сохранить», не заполнив форму, чтобы увидеть ошибки.
+    С <code>PrerenderDisabled</code> до загрузки WebAssembly форма видна, но заблокирована.
 </p>
 
 <JoinEditForm FormName="JoinFormRowDemo"
-              EditContext="@editContext"
+              Model="@model"
+              PrerenderDisabled="true"
               OnValidSubmit="@(() => status = $"Форма прошла валидацию: «{model.Name}», {model.Kind}, {model.Size}.")"
               OnInvalidSubmit="@(() => status = "Форма не прошла валидацию.")">
     <DataAnnotationsValidator />
@@ -51,11 +53,6 @@
 
 @code {
     private readonly DemoFormModel model = new();
-    // Явный EditContext, а не Model: у JoinEditForm с Model и OnInvalidSubmit сообщения валидации
-    // после неудачной отправки не показываются (#6397).
-    private EditContext editContext = null!;
-
-    protected override void OnInitialized() => editContext = new EditContext(model);
 
     private string freeText = "";
     private string? status;
