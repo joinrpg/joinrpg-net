@@ -47,7 +47,6 @@ public class ComponentMarkupFollowsStandardsTest
         new("JoinRpgTimePicker.razor.css", "#6568"),
         new("JoinTextArea.razor.css", "#6572"),
         new("JoinTextInput.razor.css", "#6541"),
-        new("Tooltip.razor.css", "#6565"),
     ];
 
     private static readonly Exemption[] NoStaticInlineStylesExemptions =
