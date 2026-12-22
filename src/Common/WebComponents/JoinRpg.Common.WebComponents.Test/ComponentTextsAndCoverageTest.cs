@@ -49,13 +49,11 @@ public class ComponentTextsAndCoverageTest
 
     /// <summary>
     /// Нарушения типографики в кириллических текстах (стандарт 23): «...» вместо «…», прямые
-    /// кавычки вместо «ёлочек», слова без обязательной ё. Формат: <c>файл: нарушение</c>.
+    /// кавычки вместо «ёлочек», «ее» без ё (там, где без ё возможно неверное прочтение).
+    /// Формат: <c>файл: нарушение</c>.
     /// </summary>
     private static readonly string[] TypographyExceptions =
     [
-        "JoinErrorMessage.razor: «...» вместо «…»",
-        "JoinLoadingMessage.razor: «...» вместо «…»",
-        "JoinLoadingMessage.razor: «Идет» без ё",
     ];
 
     /// <summary>
@@ -166,7 +164,7 @@ public class ComponentTextsAndCoverageTest
         CheckRatchet(
             PackageSources.SelectMany(source => FindTypographyViolations(source.Text).Select(found => $"{source.Name}: {found}")),
             TypographyExceptions,
-            "В русских текстах — «…», а не «...»; кавычки-«ёлочки», а не прямые; ё в «идёт», «ещё», «её» (стандарт 23)");
+            "В русских текстах — «…», а не «...»; кавычки-«ёлочки», а не прямые; ё в «её» — без неё возможно неверное прочтение (стандарт 23)");
 
     [Fact]
     public void MarkupTextsAreNotLatin() =>
@@ -263,7 +261,11 @@ public class ComponentTextsAndCoverageTest
         }
     }
 
-    private static readonly string[] WordsWithYo = ["Ее", "Еще", "Идет", "ее", "еще", "идет"];
+    /// <summary>
+    /// Слова, в которых ё обязательна: без неё возможно неверное прочтение. Ё пишется выборочно,
+    /// поэтому «идет», «еще» сюда не входят — их читают однозначно.
+    /// </summary>
+    private static readonly string[] WordsWithYo = ["Ее", "ее"];
 
     private static IEnumerable<string> FindTypographyViolations(string text)
     {
