@@ -31,21 +31,59 @@ public class JoinCollapsePanelTest
     }
 
     [Theory]
-    [InlineData(null, "join-collapse-panel")]
-    [InlineData(VariationStyleEnum.None, "join-collapse-panel")]
-    [InlineData(VariationStyleEnum.Primary, "join-collapse-panel join-collapse-panel--primary")]
-    [InlineData(VariationStyleEnum.Success, "join-collapse-panel join-collapse-panel--success")]
-    [InlineData(VariationStyleEnum.Warning, "join-collapse-panel join-collapse-panel--warning")]
-    [InlineData(VariationStyleEnum.Danger, "join-collapse-panel join-collapse-panel--danger")]
-    [InlineData(VariationStyleEnum.Info, "join-collapse-panel join-collapse-panel--info")]
-    public void RendersOwnClasses(VariationStyleEnum? variation, string expected)
+    [InlineData(null)]
+    [InlineData(VariationStyleEnum.None)]
+    [InlineData(VariationStyleEnum.Primary)]
+    [InlineData(VariationStyleEnum.Success)]
+    [InlineData(VariationStyleEnum.Warning)]
+    [InlineData(VariationStyleEnum.Danger)]
+    [InlineData(VariationStyleEnum.Info)]
+    public void Variation_GivesSameModifiersAsJoinPanel(VariationStyleEnum? variation)
     {
         using var ctx = new BunitContext();
         var cut = Render(ctx, p => p.Add(x => x.Variation, variation));
+        var panel = ctx.Render<JoinPanel>(p => p.Add(x => x.Variation, variation));
 
-        cut.Find(".join-collapse-panel").GetAttribute("class").ShouldBe(expected);
-        cut.Find(".join-collapse-panel__heading").ShouldNotBeNull();
-        cut.Find(".join-collapse-panel__body").ShouldNotBeNull();
+        var panelClasses = panel.Find(".join-panel").ClassList.ToArray();
+        var collapseClasses = cut.Find(".join-collapse-panel").ClassList.ToArray();
+
+        collapseClasses.Except(["join-collapse-panel"]).ToArray().ShouldBe(panelClasses);
+    }
+
+    [Fact]
+    public void Parts_UseCommonPanelLook()
+    {
+        using var ctx = new BunitContext();
+        var cut = Render(ctx);
+
+        cut.Find(".join-collapse-panel__heading").ClassList.ShouldContain("join-panel__heading");
+        cut.Find(".join-collapse-panel__body").ClassList.ShouldContain("join-panel__body");
+    }
+
+    [Fact]
+    public void AdditionalAttributes_GoToRoot_ClassIsAppended()
+    {
+        using var ctx = new BunitContext();
+        var cut = Render(ctx, p => p
+            .AddUnmatched("data-test", "x")
+            .AddUnmatched("class", "extra"));
+
+        var root = cut.Find("[data-test=x]");
+        root.ClassList.ToArray().ShouldBe(["join-collapse-panel", "join-panel", "extra"]);
+    }
+
+    [Fact]
+    public void GroupAdditionalAttributes_GoToRoot_ClassIsAppended()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinCollapsePanelGroup>(p => p
+            .AddUnmatched("id", "my-group")
+            .AddUnmatched("class", "extra")
+            .AddChildContent<JoinCollapsePanel>(panel => panel
+                .Add(x => x.Header, "заголовок")
+                .Add(x => x.ChildContent, "содержимое")));
+
+        cut.Find("#my-group").ClassList.ToArray().ShouldBe(["join-collapse-panel-group", "extra"]);
     }
 
     [Fact]

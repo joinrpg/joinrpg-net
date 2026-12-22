@@ -1,21 +1,33 @@
 @*
     Аккордеон из JoinCollapsePanel: панели внутри группы получают общее имя через каскад,
-    поэтому открыта не больше одной.
+    поэтому открыта не больше одной. Панели в группе стоят вплотную, с отступом 5px.
+
+    Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<div class="join-collapse-panel-group">
+<div @attributes="AdditionalAttributes" class="@RootClass">
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent
     </CascadingValue>
 </div>
 
 @code {
+    /// <summary>Панели аккордеона — <see cref="JoinCollapsePanel"/>.</summary>
     [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
 
     /// <summary>Имя аккордеона. Если не задано — своё, уникальное для группы.</summary>
     [Parameter] public string? Name { get; set; }
 
+    /// <summary>Атрибуты, выводимые на корневой элемент (например, <c>id</c>); <c>class</c> дописывается к собственному.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
     internal string EffectiveName => Name ?? generatedName;
 
     private readonly string generatedName = $"join-collapse-{Guid.NewGuid():N}";
+
+    private string RootClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-collapse-panel-group {extra}"
+            : "join-collapse-panel-group";
 }

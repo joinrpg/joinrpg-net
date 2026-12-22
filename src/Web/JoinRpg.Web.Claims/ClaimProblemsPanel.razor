@@ -3,7 +3,7 @@
 {
 <JoinPanel Variation="VariationStyleEnum.Warning">
     <Header>Проблемы заявки</Header>
-    <Body>
+    <ChildContent>
         @if (Problems.Count > 0)
         {
             <ul>
@@ -40,7 +40,7 @@
                 <AutoApproveMyClaimButton ClaimId="ClaimId" />
             </JoinButtonGroup>
         }
-    </Body>
+    </ChildContent>
 </JoinPanel>
 }
 

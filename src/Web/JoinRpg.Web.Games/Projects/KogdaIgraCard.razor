@@ -3,9 +3,9 @@
 
 <JoinPanel>
     <Header><JoinIcon Icon="JoinIconType.Calendar" Title="Данные с КогдаИгры" style="color:black;" /> Игра: <a href="@Model.KogdaIgraUri"> @Model.Name</a></Header>
-    <Body>
+    <ChildContent>
       <KogdaIgraDetails Model="Model" />
-    </Body>
+    </ChildContent>
 </JoinPanel>
 @code {
     [Parameter]

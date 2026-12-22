@@ -1,16 +1,19 @@
+@*
+    Панель с рамкой: необязательные заголовок и подвал, тело — ChildContent. Без классов Bootstrap 3:
+    вид панели — общий CSS пакета css/join-panel.css (его подключает css/join-components.css),
+    тот же, что у JoinCollapsePanel. Нужно сворачивать тело — JoinCollapsePanel.
+
+    Режим: статический.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
-<div class="@RootClass">
+<div @attributes="AdditionalAttributes" class="@RootClass">
     @if (Header is not null)
     {
         <div class="join-panel__heading">@Header</div>
     }
-    @if (Body is not null)
+    @if (Content is not null)
     {
-       <div class="join-panel__body">@Body</div>
-    }
-    else if (ChildContent is not null)
-    {
-        <div class="join-panel__body">@ChildContent</div>
+        <div class="join-panel__body">@Content</div>
     }
     @if (Footer is not null)
     {
@@ -19,11 +22,39 @@
 </div>
 
 @code {
+    /// <summary>Заголовок панели. Не задан — заголовка нет.</summary>
     [Parameter] public RenderFragment? Header { get; set; }
-    [Parameter] public RenderFragment? Body { get; set; }
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public RenderFragment? Footer { get; set; }
-    [Parameter] public VariationStyleEnum? Variation { get; set; } = null;
 
-    private string RootClass => StyleModifiers.Build("join-panel", Variation);
+    /// <summary>Устаревший синоним <see cref="ChildContent"/>; если заданы оба, выводится <see cref="Body"/>.</summary>
+    [Parameter]
+    [Obsolete("Используйте ChildContent. Body будет удалён в следующем выпуске.")]
+    public RenderFragment? Body { get; set; }
+
+    /// <summary>Тело панели. Не задано — тела нет.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Подвал панели. Не задан — подвала нет.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    /// <summary>Цветовой вариант рамки и заголовка; <c>null</c> — вид по умолчанию.</summary>
+    [Parameter] public VariationStyleEnum? Variation { get; set; }
+
+    /// <summary>Атрибуты, выводимые на корневой элемент (например, <c>id</c>); <c>class</c> дописывается к собственным.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+#pragma warning disable CS0618 // Body — устаревший синоним ChildContent: читается, пока его не удалят.
+    private RenderFragment? Content => Body ?? ChildContent;
+#pragma warning restore CS0618
+
+    private string RootClass
+    {
+        get
+        {
+            var own = StyleModifiers.Build("join-panel", Variation);
+            return AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+                ? $"{own} {extra}"
+                : own;
+        }
+    }
 }

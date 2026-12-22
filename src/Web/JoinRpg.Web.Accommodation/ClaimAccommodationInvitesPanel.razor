@@ -10,7 +10,7 @@
 {
     <JoinPanel>
         <Header>@Caption</Header>
-        <Body>
+        <ChildContent>
             <table class="table" style="margin: 0;">
                 @foreach (var invite in Invites)
                 {
@@ -63,7 +63,7 @@
             {
                 <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
             }
-        </Body>
+        </ChildContent>
     </JoinPanel>
 }
 

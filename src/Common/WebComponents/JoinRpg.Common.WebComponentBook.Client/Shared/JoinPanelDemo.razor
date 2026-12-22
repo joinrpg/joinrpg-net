@@ -8,7 +8,7 @@
 
 <JoinPanel>
     <Header>Заголовок панели</Header>
-    <Body>Тело панели: обычный текст и <a href="https://joinrpg.ru" target="_blank">ссылка</a>.</Body>
+    <ChildContent>Тело панели: обычный текст и <a href="https://joinrpg.ru" target="_blank">ссылка</a>.</ChildContent>
     <Footer>Подвал панели</Footer>
 </JoinPanel>
 
@@ -20,7 +20,7 @@
 {
     <JoinPanel Variation="@variation">
         <Header>Variation = @(variation?.ToString() ?? "null")</Header>
-        <Body>Содержимое панели.</Body>
+        <ChildContent>Содержимое панели.</ChildContent>
     </JoinPanel>
 }
 

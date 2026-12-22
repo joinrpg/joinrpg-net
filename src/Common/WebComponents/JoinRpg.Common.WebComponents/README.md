@@ -23,7 +23,9 @@ dotnet add package JoinRpg.Common.WebComponents
    `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel`, иконка `JoinMessageDialog`
    теряют фон, а `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет), подсветку скрытых от игроков
    объектов (`--join-hidden-object-bg`, без неё `JoinUserLink` в режиме `ShowAsPrivate` без фона), цвета
-   таблицы (`--join-table-*`, без них `JoinTable` и `JoinItemsTable` теряют рамки и подсветку строки) и иконки:
+   таблицы (`--join-table-*`, без них `JoinTable` и `JoinItemsTable` теряют рамки и подсветку строки),
+   вид панелей `JoinPanel` и `JoinCollapsePanel` (`css/join-panel.css`, без него у панелей нет рамки
+   и отступов) и иконки:
 
    ```html
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />

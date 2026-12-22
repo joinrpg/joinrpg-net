@@ -10,7 +10,7 @@
 
 <JoinPanel>
     <Header>Профиль мастера</Header>
-    <Body>
+    <ChildContent>
         <JoinEditForm FormName="MasterProfile" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
             <ValidationSummary />
             <DataAnnotationsValidator />
@@ -21,7 +21,7 @@
                 <JoinButton Preset="ButtonPreset.Save" Submit="true" Disabled="@formInvalid" />
             </FormRow>
         </JoinEditForm>
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 @if (success)

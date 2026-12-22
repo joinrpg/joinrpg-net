@@ -1,0 +1,7 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinCollapsePanel.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinCollapsePanel.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinCollapsePanelGroup.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPanel.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPanel.AdditionalAttributes.set -> void

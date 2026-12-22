@@ -9,7 +9,7 @@
     <input type="hidden" name="overrideFeeDue" value="@Model.FeeDue" />
     <JoinPanel Variation="VariationStyleEnum.Warning">
         <Header>Зарегистрировать, несмотря на это</Header>
-        <Body>
+        <ChildContent>
             <p>Вы администратор заявок и можете зарегистрировать игрока в обход проверок. Будет пропущено:</p>
             <ul>
                 @foreach (var problem in Model.SkippedProblems)
@@ -27,7 +27,7 @@
             </label>
             <br />
             <JoinButton Submit="true" Variation="VariationStyleEnum.Warning" Label="Зарегистрировать в обход" />
-        </Body>
+        </ChildContent>
     </JoinPanel>
 </form>
 

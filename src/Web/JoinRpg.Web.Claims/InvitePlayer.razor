@@ -14,7 +14,7 @@
 
 <JoinPanel>
     <Header>Пригласить игрока</Header>
-    <Body>
+    <ChildContent>
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
@@ -44,7 +44,7 @@
                <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Пригласить" ProgressLabel="Приглашаем..." InProgress="@loading" AutoProgress="false" />
            </FormRow>
         </EditForm>
-    </Body>
+    </ChildContent>
 </JoinPanel>
 
 @code {

@@ -1,20 +1,24 @@
 /*
-  Оформление панели — собственные стили, значения перенесены 1:1 из Bootstrap 3.4.0
-  (.panel, .panel-heading, .panel-body, .panel-footer, .panel-*): панель выглядит так же,
-  как ручные .panel в cshtml, — но без опоры на классы Bootstrap. Цвета вариантов —
-  CSS-переменные из общей палитры пакета (css/variations.css), их подставляет
-  класс-модификатор join-panel--* на корне.
-*/
+ * Вид панели — общий для JoinPanel и JoinCollapsePanel (стандарт 6: без копий CSS между
+ * компонентами). Поэтому это не scoped CSS одного компонента, а общий CSS пакета: оба
+ * компонента выводят классы join-panel, join-panel__heading, join-panel__body и модификаторы
+ * join-panel--*, а JoinCollapsePanel в своём scoped CSS добавляет только сворачивание.
+ *
+ * Значения перенесены 1:1 из Bootstrap 3.4.0 (.panel, .panel-heading, .panel-body,
+ * .panel-footer, .panel-*): панель выглядит так же, как ручные .panel в cshtml, — но без опоры
+ * на классы Bootstrap. Цвета — из палитры пакета (variations.css): цвета вариантов подставляет
+ * класс-модификатор join-panel--* на корне.
+ */
 .join-panel {
   --join-panel-border: var(--join-variation-default-panel-border);
   --join-panel-heading-bg: var(--join-variation-default-panel-heading-bg);
   --join-panel-heading-color: var(--join-variation-default-panel-heading-color);
 
   margin-bottom: 20px;
-  background-color: #fff;
+  background-color: var(--join-panel-bg);
   border: 1px solid var(--join-panel-border);
   border-radius: 4px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--join-panel-shadow);
 }
 
 .join-panel--primary {
@@ -63,8 +67,8 @@
 /* Футер как в Bootstrap 3.4.0: фон и рамка не зависят от вариации. */
 .join-panel__footer {
   padding: 10px 15px;
-  background-color: #f5f5f5;
-  border-top: 1px solid #ddd;
+  background-color: var(--join-panel-footer-bg);
+  border-top: 1px solid var(--join-panel-footer-border);
   border-bottom-right-radius: 3px;
   border-bottom-left-radius: 3px;
 }

@@ -15,16 +15,16 @@
 
     <JoinPanel>
         <Header>Профиль мастера</Header>
-        <Body>
+        <ChildContent>
             <MasterProfileFields Model="Model" />
-        </Body>
+        </ChildContent>
     </JoinPanel>
 
     <JoinPanel>
         <Header>Права доступа</Header>
-        <Body>
+        <ChildContent>
             <MasterPermissionFields Permissions="Model.Permissions" />
-        </Body>
+        </ChildContent>
     </JoinPanel>
 
     <JoinButton Preset="ButtonPreset.Add" Submit="true" Label="Добавить" Disabled="@formInvalid" />

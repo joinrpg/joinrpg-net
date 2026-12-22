@@ -3,20 +3,24 @@
     Панели внутри JoinCollapsePanelGroup (или с одинаковым Group) образуют аккордеон — открыта
     не больше одной (атрибут name у <details>).
     Ссылка с якорем на Id раскрывает панель — это делает JoinRpg.Common.WebComponents.lib.module.js.
+    Вид рамки, заголовка, тела и вариантов — общий с JoinPanel (css/join-panel.css): на корне и
+    частях стоят и классы join-panel, и свои join-collapse-panel; в своём CSS — только сворачивание.
 
     <details> держит только <summary> с Header: в summary нельзя класть ссылки и кнопки — для
     скринридера это одна кнопка, а клик по ним не должен сворачивать панель. Они живут в HeaderExtra
     рядом с summary, а тело — соседний блок, который CSS показывает по атрибуту open у <details>.
+
+    Режим: статический (<details> и делегированный JS для якоря).
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<div class="@RootClass">
-    <div class="join-collapse-panel__heading">
+<div @attributes="AdditionalAttributes" class="@RootClass">
+    <div class="join-panel__heading join-collapse-panel__heading">
         <details class="join-collapse-panel__toggle" id="@Id" name="@(Group ?? ParentGroup?.EffectiveName)" open="@Open">
             <summary class="join-collapse-panel__summary" aria-controls="@bodyId">@Header</summary>
         </details>
         @HeaderExtra
     </div>
-    <div class="join-collapse-panel__body" id="@bodyId">@ChildContent</div>
+    <div class="join-panel__body join-collapse-panel__body" id="@bodyId">@ChildContent</div>
 </div>
 
 @code {
@@ -38,14 +42,35 @@
     /// </summary>
     [Parameter] public string? Group { get; set; }
 
-    /// <summary>Id панели — для ссылок с якорем, которые её раскрывают.</summary>
+    /// <summary>
+    /// Id панели — для ссылок с якорем, которые её раскрывают; выводится на <c>&lt;details&gt;</c>.
+    /// Задаётся параметром, а не через <see cref="AdditionalAttributes"/>: на него ссылаются снаружи
+    /// (стандарт 21).
+    /// </summary>
     [Parameter] public string? Id { get; set; }
 
+    /// <summary>Цветовой вариант рамки и заголовка — как у <see cref="JoinPanel"/>; <c>null</c> — вид по умолчанию.</summary>
     [Parameter] public VariationStyleEnum? Variation { get; set; }
+
+    /// <summary>
+    /// Атрибуты, выводимые на корневой элемент (например, <c>data-*</c>); <c>class</c> дописывается
+    /// к собственным. <c>id</c> сюда не попадает — это параметр <see cref="Id"/>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     [CascadingParameter] private JoinCollapsePanelGroup? ParentGroup { get; set; }
 
-    private string RootClass => StyleModifiers.Build("join-collapse-panel", Variation);
+    private string RootClass
+    {
+        get
+        {
+            var own = "join-collapse-panel " + StyleModifiers.Build("join-panel", Variation);
+            return AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+                ? $"{own} {extra}"
+                : own;
+        }
+    }
 
     private readonly string generatedBodyId = $"join-collapse-{Guid.NewGuid():N}";
 

@@ -14,7 +14,7 @@
 {
     <JoinPanel>
         <Header>Привязка к КогдаИгре</Header>
-        <Body>
+        <ChildContent>
             <JoinButton Preset="ButtonPreset.Link" Title="Привязать..." OnClick="(args) => OpenBindDialogAsync(args)" />
             @if (bindError is not null)
             {
@@ -31,7 +31,7 @@
                     </FormRowFor>
                 }
             </JoinFormDialog>
-        </Body>
+        </ChildContent>
     </JoinPanel>
 }
 
