@@ -12,6 +12,7 @@
 
     Фон — <img>, а не background-image: фоновые картинки браузер по умолчанию не печатает.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <div class="join-printable-badge" style="width: @(WidthMm)mm; height: @(HeightMm)mm" @ref="badge">
     @if (!string.IsNullOrWhiteSpace(BackgroundUrl))
     {

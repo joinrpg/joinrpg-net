@@ -9,6 +9,7 @@
     такая кнопка выводится неактивной, чтобы нажатие не пропадало молча.
 *@
 @using JoinRpg.Common.WebComponents.Dialog
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 @if (ActualHref is not null)
 {
   <Tooltip Title="@ActualTitle" TooltipContent="@TitleContent">

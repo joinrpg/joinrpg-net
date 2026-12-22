@@ -6,6 +6,7 @@
     С Collapse="true" выводится одна иконка-ссылка с подсказкой.
     Режим: статический.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 @if (Collapse && Icon is not null && Href is not null)
 {
     <span class="@MergeClass("join-contact-link join-contact-link--collapsed")" @attributes="OtherAttributes">

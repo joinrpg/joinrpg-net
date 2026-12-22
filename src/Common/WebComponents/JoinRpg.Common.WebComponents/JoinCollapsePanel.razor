@@ -8,6 +8,7 @@
     скринридера это одна кнопка, а клик по ним не должен сворачивать панель. Они живут в HeaderExtra
     рядом с summary, а тело — соседний блок, который CSS показывает по атрибуту open у <details>.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <div class="@RootClass">
     <div class="join-collapse-panel__heading">
         <details class="join-collapse-panel__toggle" id="@Id" name="@(Group ?? ParentGroup?.EffectiveName)" open="@Open">

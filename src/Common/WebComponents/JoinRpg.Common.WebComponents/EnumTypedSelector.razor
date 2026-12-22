@@ -6,6 +6,7 @@
 *@
 @using System.Linq.Expressions
 @typeparam TValue where TValue : struct, Enum
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 
 <TypedSelector TKey="TValue" TItem="TValue"
                Name="@EffectiveName"

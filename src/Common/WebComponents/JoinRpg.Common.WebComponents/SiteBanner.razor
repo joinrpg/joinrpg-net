@@ -1,6 +1,7 @@
 @* Глобальное объявление над содержимым страницы. Текст — простой, без разметки:
    Blazor его экранирует, так что конфиг не может внедрить HTML. Адреса http(s)://
    превращаются в ссылки. *@
+@attribute [RenderCategory(RenderCategory.Static)]
 @if (!string.IsNullOrWhiteSpace(Text))
 {
     <div class="site-banner">

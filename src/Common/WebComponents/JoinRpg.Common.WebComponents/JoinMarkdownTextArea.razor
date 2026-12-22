@@ -3,6 +3,7 @@
     как у MVC-шаблона MarkdownString.cshtml. Для обычного текста без разметки — JoinTextArea.
 *@
 @using System.Linq.Expressions
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 @* Иначе Blazor склеит текст подсказки со ссылкой и тегами. *@
 @preservewhitespace true
 

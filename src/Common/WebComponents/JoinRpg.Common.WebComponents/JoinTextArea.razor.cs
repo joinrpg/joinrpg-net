@@ -11,6 +11,7 @@ namespace JoinRpg.Common.WebComponents;
 /// пробелы по краям не обрезает. Для текста с Markdown-разметкой — <see cref="JoinMarkdownTextArea"/>:
 /// то же поле с подсказкой о разметке.
 /// </summary>
+[RenderCategory(RenderCategory.Hybrid)]
 public partial class JoinTextArea
 {
     [Inject]

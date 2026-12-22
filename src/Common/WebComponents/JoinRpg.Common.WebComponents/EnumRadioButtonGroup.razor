@@ -1,5 +1,6 @@
 @typeparam TValue where TValue:struct, Enum
 @inject ILogger<EnumRadioButtonGroup<TValue>> logger
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 @foreach (var enumValue in Values ?? Enum.GetValues<TValue>())
 {
     <div class="join-enum-radio">

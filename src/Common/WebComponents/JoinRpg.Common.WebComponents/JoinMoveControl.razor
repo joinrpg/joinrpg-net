@@ -3,6 +3,7 @@
 @inject IMoveClient MoveClient
 @inject NavigationManager NavigationManager
 @inject ILogger<JoinMoveControl<TItem>> Logger
+@attribute [RenderCategory(RenderCategory.Interactive)]
 
  @* До загрузки WebAssembly (пререндер) кнопки ничего не делают — показываем их неактивными. *@
  <JoinButtonGroup SkipGroup="SkipGroup">

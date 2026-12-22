@@ -4,6 +4,7 @@
     чат или бот проекта — именем в UserName. Текст ссылки по умолчанию — имя, его можно заменить ChildContent.
     Режим: статический.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 @{
     var effectiveUserName = UserName ?? Contact?.PrettyName?.Value;
 }

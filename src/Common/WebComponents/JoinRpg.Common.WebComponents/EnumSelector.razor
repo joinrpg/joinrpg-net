@@ -1,5 +1,6 @@
 @typeparam TValue where TValue:struct, Enum
 @inject ILogger<EnumSelector<TValue>> logger
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 <select id="@inputId"
         name="@Name"
         @onchange="UpdateSelected">

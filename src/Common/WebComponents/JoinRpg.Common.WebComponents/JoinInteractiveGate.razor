@@ -13,6 +13,7 @@
     Статические SSR-формы (method="post" + FormName, постинг без JS) гейтить нельзя: они работают
     благодаря пререндеру. Их интерактивность дополняют нативным постингом полей — см. JoinCheckbox.
 *@
+@attribute [RenderCategory(RenderCategory.Interactive)]
 @if (RendererInfo.IsInteractive)
 {
     @ChildContent

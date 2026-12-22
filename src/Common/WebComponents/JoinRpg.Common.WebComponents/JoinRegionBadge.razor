@@ -4,6 +4,7 @@
 
     Режим: статический.
 *@
+@attribute [RenderCategory(RenderCategory.Static)]
 <JoinBadge @attributes="AdditionalAttributes" Text="@Region.GetShortName()" Title="@Region.GetName()" Variation="@(Variation ?? VariationStyleEnum.Info)" Size="@Size" />
 
 @code {

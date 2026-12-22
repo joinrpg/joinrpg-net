@@ -2,6 +2,7 @@
 @using Microsoft.Extensions.DependencyInjection
 @inject IServiceProvider Services
 @inject ILogger<JoinUserLinkEditor> Logger
+@attribute [RenderCategory(RenderCategory.Interactive)]
 
 @for (var i = 0; i < RowsToRender.Count; i++)
 {
