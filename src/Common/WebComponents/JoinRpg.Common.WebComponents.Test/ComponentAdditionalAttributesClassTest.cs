@@ -44,7 +44,7 @@ public class ComponentAdditionalAttributesClassTest
 #pragma warning restore CS0618
         ["JoinAlert"] = (typeof(JoinAlert), new() { ["ChildContent"] = Content }),
         ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["SizePx"] = 32 }),
-        ["JoinBadge"] = (typeof(JoinBadge), new() { ["Text"] = "бейдж" }),
+        ["JoinBadge"] = (typeof(JoinBadge), new() { ["Label"] = "бейдж" }),
         ["JoinButton"] = (typeof(JoinButton), new() { ["Label"] = "Кнопка" }),
         ["JoinButtonGroup"] = (typeof(JoinButtonGroup), new() { ["ChildContent"] = Content }),
         ["JoinCheckbox"] = (typeof(JoinCheckbox), new() { ["Value"] = false }),
@@ -116,13 +116,11 @@ public class ComponentAdditionalAttributesClassTest
     /// </summary>
     private static readonly string[] ClassMergeDebt =
     [
-        "JoinBadge",
         "JoinDatePicker",
         "JoinEditForm",
         "JoinInputNumber",
         "JoinMarkdownTextArea",
         "JoinPasswordInput",
-        "JoinRegionBadge",
         "JoinRpgDatePicker",
         "JoinTextArea",
         "JoinTextInput",
