@@ -8,41 +8,72 @@ namespace JoinRpg.Common.WebComponents;
 /// Наследник даёт разметку (EditForm с EditContext="@editContext" и OnSubmit="HandleSubmit") и способ загрузить/сохранить модель.
 /// Серверная ошибка относится к модели целиком: её показывает <c>&lt;ValidationSummary Model="Model" /&gt;</c>,
 /// а ошибки полей — FormRowFor под самим полем, без дубля в сводке.
+/// Модель загружается один раз, при инициализации, и параметром не передаётся: смена параметров наследника
+/// (например, игры) её не перезагружает.
 /// </summary>
 public abstract class SettingsPanelBase<TModel> : ComponentBase, IDisposable
     where TModel : class
 {
-    [Parameter]
-    [SupplyParameterFromForm]
-    public TModel Model { get; set; } = null!;
+    /// <summary>
+    /// Редактируемая модель — результат <see cref="LoadModel"/>; до окончания загрузки <c>null</c>.
+    /// Форма правит её на месте, и она же уходит в <see cref="SaveModel"/>.
+    /// </summary>
+    protected TModel Model { get; private set; } = null!;
 
+    /// <summary>Контекст формы над <see cref="Model"/>; до окончания загрузки <c>null</c>. Передаётся в EditForm наследника.</summary>
     protected EditContext? editContext;
+
+    /// <summary>Последнее сохранение прошло успешно; сбрасывается при правке любого поля.</summary>
     protected bool success;
+
+    /// <summary>Форма не проходит проверку — кнопку сохранения надо сделать неактивной.</summary>
     protected bool formInvalid = true;
+
     private ValidationMessageStore? messageStore;
 
+    /// <summary>Загружает модель для редактирования. Вызывается один раз, при инициализации.</summary>
     protected abstract Task<TModel> LoadModel();
 
+    /// <summary>
+    /// Сохраняет модель. <see cref="ServerProblemException"/> показывается пользователю своим текстом,
+    /// любое другое исключение — общим сообщением об ошибке.
+    /// </summary>
     protected abstract Task SaveModel(TModel model);
 
+    /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
-        Model ??= await LoadModel();
+        Model = await LoadModel();
         editContext = new(Model);
         editContext.OnFieldChanged += HandleFieldChanged;
         messageStore = new(editContext);
         formInvalid = !await editContext.ValidateAsync();
     }
 
-    private async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
+    private void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
     {
-        if (editContext is not null)
+        success = false;
+        // Серверная ошибка относится к прошлой попытке сохранения, иначе она навсегда блокирует кнопку
+        messageStore?.Clear();
+        // Обработчик события синхронный: асинхронную проверку запускаем через диспетчер рендерера,
+        // а её исключение отдаём ErrorBoundary, а не роняем рендерер из async void
+        _ = InvokeAsync(RevalidateAfterFieldChange);
+    }
+
+    private async Task RevalidateAfterFieldChange()
+    {
+        if (editContext is null)
         {
-            success = false;
-            // Серверная ошибка относится к прошлой попытке сохранения, иначе она навсегда блокирует кнопку
-            messageStore?.Clear();
+            return;
+        }
+        try
+        {
             formInvalid = !await editContext.ValidateAsync();
             StateHasChanged();
+        }
+        catch (Exception exception)
+        {
+            await DispatchExceptionAsync(exception);
         }
     }
 
@@ -80,6 +111,7 @@ public abstract class SettingsPanelBase<TModel> : ComponentBase, IDisposable
         editContext.NotifyValidationStateChanged();
     }
 
+    /// <summary>Отписывается от событий формы.</summary>
     public void Dispose()
     {
         if (editContext is not null)
