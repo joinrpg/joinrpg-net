@@ -28,8 +28,6 @@ public class ComponentTextsAndCoverageTest
     /// <summary>Публичные компоненты без демо в ComponentBook (стандарт 25).</summary>
     private static readonly string[] ComponentsWithoutDemo =
     [
-        "JoinAdminAuthorizeView",
-        "JoinInteractiveGate",
     ];
 
     /// <summary>
@@ -70,7 +68,6 @@ public class ComponentTextsAndCoverageTest
     /// </summary>
     private static readonly string[] HardcodedMarkupTextFiles =
     [
-        "JoinAdminAuthorizeView.razor",
         "JoinDotsMenu.razor",
         "JoinEmailLink.razor",
         "JoinLiveJournalLink.razor",
