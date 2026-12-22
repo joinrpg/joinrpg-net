@@ -2,7 +2,8 @@
 
 <p>
     Плашка с сообщением. Цвет задаёт <code>Variation</code> (палитра вариаций пакета, без Bootstrap),
-    необязательная <code>Icon</code> ставит иконку слева от текста.
+    необязательная <code>Icon</code> ставит иконку слева от текста. Роль для экранного диктора
+    алерт не навязывает: её, как и <code>id</code>, <code>class</code>, <code>data-*</code>, передают атрибутами.
 </p>
 
 @foreach (var variation in variations)
@@ -19,13 +20,16 @@
 <JoinAlert Variation="VariationStyleEnum.Danger" Icon="JoinIconType.Close">Ошибка с иконкой.</JoinAlert>
 <JoinAlert Variation="VariationStyleEnum.Success" Icon="JoinIconType.Ok">Успех с иконкой.</JoinAlert>
 
+<h4>С атрибутами</h4>
+<JoinAlert Variation="VariationStyleEnum.Info" role="status" id="demo-alert">С <code>role="status"</code> и <code>id</code> — через <code>AdditionalAttributes</code>.</JoinAlert>
+
 <h3>JoinLoadingMessage</h3>
-<p>Обёртка над <code>JoinAlert</code> для заглушки на время загрузки.</p>
+<p>Обёртка над <code>JoinAlert</code> для заглушки на время загрузки, <code>role="status"</code>.</p>
 <JoinLoadingMessage />
 <JoinLoadingMessage Message="Загружаем список заявок…" />
 
 <h3>JoinErrorMessage</h3>
-<p>Обёртка над <code>JoinAlert</code> в стиле Danger для сообщения об ошибке.</p>
+<p>Обёртка над <code>JoinAlert</code> в стиле Danger для сообщения об ошибке, <code>role="alert"</code>.</p>
 <JoinErrorMessage />
 <JoinErrorMessage>Не удалось сохранить: <b>проект заблокирован</b>.</JoinErrorMessage>
 

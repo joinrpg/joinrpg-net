@@ -1,9 +1,17 @@
+@*
+    Плашка с сообщением: цвет задает Variation (палитра вариаций пакета), необязательная Icon ставит
+    иконку слева от текста. Роль для экранного диктора не навязывает — потребитель передает её
+    атрибутом (role="alert", role="status"). Готовые обёртки: JoinErrorMessage (ошибка, role="alert")
+    и JoinLoadingMessage (ожидание загрузки, role="status"). Для блока с заголовком и рамкой — JoinPanel.
+
+    Режим: статический.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
-<div class="@style">
+<div @attributes="AdditionalAttributes" class="@CssClass">
     @if (Icon is { } icon)
     {
         <JoinIcon Icon="icon" />
-        <div>@ChildContent</div>
+        <div class="join-alert__content">@ChildContent</div>
     }
     else
     {
@@ -12,8 +20,11 @@
 </div>
 
 @code {
+    /// <summary>Текст сообщения.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public VariationStyleEnum? Variation { get; set; } = VariationStyleEnum.None;
+
+    /// <summary>Цветовой вариант; <c>null</c> — вид по умолчанию, без фона и цветной рамки.</summary>
+    [Parameter] public VariationStyleEnum? Variation { get; set; }
 
     /// <summary>
     /// Иконка слева от текста. С ней алерт получает раскладку «иконка и текст в строку»:
@@ -21,5 +32,27 @@
     /// </summary>
     [Parameter] public JoinIconType? Icon { get; set; }
 
-    private string style => StyleModifiers.Build("join-alert", Variation) + (Icon is not null ? " join-alert--with-icon" : "");
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>role</c>, <c>data-*</c>, <c>aria-*</c>) — выводятся на корневой
+    /// элемент; <c>class</c> дописывается к собственным классам.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass
+    {
+        get
+        {
+            var result = StyleModifiers.Build("join-alert", Variation);
+            if (Icon is not null)
+            {
+                result += " join-alert--with-icon";
+            }
+            if (AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra?.ToString() is { Length: > 0 } extraClass)
+            {
+                result += " " + extraClass;
+            }
+            return result;
+        }
+    }
 }

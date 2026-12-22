@@ -1,7 +1,21 @@
-﻿@attribute [RenderCategory(RenderCategory.Static)]
-<JoinAlert Variation="VariationStyleEnum.None">@Message</JoinAlert>
+@*
+    Заглушка на время загрузки данных: JoinAlert без цвета с ролью status — экранный диктор
+    сообщит о загрузке, не прерывая пользователя. Для сообщения об ошибке — JoinErrorMessage.
 
-@code{
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<JoinAlert role="status" @attributes="AdditionalAttributes">@Message</JoinAlert>
+
+@code {
+    /// <summary>Текст заглушки; по умолчанию «Идет загрузка…».</summary>
     [Parameter]
-    public string Message { get; set; } = "Идет загрузка...";
+    public string Message { get; set; } = "Идет загрузка…";
+
+    /// <summary>
+    /// Прочие HTML-атрибуты — передаются в <see cref="JoinAlert.AdditionalAttributes"/>
+    /// (выводятся на корневой элемент, <c>class</c> дописывается); переданный <c>role</c> заменяет собственный.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 }
