@@ -15,6 +15,7 @@ namespace JoinRpg.Web.ProjectMasterTools.Test.Acl;
 
 /// <summary>
 /// Острова прав мастеров показывают причину отказа сервера, а на сбое — свой текст, не сообщение исключения (#5735).
+/// Так же — при первичной загрузке, вместо вечного «Идёт загрузка» (#5756).
 /// </summary>
 public class AclPanelsServerErrorTest : BunitContext
 {
@@ -106,6 +107,50 @@ public class AclPanelsServerErrorTest : BunitContext
         cut.Markup.ShouldNotContain("Bad Gateway");
     }
 
+    [Fact]
+    public void AddMasterLoadShowsRefusalReason()
+    {
+        client.LoadFailWith = new ServerProblemException(Blocked);
+
+        var cut = RenderAddMaster();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain($"Не удалось загрузить: {Blocked}"));
+        cut.FindAll("form").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AddMasterLoadHidesUnexpectedError()
+    {
+        client.LoadFailWith = new HttpRequestException(RawMessage);
+
+        var cut = RenderAddMaster();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain(LoadFailureExtensions.UnknownFailureMessage));
+        cut.Markup.ShouldNotContain("Bad Gateway");
+    }
+
+    [Fact]
+    public void PermissionsLoadShowsRefusalReason()
+    {
+        client.LoadFailWith = new ServerProblemException(Blocked);
+
+        var cut = RenderPermissions();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain($"Не удалось загрузить: {Blocked}"));
+        cut.FindAll("form").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ProfileLoadShowsRefusalReason()
+    {
+        client.LoadFailWith = new ServerProblemException(Blocked);
+
+        var cut = RenderProfile();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain($"Не удалось загрузить: {Blocked}"));
+        cut.FindAll("form").ShouldBeEmpty();
+    }
+
     private IRenderedComponent<AddMasterPanel> RenderAddMaster()
         => Render<AddMasterPanel>(p => p
             .Add(x => x.ProjectId, ProjectId)
@@ -127,8 +172,11 @@ public class AclPanelsServerErrorTest : BunitContext
     {
         public Exception? FailWith { get; set; }
 
+        /// <summary>Чем падает загрузка модели. <c>null</c> — загружается.</summary>
+        public Exception? LoadFailWith { get; set; }
+
         public Task<AddMasterViewModel> GetAddMaster(ProjectIdentification projectId, UserIdentification userId)
-            => Task.FromResult(new AddMasterViewModel
+            => Load(new AddMasterViewModel
             {
                 ProjectId = projectId,
                 UserId = userId,
@@ -139,7 +187,7 @@ public class AclPanelsServerErrorTest : BunitContext
         public Task AddMaster(AddMasterViewModel model) => Fail();
 
         public Task<MasterPermissionsViewModel> GetPermissions(ProjectIdentification projectId, UserIdentification userId)
-            => Task.FromResult(new MasterPermissionsViewModel
+            => Load(new MasterPermissionsViewModel
             {
                 ProjectId = projectId,
                 UserId = userId,
@@ -149,7 +197,7 @@ public class AclPanelsServerErrorTest : BunitContext
         public Task SavePermissions(MasterPermissionsViewModel model) => Fail();
 
         public Task<MasterProfileViewModel> GetProfile(ProjectIdentification projectId, UserIdentification userId)
-            => Task.FromResult(new MasterProfileViewModel
+            => Load(new MasterProfileViewModel
             {
                 ProjectId = projectId,
                 UserId = userId,
@@ -157,6 +205,8 @@ public class AclPanelsServerErrorTest : BunitContext
             });
 
         public Task SaveProfile(MasterProfileViewModel model) => Fail();
+
+        private Task<T> Load<T>(T model) => LoadFailWith is null ? Task.FromResult(model) : Task.FromException<T>(LoadFailWith);
 
         private Task Fail() => FailWith is null ? Task.CompletedTask : Task.FromException(FailWith);
 

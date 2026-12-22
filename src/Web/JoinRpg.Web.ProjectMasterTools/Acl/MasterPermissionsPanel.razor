@@ -3,6 +3,11 @@
 @inject ILogger<MasterPermissionsPanel> logger
 @implements IDisposable
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+    return;
+}
 @if (Model is null)
 {
     <JoinLoadingMessage />
@@ -53,15 +58,19 @@
     [EditorRequired]
     public UserIdentification UserId { get; set; } = null!;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() => loadError = await logger.TryLoadAsync(LoadAsync);
 
     private async Task LoadAsync()
     {
+        // Сначала запрос: если он упадёт, прежняя форма остаётся рабочей
+        var model = await accessClient.GetPermissions(ProjectId, UserId);
         if (editContext is not null)
         {
             editContext.OnFieldChanged -= HandleFieldChanged;
         }
-        Model = await accessClient.GetPermissions(ProjectId, UserId);
+        Model = model;
         editContext = new(Model);
         editContext.OnFieldChanged += HandleFieldChanged;
     }
@@ -100,8 +109,11 @@
             return;
         }
         // Показываем то, что записано: последнему с правом выдавать доступ сервис это право не снимает.
-        await LoadAsync();
         success = true;
+        if (await logger.TryLoadAsync(LoadAsync) is not null)
+        {
+            errorMessage = "Права сохранены, но обновить форму не удалось — обновите страницу.";
+        }
     }
 
     public void Dispose()

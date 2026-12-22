@@ -33,15 +33,33 @@ public class ClaimSelectorTest
             ]);
     }
 
-    private static BunitContext CreateContext()
+    private sealed class FailingClaimListClient : IClaimListClient
+    {
+        public Task<IReadOnlyCollection<ClaimLinkViewModel>> GetClaims(ProjectIdentification projectId, ClaimStatusSpec claimStatusSpec)
+            => Task.FromException<IReadOnlyCollection<ClaimLinkViewModel>>(new ServerProblemException("Недостаточно прав для этого действия"));
+    }
+
+    private static BunitContext CreateContext(IClaimListClient? client = null)
     {
         var ctx = new BunitContext();
-        ctx.Services.AddSingleton<IClaimListClient>(new FakeClaimListClient());
+        ctx.Services.AddSingleton(client ?? new FakeClaimListClient());
         _ = ctx.Services.AddJoinRpgWebComponents();
         _ = ctx.AddBunitPersistentComponentState();
         // Non-interactive: так TypedSelector рендерится в MVC-формах (render-mode="Static").
         ctx.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         return ctx;
+    }
+
+    /// <summary>Список заявок не загрузился — вместо пустого селектора причина (#5756).</summary>
+    [Fact]
+    public void LoadRefusal_ShowsReasonInsteadOfSelector()
+    {
+        using var ctx = CreateContext(new FailingClaimListClient());
+
+        var cut = ctx.Render<ClaimSelector>(p => p.Add(x => x.ProjectId, ProjectId));
+
+        cut.Markup.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия");
+        cut.FindAll(".join-select__list input").ShouldBeEmpty();
     }
 
     /// <summary>

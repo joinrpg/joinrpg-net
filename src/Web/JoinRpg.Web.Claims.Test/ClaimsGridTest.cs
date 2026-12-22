@@ -393,6 +393,18 @@ public class ClaimsGridTest : BunitContext
                 canEdit),
             []);
 
+    /// <summary>Отказ сервера при загрузке — причина вместо вечного «Идёт загрузка» (#5756).</summary>
+    [Fact]
+    public void LoadRefusal_ShowsReasonInsteadOfLoading()
+    {
+        client.Failure = new ServerProblemException("Недостаточно прав для этого действия");
+
+        var cut = RenderGrid();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия"));
+        cut.FindAll(".join-alert").ShouldAllBe(alert => !alert.TextContent.Contains("загрузка"));
+    }
+
     private sealed class FakeGridClient : IUnifiedGridClient
     {
         public List<(UgScopeView Scope, UgFilterView Filter, int Page)> Calls { get; } = [];
@@ -403,6 +415,9 @@ public class ClaimsGridTest : BunitContext
 
         public int ClaimsInResult { get; set; }
 
+        /// <summary>Чем падает запрос страницы. <c>null</c> — отвечает.</summary>
+        public Exception? Failure { get; set; }
+
         public Task<UgPageViewModel> GetGrid(
             ProjectIdentification projectId,
             UgScopeView scope,
@@ -410,6 +425,10 @@ public class ClaimsGridTest : BunitContext
             int page)
         {
             Calls.Add((scope, filter, page));
+            if (Failure is not null)
+            {
+                return Task.FromException<UgPageViewModel>(Failure);
+            }
             IReadOnlyList<UgItemViewModel> items = Item is null ? [] : [Item];
             return Task.FromResult(new UgPageViewModel(
                 items,

@@ -1,6 +1,11 @@
 @* Полученные и отправленные приглашения к совместному проживанию на странице заявки. *@
 @inject IAccommodationInviteClient Client
+@inject ILogger<ClaimAccommodationInvites> Logger
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+}
 @* Пока не загрузились — панели не показываем *@
 @if (incoming is not null)
 {
@@ -24,9 +29,12 @@
     [Parameter, EditorRequired]
     public ClaimIdentification ClaimId { get; set; } = null!;
 
+    private string? loadError;
+
     protected override async Task OnInitializedAsync()
-    {
-        incoming ??= await Client.GetInvites(ClaimId, InviteDirection.Incoming);
-        outgoing ??= await Client.GetInvites(ClaimId, InviteDirection.Outgoing);
-    }
+        => loadError = await Logger.TryLoadAsync(async () =>
+        {
+            incoming ??= await Client.GetInvites(ClaimId, InviteDirection.Incoming);
+            outgoing ??= await Client.GetInvites(ClaimId, InviteDirection.Outgoing);
+        });
 }

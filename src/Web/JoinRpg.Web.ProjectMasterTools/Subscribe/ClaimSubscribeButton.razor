@@ -3,7 +3,11 @@
 @inject IGameSubscribeClient Client
 @inject ILogger<ClaimSubscribeButton> Logger
 
-@if (model is null)
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+}
+else if (model is null)
 {
     <JoinLoadingMessage />
 }
@@ -51,10 +55,10 @@ else
     [Parameter, EditorRequired]
     public ClaimIdentification ClaimId { get; set; } = null!;
 
+    private string? loadError;
+
     protected override async Task OnInitializedAsync()
-    {
-        model ??= await Client.GetSubscribeForClaim(ClaimId);
-    }
+        => loadError = await Logger.TryLoadAsync(async () => model ??= await Client.GetSubscribeForClaim(ClaimId));
 
     private string? error;
 

@@ -2,7 +2,13 @@
 @using JoinRpg.DomainTypes.Characters.Claims
 @inject IClaimListClient client
 @inject SelectorListCache cache
+@inject ILogger<ClaimSelector> logger
 
+@if (loadError is not null)
+{
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
+    return;
+}
 <TypedSelector TKey="ClaimIdentification" TItem="ClaimLinkViewModel"
                Name="@Name"
                Items="claims"
@@ -37,10 +43,12 @@
     private ClaimIdentification[] Selected { get; set; } = [];
     private ClaimLinkViewModel[]? claims;
     private FieldIdentifier? fieldIdentifier;
+    private string? loadError;
 
     protected override async Task OnInitializedAsync()
-        => claims = [.. (await cache.GetOrLoad<ClaimLinkViewModel>($"claims:{ProjectId.Value}:{Spec}",
-            async () => await client.GetClaims(ProjectId, Spec))).Where(c => c.ClaimId != ExceptClaimId)];
+        => loadError = await logger.TryLoadAsync(async ()
+            => claims = [.. (await cache.GetOrLoad<ClaimLinkViewModel>($"claims:{ProjectId.Value}:{Spec}",
+                async () => await client.GetClaims(ProjectId, Spec))).Where(c => c.ClaimId != ExceptClaimId)]);
 
     protected override void OnParametersSet()
     {

@@ -22,8 +22,11 @@ internal sealed class FakeAccommodationInviteClient : IAccommodationInviteClient
     /// </summary>
     public Exception? Failure { get; set; }
 
+    /// <summary>Чем завершается загрузка (целей и приглашений). <c>null</c> — успехом.</summary>
+    public Exception? LoadFailure { get; set; }
+
     public Task<AccommodationInviteTargetsViewModel> GetInviteTargets(ClaimIdentification claimId)
-        => Task.FromResult(NextTargets);
+        => LoadFailure is null ? Task.FromResult(NextTargets) : Task.FromException<AccommodationInviteTargetsViewModel>(LoadFailure);
 
     public Task CreateInvite(ClaimIdentification claimId, AccommodationGroupIdentification target)
     {
@@ -40,7 +43,9 @@ internal sealed class FakeAccommodationInviteClient : IAccommodationInviteClient
     public Task<IReadOnlyCollection<AccommodationInviteViewModel>> GetInvites(
         ClaimIdentification claimId,
         InviteDirection direction)
-        => Task.FromResult(NextInvites.TryGetValue(direction, out var invites) ? invites : []);
+        => LoadFailure is null
+            ? Task.FromResult(NextInvites.TryGetValue(direction, out var invites) ? invites : [])
+            : Task.FromException<IReadOnlyCollection<AccommodationInviteViewModel>>(LoadFailure);
 
     public Task AcceptInvite(AccommodationInviteIdentification inviteId) => Record(nameof(AcceptInvite), inviteId);
 

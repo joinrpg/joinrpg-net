@@ -3,6 +3,11 @@
 @inject ILogger<MasterSubscribeList> Logger
 @* Пробелы между названием и бейджами — значимые, без директивы Blazor их вырезает. *@
 @preservewhitespace true
+@if (loadError is not null)
+{
+  <JoinErrorMessage>@loadError</JoinErrorMessage>
+  return;
+}
 @if (model is null)
 {
   <JoinLoadingMessage />
@@ -94,6 +99,8 @@
 
     private RenderFragment AddSubscribeForm => @<AddSubscribe ProjectId="@ProjectId" Model="@(addingModel!)" OnClose="@(() => { addingModel = null; })" OnSave="OnAddRow" />;
 
+    private string? loadError;
+
     protected async override Task OnInitializedAsync()
     {
         if (InitialModel != null)
@@ -102,7 +109,7 @@
         }
         else
         {
-            model = await Client.GetSubscribeForMaster(ProjectId, MasterId);
+            loadError = await Logger.TryLoadAsync(async () => model = await Client.GetSubscribeForMaster(ProjectId, MasterId));
         }
     }
 
