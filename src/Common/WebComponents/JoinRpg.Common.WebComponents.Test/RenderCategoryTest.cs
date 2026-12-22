@@ -19,7 +19,6 @@ public class RenderCategoryTest
         "JoinFormDialog",
         "JoinMessageDialog",
         "JoinPager",
-        "JoinUserLinkEditor",
     ];
 
     [Fact]

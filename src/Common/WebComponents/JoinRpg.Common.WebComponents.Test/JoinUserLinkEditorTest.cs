@@ -18,10 +18,10 @@ public class JoinUserLinkEditorTest
         return ctx;
     }
 
-    private static BunitContext CreateContextWithoutResolveClient(bool interactive = true)
+    private static BunitContext CreateContextWithoutResolveClient()
     {
         var ctx = CreateBareContext();
-        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: interactive));
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         return ctx;
     }
 
@@ -509,7 +509,8 @@ public class JoinUserLinkEditorTest
     [Fact]
     public void NotInteractive_RowsDisabled_HiddenInputStillPosted()
     {
-        using var ctx = CreateContextWithoutResolveClient(interactive: false);
+        using var ctx = CreateContextWithoutResolveClient();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: false));
         var cut = ctx.Render<JoinUserLinkEditor>(p => p
             .Add(x => x.Multiple, true)
             .Add(x => x.Values, ["123"])
