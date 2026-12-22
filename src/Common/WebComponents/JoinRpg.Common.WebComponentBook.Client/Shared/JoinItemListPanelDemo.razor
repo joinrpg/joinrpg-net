@@ -5,10 +5,13 @@
     (<code>HeaderActions</code>), под ней — пояснение (<code>Description</code>). Строку компонент
     раскладывает сам: <code>ItemContent</code> слева, <code>ItemActions</code> справа. Форма добавления
     (<code>AddForm</code>) встаёт первой строкой списка, пока она не <code>null</code>.
+    Уровень заголовка карточки — <code>HeadingLevel</code> (здесь 5, по умолчанию 3), подпись счётчика
+    для экранного диктора — <code>CountLabel</code>, прочие атрибуты (<code>id</code>, <code>class</code>)
+    выводятся на корневой <code>&lt;section&gt;</code>.
 </p>
 
 <h4>Редактирование</h4>
-<JoinItemListPanel Items="Rules" ItemKey="rule => rule" AddForm="@(adding ? AddRuleForm : null)">
+<JoinItemListPanel Items="Rules" ItemKey="rule => rule" AddForm="@(adding ? AddRuleForm : null)" HeadingLevel="5" CountLabel="Правил:">
     <Header>Ответственные мастера</Header>
     <HeaderActions>
         <JoinButton Preset="ButtonPreset.Add" Label="Добавить правило" Disabled="adding" AutoProgress="false" OnClick="() => adding = true" />
@@ -24,7 +27,7 @@
 
 <h4>Только просмотр</h4>
 <p>Если задан <code>ReadOnlyReason</code>, вместо всех действий показывается плашка с причиной.</p>
-<JoinItemListPanel Items="Rules" ReadOnlyReason="Только просмотр: управлять правилами может администратор заявок.">
+<JoinItemListPanel HeadingLevel="5" Items="Rules" ReadOnlyReason="Только просмотр: управлять правилами может администратор заявок.">
     <Header>Ответственные мастера</Header>
     <HeaderActions>
         <JoinButton Preset="ButtonPreset.Add" Label="Добавить правило" />
@@ -36,7 +39,7 @@
 </JoinItemListPanel>
 
 <h4>Пустой список</h4>
-<JoinItemListPanel Items="NoRules">
+<JoinItemListPanel Items="NoRules" HeadingLevel="5">
     <Header>Капитаны команд</Header>
     <ItemContent Context="rule">@rule.Group</ItemContent>
     <EmptyContent>Капитанов пока нет.</EmptyContent>

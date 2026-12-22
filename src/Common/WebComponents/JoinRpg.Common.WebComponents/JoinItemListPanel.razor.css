@@ -7,10 +7,10 @@
 .join-item-list-panel {
   margin-top: 20px;
   margin-bottom: 20px;
-  background-color: #fff;
+  background-color: var(--join-surface-bg);
   border: 1px solid var(--join-variation-default-panel-border);
   border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--join-shadow-card);
 }
 
 .join-item-list-panel__header {
@@ -36,7 +36,7 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
-  color: #fff;
+  color: var(--join-label-color);
   text-align: center;
   background-color: var(--join-variation-default-label-bg);
   border-radius: 10px;
@@ -52,9 +52,9 @@
 
 .join-item-list-panel__description {
   padding: 12px 16px;
-  color: #666;
-  background-color: #fafafa;
-  border-bottom: 1px solid #eee;
+  color: var(--join-text-secondary);
+  background-color: var(--join-surface-muted-bg);
+  border-bottom: 1px solid var(--join-divider);
 }
 
 /* Последний элемент пояснения (абзац или алерт с ошибкой) — без нижнего отступа, его даёт padding блока. */
@@ -95,7 +95,7 @@
   align-items: center;
   gap: 8px 12px;
   padding: 10px 16px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--join-divider);
 }
 
 .join-item-list-panel__add-form {
@@ -106,12 +106,14 @@
 
 .join-item-list-panel__empty {
   padding: 20px 16px;
-  color: #767676;
+  color: var(--join-text-secondary);
   text-align: center;
 }
 
 /* Нижняя граница последней строки совпала бы с рамкой карточки. */
-.join-item-list-panel__list > li:last-child {
+.join-item-list-panel__add-form:last-child,
+.join-item-list-panel__item:last-child,
+.join-item-list-panel__empty:last-child {
   border-bottom: 0;
 }
 
@@ -136,22 +138,4 @@
   margin-inline-end: 0;
   padding: 0;
   border: 0;
-}
-
-/* Кнопка в заблокированном fieldset неактивна (:disabled), но атрибута disabled у неё нет —
-   оформление неактивной кнопки JoinButton на неё не распространяется, повторяем его здесь. */
-.join-item-list-panel__header-actions:disabled ::deep button,
-.join-item-list-panel__header-actions:disabled ::deep button:hover,
-.join-item-list-panel__header-actions:disabled ::deep button:focus,
-.join-item-list-panel__header-actions:disabled ::deep button:active,
-.join-item-list-panel__actions:disabled ::deep button,
-.join-item-list-panel__actions:disabled ::deep button:hover,
-.join-item-list-panel__actions:disabled ::deep button:focus,
-.join-item-list-panel__actions:disabled ::deep button:active {
-  cursor: not-allowed;
-  opacity: 0.65;
-  box-shadow: none;
-  /* Переменные JoinButton: без них при наведении фон сменился бы, и кнопка выглядела бы живой. */
-  background-color: var(--join-button-bg);
-  border-color: var(--join-button-border);
 }

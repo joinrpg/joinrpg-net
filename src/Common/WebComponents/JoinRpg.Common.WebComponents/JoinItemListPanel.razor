@@ -8,17 +8,28 @@
     Действия обёрнуты в <fieldset disabled>, пока рендерер не интерактивен: пререндеренная кнопка
     выглядит живой, но до загрузки WebAssembly её @onclick никто не обработает — клик бы молча
     потерялся. Ссылки (<a>), лежащие прямо в действиях, fieldset не блокирует — они работают и до
-    загрузки; ссылки внутри выпадающего меню (JoinDotsMenu) недоступны, пока заблокирована кнопка меню.
+    загрузки. Выпадающее меню (JoinDotsMenu) fieldset тоже не блокирует: его кнопка — <summary>, а не
+    элемент формы, и меню открывается до загрузки.
 
     Компонент рассчитан на интерактивные острова: в статическом SSR рендерер не интерактивен никогда,
     и кнопки действий (в том числе submit статических форм) остались бы неактивными навсегда.
+
+    Режим: интерактивный.
 *@
 @typeparam TItem
 @attribute [RenderCategory(RenderCategory.Interactive)]
-<section class="join-item-list-panel">
+<section @attributes="AdditionalAttributes" class="@CssClass">
     <header class="join-item-list-panel__header">
-        <h3 class="join-item-list-panel__title">@Header</h3>
-        <span class="join-item-list-panel__count"><span class="join-item-list-panel__sr-only">Записей: </span>@Items.Count</span>
+        @switch (HeadingLevel)
+        {
+            case 1: <h1 class="join-item-list-panel__title">@Header</h1> break;
+            case 2: <h2 class="join-item-list-panel__title">@Header</h2> break;
+            case 4: <h4 class="join-item-list-panel__title">@Header</h4> break;
+            case 5: <h5 class="join-item-list-panel__title">@Header</h5> break;
+            case 6: <h6 class="join-item-list-panel__title">@Header</h6> break;
+            default: <h3 class="join-item-list-panel__title">@Header</h3> break;
+        }
+        <span class="join-item-list-panel__count"><span class="join-item-list-panel__sr-only">@($"{CountLabel} ")</span>@Items.Count</span>
         @if (HeaderActions is not null && ReadOnlyReason is null)
         {
             <fieldset class="join-item-list-panel__header-actions" role="presentation" disabled="@NotInteractive">@HeaderActions</fieldset>
@@ -59,6 +70,11 @@
 
     private bool NotInteractive => !RendererInfo.IsInteractive;
 
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-item-list-panel {extra}"
+            : "join-item-list-panel";
+
     /// <summary>Название списка в шапке карточки.</summary>
     [Parameter, EditorRequired] public RenderFragment Header { get; set; } = null!;
 
@@ -97,4 +113,26 @@
     /// а <see cref="HeaderActions"/>, <see cref="ItemActions"/> и <see cref="AddForm"/> скрываются.
     /// </summary>
     [Parameter] public string? ReadOnlyReason { get; set; }
+
+    /// <summary>
+    /// Уровень заголовка карточки — от 1 до 6 (<c>h1</c>…<c>h6</c>), по умолчанию 3.
+    /// Задаётся по глубине карточки на странице.
+    /// </summary>
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+
+    /// <summary>Подпись счётчика записей для экранного диктора. По умолчанию — «Записей:».</summary>
+    [Parameter] public string CountLabel { get; set; } = "Записей:";
+
+    /// <summary>Прочие атрибуты корневого <c>&lt;section&gt;</c>; <c>class</c> дописывается к классам карточки.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (HeadingLevel is < 1 or > 6)
+        {
+            throw new ArgumentOutOfRangeException(nameof(HeadingLevel), HeadingLevel, "Уровень заголовка — от 1 до 6.");
+        }
+    }
 }
