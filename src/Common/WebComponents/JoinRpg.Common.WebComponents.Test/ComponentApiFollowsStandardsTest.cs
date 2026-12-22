@@ -37,7 +37,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinRpgTimePicker",
         "JoinTextArea",
         "JoinTextInput",
-        "Tooltip",
     ];
 
     [Fact]
@@ -120,7 +119,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinHelpLink.Link",
         "JoinPanel.Body",
         "JoinSiteBanner.Text",
-        "Tooltip.TooltipContent",
     ];
 
     /// <summary>Имена-синонимы и чем их заменить.</summary>
@@ -185,7 +183,6 @@ public class ComponentApiFollowsStandardsTest
     [
         "JoinRpgDatePicker",
         "JoinRpgTimePicker",
-        "Tooltip",
     ];
 
     [Fact]
@@ -232,6 +229,7 @@ public class ComponentApiFollowsStandardsTest
         ("JoinPanel.Body", "второй выпуск после 2026.9.919 (#6580)"),
         ("SupportInfoPanel", "второй выпуск после 2026.9.919 (#6585)"),
         ("TelegramLink", "второй выпуск после 2026.9.919 (#6555)"),
+        ("Tooltip", "второй выпуск после 2026.9.919 (#6565)"),
         ("UserLink", "второй выпуск после 2026.9.919 (#6566)"),
     ];
 
