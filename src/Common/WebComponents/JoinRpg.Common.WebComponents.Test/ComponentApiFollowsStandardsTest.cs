@@ -26,7 +26,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 7: снимается PR'ами по issue компонентов.</summary>
     private static readonly string[] AdditionalAttributesDebt =
     [
-        "AutoConfirmDialog",
         "EnumSelector",
         "EnumTypedSelector",
         "JoinAvatar",
@@ -39,8 +38,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinMarkdownTextArea",
         "JoinMenuHeader",
         "JoinMenuItem",
-        "JoinMessageDialog",
-        "JoinMessageIcon",
         "JoinMoveControl",
         "JoinPager",
         "JoinPasswordInput",
@@ -201,7 +198,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 27: компоненты, ждущие переименования.</summary>
     private static readonly string[] JoinPrefixDebt =
     [
-        "AutoConfirmDialog",
         "EnumSelector",
         "EnumTypedSelector",
         "JoinRpgDatePicker",

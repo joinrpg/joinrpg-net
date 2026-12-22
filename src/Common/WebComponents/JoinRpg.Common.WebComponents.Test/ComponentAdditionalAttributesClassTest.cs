@@ -70,6 +70,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinLiveJournalLink"] = (typeof(JoinLiveJournalLink), new() { ["Contact"] = new LiveJournalId("someuser") }),
         ["JoinLoadingMessage"] = (typeof(JoinLoadingMessage), []),
         ["JoinMarkdownTextArea"] = (typeof(JoinMarkdownTextArea), new() { ["Value"] = "" }),
+        ["JoinMessageDialog"] = (typeof(JoinMessageDialog), []),
         ["JoinPanel"] = (typeof(JoinPanel), new() { ["ChildContent"] = Content }),
         ["JoinPasswordInput"] = (typeof(JoinPasswordInput), new() { ["Value"] = "", ["Purpose"] = PasswordPurpose.Current }),
         ["JoinPhoneLink"] = (typeof(JoinPhoneLink), new() { ["Contact"] = new PhoneNumber("+79161234567") }),
