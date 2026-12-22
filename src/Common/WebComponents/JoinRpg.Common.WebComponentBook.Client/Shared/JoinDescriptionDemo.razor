@@ -7,6 +7,13 @@
     <JoinTextInput @bind-Value="_name" />
 </FormRow>
 
+<h4>Связь с полем через aria-describedby</h4>
+<FormRow Label="Короткое имя">
+    <JoinTextInput @bind-Value="_shortName" aria-describedby="demo-short-name-help" />
+    <JoinDescription id="demo-short-name-help">Экранный диктор прочитает это пояснение вместе с полем.</JoinDescription>
+</FormRow>
+
 @code {
     private string _name = "";
+    private string _shortName = "";
 }

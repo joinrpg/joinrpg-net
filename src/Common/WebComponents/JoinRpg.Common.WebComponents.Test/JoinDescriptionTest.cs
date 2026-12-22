@@ -18,4 +18,24 @@ public class JoinDescriptionTest
         description.TextContent.ShouldBe("Пояснение");
         cut.FindAll(".help-block").ShouldBeEmpty();
     }
+
+    /// <summary>
+    /// Прочие атрибуты попадают на корень: <c>id</c> нужен, чтобы поле сослалось на пояснение
+    /// через <c>aria-describedby</c>; переданный <c>class</c> дописывается к собственному.
+    /// </summary>
+    [Fact]
+    public void AdditionalAttributesReachRootAndClassIsAppended()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<JoinDescription>(p => p
+            .AddChildContent("Пояснение")
+            .AddUnmatched("id", "name-help")
+            .AddUnmatched("class", "extra"));
+
+        var root = cut.Find("#name-help");
+        root.ClassList.ShouldContain("join-description");
+        root.ClassList.ShouldContain("extra");
+        root.TextContent.ShouldBe("Пояснение");
+    }
 }
