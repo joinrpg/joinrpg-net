@@ -25,6 +25,13 @@ public static class DialogButtons
         new(ButtonPreset.Understand, DialogButtonAlignment.Centered)
     ];
 
+    /// <summary>
+    /// Кнопка подтверждения и «Отменить» — для окна подтверждения <c>AutoConfirm</c>
+    /// (<see cref="JoinMessageDialog.ShowBoolModalAsync"/>).
+    /// </summary>
+    internal static IReadOnlyCollection<DialogButton> ConfirmCancel(DialogButton confirm)
+        => [confirm, new DialogButton(ButtonPreset.Cancel, cancel: true)];
+
     /// <summary>«Сохранить» и «Отменить» справа; «Отменить» — кнопка отмены.</summary>
     public static readonly IReadOnlyCollection<DialogButton> SaveCancel =
     [

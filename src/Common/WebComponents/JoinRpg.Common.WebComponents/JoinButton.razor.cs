@@ -166,7 +166,7 @@ public partial class JoinButton : IDisposable
     [Inject]
     private ILogger<JoinButton> Logger { get; set; } = null!;
 
-    private AutoConfirmDialog? _confirmDialogRef;
+    private JoinMessageDialog? _confirmDialogRef;
 
     /// <summary>Контекст формы, на чьё <see cref="EditContext.OnValidationStateChanged"/> подписана кнопка.</summary>
     private EditContext? _subscribedEditContext;
@@ -261,7 +261,7 @@ public partial class JoinButton : IDisposable
         if (AutoConfirm)
         {
             Debug.Assert(_confirmDialogRef is not null);
-            confirmed = await _confirmDialogRef.ConfirmAsync();
+            confirmed = await _confirmDialogRef.ShowBoolModalAsync();
         }
 
         var args = new ButtonClickEventArgs { MouseEvent = e };

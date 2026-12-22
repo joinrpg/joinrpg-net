@@ -1,0 +1,7 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinMessageDialog.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinMessageDialog.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.IconLabel.get -> string?
+JoinRpg.Common.WebComponents.JoinMessageDialog.IconLabel.set -> void
+JoinRpg.Common.WebComponents.JoinMessageDialog.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.JoinMessageDialog.Variation.set -> void

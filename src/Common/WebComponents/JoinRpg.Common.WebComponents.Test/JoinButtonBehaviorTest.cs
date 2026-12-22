@@ -180,6 +180,25 @@ public class JoinButtonBehaviorTest
         cut.FindAll("button").First().TextContent.ShouldNotContain("Удаляем");
     }
 
+    /// <summary>Esc и крестик закрывают окно подтверждения без кнопки — это отказ.</summary>
+    [Fact]
+    public async Task AutoConfirm_ClosedWithoutButton_DoesNotInvokeOnClick()
+    {
+        using var ctx = CreateContext();
+        var clicked = false;
+        var cut = ctx.Render<JoinButton>(p => p
+            .Add(x => x.Label, "Удалить всё")
+            .Add(x => x.AutoConfirm, true)
+            .Add(x => x.AutoConfirmMessage, "Точно удалить?")
+            .Add(x => x.OnClick, (ButtonClickEventArgs _) => clicked = true));
+
+        var click = cut.Find("button").ClickAsync(new MouseEventArgs());
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+        await click;
+
+        clicked.ShouldBeFalse();
+    }
+
     [Fact]
     public void WithoutInteractivity_OnClickButtonIsDisabled()
     {

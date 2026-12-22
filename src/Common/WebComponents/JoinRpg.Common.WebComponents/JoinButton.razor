@@ -23,7 +23,7 @@ else
 }
 @if (AutoConfirm)
 {
-    <AutoConfirmDialog @ref="_confirmDialogRef" Caption="@DialogCaption" ConfirmButton="DialogButton.FromJoinButton(this)">@ActualConfirmMessage</AutoConfirmDialog>
+    <JoinMessageDialog @ref="_confirmDialogRef" Type="MessageDialogType.Confirmation" Caption="@DialogCaption" Buttons="@DialogButtons.ConfirmCancel(DialogButton.FromJoinButton(this))">@ActualConfirmMessage</JoinMessageDialog>
 }
 @code {
     private static RenderFragment FormatLabel(string? label, JoinIconType? icon)

@@ -73,17 +73,6 @@
 *REMOVED*~override JoinRpg.Common.WebComponents.Dialog.JoinDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 *REMOVED*~override JoinRpg.Common.WebComponents.Dialog.JoinMessageDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 *REMOVED*~override JoinRpg.Common.WebComponents.Dialog.JoinMessageIcon.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-JoinRpg.Common.WebComponents.AutoConfirmDialog
-JoinRpg.Common.WebComponents.AutoConfirmDialog.AutoConfirmDialog() -> void
-JoinRpg.Common.WebComponents.AutoConfirmDialog.Caption.get -> string?
-JoinRpg.Common.WebComponents.AutoConfirmDialog.Caption.set -> void
-JoinRpg.Common.WebComponents.AutoConfirmDialog.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
-JoinRpg.Common.WebComponents.AutoConfirmDialog.ChildContent.set -> void
-JoinRpg.Common.WebComponents.AutoConfirmDialog.ConfirmAsync() -> System.Threading.Tasks.Task<bool>!
-JoinRpg.Common.WebComponents.AutoConfirmDialog.ConfirmButton.get -> JoinRpg.Common.WebComponents.DialogButton!
-JoinRpg.Common.WebComponents.AutoConfirmDialog.ConfirmButton.set -> void
-JoinRpg.Common.WebComponents.AutoConfirmDialog.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
-JoinRpg.Common.WebComponents.AutoConfirmDialog.Type.set -> void
 JoinRpg.Common.WebComponents.JoinDialog
 JoinRpg.Common.WebComponents.JoinDialog.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
 JoinRpg.Common.WebComponents.JoinDialog.AdditionalAttributes.set -> void
@@ -139,16 +128,8 @@ JoinRpg.Common.WebComponents.JoinMessageDialog.ShowBoolModalAsync() -> System.Th
 JoinRpg.Common.WebComponents.JoinMessageDialog.ShowModalAsync() -> System.Threading.Tasks.Task<string!>!
 JoinRpg.Common.WebComponents.JoinMessageDialog.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
 JoinRpg.Common.WebComponents.JoinMessageDialog.Type.set -> void
-JoinRpg.Common.WebComponents.JoinMessageIcon
-JoinRpg.Common.WebComponents.JoinMessageIcon.JoinMessageIcon() -> void
-JoinRpg.Common.WebComponents.JoinMessageIcon.Type.get -> JoinRpg.Common.WebComponents.MessageDialogType
-JoinRpg.Common.WebComponents.JoinMessageIcon.Type.set -> void
-override JoinRpg.Common.WebComponents.AutoConfirmDialog.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinDialog.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override JoinRpg.Common.WebComponents.JoinDialog.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinMessageDialog.OnParametersSet() -> void
-override JoinRpg.Common.WebComponents.JoinMessageIcon.OnParametersSet() -> void
-~override JoinRpg.Common.WebComponents.AutoConfirmDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override JoinRpg.Common.WebComponents.JoinMessageDialog.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-~override JoinRpg.Common.WebComponents.JoinMessageIcon.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
