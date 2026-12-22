@@ -47,7 +47,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinTypedDropdownButton",
         "TimeZoneSelector",
         "Tooltip",
-        "VersionPanel",
     ];
 
     [Fact]
@@ -93,7 +92,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 8: параметры с C#-модификатором <c>required</c>.</summary>
     private static readonly string[] CsharpRequiredDebt =
     [
-        "VersionPanel.Version",
     ];
 
     [Fact]
@@ -202,7 +200,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinRpgTimePicker",
         "TimeZoneSelector",
         "Tooltip",
-        "VersionPanel",
     ];
 
     [Fact]
