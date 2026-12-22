@@ -15,29 +15,29 @@
                 Model="@form"
                 FormName="TimeSlotMassAddForm"
                 @ref="dialog">
-    <FormRowFor For="@(() => form.Prefix)">
+    <JoinFormRowFor For="@(() => form.Prefix)">
         <JoinTextInput @bind-Value="form.Prefix" Immediate="true" />
-    </FormRowFor>
-    <FormRowFor For="@(() => form.Date)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => form.Date)">
         <JoinRpgDatePicker Name="@nameof(form.Date)" @bind-Value="form.Date" />
-    </FormRowFor>
-    <FormRowFor For="@(() => form.StartTime)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => form.StartTime)">
         <JoinRpgTimePicker Name="@nameof(form.StartTime)" @bind-Value="form.StartTime" />
-    </FormRowFor>
-    <FormRowFor For="@(() => form.EndTime)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => form.EndTime)">
         <JoinRpgTimePicker Name="@nameof(form.EndTime)" @bind-Value="form.EndTime" />
         @if (form.EndsNextDay)
         {
             <JoinDescription>Конец — на следующий день</JoinDescription>
         }
-    </FormRowFor>
-    <FormRowFor For="@(() => form.SlotMinutes)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => form.SlotMinutes)">
         <JoinInputNumber Name="@nameof(form.SlotMinutes)" @bind-Value="form.SlotMinutes" Min="1" />
-    </FormRowFor>
-    <FormRowFor For="@(() => form.BreakMinutes)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => form.BreakMinutes)">
         <JoinInputNumber Name="@nameof(form.BreakMinutes)" @bind-Value="form.BreakMinutes" Min="0" />
-    </FormRowFor>
-    <FormRow Label="Будет создано">
+    </JoinFormRowFor>
+    <JoinFormRow Label="Будет создано">
         @{ var (errors, slots) = Preview(); }
         @if (errors.Count > 0)
         {
@@ -50,7 +50,7 @@
         {
             <p>@slots.Count @CountForm(slots.Count): @PreviewLabels(slots)</p>
         }
-    </FormRow>
+    </JoinFormRow>
 </JoinFormDialog>
 
 @code {

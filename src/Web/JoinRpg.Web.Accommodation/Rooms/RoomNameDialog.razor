@@ -7,9 +7,9 @@
                 Model="model"
                 Width="600px"
                 MaxWidth="90%">
-    <FormRowFor For="@(() => model.Names)">
+    <JoinFormRowFor For="@(() => model.Names)">
         <JoinTextInput id="rooms-room-name" @bind-Value="model.Names" Immediate="true" />
-    </FormRowFor>
+    </JoinFormRowFor>
     @if (model.IsAdding)
     {
         <JoinAlert Variation="VariationStyleEnum.Info" Icon="JoinIconType.Info">

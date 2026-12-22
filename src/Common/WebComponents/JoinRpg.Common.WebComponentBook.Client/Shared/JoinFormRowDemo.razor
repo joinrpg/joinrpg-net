@@ -1,47 +1,47 @@
 @using System.ComponentModel.DataAnnotations
 
-<h3>FormRow, FormRowFor и поля формы</h3>
+<h3>JoinFormRow, JoinFormRowFor и поля формы</h3>
 
 <p>
-    Форма на <code>JoinEditForm</code> с <code>DataAnnotationsValidator</code>. <code>FormRowFor</code>
+    Форма на <code>JoinEditForm</code> с <code>DataAnnotationsValidator</code>. <code>JoinFormRowFor</code>
     берёт подпись и пояснение из <code>[Display]</code> свойства модели и выводит под полем ошибку
-    валидации; <code>FormRow</code> принимает подпись и пояснение явно, а без подписи оставляет пустую
+    валидации; <code>JoinFormRow</code> принимает подпись и пояснение явно, а без подписи оставляет пустую
     колонку — так под полями ставят кнопки. Нажмите «Сохранить», не заполнив форму, чтобы увидеть ошибки.
 </p>
 
-<JoinEditForm FormName="FormRowDemo"
+<JoinEditForm FormName="JoinFormRowDemo"
               EditContext="@editContext"
               OnValidSubmit="@(() => status = $"Форма прошла валидацию: «{model.Name}», {model.Kind}, {model.Size}.")"
               OnInvalidSubmit="@(() => status = "Форма не прошла валидацию.")">
     <DataAnnotationsValidator />
 
-    <FormRowFor For="@(() => model.Name)">
+    <JoinFormRowFor For="@(() => model.Name)">
         <JoinTextInput @bind-Value="model.Name" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.About)">
+    <JoinFormRowFor For="@(() => model.About)">
         <JoinTextArea @bind-Value="model.About" Rows="3" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.Kind)">
+    <JoinFormRowFor For="@(() => model.Kind)">
         <JoinEnumRadioGroup @bind-Value="model.Kind" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.Size)">
+    <JoinFormRowFor For="@(() => model.Size)">
         <EnumSelector @bind-SelectedValue="model.Size" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.AcceptRules)">
+    <JoinFormRowFor For="@(() => model.AcceptRules)">
         <JoinCheckbox @bind-Value="model.AcceptRules" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRow Label="Поле без модели" Description="Подпись и пояснение заданы у FormRow явно.">
+    <JoinFormRow Label="Поле без модели" Description="Подпись и пояснение заданы у JoinFormRow явно.">
         <JoinTextInput @bind-Value="freeText" />
-    </FormRow>
+    </JoinFormRow>
 
-    <FormRow>
+    <JoinFormRow>
         <JoinButton Preset="ButtonPreset.Save" Submit="true" AutoProgress="false" />
-    </FormRow>
+    </JoinFormRow>
 </JoinEditForm>
 
 @if (status is not null)

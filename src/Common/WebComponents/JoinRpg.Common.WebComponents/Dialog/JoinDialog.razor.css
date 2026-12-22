@@ -72,7 +72,7 @@
 
 .join-dialog__content {
     width: 100%;
-    /* Строки форм (FormRow имеет margin ±15px, как бывшие .form-horizontal .form-group,
+    /* Строки форм (JoinFormRow имеет margin ±15px, как бывшие .form-horizontal .form-group,
        а также .row): компенсируем их, как .container, иначе формы в диалоге дают
        горизонтальную прокрутку окна. */
     margin: 0 -15px;

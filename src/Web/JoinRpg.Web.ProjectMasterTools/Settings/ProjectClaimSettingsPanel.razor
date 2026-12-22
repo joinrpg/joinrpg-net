@@ -19,33 +19,33 @@
             <ValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
-                <FormRowFor For="@(() => Model.IsAcceptingClaims)">
+                <JoinFormRowFor For="@(() => Model.IsAcceptingClaims)">
                     <JoinCheckbox @bind-Value="Model.IsAcceptingClaims" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.IsPublicProject)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.IsPublicProject)">
                     <JoinCheckbox @bind-Value="Model.IsPublicProject" />
-                </FormRowFor>
+                </JoinFormRowFor>
 
                 @if (Model.IsAcceptingClaims)
                 {
-                    <FormRowFor For="@(() => Model.DefaultTemplateCharacterId)">
+                    <JoinFormRowFor For="@(() => Model.DefaultTemplateCharacterId)">
                         <SingleCharacterSelector
                         ProjectId="Model.ProjectId"
                         @bind-SelectedCharacterId="@Model.DefaultTemplateCharacterId"
                         ListType="@CharacterListType.AllTemplates"
                         AllowEmpty="true"
                         />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.AutoAcceptClaims)">
+                    </JoinFormRowFor>
+                    <JoinFormRowFor For="@(() => Model.AutoAcceptClaims)">
                         <JoinCheckbox @bind-Value="Model.AutoAcceptClaims" />
-                    </FormRowFor>
-                    <FormRowFor For="@(() => Model.StrictlyOneCharacter)">
+                    </JoinFormRowFor>
+                    <JoinFormRowFor For="@(() => Model.StrictlyOneCharacter)">
                         <JoinCheckbox @bind-Value="Model.StrictlyOneCharacter" />
-                    </FormRowFor>
+                    </JoinFormRowFor>
                     @* Пока заявки не принимаются, правила скрыты, но не стираются: значение уходит на сервер как было. *@
-                    <FormRowFor For="@(() => Model.ClaimApplyRules)">
+                    <JoinFormRowFor For="@(() => Model.ClaimApplyRules)">
                         <JoinMarkdownTextArea @bind-Value="Model.ClaimApplyRules" Rows="8" />
-                    </FormRowFor>
+                    </JoinFormRowFor>
                 }
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />

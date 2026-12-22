@@ -19,12 +19,12 @@
             <ValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
-                <FormRowFor For="@(() => Model.InProgress)">
+                <JoinFormRowFor For="@(() => Model.InProgress)">
                     <JoinCheckbox @bind-Value="Model.InProgress" />
-                </FormRowFor>
-                <FormRowFor For="@(() => Model.ShowCheckInBlockersToPlayers)">
+                </JoinFormRowFor>
+                <JoinFormRowFor For="@(() => Model.ShowCheckInBlockersToPlayers)">
                     <JoinCheckbox @bind-Value="Model.ShowCheckInBlockersToPlayers" />
-                </FormRowFor>
+                </JoinFormRowFor>
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>

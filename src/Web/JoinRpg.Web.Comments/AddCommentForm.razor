@@ -17,10 +17,10 @@
         <input type="hidden" name="ParentCommentId" value="@ReplyTo.CommentId.Value" />
     }
 
-    <FormRow Label="Текст комментария" FieldName="CommentText">
+    <JoinFormRow Label="Текст комментария" FieldName="CommentText">
         @* Имя поля — из выражения: CommentText. *@
         <JoinMarkdownTextArea Value="" ValueExpression="() => CommentText" required="@true" />
-    </FormRow>
+    </JoinFormRow>
 
     @if (Discussion.HasMasterAccess)
     {
@@ -29,24 +29,24 @@
             @* Видимый ответ на скрытый комментарий сервис отклонит, а форма молча вернёт в обсуждение
                и текст потеряется (ADR026 §3) — поэтому галочка отмечена и не снимается.
                Отключённый чекбокс не постится, значение несёт его скрытое поле. *@
-            <FormRow Label="Только другим мастерам" FieldName="HideFromUser" Description="Ответ на скрытый от игрока комментарий тоже скрыт">
+            <JoinFormRow Label="Только другим мастерам" FieldName="HideFromUser" Description="Ответ на скрытый от игрока комментарий тоже скрыт">
                 <JoinCheckbox Value="true" ValueExpression="() => HideFromUser" disabled="@true" />
-            </FormRow>
+            </JoinFormRow>
         }
         else
         {
-            <FormRow Label="Только другим мастерам" FieldName="HideFromUser">
+            <JoinFormRow Label="Только другим мастерам" FieldName="HideFromUser">
                 <JoinCheckbox Value="false" ValueExpression="() => HideFromUser" />
-            </FormRow>
+            </JoinFormRow>
         }
     }
 
-    <FormRow>
+    <JoinFormRow>
         @* Сворачивает панель общий скрипт JoinRpg.Common.WebComponents.lib.module.js: обработчиков Blazor
            в статическом рендеринге нет. *@
         <JoinButton Label="Отмена" data-join-collapse-close="" />
         <JoinButton Label="Отправить" Submit="true" Variation="VariationStyleEnum.Success" />
-    </FormRow>
+    </JoinFormRow>
 </form>
 
 @code {

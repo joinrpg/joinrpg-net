@@ -18,12 +18,12 @@
        в общей сводке повторялось бы по разу на каждое поле *@
     <ValidationSummary Model="model" />
 
-    <FormRowFor For="@(() => model.Name)">
+    <JoinFormRowFor For="@(() => model.Name)">
         <JoinTextInput @bind-Value="model.Name" Immediate="true" />
         <FieldNameWarnings ProjectId="@ProjectId" Name="@model.Name" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.FieldViewType)">
+    <JoinFormRowFor For="@(() => model.FieldViewType)">
         @if (model.IsCreating)
         {
             <JoinEnumRadioGroup @bind-Value="model.FieldViewType" />
@@ -32,9 +32,9 @@
         {
             @model.FieldViewType.GetDisplayName()
         }
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.FieldBoundTo)">
+    <JoinFormRowFor For="@(() => model.FieldBoundTo)">
         @if (model.IsCreating)
         {
             <JoinEnumRadioGroup @bind-Value="model.FieldBoundTo" />
@@ -43,70 +43,70 @@
         {
             @model.FieldBoundTo.GetDisplayName()
         }
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.MandatoryStatus)">
+    <JoinFormRowFor For="@(() => model.MandatoryStatus)">
         <JoinEnumRadioGroup @bind-Value="model.MandatoryStatus" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.Visibility)">
+    <JoinFormRowFor For="@(() => model.Visibility)">
         <JoinEnumRadioGroup @bind-Value="model.Visibility" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.CanPlayerEdit)">
+    <JoinFormRowFor For="@(() => model.CanPlayerEdit)">
         <JoinCheckbox @bind-Value="model.CanPlayerEdit" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.ShowForUnApprovedClaim)">
+    <JoinFormRowFor For="@(() => model.ShowForUnApprovedClaim)">
         <JoinCheckbox @bind-Value="model.ShowForUnApprovedClaim" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.DescriptionEditable)">
+    <JoinFormRowFor For="@(() => model.DescriptionEditable)">
         <JoinMarkdownTextArea @bind-Value="model.DescriptionEditable" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
-    <FormRowFor For="@(() => model.MasterDescriptionEditable)">
+    <JoinFormRowFor For="@(() => model.MasterDescriptionEditable)">
         <JoinMarkdownTextArea @bind-Value="model.MasterDescriptionEditable" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
     @if (!model.IsCreating)
     {
-        <FormRowFor For="@(() => model.ProgrammaticValue)">
+        <JoinFormRowFor For="@(() => model.ProgrammaticValue)">
             <JoinTextInput @bind-Value="model.ProgrammaticValue" />
-        </FormRowFor>
+        </JoinFormRowFor>
     }
 
-    <FormRowFor For="@(() => model.ShowForGroups)">
+    <JoinFormRowFor For="@(() => model.ShowForGroups)">
         <CharacterGroupSelector ProjectId="@ProjectId"
                                 @bind-SelectedGroupIds="model.ShowForGroups"
                                 Mode="CharacterGroupSelectorMode.RootMeansEmpty"
                                 IncludeSpecial="true" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
     @* NPC бывают только у персонажей: при правке поля заявки настройка не показывается. При создании
        привязку можно сменить, поэтому строка видна всегда, а противоречие ловит проверка модели. *@
     @if (model.IsCreating || model.FieldBoundTo == FieldBoundToViewModel.Character)
     {
-        <FormRowFor For="@(() => model.ValidForNpc)">
+        <JoinFormRowFor For="@(() => model.ValidForNpc)">
             <JoinCheckbox @bind-Value="model.ValidForNpc" />
-        </FormRowFor>
+        </JoinFormRowFor>
     }
 
     @if (!model.IsCreating)
     {
-        <FormRowFor For="@(() => model.IncludeInPrint)">
+        <JoinFormRowFor For="@(() => model.IncludeInPrint)">
             <JoinCheckbox @bind-Value="model.IncludeInPrint" />
-        </FormRowFor>
+        </JoinFormRowFor>
 
         @if (model.FieldViewType.SupportsPricingOnField())
         {
-            <FormRowFor For="@(() => model.Price)">
+            <JoinFormRowFor For="@(() => model.Price)">
                 <JoinInputNumber @bind-Value="model.Price" ParsingErrorMessage="Укажите цену целым числом" />
-            </FormRowFor>
+            </JoinFormRowFor>
         }
     }
 
-    <FormRow>
+    <JoinFormRow>
         @if (model.IsCreating)
         {
             <JoinButton Preset="ButtonPreset.Add" Variation="VariationStyleEnum.Success" Submit="true" Disabled="@saving" />
@@ -124,7 +124,7 @@
         {
             <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
         }
-    </FormRow>
+    </JoinFormRow>
 </JoinEditForm>
 
 @code {

@@ -15,7 +15,7 @@
         <JoinEditForm FormName="MasterPermissions" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
             <MasterPermissionFields Permissions="Model.Permissions" />
 
-            <FormRow>
+            <JoinFormRow>
                 @if (Model.IsFormerMaster)
                 {
                     <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="Вернуть в мастера" />
@@ -24,7 +24,7 @@
                 {
                     <JoinButton Preset="ButtonPreset.Save" Submit="true" />
                 }
-            </FormRow>
+            </JoinFormRow>
         </JoinEditForm>
     </ChildContent>
 </JoinPanel>

@@ -96,15 +96,15 @@
                 FormName="DialogDemoForm"
                 SubmitButtonPreset="ButtonPreset.Create"
                 Model="@formModel">
-    <FormRowFor For="@(() => formModel.Name)">
+    <JoinFormRowFor For="@(() => formModel.Name)">
         <JoinTextInput @bind-Value="formModel.Name" />
-    </FormRowFor>
-    <FormRowFor For="@(() => formModel.Description)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => formModel.Description)">
         <JoinMarkdownTextArea @bind-Value="formModel.Description" Rows="3" />
-    </FormRowFor>
-    <FormRowFor For="@(() => formModel.Hidden)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => formModel.Hidden)">
         <JoinCheckbox @bind-Value="formModel.Hidden" />
-    </FormRowFor>
+    </JoinFormRowFor>
 </JoinFormDialog>
 
 @if (formResult is not null)

@@ -22,22 +22,22 @@
                 }
 
                 <EditForm Model="@model" OnValidSubmit="@HandleSubmit">
-                    <FormRowFor For="@(() => model.CommentText)">
+                    <JoinFormRowFor For="@(() => model.CommentText)">
                         <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
-                    </FormRowFor>
+                    </JoinFormRowFor>
 
                     @if (RequestedSensitiveData.IsAnyRequested())
                     {
-                        <FormRowFor For="@(() => model.SensitiveDataAllowed)">
+                        <JoinFormRowFor For="@(() => model.SensitiveDataAllowed)">
                             <JoinCheckbox @bind-Value="model.SensitiveDataAllowed" />
                             <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
-                        </FormRowFor>
+                        </JoinFormRowFor>
                     }
 
-                    <FormRow>
+                    <JoinFormRow>
                         <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Принять приглашение"
                                     ProgressLabel="Принимаем..." InProgress="@loading" AutoProgress="false" />
-                    </FormRow>
+                    </JoinFormRow>
                 </EditForm>
             }
         </ChildContent>

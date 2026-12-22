@@ -80,9 +80,9 @@
     FormName="ChangeEmailForm"
     @ref="changeEmailDialog"
 >
-    <FormRowFor For="@(() => emailModel.NewEmail)">
+    <JoinFormRowFor For="@(() => emailModel.NewEmail)">
         <JoinTextInput @bind-Value="emailModel.NewEmail" />
-    </FormRowFor>
+    </JoinFormRowFor>
 </JoinFormDialog>
 
 <JoinFormDialog
@@ -92,9 +92,9 @@
     FormName="BirthDateForm"
     @ref="birthDateDialog"
 >
-    <FormRowFor For="@(() => birthDateModel.Value)">
+    <JoinFormRowFor For="@(() => birthDateModel.Value)">
         <JoinRpgDatePicker Name="@nameof(birthDateModel.Value)" @bind-Value="birthDateModel.Value" Max="@DateOnly.FromDateTime(DateTime.Today)" />
-    </FormRowFor>
+    </JoinFormRowFor>
 </JoinFormDialog>
 
 @code {

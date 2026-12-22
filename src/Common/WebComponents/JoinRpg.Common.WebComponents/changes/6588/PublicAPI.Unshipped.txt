@@ -32,6 +32,5 @@ JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueChanged.get -> Micr
 JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueChanged.set -> void
 JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<TValue>!>?
 JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.ValueExpression.set -> void
-override JoinRpg.Common.WebComponents.FormRow.OnParametersSet() -> void
 override JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.OnParametersSet() -> void
 ~override JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

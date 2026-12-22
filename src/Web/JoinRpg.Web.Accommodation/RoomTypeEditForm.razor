@@ -23,16 +23,16 @@ else
                 <div class="text-danger">@errorMessage</div>
             }
 
-            <FormRowFor For="@(() => model.Name)">
+            <JoinFormRowFor For="@(() => model.Name)">
                 <JoinTextInput @bind-Value="model.Name" />
-            </FormRowFor>
+            </JoinFormRowFor>
 
             @if (RoomTypeId is null && !model.IsInfinite)
             {
                 @* Категория выбирается один раз, при создании: перенос типа в другую категорию
                    означал бы переселение его жильцов (ADR020, §4). У гостевого типа категорию
                    всё равно создают автоматически — с именем типа, — но выбирать её нечего (#1945). *@
-                <FormRowFor For="@(() => model.RoomCategoryChoice)">
+                <JoinFormRowFor For="@(() => model.RoomCategoryChoice)">
                     <InputRadioGroup @bind-Value="model.RoomCategoryChoice">
                         <div class="radio">
                             <label>
@@ -69,11 +69,11 @@ else
                             </div>
                         }
                     </InputRadioGroup>
-                </FormRowFor>
+                </JoinFormRowFor>
             }
             else if (model.RoomCategory is { } roomCategory && !model.IsInfinite)
             {
-                <FormRow Label="Категория комнат">
+                <JoinFormRow Label="Категория комнат">
                     <p class="form-control-static">
                         <span class="roomtype-category">
                             @roomCategory.Name
@@ -92,38 +92,38 @@ else
                                           OnClick="@(_ => RenameCategory(roomCategory))"
                                           data-action="rename-category" />
                     </p>
-                </FormRow>
+                </JoinFormRow>
             }
 
-            <FormRowFor For="@(() => model.Cost)">
+            <JoinFormRowFor For="@(() => model.Cost)">
                 <JoinInputNumber @bind-Value="model.Cost"
                                  ParsingErrorMessage="Укажите цену за 1 место целым числом" />
-            </FormRowFor>
+            </JoinFormRowFor>
 
-            <FormRowFor For="@(() => model.IsInfinite)">
+            <JoinFormRowFor For="@(() => model.IsInfinite)">
                 <JoinCheckbox id="roomtype-infinite" @bind-Value="model.IsInfinite" />
-            </FormRowFor>
+            </JoinFormRowFor>
 
             @if (!model.IsInfinite)
             {
-                <FormRowFor For="@(() => model.Capacity)">
+                <JoinFormRowFor For="@(() => model.Capacity)">
                     <JoinInputNumber @bind-Value="model.Capacity"
                                      ParsingErrorMessage="Укажите количество мест в номере — целое число от 1 до 1000" />
-                </FormRowFor>
+                </JoinFormRowFor>
             }
 
-            <FormRowFor For="@(() => model.IsPlayerSelectable)">
+            <JoinFormRowFor For="@(() => model.IsPlayerSelectable)">
                 <JoinCheckbox @bind-Value="model.IsPlayerSelectable" />
-            </FormRowFor>
+            </JoinFormRowFor>
 
-            <FormRowFor For="@(() => model.Description)">
+            <JoinFormRowFor For="@(() => model.Description)">
                 <JoinMarkdownTextArea @bind-Value="model.Description" cols="100" />
-            </FormRowFor>
+            </JoinFormRowFor>
 
-            <FormRow>
+            <JoinFormRow>
                 <button type="submit" class="btn btn-success" disabled="@saving">@(RoomTypeId is null ? "Добавить" : "Сохранить")</button>
                 <a href="@ListUri" class="btn btn-default">Назад к списку типов поселения</a>
-            </FormRow>
+            </JoinFormRow>
         </div>
     </EditForm>
 
@@ -138,9 +138,9 @@ else
                         Model="renameModel"
                         Width="500px"
                         MaxWidth="90%">
-            <FormRowFor For="@(() => renameModel.Name)">
+            <JoinFormRowFor For="@(() => renameModel.Name)">
                 <JoinTextInput id="roomtype-category-rename" @bind-Value="renameModel.Name" Immediate="true" />
-            </FormRowFor>
+            </JoinFormRowFor>
         </JoinFormDialog>
     }
 }

@@ -14,9 +14,9 @@
                 Model="@form"
                 FormName="FieldValuesMassAddForm"
                 @ref="dialog">
-    <FormRowFor For="@(() => form.ValuesToAdd)">
+    <JoinFormRowFor For="@(() => form.ValuesToAdd)">
         <JoinTextArea @bind-Value="form.ValuesToAdd" Rows="8" />
-    </FormRowFor>
+    </JoinFormRowFor>
 </JoinFormDialog>
 
 @code {

@@ -6,92 +6,92 @@
 <JoinPanel>
     @if (Model is PlotElementCreateViewModel createModel)
     {
-        <FormRowFor For="@(() => createModel.ElementType)">
+        <JoinFormRowFor For="@(() => createModel.ElementType)">
             <JoinEnumRadioGroup @bind-Value="createModel.ElementType"
                                 Name="ElementType" />
-        </FormRowFor>
+        </JoinFormRowFor>
 
-        <FormRowFor For="@(() => createModel.PlotFolderId)">
+        <JoinFormRowFor For="@(() => createModel.PlotFolderId)">
             <PlotFolderSelector
                 Name="PlotFolderId"
                 ProjectId="@(new ProjectIdentification(createModel.ProjectId))"
                 SelectedId="@createModel.PlotFolderId"
                 />
-        </FormRowFor>
+        </JoinFormRowFor>
     }
     else if (Model is PlotElementEditViewModel editModel)
     {
-        <FormRowFor For="@(() => editModel.ElementType)">
+        <JoinFormRowFor For="@(() => editModel.ElementType)">
             <PlotElementTypeDisplay ElementType="@editModel.ElementType" />
-        </FormRowFor>
+        </JoinFormRowFor>
 
-        <FormRow Label="Сюжет">
+        <JoinFormRow Label="Сюжет">
             <input type="hidden" name="PlotFolderId" value="@editModel.PlotFolderId?.PlotFolderId" />
             <input type="hidden" name="plotelementid" value="@editModel.PlotElementId" />
             <span>@editModel.PlotFolderName</span>
-        </FormRow>
+        </JoinFormRow>
     }
 
     <input type="hidden" name="ProjectId" value="@Model.ProjectId" />
 
     @if (CurrentElementType == PlotElementTypeView.Handout)
     {
-        <FormRow Label="Что выдать" Description="Что выдать игроку">
+        <JoinFormRow Label="Что выдать" Description="Что выдать игроку">
             <JoinTextInput Name="Content" Value="@Model.Content" ValueChanged="@(value => Model.Content = value)" />
-        </FormRow>
+        </JoinFormRow>
     }
     else if (CurrentElementType == PlotElementTypeView.RoleGrid)
     {
-        <FormRowFor For="@(() => Model.ProjectRolesListId)">
+        <JoinFormRowFor For="@(() => Model.ProjectRolesListId)">
             <RolesListSelector Name="ProjectRolesListId"
                                ProjectId="@(new ProjectIdentification(Model.ProjectId))"
                                SelectedId="@Model.ProjectRolesListId" />
-        </FormRowFor>
+        </JoinFormRowFor>
     }
     else
     {
-        <FormRow Label="Текст вводной">
+        <JoinFormRow Label="Текст вводной">
             <JoinMarkdownTextArea Value="@Model.Content" ValueExpression="@(() => Model.Content)" Rows="20" />
-        </FormRow>
+        </JoinFormRow>
     }
 
-    <FormRowFor For="@(() => Model.TodoField)">
+    <JoinFormRowFor For="@(() => Model.TodoField)">
         <JoinTextArea Value="@Model.TodoField" ValueExpression="@(() => Model.TodoField)" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
     @if (CurrentElementType == PlotElementTypeView.RegularPlot)
     {
-        <FormRowFor For="@(() => Model.IsMasterOnly)">
+        <JoinFormRowFor For="@(() => Model.IsMasterOnly)">
             <JoinCheckbox Value="@Model.IsMasterOnly"
                           ValueExpression="@(() => Model.IsMasterOnly)"
                           ValueChanged="@(value => Model.IsMasterOnly = value)" />
-        </FormRowFor>
+        </JoinFormRowFor>
     }
 
     @if (!Model.IsMasterOnly)
     {
         @if (Model is PlotElementEditViewModel editModel2 && editModel2.HasPublishedVersion && !editModel2.HasManageAccess)
         {
-            <FormRow Label="Для кого" Description="Только редакторы сюжетов могут изменять привязку вводных, которые уже опубликованы.">
+            <JoinFormRow Label="Для кого" Description="Только редакторы сюжетов могут изменять привязку вводных, которые уже опубликованы.">
                 <PlotTargetDisplay Target="@editModel2.Target" />
-            </FormRow>
+            </JoinFormRow>
         }
         else
         {
-            <FormRow Label="Привязка к персонажам" Description="Тех, кому предназначена эта вводная, можно добавить сейчас или позже.">
+            <JoinFormRow Label="Привязка к персонажам" Description="Тех, кому предназначена эта вводная, можно добавить сейчас или позже.">
                 <CharacterSelector
                     Name="TargetCharacters"
                     ProjectId="@(new ProjectIdentification(Model.ProjectId))"
                     SelectedCharacterIds="@Model.TargetCharacters"
                     />
-            </FormRow>
-            <FormRow Label="Привязка к группам">
+            </JoinFormRow>
+            <JoinFormRow Label="Привязка к группам">
                 <CharacterGroupSelector
                     Name="TargetGroups"
                     ProjectId="@(new ProjectIdentification(Model.ProjectId))"
                     SelectedGroupIds="@Model.TargetGroups"
                     />
-            </FormRow>
+            </JoinFormRow>
         }
     }
 
@@ -99,10 +99,10 @@
         && (createModel2.ElementType == PlotElementTypeView.RegularPlot || createModel2.ElementType == PlotElementTypeView.RoleGrid)
         && createModel2.HasPlotEditAccess)
     {
-        <FormRowFor For="@(() => createModel2.PublishNow)">
+        <JoinFormRowFor For="@(() => createModel2.PublishNow)">
             <JoinCheckbox Value="@createModel2.PublishNow"
                           ValueExpression="@(() => createModel2.PublishNow)" />
-        </FormRowFor>
+        </JoinFormRowFor>
     }
 </JoinPanel>
 

@@ -17,12 +17,12 @@
     FormName="CreatePostingChannelForm"
     @ref="dialog"
 >
-    <FormRowFor For="@(() => model.Link)">
+    <JoinFormRowFor For="@(() => model.Link)">
         <JoinTextInput @bind-Value="model.Link" />
-    </FormRowFor>
-    <FormRowFor For="@(() => model.Name)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => model.Name)">
         <JoinTextInput @bind-Value="model.Name" />
-    </FormRowFor>
+    </JoinFormRowFor>
 </JoinFormDialog>
 
 @code {

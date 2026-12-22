@@ -297,14 +297,14 @@ public class JoinTextInputTest
     }
 
     /// <summary>
-    /// Внутри FormRow id поля генерирует строка, но data-valmsg-for обязан ссылаться на name:
+    /// Внутри JoinFormRow id поля генерирует строка, но data-valmsg-for обязан ссылаться на name:
     /// jquery.validate.unobtrusive ищет span ошибки по input.name (как Html.ValidationMessageFor).
     /// </summary>
     [Fact]
     public void RequiredInFormRow_ValidationSpanPointsToName()
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Название")
             .AddChildContent<JoinTextInput>(f => f
                 .Add(x => x.Value, "")

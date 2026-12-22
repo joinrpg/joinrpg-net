@@ -1,0 +1,52 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.FormRow
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.Description.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.Description.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.DescriptionFragment.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.DescriptionFragment.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.FieldName.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.FieldName.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.FormRow() -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.InputAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>!
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.InputAttributes.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.Label.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.FormRow.Label.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.For.get -> System.Linq.Expressions.Expression<System.Func<T>!>!
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.For.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.FormRowFor() -> void
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.InputAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>!
+*REMOVED*JoinRpg.Common.WebComponents.FormRowFor<T>.InputAttributes.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.FormRow.OnInitialized() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.FormRowFor<T>.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.FormRow.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.FormRowFor<T>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinFormRow
+JoinRpg.Common.WebComponents.JoinFormRow.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinFormRow.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinFormRow.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinFormRow.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinFormRow.Description.get -> string?
+JoinRpg.Common.WebComponents.JoinFormRow.Description.set -> void
+JoinRpg.Common.WebComponents.JoinFormRow.FieldName.get -> string?
+JoinRpg.Common.WebComponents.JoinFormRow.FieldName.set -> void
+JoinRpg.Common.WebComponents.JoinFormRow.JoinFormRow() -> void
+JoinRpg.Common.WebComponents.JoinFormRow.Label.get -> string?
+JoinRpg.Common.WebComponents.JoinFormRow.Label.set -> void
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.For.get -> System.Linq.Expressions.Expression<System.Func<T>!>!
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.For.set -> void
+JoinRpg.Common.WebComponents.JoinFormRowFor<T>.JoinFormRowFor() -> void
+override JoinRpg.Common.WebComponents.JoinFormRow.OnInitialized() -> void
+override JoinRpg.Common.WebComponents.JoinFormRow.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinFormRowFor<T>.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinFormRow.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinFormRowFor<T>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

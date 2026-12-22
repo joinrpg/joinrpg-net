@@ -331,7 +331,7 @@ function normalizeSearch(text) {
     return result.normalize('NFC');
 }
 
-// Подпись FormRow ссылается на <summary> списка (label for), но <summary> не labelable — браузер по клику
+// Подпись JoinFormRow ссылается на <summary> списка (label for), но <summary> не labelable — браузер по клику
 // на подпись ничего не сделает. Открываем список сами и ставим фокус в поиск, а без поиска — на кнопку.
 // Слушатель закрытия меню выше зарегистрирован раньше: он закроет другие открытые списки, а этот откроем здесь.
 document.addEventListener('click', event => {

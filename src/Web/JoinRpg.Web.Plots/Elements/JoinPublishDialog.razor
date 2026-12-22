@@ -8,12 +8,12 @@
     FormName="PublishForm"
     @ref="formDialog"
 >
-    <FormRowFor For="@(() => Model.SendNotification)">
+    <JoinFormRowFor For="@(() => Model.SendNotification)">
         <JoinCheckbox @bind-Value="Model.SendNotification" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.CommentText)" hidden="@(!Model.SendNotification)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.CommentText)" hidden="@(!Model.SendNotification)">
         <JoinTextInput @bind-Value="Model.CommentText" />
-    </FormRowFor>
+    </JoinFormRowFor>
 
 </JoinFormDialog>
 

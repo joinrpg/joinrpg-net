@@ -257,7 +257,7 @@ public class JoinEnumRadioGroupTest
     {
         using var ctx = NewContext();
         var model = new FormModel();
-        var cut = ctx.Render<FormRowFor<Choice>>(p => p
+        var cut = ctx.Render<JoinFormRowFor<Choice>>(p => p
             .Add(x => x.For, () => model.Mode)
             .AddChildContent<JoinEnumRadioGroup<Choice>>(f => f
                 .Add(x => x.Value, model.Mode)
@@ -285,7 +285,7 @@ public class JoinEnumRadioGroupTest
     public void InFormRowWithoutLabel_NoLabelledBy()
     {
         using var ctx = NewContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .AddChildContent<JoinEnumRadioGroup<Choice>>(f => f.Add(x => x.Value, Choice.First)));
 
         cut.Find("[role=radiogroup]").HasAttribute("aria-labelledby").ShouldBeFalse();
@@ -296,7 +296,7 @@ public class JoinEnumRadioGroupTest
     public void AsSecondFieldInRow_NotNamedByRowLabel()
     {
         using var ctx = NewContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
             .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
             .AddChildContent<JoinEnumRadioGroup<Choice>>(f => f.Add(x => x.Value, Choice.First)));

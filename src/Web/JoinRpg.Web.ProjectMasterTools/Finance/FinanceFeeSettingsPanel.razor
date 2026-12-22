@@ -85,18 +85,18 @@
                         SubmitButtonPreset="ButtonPreset.Add"
                         Model="newFee">
             <p>Выберите размер взноса и с какого числа он вступает в силу.</p>
-            <FormRowFor For="@(() => newFee.Fee)">
+            <JoinFormRowFor For="@(() => newFee.Fee)">
                 <JoinInputNumber @bind-Value="newFee.Fee" min="0" ParsingErrorMessage="Укажите размер взноса целым числом рублей" />
-            </FormRowFor>
+            </JoinFormRowFor>
             @if (model.PreferentialFeeEnabled)
             {
-                <FormRowFor For="@(() => newFee.PreferentialFee)">
+                <JoinFormRowFor For="@(() => newFee.PreferentialFee)">
                     <JoinInputNumber @bind-Value="newFee.PreferentialFee" min="0" ParsingErrorMessage="Укажите размер льготного взноса целым числом рублей" />
-                </FormRowFor>
+                </JoinFormRowFor>
             }
-            <FormRowFor For="@(() => newFee.StartDate)">
+            <JoinFormRowFor For="@(() => newFee.StartDate)">
                 <JoinRpgDatePicker Name="@nameof(newFee.StartDate)" @bind-Value="newFee.StartDate" Min="@Today" />
-            </FormRowFor>
+            </JoinFormRowFor>
         </JoinFormDialog>
         <JoinMessageDialog @ref="errorDialog" Type="MessageDialogType.Fail">@error</JoinMessageDialog>
     </ChildContent>

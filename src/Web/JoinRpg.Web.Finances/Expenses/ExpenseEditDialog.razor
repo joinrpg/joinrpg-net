@@ -10,42 +10,42 @@
                 Model="Model">
     @if (State is { } state)
     {
-        <FormRow Label="Состояние">
+        <JoinFormRow Label="Состояние">
             <ExpenseStateBadge Status="state.ToStatus(HasActualCost)" />
-        </FormRow>
+        </JoinFormRow>
     }
-    <FormRowFor For="@(() => Model.Name)">
+    <JoinFormRowFor For="@(() => Model.Name)">
         <JoinTextInput @bind-Value="Model.Name" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.CategoryPath)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.CategoryPath)">
         <JoinTextInput @bind-Value="Model.CategoryPath" Variants="CategorySuggestions" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.MasterId)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.MasterId)">
         <MasterSelector ProjectId="ProjectId" MasterId="Model.MasterId" MasterIdChanged="id => Model.MasterId = id" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.PlannedQuantity)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.PlannedQuantity)">
         <JoinInputNumber @bind-Value="Model.PlannedQuantity" Min="0" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.PlannedPrice)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.PlannedPrice)">
         <JoinInputNumber @bind-Value="Model.PlannedPrice" Min="0" step="0.01" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.ActualQuantity)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.ActualQuantity)">
         <JoinInputNumber TValue="int?" Value="Model.ActualQuantity" ValueChanged="OnActualQuantityChanged" ValueExpression="() => Model.ActualQuantity" Min="0" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.ActualPrice)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.ActualPrice)">
         <JoinInputNumber TValue="decimal?" Value="Model.ActualPrice" ValueChanged="OnActualPriceChanged" ValueExpression="() => Model.ActualPrice" Min="0" step="0.01" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.SpentAt)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.SpentAt)">
         <JoinRpgDatePicker Name="@nameof(Model.SpentAt)" @bind-Value="Model.SpentAt" />
-    </FormRowFor>
-    <FormRowFor For="@(() => Model.Description)">
+    </JoinFormRowFor>
+    <JoinFormRowFor For="@(() => Model.Description)">
         <JoinMarkdownTextArea @bind-Value="Model.Description" />
-    </FormRowFor>
+    </JoinFormRowFor>
     @if (Model.ExpenseId is null)
     {
-        <FormRow Label="Продолжить добавлять расходы">
+        <JoinFormRow Label="Продолжить добавлять расходы">
             <input type="checkbox" checked="@AddAnother" @onchange="OnAddAnotherChanged" />
-        </FormRow>
+        </JoinFormRow>
     }
 </JoinFormDialog>
 

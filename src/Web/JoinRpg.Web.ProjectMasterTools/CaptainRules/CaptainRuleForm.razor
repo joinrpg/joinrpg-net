@@ -4,17 +4,17 @@
 @inject ILogger<CaptainRuleForm> Logger
 
 <EditForm Model="_model" OnValidSubmit="OnAdd">
-    <FormRow Label="Группа">
+    <JoinFormRow Label="Группа">
         <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="_model.Group" />
-    </FormRow>
-    <FormRow Label="Капитан">
+    </JoinFormRow>
+    <JoinFormRow Label="Капитан">
         <ClaimSelector ProjectId="@ProjectId" @bind-Claim="_model.Claim" />
-    </FormRow>
+    </JoinFormRow>
     @*
       Пока не реализовано
-		<FormRow Label="Одобрение заявок">
+		<JoinFormRow Label="Одобрение заявок">
 			<JoinCheckbox @bind-Value="_model.CanApprove" />
-		</FormRow>
+		</JoinFormRow>
     *@
     <br />
     <JoinButton Preset="ButtonPreset.Add" Submit="true" /> |

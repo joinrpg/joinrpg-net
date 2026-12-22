@@ -15,13 +15,13 @@
             <fieldset disabled="@(!Model.HasEditAccess)">
                 @if (Model.ProjectStatus == ProjectLifecycleStatus.Archived)
                 {
-                    <FormRowFor For="@(() => Model.PublishEnabled)">
+                    <JoinFormRowFor For="@(() => Model.PublishEnabled)">
                         <JoinCheckbox @bind-Value="Model.PublishEnabled" />
-                    </FormRowFor>
+                    </JoinFormRowFor>
                 }
-                <FormRowFor For="@(() => Model.CloneSettings)">
+                <JoinFormRowFor For="@(() => Model.CloneSettings)">
                     <JoinEnumRadioGroup @bind-Value="Model.CloneSettings" />
-                </FormRowFor>
+                </JoinFormRowFor>
             </fieldset>
             <SettingsSaveRow HasEditAccess="Model.HasEditAccess" Disabled="@formInvalid" />
         </JoinEditForm>

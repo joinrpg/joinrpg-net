@@ -3,15 +3,15 @@
 <JoinDescription>Пояснение под полем или значением — замена Bootstrap 3 класса <code>help-block</code>.</JoinDescription>
 
 <h4>Внутри формы</h4>
-<FormRow Label="Название" Description="Короткое название игры, которое увидят игроки.">
+<JoinFormRow Label="Название" Description="Короткое название игры, которое увидят игроки.">
     <JoinTextInput @bind-Value="_name" />
-</FormRow>
+</JoinFormRow>
 
 <h4>Связь с полем через aria-describedby</h4>
-<FormRow Label="Короткое имя">
+<JoinFormRow Label="Короткое имя">
     <JoinTextInput @bind-Value="_shortName" aria-describedby="demo-short-name-help" />
     <JoinDescription id="demo-short-name-help">Экранный диктор прочитает это пояснение вместе с полем.</JoinDescription>
-</FormRow>
+</JoinFormRow>
 
 @code {
     private string _name = "";
