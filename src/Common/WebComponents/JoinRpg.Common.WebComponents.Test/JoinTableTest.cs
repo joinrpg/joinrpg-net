@@ -14,7 +14,7 @@ public class JoinTableTest
 
         var cut = ctx.Render<JoinTable>();
 
-        var table = cut.Find(".join-table-responsive > table.join-table");
+        var table = cut.Find(".join-table__scroll > table.join-table");
         table.ClassList.ShouldNotContain("table");
         table.ClassList.ShouldNotContain("table-bordered");
         table.ClassList.ShouldNotContain("table-hover");
@@ -27,7 +27,7 @@ public class JoinTableTest
 
         var cut = ctx.Render<JoinTable>(p => p.Add(x => x.Responsive, false));
 
-        cut.FindAll(".join-table-responsive").ShouldBeEmpty();
+        cut.FindAll(".join-table__scroll").ShouldBeEmpty();
         cut.Find("table.join-table").ShouldNotBeNull();
     }
 
@@ -44,6 +44,29 @@ public class JoinTableTest
         table.ClassList.ShouldContain("join-table");
         table.ClassList.ShouldContain("join-table--bordered");
         table.ClassList.ShouldContain("join-table--hover");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AdditionalAttributes_OnTable_ClassAppended(bool responsive)
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<JoinTable>(p => p
+            .Add(x => x.Responsive, responsive)
+            .Add(x => x.Bordered, true)
+            .AddUnmatched("id", "games")
+            .AddUnmatched("data-kind", "list")
+            .AddUnmatched("class", "extra"));
+
+        var table = cut.Find("table");
+        table.Id.ShouldBe("games");
+        table.GetAttribute("data-kind").ShouldBe("list");
+        table.ClassList.ShouldContain("join-table");
+        table.ClassList.ShouldContain("join-table--bordered");
+        table.ClassList.ShouldContain("extra");
+        cut.FindAll("div.join-table__scroll[id], div.join-table__scroll.extra").ShouldBeEmpty();
     }
 
     [Fact]

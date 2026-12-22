@@ -1,8 +1,16 @@
+@*
+    Таблица с собственным оформлением (рамки, подсветка строки под курсором, горизонтальная прокрутка
+    широкой таблицы) без классов Bootstrap. Строки тела передаются готовым фрагментом TableBody.
+    Если строки строятся из списка элементов по шаблону — JoinItemsTable: та же разметка и стили,
+    но тело собирается из Items/ItemTemplate, а при пустом списке показывается EmptyContent.
+
+    Режим: статический.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
 @if (Responsive)
 {
     @* Широкая таблица прокручивается внутри обёртки, а не растягивает страницу. *@
-    <div class="join-table-responsive">
+    <div class="join-table__scroll">
         @RenderTable
     </div>
 }
@@ -46,16 +54,31 @@ else
     [Parameter]
     public bool Responsive { get; set; } = true;
 
+    /// <summary>
+    /// Прочие HTML-атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…). Выводятся на <c>&lt;table&gt;</c>,
+    /// а не на прокручиваемую обёртку; переданный <c>class</c> дописывается к собственным классам таблицы.
+    /// Scoped CSS родителя до таблицы не дотянется — правила для этого класса пишите через <c>::deep</c>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// Строки тела таблицы, которые выводит компонент. По умолчанию — <see cref="TableBody"/>;
+    /// наследник, строящий тело сам, переопределяет это свойство, не присваивая параметру.
+    /// </summary>
+    protected virtual RenderFragment? BodyContent => TableBody;
+
     private string CssClass => "join-table"
         + (Bordered ? " join-table--bordered" : "")
-        + (Hover ? " join-table--hover" : "");
+        + (Hover ? " join-table--hover" : "")
+        + (AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null ? $" {extra}" : "");
 
-    private RenderFragment RenderTable => @<table class="@CssClass">
+    private RenderFragment RenderTable => @<table @attributes="AdditionalAttributes" class="@CssClass">
         <thead>
             <tr>@TableHeader</tr>
         </thead>
         <tbody>
-            @TableBody
+            @BodyContent
         </tbody>
     </table>;
 }

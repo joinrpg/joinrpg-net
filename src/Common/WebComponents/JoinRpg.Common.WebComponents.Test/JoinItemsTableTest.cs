@@ -85,6 +85,22 @@ public class JoinItemsTableTest
     }
 
     [Fact]
+    public void ParentRerender_BuildsBodyFromNewItems_WithoutWritingTableBody()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinItemsTable<string>>(p => p
+            .Add(x => x.Items, ["101"])
+            .Add(x => x.ItemTemplate, Row));
+
+        cut.Render(p => p
+            .Add(x => x.Items, ["201", "202"])
+            .Add(x => x.ItemTemplate, Row));
+
+        cut.FindAll("tbody tr.item").Select(row => row.TextContent).ShouldBe(["201", "202"]);
+        cut.Instance.TableBody.ShouldBeNull();
+    }
+
+    [Fact]
     public void TableBodySet_Throws()
     {
         using var ctx = new BunitContext();

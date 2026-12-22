@@ -21,7 +21,7 @@
     padding: 8px;
     line-height: 1.42857143;
     vertical-align: top;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--join-table-border);
 }
 
 .join-table ::deep th {
@@ -30,7 +30,7 @@
 
 .join-table ::deep thead th {
     vertical-align: bottom;
-    border-bottom: 2px solid #ddd;
+    border-bottom: 2px solid var(--join-table-border);
 }
 
 /* Первая строка заголовка прижата к верху таблицы — верхняя рамка ей не нужна. */
@@ -41,16 +41,16 @@
 
 /* Разделитель между группами строк, если tbody в таблице несколько. */
 .join-table ::deep tbody + tbody {
-    border-top: 2px solid #ddd;
+    border-top: 2px solid var(--join-table-border);
 }
 
 .join-table--bordered {
-    border: 1px solid #ddd;
+    border: 1px solid var(--join-table-border);
 }
 
 .join-table--bordered ::deep th,
 .join-table--bordered ::deep td {
-    border: 1px solid #ddd;
+    border: 1px solid var(--join-table-border);
 }
 
 /* У ячеек заголовка рамка снизу толще — как в базовом правиле thead. */
@@ -60,64 +60,64 @@
 }
 
 .join-table--hover ::deep tbody tr:hover {
-    background-color: #f5f5f5;
+    background-color: var(--join-table-row-hover-bg);
 }
 
 /*
  * Прокрутка широкой таблицы. Значения перенесены 1:1 из Bootstrap 3.4.0 (.table-responsive),
  * но на своём классе: обёртка не зависит от Bootstrap и его правил для .table-responsive > .table.
  */
-.join-table-responsive {
+.join-table__scroll {
     min-height: 0.01%;
     overflow-x: auto;
 }
 
 @media screen and (max-width: 767px) {
-    .join-table-responsive {
+    .join-table__scroll {
         width: 100%;
         margin-bottom: 15px;
         overflow-y: hidden;
         -ms-overflow-style: -ms-autohiding-scrollbar;
-        border: 1px solid #ddd;
+        border: 1px solid var(--join-table-border);
     }
 
-    .join-table-responsive > table {
+    .join-table__scroll > table {
         margin-bottom: 0;
     }
 
     /* На узком экране текст в ячейках не переносится: таблица прокручивается, а не сжимается в столбики. */
-    .join-table-responsive > table ::deep th,
-    .join-table-responsive > table ::deep td {
+    .join-table__scroll > table ::deep th,
+    .join-table__scroll > table ::deep td {
         white-space: nowrap;
     }
 
     /* Внутри прокручиваемой обёртки рамка bordered-таблицы не нужна: её рисует обёртка. */
-    .join-table-responsive > .join-table--bordered {
+    .join-table__scroll > .join-table--bordered {
         border: 0;
     }
 
-    .join-table-responsive > .join-table--bordered ::deep thead > tr > th:first-child,
-    .join-table-responsive > .join-table--bordered ::deep tbody > tr > th:first-child,
-    .join-table-responsive > .join-table--bordered ::deep tfoot > tr > th:first-child,
-    .join-table-responsive > .join-table--bordered ::deep thead > tr > td:first-child,
-    .join-table-responsive > .join-table--bordered ::deep tbody > tr > td:first-child,
-    .join-table-responsive > .join-table--bordered ::deep tfoot > tr > td:first-child {
+    .join-table__scroll > .join-table--bordered ::deep thead > tr > th:first-child,
+    .join-table__scroll > .join-table--bordered ::deep tbody > tr > th:first-child,
+    .join-table__scroll > .join-table--bordered ::deep tfoot > tr > th:first-child,
+    .join-table__scroll > .join-table--bordered ::deep thead > tr > td:first-child,
+    .join-table__scroll > .join-table--bordered ::deep tbody > tr > td:first-child,
+    .join-table__scroll > .join-table--bordered ::deep tfoot > tr > td:first-child {
         border-left: 0;
     }
 
-    .join-table-responsive > .join-table--bordered ::deep thead > tr > th:last-child,
-    .join-table-responsive > .join-table--bordered ::deep tbody > tr > th:last-child,
-    .join-table-responsive > .join-table--bordered ::deep tfoot > tr > th:last-child,
-    .join-table-responsive > .join-table--bordered ::deep thead > tr > td:last-child,
-    .join-table-responsive > .join-table--bordered ::deep tbody > tr > td:last-child,
-    .join-table-responsive > .join-table--bordered ::deep tfoot > tr > td:last-child {
+    .join-table__scroll > .join-table--bordered ::deep thead > tr > th:last-child,
+    .join-table__scroll > .join-table--bordered ::deep tbody > tr > th:last-child,
+    .join-table__scroll > .join-table--bordered ::deep tfoot > tr > th:last-child,
+    .join-table__scroll > .join-table--bordered ::deep thead > tr > td:last-child,
+    .join-table__scroll > .join-table--bordered ::deep tbody > tr > td:last-child,
+    .join-table__scroll > .join-table--bordered ::deep tfoot > tr > td:last-child {
         border-right: 0;
     }
 
-    .join-table-responsive > .join-table--bordered ::deep tbody > tr:last-child > th,
-    .join-table-responsive > .join-table--bordered ::deep tfoot > tr:last-child > th,
-    .join-table-responsive > .join-table--bordered ::deep tbody > tr:last-child > td,
-    .join-table-responsive > .join-table--bordered ::deep tfoot > tr:last-child > td {
+    .join-table__scroll > .join-table--bordered ::deep tbody > tr:last-child > th,
+    .join-table__scroll > .join-table--bordered ::deep tfoot > tr:last-child > th,
+    .join-table__scroll > .join-table--bordered ::deep tbody > tr:last-child > td,
+    .join-table__scroll > .join-table--bordered ::deep tfoot > tr:last-child > td {
         border-bottom: 0;
     }
 }

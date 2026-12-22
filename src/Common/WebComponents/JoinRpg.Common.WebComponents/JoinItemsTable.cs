@@ -8,12 +8,11 @@ namespace JoinRpg.Common.WebComponents;
 /// <see cref="ItemTemplate"/>. Разметка и стили наследуются от <see cref="JoinTable"/>;
 /// унаследованный параметр <see cref="JoinTable.TableBody"/> не используется и запрещён —
 /// тело таблицы всегда строится из <see cref="Items"/>.
+/// Режим: статический.
 /// </summary>
 [RenderCategory(RenderCategory.Static)]
 public class JoinItemsTable<TItem> : JoinTable
 {
-    private RenderFragment? _itemsBody;
-
     /// <summary>
     /// Элементы, по которым строятся строки таблицы.
     /// </summary>
@@ -34,15 +33,16 @@ public class JoinItemsTable<TItem> : JoinTable
     public RenderFragment? EmptyContent { get; set; }
 
     /// <inheritdoc />
+    protected override RenderFragment BodyContent => RenderItems;
+
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (TableBody is not null && !ReferenceEquals(TableBody, _itemsBody))
+        if (TableBody is not null)
         {
             throw new InvalidOperationException(
                 "JoinItemsTable строит тело таблицы из Items — параметр TableBody задавать нельзя.");
         }
-        _itemsBody ??= RenderItems;
-        TableBody = _itemsBody;
         base.OnParametersSet();
     }
 
