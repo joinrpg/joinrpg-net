@@ -131,6 +131,8 @@ public class ComponentTextsAndCoverageTest
     {
         var tests = ReadSources(TestFolder, ".cs", ".razor")
             .Where(source => source.Path != $"{TestFolder}/{ThisTestFile}")
+            // В храповике класса корня рецепты рендера есть у всех компонентов — это не тест контракта компонента.
+            .Where(source => source.Path != $"{TestFolder}/{nameof(ComponentRootClassTest)}.cs")
             .ToList();
 
         CheckCoverage(tests, ComponentsWithoutTest, "bUnit-теста",

@@ -17,7 +17,7 @@ public class ComponentApiFollowsStandardsTest
     // ---------- 7. Прочие атрибуты — AdditionalAttributes ----------
 
     /// <summary>Компоненты без одного корневого элемента: им некуда выводить прочие атрибуты.</summary>
-    private static readonly (string Component, string Reason)[] AdditionalAttributesNotApplicable =
+    internal static readonly (string Component, string Reason)[] AdditionalAttributesNotApplicable =
     [
         ("JoinAdminAuthorizeView", "выводит либо ChildContent, либо сообщение об отказе — своего корня нет"),
         ("JoinInteractiveGate", "выводит либо ChildContent, либо сообщение о загрузке — своего корня нет"),
