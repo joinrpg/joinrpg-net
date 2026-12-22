@@ -63,7 +63,6 @@ public class ComponentRootClassTest
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request-1", ["PodName"] = "portal-1", ["Version"] = "1.2.3" }),
         ["TimeZoneSelector"] = (typeof(TimeZoneSelector), []),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
-        ["VersionPanel"] = (typeof(VersionPanel), new() { ["Version"] = "1.2.3" }),
     };
 
     /// <summary>Долг: у первого элемента разметки нет класса <c>join-*</c>. Номер — issue, который его снимает.</summary>
