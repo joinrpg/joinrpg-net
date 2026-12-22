@@ -22,7 +22,9 @@ public class IconsAreEncapsulatedTest
     [
         new("glyphicon",
             "Иконочный шрифт Bootstrap 3 больше не используется — возьмите иконку из JoinIconType.",
-            ThisTest),
+            ThisTest,
+            // Список классов Bootstrap 3, которые храповик оформления запрещает выводить.
+            "src/Common/WebComponents/JoinRpg.Common.WebComponents.Test/ComponentMarkupFollowsStandardsTest.cs"),
         new("oi oi-",
             "Набор open-iconic из шаблона Blazor не используется — возьмите иконку из JoinIconType.",
             ThisTest),
