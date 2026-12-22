@@ -85,7 +85,6 @@ public class ComponentTextsAndCoverageTest
         "JoinUserLinkEditor.razor",
         "JoinVkLink.razor",
         "TimeZoneSelector.razor",
-        "TypedSelector.razor",
     ];
 
     /// <summary>
