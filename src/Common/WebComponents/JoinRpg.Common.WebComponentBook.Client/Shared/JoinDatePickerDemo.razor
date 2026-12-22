@@ -6,13 +6,13 @@
     (<code>id</code>, <code>aria-*</code>, <code>disabled</code>) выводятся на <code>input</code>.
 </p>
 
-<FormRow Label="Дата в пределах года">
+<JoinFormRow Label="Дата в пределах года">
     <JoinDatePicker @bind-Value="@Selected" Min="@Min" Max="@Max" />
-</FormRow>
+</JoinFormRow>
 
-<FormRow Label="Отключённое поле">
+<JoinFormRow Label="Отключённое поле">
     <JoinDatePicker Value="@Selected" disabled />
-</FormRow>
+</JoinFormRow>
 
 <p>Выбрано: @(Selected?.ToString("yyyy-MM-dd") ?? "(ничего)")</p>
 

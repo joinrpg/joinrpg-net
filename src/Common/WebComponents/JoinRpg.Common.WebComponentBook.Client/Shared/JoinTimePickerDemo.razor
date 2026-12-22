@@ -6,13 +6,13 @@
     <code>step="1"</code> включает секунды.
 </p>
 
-<FormRow Label="Время">
+<JoinFormRow Label="Время">
     <JoinTimePicker @bind-Value="@Selected" />
-</FormRow>
+</JoinFormRow>
 
-<FormRow Label="Время с секундами">
+<JoinFormRow Label="Время с секундами">
     <JoinTimePicker @bind-Value="@Selected" step="1" />
-</FormRow>
+</JoinFormRow>
 
 <p>Выбрано: @(Selected?.ToString("HH:mm:ss") ?? "(ничего)")</p>
 

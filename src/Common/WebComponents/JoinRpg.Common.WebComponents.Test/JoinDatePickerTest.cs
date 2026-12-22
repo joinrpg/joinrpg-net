@@ -120,7 +120,7 @@ public class JoinDatePickerTest
     public void ExplicitId_IsUsedByFormRowLabel()
     {
         using var ctx = new BunitContext();
-        var cut = ctx.Render<FormRow>(p => p
+        var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Дата")
             .AddChildContent<JoinDatePicker>(f => f.AddUnmatched("id", "operation-date")));
 
