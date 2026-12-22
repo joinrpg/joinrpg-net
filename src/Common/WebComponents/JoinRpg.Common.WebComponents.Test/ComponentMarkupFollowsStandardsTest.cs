@@ -52,7 +52,6 @@ public class ComponentMarkupFollowsStandardsTest
         new("JoinDescription.razor.css", "#6575"),
         new("JoinDropdownButton.razor.css", "#6587"),
         new("JoinInputNumber.razor.css", "#6541"),
-        new("JoinItemListPanel.razor.css", "#6576"),
         new("JoinPager.razor.css", "#6578"),
         new("JoinPanel.razor.css", "#6580"),
         new("JoinPasswordInput.razor.css", "#6541"),

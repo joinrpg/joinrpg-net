@@ -100,7 +100,6 @@ public class ComponentTextsAndCoverageTest
     private static readonly string[] FixedMarkupTextFiles =
     [
         "JoinEventTime.razor", // Относительное время («вчера», «5 минут назад») — это и есть вывод компонента.
-        "JoinItemListPanel.razor", // Подпись счётчика «Записей:» для экранного диктора.
         "SupportInfoPanel.razor", // Подписи данных для техподдержки — фиксированный формат.
         "VersionPanel.razor", // Подписи «Версия» и «Коммит» — фиксированный формат.
     ];
