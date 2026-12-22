@@ -1,18 +1,65 @@
-﻿.join-dialog-message {
+.join-message-dialog__body {
     display: flex;
     flex-direction: row;
     column-gap: 1em;
     align-items: center;
+    /* Окно сообщения подстраивается под текст, но не шире 40em; на узком экране его ограничивает
+       сам JoinDialog (ширина окна минус поля). */
+    max-width: 40em;
 }
 
-.join-dialog-message-icon {
+/* Кружок под иконкой; размер иконки внутри задан в em, поэтому размер задаём через font-size. */
+.join-message-dialog__icon {
     display: inline-flex;
-    line-height: 0;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     flex-grow: 0;
+    font-size: 2.5em;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    line-height: 0;
+    cursor: default;
+    color: var(--join-variation-default-color);
+    background-color: var(--join-variation-default-bg);
 }
 
-.join-dialog-message-content {
+/* Цвет кружка — как у кнопки той же вариации. */
+.join-message-dialog__icon--primary {
+    color: var(--join-variation-primary-color);
+    background-color: var(--join-variation-primary-bg);
+}
+
+.join-message-dialog__icon--info {
+    color: var(--join-variation-info-color);
+    background-color: var(--join-variation-info-bg);
+}
+
+.join-message-dialog__icon--success {
+    color: var(--join-variation-success-color);
+    background-color: var(--join-variation-success-bg);
+}
+
+.join-message-dialog__icon--warning {
+    color: var(--join-variation-warning-color);
+    background-color: var(--join-variation-warning-bg);
+}
+
+.join-message-dialog__icon--danger {
+    color: var(--join-variation-danger-color);
+    background-color: var(--join-variation-danger-bg);
+}
+
+.join-message-dialog__icon ::deep .join-icon {
+    /* Иконка занимает примерно две трети кружка. */
+    font-size: 0.65em;
+}
+
+.join-message-dialog__content {
     flex-grow: 1;
     position: relative;
+    /* Длинное сообщение прокручивается внутри окна, а не растягивает его на весь экран. */
+    max-height: 60vh;
+    overflow-y: auto;
 }

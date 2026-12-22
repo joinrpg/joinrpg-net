@@ -31,10 +31,10 @@
 <h3>Заброшенные</h3>
 @ProjectTable(model.Stale, showUnblock: false)
 
-<AutoConfirmDialog @ref="closeDialog"
+<JoinMessageDialog @ref="closeDialog"
                    Caption="@($"Закрытие проекта «{projectToClose?.ProjectName}»")"
                    Type="MessageDialogType.Alert"
-                   ConfirmButton="@(new DialogButton("close", "Закрыть проект", variation: VariationStyleEnum.Danger))">
+                   Buttons="@closeDialogButtons">
     <p>
         Закрытый проект не будет доступен в списке игр, на него нельзя будет больше заявиться или добавить новых мастеров, оставить комментарии в заявках или сделать рассылку по игрокам.
     </p>
@@ -42,7 +42,7 @@
         Для просмотра он останется по прямой ссылке или в архиве игр точно в таком состоянии, как его закрыли.
     </p>
     <p><b>Закрытые проекты нельзя открыть снова</b>.</p>
-</AutoConfirmDialog>
+</JoinMessageDialog>
 
 @code {
     private const string PersistKey = nameof(ProblemProjectsPanel);
@@ -52,7 +52,13 @@
     private PersistingComponentStateSubscription persistingSubscription;
     private string? errorMessage;
     private ProblemProjectViewModel? projectToClose;
-    private AutoConfirmDialog closeDialog = default!;
+    private JoinMessageDialog closeDialog = default!;
+
+    private static readonly DialogButton[] closeDialogButtons =
+    [
+        new("close", "Закрыть проект", variation: VariationStyleEnum.Danger),
+        new(ButtonPreset.Cancel, cancel: true),
+    ];
 
     protected override async Task OnInitializedAsync()
     {
@@ -121,7 +127,7 @@
         {
             errorMessage = null;
             projectToClose = project;
-            if (await closeDialog.ConfirmAsync())
+            if (await closeDialog.ShowBoolModalAsync())
             {
                 await DoCloseAsync(project);
             }

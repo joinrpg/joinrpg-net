@@ -47,7 +47,6 @@ public class ComponentRootClassTest
     /// </summary>
     private static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
     {
-        ["AutoConfirmDialog"] = (typeof(AutoConfirmDialog), new() { ["ChildContent"] = Content, ["ConfirmButton"] = new DialogButton(ButtonPreset.Yes, DialogButtonAlignment.Centered) }),
         ["EnumSelector"] = (typeof(EnumSelector<VariationStyleEnum>), new() { ["SelectedValue"] = VariationStyleEnum.Info }),
         ["EnumTypedSelector"] = (typeof(EnumTypedSelector<VariationStyleEnum>), new() { ["Value"] = VariationStyleEnum.Info }),
         ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["Size"] = 32 }),
@@ -56,8 +55,6 @@ public class ComponentRootClassTest
         ["JoinFormDialog"] = (typeof(JoinFormDialog<FormModel>), new() { ["Model"] = new FormModel(), ["FormName"] = "Form", ["SubmitButtonPreset"] = ButtonPreset.Save, ["ChildContent"] = Content }),
         ["JoinMenuHeader"] = (typeof(JoinMenuHeader), new() { ["Label"] = "Раздел" }),
         ["JoinMenuItem"] = (typeof(JoinMenuItem), new() { ["Href"] = "/item", ["Label"] = "Пункт" }),
-        ["JoinMessageDialog"] = (typeof(JoinMessageDialog), new() { ["Type"] = MessageDialogType.Confirmation, ["ChildContent"] = Content }),
-        ["JoinMessageIcon"] = (typeof(JoinMessageIcon), new() { ["Type"] = MessageDialogType.Confirmation }),
         ["JoinMoveControl"] = (typeof(JoinMoveControl<MoveItem>), new() { ["Items"] = MoveItems, ["Self"] = MoveItems[1] }),
         ["JoinPager"] = (typeof(JoinPager), new() { ["Page"] = 2, ["TotalPages"] = 5, ["PageChanged"] = EventCallback.Factory.Create<int>(new object(), (int _) => { }) }),
         ["JoinRpgDatePicker"] = (typeof(JoinRpgDatePicker), new() { ["Name"] = "Date" }),

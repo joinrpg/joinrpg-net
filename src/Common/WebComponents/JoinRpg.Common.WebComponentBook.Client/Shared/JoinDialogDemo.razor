@@ -50,7 +50,9 @@
 <p>
     Модальное сообщение на нативном <code>&lt;dialog&gt;</code>. Заголовок, иконку и кнопки по
     умолчанию выбирает <code>Type</code>; их можно переопределить параметрами <code>Caption</code> и
-    <code>Buttons</code>.
+    <code>Buttons</code>. Цвет иконки по умолчанию тоже зависит от <code>Type</code>, а задаётся
+    параметром <code>Variation</code>. У иконки есть название для экранного диктора («Вопрос», «Ошибка»…),
+    его меняет <code>IconLabel</code>.
 </p>
 
 <JoinButtonGroup>
@@ -75,6 +77,16 @@
                    Caption="Выход из игры"
                    Buttons="customButtons">
     Персонаж погиб. Что дальше?
+</JoinMessageDialog>
+
+<h4>Свой цвет иконки и подтверждение</h4>
+<JoinButton Label="Удалить персонажа…" Variation="VariationStyleEnum.Danger" AutoProgress="false" OnClick="ShowDangerAsync" />
+
+<JoinMessageDialog @ref="dangerDialog"
+                   Type="MessageDialogType.Confirmation"
+                   Variation="VariationStyleEnum.Danger"
+                   Caption="Удаление персонажа">
+    Персонаж будет удалён вместе с заявками. Продолжить?
 </JoinMessageDialog>
 
 @if (lastResult is not null)
@@ -140,6 +152,7 @@
 
     private readonly Dictionary<MessageDialogType, JoinMessageDialog> messageDialogs = [];
     private JoinMessageDialog customDialog = null!;
+    private JoinMessageDialog dangerDialog = null!;
     private string? lastResult;
 
     private JoinFormDialog<DemoDialogModel> formDialog = null!;
@@ -154,6 +167,11 @@
     private async Task ShowCustomAsync()
     {
         lastResult = await customDialog.ShowModalAsync();
+    }
+
+    private async Task ShowDangerAsync()
+    {
+        lastResult = await dangerDialog.ShowBoolModalAsync() ? "подтверждено" : "отменено";
     }
 
     private async Task ShowFormAsync()

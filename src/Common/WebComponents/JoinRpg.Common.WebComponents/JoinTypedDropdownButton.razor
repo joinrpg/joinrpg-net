@@ -43,7 +43,7 @@ else if (Items.Length > 0)
 
 @if (AutoConfirm)
 {
-    <AutoConfirmDialog @ref="_confirmDialogRef" Type="MessageDialogType.None" ConfirmButton="new DialogButton(ButtonPreset.Yes)">@ActualConfirmMessage</AutoConfirmDialog>
+    <JoinMessageDialog @ref="_confirmDialogRef" Type="MessageDialogType.None" Buttons="@DialogButtons.ConfirmCancel(new DialogButton(ButtonPreset.Yes))">@ActualConfirmMessage</JoinMessageDialog>
 }
 
 @code {
@@ -104,7 +104,7 @@ else if (Items.Length > 0)
     /// </summary>
     [Parameter] public string? AutoConfirmMessage { get; set; }
 
-    private AutoConfirmDialog? _confirmDialogRef;
+    private JoinMessageDialog? _confirmDialogRef;
     private TItem? _pendingItem;
 
     // В режиме OnClick до загрузки WebAssembly нажатие некому обработать — пункты неактивны.
@@ -143,7 +143,7 @@ else if (Items.Length > 0)
         var confirmed = true;
         if (AutoConfirm)
         {
-            confirmed = await _confirmDialogRef!.ConfirmAsync();
+            confirmed = await _confirmDialogRef!.ShowBoolModalAsync();
         }
 
         if (confirmed)
