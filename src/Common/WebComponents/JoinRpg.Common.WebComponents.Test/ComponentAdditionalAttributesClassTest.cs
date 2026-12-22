@@ -74,6 +74,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinPrice"] = (typeof(JoinPrice), new() { ["Price"] = 1500m }),
         ["JoinRegionBadge"] = (typeof(JoinRegionBadge), new() { ["Region"] = Region.Moskva }),
         ["JoinSiteBanner"] = (typeof(JoinSiteBanner), new() { ["Text"] = "Объявление" }),
+        ["JoinSupportInfoPanel"] = (typeof(JoinSupportInfoPanel), new() { ["RequestId"] = "request", ["PodName"] = "pod", ["Version"] = "2026.9.919" }),
         ["JoinTable"] = (typeof(JoinTable), new() { ["TableBody"] = Content }),
         ["JoinTelegramLink"] = (typeof(JoinTelegramLink), new() { ["UserName"] = "joinrpg" }),
         ["JoinTextArea"] = (typeof(JoinTextArea), new() { ["Value"] = "" }),
@@ -82,6 +83,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinUserLinkEditor"] = (typeof(JoinUserLinkEditor), new() { ["Values"] = Array.Empty<string>() }),
         ["JoinVkLink"] = (typeof(JoinVkLink), new() { ["Contact"] = new VkSocialLink(123, new PrefferedName("durov"), isVerified: true) }),
 #pragma warning disable CS0618
+        ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request", ["PodName"] = "pod", ["Version"] = "2026.9.919" }),
         ["TelegramLink"] = (typeof(TelegramLink), new() { ["UserName"] = "joinrpg" }),
         ["UserLink"] = (typeof(UserLink), new() { ["Model"] = new UserLinkViewModel(new UserIdentification(42), "Вася", ViewMode.Show) }),
 #pragma warning restore CS0618

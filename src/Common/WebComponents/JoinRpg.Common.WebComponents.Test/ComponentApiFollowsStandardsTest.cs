@@ -51,7 +51,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinTextInput",
         "JoinTypedDropdownButton",
         "PrintableBadge",
-        "SupportInfoPanel",
         "TimeZoneSelector",
         "Tooltip",
         "TypedSelector",
@@ -102,9 +101,6 @@ public class ComponentApiFollowsStandardsTest
     private static readonly string[] CsharpRequiredDebt =
     [
         "JoinFormDialog.ChildContent",
-        "SupportInfoPanel.PodName",
-        "SupportInfoPanel.RequestId",
-        "SupportInfoPanel.Version",
         "VersionPanel.Version",
     ];
 
@@ -214,7 +210,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinRpgDatePicker",
         "JoinRpgTimePicker",
         "PrintableBadge",
-        "SupportInfoPanel",
         "TimeZoneSelector",
         "Tooltip",
         "TypedSelector",
@@ -263,6 +258,7 @@ public class ComponentApiFollowsStandardsTest
         ("JoinButton.Style", "второй выпуск после 2026.9.919 (#6543)"),
         ("JoinDialog.DisableSumbit", "второй выпуск после 2026.9.919 (#6544)"),
         ("JoinPanel.Body", "второй выпуск после 2026.9.919 (#6580)"),
+        ("SupportInfoPanel", "второй выпуск после 2026.9.919 (#6585)"),
         ("TelegramLink", "второй выпуск после 2026.9.919 (#6555)"),
         ("UserLink", "второй выпуск после 2026.9.919 (#6566)"),
     ];

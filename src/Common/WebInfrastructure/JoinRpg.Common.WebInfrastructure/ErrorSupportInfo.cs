@@ -5,7 +5,7 @@ namespace JoinRpg.Common.WebInfrastructure;
 
 /// <summary>
 /// Данные для техподдержки на странице ошибки: по ним ищется запрос в логах.
-/// Показывает их компонент SupportInfoPanel из JoinRpg.Common.WebComponents.
+/// Показывает их компонент JoinSupportInfoPanel из JoinRpg.Common.WebComponents.
 /// </summary>
 public record ErrorSupportInfo(
     string? ActivityId,

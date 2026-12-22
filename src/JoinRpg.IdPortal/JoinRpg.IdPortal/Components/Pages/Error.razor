@@ -18,13 +18,13 @@ else
 
 @if (info is not null)
 {
-    <SupportInfoPanel ActivityId="@info.ActivityId"
-                      RequestId="@info.RequestId"
-                      Path="@info.Path"
-                      Referer="@info.Referer"
-                      PodName="@info.PodName"
-                      Version="@info.Version.Version"
-                      CommitSha="@info.Version.CommitSha" />
+    <JoinSupportInfoPanel ActivityId="@info.ActivityId"
+                          RequestId="@info.RequestId"
+                          Path="@info.Path"
+                          Referer="@info.Referer"
+                          PodName="@info.PodName"
+                          Version="@info.Version.Version"
+                          CommitSha="@info.Version.CommitSha" />
 }
 
 @code {
