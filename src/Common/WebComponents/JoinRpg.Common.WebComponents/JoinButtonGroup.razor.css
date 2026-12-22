@@ -16,8 +16,9 @@
  * position: relative — от группы выпадает меню JoinDropdownButton в режиме Split.
  * flex-wrap: wrap и max-width — длинная группа переносится, а не растягивает страницу (#5740).
  * Где случился перенос, CSS не знает: на стыке строк скругления остаются срезанными, поэтому
- * строки разведены row-gap, чтобы рамки соседних строк не слипались. Первый сегмент новой строки
- * тоже получает margin-left: -1px и выступает за левый край группы на 1px.
+ * строки разведены row-gap, чтобы рамки соседних строк не слипались. Чтобы первый сегмент новой
+ * строки не выступал за левый край группы, margin-left: -1px получают все сегменты, включая первый,
+ * а группа возвращает этот пиксель своим padding-left (ниже) — так все строки начинаются ровно.
  * Меню JoinDropdownButton в режиме Split выпадает от всей группы — поэтому Split кладут в отдельную
  * группу из двух кнопок, которая не переносится.
  */
@@ -26,6 +27,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     row-gap: 4px;
+    box-sizing: border-box;
     max-width: 100%;
     align-items: center;
     vertical-align: middle;
@@ -40,9 +42,11 @@
     flex-wrap: nowrap;
 }
 
+/* Вертикальная группа — склеенная колонка: зазор row-gap здесь разделил бы кнопки */
 .join-button-group--vertical {
     flex-direction: column;
     flex-wrap: nowrap;
+    row-gap: 0;
     align-items: stretch;
 }
 
@@ -66,8 +70,16 @@
     z-index: 2;
 }
 
-/* Горизонтальная группа: соседние сегменты делят рамку, скругления только по краям */
-.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog):not(:nth-child(1 of :not(dialog))) {
+/*
+ * Горизонтальная группа: соседние сегменты делят рамку, скругления только по краям.
+ * margin-left: -1px у каждого сегмента, а не только у непервого: первый сегмент перенесённой
+ * строки иначе выступал бы за левый край на 1px. Этот пиксель группа возвращает padding-left.
+ */
+.join-button-group:not(.join-button-group--vertical) {
+    padding-left: 1px;
+}
+
+.join-button-group:not(.join-button-group--vertical) ::deep > :not(dialog) {
     margin-left: -1px;
 }
 
