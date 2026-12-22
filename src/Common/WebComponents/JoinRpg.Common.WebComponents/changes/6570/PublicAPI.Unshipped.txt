@@ -1,0 +1,4 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinFormDialog<TViewModel>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinFormDialog<TViewModel>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinFormDialog<TViewModel>.Dispose() -> void

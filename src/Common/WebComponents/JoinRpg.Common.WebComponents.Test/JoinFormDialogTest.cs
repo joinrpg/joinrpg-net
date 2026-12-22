@@ -1,8 +1,15 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
+/// <summary>
+/// Контракт <see cref="JoinFormDialog{TViewModel}"/>: кнопка отправки следует валидности модели, результат
+/// <see cref="JoinFormDialog{TViewModel}.ShowModalAsync"/>, отписка от <see cref="EditContext"/>, прочие атрибуты
+/// и поведение до загрузки WebAssembly.
+/// </summary>
 public class JoinFormDialogTest
 {
     private class FormModel
@@ -11,12 +18,12 @@ public class JoinFormDialogTest
         public string Value { get; set; } = "";
     }
 
-    private static BunitContext NewContext()
+    private static BunitContext NewContext(bool interactive = true)
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         // JoinEditForm внутри диалога гейтит содержимое до интерактивности: без WASM тесты видели бы заглушку.
-        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
+        ctx.SetRendererInfo(new RendererInfo(interactive ? "WebAssembly" : "Static", isInteractive: interactive));
         return ctx;
     }
 
@@ -32,7 +39,7 @@ public class JoinFormDialogTest
 
     /// <summary>
     /// Кнопка отправки следует атрибутам валидации модели и пересчитывается при каждой перерисовке
-    /// родителя: поля вроде JoinRpgDatePicker не сообщают EditContext об изменениях.
+    /// родителя: поле без ValueExpression и правка модели кодом не сообщают EditContext об изменениях.
     /// </summary>
     [Fact]
     public void SubmitButton_FollowsModelValidity()
@@ -130,5 +137,120 @@ public class JoinFormDialogTest
                 .Add(x => x.ValueExpression, () => model.Value)));
 
         cut.Find("input").GetAttribute("name").ShouldBe("Test.Value");
+    }
+
+    [Fact]
+    public async Task Cancel_ReturnsNull()
+    {
+        using var ctx = NewContext();
+        var cut = RenderDialog(ctx, new FormModel { Value = "заполнено" });
+
+        var shown = cut.InvokeAsync(() => cut.Instance.ShowModalAsync());
+        await cut.FindAll(".join-dialog__footer button").Single(b => b.TextContent.Contains("Отменить"))
+            .ClickAsync(new MouseEventArgs());
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+
+        (await shown).ShouldBeNull();
+    }
+
+    /// <summary>Esc и крестик закрывают окно без кнопки — это тоже отмена.</summary>
+    [Fact]
+    public async Task ClosedWithoutButton_ReturnsNull()
+    {
+        using var ctx = NewContext();
+        var cut = RenderDialog(ctx, new FormModel { Value = "заполнено" });
+
+        var shown = cut.InvokeAsync(() => cut.Instance.ShowModalAsync());
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+
+        (await shown).ShouldBeNull();
+    }
+
+    /// <summary>
+    /// <see cref="EditContext"/> держат дочерние компоненты формы; без отписки удалённое окно оставалось
+    /// подписанным на <see cref="EditContext.OnFieldChanged"/> (стандарт 13).
+    /// </summary>
+    [Fact]
+    public async Task Dispose_UnsubscribesFromEditContext()
+    {
+        using var ctx = NewContext();
+        EditContextProbe.Seen.Clear();
+        RenderFragment content = builder =>
+        {
+            builder.OpenComponent<EditContextProbe>(0);
+            builder.CloseComponent();
+        };
+        _ = ctx.Render<JoinFormDialog<FormModel>>(p => p
+            .Add(x => x.Model, new FormModel())
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.SubmitButtonPreset, ButtonPreset.Save)
+            .Add(x => x.ChildContent, content));
+        var editContext = EditContextProbe.Seen.ShouldHaveSingleItem().ShouldNotBeNull();
+        // На EditContext подписан и DataAnnotationsValidator — считаем только подписки самого окна
+        DialogSubscribers(editContext).ShouldBe(1);
+
+        await ctx.DisposeComponentsAsync();
+
+        DialogSubscribers(editContext).ShouldBe(0);
+    }
+
+    private static int DialogSubscribers(EditContext editContext)
+    {
+        // Подписчиков события снаружи не видно — смотрим поле, в котором компилятор хранит делегат события.
+        var field = typeof(EditContext).GetField(nameof(EditContext.OnFieldChanged), BindingFlags.Instance | BindingFlags.NonPublic);
+        field.ShouldNotBeNull();
+        var subscribers = (field.GetValue(editContext) as Delegate)?.GetInvocationList() ?? [];
+        return subscribers.Count(d => d.Target is JoinFormDialog<FormModel>);
+    }
+
+    /// <summary>
+    /// Атрибуты передаются в компонент JoinDialog, и Razor сопоставил бы ключ с его параметром:
+    /// <c>DisableSubmit="false"</c> молча снял бы блокировку отправки невалидной формы.
+    /// </summary>
+    [Fact]
+    public void AdditionalAttributes_JoinDialogParameter_Throws()
+    {
+        using var ctx = NewContext();
+
+        _ = Should.Throw<InvalidOperationException>(() => ctx.Render<JoinFormDialog<FormModel>>(p => p
+            .Add(x => x.Model, new FormModel())
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.SubmitButtonPreset, ButtonPreset.Save)
+            .Add(x => x.ChildContent, builder => builder.AddMarkupContent(0, "<span>поле</span>"))
+            .AddUnmatched("DisableSubmit", false)));
+    }
+
+    [Fact]
+    public void AdditionalAttributes_GoToDialog_ClassIsAppended()
+    {
+        using var ctx = NewContext();
+        var cut = ctx.Render<JoinFormDialog<FormModel>>(p => p
+            .Add(x => x.Model, new FormModel())
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.SubmitButtonPreset, ButtonPreset.Save)
+            .Add(x => x.ChildContent, builder => builder.AddMarkupContent(0, "<span>поле</span>"))
+            .AddUnmatched("id", "rename-dialog")
+            .AddUnmatched("class", "my-extra"));
+
+        var dialog = cut.Find("dialog");
+        dialog.Id.ShouldBe("rename-dialog");
+        dialog.ClassList.ShouldContain("join-dialog");
+        dialog.ClassList.ShouldContain("join-form-dialog");
+        dialog.ClassList.ShouldContain("my-extra");
+    }
+
+    /// <summary>
+    /// До загрузки WebAssembly поля формы закрыты заглушкой (ввод потерялся бы при загрузке), отправка
+    /// неактивна, а открыть окно из кода нельзя.
+    /// </summary>
+    [Fact]
+    public async Task NonInteractive_FieldsGated_SubmitDisabled_CannotBeShown()
+    {
+        using var ctx = NewContext(interactive: false);
+        var cut = RenderDialog(ctx, new FormModel { Value = "заполнено" });
+
+        cut.Markup.ShouldNotContain("поле");
+        SubmitDisabled(cut).ShouldBeTrue();
+        _ = await Should.ThrowAsync<InvalidOperationException>(() => cut.InvokeAsync(() => cut.Instance.ShowModalAsync()));
     }
 }
