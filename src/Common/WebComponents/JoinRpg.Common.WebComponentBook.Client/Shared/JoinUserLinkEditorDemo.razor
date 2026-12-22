@@ -15,12 +15,28 @@
 <h4>С резолвом, мультивыбор</h4>
 <JoinUserLinkEditor Multiple="true" @bind-Values="@ResolvableMulti" Name="field_2" />
 
+<h4>Без ValuesChanged (остров в MVC-форме: правки компонент держит у себя)</h4>
+<JoinUserLinkEditor Multiple="true" Values="@Unbound" Name="field_3" />
+
+<h4>Disabled="true"</h4>
+<JoinUserLinkEditor Multiple="true" Values="@Multi" Disabled="true" />
+
+<h4>ReadOnly="true"</h4>
+<JoinUserLinkEditor Multiple="true" Values="@Multi" ReadOnly="true" />
+
+<h4>Свой плейсхолдер</h4>
+<JoinUserLinkEditor @bind-Values="@Custom" Placeholder="Ссылка на профиль игрока" />
+
 @code {
-    private List<string> Single { get; set; } = ["123"];
+    private IReadOnlyList<string> Single { get; set; } = ["123"];
 
-    private List<string> Multi { get; set; } = ["123", "vk.com/id456"];
+    private IReadOnlyList<string> Multi { get; set; } = ["123", "vk.com/id456"];
 
-    private List<string> Resolvable { get; set; } = ["123"];
+    private IReadOnlyList<string> Resolvable { get; set; } = ["123"];
 
-    private List<string> ResolvableMulti { get; set; } = ["123", "vk.com/id456"];
+    private IReadOnlyList<string> ResolvableMulti { get; set; } = ["123", "vk.com/id456"];
+
+    private IReadOnlyList<string> Unbound { get; } = ["123"];
+
+    private IReadOnlyList<string> Custom { get; set; } = [];
 }

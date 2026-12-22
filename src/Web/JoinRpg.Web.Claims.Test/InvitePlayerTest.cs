@@ -1,3 +1,4 @@
+using Bunit.TestDoubles;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon;
@@ -57,6 +58,25 @@ public class InvitePlayerTest : BunitContext
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось пригласить игроков: 42 — произошла ошибка"));
         cut.Markup.ShouldNotContain("Bad Gateway");
+    }
+
+    /// <summary>
+    /// Второй игрок сужает список персонажей до шаблонов — выбранный персонаж сбрасывается (#6537).
+    /// Редактор отдаёт новый список, поэтому «было» сравнивается со старым значением модели.
+    /// </summary>
+    [Fact]
+    public async Task SecondPlayerResetsSelectedCharacter()
+    {
+        var cut = Render<InvitePlayer>(parameters => parameters
+            .Add(c => c.ProjectId, ProjectId)
+            .Add(c => c.PreselectedCharacterId, CharacterId)
+            .Add(c => c.PreselectedUserLink, "42"));
+        var editor = cut.FindComponent<Stub<JoinUserLinkEditor>>();
+
+        await cut.InvokeAsync(() => editor.Instance.Parameters.Get(e => e.ValuesChanged).InvokeAsync(["42", "43"]));
+
+        cut.FindComponent<Stub<SingleCharacterSelector>>().Instance.Parameters
+            .Get(s => s.SelectedCharacterId).ShouldBeNull();
     }
 
     private sealed class FakeClient : IInvitePlayerClient

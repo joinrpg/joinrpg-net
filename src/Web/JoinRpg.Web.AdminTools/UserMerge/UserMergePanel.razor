@@ -99,8 +99,8 @@
 </JoinPanel>
 
 @code {
-    private List<string> primaryLinks = [];
-    private List<string> secondaryLinks = [];
+    private IReadOnlyList<string> primaryLinks = [];
+    private IReadOnlyList<string> secondaryLinks = [];
     private UserMergePreviewViewModel? preview;
     private UserLinkViewModel? mergedInto;
     private string? errorMessage;
