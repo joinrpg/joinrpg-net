@@ -22,7 +22,6 @@ public class ComponentTextsAndCoverageTest
         "JoinAvatar",
         "JoinMenuHeader",
         "Tooltip",
-        "VersionPanel",
     ];
 
     /// <summary>Публичные компоненты без демо в ComponentBook (стандарт 25).</summary>
@@ -91,7 +90,7 @@ public class ComponentTextsAndCoverageTest
     [
         "JoinEventTime.razor", // Относительное время («вчера», «5 минут назад») — это и есть вывод компонента.
         "JoinSupportInfoPanel.razor", // Подписи данных для техподдержки — фиксированный формат.
-        "VersionPanel.razor", // Подписи «Версия» и «Коммит» — фиксированный формат.
+        "JoinVersionPanel.razor", // Подписи «Версия» и «Коммит» — фиксированный формат.
     ];
 
     private static readonly string RepositoryRoot = RepositoryLocator.FindRoot();
