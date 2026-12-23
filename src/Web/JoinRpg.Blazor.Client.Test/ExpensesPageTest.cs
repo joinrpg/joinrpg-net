@@ -566,9 +566,6 @@ public class ExpensesPageTest : BunitContext
         public Task<IReadOnlyList<BudgetItemViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
             => WithOptionalYield(AsyncLoad, () => (IReadOnlyList<BudgetItemViewModel>)(MyExpenses ?? Expenses));
 
-        public Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
-            => WithOptionalYield(AsyncLoad, () => (IReadOnlyCollection<BudgetCategoryInfo>)[]);
-
         public Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)
             => WithOptionalYield(AsyncLoad, () => (IReadOnlyCollection<string>)[]);
 

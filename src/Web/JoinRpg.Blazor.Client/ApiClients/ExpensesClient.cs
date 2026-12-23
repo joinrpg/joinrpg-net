@@ -16,10 +16,6 @@ public class ExpensesClient(HttpClient httpClient, CsrfTokenProvider csrfTokenPr
                 : $"webapi/{projectId.Value}/expenses/my?masterId={masterId.Value}"))
             .ReadFromJsonOrThrowProblem<IReadOnlyList<BudgetItemViewModel>>();
 
-    public async Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
-        => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expense-categories"))
-            .ReadFromJsonOrThrowProblem<IReadOnlyCollection<BudgetCategoryInfo>>();
-
     public async Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)
         => await (await httpClient.GetAsync($"webapi/{projectId.Value}/expenses/categorypathsuggestions"))
             .ReadFromJsonOrThrowProblem<IReadOnlyCollection<string>>();

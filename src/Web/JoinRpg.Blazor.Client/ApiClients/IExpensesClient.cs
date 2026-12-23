@@ -15,8 +15,6 @@ public interface IExpensesClient
     /// <summary>Расходы мастера <paramref name="masterId"/> (мастера страницы «Мои деньги»); без него — текущего пользователя.</summary>
     Task<IReadOnlyList<BudgetItemViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null);
 
-    Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId);
-
     /// <summary>Полные пути категорий для подсказок поля «Категория»: категории с не отклонёнными расходами и их предки.</summary>
     Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId);
 

@@ -112,9 +112,6 @@ public class MyExpensesLoaderTest : BunitContext
         public Task<IReadOnlyList<BudgetItemViewModel>> GetExpenses(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
-        public Task<IReadOnlyCollection<BudgetCategoryInfo>> GetCategories(ProjectIdentification projectId)
-            => throw new NotSupportedException();
-
         public Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)
             => throw new NotSupportedException();
 
