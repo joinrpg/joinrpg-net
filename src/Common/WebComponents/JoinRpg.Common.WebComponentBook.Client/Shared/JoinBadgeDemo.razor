@@ -1,18 +1,16 @@
 <h3>JoinBadge</h3>
 
 <h4>Вариации и размеры</h4>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Вариация</th>
-            @foreach (var size in sizes)
-            {
-                <th>@size</th>
-            }
-            <th>Без размера</th>
-        </tr>
-    </thead>
-    <tbody>
+<JoinTable>
+    <TableHeader>
+        <th>Вариация</th>
+        @foreach (var size in sizes)
+        {
+            <th>@size</th>
+        }
+        <th>Без размера</th>
+    </TableHeader>
+    <TableBody>
         @foreach (var variation in variations)
         {
             <tr>
@@ -24,8 +22,8 @@
                 <td><JoinBadge Label="бейдж" Variation="@variation" Title="Подсказка бейджа" /></td>
             </tr>
         }
-    </tbody>
-</table>
+    </TableBody>
+</JoinTable>
 
 <h4>Другое содержимое</h4>
 <p>

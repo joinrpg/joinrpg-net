@@ -1,17 +1,15 @@
 <h3>JoinButton</h3>
 
 <h4>Стили и размеры</h4>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Стиль</th>
-            @foreach (var size in sizes)
-            {
-                <th>@size</th>
-            }
-        </tr>
-    </thead>
-    <tbody>
+<JoinTable>
+    <TableHeader>
+        <th>Стиль</th>
+        @foreach (var size in sizes)
+        {
+            <th>@size</th>
+        }
+    </TableHeader>
+    <TableBody>
         @foreach (var style in styles)
         {
             <tr>
@@ -22,18 +20,16 @@
                 }
             </tr>
         }
-    </tbody>
-</table>
+    </TableBody>
+</JoinTable>
 
 <h4>Одиночные кнопки</h4>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Вариант</th>
-            <th>Кнопка</th>
-        </tr>
-    </thead>
-    <tbody>
+<JoinTable>
+    <TableHeader>
+        <th>Вариант</th>
+        <th>Кнопка</th>
+    </TableHeader>
+    <TableBody>
         <tr>
             <td>Обычная</td>
             <td><JoinButton Label="Обычная" OnClick="ExitProgress" /></td>
@@ -111,8 +107,8 @@
                 <JoinButton Preset="ButtonPreset.Add" OnClick="ExitProgress" />
             </td>
         </tr>
-    </tbody>
-</table>
+    </TableBody>
+</JoinTable>
 
 @code {
     private static readonly VariationStyleEnum[] styles =

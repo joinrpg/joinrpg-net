@@ -2,14 +2,12 @@
 
 <h3>JoinIcon</h3>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Тип иконки</th>
-            <th>Иконка</th>
-        </tr>
-    </thead>
-    <tbody>
+<JoinTable>
+    <TableHeader>
+        <th>Тип иконки</th>
+        <th>Иконка</th>
+    </TableHeader>
+    <TableBody>
         @foreach (var iconType in Enum.GetValues<JoinIconType>())
         {
             <tr>
@@ -17,8 +15,8 @@
                 <td><JoinIcon Icon="@iconType" /></td>
             </tr>
         }
-    </tbody>
-</table>
+    </TableBody>
+</JoinTable>
 
 <h4>Размеры</h4>
 <p>

@@ -6,7 +6,7 @@
     {
         <text>
             <JoinTooltip Title="@($"Подсказка: {placement}")" Placement="@placement">
-                <span class="btn btn-default">@placement</span>
+                <span class="demo-tooltip-target">@placement</span>
             </JoinTooltip>&nbsp;
         </text>
     }
@@ -19,7 +19,7 @@
 </p>
 <div style="width: 220px; height: 90px; overflow: hidden; border: 1px solid silver; padding: 0.5em">
     <JoinTooltip Title="Длинная подсказка, которая заметно шире и выше блока с overflow: hidden, в котором лежит цель">
-        <span class="btn btn-default">Цель в тесном блоке</span>
+        <span class="demo-tooltip-target">Цель в тесном блоке</span>
     </JoinTooltip>
 </div>
 
@@ -43,7 +43,7 @@
             <b>Можно</b> и <i>разметку</i>
         </TitleContent>
         <ChildContent>
-            <span class="btn btn-default">TitleContent</span>
+            <span class="demo-tooltip-target">TitleContent</span>
         </ChildContent>
     </JoinTooltip>
 </p>

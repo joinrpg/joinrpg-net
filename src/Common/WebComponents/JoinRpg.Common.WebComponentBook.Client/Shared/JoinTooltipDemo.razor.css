@@ -1,0 +1,15 @@
+/*
+ * Цель подсказки в демо — рамка вокруг текста, чтобы было видно, куда наводить.
+ * Своё оформление на палитре пакета, а не класс .btn: демо должно выглядеть одинаково
+ * и с Bootstrap, и без него. Это не кнопка — фокусируемой цель делает скрипт подсказки.
+ */
+.demo-tooltip-target {
+    display: inline-block;
+    padding: 6px 12px;
+    line-height: 1.42857143;
+    color: var(--join-variation-default-color);
+    background-color: var(--join-variation-default-bg);
+    border: 1px solid var(--join-variation-default-border);
+    border-radius: 4px;
+    cursor: default;
+}
