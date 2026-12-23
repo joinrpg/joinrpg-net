@@ -95,7 +95,21 @@
 
     private string? InputName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
 
-    private string CssClass => AttributeClass.Merge("join-input join-time-picker", AdditionalAttributes);
+    // Поле с секундами шире: в ширину для HH:mm значение HH:mm:ss не помещается
+    private string CssClass => AttributeClass.Merge(
+        ShowsSeconds ? "join-input join-time-picker join-time-picker--seconds" : "join-input join-time-picker",
+        AdditionalAttributes);
+
+    // Браузер показывает секунды, если их требует шаг (step не кратен минуте) или они есть в значении.
+    // Шаг меньше секунды (миллисекунды) компонент не поддерживает: ни Format, ни разбор их не знают.
+    private bool ShowsSeconds => Value is { Second: not 0 } || StepHasSeconds(AdditionalAttributes);
+
+    private static bool StepHasSeconds(IReadOnlyDictionary<string, object>? attributes)
+        => attributes?.TryGetValue("step", out var step) == true
+            && decimal.TryParse(Convert.ToString(step, System.Globalization.CultureInfo.InvariantCulture),
+                System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var seconds)
+            && seconds > 0
+            && seconds % 60 != 0;
 
     /// <inheritdoc />
     protected override void OnParametersSet()
