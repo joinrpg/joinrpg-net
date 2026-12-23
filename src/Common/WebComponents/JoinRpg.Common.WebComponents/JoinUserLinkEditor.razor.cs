@@ -88,6 +88,14 @@ public partial class JoinUserLinkEditor
     public bool ReadOnly { get; set; }
 
     /// <summary>
+    /// Обязательное поле: первая строка выводит <c>aria-required</c> для экранного диктора. Без параметра поле
+    /// обязательно, если на свойстве из <see cref="ValuesExpression"/> стоит <c>[Required]</c>.
+    /// Клиентской валидации (<c>data-val-*</c>) нет: компонент интерактивный.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
     /// Прочие атрибуты — на корневой элемент; переданный <c>class</c> дописывается к собственному.
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
@@ -101,6 +109,7 @@ public partial class JoinUserLinkEditor
     private InputNameScope? NameScope { get; set; }
 
     private FieldIdentifier fieldIdentifier;
+    private FieldRequirement requirement;
 
     /// <param name="IsTransient">Сбой, а не ответ: такой результат не запоминаем и при следующей правке строки спрашиваем снова.</param>
     private sealed record ResolveState(UserLinkViewModel? User, string? Error, bool IsTransient = false);
@@ -156,6 +165,7 @@ public partial class JoinUserLinkEditor
         {
             fieldIdentifier = FieldIdentifier.Create(ValuesExpression);
         }
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValuesExpression);
 
         // Резолвим только новое значение снаружи: на каждой перерисовке родителя строки со сбоем
         // уходили бы в запрос заново. Свои правки резолвит OnRowChangedAsync.

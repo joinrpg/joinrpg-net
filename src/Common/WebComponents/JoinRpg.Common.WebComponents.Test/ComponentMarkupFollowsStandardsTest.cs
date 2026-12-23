@@ -26,25 +26,9 @@ public class ComponentMarkupFollowsStandardsTest
 
     private static readonly Exemption[] NoBootstrapClassesExemptions = [];
 
-    private static readonly Exemption[] NoBareElementSelectorsExemptions =
-    [
-        new("JoinDatePicker.razor.css", "#6541"), // Переименован в #6568; оформление полей ввода — общее для семейства.
-        new("JoinInputNumber.razor.css", "#6541"),
-        new("JoinPasswordInput.razor.css", "#6541"),
-        new("JoinTextArea.razor.css", "#6572"),
-        new("JoinTextInput.razor.css", "#6541"),
-        new("JoinTimePicker.razor.css", "#6541"), // Переименован в #6568; оформление полей ввода — общее для семейства.
-    ];
+    private static readonly Exemption[] NoBareElementSelectorsExemptions = [];
 
-    private static readonly Exemption[] NoLiteralColorsExemptions =
-    [
-        new("JoinDatePicker.razor.css", "#6541"), // Переименован в #6568; оформление полей ввода — общее для семейства.
-        new("JoinInputNumber.razor.css", "#6541"),
-        new("JoinPasswordInput.razor.css", "#6541"),
-        new("JoinTextArea.razor.css", "#6572"),
-        new("JoinTextInput.razor.css", "#6541"),
-        new("JoinTimePicker.razor.css", "#6541"), // Переименован в #6568; оформление полей ввода — общее для семейства.
-    ];
+    private static readonly Exemption[] NoLiteralColorsExemptions = [];
 
     private static readonly Exemption[] NoStaticInlineStylesExemptions =
     [

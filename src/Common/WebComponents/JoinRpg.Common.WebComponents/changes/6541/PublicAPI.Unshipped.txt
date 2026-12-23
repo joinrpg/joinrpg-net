@@ -1,0 +1,70 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinMarkdownTextArea.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinPasswordInput.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinTextArea.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinTextInput.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinCheckbox.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinCheckbox.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinCheckbox.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinCheckbox.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinCheckbox.Required.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinDatePicker.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.ReadOnly.get -> bool
+JoinRpg.Common.WebComponents.JoinDatePicker.ReadOnly.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinDatePicker.Required.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinDatePicker.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Required.set -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Required.set -> void
+JoinRpg.Common.WebComponents.JoinEnumTypedSelector<TValue>.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinEnumTypedSelector<TValue>.Required.set -> void
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.ReadOnly.get -> bool
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.ReadOnly.set -> void
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.Required.set -> void
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.Required.set -> void
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinMarkdownTextArea.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPasswordInput.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinPasswordInput.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTextArea.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTextArea.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTextArea.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTextArea.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinTextArea.Required.set -> void
+JoinRpg.Common.WebComponents.JoinTextArea.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinTextArea.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinTextInput.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTextInput.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTextInput.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTextInput.ReadOnly.get -> bool
+JoinRpg.Common.WebComponents.JoinTextInput.ReadOnly.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTimePicker.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.ReadOnly.get -> bool
+JoinRpg.Common.WebComponents.JoinTimePicker.ReadOnly.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinTimePicker.Required.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.RequiredMessage.get -> string!
+JoinRpg.Common.WebComponents.JoinTimePicker.RequiredMessage.set -> void
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinTimeZoneSelector.Required.set -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Required.set -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Required.get -> bool
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Required.set -> void

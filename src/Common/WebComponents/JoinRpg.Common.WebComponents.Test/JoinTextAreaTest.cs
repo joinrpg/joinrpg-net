@@ -134,7 +134,7 @@ public class JoinTextAreaTest
             .Add(x => x.Value, ""));
 
         var textarea = cut.Find("textarea");
-        textarea.HasAttribute("class").ShouldBeFalse();
+        textarea.ClassList.ShouldBe(["join-input", "join-text-area__control"], ignoreOrder: true);
         textarea.HasAttribute("style").ShouldBeFalse();
     }
 

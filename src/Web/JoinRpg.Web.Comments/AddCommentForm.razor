@@ -19,7 +19,7 @@
 
     <JoinFormRow Label="Текст комментария" FieldName="CommentText">
         @* Имя поля — из выражения: CommentText. *@
-        <JoinMarkdownTextArea Value="" ValueExpression="() => CommentText" required="@true" />
+        <JoinMarkdownTextArea Value="" ValueExpression="() => CommentText" Required="true" />
     </JoinFormRow>
 
     @if (Discussion.HasMasterAccess)
@@ -30,7 +30,7 @@
                и текст потеряется (ADR026 §3) — поэтому галочка отмечена и не снимается.
                Отключённый чекбокс не постится, значение несёт его скрытое поле. *@
             <JoinFormRow Label="Только другим мастерам" FieldName="HideFromUser" Description="Ответ на скрытый от игрока комментарий тоже скрыт">
-                <JoinCheckbox Value="true" ValueExpression="() => HideFromUser" disabled="@true" />
+                <JoinCheckbox Value="true" ValueExpression="() => HideFromUser" Disabled="true" />
             </JoinFormRow>
         }
         else

@@ -72,6 +72,14 @@ public partial class JoinEnumRadioGroup<TValue> where TValue : struct, Enum
     public bool Disabled { get; set; }
 
     /// <summary>
+    /// Обязательный выбор: выводит <c>aria-required</c> на группу (<c>role="radiogroup"</c>) для экранного диктора.
+    /// Без параметра выбор обязателен, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
+    /// Клиентской валидации (<c>data-val-*</c>) нет: какой-то вариант enum выбран всегда.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
     /// Прочие атрибуты корня группы (у группы нет одного нативного контрола). Переданный <c>class</c>
     /// дописывается к <c>join-enum-radio-group</c>.
     /// </summary>
@@ -83,6 +91,7 @@ public partial class JoinEnumRadioGroup<TValue> where TValue : struct, Enum
 
     private FieldIdentifier fieldIdentifier;
     private string? labelId;
+    private FieldRequirement requirement;
 
     private string EffectiveName
         => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression) ?? GeneratedName;
@@ -102,6 +111,7 @@ public partial class JoinEnumRadioGroup<TValue> where TValue : struct, Enum
         // Пересоздаём при каждом вызове — модель формы может быть заменена.
         fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
         labelId = LabelTarget?.ClaimLabelledBy(this);
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
     }
 
     private async Task UpdateSelected(ChangeEventArgs eventArgs)

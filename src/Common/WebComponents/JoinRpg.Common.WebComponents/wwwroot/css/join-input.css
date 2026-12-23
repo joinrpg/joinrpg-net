@@ -1,0 +1,62 @@
+/*
+ * Поле ввода пакета (блок join-input): нативный контрол JoinTextInput, JoinPasswordInput,
+ * JoinInputNumber, JoinTextArea (и JoinMarkdownTextArea), JoinDatePicker, JoinTimePicker.
+ * Не scoped CSS одного компонента, а общий файл пакета, чтобы поля не копировали эти правила
+ * (стандарт 6 в STANDARDS.md); в scoped CSS компонента — только его отличия.
+ *
+ * Значения перенесены из Bootstrap 3.4.0 (.form-control, .form-control[disabled],
+ * .form-control[readonly]), чтобы поле в островах выглядело так же, как ручные form-control
+ * в cshtml, — но без опоры на классы Bootstrap. Цвета — из палитры пакета (css/variations.css,
+ * переменные --join-input-*).
+ *
+ * Свойства, которые Bootstrap задаёт глобально (box-sizing, наследование шрифта полем,
+ * сброс background-image), заданы здесь явно: поле должно выглядеть одинаково и без Bootstrap.
+ * Стрелки спиннера type=number намеренно не трогаем — Bootstrap 3 их не убирал.
+ */
+.join-input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.43;
+    font-family: inherit;
+    color: var(--join-input-color);
+    background: var(--join-input-bg);
+    background-image: none;
+    border: 1px solid var(--join-input-border);
+    border-radius: 4px;
+    box-shadow: var(--join-input-shadow);
+}
+
+.join-input:focus {
+    border-color: var(--join-input-focus-border);
+    outline: 0;
+    box-shadow: var(--join-input-shadow), var(--join-input-focus-shadow);
+}
+
+/* Неактивное поле (параметр Disabled или <fieldset disabled>) и поле только для чтения (ReadOnly). */
+.join-input:disabled,
+.join-input[readonly] {
+    background-color: var(--join-input-disabled-bg);
+    opacity: 1;
+}
+
+.join-input:disabled {
+    cursor: not-allowed;
+}
+
+/*
+ * Место для сообщения клиентской валидации обязательного поля: unobtrusive-валидация
+ * (подключена в Portal) пишет текст в span[data-valmsg-for], меняя класс field-validation-valid
+ * на field-validation-error. Классы самой валидации — замена Bootstrap 3; оформление
+ * невалидного поля целиком решается отдельно (стандарт 17).
+ */
+.join-input__message.field-validation-valid {
+    display: none;
+}
+
+.join-input__message.field-validation-error {
+    color: var(--join-input-error-color);
+}

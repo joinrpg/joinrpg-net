@@ -72,22 +72,59 @@ public class JoinCheckboxTest
         FirstPostedValue(cut.FindAll("input")).ShouldBe(value);
     }
 
-    // В разметке disabled часто пишут строкой — для Blazor это тоже «отключено».
-    [Theory]
-    [InlineData("disabled", true)]
-    [InlineData("disabled", false)]
-    [InlineData("", true)]
-    [InlineData("", false)]
-    public void DisabledAsString_PostsCurrentValue(string disabled, bool value)
+    [Fact]
+    public void Disabled_RendersDisabledCheckbox()
     {
         using var ctx = new BunitContext();
-        var model = new Model { Flag = value };
-        var cut = ctx.Render<JoinCheckbox>(p => p
-            .Add(x => x.Value, model.Flag)
-            .Add(x => x.ValueExpression, () => model.Flag)
-            .AddUnmatched("disabled", disabled));
+        var cut = Render(ctx, true, disabled: true);
 
-        FirstPostedValue(cut.FindAll("input")).ShouldBe(value);
+        cut.Find("input[type=checkbox]").HasAttribute("disabled").ShouldBeTrue();
+    }
+
+    private sealed class RequiredModel
+    {
+        [BooleanRequired]
+        public bool Agreed { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required]
+        public bool PlainRequired { get; set; }
+    }
+
+    /// <summary>[BooleanRequired] — галочку надо отметить: диктор слышит «обязательно».</summary>
+    [Fact]
+    public void BooleanRequiredOnModel_RendersAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var model = new RequiredModel();
+        var cut = ctx.Render<JoinCheckbox>(p => p
+            .Add(x => x.Value, model.Agreed)
+            .Add(x => x.ValueExpression, () => model.Agreed));
+
+        cut.Find("input[type=checkbox]").GetAttribute("aria-required").ShouldBe("true");
+    }
+
+    /// <summary>Обычный [Required] на bool выполнен всегда — галочка не обязательна.</summary>
+    [Fact]
+    public void PlainRequiredOnBool_NoAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var model = new RequiredModel();
+        var cut = ctx.Render<JoinCheckbox>(p => p
+            .Add(x => x.Value, model.PlainRequired)
+            .Add(x => x.ValueExpression, () => model.PlainRequired));
+
+        cut.Find("input[type=checkbox]").HasAttribute("aria-required").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void RequiredParameter_RendersAriaRequired()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinCheckbox>(p => p
+            .Add(x => x.Value, false)
+            .Add(x => x.Required, true));
+
+        cut.Find("input[type=checkbox]").GetAttribute("aria-required").ShouldBe("true");
     }
 
     [Theory]
@@ -250,7 +287,7 @@ public class JoinCheckboxTest
                 .Add(x => x.ValueChanged, v => onChange?.Invoke(v));
             if (disabled is bool d)
             {
-                _ = p.AddUnmatched("disabled", d);
+                _ = p.Add(x => x.Disabled, d);
             }
         });
     }

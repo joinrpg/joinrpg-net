@@ -56,10 +56,27 @@ public partial class JoinCheckbox
     public string? Name { get; set; }
 
     /// <summary>
-    /// Атрибуты видимого чекбокса. Переданный <c>class</c> дописывается к <c>join-checkbox</c>.
+    /// Неактивная галочка: не переключается, а её текущее значение постится скрытым полем
+    /// (отключённый чекбокс браузер не постит).
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Галочку обязательно отметить: выводит <c>aria-required</c> для экранного диктора. Без параметра галочка
+    /// обязательна, если на свойстве из <see cref="ValueExpression"/> стоит <see cref="BooleanRequiredAttribute"/>
+    /// (обычный <c>[Required]</c> на <see cref="bool"/> выполнен всегда и обязательности не даёт).
+    /// Клиентской валидации нет: jquery.validate.unobtrusive правило <c>required</c> к чекбоксам не применяет.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Атрибуты видимого чекбокса; побеждают собственные (явный <c>aria-required</c> — тоже).
+    /// Переданный <c>class</c> дописывается к <c>join-checkbox</c>.
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     [CascadingParameter]
     private FormRowLabelTarget? LabelTarget { get; set; }
@@ -70,12 +87,11 @@ public partial class JoinCheckbox
 
     private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
 
-    private string CssClass
-        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
-            ? $"join-checkbox {extra}"
-            : "join-checkbox";
+    private string CssClass => AttributeClass.Merge("join-checkbox", AdditionalAttributes);
 
     private FieldIdentifier fieldIdentifier;
+
+    private FieldRequirement requirement;
 
     private bool internalValue;
 
@@ -83,12 +99,6 @@ public partial class JoinCheckbox
     private bool? lastValue;
 
     private string? inputId;
-
-    /// <summary>
-    /// Blazor не выводит атрибут со значением false/null, так что disabled="@false" чекбокс не отключает.
-    /// </summary>
-    private bool IsDisabled
-        => AdditionalAttributes?.TryGetValue("disabled", out var disabled) == true && disabled is not (null or false);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -105,6 +115,8 @@ public partial class JoinCheckbox
             fieldIdentifier = FieldIdentifier.Create(ValueExpression);
         }
         inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
+        // Сообщение не нужно: клиентской валидации у галочки нет.
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
     }
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)

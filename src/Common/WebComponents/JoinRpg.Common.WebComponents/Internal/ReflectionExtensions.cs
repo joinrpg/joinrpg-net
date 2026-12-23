@@ -11,7 +11,7 @@ namespace JoinRpg.Common.WebComponents;
 /// </summary>
 internal static class ReflectionExtensions
 {
-    public static PropertyInfo? AsPropertyAccess<T>(this Expression<Func<T>> expression)
+    public static PropertyInfo? AsPropertyAccess(this LambdaExpression expression)
         => AsPropertyAccess(expression.Body);
 
     private static PropertyInfo? AsPropertyAccess(Expression expression) =>

@@ -208,4 +208,57 @@ public class JoinInputNumberTest
     {
         public int Number { get; set; }
     }
+
+    /// <summary>Модель как у страницы: свойство компонента под [SupplyParameterFromForm].</summary>
+    private FormModel Input { get; } = new();
+
+    private static BunitContext NewContext(bool interactive)
+    {
+        var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: interactive));
+        return ctx;
+    }
+
+    /// <summary>Внутри интерактивной JoinEditForm имя поля получает префикс формы, как у JoinTextInput.</summary>
+    [Fact]
+    public void InEditForm_NameIsPrefixedWithFormName()
+    {
+        using var ctx = NewContext(interactive: true);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "AddItem")
+            .Add(x => x.EditContext, new EditContext(Input))
+            .AddChildContent<JoinInputNumber<int>>(f => f
+                .Add(x => x.Value, Input.Number)
+                .Add(x => x.ValueChanged, _ => { })
+                .Add(x => x.ValueExpression, () => Input.Number)));
+
+        cut.Find("input").GetAttribute("name").ShouldBe("AddItem.Number");
+    }
+
+    /// <summary>В Static-форме имя — путь привязки: без него [SupplyParameterFromForm] поле не свяжет.</summary>
+    [Fact]
+    public void StaticEditForm_NameIsBindingPath()
+    {
+        using var ctx = NewContext(interactive: false);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "login")
+            .Add(x => x.Static, true)
+            .Add(x => x.EditContext, new EditContext(Input))
+            .AddChildContent<JoinInputNumber<int>>(f => f
+                .Add(x => x.Value, Input.Number)
+                .Add(x => x.ValueChanged, _ => { })
+                .Add(x => x.ValueExpression, () => Input.Number)));
+
+        cut.Find("input").GetAttribute("name").ShouldBe("Input.Number");
+    }
+
+    [Fact]
+    public void WithoutNameAndExpression_NoNameAttribute()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinInputNumber<int>>(p => p.Add(x => x.Value, 1));
+
+        cut.Find("input").HasAttribute("name").ShouldBeFalse();
+    }
 }

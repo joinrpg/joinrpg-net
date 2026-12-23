@@ -1,30 +1,10 @@
 /*
- * Собственные стили JoinTextArea. Значения перенесены из Bootstrap 3.4.0 (.form-control),
- * чтобы поле в островах выглядело так же, как ручные form-control в cshtml, — но без опоры
- * на классы Bootstrap (по образцу JoinTextInput.razor.css).
- *
- * Свойства, которые Bootstrap задаёт глобально (box-sizing, наследование шрифта полем,
- * сброс background-image), заданы здесь явно: поле должно выглядеть одинаково и без Bootstrap.
+ * Собственные стили JoinTextArea. Вид самого поля — общий блок join-input (css/join-input.css),
+ * здесь только отличия многострочного поля: высота по содержимому, кнопка копирования и счётчик.
  */
 .join-text-area {
     position: relative; /* Точка отсчёта для кнопки копирования */
     display: block;
-}
-
-textarea {
-    box-sizing: border-box;
-    display: block;
-    width: 100%;
-    padding: 6px 12px;
-    font-size: 14px;
-    line-height: 1.43;
-    font-family: inherit;
-    color: #555;
-    background: #fff;
-    background-image: none;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
 }
 
 /*
@@ -34,25 +14,15 @@ textarea {
  * Браузер без поддержки field-sizing правило пропускает: поле высотой Rows строк, как раньше.
  */
 @supports (field-sizing: content) {
-    textarea {
+    .join-text-area__control {
         field-sizing: content;
         min-height: calc(var(--join-text-area-rows, 4) * 1lh + 14px);
         max-height: 75vh;
     }
 }
 
-textarea:focus {
-    border-color: #66afe9;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
-}
-
-/* Как .form-control[readonly] в Bootstrap 3.4.0. */
-textarea[readonly] {
-    background-color: #eee;
-}
-
 /* Место справа под кнопку копирования, чтобы текст не уходил под неё. */
-.join-text-area--copyable textarea {
+.join-text-area--copyable .join-text-area__control {
     padding-right: 24px;
 }
 

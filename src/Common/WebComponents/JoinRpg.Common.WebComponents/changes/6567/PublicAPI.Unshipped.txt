@@ -17,7 +17,6 @@
 *REMOVED*override JoinRpg.Common.WebComponents.CheckboxInput.OnParametersSet() -> void
 *REMOVED*~override JoinRpg.Common.WebComponents.CheckboxInput.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 JoinRpg.Common.WebComponents.JoinCheckbox
-JoinRpg.Common.WebComponents.JoinCheckbox.AdditionalAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
 JoinRpg.Common.WebComponents.JoinCheckbox.AdditionalAttributes.set -> void
 JoinRpg.Common.WebComponents.JoinCheckbox.JoinCheckbox() -> void
 JoinRpg.Common.WebComponents.JoinCheckbox.Name.get -> string?

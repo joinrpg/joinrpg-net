@@ -66,7 +66,7 @@ public class JoinTimePickerTest
         var cut = ctx.Render<JoinTimePicker>(p => p.Add(x => x.Name, "StartTime"));
 
         var input = cut.Find("input");
-        input.HasAttribute("class").ShouldBeFalse();
+        input.ClassList.ShouldBe(["join-input", "join-time-picker"], ignoreOrder: true);
         input.HasAttribute("style").ShouldBeFalse();
     }
 

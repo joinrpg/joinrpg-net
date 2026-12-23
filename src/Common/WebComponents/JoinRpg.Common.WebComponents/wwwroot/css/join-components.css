@@ -4,10 +4,12 @@
  *   @import url('./variations.css') — общая палитра вариаций (--join-variation-*);
  *   @import url('./join-icons.css') — иконки;
  *   @import url('./join-panel.css') — вид панели, общий для JoinPanel и JoinCollapsePanel;
- *   @import url('./join-button.css') — кнопка пакета (JoinButton, JoinDropdownButton).
+ *   @import url('./join-button.css') — кнопка пакета (JoinButton, JoinDropdownButton);
+ *   @import url('./join-input.css') — поле ввода пакета (JoinTextInput, JoinTextArea, JoinDatePicker…).
  * Хосту нужна только эта одна ссылка — см. README, раздел «Подключение».
  */
 @import url('./variations.css');
 @import url('./join-icons.css');
 @import url('./join-panel.css');
 @import url('./join-button.css');
+@import url('./join-input.css');

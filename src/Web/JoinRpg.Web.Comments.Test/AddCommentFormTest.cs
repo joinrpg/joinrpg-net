@@ -79,7 +79,9 @@ public class AddCommentFormTest : BunitContext
         FieldValue(form, "CommentDiscussionId").ShouldBe("45");
         FieldValue(form, "ParentCommentId").ShouldBe("10");
         var text = form.QuerySelector("textarea[name=CommentText]").ShouldNotBeNull();
-        text.HasAttribute("required").ShouldBeTrue();
+        // Обязательность — клиентской валидацией портала и для диктора, без нативного required (стандарт 16).
+        text.GetAttribute("data-val-required").ShouldNotBeNullOrEmpty();
+        text.GetAttribute("aria-required").ShouldBe("true");
         text.Id.ShouldNotBeNullOrEmpty();
         form.QuerySelector($"label[for='{text.Id}']").ShouldNotBeNull();
         form.QuerySelectorAll("button[type=submit]").ShouldHaveSingleItem();

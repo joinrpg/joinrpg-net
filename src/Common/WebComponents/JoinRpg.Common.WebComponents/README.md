@@ -28,7 +28,9 @@ dotnet add package JoinRpg.Common.WebComponents
    таблицы (`--join-table-*`, без них `JoinTable` и `JoinItemsTable` теряют рамки и подсветку строки),
    вид панелей `JoinPanel` и `JoinCollapsePanel` (`css/join-panel.css`, без него у панелей нет рамки
    и отступов), оформление кнопки (`css/join-button.css`: без него `JoinButton` и кнопка
-   `JoinDropdownButton` не похожи на кнопки) и иконки:
+   `JoinDropdownButton` не похожи на кнопки), оформление полей ввода (`css/join-input.css`: без него
+   `JoinTextInput`, `JoinPasswordInput`, `JoinInputNumber`, `JoinTextArea`, `JoinMarkdownTextArea`,
+   `JoinDatePicker`, `JoinTimePicker` — голые поля браузера) и иконки:
 
    ```html
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />

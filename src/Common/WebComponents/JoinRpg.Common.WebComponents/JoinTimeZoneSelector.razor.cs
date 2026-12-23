@@ -26,6 +26,7 @@ public partial class JoinTimeZoneSelector
     private TimeZoneListItem[] items = [];
     private string[] selectedValues = [];
     private FieldIdentifier fieldIdentifier;
+    private FieldRequirement requirement;
 
     /// <summary>Выбранный пояс — IANA-идентификатор. <c>null</c> или пустая строка — пояс не выбран.</summary>
     [Parameter]
@@ -62,6 +63,13 @@ public partial class JoinTimeZoneSelector
     public bool Disabled { get; set; }
 
     /// <summary>
+    /// Обязательный выбор: <c>aria-required</c> для экранного диктора, см. <see cref="JoinTypedSelector{TKey, TItem}.Required"/>.
+    /// Без параметра выбор обязателен, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
     /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на корень списка, как у
     /// <see cref="JoinTypedSelector{TKey, TItem}.AdditionalAttributes"/>. Переданный <c>class</c> дописывается к собственному.
     /// </summary>
@@ -93,6 +101,7 @@ public partial class JoinTimeZoneSelector
     protected override void OnParametersSet()
     {
         fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
         var value = string.IsNullOrWhiteSpace(Value) ? null : Value;
         items = TimeZoneList.WithSelected(value);
         // Без выбранного значения браузер молча выбрал бы первый пояс списка — показываем пустой пункт.

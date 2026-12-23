@@ -1,13 +1,16 @@
 @*
     Текстовое поле для Markdown: JoinTextArea с подсказкой о разметке под ним,
     как у MVC-шаблона MarkdownString.cshtml. Для обычного текста без разметки — JoinTextArea.
+
+    Режим: гибридный, как у JoinTextArea: без Blazor-рантайма поле постится нативно, в интерактивном
+    острове поверх работают привязка @bind-Value и уведомление EditContext.
 *@
 @using System.Linq.Expressions
 @attribute [RenderCategory(RenderCategory.Hybrid)]
 @* Иначе Blazor склеит текст подсказки со ссылкой и тегами. *@
 @preservewhitespace true
 
-<JoinTextArea Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" Name="@Name" Rows="@Rows" Placeholder="@Placeholder" ReadOnly="@ReadOnly" HasCopyButton="@HasCopyButton" CopyButtonLabel="@CopyButtonLabel" MaxLength="@MaxLength" ShowCounter="@ShowCounter" @attributes="AdditionalAttributes" />
+<JoinTextArea Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" Name="@Name" Rows="@Rows" Placeholder="@Placeholder" ReadOnly="@ReadOnly" Disabled="@Disabled" Required="@Required" RequiredMessage="@RequiredMessage" HasCopyButton="@HasCopyButton" CopyButtonLabel="@CopyButtonLabel" MaxLength="@MaxLength" ShowCounter="@ShowCounter" @attributes="AdditionalAttributes" />
 @if (ShowHint)
 {
     <JoinDescription>@(HintContent ?? DefaultHint)</JoinDescription>
@@ -48,6 +51,21 @@
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Неактивное поле, как <see cref="JoinTextArea.Disabled"/>.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Обязательное поле, как <see cref="JoinTextArea.Required"/>: <c>aria-required</c> и клиентская валидация.
+    /// Без параметра поле обязательно, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Сообщение об ошибке обязательности, как <see cref="JoinTextArea.RequiredMessage"/>.</summary>
+    [Parameter]
+    public string RequiredMessage { get; set; } = "Это поле обязательно к заполнению";
+
     /// <summary>Кнопка копирования текста, как <see cref="JoinTextArea.HasCopyButton"/>.</summary>
     [Parameter]
     public bool HasCopyButton { get; set; }
@@ -72,7 +90,10 @@
     [Parameter]
     public RenderFragment? HintContent { get; set; }
 
-    /// <summary>Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на <c>textarea</c>.</summary>
+    /// <summary>
+    /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на <c>textarea</c>, как
+    /// <see cref="JoinTextArea.AdditionalAttributes"/>; переданный <c>class</c> дописывается к собственному.
+    /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 }

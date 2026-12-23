@@ -116,15 +116,7 @@ public class ComponentAdditionalAttributesClassTest
     /// </summary>
     private static readonly string[] ClassMergeDebt =
     [
-        "JoinDatePicker",
         "JoinEditForm",
-        "JoinInputNumber",
-        "JoinMarkdownTextArea",
-        "JoinPasswordInput",
-        "JoinRpgDatePicker",
-        "JoinTextArea",
-        "JoinTextInput",
-        "JoinTimePicker",
     ];
 
     public static TheoryData<string> CapturingComponents()
