@@ -1,15 +1,20 @@
 @using JoinRpg.Blazor.Client.ApiClients
 @using JoinRpg.Common.PrimitiveTypes
 @using JoinRpg.DomainTypes.Finances
-@using JoinRpg.Web.Finances.Expenses
+@using JoinRpg.DomainTypes.ProjectMetadata
+@using JoinRpg.Web.Finances.BudgetItems
+@using JoinRpg.Web.ProjectCommon.CurrentUser
 @inject IExpensesClient Client
+@inject CurrentUserState CurrentUser
+@inject CurrentProjectAccessState ProjectAccess
 @inject ILogger<ExpensesPage> Logger
 @inject NavigationManager NavigationManager
 @inject IJSRuntime Js
 
 @* Страница «Расходы»: грид всех расходов проекта с действиями в строках и диалог
    создания/правки. Править можно свои расходы (или любые, с правом на деньги),
-   одобрять/отклонять — только с правом на деньги.
+   одобрять/отклонять — только с правом на деньги. Текущий пользователь и право на деньги
+   приходят со страницей (CurrentUserState, CurrentProjectAccessState); свои ли расходы — по ручке «мои».
    Параметр ?create=1 (кнопка «Новый расход» на сводке по деньгам) — диалог создания
    открывается сразу после загрузки страницы. *@
 @if (loadError is not null)
@@ -32,9 +37,9 @@ else
             <JoinButton Href="@($"/webapi/{ProjectId.Value}/expenses/export?export=xlsx")" Preset="ButtonPreset.Download" Label="Скачать Excel" />
         </JoinButtonGroup>
     </p>
-    <ExpenseEditDialog @ref="editDialog" ProjectId="ProjectId" CategorySuggestions="categorySuggestions" @bind-AddAnother="addAnother" />
+    <BudgetItemEditDialog @ref="editDialog" Kind="BudgetItemKind.Expense" ProjectId="ProjectId" CategorySuggestions="categorySuggestions" @bind-AddAnother="addAnother" />
 
-    <ExpensesGrid Expenses="expenses">
+    <BudgetItemsGrid Kind="BudgetItemKind.Expense" Items="expenses">
         <RowActions Context="expense">
             @if (CanEdit(expense) || CanDecide(expense))
             {
@@ -66,19 +71,17 @@ else
                 </JoinButtonGroup>
             }
         </RowActions>
-    </ExpensesGrid>
+    </BudgetItemsGrid>
 }
 
 @code {
     [Parameter, EditorRequired]
     public ProjectIdentification ProjectId { get; set; } = null!;
 
-    private IReadOnlyList<ExpenseViewModel>? expenses;
+    private IReadOnlyList<BudgetItemViewModel>? expenses;
     private HashSet<BudgetItemIdentification>? myExpenseIds;
     private IReadOnlyCollection<string>? categorySuggestions;
-    private UserIdentification? currentUser;
-    private bool canManageMoney;
-    private ExpenseEditDialog editDialog = null!;
+    private BudgetItemEditDialog editDialog = null!;
     private string? loadError;
     private string? actionError;
     private bool addAnother;
@@ -144,49 +147,49 @@ else
     {
         var expensesTask = Client.GetExpenses(ProjectId);
         var myExpensesTask = Client.GetMyExpenses(ProjectId);
-        var accessTask = Client.CanManageMoney(ProjectId);
         var suggestionsTask = Client.GetCategoryPathSuggestions(ProjectId);
-        var currentUserTask = Client.GetCurrentUser(ProjectId);
-        await Task.WhenAll(expensesTask, myExpensesTask, accessTask, suggestionsTask, currentUserTask);
+        await Task.WhenAll(expensesTask, myExpensesTask, suggestionsTask);
         expenses = expensesTask.Result;
-        myExpenseIds = [.. myExpensesTask.Result.Select(expense => expense.ExpenseId)];
-        canManageMoney = accessTask.Result;
+        myExpenseIds = [.. myExpensesTask.Result.Select(expense => expense.BudgetItemId)];
         categorySuggestions = suggestionsTask.Result;
-        currentUser = currentUserTask.Result;
     }
 
-    // Сервис разрешает править также расходы, созданные текущим пользователем, но понёсшие другого
-    // мастера (MasterId ИЛИ CreatedById); остров показывает «Править» только по MasterId — в ExpenseViewModel
-    // нет CreatedById. Осознанное сокращение, а не баг: не «исправлять» молча.
-    private bool CanEdit(ExpenseViewModel expense)
-        => canManageMoney || (myExpenseIds?.Contains(expense.ExpenseId) ?? false);
+    private UserIdentification? CurrentUserId => CurrentUser.User?.UserId;
 
-    private bool CanDecide(ExpenseViewModel expense)
-        => canManageMoney && expense.State == ExpenseStateView.Proposed;
+    private bool CanManageMoney => ProjectAccess.HasMasterAccess(ProjectId, Permission.CanManageMoney);
+
+    // Сервис разрешает править также расходы, созданные текущим пользователем, но понёсшие другого
+    // мастера (MasterId ИЛИ CreatedById); остров показывает «Править» только по MasterId — в BudgetItemViewModel
+    // нет CreatedById. Осознанное сокращение, а не баг: не «исправлять» молча.
+    private bool CanEdit(BudgetItemViewModel expense)
+        => CanManageMoney || (myExpenseIds?.Contains(expense.BudgetItemId) ?? false);
+
+    private bool CanDecide(BudgetItemViewModel expense)
+        => CanManageMoney && expense.State == BudgetItemStateView.Proposed;
 
     // Отклонять одобренное может только мастер с правом на деньги
-    private bool CanDeclineApproved(ExpenseViewModel expense)
-        => canManageMoney && expense.State == ExpenseStateView.Approved;
+    private bool CanDeclineApproved(BudgetItemViewModel expense)
+        => CanManageMoney && expense.State == BudgetItemStateView.Approved;
 
     private async Task StartCreate()
     {
         actionError = null;
         // Мастер по умолчанию — текущий пользователь; дата — последний известный расход
         // (пустой список или расходы без дат — сегодня)
-        var model = new ExpenseEditViewModel
+        var model = new BudgetItemEditViewModel
         {
-            MasterId = currentUser,
-            SpentAt = expenses?.MaxBy(expense => expense.SpentAt)?.SpentAt ?? DateOnly.FromDateTime(DateTime.Today),
+            MasterId = CurrentUserId,
+            OccurredAt = expenses?.MaxBy(expense => expense.OccurredAt)?.OccurredAt ?? DateOnly.FromDateTime(DateTime.Today),
         };
         await EditAsync(model, state: null, isCreate: true);
     }
 
-    private async Task StartEdit(ExpenseViewModel expense, bool fillActualFromPlan = false)
+    private async Task StartEdit(BudgetItemViewModel expense, bool fillActualFromPlan = false)
     {
         actionError = null;
-        var model = new ExpenseEditViewModel
+        var model = new BudgetItemEditViewModel
         {
-            ExpenseId = expense.ExpenseId,
+            BudgetItemId = expense.BudgetItemId,
             Name = expense.Name,
             CategoryPath = expense.CategoryPath,
             MasterId = expense.MasterId,
@@ -195,13 +198,13 @@ else
             // «Потратил» предзаполняет факт из плана; обычная правка сохраняет введённый факт
             ActualQuantity = fillActualFromPlan ? expense.PlannedQuantity : expense.ActualQuantity,
             ActualPrice = fillActualFromPlan ? expense.PlannedPrice : expense.ActualPrice,
-            SpentAt = expense.SpentAt,
+            OccurredAt = expense.OccurredAt,
             Description = expense.Description,
         };
         await EditAsync(model, expense.State, isCreate: false);
     }
 
-    private async Task EditAsync(ExpenseEditViewModel model, ExpenseStateView? state, bool isCreate)
+    private async Task EditAsync(BudgetItemEditViewModel model, BudgetItemStateView? state, bool isCreate)
     {
         while (true)
         {
@@ -221,11 +224,11 @@ else
                 {
                     // Предзаполнение следующего расхода: мастер, категория и дата повторяются,
                     // название/описание/суммы у каждой покупки свои (спека 2026-11-21)
-                    model = new ExpenseEditViewModel
+                    model = new BudgetItemEditViewModel
                     {
                         MasterId = result.MasterId,
                         CategoryPath = result.CategoryPath,
-                        SpentAt = result.SpentAt,
+                        OccurredAt = result.OccurredAt,
                     };
                     continue;
                 }
@@ -240,7 +243,7 @@ else
 
     // Факт ввели, а план пустой — подставляем план из факта. Страховка от потерянного
     // change-события; в живом диалоге то же делает ValueChanged полей факта.
-    private static void FillPlannedFromActual(ExpenseEditViewModel model)
+    private static void FillPlannedFromActual(BudgetItemEditViewModel model)
     {
         if (model.PlannedQuantity is null && model.ActualQuantity is > 0)
         {
@@ -252,12 +255,12 @@ else
         }
     }
 
-    private async Task<bool> Save(ExpenseEditViewModel model)
+    private async Task<bool> Save(BudgetItemEditViewModel model)
     {
         actionError = null;
         try
         {
-            if (model.ExpenseId is { } expenseId)
+            if (model.BudgetItemId is { } expenseId)
             {
                 await Client.EditExpense(expenseId, model);
             }
@@ -283,12 +286,12 @@ else
         }
     }
 
-    private async Task Decide(ButtonClickEventArgs args, ExpenseViewModel expense, Func<BudgetItemIdentification, string?, Task> decision)
+    private async Task Decide(ButtonClickEventArgs args, BudgetItemViewModel expense, Func<BudgetItemIdentification, string?, Task> decision)
     {
         actionError = null;
         try
         {
-            await decision(expense.ExpenseId, null);
+            await decision(expense.BudgetItemId, null);
             await LoadAll();
         }
         catch (ServerProblemException exception)
@@ -298,7 +301,7 @@ else
         }
         catch (Exception exception)
         {
-            Logger.LogError(exception, "Ошибка согласования расхода {ExpenseId}", expense.ExpenseId);
+            Logger.LogError(exception, "Ошибка согласования расхода {BudgetItemId}", expense.BudgetItemId);
             actionError = "Не удалось сохранить решение по расходу. Обновите страницу и попробуйте ещё раз.";
             args.ExitProgressState = true;
         }

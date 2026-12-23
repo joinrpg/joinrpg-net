@@ -1,0 +1,11 @@
+@page "/{projectId:int}/money/incomes"
+@using JoinRpg.Blazor.Client.Incomes
+@model JoinRpg.Portal.Pages.GamePages.IncomesModel
+
+@{
+    ViewData["Title"] = "Доходы";
+}
+
+<h3>@ViewData["Title"]</h3>
+
+@(await Html.RenderComponentAsync<IncomesPage>(RenderMode.WebAssembly, new { Model.ProjectId }))

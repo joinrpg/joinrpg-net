@@ -1,16 +1,16 @@
 using Bunit;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes.Finances;
-using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.BudgetItems;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
 
 namespace JoinRpg.Web.Finances.Test;
 
-public class ExpensesGridTest : BunitContext
+public class BudgetItemsGridTest : BunitContext
 {
-    public ExpensesGridTest()
+    public BudgetItemsGridTest()
         => Services.AddSingleton<IUriLocator<UserLinkViewModel>>(new FakeUserLinkLocator());
 
     [Fact]
@@ -31,12 +31,12 @@ public class ExpensesGridTest : BunitContext
         cut.Markup.ShouldContain("Аренда базы\\Жилые корпуса");
         cut.Markup.ShouldContain("Аренда зала");
         cut.Markup.ShouldContain("Иван Мастеров");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
+        cut.FindAll(".budget-item-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
         cut.Markup.ShouldContain("Ранее планировалось 2 × 1500 ₽ = 3000 ₽");
         cut.Markup.ShouldContain("Потрачен");
         cut.Markup.ShouldContain("Запрошен");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("10 × 100 ₽ = 1000 ₽");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 ₽ = 600 ₽");
+        cut.FindAll(".budget-item-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("10 × 100 ₽ = 1000 ₽");
+        cut.FindAll(".budget-item-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 ₽ = 600 ₽");
         cut.Markup.ShouldContain("15.02.2026");
     }
 
@@ -56,7 +56,7 @@ public class ExpensesGridTest : BunitContext
     {
         var cut = RenderGrid();
 
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 ₽ = 600 ₽");
+        cut.FindAll(".budget-item-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("3 × 200 ₽ = 600 ₽");
         cut.Markup.ShouldNotContain("Ранее планировалось 3 × 200");
     }
 
@@ -65,7 +65,7 @@ public class ExpensesGridTest : BunitContext
     {
         var cut = RenderGrid();
 
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
+        cut.FindAll(".budget-item-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
         cut.Markup.ShouldContain("Ранее планировалось 2 × 1500 ₽ = 3000 ₽");
         // use href символа иконки Info
         cut.Markup.ShouldContain("info-circle");
@@ -77,7 +77,7 @@ public class ExpensesGridTest : BunitContext
         var cut = RenderGrid();
 
         // 3 ячейки (категория, название, стоимость) × 2 отклонённых расхода
-        cut.FindAll(".expense-rejected-strike").Count.ShouldBe(6);
+        cut.FindAll(".budget-item-rejected-strike").Count.ShouldBe(6);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class ExpensesGridTest : BunitContext
     {
         var cut = RenderGrid();
 
-        var struckText = string.Join(" ", cut.FindAll(".expense-rejected-strike").Select(span => span.TextContent));
+        var struckText = string.Join(" ", cut.FindAll(".budget-item-rejected-strike").Select(span => span.TextContent));
         struckText.ShouldContain("Отклонённая аренда");
         struckText.ShouldContain("Отклонённые расходники");
         struckText.ShouldNotContain("Аренда зала");
@@ -105,7 +105,9 @@ public class ExpensesGridTest : BunitContext
     [Fact]
     public void EmptyListShowsPlaceholder()
     {
-        var cut = Render<ExpensesGrid>(p => p.Add(x => x.Expenses, []));
+        var cut = Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Kind, BudgetItemKind.Expense)
+            .Add(x => x.Items, []));
 
         cut.Markup.ShouldContain("Расходов пока нет");
     }
@@ -121,21 +123,21 @@ public class ExpensesGridTest : BunitContext
     [Fact]
     public void ShowMasterFalseHidesMasterColumn()
     {
-        var cut = Render<ExpensesGrid>(p => p
-            .Add(x => x.Expenses, SampleExpenses)
+        var cut = Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Items, SampleExpenses)
             .Add(x => x.ShowMaster, false));
 
         cut.FindAll("th").ShouldNotContain(header => header.TextContent.Trim() == "Мастер");
         cut.Markup.ShouldNotContain("Иван Мастеров");
         cut.Markup.ShouldContain("Аренда зала");
-        cut.FindAll(".expense-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
+        cut.FindAll(".budget-item-cost > span").Select(e => e.TextContent.Trim()).ShouldContain("2 × 1400 ₽ = 2800 ₽");
     }
 
     [Fact]
     public void RowActionsRenderedForEachRow()
     {
-        var cut = Render<ExpensesGrid>(p => p
-            .Add(x => x.Expenses, SampleExpenses)
+        var cut = Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Items, SampleExpenses)
             .Add(x => x.RowActions, expense => builder => builder.AddContent(0, $"править:{expense.Name}")));
 
         cut.Markup.ShouldContain("Действия");
@@ -143,10 +145,86 @@ public class ExpensesGridTest : BunitContext
         cut.Markup.ShouldContain("править:Канцелярия");
     }
 
-    private IRenderedComponent<ExpensesGrid> RenderGrid()
-        => Render<ExpensesGrid>(p => p.Add(x => x.Expenses, SampleExpenses));
+    [Fact]
+    public void IncomeGridShowsIncomeStatusesWithoutApproval()
+    {
+        var cut = Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Kind, BudgetItemKind.Income)
+            .Add(x => x.Items, SampleIncomes));
 
-    private static readonly ExpenseViewModel[] SampleExpenses =
+        var statuses = cut.FindAll("span.join-badge").Select(badge => badge.TextContent.Trim()).ToArray();
+        statuses.ShouldBe(["Получен", "Запланирован", "Удалён"]);
+    }
+
+    [Fact]
+    public void IncomeGridStrikesThroughDeletedIncome()
+    {
+        var cut = Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Kind, BudgetItemKind.Income)
+            .Add(x => x.Items, SampleIncomes));
+
+        var struckText = string.Join(" ", cut.FindAll(".budget-item-rejected-strike").Select(span => span.TextContent));
+        struckText.ShouldContain("Ошибочный грант");
+        struckText.ShouldNotContain("Спонсорский взнос");
+    }
+
+    [Fact]
+    public void EmptyIncomeListShowsIncomePlaceholder()
+    {
+        var cut = Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Kind, BudgetItemKind.Income)
+            .Add(x => x.Items, []));
+
+        cut.Markup.ShouldContain("Доходов пока нет");
+        cut.Markup.ShouldNotContain("Расходов");
+    }
+
+    private IRenderedComponent<BudgetItemsGrid> RenderGrid()
+        => Render<BudgetItemsGrid>(p => p
+            .Add(x => x.Kind, BudgetItemKind.Expense)
+            .Add(x => x.Items, SampleExpenses));
+
+    private static readonly BudgetItemViewModel[] SampleIncomes =
+    [
+        new(
+            new BudgetItemIdentification(new ProjectIdentification(1), 11),
+            "Спонсорский взнос",
+            "Спонсоры\\Магазины",
+            PlannedQuantity: 1,
+            PlannedPrice: 10000,
+            ActualQuantity: 1,
+            ActualPrice: 10000,
+            OccurredAt: new DateOnly(2026, 3, 1),
+            State: BudgetItemStateView.Approved,
+            MasterName: "Иван Мастеров",
+            CreatedByName: "Иван Мастеров"),
+        new(
+            new BudgetItemIdentification(new ProjectIdentification(1), 12),
+            "Продажа мерча",
+            "Мерч",
+            PlannedQuantity: 20,
+            PlannedPrice: 500,
+            ActualQuantity: null,
+            ActualPrice: null,
+            OccurredAt: null,
+            State: BudgetItemStateView.Approved,
+            MasterName: "Иван Мастеров",
+            CreatedByName: "Иван Мастеров"),
+        new(
+            new BudgetItemIdentification(new ProjectIdentification(1), 13),
+            "Ошибочный грант",
+            "Гранты",
+            PlannedQuantity: 1,
+            PlannedPrice: 50000,
+            ActualQuantity: 1,
+            ActualPrice: 50000,
+            OccurredAt: null,
+            State: BudgetItemStateView.Rejected,
+            MasterName: "Иван Мастеров",
+            CreatedByName: "Иван Мастеров"),
+    ];
+
+    private static readonly BudgetItemViewModel[] SampleExpenses =
     [
         new(
             new BudgetItemIdentification(new ProjectIdentification(1), 1),
@@ -156,8 +234,8 @@ public class ExpensesGridTest : BunitContext
             PlannedPrice: 1500,
             ActualQuantity: 2,
             ActualPrice: 1400,
-            SpentAt: new DateOnly(2026, 2, 15),
-            State: ExpenseStateView.Approved,
+            OccurredAt: new DateOnly(2026, 2, 15),
+            State: BudgetItemStateView.Approved,
             MasterName: "Иван Мастеров",
             CreatedByName: "Пётр Создателев",
             MasterId: new UserIdentification(15)),
@@ -169,8 +247,8 @@ public class ExpensesGridTest : BunitContext
             PlannedPrice: 100,
             ActualQuantity: null,
             ActualPrice: null,
-            SpentAt: null,
-            State: ExpenseStateView.Proposed,
+            OccurredAt: null,
+            State: BudgetItemStateView.Proposed,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
@@ -181,8 +259,8 @@ public class ExpensesGridTest : BunitContext
             PlannedPrice: 200,
             ActualQuantity: 3,
             ActualPrice: 200,
-            SpentAt: null,
-            State: ExpenseStateView.Approved,
+            OccurredAt: null,
+            State: BudgetItemStateView.Approved,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
@@ -193,8 +271,8 @@ public class ExpensesGridTest : BunitContext
             PlannedPrice: 5000,
             ActualQuantity: 1,
             ActualPrice: 5200,
-            SpentAt: null,
-            State: ExpenseStateView.Rejected,
+            OccurredAt: null,
+            State: BudgetItemStateView.Rejected,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
         new(
@@ -205,8 +283,8 @@ public class ExpensesGridTest : BunitContext
             PlannedPrice: 80,
             ActualQuantity: null,
             ActualPrice: null,
-            SpentAt: null,
-            State: ExpenseStateView.Rejected,
+            OccurredAt: null,
+            State: BudgetItemStateView.Rejected,
             MasterName: "Иван Мастеров",
             CreatedByName: "Иван Мастеров"),
     ];

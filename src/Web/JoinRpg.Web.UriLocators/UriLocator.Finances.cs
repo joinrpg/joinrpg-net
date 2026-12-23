@@ -2,6 +2,7 @@ using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.Finances;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.Incomes;
 using JoinRpg.Web.Finances.Payments;
 using JoinRpg.Web.ProjectMasterTools.Finance;
 
@@ -9,6 +10,7 @@ namespace JoinRpg.Web.UriLocators;
 
 public sealed partial class UriLocator :
     IExpensesUriLocator,
+    IIncomesUriLocator,
     IClaimPaymentUriLocator,
     IUriLocator<FinanceOperationIdentification>,
     IUriLocator<MoneyTransferIdentification>,
@@ -17,6 +19,8 @@ public sealed partial class UriLocator :
     IUriLocator<BudgetCategoryIdentification>
 {
     Uri IExpensesUriLocator.GetExpensesUri(ProjectIdentification projectId) => ExpensesUri(projectId);
+
+    Uri IIncomesUriLocator.GetIncomesUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/money/incomes");
 
     // Редирект находит обсуждение, где лежит операция, и ведёт к ней.
     Uri IUriLocator<FinanceOperationIdentification>.GetUri(FinanceOperationIdentification target)

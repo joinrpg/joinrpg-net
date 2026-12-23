@@ -1,4 +1,5 @@
 using JoinRpg.Helpers;
+using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.Finances.Expenses;
 using Shouldly;
 using Xunit;
@@ -8,14 +9,14 @@ namespace JoinRpg.Web.Finances.Test;
 public class ExpenseStatusViewTest
 {
     [Theory]
-    [InlineData(ExpenseStateView.Proposed, false, ExpenseStatusView.Requested)]
-    [InlineData(ExpenseStateView.Proposed, true, ExpenseStatusView.SpentUnapproved)]
-    [InlineData(ExpenseStateView.Approved, false, ExpenseStatusView.Planned)]
-    [InlineData(ExpenseStateView.Approved, true, ExpenseStatusView.Spent)]
-    [InlineData(ExpenseStateView.Rejected, false, ExpenseStatusView.Deleted)]
-    [InlineData(ExpenseStateView.Rejected, true, ExpenseStatusView.NotApproved)]
-    public void MapsStateAndFactToStatus(ExpenseStateView state, bool hasActualCost, ExpenseStatusView expected)
-        => state.ToStatus(hasActualCost).ShouldBe(expected);
+    [InlineData(BudgetItemStateView.Proposed, false, ExpenseStatusView.Requested)]
+    [InlineData(BudgetItemStateView.Proposed, true, ExpenseStatusView.SpentUnapproved)]
+    [InlineData(BudgetItemStateView.Approved, false, ExpenseStatusView.Planned)]
+    [InlineData(BudgetItemStateView.Approved, true, ExpenseStatusView.Spent)]
+    [InlineData(BudgetItemStateView.Rejected, false, ExpenseStatusView.Deleted)]
+    [InlineData(BudgetItemStateView.Rejected, true, ExpenseStatusView.NotApproved)]
+    public void MapsStateAndFactToStatus(BudgetItemStateView state, bool hasActualCost, ExpenseStatusView expected)
+        => state.ToExpenseStatus(hasActualCost).ShouldBe(expected);
 
     [Theory]
     [InlineData(ExpenseStatusView.Requested, "Запрошен")]

@@ -5,6 +5,7 @@ using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Portal.Controllers.Money;
 using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.Incomes;
 using JoinRpg.Web.Finances.Payments;
 using JoinRpg.Web.ProjectMasterTools.Finance;
 using static JoinRpg.Portal.Test.UriRouting.LocatorTestIds;
@@ -17,6 +18,13 @@ public partial class UriLocatorRouteTests
     [
         Case<IExpensesUriLocator>(l => l.GetExpensesUri(ProjectId),
             ExpectedEndpoint.PageAt("/GamePages/Expenses"),
+            new { projectId = 1620 }),
+    ];
+
+    private static readonly LocatorCase[] IncomesCases =
+    [
+        Case<IIncomesUriLocator>(l => l.GetIncomesUri(ProjectId),
+            ExpectedEndpoint.PageAt("/GamePages/Incomes"),
             new { projectId = 1620 }),
     ];
 

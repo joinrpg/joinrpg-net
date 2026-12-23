@@ -2,7 +2,7 @@ using Bunit;
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes.Finances;
-using JoinRpg.Web.Finances.Expenses;
+using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.ProjectCommon;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +13,7 @@ using Xunit;
 
 namespace JoinRpg.Web.Finances.Test;
 
-public class ExpenseEditDialogTest : BunitContext
+public class BudgetItemEditDialogTest : BunitContext
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
@@ -23,7 +23,7 @@ public class ExpenseEditDialogTest : BunitContext
         new(new UserIdentification(2), new UserDisplayName("Марья Мастериха", null), null),
     ];
 
-    public ExpenseEditDialogTest()
+    public BudgetItemEditDialogTest()
     {
         Services.AddSingleton<IMasterClient>(new FakeMasterClient(Masters));
         _ = AddBunitPersistentComponentState();
@@ -64,7 +64,7 @@ public class ExpenseEditDialogTest : BunitContext
     public void CreateModeCaptionAndAddButton()
     {
         var cut = RenderDialog();
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new ExpenseEditViewModel(), state: null));
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
 
         cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Новый расход");
         FooterButtons(cut)[0].TextContent.Trim().ShouldBe("Добавить");
@@ -74,16 +74,16 @@ public class ExpenseEditDialogTest : BunitContext
     public void EditModeCaptionSaveButtonAndStateBadge()
     {
         var cut = RenderDialog();
-        var model = new ExpenseEditViewModel
+        var model = new BudgetItemEditViewModel
         {
-            ExpenseId = new BudgetItemIdentification(ProjectId, 42),
+            BudgetItemId = new BudgetItemIdentification(ProjectId, 42),
             Name = "Аренда зала",
             CategoryPath = "Аренда базы",
             MasterId = new UserIdentification(1),
             PlannedQuantity = 1,
             PlannedPrice = 100,
         };
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, ExpenseStateView.Rejected));
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, BudgetItemStateView.Rejected));
 
         cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Редактирование расхода"); FooterButtons(cut)[0].TextContent.Trim().ShouldBe("Сохранить");
         cut.Markup.ShouldContain("Удален");
@@ -93,7 +93,7 @@ public class ExpenseEditDialogTest : BunitContext
     public async Task ActualFillsEmptyPlannedFields()
     {
         var cut = RenderDialog();
-        var model = new ExpenseEditViewModel();
+        var model = new BudgetItemEditViewModel();
         var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, state: null));
 
         FillRequiredTextFields(cut);
@@ -117,7 +117,7 @@ public class ExpenseEditDialogTest : BunitContext
     public async Task ActualDoesNotOverwriteFilledPlan()
     {
         var cut = RenderDialog();
-        var model = new ExpenseEditViewModel { PlannedQuantity = 3, PlannedPrice = 500 };
+        var model = new BudgetItemEditViewModel { PlannedQuantity = 3, PlannedPrice = 500 };
         var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, state: null));
 
         FillRequiredTextFields(cut);
@@ -140,7 +140,7 @@ public class ExpenseEditDialogTest : BunitContext
     public async Task LaterActualChangeDoesNotOverwritePlanFilledFromActual()
     {
         var cut = RenderDialog();
-        var model = new ExpenseEditViewModel();
+        var model = new BudgetItemEditViewModel();
         var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, state: null));
 
         FillRequiredTextFields(cut);
@@ -162,7 +162,7 @@ public class ExpenseEditDialogTest : BunitContext
     public async Task CancelReturnsNull()
     {
         var cut = RenderDialog();
-        var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(new ExpenseEditViewModel(), state: null));
+        var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
 
         FooterButtons(cut)[1].TextContent.Trim().ShouldBe("Отменить");
         await FooterButtons(cut)[1].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
@@ -175,7 +175,7 @@ public class ExpenseEditDialogTest : BunitContext
     public void InvalidFormDisablesSubmit()
     {
         var cut = RenderDialog();
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new ExpenseEditViewModel(), state: null));
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
 
         // Ничего не заполняли: кнопка сабмита выключена
         FooterButtons(cut)[0].HasAttribute("disabled").ShouldBeTrue();
@@ -185,7 +185,7 @@ public class ExpenseEditDialogTest : BunitContext
     public void CreateModeRendersAddAnotherCheckbox()
     {
         var cut = RenderDialog();
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new ExpenseEditViewModel(), state: null));
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
 
         cut.FindAll("dialog input[type=checkbox]").Count.ShouldBe(1);
     }
@@ -194,8 +194,8 @@ public class ExpenseEditDialogTest : BunitContext
     public void EditModeHidesAddAnotherCheckbox()
     {
         var cut = RenderDialog();
-        var model = new ExpenseEditViewModel { ExpenseId = new BudgetItemIdentification(ProjectId, 42) };
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, ExpenseStateView.Proposed));
+        var model = new BudgetItemEditViewModel { BudgetItemId = new BudgetItemIdentification(ProjectId, 42) };
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, BudgetItemStateView.Proposed));
 
         cut.FindAll("dialog input[type=checkbox]").ShouldBeEmpty();
     }
@@ -204,41 +204,96 @@ public class ExpenseEditDialogTest : BunitContext
     public void TogglingCheckboxInvokesAddAnotherChanged()
     {
         bool? captured = null;
-        var cut = Render<ExpenseEditDialog>(p => p
+        var cut = Render<BudgetItemEditDialog>(p => p
             .Add(x => x.ProjectId, ProjectId)
             .Add(x => x.AddAnotherChanged, EventCallback.Factory.Create<bool>(this, v => captured = v)));
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new ExpenseEditViewModel(), state: null));
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
 
         cut.Find("dialog input[type=checkbox]").Change(true);
 
         captured.ShouldBe(true);
     }
 
-    private static IReadOnlyList<AngleSharp.Dom.IElement> FooterButtons(IRenderedComponent<ExpenseEditDialog> cut)
+    [Fact]
+    public void IncomeCreateModeUsesIncomeCaptions()
+    {
+        var cut = RenderDialog(kind: BudgetItemKind.Income);
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
+
+        cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Новый доход");
+        cut.Markup.ShouldContain("Продолжить добавлять доходы");
+        cut.Markup.ShouldContain("Спонсоры\\Магазины");
+        cut.Markup.ShouldNotContain("расход");
+    }
+
+    [Fact]
+    public void IncomeEditModeShowsIncomeStatus()
+    {
+        var cut = RenderDialog(kind: BudgetItemKind.Income);
+        var model = new BudgetItemEditViewModel
+        {
+            BudgetItemId = new BudgetItemIdentification(ProjectId, 42),
+            PlannedQuantity = 1,
+            PlannedPrice = 100,
+            ActualQuantity = 1,
+            ActualPrice = 100,
+        };
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, BudgetItemStateView.Approved));
+
+        cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Редактирование дохода");
+        cut.Find("span.join-badge").TextContent.Trim().ShouldBe("Получен");
+    }
+
+    [Fact]
+    public async Task WithoutMasterChoiceHidesSelectorAndKeepsPresetMaster()
+    {
+        // Мастер без права на деньги создаёт доход только на себя: выбора нет, мастера ставит страница
+        var cut = RenderDialog(kind: BudgetItemKind.Income, canChooseMaster: false);
+        var model = new BudgetItemEditViewModel { MasterId = new UserIdentification(2) };
+        var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, state: null));
+
+        cut.FindAll("details.join-typed-selector").ShouldBeEmpty();
+
+        FillRequiredTextFields(cut);
+        cut.FindAll("input[type=number]")[0].Change("1");
+        cut.FindAll("input[type=number]")[1].Change("5000");
+        await SubmitAsync(cut);
+
+        var saved = await task;
+        saved.ShouldNotBeNull();
+        saved.MasterId.ShouldBe(new UserIdentification(2));
+    }
+
+    private static IReadOnlyList<AngleSharp.Dom.IElement> FooterButtons(IRenderedComponent<BudgetItemEditDialog> cut)
         => cut.FindAll(".join-dialog__footer button");
 
-    private static async Task SubmitAsync(IRenderedComponent<ExpenseEditDialog> cut)
+    private static async Task SubmitAsync(IRenderedComponent<BudgetItemEditDialog> cut)
     {
         await FooterButtons(cut)[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
     }
 
-    private static void FillRequiredTextFields(IRenderedComponent<ExpenseEditDialog> cut)
+    private static void FillRequiredTextFields(IRenderedComponent<BudgetItemEditDialog> cut)
     {
         cut.FindAll("input[type=text]")[0].Change("Аренда зала");
         cut.FindAll("input[type=text]")[1].Change("Аренда базы\\Жилые корпуса");
     }
 
-    private static void SelectMaster(IRenderedComponent<ExpenseEditDialog> cut, string displayName)
+    private static void SelectMaster(IRenderedComponent<BudgetItemEditDialog> cut, string displayName)
     {
         var item = cut.FindAll("details.join-typed-selector .join-typed-selector__item")
             .Single(i => i.QuerySelector(".join-typed-selector__text")!.TextContent.Trim() == displayName);
         item.QuerySelector("input")!.Change(true);
     }
 
-    private IRenderedComponent<ExpenseEditDialog> RenderDialog(IReadOnlyCollection<string>? categorySuggestions = null)
-        => Render<ExpenseEditDialog>(p => p
+    private IRenderedComponent<BudgetItemEditDialog> RenderDialog(
+        IReadOnlyCollection<string>? categorySuggestions = null,
+        BudgetItemKind kind = BudgetItemKind.Expense,
+        bool canChooseMaster = true)
+        => Render<BudgetItemEditDialog>(p => p
+            .Add(x => x.Kind, kind)
             .Add(x => x.ProjectId, ProjectId)
+            .Add(x => x.CanChooseMaster, canChooseMaster)
             .Add(x => x.CategorySuggestions, categorySuggestions));
 
     private sealed class FakeMasterClient(UserInfoHeader[] masters) : IMasterClient

@@ -1,4 +1,3 @@
-using JoinRpg.Blazor.Client.ApiClients;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.DataModel.Mocks;
@@ -10,6 +9,7 @@ using JoinRpg.Portal.Controllers.WebApi;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Services.Export;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.Finances.Expenses;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace JoinRpg.Portal.Test.Controllers;
 
 /// <summary>
-/// Ручки расходов: доменные <see cref="BudgetItemInfo"/> превращаются в <see cref="Web.Finances.Expenses.ExpenseViewModel"/>
+/// Ручки расходов: доменные <see cref="BudgetItemInfo"/> превращаются в <see cref="BudgetItemViewModel"/>
 /// с путём категории и именами мастеров из метаданных проекта, «мои расходы» — по текущему пользователю,
 /// создание склеивает форму с проектом; согласование требует <see cref="Permission.CanManageMoney"/>.
 /// </summary>
@@ -65,12 +65,12 @@ public class ExpensesControllerTest
         repository.RequestedKind.ShouldBe(BudgetItemKind.Expense);
 
         var dto = result.Result.ShouldBeOfType<OkObjectResult>().Value
-            .ShouldBeAssignableTo<IReadOnlyList<ExpenseViewModel>>()!.Single();
-        dto.ExpenseId.ShouldBe(expense.BudgetItemId);
+            .ShouldBeAssignableTo<IReadOnlyList<BudgetItemViewModel>>()!.Single();
+        dto.BudgetItemId.ShouldBe(expense.BudgetItemId);
         dto.Name.ShouldBe("Аренда столов");
         dto.CategoryPath.ShouldBe("Аренда базы\\Инвентарь");
         dto.Description.ShouldBe("**Договор** с базой");
-        dto.State.ShouldBe(ExpenseStateView.Proposed);
+        dto.State.ShouldBe(BudgetItemStateView.Proposed);
         dto.MasterName.ShouldBe("Master");
         dto.CreatedByName.ShouldBe("Мастера Маша");
         dto.PlannedCost.ShouldBe(3000);
@@ -107,14 +107,14 @@ public class ExpensesControllerTest
         var service = new FakeExpenseService();
         var controller = CreateController(service: service);
         var spentAt = new DateOnly(2026, 2, 15);
-        var form = new ExpenseEditViewModel
+        var form = new BudgetItemEditViewModel
         {
             MasterId = MasterId,
             Name = "Аренда столов",
             CategoryPath = "Аренда базы\\Инвентарь",
             PlannedQuantity = 10,
             PlannedPrice = 300,
-            SpentAt = spentAt,
+            OccurredAt = spentAt,
             ActualQuantity = 2,
             ActualPrice = 280,
             Description = "описание",
@@ -177,7 +177,7 @@ public class ExpensesControllerTest
         service.Approved.ShouldBeNull();
     }
 
-    private static ExpenseEditViewModel CreateForm()
+    private static BudgetItemEditViewModel CreateForm()
         => new()
         {
             MasterId = MasterId,
@@ -193,15 +193,15 @@ public class ExpensesControllerTest
         var service = new FakeExpenseService();
         var controller = CreateController(service: service);
         var spentAt = new DateOnly(2026, 3, 1);
-        var form = new ExpenseEditViewModel
+        var form = new BudgetItemEditViewModel
         {
-            ExpenseId = new BudgetItemIdentification(ProjectId, 7),
+            BudgetItemId = new BudgetItemIdentification(ProjectId, 7),
             MasterId = MasterId,
             Name = "Аренда столов",
             CategoryPath = "Аренда базы\\Инвентарь",
             PlannedQuantity = 12,
             PlannedPrice = 350,
-            SpentAt = spentAt,
+            OccurredAt = spentAt,
             ActualQuantity = 3,
             ActualPrice = 340,
             Description = "новое описание",
@@ -277,7 +277,7 @@ public class ExpensesControllerTest
     }
 
     [Fact]
-    public async Task SetActualPassesRequestToService()
+    public async Task SetActualMapsWebDtoToServiceRequest()
     {
         var service = new FakeExpenseService();
         var controller = CreateController(service: service);
@@ -364,31 +364,6 @@ public class ExpensesControllerTest
         var file = result.ShouldBeOfType<FileContentResult>();
         file.FileDownloadName.ShouldEndWith(".xlsx");
         file.FileContents.Length.ShouldBeGreaterThan(0);
-    }
-
-    [Fact]
-    public async Task CanManageMoneyComesFromMasterPermissions()
-    {
-        var mock = new MockedProject();
-        var repository = new FakeProjectMetadataRepository(mock.ProjectInfo);
-        var masterController = CreateController(metadataRepository: repository, currentUserId: new UserIdentification(mock.Master.UserId));
-        var playerController = CreateController(metadataRepository: repository, currentUserId: new UserIdentification(mock.Player.UserId));
-
-        var masterResult = await masterController.CanManageMoney(mock.ProjectInfo.ProjectId);
-        var playerResult = await playerController.CanManageMoney(mock.ProjectInfo.ProjectId);
-
-        masterResult.Result.ShouldBeOfType<OkObjectResult>().Value.ShouldBe(true);
-        playerResult.Result.ShouldBeOfType<OkObjectResult>().Value.ShouldBe(false);
-    }
-
-    [Fact]
-    public void CurrentUserReturnsIdFromAccessor()
-    {
-        var controller = CreateController(currentUserId: new UserIdentification(123));
-
-        var result = controller.CurrentUser(ProjectId);
-
-        result.Result.ShouldBeOfType<OkObjectResult>().Value.ShouldBe(new UserIdentification(123));
     }
 
     [Fact]

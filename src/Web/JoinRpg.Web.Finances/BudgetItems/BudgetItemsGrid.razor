@@ -1,0 +1,91 @@
+@using System.Globalization
+
+<JoinItemsTable Items="Items" Context="item" Bordered="true" Hover="true">
+    <TableHeader>
+        <th>Категория</th>
+        <th>Название</th>
+        @if (ShowMaster)
+        {
+            <th>Мастер</th>
+        }
+        <th>Стоимость</th>
+        <th>Состояние</th>
+        <th>Дата</th>
+        @if (RowActions is not null)
+        {
+            <th>Действия</th>
+        }
+    </TableHeader>
+    <ItemTemplate>
+        <tr>
+            <td><span class="@StrikeClass(item)">@item.CategoryPath</span></td>
+            <td><span class="@StrikeClass(item)">@item.Name</span></td>
+            @if (ShowMaster)
+            {
+                <td><JoinUserLink Model="item.MasterLink" /></td>
+            }
+            <td class="budget-item-cost">
+                <span class="@StrikeClass(item)">
+                    @if (item.ActualCost is not { } actualCost)
+                    {
+                        <text>@item.PlannedQuantity × <JoinPrice Price="item.PlannedPrice" /> = <JoinPrice Price="item.PlannedCost" /></text>
+                    }
+                    else
+                    {
+                        <text>@(item.ActualQuantity!.Value) × <JoinPrice Price="item.ActualPrice!.Value" /> = <JoinPrice Price="actualCost" /></text>
+                    }
+                </span>
+                @if (item.ActualCost is not null && !MatchesPlan(item))
+                {
+                    <JoinIcon Icon="JoinIconType.Info" Title="@PlanTooltip(item)" />
+                }
+            </td>
+            <td><BudgetItemStatusBadge Kind="Kind" State="item.State" HasActualCost="item.ActualCost is not null" /></td>
+            <td>@(item.OccurredAt?.ToString("d", RussianCulture) ?? "—")</td>
+            @if (RowActions is not null)
+            {
+                <td>@RowActions(item)</td>
+            }
+        </tr>
+    </ItemTemplate>
+    <EmptyContent>
+        <tr>
+            <td colspan="@(5 + (ShowMaster ? 1 : 0) + (RowActions is null ? 0 : 1))">@Kind.EmptyListText()</td>
+        </tr>
+    </EmptyContent>
+</JoinItemsTable>
+
+@code {
+    private static readonly CultureInfo RussianCulture = CultureInfo.GetCultureInfo("ru-RU");
+
+    /// <summary>Вид статей в гриде: от него зависят статус в колонке «Состояние» и подписи.</summary>
+    [Parameter]
+    [EditorRequired]
+    public BudgetItemKind Kind { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public IReadOnlyList<BudgetItemViewModel> Items { get; set; } = default!;
+
+    /// <summary>Кнопки действий со строкой; <c>null</c> — колонки «Действия» нет.</summary>
+    [Parameter]
+    public RenderFragment<BudgetItemViewModel>? RowActions { get; set; }
+
+    /// <summary>Колонка «Мастер»; <c>false</c> — для списка статей одного мастера.</summary>
+    [Parameter]
+    public bool ShowMaster { get; set; } = true;
+
+    /// <summary>Факт совпадает с планом по количеству и цене (не только по итоговой сумме).</summary>
+    private static bool MatchesPlan(BudgetItemViewModel item)
+        => item.ActualQuantity == item.PlannedQuantity && item.ActualPrice == item.PlannedPrice;
+
+    private static string PlanTooltip(BudgetItemViewModel item)
+        => $"Ранее планировалось {item.PlannedQuantity} × {FormatPrice(item.PlannedPrice)} ₽ = {FormatPrice(item.PlannedCost)} ₽";
+
+    private static string FormatPrice(decimal price)
+        => price.ToString("0.##", CultureInfo.GetCultureInfo("ru-RU"));
+
+    // Отклонённый расход и удалённый доход — одно состояние Rejected: оба зачёркнуты
+    private static string? StrikeClass(BudgetItemViewModel item)
+        => item.State == BudgetItemStateView.Rejected ? "budget-item-rejected-strike" : null;
+}

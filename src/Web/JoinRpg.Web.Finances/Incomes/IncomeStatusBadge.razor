@@ -1,0 +1,16 @@
+@using JoinRpg.Helpers
+<JoinBadge Variation="@Variation" Title="@Status.GetDescription()">@Status.GetDisplayName()</JoinBadge>
+
+@code {
+    /// <summary>Статус дохода: цвет бейджа — получены ли деньги.</summary>
+    [Parameter]
+    [EditorRequired]
+    public IncomeStatusView Status { get; set; }
+
+    private VariationStyleEnum Variation => Status switch
+    {
+        IncomeStatusView.Received => VariationStyleEnum.Success,
+        IncomeStatusView.Planned => VariationStyleEnum.Info,
+        _ => VariationStyleEnum.None,
+    };
+}
