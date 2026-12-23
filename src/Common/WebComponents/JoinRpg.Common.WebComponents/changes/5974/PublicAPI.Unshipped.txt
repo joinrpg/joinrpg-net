@@ -1,0 +1,8 @@
+#nullable enable
+*REMOVED*static JoinRpg.Common.WebComponents.JoinIconMarkup.BuildHtml(JoinRpg.Common.WebComponents.JoinIconType icon, JoinRpg.Common.WebComponents.SizeStyleEnum? size = null, string? title = null) -> string!
+*REMOVED*static JoinRpg.Common.WebComponents.JoinIconMarkup.Describe(JoinRpg.Common.WebComponents.JoinIconType icon, JoinRpg.Common.WebComponents.SizeStyleEnum? size = null) -> JoinRpg.Common.WebComponents.JoinIconHtml
+*REMOVED*static readonly JoinRpg.Common.WebComponents.JoinIconMarkup.SpriteUrl -> string!
+override JoinRpg.Common.WebComponents.JoinIcon.OnParametersSet() -> void
+static JoinRpg.Common.WebComponents.JoinIconMarkup.BuildHtml(JoinRpg.Common.WebComponents.JoinIconType icon, string! basePath, JoinRpg.Common.WebComponents.SizeStyleEnum? size = null, string? title = null) -> string!
+static JoinRpg.Common.WebComponents.JoinIconMarkup.BuildSpriteUrl(string! basePath) -> string!
+static JoinRpg.Common.WebComponents.JoinIconMarkup.Describe(JoinRpg.Common.WebComponents.JoinIconType icon, string! basePath, JoinRpg.Common.WebComponents.SizeStyleEnum? size = null) -> JoinRpg.Common.WebComponents.JoinIconHtml

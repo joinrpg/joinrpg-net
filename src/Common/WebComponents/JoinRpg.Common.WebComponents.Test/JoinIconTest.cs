@@ -1,5 +1,7 @@
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
@@ -31,7 +33,7 @@ public class JoinIconTest
         cut.Markup.ShouldContain("<svg");
         cut.Markup.ShouldContain("join-icon");
         cut.Markup.ShouldContain("<use");
-        cut.Markup.ShouldContain(JoinIconMarkup.SpriteUrl);
+        cut.Markup.ShouldContain(JoinIconMarkup.BuildSpriteUrl("/"));
         cut.Markup.ShouldNotContain("<img");
     }
 
@@ -118,7 +120,7 @@ public class JoinIconTest
         foreach (var icon in Enum.GetValues<JoinIconType>())
         {
             var componentMarkup = ctx.Render<JoinIcon>(p => p.Add(x => x.Icon, icon)).Markup.Trim();
-            var tagHelperMarkup = JoinIconMarkup.BuildHtml(icon);
+            var tagHelperMarkup = JoinIconMarkup.BuildHtml(icon, "/");
             NormalizeMarkup(tagHelperMarkup).ShouldBe(NormalizeMarkup(componentMarkup), $"Иконка {icon}");
         }
     }
@@ -136,7 +138,7 @@ public class JoinIconTest
             .Add(x => x.Size, SizeStyleEnum.Large)
             .Add(x => x.Title, "Не подтверждён")).Find("svg");
         var tagHelperSvg = new HtmlParser()
-            .ParseDocument(JoinIconMarkup.BuildHtml(JoinIconType.Info, SizeStyleEnum.Large, "Не подтверждён"))
+            .ParseDocument(JoinIconMarkup.BuildHtml(JoinIconType.Info, "/", SizeStyleEnum.Large, "Не подтверждён"))
             .QuerySelector("svg")
             .ShouldNotBeNull();
 
@@ -226,6 +228,40 @@ public class JoinIconTest
             .AddUnmatched("style", "margin-right: 2px")).Find("svg");
 
         svg.GetAttribute("style").ShouldBe("margin-right: 2px");
+    }
+
+    /// <summary>
+    /// Сайт в подкаталоге (<c>PathBase</c>): спрайт берётся от базового адреса, а не от корня домена (#5974).
+    /// </summary>
+    [Fact]
+    public void SiteWithPathBase_SpriteIsUnderBasePath()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton<NavigationManager>(new PathBaseNavigationManager("http://localhost/app/"));
+
+        var href = ctx.Render<JoinIcon>(p => p.Add(x => x.Icon, JoinIconType.Delete))
+            .Find("use").GetAttribute("href").ShouldNotBeNull();
+
+        href.ShouldStartWith("/app/_content/JoinRpg.Common.WebComponents/icons/");
+    }
+
+    [Theory]
+    [InlineData("", "/_content/")]
+    [InlineData("/", "/_content/")]
+    [InlineData("/app", "/app/_content/")]
+    [InlineData("/app/", "/app/_content/")]
+    public void BuildSpriteUrl_IsUnderBasePath(string basePath, string expectedPrefix)
+        => JoinIconMarkup.BuildSpriteUrl(basePath).ShouldStartWith(expectedPrefix + "JoinRpg.Common.WebComponents/icons/");
+
+    [Fact]
+    public void BuildSpriteUrl_RelativeBasePath_Throws()
+        => Should.Throw<ArgumentException>(() => JoinIconMarkup.BuildSpriteUrl("app"));
+
+    private sealed class PathBaseNavigationManager : NavigationManager
+    {
+        public PathBaseNavigationManager(string baseUri) => Initialize(baseUri, baseUri);
+
+        protected override void NavigateToCore(string uri, NavigationOptions options) { }
     }
 
     private static string[] DescribeAttributes(IElement element)

@@ -40,11 +40,11 @@ public readonly record struct JoinIconAccessibility(
 public static class JoinIconMarkup
 {
     /// <summary>
-    /// Адрес спрайта с иконками. Версия сборки в адресе — чтобы добавленная иконка
+    /// Адрес спрайта относительно корня сайта. Версия сборки в адресе — чтобы добавленная иконка
     /// не потерялась из-за закэшированного браузером старого спрайта.
     /// </summary>
-    public static readonly string SpriteUrl =
-        "/_content/JoinRpg.Common.WebComponents/icons/join-icons.svg?v="
+    private static readonly string SpritePath =
+        "_content/JoinRpg.Common.WebComponents/icons/join-icons.svg?v="
         + Uri.EscapeDataString(
             typeof(JoinIconMarkup).Assembly
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
@@ -52,17 +52,44 @@ public static class JoinIconMarkup
             ?? "0");
 
     /// <summary>
+    /// Адрес спрайта с иконками для сайта с базовым путём <paramref name="basePath"/>.
+    /// </summary>
+    /// <remarks>
+    /// Адрес абсолютный от корня домена, а не относительный: страница может не выставлять
+    /// <c>&lt;base href&gt;</c>, и тогда относительный адрес
+    /// считался бы от адреса самой страницы.
+    /// </remarks>
+    /// <param name="basePath">
+    /// Путь сайта от корня домена (<c>PathBase</c>): <c>""</c> или <c>"/"</c> для сайта в корне,
+    /// <c>"/app"</c> или <c>"/app/"</c> — для сайта в подкаталоге. В Blazor —
+    /// путь из <c>NavigationManager.BaseUri</c>, в MVC — <c>HttpRequest.PathBase</c>.
+    /// </param>
+    /// <exception cref="ArgumentException"><paramref name="basePath"/> не пуст и не начинается с <c>/</c>.</exception>
+    public static string BuildSpriteUrl(string basePath)
+    {
+        ArgumentNullException.ThrowIfNull(basePath);
+        if (basePath.Length > 0 && basePath[0] != '/')
+        {
+            throw new ArgumentException(
+                $"Базовый путь сайта должен начинаться с «/», а не «{basePath}».",
+                nameof(basePath));
+        }
+        return basePath.TrimEnd('/') + "/" + SpritePath;
+    }
+
+    /// <summary>
     /// Как отрисовать иконку.
     /// </summary>
     /// <param name="icon">Иконка.</param>
+    /// <param name="basePath">Путь сайта от корня домена, см. <see cref="BuildSpriteUrl"/>.</param>
     /// <param name="size">Размер иконки.</param>
-    public static JoinIconHtml Describe(JoinIconType icon, SizeStyleEnum? size = null)
+    public static JoinIconHtml Describe(JoinIconType icon, string basePath, SizeStyleEnum? size = null)
     {
         var definition = JoinIconDefinitions.Get(icon);
         return new JoinIconHtml(
             CssClass: BuildCssClass(definition),
             InlineStyle: BuildSizeStyle(size),
-            SymbolHref: SpriteUrl + "#" + definition.IconName);
+            SymbolHref: BuildSpriteUrl(basePath) + "#" + definition.IconName);
     }
 
     private static string BuildCssClass(JoinIconDefinition definition)
@@ -95,14 +122,16 @@ public static class JoinIconMarkup
     /// чтобы не терять произвольные атрибуты, написанные на теге.
     /// </summary>
     /// <param name="icon">Иконка.</param>
+    /// <param name="basePath">Путь сайта от корня домена, см. <see cref="BuildSpriteUrl"/>.</param>
     /// <param name="size">Размер иконки.</param>
     /// <param name="title">Всплывающая подсказка.</param>
     public static string BuildHtml(
         JoinIconType icon,
+        string basePath,
         SizeStyleEnum? size = null,
         string? title = null)
     {
-        var html = Describe(icon, size);
+        var html = Describe(icon, basePath, size);
 
         var builder = new StringBuilder();
         builder.Append("<svg class=\"").Append(html.CssClass).Append('"');

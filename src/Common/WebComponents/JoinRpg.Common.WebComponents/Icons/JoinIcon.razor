@@ -38,7 +38,15 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private JoinIconHtml Html => JoinIconMarkup.Describe(Icon, Size);
+    [Inject]
+    private NavigationManager Navigation { get; set; } = null!;
+
+    private JoinIconHtml Html { get; set; }
+
+    // Считается раз на набор параметров: разметка читает Html несколько раз, а иконок на странице бывают тысячи.
+    // Спрайт — от базового адреса сайта, а не от корня домена: сайт может жить в подкаталоге (PathBase).
+    protected override void OnParametersSet()
+        => Html = JoinIconMarkup.Describe(Icon, new Uri(Navigation.BaseUri).AbsolutePath, Size);
 
     // Название — Title; переданный aria-label тоже делает иконку картинкой, а не декорацией.
     // Переданные role и aria-hidden главнее вычисленных.
