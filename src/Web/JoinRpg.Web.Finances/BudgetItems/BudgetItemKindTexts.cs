@@ -25,6 +25,23 @@ internal static class BudgetItemKindTexts
     public static string MasterDescription(this BudgetItemKind kind)
         => Select(kind, expense: "Мастер, который несёт расход", income: "Мастер, у которого деньги на руках");
 
+    /// <summary>Заголовок колонки плана в сводке: у расходов план учитывается только у одобренных,
+    /// у доходов одобрения нет (ADR033 §4).</summary>
+    public static string SummaryPlannedHeader(this BudgetItemKind kind)
+        => Select(kind, expense: "План (одобрено)", income: "План");
+
+    /// <summary>Заголовок колонки факта в сводке.</summary>
+    public static string SummaryActualHeader(this BudgetItemKind kind)
+        => Select(kind, expense: "Факт (одобрено)", income: "Факт");
+
+    /// <summary>Бывают ли у статей этого вида суммы «на рассмотрении»: у доходов согласования нет.</summary>
+    public static bool HasProposedState(this BudgetItemKind kind) => kind switch
+    {
+        BudgetItemKind.Expense => true,
+        BudgetItemKind.Income => false,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
+
     /// <summary>Имя формы (префикс имён полей ввода): у расходов прежнее.</summary>
     public static string FormName(this BudgetItemKind kind)
         => Select(kind, expense: "ExpenseEdit", income: "IncomeEdit");

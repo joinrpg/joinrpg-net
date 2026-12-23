@@ -59,6 +59,20 @@ public class IncomesControllerTest
     }
 
     [Fact]
+    public async Task MyWithMasterIdReadsIncomesOfThatMasterNotCurrentUser()
+    {
+        // Страница Finances/ByMaster/{masterId}: финансист смотрит чужого мастера — нужны доходы мастера страницы.
+        var pageMaster = new UserIdentification(77);
+        var repository = new FakeBudgetItemRepository();
+        var controller = CreateController(repository, currentUserId: MasterId);
+
+        _ = await controller.My(ProjectId, pageMaster);
+
+        repository.ByMaster.ShouldBe(pageMaster);
+        repository.RequestedKind.ShouldBe(BudgetItemKind.Income);
+    }
+
+    [Fact]
     public async Task SuggestionsAreOfIncomeTree()
     {
         var service = new FakeBudgetItemService();

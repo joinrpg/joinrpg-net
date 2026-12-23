@@ -12,6 +12,7 @@ public record MasterBalanceRowViewModel(
     decimal FeeBalance,
     decimal ReceiveBalance,
     decimal SendBalance,
+    decimal IncomesBalance,
     decimal ExpensesBalance,
     decimal PlannedExpenses,
     string? DetailsLink = null)

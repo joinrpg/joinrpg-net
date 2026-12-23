@@ -16,7 +16,7 @@ namespace JoinRpg.WebPortal.Managers.Finances;
 public class FinanceReportViewService(
     IProjectRepository projectRepository,
     IFinanceReportRepository financeReportRepository,
-    IBudgetItemRepository expenseRepository,
+    IBudgetItemRepository budgetItemRepository,
     IUserRepository userRepository,
     IProjectMetadataRepository projectMetadataRepository,
     ICurrentUserAccessor currentUserAccessor)
@@ -40,6 +40,7 @@ public class FinanceReportViewService(
             context.Transfers,
             context.Operations,
             context.Expenses,
+            context.Incomes,
             payments,
             currentUserAccessor,
             context.Masters);
@@ -55,7 +56,7 @@ public class FinanceReportViewService(
 
         return new MasterBalancesReport(
             context.ProjectInfo.ProjectName,
-            MasterBalanceBuilder.ToMasterBalanceViewModels(context.Masters, context.Operations, context.Transfers, context.Expenses, context.ProjectInfo));
+            MasterBalanceBuilder.ToMasterBalanceViewModels(context.Masters, context.Operations, context.Transfers, context.Expenses, context.Incomes, context.ProjectInfo));
     }
 
     private async Task<FinanceSummaryContext?> LoadFinanceSummaryContext(ProjectIdentification projectId)
@@ -69,12 +70,14 @@ public class FinanceReportViewService(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
         var transfers = await financeReportRepository.GetAllMoneyTransfers(projectId);
         var operations = project.FinanceOperations.ToArray();
-        var expenses = await expenseRepository.GetBudgetItems(projectId, BudgetItemKind.Expense);
+        // Расходы и доходы — разными коллекциями: знак их влияния на баланс ставит место использования (ADR033 §5)
+        var expenses = await budgetItemRepository.GetBudgetItems(projectId, BudgetItemKind.Expense);
+        var incomes = await budgetItemRepository.GetBudgetItems(projectId, BudgetItemKind.Income);
 
-        var masterIds = MasterBalanceBuilder.GetMasterIds(operations, transfers, expenses, projectInfo);
+        var masterIds = MasterBalanceBuilder.GetMasterIds(operations, transfers, expenses, incomes, projectInfo);
         var masters = await userRepository.GetRequiredUserInfos(masterIds);
 
-        return new FinanceSummaryContext(project, projectInfo, operations, transfers, expenses, masters);
+        return new FinanceSummaryContext(project, projectInfo, operations, transfers, expenses, incomes, masters);
     }
 
     private sealed record FinanceSummaryContext(
@@ -83,6 +86,7 @@ public class FinanceReportViewService(
         IReadOnlyCollection<FinanceOperation> Operations,
         IReadOnlyCollection<MoneyTransfer> Transfers,
         IReadOnlyCollection<BudgetItemInfo> Expenses,
+        IReadOnlyCollection<BudgetItemInfo> Incomes,
         IReadOnlyCollection<UserInfo> Masters);
 }
 

@@ -45,9 +45,15 @@ public class MoneyInfoForUserViewModelTest
             BudgetItemKind.Expense);
 
     private MoneyInfoForUserViewModel BuildViewModel(params BudgetItemInfo[] expenses)
-        => BuildViewModel(new FakeCurrentUserAccessor(), expenses);
+        => BuildViewModel(new FakeCurrentUserAccessor(), expenses, incomes: []);
+
+    private MoneyInfoForUserViewModel BuildViewModel(BudgetItemInfo[] expenses, BudgetItemInfo[] incomes)
+        => BuildViewModel(new FakeCurrentUserAccessor(), expenses, incomes);
 
     private MoneyInfoForUserViewModel BuildViewModel(ICurrentUserAccessor currentUser, params BudgetItemInfo[] expenses)
+        => BuildViewModel(currentUser, expenses, incomes: []);
+
+    private MoneyInfoForUserViewModel BuildViewModel(ICurrentUserAccessor currentUser, BudgetItemInfo[] expenses, BudgetItemInfo[] incomes)
         => new(
             transfers: [],
             mock.MasterInfo,
@@ -58,7 +64,20 @@ public class MoneyInfoForUserViewModelTest
             currentUserId: currentUser,
             projectInfo: mock.ProjectInfo,
             cardBuilder: new UserProfileDetailsBuilder(new FakeAvatarUriResolver()),
-            expenses);
+            expenses,
+            incomes);
+
+    [Fact]
+    public void Balance_CountsMasterIncomes()
+    {
+        var income = Expense(mock.Master.UserId, BudgetItemState.Approved, 1, 1000, 1, 700) with { Kind = BudgetItemKind.Income };
+        var expense = Expense(mock.Master.UserId, BudgetItemState.Approved, 2, 100, 2, 90);
+
+        var viewModel = BuildViewModel([expense], [income]);
+
+        viewModel.Balance.IncomesBalance.ShouldBe(700);
+        viewModel.Balance.Total.ShouldBe(700 - 180);
+    }
 
     [Fact]
     public void Balance_CountsMasterExpenses()

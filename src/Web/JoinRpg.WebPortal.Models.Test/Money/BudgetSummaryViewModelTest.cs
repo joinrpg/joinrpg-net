@@ -3,7 +3,7 @@ using JoinRpg.DomainTypes.Finances;
 
 namespace JoinRpg.WebPortal.Models.Test.Money;
 
-public class ExpenseSummaryViewModelTest
+public class BudgetSummaryViewModelTest
 {
     private static readonly ProjectIdentification ProjectId = new(1);
 
@@ -42,7 +42,7 @@ public class ExpenseSummaryViewModelTest
             Expense(3, BudgetItemState.Approved, 3, 10, categoryIds: [300], categoryPath: ["Транспорт"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         var categories = summary.Rows.Where(r => !r.IsTotal).ToArray();
         categories.Length.ShouldBe(3);
@@ -77,7 +77,7 @@ public class ExpenseSummaryViewModelTest
             Expense(1, BudgetItemState.Approved, 1, 100, 1, 100, categoryPath: ["Аренда базы", "Жилые корпуса"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         var categories = summary.Rows.Where(r => !r.IsTotal).ToArray();
         categories.Length.ShouldBe(2);
@@ -102,7 +102,7 @@ public class ExpenseSummaryViewModelTest
             Expense(1, BudgetItemState.Rejected, 1, 100, 1, 100, categoryPath: ["Аренда базы", "Жилые корпуса"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         summary.Rows.Where(r => !r.IsTotal).ShouldBeEmpty();
         // Строка «Итого» показывается всегда, даже когда все суммы нулевые.
@@ -121,7 +121,7 @@ public class ExpenseSummaryViewModelTest
             Expense(1, BudgetItemState.Approved, 1, 100, 1, 100, categoryPath: []),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         summary.Rows.Where(r => !r.IsTotal).ShouldBeEmpty();
         // Расход без категории не даёт строки категории, но входит в «Итого».
@@ -140,7 +140,7 @@ public class ExpenseSummaryViewModelTest
             Expense(2, BudgetItemState.Proposed, 2, 20, categoryIds: [300], categoryPath: ["Транспорт"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         var categories = summary.Rows.Where(r => !r.IsTotal).ToArray();
         categories.Length.ShouldBe(1);
@@ -159,7 +159,7 @@ public class ExpenseSummaryViewModelTest
             Expense(2, BudgetItemState.Approved, 1, 200, categoryIds: [200], categoryPath: ["Прочее"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         // Категории зовутся одинаково, но id разные — строки должны быть раздельными.
         var categories = summary.Rows.Where(r => !r.IsTotal).ToArray();
@@ -176,7 +176,7 @@ public class ExpenseSummaryViewModelTest
             Expense(1, BudgetItemState.Proposed, 2, 50, 2, 45, categoryPath: ["Аренда базы"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         summary.Rows.Where(r => !r.IsTotal).Single().ProposedCost.ShouldBe(90);
         summary.Rows.Last().ProposedCost.ShouldBe(90);
@@ -190,7 +190,7 @@ public class ExpenseSummaryViewModelTest
             Expense(1, BudgetItemState.Approved, 3, 10, categoryPath: ["Аренда базы"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         summary.Rows.Where(r => !r.IsTotal).Single().ApprovedPlannedCost.ShouldBe(30);
         summary.Rows.Where(r => !r.IsTotal).Single().ApprovedActualCost.ShouldBe(0);
@@ -206,11 +206,76 @@ public class ExpenseSummaryViewModelTest
             Expense(2, BudgetItemState.Approved, 1, 100.10m, categoryIds: [100], categoryPath: ["Аренда базы"]),
         ];
 
-        var summary = ExpenseSummaryBuilder.Build(expenses);
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses);
 
         // 49,90 + 100,10 = 150,00 — копейки не теряются при суммировании
         summary.Rows.Where(r => !r.IsTotal).Single().ApprovedPlannedCost.ShouldBe(150.00m);
         summary.Rows.Last().ApprovedPlannedCost.ShouldBe(150.00m);
         summary.Rows.Last().ApprovedActualCost.ShouldBe(0m);
+    }
+
+    // Доход сразу Approved, удалённый — Rejected (ADR033 §4)
+    private static BudgetItemInfo Income(
+        int id,
+        BudgetItemState state,
+        int plannedQuantity,
+        decimal plannedPrice,
+        int? actualQuantity = null,
+        decimal? actualPrice = null,
+        int[]? categoryIds = null,
+        params string[] categoryPath)
+        => Expense(id, state, plannedQuantity, plannedPrice, actualQuantity, actualPrice, categoryIds, categoryPath) with { Kind = BudgetItemKind.Income };
+
+    [Fact]
+    public void Build_Incomes_SumsPlanAndFactOverCategoryTree()
+    {
+        BudgetItemInfo[] incomes =
+        [
+            Income(1, BudgetItemState.Approved, 1, 10000, 1, 7000, categoryIds: [100, 101], categoryPath: ["Спонсоры", "Магазины"]),
+            Income(2, BudgetItemState.Approved, 5, 200, categoryIds: [100, 102], categoryPath: ["Спонсоры", "Частные"]),
+            Income(3, BudgetItemState.Approved, 1, 3000, 1, 3000, categoryIds: [300], categoryPath: ["Залог за базу"]),
+        ];
+
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Income, incomes);
+
+        summary.Kind.ShouldBe(BudgetItemKind.Income);
+        var categories = summary.Rows.Where(r => !r.IsTotal).ToDictionary(r => r.CategoryPath);
+        categories.Keys.ShouldBe(["Залог за базу", "Спонсоры", "Спонсоры\\Магазины", "Спонсоры\\Частные"], ignoreOrder: true);
+        categories["Спонсоры"].ApprovedPlannedCost.ShouldBe(11000);
+        categories["Спонсоры"].ApprovedActualCost.ShouldBe(7000);
+        categories["Спонсоры\\Частные"].ApprovedPlannedCost.ShouldBe(1000);
+        categories["Спонсоры\\Частные"].ApprovedActualCost.ShouldBe(0);
+
+        var total = summary.Rows.Last();
+        total.IsTotal.ShouldBeTrue();
+        total.ApprovedPlannedCost.ShouldBe(14000);
+        total.ApprovedActualCost.ShouldBe(10000);
+        // Доходы не бывают на рассмотрении
+        summary.Rows.ShouldAllBe(r => r.ProposedCost == 0);
+    }
+
+    [Fact]
+    public void Build_Incomes_DeletedNotCounted()
+    {
+        BudgetItemInfo[] incomes =
+        [
+            Income(1, BudgetItemState.Rejected, 1, 10000, 1, 10000, categoryIds: [100], categoryPath: ["Спонсоры"]),
+            Income(2, BudgetItemState.Approved, 1, 500, 1, 500, categoryIds: [200], categoryPath: ["Мерч"]),
+        ];
+
+        var summary = BudgetSummaryBuilder.Build(BudgetItemKind.Income, incomes);
+
+        // Категория только из удалённых доходов строки не даёт
+        summary.Rows.Where(r => !r.IsTotal).Select(r => r.CategoryPath).ShouldBe(["Мерч"]);
+        summary.Rows.Last().ApprovedPlannedCost.ShouldBe(500);
+        summary.Rows.Last().ApprovedActualCost.ShouldBe(500);
+    }
+
+    [Fact]
+    public void Build_OtherKind_Throws()
+    {
+        BudgetItemInfo[] items = [Expense(1, BudgetItemState.Approved, 1, 100, categoryPath: ["Аренда базы"])];
+
+        _ = Should.Throw<ArgumentException>(() => BudgetSummaryBuilder.Build(BudgetItemKind.Income, items));
     }
 }

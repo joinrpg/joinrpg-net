@@ -21,5 +21,7 @@ public class MoneySummaryByMasterExporter(IUriService uriService) : CustomExport
         yield return DecimalColumn(x => x.ExpensesBalance);
         yield return DecimalColumn(x => x.PlannedExpenses);
         // выше должно быть 7 полей с цифирками ровно в таком порядке
+        // Новые колонки — только в конец, чтобы не сдвинуть существующие
+        yield return DecimalColumn(x => x.IncomesBalance);
     }
 }

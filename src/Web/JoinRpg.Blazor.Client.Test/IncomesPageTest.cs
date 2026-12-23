@@ -246,6 +246,33 @@ public class IncomesPageTest : BunitContext
         RowButtons(cut, "Чужой грант").ShouldBeEmpty();
     }
 
+    [Fact]
+    public async Task CreateQueryParamOpensDialogAutomaticallyAndThenCleansAddress()
+    {
+        // Кнопка «Новый доход» на сводке по деньгам ведёт на incomes?create=1
+        Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/1/money/incomes?create=1");
+        var cut = RenderPage();
+
+        // Диалог создания открылся без клика: дата предзаполнена последней датой дохода
+        cut.WaitForAssertion(() => cut.Find("dialog input[name=OccurredAt]").GetAttribute("value").ShouldBe("2026-03-01"));
+        cut.Find(".join-dialog__caption").TextContent.Trim().ShouldBe("Новый доход");
+
+        var editDialog = cut.FindAll("dialog")[0];
+        await editDialog.QuerySelectorAll(".join-dialog__footer button")[1].ClickAsync(new MouseEventArgs());
+        await editDialog.TriggerEventAsync("onclose", EventArgs.Empty);
+
+        JSInterop.VerifyInvoke("history.replaceState");
+    }
+
+    [Fact]
+    public void WithoutCreateQueryParamDialogNotOpenedAndAddressUntouched()
+    {
+        var cut = RenderPage();
+
+        cut.Find("dialog input[name=OccurredAt]").GetAttribute("value").ShouldBeNullOrEmpty();
+        JSInterop.VerifyNotInvoke("history.replaceState");
+    }
+
     private void GrantMoneyRights() => projectAccess.Access = new(ProjectId, [Permission.None, Permission.CanManageMoney]);
 
     private IRenderedComponent<IncomesPage> RenderPage() => Render<IncomesPage>(p => p.Add(x => x.ProjectId, ProjectId));
@@ -281,7 +308,7 @@ public class IncomesPageTest : BunitContext
         public Task<IReadOnlyList<BudgetItemViewModel>> GetIncomes(ProjectIdentification projectId)
             => Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(incomes);
 
-        public Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId)
+        public Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId, UserIdentification? masterId = null)
             => throw new NotSupportedException();
 
         public Task<IReadOnlyCollection<string>> GetCategoryPathSuggestions(ProjectIdentification projectId)

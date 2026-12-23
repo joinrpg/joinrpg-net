@@ -9,15 +9,18 @@ public class MoneyInfoTotalViewModel(ProjectInfo project,
     IReadOnlyCollection<MoneyTransfer> transfers,
     IReadOnlyCollection<FinanceOperation> operations,
     IReadOnlyCollection<BudgetItemInfo> expenses,
+    IReadOnlyCollection<BudgetItemInfo> incomes,
     PaymentTypeSummaryViewModel[] payments,
     ICurrentUserAccessor currentUserId,
     IReadOnlyCollection<UserInfo> masters)
 {
     public int ProjectId { get; } = project.ProjectId;
 
-    public IReadOnlyCollection<MasterBalanceViewModel> Balance { get; } = MasterBalanceBuilder.ToMasterBalanceViewModels(masters, operations, transfers, expenses, project);
+    public IReadOnlyCollection<MasterBalanceViewModel> Balance { get; } = MasterBalanceBuilder.ToMasterBalanceViewModels(masters, operations, transfers, expenses, incomes, project);
 
-    public ExpenseSummaryViewModel? ExpenseSummary { get; } = expenses.Count > 0 ? ExpenseSummaryBuilder.Build(expenses) : null;
+    public BudgetSummaryViewModel? ExpenseSummary { get; } = expenses.Count > 0 ? BudgetSummaryBuilder.Build(BudgetItemKind.Expense, expenses) : null;
+
+    public BudgetSummaryViewModel? IncomeSummary { get; } = incomes.Count > 0 ? BudgetSummaryBuilder.Build(BudgetItemKind.Income, incomes) : null;
 
     public IReadOnlyCollection<PaymentTypeSummaryViewModel> PaymentTypeSummary { get; } = payments;
 

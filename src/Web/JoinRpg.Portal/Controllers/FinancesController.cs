@@ -136,6 +136,7 @@ public class FinancesController(
 
 
         var expenses = await expenseRepository.GetBudgetItemsByMaster(projectId, user.UserId, BudgetItemKind.Expense);
+        var incomes = await expenseRepository.GetBudgetItemsByMaster(projectId, user.UserId, BudgetItemKind.Income);
 
         var viewModel = new MoneyInfoForUserViewModel(transfers,
             user,
@@ -146,7 +147,8 @@ public class FinancesController(
             currentUserAccessor,
             projectInfo,
             cardBuilder,
-            expenses);
+            expenses,
+            incomes);
         return View(viewModel);
     }
 

@@ -1,8 +1,12 @@
 @model JoinRpg.Web.Models.MoneyInfoTotalViewModel
 @using JoinRpg.Common.WebComponents
 @using JoinRpg.Common.PrimitiveTypes
+@using JoinRpg.DomainTypes.Finances
+@using JoinRpg.Web.Finances.BudgetItems
 @using JoinRpg.Web.Finances.Expenses
+@using JoinRpg.Web.Finances.Incomes
 @inject IExpensesUriLocator ExpensesUriLocator
+@inject IIncomesUriLocator IncomesUriLocator
 
 @{
     ViewBag.Title = "Сводка по деньгам";
@@ -19,6 +23,7 @@
             balance.FeeBalance,
             balance.ReceiveBalance,
             balance.SendBalance,
+            balance.IncomesBalance,
             balance.ExpensesBalance,
             balance.PlannedExpenses,
             Url.Action("ByMaster", "Finances", new { balance.ProjectId, MasterId = balance.Master.UserId.Value })))
@@ -38,10 +43,32 @@
 
 @if (Model.ExpenseSummary is { } expenseSummary)
 {
-    @(await Html.RenderComponentAsync<ExpenseSummaryTable>(RenderMode.Static, new
+    @(await Html.RenderComponentAsync<BudgetSummaryTable>(RenderMode.Static, new
     {
+        Kind = expenseSummary.Kind,
         Rows = expenseSummary.Rows
-            .Select(row => new ExpenseSummaryRowViewModel(row.CategoryPath, row.ApprovedPlannedCost, row.ApprovedActualCost, row.ProposedCost, row.IsTotal))
+            .Select(row => new BudgetSummaryRowViewModel(row.CategoryPath, row.ApprovedPlannedCost, row.ApprovedActualCost, row.ProposedCost, row.IsTotal))
+            .ToArray(),
+    }))
+}
+
+<h3>
+    Доходы (<a href="@IncomesUriLocator.GetIncomesUri(new ProjectIdentification(Model.ProjectId))">подробнее</a>)
+    <component type="typeof(JoinButton)"
+               render-mode="Static"
+               param-Href="@(IncomesUriLocator.GetIncomesUri(new ProjectIdentification(Model.ProjectId)).ToString() + "?create=1")"
+               param-Preset="ButtonPreset.Add"
+               param-Variation="VariationStyleEnum.Success"
+               param-Label="@("Новый доход")" />
+</h3>
+
+@if (Model.IncomeSummary is { } incomeSummary)
+{
+    @(await Html.RenderComponentAsync<BudgetSummaryTable>(RenderMode.Static, new
+    {
+        Kind = incomeSummary.Kind,
+        Rows = incomeSummary.Rows
+            .Select(row => new BudgetSummaryRowViewModel(row.CategoryPath, row.ApprovedPlannedCost, row.ApprovedActualCost, row.ProposedCost, row.IsTotal))
             .ToArray(),
     }))
 }
