@@ -1,0 +1,3 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.RequiredDescription.get -> string!
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.RequiredDescription.set -> void

@@ -16,9 +16,14 @@ else
                  id="@toggleId"
                  title="@(toggleId is null ? summaryText : null)"
                  aria-labelledby="@(toggleId is null ? null : $"{LabelTarget!.LabelId} {ValueId}")"
+                 aria-describedby="@(requirement.IsRequired ? RequiredId : null)"
                  aria-disabled="@(Disabled ? "true" : null)">
             <span class="join-typed-selector__value" id="@ValueId">@summaryText</span>
             <span class="join-typed-selector__caret"></span>
+            @if (requirement.IsRequired)
+            {
+                <span id="@RequiredId" hidden>@RequiredDescription</span>
+            }
         </summary>
         <div class="join-typed-selector__panel">
             @if (HasSearch)
@@ -42,6 +47,7 @@ else
                         data-search="@(HasSearch ? emptySearch : null)">
                         <label class="join-typed-selector__item @(Disabled ? "join-typed-selector__item--disabled" : "")">
                             <input type="radio"
+                                   class="join-typed-selector__input"
                                    name="@InputName"
                                    value=""
                                    checked="@(!options.Any(o => IsChecked(o.Key)))"
@@ -60,6 +66,7 @@ else
                         data-search="@(HasSearch ? option.Search : null)">
                         <label class="join-typed-selector__item @(disabled ? "join-typed-selector__item--disabled" : "")">
                             <input type="@(Multiple ? "checkbox" : "radio")"
+                                   class="join-typed-selector__input"
                                    name="@InputName"
                                    value="@option.Key"
                                    checked="@selected"

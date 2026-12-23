@@ -148,7 +148,7 @@ fieldset:disabled .join-typed-selector__toggle:focus {
         background-color: var(--join-menu-item-hover-bg);
     }
 
-    .join-typed-selector__item input {
+    .join-typed-selector__input {
         flex: none;
         margin: 0;
     }
