@@ -30,15 +30,10 @@ public class ProjectRolesListEditModel : PageModel
     {
         if (Id is int projectRolesListId)
         {
-            try
-            {
-                var domain = await _client.GetById(new ProjectRolesListIdentification(ProjectId, projectRolesListId));
-                Model = EditProjectRolesListViewModel.FromDomain(domain);
-            }
-            catch
-            {
-                return NotFound();
-            }
+            // Исключения не ловим: «не найдено» и «нет прав» превращает в страницы общая обработка портала,
+            // а остальное должно попасть в логи.
+            var domain = await _client.GetById(new ProjectRolesListIdentification(ProjectId, projectRolesListId));
+            Model = EditProjectRolesListViewModel.FromDomain(domain);
         }
         else
         {
