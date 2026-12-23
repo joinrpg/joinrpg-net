@@ -71,7 +71,7 @@ public static class OAuthServerRegistration
 
             );
 
-        builder.Services.AddCimdSupport();
+        builder.Services.AddCimdSupport(builder.Configuration);
 
         builder.Services.AddOpenIddict()
 

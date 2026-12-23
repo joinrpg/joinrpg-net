@@ -33,12 +33,15 @@ internal static class TelegramHttpClientFactory
             return handler;
         }
 
+        var address = new Uri(options.Address);
+
+        // Только схема, хост и порт: в адрес могли по ошибке вписать логин и пароль.
         logger?.LogInformation(
             "Configuring Telegram proxy {ProxyAddress} with user {ProxyUsername}",
-            options.Address,
+            address.GetComponents(UriComponents.SchemeAndServer, UriFormat.UriEscaped),
             options.Username);
 
-        var webProxy = new WebProxy(new Uri(options.Address));
+        var webProxy = new WebProxy(address);
         if (!string.IsNullOrEmpty(options.Username))
         {
             webProxy.Credentials = new NetworkCredential(options.Username, options.Password);

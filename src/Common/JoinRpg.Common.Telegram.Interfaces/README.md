@@ -74,7 +74,8 @@ TelegramSendResult result = await sender.SendAsync(message, cancellationToken);
 
 Конфигурация и регистрация transport находятся в `JoinRpg.Common.Telegram`, а нейтральные
 `TelegramBotOptions` и `TelegramProxyOptions` — в этом пакете контрактов: секция `Telegram`
-содержит `BotId`, `BotSecret`, optional `BotKey`, `Enabled` и `Proxy`. Один вызов реализации
+содержит `BotId`, `BotSecret`, optional `BotKey`, `Enabled` и `Proxy`; настроенная корневая секция
+`OutboundProxy` заменяет `Telegram:Proxy`. Один вызов реализации
 делает не более одной попытки Bot API; очередь и повторы принадлежат приложению.
 
 `TelegramDiagnostics.MeterName` содержит общее имя meter `JoinRpg.Common.Telegram` для

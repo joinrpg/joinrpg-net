@@ -58,6 +58,10 @@ services.AddJoinRpgTelegram(builder.Configuration);
 `socks5://host:port`). Optional `Username` и `Password` задают аутентификацию proxy; пароль
 используется только вместе с именем пользователя и не выводится в логи.
 
+Если в корне конфигурации задан непустой `OutboundProxy:Address`, вместо `Telegram:Proxy` берётся
+секция `OutboundProxy` с теми же полями — одна настройка proxy на всё приложение. Она заменяет
+`Telegram:Proxy` целиком: `Username` и `Password` из старой секции не подмешиваются.
+
 ## Фабрика и `botKey`
 
 ```csharp
