@@ -9,8 +9,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 
 namespace JoinRpg.Portal.Test.Infrastructure;
@@ -69,37 +67,13 @@ public class CaptureNoAccessExceptionFilterTest
         viewResult.ViewData[Constants.ProjectIdName].ShouldBe(mock.ProjectInfo.ProjectId.Value);
     }
 
-    private static PageHandlerExecutingContext CreatePageContext(HttpContext httpContext)
-    {
-        var pageContext = new PageContext(new ActionContext(httpContext, new RouteData(), new CompiledPageActionDescriptor()));
-        return new PageHandlerExecutingContext(pageContext, [], new HandlerMethodDescriptor(), new Dictionary<string, object?>(), new object());
-    }
-
     [Fact]
-    public async Task OnPageHandlerExecutionAsync_NoAccessToProjectException_ReturnsNoAccessView()
+    public async Task OnExceptionAsync_ProjectBlockedException_ReturnsBlockedView()
     {
         var mock = new MockedProject();
-        var context = CreatePageContext(CreateHttpContext(mock.ProjectInfo));
-        PageHandlerExecutionDelegate next = () => Task.FromException<PageHandlerExecutedContext>(
-            new NoAccessToProjectException(mock.ProjectInfo, userId: null));
+        var context = CreateExceptionContext(mock.ProjectInfo, new ProjectBlockedException(mock.ProjectInfo.ProjectId));
 
-        await new CaptureNoAccessExceptionFilter().OnPageHandlerExecutionAsync(context, next);
-
-        var viewResult = context.Result.ShouldBeOfType<ViewResult>();
-        viewResult.ViewName.ShouldBe("ErrorNoAccessToProject");
-        viewResult.ViewData[Constants.ProjectIdName].ShouldBe(mock.ProjectInfo.ProjectId.Value);
-        viewResult.Model.ShouldBeOfType<NoAccessToProjectViewModel>();
-    }
-
-    [Fact]
-    public async Task OnPageHandlerExecutionAsync_ProjectBlockedException_ReturnsBlockedView()
-    {
-        var mock = new MockedProject();
-        var context = CreatePageContext(CreateHttpContext(mock.ProjectInfo));
-        PageHandlerExecutionDelegate next = () => Task.FromException<PageHandlerExecutedContext>(
-            new ProjectBlockedException(mock.ProjectInfo.ProjectId));
-
-        await new CaptureNoAccessExceptionFilter().OnPageHandlerExecutionAsync(context, next);
+        await new CaptureNoAccessExceptionFilter().OnExceptionAsync(context);
 
         var viewResult = context.Result.ShouldBeOfType<ViewResult>();
         viewResult.ViewName.ShouldBe("ErrorNotActiveProject");
@@ -107,32 +81,22 @@ public class CaptureNoAccessExceptionFilterTest
     }
 
     [Fact]
-    public async Task OnPageHandlerExecutionAsync_OtherException_Rethrows()
+    public async Task OnExceptionAsync_OtherException_NotHandled()
     {
         var mock = new MockedProject();
-        var context = CreatePageContext(CreateHttpContext(mock.ProjectInfo));
-        PageHandlerExecutionDelegate next = () => Task.FromException<PageHandlerExecutedContext>(
-            new InvalidOperationException("boom"));
+        var context = CreateExceptionContext(mock.ProjectInfo, new InvalidOperationException("boom"));
 
-        _ = await Should.ThrowAsync<InvalidOperationException>(
-            () => new CaptureNoAccessExceptionFilter().OnPageHandlerExecutionAsync(context, next));
-        context.Result.ShouldBeNull();
-    }
-
-    [Fact]
-    public async Task OnPageHandlerExecutionAsync_WithoutException_PassesThrough()
-    {
-        var mock = new MockedProject();
-        var pageContext = new PageContext(new ActionContext(
-            CreateHttpContext(mock.ProjectInfo), new RouteData(), new CompiledPageActionDescriptor()));
-        var context = new PageHandlerExecutingContext(pageContext, [], new HandlerMethodDescriptor(), new Dictionary<string, object?>(), new object());
-
-        await new CaptureNoAccessExceptionFilter().OnPageHandlerExecutionAsync(
-            context,
-            () => Task.FromResult(new PageHandlerExecutedContext(pageContext, [], context.HandlerMethod, new object())));
+        await new CaptureNoAccessExceptionFilter().OnExceptionAsync(context);
 
         context.Result.ShouldBeNull();
+        context.ExceptionHandled.ShouldBeFalse();
     }
+
+    private static ExceptionContext CreateExceptionContext(ProjectInfo projectInfo, Exception exception)
+        => new(new ActionContext(CreateHttpContext(projectInfo), new RouteData(), new ActionDescriptor()), [])
+        {
+            Exception = exception,
+        };
 
     private class TestServiceProvider : IServiceProvider
     {

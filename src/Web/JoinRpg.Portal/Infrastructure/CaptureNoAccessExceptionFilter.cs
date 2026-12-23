@@ -11,33 +11,11 @@ namespace JoinRpg.Portal.Infrastructure;
 
 /// <summary>
 /// Ловит <see cref="NoAccessToProjectException"/> и <see cref="ProjectDeactivatedException"/> и показывает
-/// страницу ошибки вместо 500. На контроллерах — через <see cref="IAsyncExceptionFilter"/>, на Razor Pages
-/// exception-фильтры не выполняются, поэтому там — обёртка над <c>next()</c> в <see cref="IAsyncPageFilter"/> (#5983).
+/// страницу ошибки вместо 500. На контроллеры ставится атрибутом <c>[TypeFilter]</c> на <c>JoinControllerGameBase</c>,
+/// на Razor Pages — через <c>ConfigureFilter</c> в <c>Startup</c>: без этой регистрации страницы отдают 500 (#5983).
 /// </summary>
-public class CaptureNoAccessExceptionFilter : IAsyncExceptionFilter, IAsyncPageFilter, IOrderedFilter
+public class CaptureNoAccessExceptionFilter : IAsyncExceptionFilter
 {
-    // Convention-фильтр с Order 0 оказался бы внутри [ProjectShouldBeActive] (атрибут страницы идёт раньше
-    // при равном Order) — его обёртка над next() не увидела бы исключения. -1000 держит фильтр внешним.
-    public int Order => -1000;
-
-    public Task OnPageHandlerSelectionAsync(PageHandlerSelectedContext context) => Task.CompletedTask;
-
-    public async Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
-    {
-        try
-        {
-            _ = await next();
-        }
-        catch (NoAccessToProjectException exception)
-        {
-            context.Result = await CreateNoAccessToProjectView(exception, context.HttpContext);
-        }
-        catch (ProjectDeactivatedException exception)
-        {
-            context.Result = CreateNotActiveProjectView(exception);
-        }
-    }
-
     public async Task OnExceptionAsync(ExceptionContext filterContext)
     {
         if (filterContext.Exception is NoAccessToProjectException noAccessException)
