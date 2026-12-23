@@ -1,0 +1,112 @@
+@*
+    Подсказка по наведению и по фокусу. Рисуется через Popover API — браузер выносит её в top layer,
+    поэтому подсказку не обрезают предки с overflow: hidden (шапка сетки расписания и т. п.).
+    Отличается от атрибута title: подсказка оформлена, может содержать разметку, связана с целью
+    через aria-describedby и показывается с клавиатуры при фокусе на цели.
+
+    Режим: статический — показом, скрытием и координатами занимается делегированный скрипт
+    wwwroot/JoinRpg.Common.WebComponents.lib.module.js, Blazor-рантайм не нужен. Это JS-инициализатор
+    Blazor, его подключает сам фреймворк при старте интерактивного рантайма, а для страниц Portal
+    из одних статических компонентов — ещё и тег в layout'е. Тот же скрипт делает цель доступной
+    с клавиатуры: если внутри цели нет фокусируемого элемента (кнопки, ссылки, поля), он ставит
+    цели tabindex="0", а фокусируемым элементам внутри цели — aria-describedby на подсказку.
+    Исключение — подсказка внутри <summary> активной кнопки JoinDropdownButton: aria-describedby
+    получает сам <summary>.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+@if (string.IsNullOrWhiteSpace(Title) && TitleContent is null)
+{
+    @ChildContent
+    return;
+}
+
+@if (Block)
+{
+    <div @attributes="AdditionalAttributes" class="@RootClass" data-join-tooltip-placement="@PlacementAttribute">
+        <div class="join-tooltip__target" aria-describedby="@popupId">
+            @ChildContent
+        </div>
+        @Popup
+    </div>
+}
+else
+{
+    <span @attributes="AdditionalAttributes" class="@RootClass" data-join-tooltip-placement="@PlacementAttribute">
+        <span class="join-tooltip__target" aria-describedby="@popupId">
+            @ChildContent
+        </span>
+        @Popup
+    </span>
+}
+
+@code {
+    // Связь цели с подсказкой внутри компонента — сгенерированный id допустим (стандарт 21).
+    // Guid, а не счётчик: счётчики статической части страницы и острова совпали бы.
+    private readonly string popupId = "join-tooltip-" + Guid.NewGuid().ToString("N");
+
+    private RenderFragment Popup => @<span class="join-tooltip__popup" id="@popupId" popover="manual" role="tooltip">
+        @if (TitleContent is not null)
+        {
+            @TitleContent
+        }
+        else
+        {
+            @Title
+        }
+    </span>;
+
+    /// <summary>
+    /// Текст подсказки. Если не задан ни он, ни <see cref="TitleContent"/>, выводится только
+    /// <see cref="ChildContent"/> — без обёртки и без <see cref="AdditionalAttributes"/>.
+    /// </summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// Разметка подсказки. Если заданы и она, и <see cref="Title"/>, в подсказке выводится разметка,
+    /// а <see cref="Title"/> не используется.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? TitleContent { get; set; }
+
+    /// <summary>Цель: содержимое, при наведении на которое или фокусе внутри которого показывается подсказка.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>С какой стороны от цели показывать подсказку. По умолчанию — снизу.</summary>
+    [Parameter]
+    public TooltipPlacement Placement { get; set; } = TooltipPlacement.Bottom;
+
+    /// <summary>
+    /// Цель — блок на весь размер родителя, а не строчный элемент по размеру содержимого.
+    /// Нужно, когда подсказка висит на целой карточке (мероприятие в сетке расписания):
+    /// строчная обёртка сжала бы карточку до её текста.
+    /// </summary>
+    [Parameter]
+    public bool Block { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты корневого элемента. Переданный <c>class</c> дописывается к классам компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string RootClass
+    {
+        get
+        {
+            var result = Block ? "join-tooltip join-tooltip--block" : "join-tooltip";
+            return AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra?.ToString() is { Length: > 0 } extraClass
+                ? result + " " + extraClass
+                : result;
+        }
+    }
+
+    private string PlacementAttribute => Placement switch
+    {
+        TooltipPlacement.Top => "top",
+        TooltipPlacement.Left => "left",
+        TooltipPlacement.Right => "right",
+        _ => "bottom",
+    };
+}

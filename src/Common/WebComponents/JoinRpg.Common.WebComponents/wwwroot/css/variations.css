@@ -217,4 +217,9 @@
      нейтральном фоне — .pagination и .table в Bootstrap 3.4.0. */
   --join-border-subtle: #ddd;
   --join-hover-bg: #eee;
+  /* Подсказка JoinTooltip: белый текст на чёрном, как .tooltip-inner в Bootstrap 3. */
+  --join-tooltip-color: #fff;
+  --join-tooltip-bg: #000;
+  --join-tooltip-border: #ddd;
+  --join-tooltip-shadow: rgba(0, 0, 0, 0.1);
 }

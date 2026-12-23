@@ -21,6 +21,6 @@ public class ExpenseStateBadgeTest : BunitContext
         var badge = cut.Find("span.join-badge");
         badge.TextContent.Trim().ShouldBe(displayName);
         badge.ClassName.ShouldBe(cssClass);
-        cut.Find("span.join-tooltip").TextContent.Trim().ShouldBe(description);
+        cut.Find("span.join-tooltip__popup").TextContent.Trim().ShouldBe(description);
     }
 }

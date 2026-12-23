@@ -74,13 +74,13 @@ public class AccommodationRoomTypeListScenario(SmokeProjectFixture fixture)
 
         var document = await response.AsHtmlDocument();
 
-        // Все подписанные подсказками (Tooltip) элементы страницы: первый вложенный span — сама цифра,
-        // span.join-tooltip — текст подсказки. Подписи есть и у кнопок, но читаются только нужные.
-        var counterNodes = document.DocumentNode.SelectNodes("//span[contains(@class,'join-tooltip-container')]")
+        // Все подписанные подсказками (JoinTooltip) элементы страницы: первый вложенный span — сама цифра,
+        // span.join-tooltip__popup — текст подсказки. Подписи есть и у кнопок, но читаются только нужные.
+        var counterNodes = document.DocumentNode.SelectNodes("//span[contains(concat(' ', normalize-space(@class), ' '), ' join-tooltip ')]")
             ?? throw new InvalidOperationException($"На странице {url} нет ни одной размеченной цифры");
         var counters = counterNodes
             .GroupBy(node => WebUtility.HtmlDecode(
-                node.SelectSingleNode("span[contains(@class,'join-tooltip')]")?.InnerText ?? "").Trim())
+                node.SelectSingleNode("span[contains(@class,'join-tooltip__popup')]")?.InnerText ?? "").Trim())
             .ToDictionary(
                 group => group.Key,
                 group => group.Select(node =>

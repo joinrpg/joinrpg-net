@@ -21,7 +21,7 @@ public class JoinIconButtonTest
             .Add(x => x.Preset, ButtonPreset.Edit)
             .Add(x => x.Href, "/x"));
 
-        cut.Find(".join-tooltip").TextContent.ShouldBe("Изменить");
+        cut.Find(".join-tooltip__popup").TextContent.ShouldBe("Изменить");
         cut.Find("a").GetAttribute("aria-label").ShouldBe("Изменить");
         cut.Markup.ShouldContain(JoinIconDefinitions.Get(JoinIconType.Edit).IconName);
     }
@@ -36,7 +36,7 @@ public class JoinIconButtonTest
             .Add(x => x.Title, "Редактировать персонажа")
             .Add(x => x.Href, "/x"));
 
-        cut.Find(".join-tooltip").TextContent.ShouldBe("Редактировать персонажа");
+        cut.Find(".join-tooltip__popup").TextContent.ShouldBe("Редактировать персонажа");
         cut.Find("a").GetAttribute("aria-label").ShouldBe("Редактировать персонажа");
         cut.Markup.ShouldContain(JoinIconDefinitions.Get(JoinIconType.Claim).IconName);
         cut.Markup.ShouldNotContain(JoinIconDefinitions.Get(JoinIconType.Edit).IconName);

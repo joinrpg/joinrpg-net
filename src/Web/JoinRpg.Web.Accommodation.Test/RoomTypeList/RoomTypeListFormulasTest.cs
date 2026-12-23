@@ -19,7 +19,7 @@ public class RoomTypeListFormulasTest : BunitContext
 
     private static string VisibleText(INode node) => node switch
     {
-        IElement element when element.ClassList.Contains("join-tooltip") => "",
+        IElement element when element.ClassList.Contains("join-tooltip__popup") => "",
         IElement or IDocumentFragment => string.Concat(node.ChildNodes.Select(VisibleText)),
         _ => node.TextContent,
     };
@@ -49,9 +49,9 @@ public class RoomTypeListFormulasTest : BunitContext
     {
         var cut = RenderPendingComponent(paid: 2, acceptedNotPaid: 1);
 
-        var tooltips = cut.FindAll(".join-tooltip-container")
+        var tooltips = cut.FindAll(".join-tooltip")
             .ToDictionary(
-                container => container.QuerySelector(".join-tooltip")!.TextContent.Trim(),
+                container => container.QuerySelector(".join-tooltip__popup")!.TextContent.Trim(),
                 container => container.FirstElementChild!.TextContent.Trim());
 
         tooltips.ShouldBe(new Dictionary<string, string>

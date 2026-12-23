@@ -100,7 +100,7 @@ public class AppointmentTest
 
         cut.Find("div.scheduler-appointment").GetAttribute("class")
             .ShouldBe("scheduler-appointment appointment-intersection appointment-has-users");
-        cut.Find(".join-tooltip").TextContent.Trim()
+        cut.Find(".join-tooltip__popup").TextContent.Trim()
             .ShouldBe("Мастер-класс по фехтованию (имеются пересечения)");
     }
 
@@ -205,7 +205,7 @@ public class AppointmentTest
         var cut = Render(ctx, Model());
 
         cut.FindAll("button.appointment-click-overlay").ShouldBeEmpty();
-        cut.FindAll("[popover]:not(.join-tooltip)").ShouldBeEmpty();
+        cut.FindAll("[popover]:not(.join-tooltip__popup)").ShouldBeEmpty();
     }
 
     /// <summary>
@@ -236,8 +236,8 @@ public class AppointmentTest
 
         var cut = ctx.Render<Appointment>(p => p.Add(x => x.Model, Model()).Add(x => x.WithDetails, true));
 
-        cut.Find("button.appointment-click-overlay").Closest(".join-tooltip-container").ShouldNotBeNull();
+        cut.Find("button.appointment-click-overlay").Closest(".join-tooltip").ShouldNotBeNull();
         var panelId = cut.Find("button.appointment-click-overlay").GetAttribute("popovertarget");
-        cut.Find($"#{panelId}").Closest(".join-tooltip-container").ShouldBeNull();
+        cut.Find($"#{panelId}").Closest(".join-tooltip").ShouldBeNull();
     }
 }

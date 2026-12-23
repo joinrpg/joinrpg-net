@@ -1,4 +1,4 @@
-// Подсказки компонента Tooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
+// Подсказки компонента JoinTooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
 // JoinTypedSelector.razor по клику мимо и по Esc, поиск в статических JoinTypedSelector, открытие и закрытие
 // окон JoinDialog.razor без интерактивности.
@@ -17,8 +17,8 @@
 // Слушатели навешиваются на document один раз, поэтому Blazor-острова, отрисованные позже,
 // работают без дополнительной регистрации.
 
-const CONTAINER_SELECTOR = '.join-tooltip-container';
-const TOOLTIP_SELECTOR = ':scope > .join-tooltip';
+const CONTAINER_SELECTOR = '.join-tooltip';
+const TOOLTIP_SELECTOR = ':scope > .join-tooltip__popup';
 
 const GAP = 5; // Отступ подсказки от цели
 const EDGE = 4; // Минимальный отступ подсказки от края окна
@@ -124,7 +124,12 @@ function show(container) {
 }
 
 function requestShow(target) {
-    const container = target instanceof Element ? target.closest(CONTAINER_SELECTOR) : null;
+    // Подсказка кнопки меню лежит внутри её <summary>: фокус и курсор на отступах кнопки приходят
+    // на сам <summary>, а не в цель подсказки.
+    const container = target instanceof Element
+        ? target.closest(CONTAINER_SELECTOR)
+            ?? (target.matches(TOOLTIP_HOST_SELECTOR) ? target.querySelector(`:scope > ${CONTAINER_SELECTOR}`) : null)
+        : null;
 
     if (container === activeContainer) {
         return; // Курсор просто ходит внутри цели, подсказка уже показана или уже запланирована.
@@ -146,6 +151,117 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         hide();
     }
+});
+
+// Подсказка с клавиатуры. Показывается она по focusin внутри цели, но если в цели нет фокусируемого
+// элемента (текст, иконка, бейдж, неактивная кнопка), табом на цель не попасть. Такой цели ставим
+// tabindex="0" — и снимаем, когда фокусируемое содержимое появилось (кнопка стала активной), чтобы
+// не было лишней остановки в порядке табуляции. Фокусируемым элементам внутри цели вешаем
+// aria-describedby на подсказку: у самой цели-обёртки он диктору не слышен, пока фокус на кнопке внутри.
+// Исключение — кнопка меню JoinDropdownButton: подсказка внутри её <summary>, описание — у него.
+// Острова дорисовываются и меняют содержимое позже, поэтому следим за DOM.
+
+const TARGET_SELECTOR = '.join-tooltip > .join-tooltip__target';
+const FOCUSABLE_SELECTOR = [
+    'a[href]', 'area[href]', 'summary', 'iframe',
+    'button:not(:disabled)', 'select:not(:disabled)', 'textarea:not(:disabled)',
+    'input:not(:disabled):not([type="hidden"])',
+    '[contenteditable]:not([contenteditable="false"])',
+    '[tabindex]',
+].map(selector => `${selector}:not([tabindex="-1"])`).join(', ');
+// Кнопка меню JoinDropdownButton: подсказка лежит прямо в её <summary>, фокус получает сам <summary>.
+const TOOLTIP_HOST_SELECTOR = 'details.join-dropdown-button > summary';
+// Отличает tabindex, поставленный этим скриптом, от tabindex, который задал сам потребитель.
+const OWN_TABINDEX_ATTRIBUTE = 'data-join-tooltip-tabindex';
+
+function syncTooltipTarget(target) {
+    // Подсказка кнопки меню JoinDropdownButton лежит прямо в её <summary>. Пока кнопка активна, фокус
+    // получает <summary>: своя остановка у цели была бы лишней, описание вешаем на него. У неактивной
+    // кнопки (tabindex="-1") — обычный путь: цель получает tabindex, и объяснение доступно с клавиатуры.
+    const host = target.parentElement?.parentElement;
+    if (host?.matches(TOOLTIP_HOST_SELECTOR)) {
+        const popupId = target.getAttribute('aria-describedby');
+        const popup = popupId ? document.getElementById(popupId) : null;
+        // У кнопки без текста подсказка уже стала её именем (aria-label) — описание повторило бы его.
+        const describes = popup !== null && host.getAttribute('aria-label') !== popup.textContent.trim();
+        const active = host.matches(FOCUSABLE_SELECTOR);
+        if (active && describes) {
+            host.setAttribute('aria-describedby', popupId);
+        } else {
+            host.removeAttribute('aria-describedby');
+        }
+        if (active) {
+            if (target.hasAttribute(OWN_TABINDEX_ATTRIBUTE)) {
+                target.removeAttribute(OWN_TABINDEX_ATTRIBUTE);
+                target.removeAttribute('tabindex');
+            }
+            return;
+        }
+    }
+
+    const focusables = target.querySelectorAll(FOCUSABLE_SELECTOR);
+    if (focusables.length === 0) {
+        if (!target.hasAttribute('tabindex')) {
+            target.setAttribute(OWN_TABINDEX_ATTRIBUTE, '');
+            target.tabIndex = 0;
+        }
+        return;
+    }
+
+    if (target.hasAttribute(OWN_TABINDEX_ATTRIBUTE)) {
+        target.removeAttribute(OWN_TABINDEX_ATTRIBUTE);
+        target.removeAttribute('tabindex');
+    }
+
+    const popupId = target.getAttribute('aria-describedby');
+    if (popupId) {
+        focusables.forEach(element => {
+            if (!element.hasAttribute('aria-describedby')) {
+                element.setAttribute('aria-describedby', popupId);
+            }
+        });
+    }
+}
+
+// Подсказка может лежать в цели другой подсказки (бейдж с Title внутри цели). Фокусируемость внешней
+// цели зависит от tabindex внутренней, поэтому внутренние синхронизируем первыми — в обратном порядке документа.
+function syncTooltipTargets(targets) {
+    [...targets]
+        .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1)
+        .forEach(syncTooltipTarget);
+}
+
+syncTooltipTargets(document.querySelectorAll(TARGET_SELECTOR));
+
+new MutationObserver(mutations => {
+    const targets = new Set();
+    for (const mutation of mutations) {
+        // Изменилось содержимое уже существующей цели (или атрибут элемента в ней) — и всех целей вокруг неё.
+        const changed = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
+        for (let enclosing = changed?.closest(TARGET_SELECTOR); enclosing; enclosing = enclosing.parentElement?.closest(TARGET_SELECTOR)) {
+            targets.add(enclosing);
+        }
+        // Атрибут сменился у предка целей: <fieldset disabled> отключает кнопки во всех подсказках внутри.
+        if (mutation.type === 'attributes') {
+            changed.querySelectorAll(TARGET_SELECTOR).forEach(target => targets.add(target));
+        }
+        // Появились новые подсказки.
+        mutation.addedNodes.forEach(node => {
+            if (node instanceof Element) {
+                if (node.matches(TARGET_SELECTOR)) {
+                    targets.add(node);
+                }
+                node.querySelectorAll(TARGET_SELECTOR).forEach(target => targets.add(target));
+            }
+        });
+    }
+    // Повторная синхронизация ничего не меняет, поэтому собственные правки tabindex наблюдатель не зациклят.
+    syncTooltipTargets(targets);
+}).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['disabled', 'href', 'tabindex', 'contenteditable', 'aria-label'],
 });
 
 // Сворачиваемые панели JoinCollapsePanel.razor: ссылка с якорем на панель её раскрывает.

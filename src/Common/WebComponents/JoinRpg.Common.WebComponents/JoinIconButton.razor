@@ -7,13 +7,13 @@
     Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<Tooltip Title="@ActualTitle">
+<JoinTooltip Title="@ActualTitle">
     @* Текста у ссылки нет, иконка aria-hidden, подсказка скрыта до наведения — имя для скринридера даёт aria-label *@
     <a href="@Href" class="@CssClass" aria-label="@ActualTitle" @attributes="OtherAttributes">@if (ResolvedIcon is not null)
         {
             <JoinIcon Icon="@ResolvedIcon.Value" />
         }</a>
-</Tooltip>
+</JoinTooltip>
 
 @code {
     /// <summary>Пресет, из которого берутся иконка и подсказка по умолчанию.</summary>

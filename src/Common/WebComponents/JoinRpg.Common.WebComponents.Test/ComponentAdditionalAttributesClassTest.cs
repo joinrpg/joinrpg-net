@@ -91,6 +91,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinTextArea"] = (typeof(JoinTextArea), new() { ["Value"] = "" }),
         ["JoinTextInput"] = (typeof(JoinTextInput), new() { ["Value"] = "" }),
         ["JoinTimeZoneSelector"] = (typeof(JoinTimeZoneSelector), []),
+        ["JoinTooltip"] = (typeof(JoinTooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
         ["JoinTypedDropdownButton"] = (typeof(JoinTypedDropdownButton<string, string>), new() { ["Label"] = "Меню", ["Items"] = new[] { "запись" }, ["ToListItem"] = (Func<string, TypedSelectListItem<string>>)(item => new(item, item)), ["ToLink"] = (Func<string, string>)(item => $"/{item}") }),
         ["JoinTypedSelector"] = (typeof(JoinTypedSelector<string, string>), new() { ["Items"] = new[] { "запись" }, ["KeySelector"] = (Func<string, string>)(item => item), ["ToListItem"] = (Func<string, TypedSelectListItem<string>>)(item => new(item, item)) }),
         ["JoinUserLink"] = (typeof(JoinUserLink), new() { ["Model"] = new UserLinkViewModel(new UserIdentification(42), "Вася", ViewMode.Show) }),
@@ -100,6 +101,7 @@ public class ComponentAdditionalAttributesClassTest
 #pragma warning disable CS0618
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request", ["PodName"] = "pod", ["Version"] = "2026.9.919" }),
         ["TelegramLink"] = (typeof(TelegramLink), new() { ["UserName"] = "joinrpg" }),
+        ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
         ["UserLink"] = (typeof(UserLink), new() { ["Model"] = new UserLinkViewModel(new UserIdentification(42), "Вася", ViewMode.Show) }),
 #pragma warning restore CS0618
     };

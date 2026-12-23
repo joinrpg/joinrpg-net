@@ -20,7 +20,6 @@ public class ComponentTextsAndCoverageTest
     private static readonly string[] ComponentsWithoutTest =
     [
         "JoinAvatar",
-        "Tooltip",
     ];
 
     /// <summary>Публичные компоненты без демо в ComponentBook (стандарт 25).</summary>

@@ -227,11 +227,11 @@ public class ClaimsGridTest : BunitContext
 
         var cut = RenderGrid(UgScopeView.Master);
 
-        // JoinBadge: span.join-badge + подсказка компонентом Tooltip (не title-атрибут).
+        // JoinBadge: span.join-badge + подсказка компонентом JoinTooltip (не title-атрибут).
         cut.WaitForAssertion(() =>
         {
             cut.FindAll("span.join-badge").Single(label => label.TextContent.Trim() == "3");
-            cut.FindAll(".join-tooltip").Single(t => t.TextContent.Contains("Непрочитанные"));
+            cut.FindAll(".join-tooltip__popup").Single(t => t.TextContent.Contains("Непрочитанные"));
         });
     }
 
@@ -334,7 +334,7 @@ public class ClaimsGridTest : BunitContext
         cut.WaitForAssertion(() =>
         {
             cut.FindAll("span.join-badge").Single(label => label.TextContent.Trim() == "1/5");
-            cut.Find(".join-tooltip").TextContent.ShouldContain("Персонажи/Заявки");
+            cut.Find(".join-tooltip__popup").TextContent.ShouldContain("Персонажи/Заявки");
         });
 
         // Группа «заголовок + счётчик» центрует бейдж flex'ом, а не baseline'ом: align-items
@@ -376,7 +376,7 @@ public class ClaimsGridTest : BunitContext
             // Пробелы стоят и после бейджа непрочитанных, и между датой и автором —
             // «3 06 ноября мной», а не «306 ноябрямной». Дата — JoinEventTime в обёртке подсказки:
             // проверяем текстовые узлы по обе стороны обёртки.
-            var dateWrapper = cell.QuerySelector("time.join-event-time")!.Closest(".join-tooltip-container")!;
+            var dateWrapper = cell.QuerySelector("time.join-event-time")!.Closest(".join-tooltip")!;
             dateWrapper.PreviousSibling.ShouldBeAssignableTo<IText>().Data.ShouldBe(" ");
             dateWrapper.NextSibling.ShouldBeAssignableTo<IText>().Data.ShouldBe(" ");
             dateWrapper.NextElementSibling!.TagName.ShouldBe("A");

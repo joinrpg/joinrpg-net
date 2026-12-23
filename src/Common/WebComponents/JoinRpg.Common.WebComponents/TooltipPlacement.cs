@@ -1,7 +1,7 @@
 namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
-/// С какой стороны от цели показывать подсказку <see cref="Tooltip"/>.
+/// С какой стороны от цели показывать подсказку <see cref="JoinTooltip"/>.
 /// Если с этой стороны не хватает места, скрипт сам отзеркалит подсказку на противоположную.
 /// </summary>
 public enum TooltipPlacement

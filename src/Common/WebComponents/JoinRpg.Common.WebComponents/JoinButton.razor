@@ -11,15 +11,15 @@
 @attribute [RenderCategory(RenderCategory.Hybrid)]
 @if (ActualHref is not null)
 {
-  <Tooltip Title="@ActualTitle" TooltipContent="@TitleContent">
+  <JoinTooltip Title="@ActualTitle" TitleContent="@TitleContent">
     <a href="@(IsDisabled ? null : ActualHref)" class="@CssClass" role="@(IsDisabled ? "link" : null)" aria-disabled="@(IsDisabled ? "true" : null)" tabindex="@(IsDisabled ? "-1" : null)" aria-label="@AriaLabel" @attributes="OtherAttributes">@LabelContent</a>
-  </Tooltip>
+  </JoinTooltip>
 }
 else
 {
-  <Tooltip Title="@ActualTitle" TooltipContent="@TitleContent">
+  <JoinTooltip Title="@ActualTitle" TitleContent="@TitleContent">
     <button class="@CssClass" type="@ButtonType" disabled="@IsButtonDisabled" aria-label="@AriaLabel" @onclick="OnClickHappened" @attributes="OtherAttributes">@LabelContent</button>
-  </Tooltip>
+  </JoinTooltip>
 }
 @if (AutoConfirm)
 {

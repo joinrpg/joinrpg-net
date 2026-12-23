@@ -224,7 +224,7 @@ public partial class JoinButton : IDisposable
     private RenderFragment LabelContent => _inProgress ? ProgressContent : NormalContent;
 
     /// <summary>
-    /// Подпись для скринридера. Подсказка <see cref="Tooltip"/> скрыта, пока на кнопку не навели,
+    /// Подпись для скринридера. Подсказка <see cref="JoinTooltip"/> скрыта, пока на кнопку не навели,
     /// а иконка помечена aria-hidden, поэтому у кнопки из одной иконки без этого нет имени.
     /// У кнопки с видимым текстом подпись — сам текст, дублировать его <see cref="Title"/> не нужно.
     /// </summary>

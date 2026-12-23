@@ -7,11 +7,11 @@
     Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<Tooltip Title="@Title">
+<JoinTooltip Title="@Title">
     <svg @attributes="AdditionalAttributes" class="@CssClass" style="@InlineStyle" role="@Role" aria-label="@AriaLabel" aria-hidden="@AriaHidden" focusable="false">
         <use href="@Html.SymbolHref"></use>
     </svg>
-</Tooltip>
+</JoinTooltip>
 
 @code {
     /// <summary>Какую иконку показываем.</summary>

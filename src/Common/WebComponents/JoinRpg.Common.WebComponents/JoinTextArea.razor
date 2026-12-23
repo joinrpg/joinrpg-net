@@ -10,12 +10,12 @@
     @if (HasCopyButton)
     {
         <span class="join-text-area__copy">
-            <Tooltip Title="@ActualCopyButtonLabel" Placement="TooltipPlacement.Left">
+            <JoinTooltip Title="@ActualCopyButtonLabel" Placement="TooltipPlacement.Left">
                 @* Текста у кнопки нет, иконка aria-hidden — имя для экранного диктора даёт aria-label *@
                 <button type="button" class="join-text-area__copy-button" aria-label="@ActualCopyButtonLabel" @onclick="CopyToClipboardAsync">
                     <JoinIcon Icon="JoinIconType.Copy" Size="SizeStyleEnum.Small" />
                 </button>
-            </Tooltip>
+            </JoinTooltip>
         </span>
     }
     @if (ShowCounter && MaxLength is not null)

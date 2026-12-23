@@ -19,7 +19,7 @@ public class JoinDateRangeTest
         var root = cut.Find("time.join-date-range");
         root.GetAttribute("datetime").ShouldBe("2026-03-01");
         root.TextContent.ShouldBe("1 марта 2026");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("воскресенье");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("воскресенье");
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class JoinDateRangeTest
         var cut = Render(ctx, new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 5));
 
         cut.Find("span.join-date-range").TextContent.ShouldBe("1–5 марта 2026");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("воскресенье–четверг");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("воскресенье–четверг");
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class JoinDateRangeTest
         var cut = Render(ctx, new DateOnly(2026, 3, 1), new DateOnly(2026, 4, 5));
 
         cut.Find(".join-date-range").TextContent.ShouldBe("1 марта–5 апреля 2026");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("воскресенье–воскресенье");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("воскресенье–воскресенье");
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class JoinDateRangeTest
         var cut = Render(ctx, new DateOnly(2026, 3, 1), new DateOnly(2027, 4, 5));
 
         cut.Find(".join-date-range").TextContent.ShouldBe("01.03.2026–05.04.2027");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("воскресенье–понедельник");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("воскресенье–понедельник");
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class JoinDateRangeTest
         var cut = Render(ctx, new DateOnly(2026, 3, 1), new DateOnly(2026, 4, 5));
 
         cut.Find(".join-date-range").TextContent.ShouldBe("1 марта–5 апреля 2026");
-        cut.Find(".join-tooltip").TextContent.Trim().ShouldBe("воскресенье–воскресенье");
+        cut.Find(".join-tooltip__popup").TextContent.Trim().ShouldBe("воскресенье–воскресенье");
 
         var acrossYears = Render(ctx, new DateOnly(2026, 3, 1), new DateOnly(2027, 4, 5));
         acrossYears.Find(".join-date-range").TextContent.ShouldBe("01.03.2026–05.04.2027");

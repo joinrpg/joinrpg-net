@@ -23,7 +23,8 @@ public class ClaimBalanceViewTest
         cut.Markup.ShouldContain("переплата");
         cut.Markup.ShouldContain("join-badge--success");
         // В подсказке бейджа — текст без оформления и без id для claim.js
-        cut.Markup.ShouldNotContain("id=");
+        // (id есть только у самой подсказки — на него ссылается aria-describedby цели).
+        cut.FindAll("[id]").ShouldHaveSingleItem().ClassList.ShouldContain("join-tooltip__popup");
         cut.Markup.ShouldNotContain("price-value");
     }
 

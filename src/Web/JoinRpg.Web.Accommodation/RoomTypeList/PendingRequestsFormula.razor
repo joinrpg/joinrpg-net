@@ -5,7 +5,7 @@
     var showPaid = Paid != 0 || AcceptedNotPaid == 0;
     if (showPaid)
     {
-        <Tooltip Title="@RoomTypeListItemViewModel.PaidTooltip">@Paid</Tooltip>
+        <JoinTooltip Title="@RoomTypeListItemViewModel.PaidTooltip">@Paid</JoinTooltip>
     }
     if (AcceptedNotPaid != 0)
     {
@@ -13,9 +13,9 @@
         {
             @(" + ")
         }
-        <Tooltip Title="@RoomTypeListItemViewModel.AcceptedNotPaidTooltip">@AcceptedNotPaid</Tooltip>
+        <JoinTooltip Title="@RoomTypeListItemViewModel.AcceptedNotPaidTooltip">@AcceptedNotPaid</JoinTooltip>
     }
-    @(" = ")<Tooltip Title="@RoomTypeListItemViewModel.TotalUnsettledTooltip">@Total</Tooltip>
+    @(" = ")<JoinTooltip Title="@RoomTypeListItemViewModel.TotalUnsettledTooltip">@Total</JoinTooltip>
 }
 
 @code {

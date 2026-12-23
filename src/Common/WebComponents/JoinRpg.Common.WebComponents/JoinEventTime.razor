@@ -20,9 +20,9 @@
 @if (Model is { } value)
 {
     var local = TimeZoneInfo.ConvertTime(value, RussianDateFormat.MoscowTimeZone);
-    <Tooltip Title="@local.ToString("d MMMM yyyy, HH:mm 'МСК'", RussianDateFormat.Culture)">
+    <JoinTooltip Title="@local.ToString("d MMMM yyyy, HH:mm 'МСК'", RussianDateFormat.Culture)">
         <time @attributes="AdditionalAttributes" class="@CssClass" datetime="@value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)">@FormatRelative(value)</time>
-    </Tooltip>
+    </JoinTooltip>
 }
 
 @code

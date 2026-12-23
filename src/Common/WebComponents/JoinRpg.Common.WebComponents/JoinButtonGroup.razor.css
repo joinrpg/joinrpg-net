@@ -1,7 +1,7 @@
 /*
  * Группа не опирается на btn-group из Bootstrap 3: его правила рассчитаны на то, что .btn —
  * прямой потомок группы, а у JoinButton прямым потомком бывает обёртка подсказки
- * (span.join-tooltip-container) и <dialog> подтверждения (AutoConfirm).
+ * (span.join-tooltip) и <dialog> подтверждения (AutoConfirm).
  *
  * Поэтому «сегмент» группы здесь — любой прямой потомок, кроме <dialog>: сама кнопка или
  * обёртка вокруг неё. Закрытый <dialog> скрыт браузером (display: none), в раскладке flex
@@ -53,10 +53,10 @@
 /*
  * Внутри обёртки подсказки кнопка строчная, и строка добавляет ей высоту сверх собственной.
  * Делаем обёртку и её внутренний span flex-контейнерами: тогда сегмент ровно по кнопке.
- * Сам span.join-tooltip не трогаем — он скрыт, пока подсказка не показана.
+ * Саму подсказку span.join-tooltip__popup не трогаем — она скрыта, пока подсказка не показана.
  */
-.join-button-group ::deep > .join-tooltip-container,
-.join-button-group ::deep > .join-tooltip-container > span:not(.join-tooltip) {
+.join-button-group ::deep > .join-tooltip,
+.join-button-group ::deep > .join-tooltip > .join-tooltip__target {
     display: flex;
 }
 
@@ -112,7 +112,7 @@
     border-bottom-right-radius: 0;
 }
 
-.join-button-group--vertical ::deep > .join-tooltip-container > span:not(.join-tooltip) {
+.join-button-group--vertical ::deep > .join-tooltip > .join-tooltip__target {
     flex: 1;
 }
 
