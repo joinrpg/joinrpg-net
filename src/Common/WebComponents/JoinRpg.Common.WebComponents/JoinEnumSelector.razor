@@ -8,9 +8,13 @@
 @using System.Linq.Expressions
 @typeparam TValue where TValue : struct, Enum
 @attribute [RenderCategory(RenderCategory.Hybrid)]
-@* aria-required — до @attributes, чтобы явно переданный побеждал. *@
+@implements IDisposable
+@* aria-required и aria-invalid — до @attributes, чтобы явно переданные побеждали; aria-describedby — после:
+   переданный дописывается к собственному. *@
 <select aria-required="@requirement.AriaRequired"
+        aria-invalid="@validation.AriaInvalid(fieldIdentifier ?? default)"
         @attributes="AdditionalAttributes"
+        aria-describedby="@validation.AriaDescribedBy(fieldIdentifier ?? default, AdditionalAttributes)"
         class="@CssClass"
         id="@inputId"
         name="@InputName"
@@ -30,6 +34,10 @@
 
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
     [CascadingParameter]
@@ -82,6 +90,7 @@
     private FieldIdentifier? fieldIdentifier;
     private string? inputId;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
 
     private string? InputName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier ?? default, ValueExpression);
 
@@ -98,7 +107,12 @@
         var explicitId = FormRowLabelTarget.ExplicitId(AdditionalAttributes);
         inputId = LabelTarget?.Claim(this, explicitId) ?? explicitId;
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, InputName ?? inputId, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateSelected(ChangeEventArgs eventArgs)
     {

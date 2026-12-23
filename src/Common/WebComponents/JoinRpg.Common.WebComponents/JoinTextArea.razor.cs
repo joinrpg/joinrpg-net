@@ -17,13 +17,17 @@ namespace JoinRpg.Common.WebComponents;
 /// </para>
 /// </summary>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinTextArea
+public partial class JoinTextArea : IDisposable
 {
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = null!;
 
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     [CascadingParameter]
     private FormRowLabelTarget? LabelTarget { get; set; }
@@ -141,6 +145,7 @@ public partial class JoinTextArea
 
     private FieldIdentifier fieldIdentifier;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
     private string internalValue = "";
     // Последнее значение Value от родителя: поле перезаписывается, только когда родитель его поменял.
     private string? lastValue;
@@ -166,7 +171,12 @@ public partial class JoinTextArea
         }
         inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
         requirement = FieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, EffectiveName ?? inputId, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)
     {

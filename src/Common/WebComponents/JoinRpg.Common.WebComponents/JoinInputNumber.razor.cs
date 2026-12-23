@@ -20,10 +20,14 @@ namespace JoinRpg.Common.WebComponents;
 /// </summary>
 /// <typeparam name="TValue">Числовой тип значения.</typeparam>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinInputNumber<TValue>
+public partial class JoinInputNumber<TValue> : IDisposable
 {
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     [CascadingParameter]
     private FormRowLabelTarget? LabelTarget { get; set; }
@@ -136,6 +140,7 @@ public partial class JoinInputNumber<TValue>
     private FieldIdentifier fieldIdentifier;
     private ValidationMessageStore? messages;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
 
     private string CssClass => AttributeClass.Merge("join-input join-input-number", AdditionalAttributes);
 
@@ -160,7 +165,12 @@ public partial class JoinInputNumber<TValue>
         // Пересоздаём при каждом вызове: родитель может подменить модель формы.
         fieldIdentifier = ValueExpression is not null ? FieldIdentifier.Create(ValueExpression) : default;
         requirement = FieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, InputName ?? inputId, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)
     {
@@ -185,6 +195,12 @@ public partial class JoinInputNumber<TValue>
             {
                 messages?.Add(fieldIdentifier, ParsingErrorMessage);
             }
+        }
+
+        // Ошибка разбора появилась или ушла — сообщение строки и aria-invalid должны это увидеть (стандарт 17).
+        if (ValueExpression is not null && messages is not null)
+        {
+            EditContext?.NotifyValidationStateChanged();
         }
     }
 

@@ -31,7 +31,7 @@ namespace JoinRpg.Common.WebComponents;
 /// <typeparam name="TKey">Ключ пункта: им задаётся выбор, его строка — <c>value</c> поля формы.</typeparam>
 /// <typeparam name="TItem">Объект, из которого строится пункт.</typeparam>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinTypedSelector<TKey, TItem>
+public partial class JoinTypedSelector<TKey, TItem> : IDisposable
     where TKey : notnull
 {
     /// <summary>Поиск появляется, когда пунктов больше этого числа (как data-live-search у bootstrap-select).</summary>
@@ -136,6 +136,14 @@ public partial class JoinTypedSelector<TKey, TItem>
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
 
+    /// <summary>Поле модели обёртки (<see cref="JoinEnumTypedSelector{TValue}"/>, <see cref="JoinTimeZoneSelector"/>), если селектор внутри неё.</summary>
+    [CascadingParameter]
+    private SelectorBinding? Binding { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
+
     /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
     [CascadingParameter]
     private InputNameScope? NameScope { get; set; }
@@ -153,12 +161,41 @@ public partial class JoinTypedSelector<TKey, TItem>
     private string? toggleId;
     private FieldIdentifier fieldIdentifier;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
 
-    /// <summary>Список одиночного обязательного выбора — группа радиокнопок с <c>aria-required</c>.</summary>
-    private bool IsRequiredRadioGroup => requirement.IsRequired && !Multiple;
+    /// <summary>
+    /// Список одиночного выбора, обязательного или с ошибкой, — группа радиокнопок: на ней <c>aria-required</c> и
+    /// <c>aria-invalid</c> (стандарты 16, 17). У списка без роли этих атрибутов ARIA не предусматривает.
+    /// </summary>
+    private bool IsRadioGroup => !Multiple && (requirement.IsRequired || IsInvalid);
+
+    private bool IsInvalid => validation.IsInvalid(fieldIdentifier);
+
+    /// <summary>
+    /// У множественного выбора группы с <c>aria-invalid</c> нет: ошибку несёт каждая галочка (у роли <c>checkbox</c>
+    /// атрибут есть), там же ссылка на сообщение строки.
+    /// </summary>
+    private string? CheckboxAriaInvalid => Multiple ? validation.AriaInvalid(fieldIdentifier) : null;
+
+    private string? CheckboxAriaDescribedBy => Multiple ? validation.AriaDescribedBy(fieldIdentifier) : null;
+
+    /// <summary>
+    /// <c>aria-describedby</c> кнопки списка: пометка обязательности (стандарт 16) и сообщение ошибки строки формы
+    /// (стандарт 17) — оба id через пробел; нет ни одного — атрибута нет. Прочие атрибуты выводятся на
+    /// <c>details</c>, а не на <c>summary</c>, поэтому их <c>aria-describedby</c> сюда не дописывается.
+    /// </summary>
+    private string? SummaryAriaDescribedBy
+    {
+        get
+        {
+            var ids = string.Join(' ', new[] { requirement.IsRequired ? RequiredId : null, validation.AriaDescribedBy(fieldIdentifier) }
+                .Where(id => !string.IsNullOrWhiteSpace(id)));
+            return ids.Length == 0 ? null : ids;
+        }
+    }
 
     /// <summary>В группе радиокнопок пункты — не элементы списка: <c>li</c> без роли нарушил бы ARIA.</summary>
-    private string? ItemRole => IsRequiredRadioGroup ? "none" : null;
+    private string? ItemRole => IsRadioGroup ? "none" : null;
     private (TKey Key, TypedSelectListItem<TKey> Item, string Search)[] options = [];
     private TKey[] currentSelection = [];
     private TKey[]? lastValues;
@@ -181,7 +218,7 @@ public partial class JoinTypedSelector<TKey, TItem>
     {
         get
         {
-            const string own = "join-typed-selector";
+            var own = IsInvalid ? "join-typed-selector join-typed-selector--invalid" : "join-typed-selector";
             return ExtraAttribute("class") is { } extra ? $"{own} {extra}" : own;
         }
     }
@@ -215,8 +252,10 @@ public partial class JoinTypedSelector<TKey, TItem>
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        fieldIdentifier = ValuesExpression is null ? default : FieldIdentifier.Create(ValuesExpression);
+        fieldIdentifier = ValuesExpression is not null ? FieldIdentifier.Create(ValuesExpression) : Binding?.Field ?? default;
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValuesExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, InputName, claimRow: ValuesExpression is not null || Binding is not null);
 
         // Пока список грузится, <summary> нет — подпись не должна ссылаться на несуществующий id.
         // Вторым полем строки id не достанется: тогда и подпись строки не наша, имя берётся из содержимого.
@@ -247,6 +286,9 @@ public partial class JoinTypedSelector<TKey, TItem>
     }
 
     private bool IsChecked(TKey key) => currentSelection.Contains(key);
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private void RefreshSummary()
     {

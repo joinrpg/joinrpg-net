@@ -1,6 +1,7 @@
 @typeparam TValue where TValue : struct, Enum
-@* aria-required — до @attributes, чтобы явно переданный побеждал. *@
-<div aria-required="@requirement.AriaRequired" @attributes="AdditionalAttributes" class="@RootClass" role="radiogroup" aria-labelledby="@(labelId ?? AdditionalAttributes?.GetValueOrDefault("aria-labelledby"))">
+@* aria-required и aria-invalid — до @attributes, чтобы явно переданные побеждали; aria-describedby — после:
+   переданный дописывается к собственному. *@
+<div aria-required="@requirement.AriaRequired" aria-invalid="@validation.AriaInvalid(fieldIdentifier)" @attributes="AdditionalAttributes" aria-describedby="@validation.AriaDescribedBy(fieldIdentifier, AdditionalAttributes)" class="@RootClass" role="radiogroup" aria-labelledby="@(labelId ?? AdditionalAttributes?.GetValueOrDefault("aria-labelledby"))">
     @foreach (var enumValue in Items ?? Enum.GetValues<TValue>())
     {
         <div class="join-enum-radio-group__item">

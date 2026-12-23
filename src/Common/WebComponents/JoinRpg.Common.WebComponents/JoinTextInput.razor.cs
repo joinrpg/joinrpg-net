@@ -17,10 +17,14 @@ namespace JoinRpg.Common.WebComponents;
 /// </para>
 /// </summary>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinTextInput
+public partial class JoinTextInput : IDisposable
 {
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
     [CascadingParameter]
@@ -127,6 +131,12 @@ public partial class JoinTextInput
 
     private FieldRequirement requirement;
 
+    private FieldValidation validation = null!;
+
+    private string? AriaInvalid => Type != TextInputType.Hidden ? validation.AriaInvalid(fieldIdentifier) : null;
+
+    private string? AriaDescribedBy => validation.AriaDescribedBy(fieldIdentifier, AdditionalAttributes);
+
     private string CssClass => AttributeClass.Merge("join-input join-text-input", AdditionalAttributes);
 
     private string? AriaRequired => Type != TextInputType.Hidden ? requirement.AriaRequired : null;
@@ -163,7 +173,15 @@ public partial class JoinTextInput
             fieldIdentifier = FieldIdentifier.Create(ValueExpression);
         }
         requirement = FieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        // Внутренний JoinTextInput составного поля (строки JoinUserLinkEditor) ValueExpression не имеет
+        // и сообщение строки не забирает.
+        validation.Update(EditContext, RowValidation, InputName ?? inputId,
+            claimRow: Type != TextInputType.Hidden && ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)
     {

@@ -10,6 +10,8 @@
 @typeparam TValue where TValue : struct, Enum
 @attribute [RenderCategory(RenderCategory.Hybrid)]
 
+@* Поле модели — каскадом: ValueExpression обёртки в ValuesExpression селектора не передать (стандарт 17). *@
+<CascadingValue Value="binding">
 <JoinTypedSelector TKey="TValue" TItem="TValue"
                    @attributes="AdditionalAttributes"
                    Name="@EffectiveName"
@@ -22,6 +24,7 @@
                    Disabled="@Disabled"
                    Required="@requirement.IsRequired"
                    Multiple="false" />
+</CascadingValue>
 
 @code {
     private static readonly TValue[] items = Enum.GetValues<TValue>();
@@ -64,6 +67,7 @@
     private InputNameScope? NameScope { get; set; }
 
     private FieldIdentifier fieldIdentifier;
+    private SelectorBinding? binding;
     private FieldRequirement requirement;
 
     private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
@@ -72,6 +76,7 @@
     protected override void OnParametersSet()
     {
         fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
+        binding = ValueExpression is null ? null : new SelectorBinding(fieldIdentifier);
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
     }
 

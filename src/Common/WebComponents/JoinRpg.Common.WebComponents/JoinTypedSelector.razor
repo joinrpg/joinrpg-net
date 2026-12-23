@@ -16,8 +16,8 @@ else
                  id="@toggleId"
                  title="@(toggleId is null ? summaryText : null)"
                  aria-labelledby="@(toggleId is null ? null : $"{LabelTarget!.LabelId} {ValueId}")"
-                 aria-describedby="@(requirement.IsRequired ? RequiredId : null)"
-                 aria-disabled="@(Disabled ? "true" : null)">
+                 aria-disabled="@(Disabled ? "true" : null)"
+                 aria-describedby="@SummaryAriaDescribedBy">
             <span class="join-typed-selector__value" id="@ValueId">@summaryText</span>
             <span class="join-typed-selector__caret"></span>
             @if (requirement.IsRequired)
@@ -38,9 +38,11 @@ else
                        @oninput="OnQueryChanged" />
             }
             <ul class="join-typed-selector__list"
-                role="@(IsRequiredRadioGroup ? "radiogroup" : null)"
-                aria-required="@(IsRequiredRadioGroup ? "true" : null)"
-                aria-labelledby="@(IsRequiredRadioGroup && toggleId is not null ? LabelTarget!.LabelId : null)">
+                role="@(IsRadioGroup ? "radiogroup" : null)"
+                aria-required="@(IsRadioGroup ? requirement.AriaRequired : null)"
+                aria-invalid="@(IsRadioGroup ? validation.AriaInvalid(fieldIdentifier) : null)"
+                aria-describedby="@(IsRadioGroup ? validation.AriaDescribedBy(fieldIdentifier) : null)"
+                aria-labelledby="@(IsRadioGroup && toggleId is not null ? LabelTarget!.LabelId : null)">
                 @if (ShowEmptyItem)
                 {
                     <li role="@ItemRole" hidden="@(HasSearch && !TypedSelectSearch.Matches(emptySearch, query))"
@@ -71,6 +73,8 @@ else
                                    value="@option.Key"
                                    checked="@selected"
                                    disabled="@disabled"
+                                   aria-invalid="@CheckboxAriaInvalid"
+                                   aria-describedby="@CheckboxAriaDescribedBy"
                                    @onchange="args => ToggleAsync(option.Key, args)" />
                             <span class="join-typed-selector__text">@option.Item.Text</span>
                             @if (!string.IsNullOrEmpty(option.Item.Subtext))

@@ -26,6 +26,7 @@ public partial class JoinTimeZoneSelector
     private TimeZoneListItem[] items = [];
     private string[] selectedValues = [];
     private FieldIdentifier fieldIdentifier;
+    private SelectorBinding? binding;
     private FieldRequirement requirement;
 
     /// <summary>Выбранный пояс — IANA-идентификатор. <c>null</c> или пустая строка — пояс не выбран.</summary>
@@ -101,6 +102,7 @@ public partial class JoinTimeZoneSelector
     protected override void OnParametersSet()
     {
         fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
+        binding = ValueExpression is null ? null : new SelectorBinding(fieldIdentifier);
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
         var value = string.IsNullOrWhiteSpace(Value) ? null : Value;
         items = TimeZoneList.WithSelected(value);

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -48,6 +49,8 @@ public class InputFieldFamilyTest
         [Required]
         public IReadOnlyList<string> RequiredUsers { get; set; } = [];
         public IReadOnlyList<string> Users { get; set; } = [];
+
+        public bool Flag { get; set; }
     }
 
     private static readonly string[] SelectorKeys = ["запись"];
@@ -132,6 +135,11 @@ public class InputFieldFamilyTest
                 ["Values"] = Array.Empty<string>(),
                 ["ValuesExpression"] = Pick(() => m.RequiredUsers, () => m.Users),
             }, "input"),
+            nameof(JoinCheckbox) => (typeof(JoinCheckbox), new()
+            {
+                ["Value"] = false,
+                ["ValueExpression"] = (Expression<Func<bool>>)(() => m.Flag),
+            }, "input[type=checkbox]"),
             _ => throw new ArgumentOutOfRangeException(nameof(component), component, null),
         };
     }
@@ -211,6 +219,165 @@ public class InputFieldFamilyTest
 
         cut.Find(selector).GetAttribute("aria-required").ShouldBe("false", cut.Markup);
     }
+
+    /// <summary>
+    /// Стандарт 17: поле с сообщением в <c>EditContext</c> выводит <c>aria-invalid="true"</c> туда же, куда
+    /// <c>aria-required</c>, а внутри <see cref="JoinFormRowFor{T}"/> ссылается через <c>aria-describedby</c> на
+    /// сообщение строки. Галочки нет в <see cref="AllFields"/> (обязательность у неё — только <c>[BooleanRequired]</c>),
+    /// здесь она есть.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(AllFields))]
+    [InlineData(nameof(JoinCheckbox))]
+    public void ErrorInEditContext_InvalidAndDescribedByRowMessage(string component)
+    {
+        using var ctx = CreateContext();
+        var (type, parameters, selector) = Field(component, requiredOnModel: false);
+        var (editContext, messages, field, expression) = Bind(parameters);
+        messages.Add(field, "Ошибка поля");
+
+        var cut = ctx.Render(InFormRow(editContext, expression, type, parameters));
+
+        var control = cut.Find(selector);
+        control.GetAttribute("aria-invalid").ShouldBe("true", cut.Markup);
+        var message = cut.Find($"#{control.GetAttribute("aria-describedby")}");
+        message.TextContent.Trim().ShouldBe("Ошибка поля");
+        message.GetAttribute("role").ShouldBe("alert");
+        cut.FindAll(".join-form-row__message").Count.ShouldBe(1, cut.Markup);
+    }
+
+    /// <summary>Ошибку исправили — поле перерисовывается само и снимает <c>aria-invalid</c> и ссылку на сообщение.</summary>
+    [Theory]
+    [MemberData(nameof(AllFields))]
+    [InlineData(nameof(JoinCheckbox))]
+    public void ErrorFixed_AttributesRemoved(string component)
+    {
+        using var ctx = CreateContext();
+        var (type, parameters, selector) = Field(component, requiredOnModel: false);
+        var (editContext, messages, field, expression) = Bind(parameters);
+        messages.Add(field, "Ошибка поля");
+        var cut = ctx.Render(InFormRow(editContext, expression, type, parameters));
+        cut.Find(selector).GetAttribute("aria-invalid").ShouldBe("true");
+
+        messages.Clear();
+        cut.InvokeAsync(editContext.NotifyValidationStateChanged);
+
+        var control = cut.Find(selector);
+        control.HasAttribute("aria-invalid").ShouldBeFalse(cut.Markup);
+        control.HasAttribute("aria-describedby").ShouldBeFalse(cut.Markup);
+        cut.Find(".join-form-row__message").TextContent.Trim().ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Множественный JoinTypedSelector: у списка галочек роли с aria-invalid нет — атрибут и ссылку на сообщение
+    /// несёт каждая галочка; свёрнутый переключатель ссылается на сообщение и выделен модификатором.
+    /// </summary>
+    [Fact]
+    public void MultipleTypedSelector_ErrorOnEveryCheckboxAndToggle()
+    {
+        using var ctx = CreateContext();
+        var (type, parameters, _) = Field("JoinTypedSelector", requiredOnModel: false);
+        parameters["Multiple"] = true;
+        var (editContext, messages, field, expression) = Bind(parameters);
+        messages.Add(field, "Ошибка поля");
+
+        var cut = ctx.Render(InFormRow(editContext, expression, type, parameters));
+
+        var messageId = cut.Find(".join-form-row__message").Id;
+        cut.Find(".join-typed-selector__list").HasAttribute("aria-invalid").ShouldBeFalse(cut.Markup);
+        var checkboxes = cut.FindAll("input[type=checkbox]");
+        checkboxes.ShouldNotBeEmpty();
+        checkboxes.ShouldAllBe(c => c.GetAttribute("aria-invalid") == "true" && c.GetAttribute("aria-describedby") == messageId);
+        cut.Find(".join-typed-selector__toggle").GetAttribute("aria-describedby").ShouldBe(messageId);
+        cut.Find(".join-typed-selector").ClassList.ShouldContain("join-typed-selector--invalid");
+    }
+
+    /// <summary>
+    /// Обязательный JoinTypedSelector с ошибкой: свёрнутый переключатель ссылается и на пометку обязательности
+    /// (стандарт 16), и на сообщение строки (стандарт 17) — оба id через пробел, ни один не вытесняет другой.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RequiredInvalidTypedSelector_ToggleDescribedByRequiredAndMessage(bool multiple)
+    {
+        using var ctx = CreateContext();
+        var (type, parameters, _) = Field("JoinTypedSelector", requiredOnModel: true);
+        parameters["Multiple"] = multiple;
+        var (editContext, messages, field, expression) = Bind(parameters);
+        messages.Add(field, "Ошибка поля");
+
+        var cut = ctx.Render(InFormRow(editContext, expression, type, parameters));
+
+        var ids = cut.Find(".join-typed-selector__toggle").GetAttribute("aria-describedby")!.Split(' ');
+        ids.Length.ShouldBe(2, cut.Markup);
+        ids.Select(id => cut.Find($"#{id}").TextContent.Trim())
+            .ShouldBe(["Обязательное поле", "Ошибка поля"], cut.Markup);
+    }
+
+    /// <summary>Необязательный одиночный селектор — группа радиокнопок только пока есть ошибка.</summary>
+    [Fact]
+    public void OptionalTypedSelector_RadioGroupOnlyWhileInvalid()
+    {
+        using var ctx = CreateContext();
+        var (type, parameters, _) = Field("JoinTypedSelector", requiredOnModel: false);
+        var (editContext, messages, field, expression) = Bind(parameters);
+        messages.Add(field, "Ошибка поля");
+        var cut = ctx.Render(InFormRow(editContext, expression, type, parameters));
+        cut.Find(".join-typed-selector__list").GetAttribute("role").ShouldBe("radiogroup");
+
+        messages.Clear();
+        cut.InvokeAsync(editContext.NotifyValidationStateChanged);
+
+        cut.Find(".join-typed-selector__list").HasAttribute("role").ShouldBeFalse(cut.Markup);
+        cut.FindAll("li[role]").ShouldBeEmpty();
+        cut.Find(".join-typed-selector__toggle").HasAttribute("aria-describedby").ShouldBeFalse();
+        cut.Find(".join-typed-selector").ClassList.ShouldNotContain("join-typed-selector--invalid");
+    }
+
+    /// <summary>Нативное текстовое поле в строке не выводит своё место для сообщения jquery.validate — им служит сообщение строки.</summary>
+    [Theory]
+    [MemberData(nameof(TextLikeFields))]
+    [InlineData(nameof(JoinPasswordInput))]
+    public void RequiredInFormRow_OneMessagePlaceWithFieldName(string component)
+    {
+        using var ctx = CreateContext();
+        var (type, parameters, selector) = Field(component, requiredOnModel: true);
+        var (editContext, _, _, expression) = Bind(parameters);
+
+        var cut = ctx.Render(InFormRow(editContext, expression, type, parameters));
+
+        var places = cut.FindAll("[data-valmsg-for]");
+        places.Count.ShouldBe(1, cut.Markup);
+        places[0].ClassList.ShouldContain("join-form-row__message");
+        places[0].GetAttribute("data-valmsg-for").ShouldBe(cut.Find(selector).GetAttribute("name"));
+    }
+
+    private static (EditContext EditContext, ValidationMessageStore Messages, FieldIdentifier Field, LambdaExpression Expression) Bind(
+        Dictionary<string, object?> parameters)
+    {
+        var expression = (LambdaExpression)(parameters.GetValueOrDefault("ValueExpression") ?? parameters["ValuesExpression"])!;
+        var member = (MemberExpression)expression.Body;
+        var model = Expression.Lambda(member.Expression!).Compile().DynamicInvoke()!;
+        var editContext = new EditContext(model);
+        return (editContext, new ValidationMessageStore(editContext), new FieldIdentifier(model, member.Member.Name), expression);
+    }
+
+    /// <summary>Поле в строке <see cref="JoinFormRowFor{T}"/> по тому же свойству внутри формы с <paramref name="editContext"/>.</summary>
+    private static RenderFragment InFormRow(
+        EditContext editContext, LambdaExpression expression, Type type, Dictionary<string, object?> parameters) => builder =>
+    {
+        builder.OpenComponent<CascadingValue<EditContext>>(0);
+        builder.AddComponentParameter(1, nameof(CascadingValue<EditContext>.Value), editContext);
+        builder.AddComponentParameter(2, nameof(CascadingValue<EditContext>.ChildContent), (RenderFragment)(row =>
+        {
+            row.OpenComponent(0, typeof(JoinFormRowFor<>).MakeGenericType(expression.ReturnType));
+            row.AddComponentParameter(1, "For", expression);
+            row.AddComponentParameter(2, "ChildContent", Fragment(type, parameters));
+            row.CloseComponent();
+        }));
+        builder.CloseComponent();
+    };
 
     public static TheoryData<string> TextLikeFields() =>
     [

@@ -1,17 +1,18 @@
 @{
     var dataListId = Variants is not null ? variantsListId : null;
 }
-@* Свои атрибуты — до @attributes, чтобы явно переданные (aria-required, autocomplete) побеждали;
-   class — после: переданный дописывается к собственному. *@
+@* Свои атрибуты — до @attributes, чтобы явно переданные (aria-required, aria-invalid, autocomplete) побеждали;
+   class и aria-describedby — после: переданные дописываются к собственным. *@
 @if (Immediate)
 {
-    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" disabled="@Disabled" readonly="@ReadOnly" data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@AriaRequired" @attributes="AdditionalAttributes" class="@CssClass" />
+    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @oninput="UpdateValue" @onblur="TrimDisplayedValue" placeholder="@Placeholder" list="@dataListId" disabled="@Disabled" readonly="@ReadOnly" data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@AriaRequired" aria-invalid="@AriaInvalid" @attributes="AdditionalAttributes" aria-describedby="@AriaDescribedBy" class="@CssClass" />
 }
 else
 {
-    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" disabled="@Disabled" readonly="@ReadOnly" data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@AriaRequired" @attributes="AdditionalAttributes" class="@CssClass" />
+    <input type="@TypeAttribute" id="@inputId" name="@InputName" value="@internalValue" @onchange="UpdateValue" placeholder="@Placeholder" list="@dataListId" disabled="@Disabled" readonly="@ReadOnly" data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@AriaRequired" aria-invalid="@AriaInvalid" @attributes="AdditionalAttributes" aria-describedby="@AriaDescribedBy" class="@CssClass" />
 }
-@if (requirement.IsRequired)
+@* Внутри JoinFormRowFor место для сообщения jquery.validate — сообщение строки (стандарт 17). *@
+@if (requirement.IsRequired && validation.RowMessageId is null)
 {
     <span class="join-input__message field-validation-valid" data-valmsg-for="@(InputName ?? inputId)" data-valmsg-replace="true"></span>
 }

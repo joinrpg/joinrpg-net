@@ -24,10 +24,14 @@ namespace JoinRpg.Common.WebComponents;
 /// </para>
 /// </remarks>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinEnumRadioGroup<TValue> where TValue : struct, Enum
+public partial class JoinEnumRadioGroup<TValue> : IDisposable where TValue : struct, Enum
 {
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     [CascadingParameter]
     private InputNameScope? NameScope { get; set; }
@@ -92,6 +96,7 @@ public partial class JoinEnumRadioGroup<TValue> where TValue : struct, Enum
     private FieldIdentifier fieldIdentifier;
     private string? labelId;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
 
     private string EffectiveName
         => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression) ?? GeneratedName;
@@ -112,7 +117,12 @@ public partial class JoinEnumRadioGroup<TValue> where TValue : struct, Enum
         fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
         labelId = LabelTarget?.ClaimLabelledBy(this);
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, EffectiveName, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateSelected(ChangeEventArgs eventArgs)
     {

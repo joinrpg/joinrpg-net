@@ -8,10 +8,12 @@
 *@
 @using System.Linq.Expressions
 @attribute [RenderCategory(RenderCategory.Hybrid)]
-@* Свои атрибуты — до @attributes, чтобы явно переданные (aria-required) побеждали;
-   class — после: переданный дописывается к собственному. *@
-<input type="date" id="@inputId" @onchange="UpdateValue" name="@InputName" value="@Format(Value)" min="@Format(Min)" max="@Format(Max)" disabled="@Disabled" readonly="@ReadOnly" data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@requirement.AriaRequired" @attributes="AdditionalAttributes" class="@CssClass" />
-@if (requirement.IsRequired)
+@implements IDisposable
+@* Свои атрибуты — до @attributes, чтобы явно переданные (aria-required, aria-invalid) побеждали;
+   aria-describedby и class — после: переданные дописываются к собственным. *@
+<input type="date" id="@inputId" @onchange="UpdateValue" name="@InputName" value="@Format(Value)" min="@Format(Min)" max="@Format(Max)" disabled="@Disabled" readonly="@ReadOnly" data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@requirement.AriaRequired" aria-invalid="@validation.AriaInvalid(fieldIdentifier)" @attributes="AdditionalAttributes" aria-describedby="@validation.AriaDescribedBy(fieldIdentifier, AdditionalAttributes)" class="@CssClass" />
+@* Внутри JoinFormRowFor место для сообщения jquery.validate — сообщение строки (стандарт 17). *@
+@if (requirement.IsRequired && validation.RowMessageId is null)
 {
     <span class="join-input__message field-validation-valid" data-valmsg-for="@(InputName ?? inputId)" data-valmsg-replace="true"></span>
 }
@@ -21,6 +23,10 @@
 
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     /// <summary>Выбранная дата; <c>null</c> — дата не выбрана.</summary>
     [Parameter]
@@ -96,6 +102,7 @@
     private string? inputId;
     private FieldIdentifier fieldIdentifier;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
 
     private string? InputName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
 
@@ -109,7 +116,12 @@
         // Как в CharacterGroupSelector: пересоздаём при каждом вызове — модель формы может быть заменена.
         fieldIdentifier = ValueExpression is not null ? FieldIdentifier.Create(ValueExpression) : default;
         requirement = FieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, InputName ?? inputId, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private static string? Format(DateOnly? date) => date?.ToString(IsoDateFormat, System.Globalization.CultureInfo.InvariantCulture);
 

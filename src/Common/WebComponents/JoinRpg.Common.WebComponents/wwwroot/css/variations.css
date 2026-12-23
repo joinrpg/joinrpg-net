@@ -197,7 +197,8 @@
 
   /* Поля ввода (общий блок join-input, css/join-input.css) — .form-control в Bootstrap 3.4.0:
      текст, фон, рамка, внутренняя тень, рамка и свечение в фокусе, фон неактивного поля
-     и поля только для чтения, цвет сообщения об ошибке. Не фасеты вариации: у поля один вид. */
+     и поля только для чтения, цвет сообщения об ошибке; рамка и свечение невалидного поля —
+     .has-error .form-control. Не фасеты вариации: у поля один вид. */
   --join-input-color: #555;
   --join-input-bg: #fff;
   --join-input-border: #ccc;
@@ -206,6 +207,9 @@
   --join-input-focus-shadow: 0 0 8px rgba(102, 175, 233, 0.6);
   --join-input-disabled-bg: #eee;
   --join-input-error-color: var(--join-variation-danger-text);
+  --join-input-invalid-border: var(--join-variation-danger-text);
+  --join-input-invalid-focus-border: #843534;
+  --join-input-invalid-focus-shadow: 0 0 6px #ce8483;
 
   /* Выпадающее меню (JoinDropdownButton и его пункты JoinMenuItem, JoinMenuHeader, панель JoinTypedSelector) —
      .dropdown-menu в Bootstrap 3.4.0. Неактивный пункт и заголовок — --join-text-muted. */

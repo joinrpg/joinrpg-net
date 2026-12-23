@@ -3,8 +3,14 @@
     и пояснение из [Display(Name, Description)] свойства из For, а под полем выводит сообщение
     валидации из каскадного EditContext.
 
-    Режим: статический. Сообщение валидации появляется только внутри формы с EditContext
-    (JoinEditForm); без неё строка выводит подпись, поле и пояснение.
+    Сообщение — одно на строку (стандарт 17): элемент с role="alert", на который поле ссылается через
+    aria-describedby (FormRowValidation). Он же — место для сообщения клиентской валидации
+    jquery.validate (data-valmsg-for по name поля), поэтому после серверной валидации статической
+    формы сообщение не дублируется. Выводит его внутренний FormRowMessage — не штатный ValidationMessage
+    (см. там почему); при изменении валидации формы перерисовывается только он, а не строка с полями.
+
+    Режим: статический. Сообщение валидации из EditContext появляется только внутри формы с ним
+    (JoinEditForm); без неё строка выводит подпись, поле, пояснение и место для сообщения jquery.validate.
 *@
 @using System.Linq.Expressions
 @using System.ComponentModel.DataAnnotations
@@ -13,15 +19,14 @@
 @typeparam T
 
 <JoinFormRow @attributes="@AdditionalAttributes" Label="@(For.AsPropertyAccess()?.GetDisplayName())" FieldName="@For.AsPropertyAccess()?.Name">
-  @ChildContent
+  <CascadingValue Value="validation" IsFixed="true">
+    @ChildContent
+  </CascadingValue>
   @if (!string.IsNullOrEmpty(description))
   {
     <JoinDescription>@description</JoinDescription>
   }
-  @if (EditContext is not null)
-  {
-    <ValidationMessage For="For" />
-  }
+  @RowMessage
 </JoinFormRow>
 
 @code {
@@ -42,10 +47,26 @@
 
     private string? description;
 
+    // Создаётся один раз на первом OnParametersSet (имя поля — из For): OnInitialized пополнил бы публичный API.
+    private FormRowValidation validation = null!;
+    private FieldIdentifier fieldIdentifier;
+
+    // FormRowMessage — internal: разметкой Razor его не вызвать, только через построитель.
+    private RenderFragment RowMessage => builder =>
+    {
+        builder.OpenComponent<FormRowMessage>(0);
+        builder.AddComponentParameter(1, nameof(FormRowMessage.Validation), validation);
+        builder.AddComponentParameter(2, nameof(FormRowMessage.Field), fieldIdentifier);
+        builder.CloseComponent();
+    };
+
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
         var property = For.AsPropertyAccess();
+        validation ??= new FormRowValidation(property?.Name);
+        // Как у ValidationMessage: поле ищется только в форме — без неё For может быть и не обращением к свойству.
+        fieldIdentifier = EditContext is null ? default : FieldIdentifier.Create(For);
         description = property?.GetCustomAttribute<DisplayAttribute>()?.GetDescription();
     }
 }

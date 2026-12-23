@@ -27,7 +27,7 @@ namespace JoinRpg.Common.WebComponents;
 /// не блокируется — сохранённое значение уходит с формой и до загрузки.
 /// </para>
 /// </summary>
-public partial class JoinUserLinkEditor
+public partial class JoinUserLinkEditor : IDisposable
 {
     /// <summary>Несколько ссылок (строки добавляются и удаляются) или одна.</summary>
     [Parameter]
@@ -108,8 +108,16 @@ public partial class JoinUserLinkEditor
     [CascadingParameter]
     private InputNameScope? NameScope { get; set; }
 
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
+
     private FieldIdentifier fieldIdentifier;
     private FieldRequirement requirement;
+    private FieldValidation validation = null!;
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     /// <param name="IsTransient">Сбой, а не ответ: такой результат не запоминаем и при следующей правке строки спрашиваем снова.</param>
     private sealed record ResolveState(UserLinkViewModel? User, string? Error, bool IsTransient = false);
@@ -166,6 +174,10 @@ public partial class JoinUserLinkEditor
             fieldIdentifier = FieldIdentifier.Create(ValuesExpression);
         }
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValuesExpression);
+        // Строки — внутренние JoinTextInput без привязки: сообщение строки формы забирает сам редактор,
+        // а aria-invalid и aria-describedby передаёт первой строке, как aria-required.
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, HiddenInputName, claimRow: ValuesExpression is not null);
 
         // Резолвим только новое значение снаружи: на каждой перерисовке родителя строки со сбоем
         // уходили бы в запрос заново. Свои правки резолвит OnRowChangedAsync.

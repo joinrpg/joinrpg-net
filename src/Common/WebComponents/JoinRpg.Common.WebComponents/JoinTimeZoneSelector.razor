@@ -1,4 +1,6 @@
 @attribute [RenderCategory(RenderCategory.Hybrid)]
+@* Поле модели — каскадом: ValueExpression обёртки в ValuesExpression селектора не передать (стандарт 17). *@
+<CascadingValue Value="binding">
 <JoinTypedSelector TKey="string"
                    TItem="TimeZoneListItem"
                    Name="@EffectiveName"
@@ -13,3 +15,4 @@
                    Required="@requirement.IsRequired"
                    ValuesChanged="UpdateSelected"
                    @attributes="RootAttributes" />
+</CascadingValue>

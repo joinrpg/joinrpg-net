@@ -1,0 +1,12 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinCheckbox.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinEnumRadioGroup<TValue>.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinEnumSelector<TValue>.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinPasswordInput.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinTextArea.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinTextInput.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinUserLinkEditor.Dispose() -> void
