@@ -180,6 +180,20 @@ public class ClaimFeeViewModelTest
     }
 
     [Fact]
+    public void PaymentMethods_LinkGetsClaimIdOfThisClaim()
+    {
+        var claim = mock.CreateApprovedClaim(mock.CreateCharacter("Платящий"), mock.Player);
+
+        var model = Build(claim, playerPaymentTypes:
+        [
+            Method(1, "Карта", paymentLink: "https://pay.example.com/?order={claimId}"),
+        ]);
+
+        model.PlayerPaymentMethods.Single().PaymentLink!.AbsoluteUri
+            .ShouldBe($"https://pay.example.com/?order=ClaimId%28{mock.Project.ProjectId}-{claim.ClaimId}%29");
+    }
+
+    [Fact]
     public void PaymentMethods_CashMethodNamedByKind()
     {
         // #6117: имя наличных в базе техническое («cash») — игроку показываем «Наличными»

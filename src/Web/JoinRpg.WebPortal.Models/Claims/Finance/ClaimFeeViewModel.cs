@@ -98,7 +98,8 @@ public class ClaimFeeViewModel
                 // Имя наличных в базе техническое («cash» из конструктора PaymentType) — игроку
                 // показываем название по виду, как в остальных местах сайта
                 pt.TypeKind is PaymentTypeKind.Cash ? PaymentTypeKindViewModel.Cash.GetDisplayName() : pt.Name,
-                pt.PaymentLink,
+                // В ссылку подставляется заявка игрока, если мастер указал в ней {claimId}
+                pt.GetPaymentLinkFor(claimInCharacter.ClaimId),
                 pt.LinkKind,
                 pt.Description,
                 pt.IsDefault))

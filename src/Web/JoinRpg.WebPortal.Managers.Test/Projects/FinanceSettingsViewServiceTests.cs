@@ -105,6 +105,18 @@ public class FinanceSettingsViewServiceTests
     }
 
     [Fact]
+    public async Task LinkIsListedExactlyAsEntered()
+    {
+        // Uri.ToString() привёл бы хост к нижнему регистру и дописал «/» — мастер должен видеть свой ввод
+        AddPaymentType(PaymentTypeKind.Custom, Mock.Master.UserId, name: "Карта",
+            paymentLink: "https://Pay.Example.com?order={claimId}");
+
+        var items = (await CreateService(Mock.Master.UserId).GetPaymentTypes(Mock.ProjectInfo.ProjectId)).PaymentTypes;
+
+        items.Single(i => i.Name == "Карта").PaymentLink.ShouldBe("https://Pay.Example.com?order={claimId}");
+    }
+
+    [Fact]
     public async Task EditPaymentTypePassesAllFields()
     {
         var paymentType = AddPaymentType(PaymentTypeKind.Cash, Mock.Master.UserId);
