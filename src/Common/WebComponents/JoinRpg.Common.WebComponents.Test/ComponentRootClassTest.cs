@@ -47,7 +47,6 @@ public class ComponentRootClassTest
     /// </summary>
     private static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
     {
-        ["EnumSelector"] = (typeof(EnumSelector<VariationStyleEnum>), new() { ["SelectedValue"] = VariationStyleEnum.Info }),
         ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["Size"] = 32 }),
         ["JoinDotsMenu"] = (typeof(JoinDotsMenu), new() { ["ChildContent"] = Content }),
         ["JoinDropdownButton"] = (typeof(JoinDropdownButton), new() { ["Label"] = "Действия", ["ChildContent"] = Content }),
@@ -65,7 +64,6 @@ public class ComponentRootClassTest
     /// <summary>Долг: у первого элемента разметки нет класса <c>join-*</c>. Номер — issue, который его снимает.</summary>
     private static readonly (string Component, int Issue)[] RootClassDebt =
     [
-        ("EnumSelector", 6589),
         ("JoinAvatar", 6559),
         ("JoinEditForm", 6569),
         ("JoinInputNumber", 6541),
@@ -82,7 +80,6 @@ public class ComponentRootClassTest
     /// </summary>
     private static readonly (string Component, int Issue)[] ControlClassDebt =
     [
-        ("EnumSelector", 6589),
         ("JoinEnumTypedSelector", 6593), // радиокнопки JoinTypedSelector
         ("JoinInputNumber", 6541),
         ("JoinMarkdownTextArea", 6541), // textarea JoinTextArea

@@ -8,7 +8,7 @@ namespace JoinRpg.Common.WebComponents;
 /// Выбор одного значения enum радиокнопками: все варианты видны сразу, у каждого — подпись из
 /// <c>[Display(Name)]</c> и пояснение из <c>[Display(Description)]</c>. Подходит, когда вариантов немного
 /// и пояснения важны для выбора. Для длинного списка — выпадающий <see cref="JoinEnumTypedSelector{TValue}"/>
-/// (пояснение — подстрочником) или нативный <see cref="EnumSelector{TValue}"/>.
+/// (пояснение — подстрочником) или нативный <see cref="JoinEnumSelector{TValue}"/>.
 /// </summary>
 /// <remarks>
 /// <para>Режим: гибридный.</para>

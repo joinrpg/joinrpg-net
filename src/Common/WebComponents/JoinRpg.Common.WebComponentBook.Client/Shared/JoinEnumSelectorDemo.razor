@@ -1,0 +1,29 @@
+@using System.ComponentModel.DataAnnotations
+<h3>JoinEnumSelector</h3>
+
+<p>
+    Значения enum в нативном <code>&lt;select&gt;</code>: подпись пункта — <code>[Display(Name)]</code>.
+    Без поиска и подстрочника (для них — <code>JoinEnumTypedSelector</code>), зато работает и без WebAssembly:
+    поле с <code>name</code> постится обычной формой.
+</p>
+<JoinEnumSelector @bind-Value="selected" />
+<p>Выбрано: @selected</p>
+
+<h4>Disabled</h4>
+<JoinEnumSelector @bind-Value="selected" Disabled="true" />
+
+@code {
+    private DemoShirtSize selected = DemoShirtSize.M;
+
+    private enum DemoShirtSize
+    {
+        [Display(Name = "S — маленький")]
+        S,
+
+        [Display(Name = "M — средний")]
+        M,
+
+        [Display(Name = "L — большой")]
+        L,
+    }
+}

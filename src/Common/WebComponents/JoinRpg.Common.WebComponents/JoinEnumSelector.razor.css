@@ -1,0 +1,21 @@
+/*
+ * Размеры и отступы перенесены из Bootstrap 3.4.0 (.form-control), чтобы список выглядел как поля
+ * ввода портала, но без опоры на классы Bootstrap. Цвета — общие переменные полей ввода (variations.css).
+ */
+.join-enum-selector {
+  height: 34px;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 1.42857143;
+  color: var(--join-input-color);
+  background-color: var(--join-input-bg);
+  background-image: none;
+  border: 1px solid var(--join-input-border);
+  border-radius: 4px;
+}
+
+/* Неактивное поле — как .form-control[disabled] в Bootstrap 3.4.0. */
+.join-enum-selector:disabled {
+  background-color: var(--join-input-disabled-bg);
+  cursor: not-allowed;
+}

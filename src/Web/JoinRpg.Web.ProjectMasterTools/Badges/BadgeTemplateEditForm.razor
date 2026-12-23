@@ -68,7 +68,7 @@
                                     </td>
                                     <td class="badge-line-offset">
                                         <JoinInputNumber @bind-Value="line.OffsetMm" ParsingErrorMessage="Укажите отступ строки целым числом миллиметров" />
-                                        <EnumSelector TValue="BadgeLineEdgeView" @bind-SelectedValue="line.Edge" />
+                                        <JoinEnumSelector TValue="BadgeLineEdgeView" @bind-Value="line.Edge" />
                                     </td>
                                     <td class="badge-line-number"><JoinInputNumber @bind-Value="line.MinFontPt" ParsingErrorMessage="Укажите минимальный шрифт целым числом пунктов" /></td>
                                     <td class="badge-line-number"><JoinInputNumber @bind-Value="line.MaxFontPt" ParsingErrorMessage="Укажите максимальный шрифт целым числом пунктов" /></td>

@@ -30,7 +30,7 @@
     </JoinFormRowFor>
 
     <JoinFormRowFor For="@(() => model.Size)">
-        <EnumSelector @bind-SelectedValue="model.Size" />
+        <JoinEnumSelector @bind-Value="model.Size" />
     </JoinFormRowFor>
 
     <JoinFormRowFor For="@(() => model.AcceptRules)">

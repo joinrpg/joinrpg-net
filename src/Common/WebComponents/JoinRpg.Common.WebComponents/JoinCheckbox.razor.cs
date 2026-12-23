@@ -6,7 +6,7 @@ namespace JoinRpg.Common.WebComponents;
 
 /// <summary>
 /// Галочка «да/нет» — поле ввода для <see cref="bool"/>. Для выбора одного из нескольких значений enum —
-/// <see cref="JoinEnumRadioGroup{TValue}"/> или <see cref="EnumSelector{TEnum}"/>, для текста — <see cref="JoinTextInput"/>.
+/// <see cref="JoinEnumRadioGroup{TValue}"/> или <see cref="JoinEnumSelector{TEnum}"/>, для текста — <see cref="JoinTextInput"/>.
 /// </summary>
 /// <remarks>
 /// <para>Режим: гибридный.</para>
