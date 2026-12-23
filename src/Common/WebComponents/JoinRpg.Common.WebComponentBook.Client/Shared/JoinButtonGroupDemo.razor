@@ -52,17 +52,15 @@
 <h4>Группа в ячейке узкой таблицы</h4>
 <p>
     Таблица шириной 600px, группе места в ячейке хватает. Группа не должна вылезать из ячейки:
-    у обёртки <code>.table-responsive</code> не должно появляться горизонтальной прокрутки.
+    у прокручиваемой обёртки <code>JoinTable</code> не должно появляться горизонтальной прокрутки.
 </p>
-<div class="table-responsive" style="width: 600px; border: 1px solid silver">
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Название</th>
-                <th>Действия</th>
-            </tr>
-        </thead>
-        <tbody>
+<div style="width: 600px; border: 1px solid silver">
+    <JoinTable style="margin-bottom: 0">
+        <TableHeader>
+            <th>Название</th>
+            <th>Действия</th>
+        </TableHeader>
+        <TableBody>
             <tr>
                 <td>Сюжет</td>
                 <td>
@@ -75,8 +73,8 @@
                     </JoinButtonGroup>
                 </td>
             </tr>
-        </tbody>
-    </table>
+        </TableBody>
+    </JoinTable>
 </div>
 
 @code {
