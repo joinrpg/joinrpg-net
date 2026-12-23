@@ -23,7 +23,7 @@ dotnet add package JoinRpg.Common.WebComponents
 2. Статический CSS пакета — в layout, одной ссылкой (scoped-бандл подключается отдельно,
    как обычно). Включает общую палитру вариаций (`--join-variation-*`, без неё `JoinBadge`,
    `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel`, иконка `JoinMessageDialog`
-   теряют фон, а `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет), подсветку скрытых от игроков
+   теряют фон, `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет, а `JoinAvatar` — рамку), подсветку скрытых от игроков
    объектов (`--join-hidden-object-bg`, без неё `JoinUserLink` в режиме `ShowAsPrivate` без фона), цвета
    таблицы (`--join-table-*`, без них `JoinTable` и `JoinItemsTable` теряют рамки и подсветку строки),
    вид панелей `JoinPanel` и `JoinCollapsePanel` (`css/join-panel.css`, без него у панелей нет рамки

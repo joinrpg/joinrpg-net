@@ -1,0 +1,9 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinAvatar.Size.get -> int
+*REMOVED*JoinRpg.Common.WebComponents.JoinAvatar.Size.set -> void
+JoinRpg.Common.WebComponents.JoinAvatar.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinAvatar.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinAvatar.Alt.get -> string!
+JoinRpg.Common.WebComponents.JoinAvatar.Alt.set -> void
+JoinRpg.Common.WebComponents.JoinAvatar.SizePx.get -> int
+JoinRpg.Common.WebComponents.JoinAvatar.SizePx.set -> void

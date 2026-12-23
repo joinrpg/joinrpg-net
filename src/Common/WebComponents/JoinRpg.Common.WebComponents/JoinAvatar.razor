@@ -1,20 +1,49 @@
+@*
+    Аватар пользователя: квадратная картинка заданного размера в рамке. Только показывает
+    готовый адрес картинки — адрес аватара по пользователю ищет вызывающий
+    (в IdPortal — UserAvatar, на портале — view component Avatar).
+    По умолчанию картинка декоративная (alt=""): рядом с аватаром обычно стоит имя.
+    Режим: статический.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
-
-<img style="border: 1px solid black"
-     width="@Size"
-     height="@Size"
-     src="@Uri.AbsoluteUri" />
-
-
-
+<img @attributes="AdditionalAttributes"
+     class="@CssClass"
+     width="@SizePx"
+     height="@SizePx"
+     src="@Src"
+     alt="@Alt" />
 
 @code {
-  [Parameter]
-  [EditorRequired]
-    public Uri Uri { get; set; }
+    /// <summary>
+    /// Адрес картинки аватара. Абсолютный выводится как есть (<see cref="Uri.AbsoluteUri"/>),
+    /// относительный — в исходном виде (<see cref="Uri.OriginalString"/>).
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Uri Uri { get; set; } = null!;
 
+    /// <summary>Ширина и высота картинки в пикселях.</summary>
+    [Parameter, EditorRequired]
+    public int SizePx { get; set; }
+
+    /// <summary>
+    /// Текстовая замена картинки (атрибут <c>alt</c>). По умолчанию пустая — аватар декоративный,
+    /// потому что рядом обычно выведено имя пользователя. Задать, если аватар стоит без имени.
+    /// </summary>
     [Parameter]
-    [EditorRequired]
-    public int Size { get; set; }
+    public string Alt { get; set; } = "";
 
+    /// <summary>
+    /// Прочие атрибуты <c>&lt;img&gt;</c> (<c>loading</c>, <c>id</c>, <c>data-*</c>…).
+    /// Переданный <c>class</c> дописывается к классу <c>join-avatar</c>; <c>src</c>, <c>width</c>,
+    /// <c>height</c> и <c>alt</c> отсюда не берутся — их задают параметры компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string Src => Uri.IsAbsoluteUri ? Uri.AbsoluteUri : Uri.OriginalString;
+
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra?.ToString() is { Length: > 0 } extraClass
+            ? $"join-avatar {extraClass}"
+            : "join-avatar";
 }

@@ -43,6 +43,7 @@ public class ComponentAdditionalAttributesClassTest
         ["DateRangeDisplay"] = (typeof(DateRangeDisplay), new() { ["Start"] = new DateOnly(2026, 3, 1), ["End"] = new DateOnly(2026, 3, 5) }),
 #pragma warning restore CS0618
         ["JoinAlert"] = (typeof(JoinAlert), new() { ["ChildContent"] = Content }),
+        ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["SizePx"] = 32 }),
         ["JoinBadge"] = (typeof(JoinBadge), new() { ["Text"] = "бейдж" }),
         ["JoinButton"] = (typeof(JoinButton), new() { ["Label"] = "Кнопка" }),
         ["JoinButtonGroup"] = (typeof(JoinButtonGroup), new() { ["ChildContent"] = Content }),

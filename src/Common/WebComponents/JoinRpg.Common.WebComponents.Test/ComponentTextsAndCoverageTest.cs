@@ -19,7 +19,6 @@ public class ComponentTextsAndCoverageTest
     /// <summary>Публичные компоненты без bUnit-теста (стандарт 25).</summary>
     private static readonly string[] ComponentsWithoutTest =
     [
-        "JoinAvatar",
     ];
 
     /// <summary>Публичные компоненты без демо в ComponentBook (стандарт 25).</summary>
