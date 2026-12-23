@@ -80,7 +80,6 @@ public class ComponentTextsAndCoverageTest
         "JoinTelegramLink.razor",
         "JoinUserLinkEditor.razor",
         "JoinVkLink.razor",
-        "TimeZoneSelector.razor",
     ];
 
     /// <summary>

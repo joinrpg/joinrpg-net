@@ -56,7 +56,7 @@
             </JoinFormRowFor>
             @* При клонировании часовой пояс копируется из исходного проекта *@
             <JoinFormRowFor For="@(() => Model.TimeZoneId)" hidden="@(Model.ProjectType == ProjectTypeViewModel.CopyFromAnother)">
-                <TimeZoneSelector @bind-Value="Model.TimeZoneId" />
+                <JoinTimeZoneSelector @bind-Value="Model.TimeZoneId" />
             </JoinFormRowFor>
             <JoinFormRowFor For="@(() => Model.KogdaIgraChoice)">
                 <JoinEnumRadioGroup @bind-Value="Model.KogdaIgraChoice" />

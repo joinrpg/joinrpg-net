@@ -145,7 +145,7 @@ public class JoinFormRowTest
     [InlineData(nameof(JoinRpgDatePicker), "INPUT")]
     [InlineData(nameof(JoinRpgTimePicker), "INPUT")]
     [InlineData(nameof(EnumSelector<>), "SELECT")]
-    [InlineData(nameof(TimeZoneSelector), "SUMMARY")] // клик по подписи открывает список скриптом — см. JoinTypedSelector
+    [InlineData(nameof(JoinTimeZoneSelector), "SUMMARY")] // клик по подписи открывает список скриптом — см. JoinTypedSelector
     public void FormRowFor_LinksLabelToField(string field, string tagName)
     {
         using var ctx = new BunitContext();
@@ -173,7 +173,7 @@ public class JoinFormRowTest
         var model = new Model();
         var cut = ctx.Render<JoinFormRowFor<string>>(p => p
             .Add(x => x.For, () => model.Text)
-            .AddChildContent(Field(nameof(TimeZoneSelector), model)));
+            .AddChildContent(Field(nameof(JoinTimeZoneSelector), model)));
 
         var ids = cut.Find("summary").GetAttribute("aria-labelledby").ShouldNotBeNull().Split(' ');
         ids.Length.ShouldBe(2);
@@ -190,7 +190,7 @@ public class JoinFormRowTest
         var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
             .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
-            .AddChildContent<TimeZoneSelector>());
+            .AddChildContent<JoinTimeZoneSelector>());
 
         var summary = cut.Find("summary");
         summary.HasAttribute("id").ShouldBeFalse();
@@ -305,8 +305,8 @@ public class JoinFormRowTest
                 builder.OpenComponent<EnumSelector<DayOfWeek>>(0);
                 builder.AddComponentParameter(1, nameof(EnumSelector<>.Name), "day");
                 break;
-            case nameof(TimeZoneSelector):
-                builder.OpenComponent<TimeZoneSelector>(0);
+            case nameof(JoinTimeZoneSelector):
+                builder.OpenComponent<JoinTimeZoneSelector>(0);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(field), field, null);
