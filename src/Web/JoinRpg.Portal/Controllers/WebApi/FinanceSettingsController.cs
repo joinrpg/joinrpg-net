@@ -117,7 +117,8 @@ public class FinanceSettingsController(IFinanceSettingsClient client) : Controll
         }
         catch (OnlinePaymentTypeIsNotEditableException)
         {
-            return BadRequest("Онлайн-оплату нельзя редактировать — её настраивает платёжная система");
+            // И при изменении, и при создании с заданными ссылкой или описанием
+            return BadRequest("У онлайн-оплаты нельзя задать название, ссылку или описание — её настраивает платёжная система");
         }
     }
 

@@ -27,6 +27,16 @@ public class CreatePaymentTypeRequest
     public required PaymentTypeKind TypeKind { get; init; }
     /// <summary>Имя нужно только для <see cref="PaymentTypeKind.Custom"/>, у остальных оно своё.</summary>
     public required string? Name { get; init; }
+    /// <summary>
+    /// Ссылка на страницу оплаты (http/https) для игрока; <c>null</c> или пустая — ссылки нет.
+    /// У онлайн-оплаты не задаётся: её настраивает платёжная система.
+    /// </summary>
+    public string? PaymentLink { get; init; }
+    /// <summary>
+    /// Описание способа оплаты для игрока; <c>null</c> или пустое — описания нет.
+    /// У онлайн-оплаты не задаётся: её настраивает платёжная система.
+    /// </summary>
+    public string? Description { get; init; }
 }
 
 public class EditPaymentTypeRequest

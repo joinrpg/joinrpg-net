@@ -141,6 +141,8 @@ internal class FinanceSettingsViewService(
             TypeKind = model.Kind,
             // Своё имя только у произвольного метода, у остальных оно по виду
             Name = model.Kind == PaymentTypeKind.Custom ? model.Name : null,
+            PaymentLink = model.PaymentLink,
+            Description = model.Description,
         });
 
     async Task IFinanceSettingsClient.TogglePaymentType(PaymentTypeIdentification paymentTypeId)
