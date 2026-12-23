@@ -18,7 +18,7 @@
              aria-disabled="@(Disabled ? "true" : null)"
              tabindex="@(Disabled ? "-1" : null)">
         @* Подсказка — сверху: снизу кнопки раскрывается меню. *@
-        <Tooltip Title="@Title" Placement="TooltipPlacement.Top">
+        <JoinTooltip Title="@Title" Placement="TooltipPlacement.Top">
             @if (ToggleContent is not null)
             {
                 @ToggleContent
@@ -31,7 +31,7 @@
                 }
                 <span class="join-dropdown-button__caret"></span>
             }
-        </Tooltip>
+        </JoinTooltip>
     </summary>
     <ul class="join-dropdown-button__menu @(AlignRight ? "join-dropdown-button__menu--right" : "")">
         @ChildContent
@@ -68,7 +68,7 @@
     public SizeStyleEnum? GroupSize { get; set; }
 
     /// <summary>
-    /// Подсказка к кнопке (<see cref="Tooltip"/>). У кнопки без текста (одна стрелка или
+    /// Подсказка к кнопке (<see cref="JoinTooltip"/>). У кнопки без текста (одна стрелка или
     /// <see cref="ToggleContent"/> без <see cref="Label"/>) — ещё и её имя для экранного диктора.
     /// </summary>
     [Parameter] public string? Title { get; set; }
@@ -115,7 +115,7 @@
             : AdditionalAttributes;
 
     /// <summary>
-    /// Имя кнопки для экранного диктора, когда на ней нет текста: подсказка <see cref="Tooltip"/> скрыта,
+    /// Имя кнопки для экранного диктора, когда на ней нет текста: подсказка <see cref="JoinTooltip"/> скрыта,
     /// пока на кнопку не навели. У кнопки с видимым <see cref="Label"/> имя — сам текст.
     /// </summary>
     private string? AriaLabel => ToggleContent is not null

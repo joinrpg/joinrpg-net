@@ -10,6 +10,8 @@
     из одних статических компонентов — ещё и тег в layout'е. Тот же скрипт делает цель доступной
     с клавиатуры: если внутри цели нет фокусируемого элемента (кнопки, ссылки, поля), он ставит
     цели tabindex="0", а фокусируемым элементам внутри цели — aria-describedby на подсказку.
+    Исключение — подсказка внутри <summary> активной кнопки JoinDropdownButton: aria-describedby
+    получает сам <summary>.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
 @if (string.IsNullOrWhiteSpace(Title) && TitleContent is null)

@@ -124,7 +124,12 @@ function show(container) {
 }
 
 function requestShow(target) {
-    const container = target instanceof Element ? target.closest(CONTAINER_SELECTOR) : null;
+    // Подсказка кнопки меню лежит внутри её <summary>: фокус и курсор на отступах кнопки приходят
+    // на сам <summary>, а не в цель подсказки.
+    const container = target instanceof Element
+        ? target.closest(CONTAINER_SELECTOR)
+            ?? (target.matches(TOOLTIP_HOST_SELECTOR) ? target.querySelector(`:scope > ${CONTAINER_SELECTOR}`) : null)
+        : null;
 
     if (container === activeContainer) {
         return; // Курсор просто ходит внутри цели, подсказка уже показана или уже запланирована.
@@ -153,6 +158,7 @@ document.addEventListener('keydown', event => {
 // tabindex="0" — и снимаем, когда фокусируемое содержимое появилось (кнопка стала активной), чтобы
 // не было лишней остановки в порядке табуляции. Фокусируемым элементам внутри цели вешаем
 // aria-describedby на подсказку: у самой цели-обёртки он диктору не слышен, пока фокус на кнопке внутри.
+// Исключение — кнопка меню JoinDropdownButton: подсказка внутри её <summary>, описание — у него.
 // Острова дорисовываются и меняют содержимое позже, поэтому следим за DOM.
 
 const TARGET_SELECTOR = '.join-tooltip > .join-tooltip__target';
@@ -163,10 +169,36 @@ const FOCUSABLE_SELECTOR = [
     '[contenteditable]:not([contenteditable="false"])',
     '[tabindex]',
 ].map(selector => `${selector}:not([tabindex="-1"])`).join(', ');
+// Кнопка меню JoinDropdownButton: подсказка лежит прямо в её <summary>, фокус получает сам <summary>.
+const TOOLTIP_HOST_SELECTOR = 'details.join-dropdown-button > summary';
 // Отличает tabindex, поставленный этим скриптом, от tabindex, который задал сам потребитель.
 const OWN_TABINDEX_ATTRIBUTE = 'data-join-tooltip-tabindex';
 
 function syncTooltipTarget(target) {
+    // Подсказка кнопки меню JoinDropdownButton лежит прямо в её <summary>. Пока кнопка активна, фокус
+    // получает <summary>: своя остановка у цели была бы лишней, описание вешаем на него. У неактивной
+    // кнопки (tabindex="-1") — обычный путь: цель получает tabindex, и объяснение доступно с клавиатуры.
+    const host = target.parentElement?.parentElement;
+    if (host?.matches(TOOLTIP_HOST_SELECTOR)) {
+        const popupId = target.getAttribute('aria-describedby');
+        const popup = popupId ? document.getElementById(popupId) : null;
+        // У кнопки без текста подсказка уже стала её именем (aria-label) — описание повторило бы его.
+        const describes = popup !== null && host.getAttribute('aria-label') !== popup.textContent.trim();
+        const active = host.matches(FOCUSABLE_SELECTOR);
+        if (active && describes) {
+            host.setAttribute('aria-describedby', popupId);
+        } else {
+            host.removeAttribute('aria-describedby');
+        }
+        if (active) {
+            if (target.hasAttribute(OWN_TABINDEX_ATTRIBUTE)) {
+                target.removeAttribute(OWN_TABINDEX_ATTRIBUTE);
+                target.removeAttribute('tabindex');
+            }
+            return;
+        }
+    }
+
     const focusables = target.querySelectorAll(FOCUSABLE_SELECTOR);
     if (focusables.length === 0) {
         if (!target.hasAttribute('tabindex')) {
@@ -229,7 +261,7 @@ new MutationObserver(mutations => {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['disabled', 'href', 'tabindex', 'contenteditable'],
+    attributeFilter: ['disabled', 'href', 'tabindex', 'contenteditable', 'aria-label'],
 });
 
 // Сворачиваемые панели JoinCollapsePanel.razor: ссылка с якорем на панель её раскрывает.
