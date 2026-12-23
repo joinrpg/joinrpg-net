@@ -88,7 +88,7 @@ public class ListOperationsButtonsTest
             .Add(x => x.ExportWithoutPersonalDataUri, "/export-no-pd"));
 
         Links(cut).ShouldBe(["/export", "/export-no-pd"]);
-        var item = cut.Find("details.join-dropdown a");
+        var item = cut.Find("details.join-dropdown-button a");
         item.GetAttribute("href").ShouldBe("/export-no-pd");
         item.TextContent.ShouldContain("Скачать в Excel (без персональных данных)");
     }
@@ -161,6 +161,6 @@ public class ListOperationsButtonsTest
             "https://example.org/stickers/1",
         ]);
         // Основное действие — «Распечатать все», остальные варианты — в выпадающем меню рядом.
-        cut.Find("details.join-dropdown a").GetAttribute("href").ShouldBe("https://example.org/badges/1");
+        cut.Find("details.join-dropdown-button a").GetAttribute("href").ShouldBe("https://example.org/badges/1");
     }
 }

@@ -1,46 +1,64 @@
 @*
     Кнопка с выпадающим меню на нативном <details>: открывает браузер, без JS Bootstrap, поэтому работает
     и в статическом рендере. Рядом с JoinButton в JoinButtonGroup даёт «кнопку с выпадашкой»: основное
-    действие — кнопкой, остальные — в меню. Пункты меню — JoinMenuItem.
+    действие — кнопкой, остальные — в меню. Пункты меню — JoinMenuItem, заголовки групп — JoinMenuHeader.
+    Соседи: JoinDotsMenu — та же кнопка с иконкой «три точки», JoinTypedDropdownButton — пункты из списка объектов.
 
     Закрытие по клику мимо и по Esc — делегированный слушатель в JoinRpg.Common.WebComponents.lib.module.js;
     без него меню закрывается повторным кликом по кнопке.
+
+    Режим: статический.
 *@
 @attribute [RenderCategory(RenderCategory.Static)]
-<details class="join-dropdown @(Split ? "join-dropdown--split" : "")">
-    <summary class="join-dropdown__toggle @StyleModifiers.Build("join-button", Style, Size, GroupSize)" aria-label="@AriaLabel" title="@AriaLabel">
-        @if (ToggleContent is not null)
-        {
-            @ToggleContent
-        }
-        else
-        {
-            @if (Label is not null)
+<details class="@CssClass" @attributes="OtherAttributes">
+    @* Неактивная кнопка: tabindex="-1" убирает её из обхода Tab, pointer-events: none в CSS — из-под мыши,
+       а lib.module.js гасит клик, если он всё же дошёл (как и внутри <fieldset disabled>). *@
+    <summary class="join-dropdown-button__toggle @StyleModifiers.Build("join-button", Variation, Size, GroupSize)"
+             aria-label="@AriaLabel"
+             aria-disabled="@(Disabled ? "true" : null)"
+             tabindex="@(Disabled ? "-1" : null)">
+        @* Подсказка — сверху: снизу кнопки раскрывается меню. *@
+        <Tooltip Title="@Title" Placement="TooltipPlacement.Top">
+            @if (ToggleContent is not null)
             {
-                <span class="join-dropdown__label">@Label</span>
+                @ToggleContent
             }
-            <span class="join-dropdown__caret"></span>
-        }
+            else
+            {
+                @if (Label is not null)
+                {
+                    <span class="join-dropdown-button__label">@Label</span>
+                }
+                <span class="join-dropdown-button__caret"></span>
+            }
+        </Tooltip>
     </summary>
-    <ul class="join-dropdown__menu @(AlignRight ? "join-dropdown__menu--right" : "")">
+    <ul class="join-dropdown-button__menu @(AlignRight ? "join-dropdown-button__menu--right" : "")">
         @ChildContent
     </ul>
 </details>
 
 @code {
-    /// <summary>Пункты меню — <see cref="JoinMenuItem"/>.</summary>
+    /// <summary>Пункты меню — <see cref="JoinMenuItem"/> и <see cref="JoinMenuHeader"/>.</summary>
     [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
 
-    /// <summary>Текст на кнопке. Без него — только стрелка (тогда обязательно задайте <see cref="AriaLabel"/>).</summary>
+    /// <summary>
+    /// Текст на кнопке. Без него — только стрелка (тогда задайте <see cref="Title"/>: из него берётся имя
+    /// кнопки для экранного диктора). Если задан и <see cref="ToggleContent"/>, на кнопке выводится он,
+    /// а <see cref="Label"/> остаётся именем кнопки для экранного диктора.
+    /// </summary>
     [Parameter] public string? Label { get; set; }
 
-    /// <summary>Содержимое кнопки вместо <see cref="Label"/> и стрелки — например, одна иконка.</summary>
+    /// <summary>
+    /// Содержимое кнопки вместо <see cref="Label"/> и стрелки — например, одна иконка. Имя кнопки для
+    /// экранного диктора тогда берётся из <see cref="Label"/>, а без него — из <see cref="Title"/>.
+    /// </summary>
     [Parameter] public RenderFragment? ToggleContent { get; set; }
 
     /// <summary>Вариант кнопки — та же шкала, что у <see cref="JoinButton"/>.</summary>
-    [Parameter] public VariationStyleEnum? Style { get; set; }
+    [Parameter] public VariationStyleEnum? Variation { get; set; }
 
-    /// <summary>Размер кнопки — та же шкала, что у <see cref="JoinButton"/>.</summary>
+    /// <summary>Размер кнопки. Если не задан — размер окружающей <see cref="JoinButtonGroup"/>.</summary>
     [Parameter] public SizeStyleEnum? Size { get; set; }
 
     /// <summary>
@@ -49,8 +67,11 @@
     [CascadingParameter(Name = JoinButtonGroup.GroupSizeCascadeName)]
     public SizeStyleEnum? GroupSize { get; set; }
 
-    /// <summary>Что за меню — для скринридера и подсказки, когда на кнопке одна стрелка.</summary>
-    [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>
+    /// Подсказка к кнопке (<see cref="Tooltip"/>). У кнопки без текста (одна стрелка или
+    /// <see cref="ToggleContent"/> без <see cref="Label"/>) — ещё и её имя для экранного диктора.
+    /// </summary>
+    [Parameter] public string? Title { get; set; }
 
     /// <summary>Прижать меню к правому краю кнопки — когда кнопка у правого края страницы.</summary>
     [Parameter] public bool AlignRight { get; set; }
@@ -62,4 +83,44 @@
     /// в отдельную группу — вложенную, если рядом есть другие кнопки.
     /// </summary>
     [Parameter] public bool Split { get; set; }
+
+    /// <summary>
+    /// Кнопка неактивна: меню не раскрывается. Внутри <c>&lt;fieldset disabled&gt;</c> меню тоже не
+    /// раскрывается (<c>&lt;summary&gt;</c> браузер не отключает — это делает lib.module.js).
+    /// </summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты корневого <c>&lt;details&gt;</c>. Переданный <c>class</c> дописывается к
+    /// собственным классам компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass
+    {
+        get
+        {
+            var own = Split ? "join-dropdown-button join-dropdown-button--split" : "join-dropdown-button";
+            return AdditionalAttributes?.TryGetValue("class", out var extra) == true
+                && extra?.ToString() is { Length: > 0 } extraClass
+                ? own + " " + extraClass
+                : own;
+        }
+    }
+
+    private IReadOnlyDictionary<string, object>? OtherAttributes
+        => AdditionalAttributes?.ContainsKey("class") == true
+            ? AdditionalAttributes.Where(a => a.Key != "class").ToDictionary()
+            : AdditionalAttributes;
+
+    /// <summary>
+    /// Имя кнопки для экранного диктора, когда на ней нет текста: подсказка <see cref="Tooltip"/> скрыта,
+    /// пока на кнопку не навели. У кнопки с видимым <see cref="Label"/> имя — сам текст.
+    /// </summary>
+    private string? AriaLabel => ToggleContent is not null
+        ? Label ?? NullIfBlank(Title)
+        : Label is null ? NullIfBlank(Title) : null;
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 }

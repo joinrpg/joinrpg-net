@@ -8,7 +8,7 @@
 
 <JoinButtonGroup>
     <JoinButton Href="#" Preset="ButtonPreset.Print" Label="Распечатать все" />
-    <JoinDropdownButton AriaLabel="Другие варианты печати">
+    <JoinDropdownButton Title="Другие варианты печати">
         <JoinMenuItem Href="#" Label="Распечатать бейджи" />
         <JoinMenuItem Href="#" Label="Только раздатка" />
     </JoinDropdownButton>
@@ -24,7 +24,7 @@
     <JoinButton Href="#" Preset="ButtonPreset.Download" Label="Скачать в Excel" />
     <JoinButtonGroup>
         <JoinButton Href="#" Preset="ButtonPreset.Print" Label="Распечатать все" />
-        <JoinDropdownButton AriaLabel="Другие варианты печати" Split="true">
+        <JoinDropdownButton Title="Другие варианты печати" Split="true">
             <JoinMenuItem Href="#" Label="Распечатать бейджи" />
             <JoinMenuItem Href="#" Label="Только раздатка" />
         </JoinDropdownButton>
@@ -34,7 +34,7 @@
 <div style="text-align: right">
     <JoinButtonGroup>
         <JoinButton Href="#" Preset="ButtonPreset.Print" Label="Распечатать все" />
-        <JoinDropdownButton AriaLabel="Другие варианты печати" Split="true" AlignRight="true">
+        <JoinDropdownButton Title="Другие варианты печати" Split="true" AlignRight="true">
             <JoinMenuItem Href="#" Label="Распечатать бейджи" />
         </JoinDropdownButton>
     </JoinButtonGroup>
@@ -48,6 +48,28 @@
     </JoinDropdownButton>
 </div>
 
+<h4>Неактивное меню и неактивный пункт</h4>
+<p>
+    <code>Disabled</code> у кнопки — меню не раскрывается (так же внутри <code>&lt;fieldset disabled&gt;</code>).
+    <code>Disabled</code> у <code>JoinMenuItem</code> — пункт виден, но не нажимается и не закрывает меню.
+    Пункт с <code>OnClick</code> вместо <code>Href</code> до загрузки WebAssembly тоже неактивен.
+</p>
+<JoinButtonGroup>
+    <JoinDropdownButton Label="Неактивное меню" Disabled="true">
+        <JoinMenuItem Href="#" Label="Не откроется" />
+    </JoinDropdownButton>
+    <JoinDropdownButton Label="Пункты" Variation="VariationStyleEnum.Primary">
+        <JoinMenuItem Href="#" Label="Обычный пункт" />
+        <JoinMenuItem Href="#" Label="Неактивный пункт" Disabled="true" />
+        <JoinMenuItem Label="Действие (OnClick)" OnClick="@(() => menuClicks++)" />
+        <JoinMenuItem Href="https://joinrpg.ru" target="_blank" rel="noopener" Label="В новой вкладке" />
+    </JoinDropdownButton>
+</JoinButtonGroup>
+@if (menuClicks > 0)
+{
+    <p>Действие нажато: @menuClicks раз.</p>
+}
+
 <h3>JoinDotsMenu</h3>
 <p>
     Кнопка-«три точки» с меню действий. Пункты — <code>JoinMenuItem</code>, заголовки групп —
@@ -55,13 +77,22 @@
 </p>
 <div>
     Персонаж «Король Артур»
-    <JoinDotsMenu>
+    <JoinDotsMenu Title="Действия с персонажем">
         <JoinMenuHeader Label="Персонаж" />
         <JoinMenuItem Href="#" Icon="JoinIconType.Edit" Label="Редактировать" />
         <JoinMenuItem Href="#" Icon="JoinIconType.Copy" Label="Скопировать" />
         <JoinMenuHeader Label="Заявка" />
         <JoinMenuItem Href="#" Icon="JoinIconType.Approve" Label="Принять" />
         <JoinMenuItem Href="#" Icon="JoinIconType.Decline" Label="Отклонить" />
+    </JoinDotsMenu>
+</div>
+<div style="text-align: right">
+    Строка у правого края, меню прижато вправо
+    <JoinDotsMenu AlignRight="true">
+        <JoinMenuItem Href="#" Icon="JoinIconType.Edit" Label="Редактировать" />
+    </JoinDotsMenu>
+    <JoinDotsMenu Disabled="true">
+        <JoinMenuItem Href="#" Label="Не откроется" />
     </JoinDotsMenu>
 </div>
 
@@ -91,4 +122,6 @@
     ];
 
     private string? chosenPlot;
+
+    private int menuClicks;
 }

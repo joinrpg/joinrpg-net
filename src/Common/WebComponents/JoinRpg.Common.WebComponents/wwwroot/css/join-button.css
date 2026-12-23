@@ -1,5 +1,9 @@
 /*
- * Собственные стили JoinButton. Значения перенесены 1:1 из Bootstrap 3.4.0 (.btn, .btn-*),
+ * Кнопка пакета (блок join-button): JoinButton и кнопка-переключатель JoinDropdownButton
+ * (на ней же JoinDotsMenu и JoinTypedDropdownButton). Не scoped CSS JoinButton, а общий файл
+ * пакета, чтобы кнопка меню не копировала эти правила (стандарт 6 в STANDARDS.md).
+ *
+ * Значения перенесены 1:1 из Bootstrap 3.4.0 (.btn, .btn-*),
  * чтобы кнопки в островах выглядели так же, как ручные btn в cshtml, — но без опоры
  * на классы Bootstrap и его правила для родителей (.btn-group > .btn и т. п.).
  * Цвета берутся из общей палитры пакета (css/variations.css) через
@@ -86,7 +90,10 @@
 .join-button[aria-disabled="true"],
 .join-button[aria-disabled="true"]:hover,
 .join-button[aria-disabled="true"]:focus,
-.join-button[aria-disabled="true"]:active {
+.join-button[aria-disabled="true"]:active,
+fieldset:disabled summary.join-button,
+fieldset:disabled summary.join-button:hover,
+fieldset:disabled summary.join-button:focus {
     cursor: not-allowed;
     opacity: 0.65;
     box-shadow: none;
@@ -94,7 +101,11 @@
     border-color: var(--join-button-border);
 }
 
-/* Неактивная ссылка выводится без href с aria-disabled="true": гасим и наведение, и курсор-руку. */
+/*
+ * Неактивная ссылка выводится без href с aria-disabled="true": гасим и наведение, и курсор-руку.
+ * Так же неактивна кнопка меню JoinDropdownButton (<summary> браузер не отключает ни атрибутом, ни
+ * внутри <fieldset disabled>): без скрипта мышью меню не раскрыть, а клик, если дошёл, гасит lib.module.js.
+ */
 .join-button[aria-disabled="true"] {
     pointer-events: none;
 }

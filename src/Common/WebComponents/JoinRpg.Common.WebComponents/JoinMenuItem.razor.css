@@ -1,0 +1,27 @@
+/* Пункт меню — как .dropdown-menu > li > a в Bootstrap 3.4.0; цвета — переменные меню из css/variations.css */
+.join-menu-item__link {
+    display: block;
+    padding: 3px 20px;
+    clear: both;
+    font-weight: normal;
+    line-height: 1.42857143;
+    color: var(--join-menu-item-color);
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+    .join-menu-item__link:hover,
+    .join-menu-item__link:focus {
+        color: var(--join-menu-item-hover-color);
+        text-decoration: none;
+        background-color: var(--join-menu-item-hover-bg);
+    }
+
+    /* Неактивный пункт (Disabled: ссылка без href) — как .dropdown-menu > .disabled > a в Bootstrap 3.4.0 */
+    .join-menu-item__link[aria-disabled="true"],
+    .join-menu-item__link[aria-disabled="true"]:hover,
+    .join-menu-item__link[aria-disabled="true"]:focus {
+        color: var(--join-text-muted);
+        background-color: transparent;
+        cursor: not-allowed;
+    }

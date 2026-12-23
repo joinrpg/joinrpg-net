@@ -1,131 +1,31 @@
 /* Размеры и цвета меню — как у .dropdown-menu из Bootstrap 3.4.0, чтобы выглядело так же, как прежние меню */
-.join-dropdown {
+.join-dropdown-button {
     position: relative;
     display: inline-block;
 }
 
 /*
- * Кнопка — свои стили (те же значения, что у JoinButton и .btn-default из Bootstrap 3.4.0), чтобы она
- * выглядела кнопкой и без Bootstrap. Варианты и размеры — классы join-button--*, как у JoinButton:
- * цвета и размеры здесь свои, потому что стили JoinButton scoped и до чужой кнопки не доходят;
- * берутся из общей палитры пакета (css/variations.css) через var(--join-variation-*).
- * Класс join-button нужен JoinButtonGroup: по нему группа снимает скругления у соседних сегментов.
+ * Кнопка — общий блок join-button (css/join-button.css): те же варианты, размеры и состояния, что у
+ * JoinButton. Здесь — только то, что нужно <summary>: убрать маркер списка и показать открытое меню
+ * нажатой кнопкой. Класс join-button нужен и JoinButtonGroup: по нему группа снимает скругления
+ * у соседних сегментов.
  */
-.join-dropdown__toggle {
-    --join-button-color: var(--join-variation-default-color);
-    --join-button-bg: var(--join-variation-default-bg);
-    --join-button-border: var(--join-variation-default-border);
-    --join-button-focus-bg: var(--join-variation-default-focus-bg);
-    --join-button-focus-border: var(--join-variation-default-focus-border);
-    --join-button-hover-bg: var(--join-variation-default-hover-bg);
-    --join-button-hover-border: var(--join-variation-default-hover-border);
-
+.join-dropdown-button__toggle {
     list-style: none;
-    box-sizing: border-box;
-    display: inline-block;
-    padding: 6px 12px;
-    font-size: 14px;
-    line-height: 1.42857143;
-    color: var(--join-button-color);
-    background-color: var(--join-button-bg);
-    border: 1px solid var(--join-button-border);
-    border-radius: 4px;
-    cursor: pointer;
-    white-space: nowrap;
-    user-select: none;
 }
 
-    .join-dropdown__toggle:hover {
+    .join-dropdown-button__toggle::-webkit-details-marker {
+        display: none;
+    }
+
+    .join-dropdown-button[open] > .join-dropdown-button__toggle {
         background-color: var(--join-button-hover-bg);
         border-color: var(--join-button-hover-border);
-    }
-
-    .join-dropdown__toggle:focus {
-        background-color: var(--join-button-focus-bg);
-        border-color: var(--join-button-focus-border);
-    }
-
-    .join-dropdown[open] > .join-dropdown__toggle {
-        background-color: var(--join-button-hover-bg);
-        border-color: var(--join-button-hover-border);
-        box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
-    }
-
-/* Варианты — те же цвета, что у JoinButton (общая палитра пакета) */
-    .join-dropdown__toggle.join-button--primary {
-        --join-button-color: var(--join-variation-primary-color);
-        --join-button-bg: var(--join-variation-primary-bg);
-        --join-button-border: var(--join-variation-primary-border);
-        --join-button-focus-bg: var(--join-variation-primary-focus-bg);
-        --join-button-focus-border: var(--join-variation-primary-focus-border);
-        --join-button-hover-bg: var(--join-variation-primary-hover-bg);
-        --join-button-hover-border: var(--join-variation-primary-hover-border);
-    }
-
-    .join-dropdown__toggle.join-button--success {
-        --join-button-color: var(--join-variation-success-color);
-        --join-button-bg: var(--join-variation-success-bg);
-        --join-button-border: var(--join-variation-success-border);
-        --join-button-focus-bg: var(--join-variation-success-focus-bg);
-        --join-button-focus-border: var(--join-variation-success-focus-border);
-        --join-button-hover-bg: var(--join-variation-success-hover-bg);
-        --join-button-hover-border: var(--join-variation-success-hover-border);
-    }
-
-    .join-dropdown__toggle.join-button--info {
-        --join-button-color: var(--join-variation-info-color);
-        --join-button-bg: var(--join-variation-info-bg);
-        --join-button-border: var(--join-variation-info-border);
-        --join-button-focus-bg: var(--join-variation-info-focus-bg);
-        --join-button-focus-border: var(--join-variation-info-focus-border);
-        --join-button-hover-bg: var(--join-variation-info-hover-bg);
-        --join-button-hover-border: var(--join-variation-info-hover-border);
-    }
-
-    .join-dropdown__toggle.join-button--warning {
-        --join-button-color: var(--join-variation-warning-color);
-        --join-button-bg: var(--join-variation-warning-bg);
-        --join-button-border: var(--join-variation-warning-border);
-        --join-button-focus-bg: var(--join-variation-warning-focus-bg);
-        --join-button-focus-border: var(--join-variation-warning-focus-border);
-        --join-button-hover-bg: var(--join-variation-warning-hover-bg);
-        --join-button-hover-border: var(--join-variation-warning-hover-border);
-    }
-
-    .join-dropdown__toggle.join-button--danger {
-        --join-button-color: var(--join-variation-danger-color);
-        --join-button-bg: var(--join-variation-danger-bg);
-        --join-button-border: var(--join-variation-danger-border);
-        --join-button-focus-bg: var(--join-variation-danger-focus-bg);
-        --join-button-focus-border: var(--join-variation-danger-focus-border);
-        --join-button-hover-bg: var(--join-variation-danger-hover-bg);
-        --join-button-hover-border: var(--join-variation-danger-hover-border);
-    }
-
-/* Размеры — те же значения, что у JoinButton */
-    .join-dropdown__toggle.join-button--lg {
-        padding: 10px 16px;
-        font-size: 18px;
-        line-height: 1.3333333;
-        border-radius: 6px;
-    }
-
-    .join-dropdown__toggle.join-button--sm {
-        padding: 5px 10px;
-        font-size: 12px;
-        line-height: 1.5;
-        border-radius: 3px;
-    }
-
-    .join-dropdown__toggle.join-button--xs {
-        padding: 1px 5px;
-        font-size: 12px;
-        line-height: 1.5;
-        border-radius: 3px;
+        box-shadow: var(--join-shadow-inset);
     }
 
 /* Стрелка — треугольник из рамки, как .caret у Bootstrap 3 */
-.join-dropdown__caret {
+.join-dropdown-button__caret {
     display: inline-block;
     width: 0;
     height: 0;
@@ -135,16 +35,12 @@
     border-left: 4px solid transparent;
 }
 
-    .join-dropdown__toggle::-webkit-details-marker {
-        display: none;
-    }
-
 /* Blazor вырезает пробел между подписью и стрелкой — отступ задаём явно */
-.join-dropdown__label {
+.join-dropdown-button__label {
     margin-right: 4px;
 }
 
-.join-dropdown__menu {
+.join-dropdown-button__menu {
     position: absolute;
     top: 100%;
     left: 0;
@@ -155,14 +51,14 @@
     font-size: 14px;
     text-align: left;
     list-style: none;
-    background-color: #fff;
+    background-color: var(--join-menu-bg);
     background-clip: padding-box;
-    border: 1px solid rgba(0, 0, 0, .15);
+    border: 1px solid var(--join-menu-border);
     border-radius: 4px;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+    box-shadow: var(--join-menu-shadow);
 }
 
-.join-dropdown__menu--right {
+.join-dropdown-button__menu--right {
     left: auto;
     right: 0;
 }
@@ -173,46 +69,10 @@
  * шириной не меньше пары кнопок. Двойной класс — чтобы перебить position: relative, который группа
  * ставит своим сегментам для z-index при наведении (z-index у flex-элемента работает и без него).
  */
-.join-dropdown.join-dropdown--split {
+.join-dropdown-button.join-dropdown-button--split {
     position: static;
 }
 
-    .join-dropdown--split > .join-dropdown__menu {
+    .join-dropdown-button--split > .join-dropdown-button__menu {
         min-width: max(160px, 100%);
-    }
-
-    .join-dropdown__menu ::deep > li > a {
-        display: block;
-        padding: 3px 20px;
-        clear: both;
-        font-weight: normal;
-        line-height: 1.42857143;
-        color: #333;
-        white-space: nowrap;
-        text-decoration: none;
-    }
-
-        .join-dropdown__menu ::deep > li > a:hover,
-        .join-dropdown__menu ::deep > li > a:focus {
-            color: #262626;
-            background-color: #f5f5f5;
-        }
-
-/* Отключённый пункт (JoinTypedDropdownButton: ссылка без href) — как .dropdown-menu > .disabled > a в Bootstrap 3.4.0 */
-    .join-dropdown__menu ::deep > li > a[aria-disabled="true"],
-    .join-dropdown__menu ::deep > li > a[aria-disabled="true"]:hover,
-    .join-dropdown__menu ::deep > li > a[aria-disabled="true"]:focus {
-        color: #777;
-        background-color: transparent;
-        cursor: not-allowed;
-    }
-
-/* Заголовок группы пунктов (JoinMenuHeader) — как .dropdown-header в Bootstrap 3.4.0 */
-    .join-dropdown__menu ::deep > li.join-dropdown__header {
-        display: block;
-        padding: 3px 20px;
-        font-size: 12px;
-        line-height: 1.42857143;
-        color: #777;
-        white-space: nowrap;
     }

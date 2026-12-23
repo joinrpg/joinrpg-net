@@ -1,20 +1,26 @@
-@attribute [RenderCategory(RenderCategory.Static)]
-<li>
-    <a href="@Href">
-        @if (ChildContent is not null)
-        {
-            @ChildContent
-        }
-        else
-        {
-            @if (Icon is not null)
-            {
-                <JoinIcon Icon="@Icon.Value" />
-                @Space
-            }
-            @Label
-        }
-    </a>
+@*
+    Пункт меню JoinDropdownButton, JoinDotsMenu и JoinTypedDropdownButton: ссылка (Href) или действие
+    (OnClick) с подписью и иконкой. Заголовок группы пунктов — JoinMenuHeader.
+
+    Режим: гибридный. Пункт-ссылка работает без Blazor-рантайма; пункт с OnClick до загрузки
+    WebAssembly и на статической странице выводится неактивным, чтобы нажатие не пропадало молча.
+*@
+@attribute [RenderCategory(RenderCategory.Hybrid)]
+<li class="join-menu-item">
+    @if (IsDisabled)
+    {
+        @* Без href ссылка не фокусируется и не переходит; lib.module.js не закрывает по ней меню.
+           role="link" — чтобы экранный диктор прочитал aria-disabled («ссылка, недоступна») *@
+        <a class="@CssClass" role="link" aria-disabled="true" @attributes="OtherAttributes">@Content</a>
+    }
+    else if (OnClick.HasDelegate)
+    {
+        <a class="@CssClass" href="#" @onclick="Clicked" @onclick:preventDefault @attributes="OtherAttributes">@Content</a>
+    }
+    else
+    {
+        <a class="@CssClass" href="@Href" @attributes="OtherAttributes">@Content</a>
+    }
 </li>
 
 @code {
@@ -22,8 +28,76 @@
     // (#5324), поэтому пробел в разметке задаётся выражением.
     private const string Space = " ";
 
-    [Parameter, EditorRequired] public string Href { get; set; } = "";
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public string? Label { get; set; }
+    /// <summary>Подпись пункта.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = null!;
+
+    /// <summary>
+    /// Адрес пункта-ссылки. Задаётся ровно одно из <see cref="Href"/> и <see cref="OnClick"/>;
+    /// у неактивного пункта (<see cref="Disabled"/>) можно не задавать ни одного.
+    /// </summary>
+    [Parameter] public string? Href { get; set; }
+
+    /// <summary>
+    /// Действие по нажатию пункта вместо <see cref="Href"/>. Нужен интерактивный режим: до загрузки
+    /// WebAssembly и на статической странице пункт неактивен.
+    /// </summary>
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    /// <summary>Иконка перед подписью.</summary>
     [Parameter] public JoinIconType? Icon { get; set; }
+
+    /// <summary>
+    /// Пункт виден, но неактивен: выводится без <c>href</c>, с <c>aria-disabled="true"</c>, не нажимается
+    /// и не закрывает меню.
+    /// </summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Прочие HTML-атрибуты ссылки пункта (<c>target</c>, <c>rel</c>, <c>data-*</c>). Переданный
+    /// <c>class</c> дописывается к собственному классу ссылки.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>Нажатие обрабатывает Blazor, а интерактивности (ещё) нет — нажатие пропало бы.</summary>
+    private bool WaitsForInteractivity => OnClick.HasDelegate && !RendererInfo.IsInteractive;
+
+    private bool IsDisabled => Disabled || WaitsForInteractivity;
+
+    private string CssClass => AdditionalAttributes?.TryGetValue("class", out var extra) == true
+        && extra?.ToString() is { Length: > 0 } extraClass
+        ? "join-menu-item__link " + extraClass
+        : "join-menu-item__link";
+
+    // class дописывается к своему; href — только из параметра, иначе он вернул бы активность неактивному пункту.
+    private IReadOnlyDictionary<string, object>? OtherAttributes
+        => AdditionalAttributes?.Keys.Any(IsOwnAttribute) == true
+            ? AdditionalAttributes.Where(a => !IsOwnAttribute(a.Key)).ToDictionary()
+            : AdditionalAttributes;
+
+    private static bool IsOwnAttribute(string name)
+        => string.Equals(name, "class", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, "href", StringComparison.OrdinalIgnoreCase);
+
+    private RenderFragment Content => @<text>@if (Icon is not null)
+    {
+        <JoinIcon Icon="@Icon.Value" />
+        @Space
+    }@Label</text>;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Href is not null && OnClick.HasDelegate)
+        {
+            throw new InvalidOperationException($"{nameof(Href)} and {nameof(OnClick)} can not be both set");
+        }
+        if (Href is null && !OnClick.HasDelegate && !Disabled)
+        {
+            throw new InvalidOperationException($"One of {nameof(Href)} and {nameof(OnClick)} must be set for an enabled item");
+        }
+    }
+
+    private async Task Clicked() => await OnClick.InvokeAsync();
 }

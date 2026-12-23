@@ -48,11 +48,7 @@ public class ComponentRootClassTest
     private static readonly Dictionary<string, (Type Type, Dictionary<string, object?> Parameters)> Recipes = new()
     {
         ["JoinAvatar"] = (typeof(JoinAvatar), new() { ["Uri"] = new Uri("https://example.com/avatar.png"), ["Size"] = 32 }),
-        ["JoinDotsMenu"] = (typeof(JoinDotsMenu), new() { ["ChildContent"] = Content }),
-        ["JoinDropdownButton"] = (typeof(JoinDropdownButton), new() { ["Label"] = "Действия", ["ChildContent"] = Content }),
         ["JoinFormDialog"] = (typeof(JoinFormDialog<FormModel>), new() { ["Model"] = new FormModel(), ["FormName"] = "Form", ["SubmitButtonPreset"] = ButtonPreset.Save, ["ChildContent"] = Content }),
-        ["JoinMenuHeader"] = (typeof(JoinMenuHeader), new() { ["Label"] = "Раздел" }),
-        ["JoinMenuItem"] = (typeof(JoinMenuItem), new() { ["Href"] = "/item", ["Label"] = "Пункт" }),
         ["JoinMoveControl"] = (typeof(JoinMoveControl<MoveItem>), new() { ["Items"] = MoveItems, ["Self"] = MoveItems[1] }),
         ["JoinRpgDatePicker"] = (typeof(JoinRpgDatePicker), new() { ["Name"] = "Date" }),
         ["JoinRpgTimePicker"] = (typeof(JoinRpgTimePicker), new() { ["Name"] = "Time" }),
@@ -67,7 +63,6 @@ public class ComponentRootClassTest
         ("JoinAvatar", 6559),
         ("JoinEditForm", 6569),
         ("JoinInputNumber", 6541),
-        ("JoinMenuItem", 6587),
         ("JoinPasswordInput", 6541),
         ("JoinRpgDatePicker", 6568),
         ("JoinRpgTimePicker", 6568),

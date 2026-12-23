@@ -41,7 +41,6 @@ public class ComponentMarkupFollowsStandardsTest
     [
         new("JoinAvatar.razor", "#6559"),
         new("JoinBadge.razor.css", "#6560"),
-        new("JoinDropdownButton.razor.css", "#6587"),
         new("JoinInputNumber.razor.css", "#6541"),
         new("JoinPasswordInput.razor.css", "#6541"),
         new("JoinRpgDatePicker.razor.css", "#6568"),

@@ -1,0 +1,44 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinDotsMenu.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum
+*REMOVED*JoinRpg.Common.WebComponents.JoinDropdownButton.AriaLabel.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.JoinDropdownButton.AriaLabel.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinDropdownButton.Style.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+*REMOVED*JoinRpg.Common.WebComponents.JoinDropdownButton.Style.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinMenuItem.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinMenuItem.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinMenuItem.Href.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.JoinMenuItem.Label.get -> string?
+JoinRpg.Common.WebComponents.JoinDotsMenu.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinDotsMenu.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinDotsMenu.AlignRight.get -> bool
+JoinRpg.Common.WebComponents.JoinDotsMenu.AlignRight.set -> void
+JoinRpg.Common.WebComponents.JoinDotsMenu.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinDotsMenu.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinDotsMenu.Size.get -> JoinRpg.Common.WebComponents.SizeStyleEnum?
+JoinRpg.Common.WebComponents.JoinDotsMenu.Title.get -> string!
+JoinRpg.Common.WebComponents.JoinDotsMenu.Title.set -> void
+JoinRpg.Common.WebComponents.JoinDotsMenu.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.JoinDotsMenu.Variation.set -> void
+JoinRpg.Common.WebComponents.JoinDropdownButton.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinDropdownButton.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinDropdownButton.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinDropdownButton.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinDropdownButton.Title.get -> string?
+JoinRpg.Common.WebComponents.JoinDropdownButton.Title.set -> void
+JoinRpg.Common.WebComponents.JoinDropdownButton.Variation.get -> JoinRpg.Common.WebComponents.VariationStyleEnum?
+JoinRpg.Common.WebComponents.JoinDropdownButton.Variation.set -> void
+JoinRpg.Common.WebComponents.JoinMenuHeader.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinMenuHeader.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinMenuItem.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinMenuItem.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinMenuItem.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinMenuItem.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinMenuItem.Href.get -> string?
+JoinRpg.Common.WebComponents.JoinMenuItem.Label.get -> string!
+JoinRpg.Common.WebComponents.JoinMenuItem.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback
+JoinRpg.Common.WebComponents.JoinMenuItem.OnClick.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedDropdownButton<TKey, TItem>.Disabled.set -> void
+override JoinRpg.Common.WebComponents.JoinMenuItem.OnParametersSet() -> void
