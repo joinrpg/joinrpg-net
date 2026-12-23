@@ -44,4 +44,30 @@ public class SwaggerTests(JoinApplicationFactory factory) : IClassFixture<JoinAp
         schema.GetProperty("type").GetString().ShouldBe("integer");
         schema.TryGetProperty("pattern", out _).ShouldBeFalse();
     }
+
+    /// <summary>
+    /// Swagger UI строит пример по первому варианту <c>oneOf</c>: если первым стоит <c>null</c>,
+    /// вместо объекта с полями в Example Value показывается <c>null</c>.
+    /// </summary>
+    [Fact]
+    public async Task NullableObjectPropertyShouldListReferenceBeforeNull()
+    {
+        var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var variants = document.RootElement
+            .GetProperty("components")
+            .GetProperty("schemas")
+            .GetProperty("CharacterInfo")
+            .GetProperty("properties")
+            .GetProperty("playerInfo")
+            .GetProperty("oneOf")
+            .EnumerateArray()
+            .ToList();
+
+        variants.Count.ShouldBe(2);
+        variants[0].GetProperty("$ref").GetString().ShouldBe("#/components/schemas/CharacterPlayerInfo");
+        variants[1].GetProperty("type").GetString().ShouldBe("null");
+    }
 }

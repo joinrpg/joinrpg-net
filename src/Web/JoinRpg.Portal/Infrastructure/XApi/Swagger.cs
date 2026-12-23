@@ -29,7 +29,8 @@ internal static class Swagger
             })
             .AddDocumentTransformer(new JwtSecuritySchemeTransformer())
             .AddDocumentTransformer(new XGameApiPathFilter())
-            .AddSchemaTransformer(new StrictNumberSchemaTransformer());
+            .AddSchemaTransformer(new StrictNumberSchemaTransformer())
+            .AddDocumentTransformer(new NullLastInOneOfTransformer());
         });
     }
     internal static void ConfigureUI(SwaggerUIOptions c)
