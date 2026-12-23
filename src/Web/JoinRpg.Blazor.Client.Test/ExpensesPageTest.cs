@@ -339,6 +339,37 @@ public class ExpensesPageTest : BunitContext
     }
 
     [Fact]
+    public async Task AfterApproveNoButtonStaysInProgress()
+    {
+        // Одобряем расход из второй строки: он уезжает наверх, а на его место встаёт соседний
+        // предложенный расход с такими же кнопками. Строки грида не привязаны к расходам —
+        // «Одобрить» соседа не должна унаследовать прогресс от одобренного.
+        GrantMoneyRights();
+        expensesClient.Expenses =
+        [
+            Expense with { BudgetItemId = new BudgetItemIdentification(ProjectId, 2), Name = "Свежий расход" },
+            Expense,
+        ];
+        var cut = Render<ExpensesPage>(p => p.Add(x => x.ProjectId, ProjectId));
+
+        cut.FindAll("tr").Single(row => row.TextContent.Contains("Аренда зала"))
+            .QuerySelectorAll("button")
+            .Single(button => button.Closest("dialog") is null && button.TextContent.Trim() == "Одобрить")
+            .Click();
+        var confirmDialog = cut.FindAll("dialog").Single(dialog => dialog.TextContent.Contains("Одобрить расход «Аренда зала»?"));
+        await confirmDialog.QuerySelectorAll(".join-dialog__footer button")[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await confirmDialog.TriggerEventAsync("onclose", EventArgs.Empty);
+
+        cut.WaitForAssertion(() => cut.FindAll("tr")[1].TextContent.ShouldContain("Аренда зала"));
+        // Кнопка снимает прогресс после завершения обработчика, следующим рендером после грида — ждём его
+        cut.WaitForAssertion(() =>
+        {
+            ButtonsInProgress(cut).ShouldBeEmpty();
+            RowButtons(cut, "Свежий расход").ShouldContain("Одобрить");
+        });
+    }
+
+    [Fact]
     public async Task SaveSendsFilledModelToServer()
     {
         var cut = Render<ExpensesPage>(p => p.Add(x => x.ProjectId, ProjectId));
@@ -544,6 +575,12 @@ public class ExpensesPageTest : BunitContext
             .Where(button => button.Closest("dialog") is null)
             .Select(button => button.TextContent.Trim())];
 
+    /// <summary>Кнопки страницы (вне диалогов) в состоянии прогресса — с иконкой песочных часов.</summary>
+    private static string[] ButtonsInProgress(IRenderedComponent<ExpensesPage> cut)
+        => [.. cut.FindAll("button")
+            .Where(button => button.Closest("dialog") is null && button.QuerySelector("use[href$='#hourglass']") is not null)
+            .Select(button => button.TextContent.Trim())];
+
     private static AngleSharp.Dom.IElement FindEditButton(IRenderedComponent<ExpensesPage> cut)
         => cut.FindAll("button").Single(button => button.TextContent.Trim() == "Изменить");
 
@@ -611,7 +648,12 @@ public class ExpensesPageTest : BunitContext
             => throw new NotSupportedException();
 
         public Task ApproveExpense(BudgetItemIdentification expenseId, string? comment)
-            => throw new NotSupportedException();
+        {
+            // Одобренный расход, как только что изменённый, уезжает наверх грида
+            var approved = Expenses.Single(expense => expense.BudgetItemId == expenseId) with { State = BudgetItemStateView.Approved };
+            Expenses = [approved, .. Expenses.Where(expense => expense.BudgetItemId != expenseId)];
+            return Task.CompletedTask;
+        }
 
         /// <summary>Id расхода из последнего вызова <c>RejectExpense</c>; null — вызова не было.</summary>
         public BudgetItemIdentification? Rejected { get; private set; }

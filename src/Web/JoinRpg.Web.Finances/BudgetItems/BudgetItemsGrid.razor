@@ -17,7 +17,10 @@
         }
     </TableHeader>
     <ItemTemplate>
-        <tr>
+        @* Каждая строка — отдельный фрагмент JoinItemsTable, поэтому @key не переставляет строки,
+           а пересоздаёт строку, если на её месте оказалась другая статья: кнопки действий (их прогресс,
+           диалог подтверждения) не переходят к соседней статье, когда грид переупорядочился *@
+        <tr @key="item.BudgetItemId">
             <td><span class="@StrikeClass(item)">@item.CategoryPath</span></td>
             <td><span class="@StrikeClass(item)">@item.Name</span></td>
             @if (ShowMaster)
