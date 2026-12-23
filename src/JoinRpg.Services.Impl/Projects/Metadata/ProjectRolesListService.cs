@@ -18,7 +18,7 @@ internal class ProjectRolesListService(
 
         var entity = await projectPropsService.ChangeProjectProperties(
             modelId.ProjectId,
-            Permission.CanManageClaims,
+            Permission.CanEditRoles,
             ProjectActiveRequirement.AllowBlocked, // сетки ролей не восстанавливают (ADR023)
             model,
             ctx =>
@@ -55,7 +55,7 @@ internal class ProjectRolesListService(
 
         var entity = await projectPropsService.ChangeProjectProperties(
             modelId.ProjectId,
-            Permission.CanManageClaims,
+            Permission.CanEditRoles,
             ProjectActiveRequirement.AllowBlocked, // сетки ролей не восстанавливают (ADR023)
             model,
             ctx =>
@@ -76,7 +76,7 @@ internal class ProjectRolesListService(
     {
         await projectPropsService.ChangeProjectProperties(
             id.ProjectId,
-            Permission.CanManageClaims,
+            Permission.CanEditRoles,
             ProjectActiveRequirement.AllowBlocked, // сетки ролей не восстанавливают (ADR023)
             id,
             ctx =>
@@ -101,7 +101,7 @@ internal class ProjectRolesListService(
     {
         await projectPropsService.ChangeProjectProperties(
             id.ProjectId,
-            Permission.CanManageClaims,
+            Permission.CanEditRoles,
             ProjectActiveRequirement.AllowBlocked, // сетки ролей не восстанавливают (ADR023)
             id,
             ctx =>
@@ -118,7 +118,7 @@ internal class ProjectRolesListService(
     public async Task<ProjectRolesList> GetByIdAsync(ProjectRolesListIdentification id)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(id.ProjectId);
-        projectInfo.RequestMasterAccess(currentUserAccessor, Permission.CanManageClaims);
+        projectInfo.RequestMasterAccess(currentUserAccessor, Permission.CanEditRoles);
         return projectInfo.GetRolesListById(id);
     }
 
