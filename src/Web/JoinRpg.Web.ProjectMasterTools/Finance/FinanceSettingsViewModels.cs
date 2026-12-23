@@ -75,6 +75,17 @@ public record FinancePaymentTypeItemViewModel(
     public bool IsOnline => Kind is PaymentTypeKind.Online or PaymentTypeKind.OnlineSubscription;
 }
 
+/// <summary>Подписи полей ссылки и описания — общие у формы добавления и формы изменения метода оплаты.</summary>
+internal static class PaymentTypePlayerInfoTexts
+{
+    public const string PaymentLinkName = "Ссылка для оплаты";
+    public const string PaymentLinkDescription = "Полный адрес страницы оплаты (начинается с http:// или https://). "
+            + "Можно вставить {claimId} — вместо него подставится идентификатор заявки игрока вида ClaimId(1-23), "
+            + "например https://pay.example.com/?order={claimId}. Оставьте пустым, если ссылки нет.";
+    public const string DescriptionName = "Описание для игроков";
+    public const string DescriptionDescription = "Как перевести деньги этим способом. Показывается игроку в заявке вместе со ссылкой.";
+}
+
 public class AddPaymentTypeViewModel
 {
     [Display(Name = "Название")]
@@ -84,6 +95,12 @@ public class AddPaymentTypeViewModel
     [Display(Name = "Ответственный", Description = "Мастер, который принимает деньги этим методом")]
     [Required(ErrorMessage = "Выберите ответственного мастера")]
     public UserIdentification? MasterId { get; set; }
+
+    [Display(Name = PaymentTypePlayerInfoTexts.PaymentLinkName, Description = PaymentTypePlayerInfoTexts.PaymentLinkDescription)]
+    public string PaymentLink { get; set; } = "";
+
+    [Display(Name = PaymentTypePlayerInfoTexts.DescriptionName, Description = PaymentTypePlayerInfoTexts.DescriptionDescription)]
+    public string Description { get; set; } = "";
 }
 
 /// <summary>Редактирование метода оплаты: название и умолчание — только у произвольного.</summary>
@@ -96,21 +113,24 @@ public class EditPaymentTypeViewModel
     [Display(Name = "Предлагать по умолчанию", Description = "Этот метод подставляется в формах оплаты по умолчанию")]
     public bool IsDefault { get; set; }
 
-    [Display(Name = "Ссылка для оплаты",
-        Description = "Полный адрес страницы оплаты (начинается с http:// или https://). "
-            + "Можно вставить {claimId} — вместо него подставится идентификатор заявки игрока вида ClaimId(1-23), "
-            + "например https://pay.example.com/?order={claimId}. Оставьте пустым, если ссылки нет.")]
+    [Display(Name = PaymentTypePlayerInfoTexts.PaymentLinkName, Description = PaymentTypePlayerInfoTexts.PaymentLinkDescription)]
     public string PaymentLink { get; set; } = "";
 
-    [Display(Name = "Описание для игроков",
-        Description = "Как перевести деньги этим способом. Показывается игроку в заявке вместе со ссылкой.")]
+    [Display(Name = PaymentTypePlayerInfoTexts.DescriptionName, Description = PaymentTypePlayerInfoTexts.DescriptionDescription)]
     public string Description { get; set; } = "";
 }
 
 /// <summary>Включить метод, которого ещё нет в проекте: наличные мастера, онлайн-оплату или произвольный метод.</summary>
 /// <param name="MasterId">Ответственный мастер; у онлайн-оплаты не нужен.</param>
 /// <param name="Name">Название; нужно только произвольному методу.</param>
-public record NewPaymentTypeViewModel(PaymentTypeKind Kind, UserIdentification? MasterId, string? Name);
+/// <param name="PaymentLink">Ссылка на страницу оплаты для игрока; <c>null</c> или пустая — ссылки нет.</param>
+/// <param name="Description">Описание способа оплаты для игрока; <c>null</c> или пустое — описания нет.</param>
+public record NewPaymentTypeViewModel(
+    PaymentTypeKind Kind,
+    UserIdentification? MasterId,
+    string? Name,
+    string? PaymentLink = null,
+    string? Description = null);
 
 /// <param name="ExportUri">Полная ссылка с личным токеном текущего мастера.</param>
 public record FinanceGoogleDocsExportViewModel(Uri ExportUri);

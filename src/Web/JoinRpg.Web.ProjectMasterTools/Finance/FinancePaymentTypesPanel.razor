@@ -83,12 +83,18 @@
                         FormName="AddPaymentType"
                         SubmitButtonPreset="ButtonPreset.Add"
                         Model="newPaymentType">
-            <p>Выберите название и ответственного за это мастера.</p>
+            <p>Выберите название и ответственного за это мастера. Ссылка и описание показываются игроку на странице заявки по кнопке «Как оплатить…».</p>
             <JoinFormRowFor For="@(() => newPaymentType.Name)">
                 <JoinTextInput @bind-Value="newPaymentType.Name" Immediate="true" />
             </JoinFormRowFor>
             <JoinFormRowFor For="@(() => newPaymentType.MasterId)">
                 <MasterSelector ProjectId="ProjectId" @bind-MasterId="newPaymentType.MasterId" />
+            </JoinFormRowFor>
+            <JoinFormRowFor For="@(() => newPaymentType.PaymentLink)">
+                <JoinTextInput @bind-Value="newPaymentType.PaymentLink" Immediate="true" />
+            </JoinFormRowFor>
+            <JoinFormRowFor For="@(() => newPaymentType.Description)">
+                <JoinTextArea @bind-Value="newPaymentType.Description" Rows="4" />
             </JoinFormRowFor>
         </JoinFormDialog>
 
@@ -172,7 +178,7 @@
             if (await addDialog.ShowModalAsync() is { } result)
             {
                 await Mutate(
-                    () => settingsClient.CreatePaymentType(ProjectId, new NewPaymentTypeViewModel(PaymentTypeKind.Custom, result.MasterId, result.Name.Trim())),
+                    () => settingsClient.CreatePaymentType(ProjectId, new NewPaymentTypeViewModel(PaymentTypeKind.Custom, result.MasterId, result.Name.Trim(), result.PaymentLink, result.Description)),
                     "Не удалось добавить метод оплаты");
             }
         }

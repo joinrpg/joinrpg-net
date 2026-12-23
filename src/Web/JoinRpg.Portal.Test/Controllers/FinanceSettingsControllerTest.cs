@@ -65,7 +65,7 @@ public class FinanceSettingsControllerTest
         { new JoinRpgEntityNotFoundException(7, "PaymentType"), "Метод оплаты не найден" },
         { new FieldRequiredException("Name"), "Укажите название метода оплаты" },
         { new InvalidPaymentLinkException(), "Ссылка для оплаты должна быть полным адресом" },
-        { new OnlinePaymentTypeIsNotEditableException(), "Онлайн-оплату нельзя редактировать" },
+        { new OnlinePaymentTypeIsNotEditableException(), "У онлайн-оплаты нельзя задать" },
     };
 
     [Theory]

@@ -158,6 +158,18 @@ public class FinanceSettingsViewServiceTests
     }
 
     [Fact]
+    public async Task CreatePaymentTypePassesLinkAndDescription()
+    {
+        await CreateService(Mock.Master.UserId).CreatePaymentType(Mock.ProjectInfo.ProjectId,
+            new NewPaymentTypeViewModel(PaymentTypeKind.Custom, new UserIdentification(Mock.Master.UserId), "Карта",
+                "https://pay.example.com/?order={claimId}", "Перевод на карту банка"));
+
+        var request = financeSettingsService.CreatedPaymentType.ShouldNotBeNull();
+        request.PaymentLink.ShouldBe("https://pay.example.com/?order={claimId}");
+        request.Description.ShouldBe("Перевод на карту банка");
+    }
+
+    [Fact]
     public async Task FeeWithoutActivePaymentTypesIsReported()
     {
         Mock.Project.ProjectFeeSettings.Add(new ProjectFeeSetting { ProjectFeeSettingId = 1, StartDate = DateTime.UtcNow.AddDays(-10), Fee = 1000 });

@@ -224,6 +224,68 @@ public class ProjectFinanceSettingsServiceTest : ProjectMetadataServiceTestBase
                 Name = null,
             }));
 
+    private CreatePaymentTypeRequest CreateCustomRequest(string? paymentLink, string? description)
+        => new()
+        {
+            ProjectId = ProjectId,
+            TargetMasterId = new UserIdentification(mock.Master.UserId),
+            TypeKind = PaymentTypeKind.Custom,
+            Name = "Перевод на карту",
+            PaymentLink = paymentLink,
+            Description = description,
+        };
+
+    [Fact]
+    public async Task CreatePaymentTypeSavesLinkAndDescriptionLikeEdit()
+    {
+        await CreateService().CreatePaymentType(CreateCustomRequest("  https://pay.example.com/?order={claimId}  ", "  Перевод на карту банка  "));
+
+        // Обрезаются так же, как при изменении
+        var created = mock.Project.PaymentTypes.ShouldHaveSingleItem();
+        created.PaymentLink.ShouldBe("https://pay.example.com/?order={claimId}");
+        created.Description.ShouldBe("Перевод на карту банка");
+    }
+
+    [Fact]
+    public async Task CreatePaymentTypeWithEmptyLinkAndDescriptionHasNone()
+    {
+        await CreateService().CreatePaymentType(CreateCustomRequest("  ", ""));
+
+        var created = mock.Project.PaymentTypes.ShouldHaveSingleItem();
+        created.PaymentLink.ShouldBeNull();
+        created.Description.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task CreatePaymentTypeRefusesNotAbsoluteHttpLink()
+    {
+        _ = await Should.ThrowAsync<InvalidPaymentLinkException>(
+            () => CreateService().CreatePaymentType(CreateCustomRequest("javascript:alert(1)", description: null)));
+
+        mock.Project.PaymentTypes.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("https://pay.example.com/1", null)]
+    [InlineData("pay.example.com/1", null)] // вид проверяется раньше ссылки — как и при изменении
+    [InlineData(null, "Оплата картой")]
+    public async Task CreateOnlinePaymentTypeWithLinkOrDescriptionThrows(string? paymentLink, string? description)
+    {
+        // Онлайн-оплату настраивает платёжная система — как и при изменении
+        _ = await Should.ThrowAsync<OnlinePaymentTypeIsNotEditableException>(
+            () => CreateService().CreatePaymentType(new CreatePaymentTypeRequest
+            {
+                ProjectId = ProjectId,
+                TargetMasterId = null,
+                TypeKind = PaymentTypeKind.Online,
+                Name = null,
+                PaymentLink = paymentLink,
+                Description = description,
+            }));
+
+        mock.Project.PaymentTypes.ShouldBeEmpty();
+    }
+
     private void BlockProject()
     {
         mock.Project.IsBlocked = true;

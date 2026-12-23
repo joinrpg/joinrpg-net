@@ -140,6 +140,34 @@ public class FinancePaymentTypesPanelTest : BunitContext
     }
 
     [Fact]
+    public async Task AddDialogSavesLinkAndDescription()
+    {
+        var cut = RenderPanel();
+
+        // Клик не awaited: обработчик ждёт закрытия диалога, заполнение — до завершения (как ClickAndConfirm)
+        var click = cut.FindAll("button").Single(b => b.TextContent.Contains("Добавить метод оплаты")).ClickAsync(new MouseEventArgs());
+        // Диалог ищем заново на каждом шаге: ввод перерисовывает форму, старые обработчики устаревают
+        AngleSharp.Dom.IElement Dialog() => cut.FindAll("dialog").Single(d => d.TextContent.Contains("Добавление безналичного метода оплаты"));
+        await Input(Dialog(), "AddPaymentType.Name").TriggerEventAsync("oninput", new ChangeEventArgs { Value = "Карта" });
+        await Dialog().QuerySelectorAll(".join-typed-selector__list input")[0].ChangeAsync(new ChangeEventArgs { Value = true });
+        await Input(Dialog(), "AddPaymentType.PaymentLink").TriggerEventAsync("oninput", new ChangeEventArgs { Value = "https://pay.example.com/?order={claimId}" });
+        await Dialog().QuerySelector("textarea").ShouldNotBeNull().ChangeAsync(new ChangeEventArgs { Value = "Перевод на карту банка" });
+        await Dialog().QuerySelectorAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
+        await Dialog().TriggerEventAsync("onclose", EventArgs.Empty);
+        await click;
+
+        var created = client.CreatedPaymentType.ShouldNotBeNull();
+        created.Kind.ShouldBe(PaymentTypeKind.Custom);
+        created.MasterId.ShouldBe(Master.UserId);
+        created.Name.ShouldBe("Карта");
+        created.PaymentLink.ShouldBe("https://pay.example.com/?order={claimId}");
+        created.Description.ShouldBe("Перевод на карту банка");
+    }
+
+    private static AngleSharp.Dom.IElement Input(AngleSharp.Dom.IElement dialog, string name)
+        => dialog.QuerySelectorAll("input").Single(i => i.GetAttribute("name") == name);
+
+    [Fact]
     public async Task EditDialogOfNonCustomTypeHasOnlyLinkAndDescription()
     {
         client.PaymentTypes.Add(new FinancePaymentTypeItemViewModel(
@@ -235,6 +263,7 @@ public class FinancePaymentTypesPanelTest : BunitContext
 
     private sealed class FakeMasterClient : IMasterClient
     {
-        public Task<List<UserInfoHeader>> GetMasters(int projectId) => Task.FromResult(new List<UserInfoHeader>());
+        public Task<List<UserInfoHeader>> GetMasters(int projectId)
+            => Task.FromResult(new List<UserInfoHeader> { new(Master.UserId!, new UserDisplayName("Мастер", null), null) });
     }
 }

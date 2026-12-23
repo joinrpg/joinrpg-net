@@ -63,6 +63,15 @@ internal class ProjectFinanceSettingsService(
                     result.Name = ctx.Request.Name.Trim();
                 }
 
+                // Те же правила, что у EditPaymentType: вид проверяется первым — онлайн-оплату настраивает платёжная система
+                if (result.TypeKind.IsOnline()
+                    && (!string.IsNullOrWhiteSpace(ctx.Request.PaymentLink) || !string.IsNullOrWhiteSpace(ctx.Request.Description)))
+                {
+                    throw new OnlinePaymentTypeIsNotEditableException();
+                }
+                result.PaymentLink = NormalizePaymentLink(ctx.Request.PaymentLink);
+                result.Description = NormalizeOptionalText(ctx.Request.Description);
+
                 ctx.Project.PaymentTypes.Add(result);
             });
 
