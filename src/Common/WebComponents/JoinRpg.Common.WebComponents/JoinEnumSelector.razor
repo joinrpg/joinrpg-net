@@ -8,7 +8,9 @@
 @using System.Linq.Expressions
 @typeparam TValue where TValue : struct, Enum
 @attribute [RenderCategory(RenderCategory.Hybrid)]
-<select @attributes="AdditionalAttributes"
+@* aria-required — до @attributes, чтобы явно переданный побеждал. *@
+<select aria-required="@requirement.AriaRequired"
+        @attributes="AdditionalAttributes"
         class="@CssClass"
         id="@inputId"
         name="@InputName"
@@ -63,6 +65,14 @@
     public bool Disabled { get; set; }
 
     /// <summary>
+    /// Обязательное поле: выводит <c>aria-required</c> для экранного диктора. Без параметра поле обязательно,
+    /// если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>. Клиентской валидации
+    /// (<c>data-val-*</c>) нет: в списке всегда выбрано какое-то значение enum.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
     /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>) — выводятся на <c>&lt;select&gt;</c>.
     /// Переданный <c>class</c> дописывается к собственному классу, явный <c>id</c> получает подпись <see cref="JoinFormRowFor{T}"/>.
     /// </summary>
@@ -71,6 +81,7 @@
 
     private FieldIdentifier? fieldIdentifier;
     private string? inputId;
+    private FieldRequirement requirement;
 
     private string? InputName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier ?? default, ValueExpression);
 
@@ -86,6 +97,7 @@
         fieldIdentifier = ValueExpression is not null ? FieldIdentifier.Create(ValueExpression) : null;
         var explicitId = FormRowLabelTarget.ExplicitId(AdditionalAttributes);
         inputId = LabelTarget?.Claim(this, explicitId) ?? explicitId;
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
     }
 
     private async Task UpdateSelected(ChangeEventArgs eventArgs)

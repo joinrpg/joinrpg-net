@@ -13,7 +13,8 @@
                                ValueChanged="@(newValue => OnRowChangedAsync(index, newValue))"
                                Placeholder="@Placeholder"
                                Immediate="@Multiple"
-                               readonly="@ReadOnly"
+                               ReadOnly="@ReadOnly"
+                               aria-required="@(index == 0 ? requirement.AriaRequired : null)"
                                autocomplete="off" />
                 @if (Multiple && !ReadOnly && index < currentValues.Count)
                 {

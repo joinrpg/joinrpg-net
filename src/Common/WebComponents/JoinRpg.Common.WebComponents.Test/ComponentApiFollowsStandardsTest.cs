@@ -26,13 +26,7 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 7: снимается PR'ами по issue компонентов.</summary>
     private static readonly string[] AdditionalAttributesDebt =
     [
-        "JoinCheckbox",
-        "JoinInputNumber",
-        "JoinMarkdownTextArea",
         "JoinMoveControl",
-        "JoinPasswordInput",
-        "JoinTextArea",
-        "JoinTextInput",
     ];
 
     [Fact]

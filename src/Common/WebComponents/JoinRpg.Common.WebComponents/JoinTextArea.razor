@@ -2,11 +2,14 @@
 <div class="@RootClass" style="--join-text-area-rows: @Rows">
     @* Текст — атрибутом value, а не содержимым тега: содержимое задаёт только начальное значение,
        и после ввода пользователем браузер перестаёт его показывать. value Blazor ставит DOM-свойством,
-       а при статическом рендере выводит содержимым тега. *@
+       а при статическом рендере выводит содержимым тега.
+       Свои атрибуты — до @attributes, чтобы явно переданные (aria-required) побеждали;
+       class — после: переданный дописывается к собственному. *@
     <textarea id="@inputId" name="@EffectiveName" rows="@Rows"
               placeholder="@Placeholder" maxlength="@MaxLength"
-              readonly="@ReadOnly" value="@internalValue"
-              @onchange="UpdateValue" @oninput="UpdateCounter" @attributes="AdditionalAttributes"></textarea>
+              disabled="@Disabled" readonly="@ReadOnly" value="@internalValue"
+              data-val="@requirement.DataVal" data-val-required="@requirement.Message" aria-required="@requirement.AriaRequired"
+              @onchange="UpdateValue" @oninput="UpdateCounter" @attributes="AdditionalAttributes" class="@ControlClass"></textarea>
     @if (HasCopyButton)
     {
         <span class="join-text-area__copy">
@@ -21,5 +24,9 @@
     @if (ShowCounter && MaxLength is not null)
     {
         <div class="join-text-area__counter">@liveLength/@MaxLength</div>
+    }
+    @if (requirement.IsRequired)
+    {
+        <span class="join-input__message field-validation-valid" data-valmsg-for="@(EffectiveName ?? inputId)" data-valmsg-replace="true"></span>
     }
 </div>

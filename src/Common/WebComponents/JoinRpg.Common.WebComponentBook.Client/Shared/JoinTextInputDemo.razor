@@ -2,7 +2,7 @@
 
 <p>
     Текстовое поле ввода (type=text) с поддержкой EditContext и без: оформление задаёт
-    собственный scoped-стиль компонента, без Bootstrap-классов. Есть обязательность
+    общий CSS полей ввода пакета (<code>css/join-input.css</code>), без Bootstrap-классов. Есть обязательность
     (клиентская валидация в Portal), placeholder и подсказки вариантов (datalist).
 </p>
 
@@ -16,6 +16,16 @@
 <label>
     Обязательное поле (атрибуты data-val для клиентской валидации):
     <JoinTextInput @bind-Value="requiredText" Required="true" />
+</label>
+
+<label>
+    Только для чтения:
+    <JoinTextInput Value="Нельзя изменить, можно скопировать" ReadOnly="true" />
+</label>
+
+<label>
+    Неактивное:
+    <JoinTextInput Value="Нельзя изменить" Disabled="true" />
 </label>
 
 <label>

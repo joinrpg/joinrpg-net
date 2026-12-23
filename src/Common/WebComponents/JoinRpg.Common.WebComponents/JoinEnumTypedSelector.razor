@@ -20,6 +20,7 @@
                    ValuesChanged="@OnPicked"
                    Width="@Width"
                    Disabled="@Disabled"
+                   Required="@requirement.IsRequired"
                    Multiple="false" />
 
 @code {
@@ -43,6 +44,11 @@
     [Parameter] public string? Width { get; set; }
     /// <summary>Неактивный список: все пункты отключены, панель не раскрывается, см. <see cref="JoinTypedSelector{TKey, TItem}.Disabled"/>.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>
+    /// Обязательный выбор: <c>aria-required</c> для экранного диктора, см. <see cref="JoinTypedSelector{TKey, TItem}.Required"/>.
+    /// Без параметра выбор обязателен, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
+    /// </summary>
+    [Parameter] public bool Required { get; set; }
 
     /// <summary>
     /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — уходят в <see cref="JoinTypedSelector{TKey, TItem}"/>
@@ -58,12 +64,16 @@
     private InputNameScope? NameScope { get; set; }
 
     private FieldIdentifier fieldIdentifier;
+    private FieldRequirement requirement;
 
     private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
-        => fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
+    {
+        fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
+    }
 
     private static TypedSelectListItem<TValue> ToListItem(TValue value)
         => TypedSelectList.CreateItem(Value: value, Text: value.GetDisplayName(), Subtext: value.GetDescription() ?? "");

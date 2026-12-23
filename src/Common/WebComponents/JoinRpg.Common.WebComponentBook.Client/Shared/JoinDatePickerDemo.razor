@@ -3,7 +3,7 @@
 <p>
     Поле даты (<code>DateOnly?</code>) на нативном календаре браузера. Значение постится в формате ISO
     (<code>yyyy-MM-dd</code>), имя поля выводится из <code>@@bind-Value</code>. Прочие атрибуты
-    (<code>id</code>, <code>aria-*</code>, <code>disabled</code>) выводятся на <code>input</code>.
+    (<code>id</code>, <code>aria-*</code>) выводятся на <code>input</code>; неактивность — параметр <code>Disabled</code>.
 </p>
 
 <JoinFormRow Label="Дата в пределах года">
@@ -11,7 +11,7 @@
 </JoinFormRow>
 
 <JoinFormRow Label="Отключённое поле">
-    <JoinDatePicker Value="@Selected" disabled />
+    <JoinDatePicker Value="@Selected" Disabled="true" />
 </JoinFormRow>
 
 <p>Выбрано: @(Selected?.ToString("yyyy-MM-dd") ?? "(ничего)")</p>

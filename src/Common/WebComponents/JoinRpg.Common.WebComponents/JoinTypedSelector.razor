@@ -32,10 +32,13 @@ else
                        value="@query"
                        @oninput="OnQueryChanged" />
             }
-            <ul class="join-typed-selector__list">
+            <ul class="join-typed-selector__list"
+                role="@(IsRequiredRadioGroup ? "radiogroup" : null)"
+                aria-required="@(IsRequiredRadioGroup ? "true" : null)"
+                aria-labelledby="@(IsRequiredRadioGroup && toggleId is not null ? LabelTarget!.LabelId : null)">
                 @if (ShowEmptyItem)
                 {
-                    <li hidden="@(HasSearch && !TypedSelectSearch.Matches(emptySearch, query))"
+                    <li role="@ItemRole" hidden="@(HasSearch && !TypedSelectSearch.Matches(emptySearch, query))"
                         data-search="@(HasSearch ? emptySearch : null)">
                         <label class="join-typed-selector__item @(Disabled ? "join-typed-selector__item--disabled" : "")">
                             <input type="radio"
@@ -52,7 +55,7 @@ else
                 {
                     var selected = IsChecked(option.Key);
                     var disabled = Disabled || option.Item.Disabled;
-                    <li @key="option.Key"
+                    <li @key="option.Key" role="@ItemRole"
                         hidden="@(HasSearch && !TypedSelectSearch.Matches(option.Search, query))"
                         data-search="@(HasSearch ? option.Search : null)">
                         <label class="join-typed-selector__item @(disabled ? "join-typed-selector__item--disabled" : "")">

@@ -10,6 +10,11 @@ namespace JoinRpg.Common.WebComponents;
 /// ограничение длины со счётчиком, режим только для чтения и кнопка копирования содержимого;
 /// пробелы по краям не обрезает. Для текста с Markdown-разметкой — <see cref="JoinMarkdownTextArea"/>:
 /// то же поле с подсказкой о разметке.
+/// <para>
+/// Режим: гибридный. Без Blazor-рантайма поле постится нативно (имя — <see cref="Name"/> или из
+/// <see cref="ValueExpression"/>), в интерактивном острове поверх работают привязка <c>@bind-Value</c>,
+/// уведомление <c>EditContext</c>, счётчик длины и кнопка копирования.
+/// </para>
 /// </summary>
 [RenderCategory(RenderCategory.Hybrid)]
 public partial class JoinTextArea
@@ -67,9 +72,31 @@ public partial class JoinTextArea
     [Parameter]
     public int Rows { get; set; } = 4;
 
-    /// <summary>Поле только для чтения (атрибут <c>readonly</c>): текст можно выделить и скопировать, но не изменить.</summary>
+    /// <summary>Поле только для чтения (атрибут <c>readonly</c>): текст можно выделить и скопировать, но не изменить; постится.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
+
+    /// <summary>
+    /// Неактивное поле (атрибут <c>disabled</c>): не редактируется и обычной формой не постится.
+    /// Внутри <c>&lt;fieldset disabled&gt;</c> поле отключает сам браузер.
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Обязательное поле: рендерит атрибуты <c>data-val-*</c> и span для сообщения —
+    /// клиентскую валидацию jquery.validate.unobtrusive (подключена в Portal), — и <c>aria-required</c>.
+    /// Без параметра поле обязательно, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Сообщение об ошибке обязательности для <c>data-val-required</c>. Если у <c>[Required]</c> на свойстве
+    /// задан свой <c>ErrorMessage</c>, берётся он.
+    /// </summary>
+    [Parameter]
+    public string RequiredMessage { get; set; } = "Это поле обязательно к заполнению";
 
     /// <summary>Показать в правом верхнем углу поля кнопку копирования текста в буфер обмена.</summary>
     [Parameter]
@@ -98,15 +125,22 @@ public partial class JoinTextArea
     [Parameter]
     public bool ShowCounter { get; set; }
 
-    /// <summary>Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на <c>textarea</c>.</summary>
+    /// <summary>
+    /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на <c>textarea</c> и побеждают
+    /// собственные (явный <c>aria-required</c> — тоже). Переданный <c>class</c> дописывается к собственному,
+    /// явный <c>id</c> получает подпись <see cref="JoinFormRowFor{T}"/>.
+    /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
-    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
 
     private string RootClass => HasCopyButton ? "join-text-area join-text-area--copyable" : "join-text-area";
 
+    private string ControlClass => AttributeClass.Merge("join-input join-text-area__control", AdditionalAttributes);
+
     private FieldIdentifier fieldIdentifier;
+    private FieldRequirement requirement;
     private string internalValue = "";
     // Последнее значение Value от родителя: поле перезаписывается, только когда родитель его поменял.
     private string? lastValue;
@@ -131,6 +165,7 @@ public partial class JoinTextArea
             fieldIdentifier = FieldIdentifier.Create(ValueExpression);
         }
         inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
+        requirement = FieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
     }
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)

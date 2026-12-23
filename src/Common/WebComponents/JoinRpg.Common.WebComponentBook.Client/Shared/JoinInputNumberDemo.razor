@@ -2,7 +2,7 @@
 
 <p>
     Числовое поле ввода (type=number) с парсингом и поддержкой валидации через EditContext.
-    Работает без Bootstrap-классов: оформление задаёт собственный scoped-стиль компонента.
+    Работает без Bootstrap-классов: оформление задаёт общий CSS полей ввода пакета (<code>css/join-input.css</code>).
 </p>
 
 <label>
@@ -18,6 +18,16 @@
 </label>
 
 <p>Значение: @(limitedValue?.ToString() ?? "не задано").</p>
+
+<label>
+    Только для чтения:
+    <JoinInputNumber Value="limitedValue" ReadOnly="true" />
+</label>
+
+<label>
+    Неактивное:
+    <JoinInputNumber Value="limitedValue" Disabled="true" />
+</label>
 
 @code {
     private int? emptyValue;

@@ -103,6 +103,16 @@ public partial class JoinTypedSelector<TKey, TItem>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Обязательный выбор: у одиночного выбора список радиокнопок становится группой (<c>role="radiogroup"</c>)
+    /// с <c>aria-required</c> для экранного диктора. Без параметра выбор обязателен, если на свойстве из
+    /// <see cref="ValuesExpression"/> стоит <c>[Required]</c>. У множественного выбора (<see cref="Multiple"/>)
+    /// обязательность диктору не сообщается: у группы галочек в ARIA нет <c>aria-required</c>.
+    /// Клиентской валидации (<c>data-val-*</c>) нет.
+    /// </summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>Текст-подсказка в пустом поле поиска.</summary>
     [Parameter]
     public string SearchPlaceholder { get; set; } = "Поиск";
@@ -137,6 +147,13 @@ public partial class JoinTypedSelector<TKey, TItem>
 
     private string? toggleId;
     private FieldIdentifier fieldIdentifier;
+    private FieldRequirement requirement;
+
+    /// <summary>Список одиночного обязательного выбора — группа радиокнопок с <c>aria-required</c>.</summary>
+    private bool IsRequiredRadioGroup => requirement.IsRequired && !Multiple;
+
+    /// <summary>В группе радиокнопок пункты — не элементы списка: <c>li</c> без роли нарушил бы ARIA.</summary>
+    private string? ItemRole => IsRequiredRadioGroup ? "none" : null;
     private (TKey Key, TypedSelectListItem<TKey> Item, string Search)[] options = [];
     private TKey[] currentSelection = [];
     private TKey[]? lastValues;
@@ -192,6 +209,7 @@ public partial class JoinTypedSelector<TKey, TItem>
     protected override void OnParametersSet()
     {
         fieldIdentifier = ValuesExpression is null ? default : FieldIdentifier.Create(ValuesExpression);
+        requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValuesExpression);
 
         // Пока список грузится, <summary> нет — подпись не должна ссылаться на несуществующий id.
         // Вторым полем строки id не достанется: тогда и подпись строки не наша, имя берётся из содержимого.

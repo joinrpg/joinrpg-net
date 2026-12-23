@@ -68,7 +68,7 @@ public class JoinDatePickerTest
         var cut = ctx.Render<JoinDatePicker>(p => p.Add(x => x.Name, "OperationDate"));
 
         var input = cut.Find("input");
-        input.HasAttribute("class").ShouldBeFalse();
+        input.ClassList.ShouldBe(["join-input", "join-date-picker"], ignoreOrder: true);
         input.HasAttribute("style").ShouldBeFalse();
     }
 

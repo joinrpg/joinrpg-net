@@ -195,12 +195,17 @@
   /* Текст бейджа на цветном фоне — .label в Bootstrap 3.4.0. */
   --join-label-color: #fff;
 
-  /* Поля ввода — .form-control в Bootstrap 3.4.0: текст, фон, рамка, фон неактивного поля.
-     Не фасеты вариации: у поля один вид. */
+  /* Поля ввода (общий блок join-input, css/join-input.css) — .form-control в Bootstrap 3.4.0:
+     текст, фон, рамка, внутренняя тень, рамка и свечение в фокусе, фон неактивного поля
+     и поля только для чтения, цвет сообщения об ошибке. Не фасеты вариации: у поля один вид. */
   --join-input-color: #555;
   --join-input-bg: #fff;
   --join-input-border: #ccc;
+  --join-input-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+  --join-input-focus-border: #66afe9;
+  --join-input-focus-shadow: 0 0 8px rgba(102, 175, 233, 0.6);
   --join-input-disabled-bg: #eee;
+  --join-input-error-color: var(--join-variation-danger-text);
 
   /* Выпадающее меню (JoinDropdownButton и его пункты JoinMenuItem, JoinMenuHeader, панель JoinTypedSelector) —
      .dropdown-menu в Bootstrap 3.4.0. Неактивный пункт и заголовок — --join-text-muted. */
