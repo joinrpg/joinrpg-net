@@ -2,6 +2,7 @@ using Bunit;
 using JoinRpg.Blazor.Client.ApiClients;
 using JoinRpg.Blazor.Client.Incomes;
 using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes.Finances;
 using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.Finances.Incomes;
@@ -80,15 +81,31 @@ public class MyIncomesLoaderTest : BunitContext
         client.RequestedMasterId.ShouldBe(PageMasterId);
     }
 
+    [Fact]
+    public void LoadRefusalShowsReasonInsteadOfLoading()
+    {
+        client.LoadFailure = new ServerProblemException("Недостаточно прав для этого действия");
+
+        var cut = Render<MyIncomesLoader>(p => p.Add(x => x.ProjectId, ProjectId).Add(x => x.MasterId, PageMasterId));
+
+        cut.Find("[role=alert]").TextContent.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия");
+        cut.FindAll("table").ShouldBeEmpty();
+    }
+
     private sealed class FakeIncomesClient(BudgetItemViewModel[] myIncomes) : IIncomesClient
     {
         /// <summary>Мастер, чьи доходы запросил остров; null — «текущего пользователя».</summary>
         public UserIdentification? RequestedMasterId { get; private set; }
 
+        /// <summary>Исключение, которое бросит <c>GetMyIncomes</c>; null — загрузка успешна.</summary>
+        public Exception? LoadFailure { get; set; }
+
         public Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId, UserIdentification? masterId = null)
         {
             RequestedMasterId = masterId;
-            return Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(myIncomes);
+            return LoadFailure is { } failure
+                ? Task.FromException<IReadOnlyList<BudgetItemViewModel>>(failure)
+                : Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(myIncomes);
         }
 
         public Task<IReadOnlyList<BudgetItemViewModel>> GetIncomes(ProjectIdentification projectId)

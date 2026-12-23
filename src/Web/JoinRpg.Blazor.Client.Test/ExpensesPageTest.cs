@@ -93,6 +93,17 @@ public class ExpensesPageTest : BunitContext
     }
 
     [Fact]
+    public void LoadRefusalShowsReasonInsteadOfPage()
+    {
+        expensesClient.LoadFailure = new ServerProblemException("Недостаточно прав для этого действия");
+
+        var cut = Render<ExpensesPage>(p => p.Add(x => x.ProjectId, ProjectId));
+
+        cut.Find("[role=alert]").TextContent.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия");
+        cut.FindAll("button").ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task CreateQueryParamOpensDialogAfterAsyncLoad()
     {
         // Регрессия: при живой загрузке первые рендеры — JoinLoadingMessage, диалога в
@@ -560,8 +571,13 @@ public class ExpensesPageTest : BunitContext
         /// <summary>Модель последнего вызова <c>CreateExpense</c>.</summary>
         public BudgetItemEditViewModel? Created { get; private set; }
 
+        /// <summary>Исключение, которое бросит <c>GetExpenses</c>; null — загрузка успешна.</summary>
+        public Exception? LoadFailure { get; set; }
+
         public Task<IReadOnlyList<BudgetItemViewModel>> GetExpenses(ProjectIdentification projectId)
-            => WithOptionalYield(AsyncLoad, () => (IReadOnlyList<BudgetItemViewModel>)Expenses);
+            => LoadFailure is { } failure
+                ? Task.FromException<IReadOnlyList<BudgetItemViewModel>>(failure)
+                : WithOptionalYield(AsyncLoad, () => (IReadOnlyList<BudgetItemViewModel>)Expenses);
 
         public Task<IReadOnlyList<BudgetItemViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
             => WithOptionalYield(AsyncLoad, () => (IReadOnlyList<BudgetItemViewModel>)(MyExpenses ?? Expenses));

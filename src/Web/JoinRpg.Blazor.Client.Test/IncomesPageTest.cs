@@ -237,6 +237,17 @@ public class IncomesPageTest : BunitContext
     }
 
     [Fact]
+    public void LoadRefusalShowsReasonInsteadOfPage()
+    {
+        incomesClient.LoadFailure = new ServerProblemException("Недостаточно прав для этого действия");
+
+        var cut = RenderPage();
+
+        cut.Find("[role=alert]").TextContent.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия");
+        cut.FindAll("button").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void MoneyRightsInOtherProjectDoNotCount()
     {
         projectAccess.Access = new(new ProjectIdentification(2), [Permission.None, Permission.CanManageMoney]);
@@ -305,8 +316,13 @@ public class IncomesPageTest : BunitContext
 
         public BudgetItemIdentification? Deleted { get; private set; }
 
+        /// <summary>Исключение, которое бросит <c>GetIncomes</c>; null — загрузка успешна.</summary>
+        public Exception? LoadFailure { get; set; }
+
         public Task<IReadOnlyList<BudgetItemViewModel>> GetIncomes(ProjectIdentification projectId)
-            => Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(incomes);
+            => LoadFailure is { } failure
+                ? Task.FromException<IReadOnlyList<BudgetItemViewModel>>(failure)
+                : Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(incomes);
 
         public Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId, UserIdentification? masterId = null)
             => throw new NotSupportedException();

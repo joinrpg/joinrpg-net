@@ -7,9 +7,9 @@
 @* Раздел «Мои доходы» на странице «Мои деньги» (ADR033 §5): доходы, деньги по которым на руках
    у мастера страницы (не смотрящего!), — итог полученного и общий грид без колонки «Мастер». Только просмотр, как
    «Мои расходы»: действия — на странице «Доходы». Заголовок раздела (<h3>) — в самой странице. *@
-@if (error is not null)
+@if (loadError is not null)
 {
-    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
 }
 else if (incomes is null)
 {
@@ -33,22 +33,12 @@ else
     public UserIdentification MasterId { get; set; } = null!;
 
     private IReadOnlyList<BudgetItemViewModel>? incomes;
-    private string? error;
+    private string? loadError;
 
     private decimal ReceivedTotal => incomes?
         .Where(income => income.State != BudgetItemStateView.Rejected)
         .Sum(income => income.ActualCost ?? 0) ?? 0;
 
     protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            incomes = await Client.GetMyIncomes(ProjectId, MasterId);
-        }
-        catch (Exception exception)
-        {
-            Logger.LogError(exception, "Ошибка загрузки доходов мастера {MasterId} по проекту {ProjectId}", MasterId, ProjectId);
-            error = "Не удалось загрузить доходы. Обновите страницу и попробуйте ещё раз.";
-        }
-    }
+        => loadError = await Logger.TryLoadAsync(async () => incomes = await Client.GetMyIncomes(ProjectId, MasterId));
 }

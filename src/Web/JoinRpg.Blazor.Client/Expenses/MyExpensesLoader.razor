@@ -6,9 +6,9 @@
 
 @* Раздел «Мои расходы» на странице «Мои деньги»: расходы мастера страницы (не смотрящего!) — сводка
    и общий грид без колонки «Мастер». Заголовок раздела (<h3>) — в самой странице. *@
-@if (error is not null)
+@if (loadError is not null)
 {
-    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
 }
 else if (expenses is null)
 {
@@ -32,22 +32,12 @@ else
     public UserIdentification MasterId { get; set; } = null!;
 
     private IReadOnlyList<BudgetItemViewModel>? expenses;
-    private string? error;
+    private string? loadError;
 
     private decimal PlannedTotal => expenses?.Where(expense => expense.State != BudgetItemStateView.Rejected).Sum(expense => expense.PlannedCost) ?? 0;
 
     private decimal ApprovedTotal => expenses?.Where(expense => expense.State == BudgetItemStateView.Approved).Sum(expense => expense.PlannedCost) ?? 0;
 
     protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            expenses = await Client.GetMyExpenses(ProjectId, MasterId);
-        }
-        catch (Exception exception)
-        {
-            Logger.LogError(exception, "Ошибка загрузки расходов мастера {MasterId} по проекту {ProjectId}", MasterId, ProjectId);
-            error = "Не удалось загрузить расходы. Обновите страницу и попробуйте ещё раз.";
-        }
-    }
+        => loadError = await Logger.TryLoadAsync(async () => expenses = await Client.GetMyExpenses(ProjectId, MasterId));
 }
