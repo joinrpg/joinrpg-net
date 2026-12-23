@@ -19,7 +19,7 @@
    открывается сразу после загрузки страницы. *@
 @if (loadError is not null)
 {
-    <JoinAlert Variation="VariationStyleEnum.Danger">@loadError</JoinAlert>
+    <JoinErrorMessage>@loadError</JoinErrorMessage>
 }
 else if (expenses is null)
 {
@@ -92,18 +92,7 @@ else
         createRequested = CreateQueryFlag.IsRequested(NavigationManager);
     }
 
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            await LoadAll();
-        }
-        catch (Exception exception)
-        {
-            Logger.LogError(exception, "Ошибка загрузки расходов проекта {ProjectId}", ProjectId);
-            loadError = "Не удалось загрузить расходы. Обновите страницу и попробуйте ещё раз.";
-        }
-    }
+    protected override async Task OnInitializedAsync() => loadError = await Logger.TryLoadAsync(LoadAll);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

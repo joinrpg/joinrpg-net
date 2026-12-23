@@ -2,6 +2,7 @@ using Bunit;
 using JoinRpg.Blazor.Client.ApiClients;
 using JoinRpg.Blazor.Client.Expenses;
 using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes.Finances;
 using JoinRpg.Web.Finances.BudgetItems;
 using JoinRpg.Web.Finances.Expenses;
@@ -58,6 +59,17 @@ public class MyExpensesLoaderTest : BunitContext
         client.RequestedMasterId.ShouldBe(PageMasterId);
     }
 
+    [Fact]
+    public void LoadRefusalShowsReasonInsteadOfLoading()
+    {
+        client.LoadFailure = new ServerProblemException("Недостаточно прав для этого действия");
+
+        var cut = Render<MyExpensesLoader>(p => p.Add(x => x.ProjectId, ProjectId).Add(x => x.MasterId, PageMasterId));
+
+        cut.Find("[role=alert]").TextContent.ShouldContain("Не удалось загрузить: Недостаточно прав для этого действия");
+        cut.FindAll("table").ShouldBeEmpty();
+    }
+
     private static readonly BudgetItemViewModel[] Expenses =
     [
         new(
@@ -103,10 +115,15 @@ public class MyExpensesLoaderTest : BunitContext
         /// <summary>Мастер, чьи расходы запросил остров; null — «текущего пользователя».</summary>
         public UserIdentification? RequestedMasterId { get; private set; }
 
+        /// <summary>Исключение, которое бросит <c>GetMyExpenses</c>; null — загрузка успешна.</summary>
+        public Exception? LoadFailure { get; set; }
+
         public Task<IReadOnlyList<BudgetItemViewModel>> GetMyExpenses(ProjectIdentification projectId, UserIdentification? masterId = null)
         {
             RequestedMasterId = masterId;
-            return Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(myExpenses);
+            return LoadFailure is { } failure
+                ? Task.FromException<IReadOnlyList<BudgetItemViewModel>>(failure)
+                : Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(myExpenses);
         }
 
         public Task<IReadOnlyList<BudgetItemViewModel>> GetExpenses(ProjectIdentification projectId)
