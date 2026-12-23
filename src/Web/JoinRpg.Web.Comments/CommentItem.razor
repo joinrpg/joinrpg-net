@@ -28,7 +28,7 @@
 
                 @if (!Comment.IsRead)
                 {
-                    <JoinBadge Title="Новый комментарий" Text="New" />
+                    <JoinBadge Title="Новый комментарий" Label="New" />
                 }
 
                 <a href="@UriLocator.GetCommentUri(Discussion.ProjectId, Comment.CommentId)" title="Ссылка на комментарий">#</a>

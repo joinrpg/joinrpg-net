@@ -17,7 +17,7 @@ public class JoinBadgeSizeTest
         using var ctx = new BunitContext();
 
         var cut = ctx.Render<JoinBadge>(p => p
-            .Add(x => x.Text, "бейдж")
+            .Add(x => x.Label, "бейдж")
             .Add(x => x.Size, size));
 
         cut.Find("span").ClassList.ShouldContain(sizeClass);
@@ -32,7 +32,7 @@ public class JoinBadgeSizeTest
 
         var cut = ctx.Render<JoinBadge>(p =>
         {
-            p.Add(x => x.Text, "бейдж");
+            p.Add(x => x.Label, "бейдж");
             if (size is { } value)
             {
                 p.Add(x => x.Size, value);

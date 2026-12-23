@@ -1,0 +1,15 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.InputAttributes.get -> System.Collections.Generic.Dictionary<string!, object!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.InputAttributes.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.Text.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.Text.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.Title.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.TooltipContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+*REMOVED*JoinRpg.Common.WebComponents.JoinBadge.TooltipContent.set -> void
+JoinRpg.Common.WebComponents.JoinBadge.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinBadge.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinBadge.Label.get -> string?
+JoinRpg.Common.WebComponents.JoinBadge.Label.set -> void
+JoinRpg.Common.WebComponents.JoinBadge.Title.get -> string?
+JoinRpg.Common.WebComponents.JoinBadge.TitleContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinBadge.TitleContent.set -> void

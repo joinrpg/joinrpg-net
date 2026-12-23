@@ -19,9 +19,9 @@
                 <td>@variation</td>
                 @foreach (var size in sizes)
                 {
-                    <td><JoinBadge Text="бейдж" Variation="@variation" Size="@size" Title="Подсказка бейджа" /></td>
+                    <td><JoinBadge Label="бейдж" Variation="@variation" Size="@size" Title="Подсказка бейджа" /></td>
                 }
-                <td><JoinBadge Text="бейдж" Variation="@variation" Title="Подсказка бейджа" /></td>
+                <td><JoinBadge Label="бейдж" Variation="@variation" Title="Подсказка бейджа" /></td>
             </tr>
         }
     </tbody>
@@ -32,16 +32,33 @@
     <JoinBadge Variation="VariationStyleEnum.Success" Title="Подсказка бейджа">
         контент <b>с разметкой</b>
     </JoinBadge>
-    <JoinBadge Variation="VariationStyleEnum.Info" Text="подсказка разметкой">
-        <TooltipContent>
+    <JoinBadge Variation="VariationStyleEnum.Info" Label="подсказка разметкой">
+        <TitleContent>
             Подсказка <i>с разметкой</i>
-        </TooltipContent>
+        </TitleContent>
     </JoinBadge>
-    <JoinBadge For="false" Text="не показывается" />
-    <JoinBadge For="true" Variation="VariationStyleEnum.Warning" Text="с условием" Title="Подсказка бейджа" />
+    <JoinBadge For="false" Label="не показывается" />
+    <JoinBadge For="true" Variation="VariationStyleEnum.Warning" Label="с условием" Title="Подсказка бейджа" />
+</p>
+
+<h4>Флаг с подписью из [Display] (@@bind-For)</h4>
+<p>
+    <JoinBadge @bind-For="options.Comments" Variation="VariationStyleEnum.Success" />
+    <JoinBadge @bind-For="options.FieldChange" Variation="VariationStyleEnum.Success" />
 </p>
 
 @code {
+    private readonly DemoOptions options = new() { Comments = true, FieldChange = false };
+
+    private class DemoOptions
+    {
+        [System.ComponentModel.DataAnnotations.Display(Name = "Комментарии")]
+        public bool Comments { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Display(Name = "Изменения полей (скрыт: false)")]
+        public bool FieldChange { get; set; }
+    }
+
     private static readonly VariationStyleEnum[] variations =
     [
         VariationStyleEnum.None,

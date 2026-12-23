@@ -8,7 +8,7 @@
         @* Виден и в свёрнутой панели: взнос есть, а сдать его нечем. *@
         @if (NoActivePaymentTypes)
         {
-            <JoinBadge Variation="VariationStyleEnum.Warning" Text="Нет методов оплаты" />
+            <JoinBadge Variation="VariationStyleEnum.Warning" Label="Нет методов оплаты" />
         }
     </HeaderExtra>
     <ChildContent>
@@ -48,7 +48,7 @@
                         <td>
                             @if (item.IsDefault)
                             {
-                                <JoinBadge Text="Основной" />
+                                <JoinBadge Label="Основной" />
                             }
                             <span class="@(item.IsActive ? "" : "deleted")">@item.Name</span>
                         </td>

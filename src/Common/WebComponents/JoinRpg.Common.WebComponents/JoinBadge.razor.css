@@ -9,32 +9,39 @@
   padding: 0.2em 0.6em 0.3em;
   font-weight: bold;
   line-height: 1;
-  color: #fff;
+  color: var(--join-variation-default-label-color);
   text-align: center;
   white-space: nowrap;
   vertical-align: baseline;
   border-radius: 0.25em;
+  /* Зазор от соседнего текста и бейджей. */
+  margin: 0 2px;
 }
 
 /* Цвета вариантов — общая палитра пакета (css/variations.css). */
 .join-badge--primary {
   background-color: var(--join-variation-primary-bg);
+  color: var(--join-variation-primary-color);
 }
 
 .join-badge--success {
   background-color: var(--join-variation-success-bg);
+  color: var(--join-variation-success-color);
 }
 
 .join-badge--info {
   background-color: var(--join-variation-info-bg);
+  color: var(--join-variation-info-color);
 }
 
 .join-badge--warning {
   background-color: var(--join-variation-warning-bg);
+  color: var(--join-variation-warning-color);
 }
 
 .join-badge--danger {
   background-color: var(--join-variation-danger-bg);
+  color: var(--join-variation-danger-color);
 }
 
 /* Как в Bootstrap 3: бейдж без содержимого не показывается. */
@@ -45,7 +52,7 @@
 /* Как в Bootstrap 3: при печати фон пропадает, рамка оставляет бейдж различимым. */
 @media print {
   .join-badge {
-    border: 1px solid #000;
+    border: 1px solid var(--join-print-border);
   }
 }
 
@@ -61,9 +68,4 @@
 
 .join-badge--lg {
   font-size: 18px;
-}
-
-span {
-    margin-left: 2px;
-    margin-right: 2px;
 }

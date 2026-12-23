@@ -29,6 +29,7 @@
   /* Нейтральный фон бейджа по умолчанию — .label-default в Bootstrap 3.
      У кнопок вариация default белая, поэтому для бейджа отдельный токен. */
   --join-variation-default-label-bg: #777;
+  --join-variation-default-label-color: #fff;
 
   /* Панель: рамка и заголовок .panel-default. */
   --join-variation-default-panel-border: #ddd;
@@ -225,4 +226,6 @@
   --join-tooltip-shadow: rgba(0, 0, 0, 0.1);
   /* Рамка аватара (JoinAvatar). */
   --join-avatar-border: #000;
+  /* Рамка, которой при печати обводятся цветные метки (бейджи): фон браузер не печатает. */
+  --join-print-border: #000;
 }
