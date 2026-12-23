@@ -72,6 +72,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinLoadingMessage"] = (typeof(JoinLoadingMessage), []),
         ["JoinMarkdownTextArea"] = (typeof(JoinMarkdownTextArea), new() { ["Value"] = "" }),
         ["JoinMessageDialog"] = (typeof(JoinMessageDialog), []),
+        ["JoinPager"] = (typeof(JoinPager), new() { ["Page"] = 1, ["TotalPages"] = 3, ["PageHref"] = (Func<int, string>)(page => $"?page={page}") }),
         ["JoinPanel"] = (typeof(JoinPanel), new() { ["ChildContent"] = Content }),
         ["JoinPasswordInput"] = (typeof(JoinPasswordInput), new() { ["Value"] = "", ["Purpose"] = PasswordPurpose.Current }),
         ["JoinPhoneLink"] = (typeof(JoinPhoneLink), new() { ["Contact"] = new PhoneNumber("+79161234567") }),

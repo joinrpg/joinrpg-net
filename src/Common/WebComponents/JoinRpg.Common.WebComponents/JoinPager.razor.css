@@ -1,10 +1,11 @@
 /*
  * Оформление переключателя страниц — собственные стили, значения перенесены 1:1 из Bootstrap 3.4.0
- * (.pagination), но на своих классах: переключатель не зависит от Bootstrap.
+ * (.pagination), но на своих классах: переключатель не зависит от Bootstrap. Цвета — из общей
+ * палитры пакета (css/variations.css).
  * Вместо float у ячеек — flex у списка; сброс маркеров и отступов списка (в Bootstrap его давал
  * .pagination) задан явно.
  */
-.join-pager {
+.join-pager__list {
     display: inline-flex;
     flex-wrap: wrap;
     padding-left: 0;
@@ -23,10 +24,10 @@
     padding: 6px 12px;
     margin-left: -1px;
     line-height: 1.42857143;
-    color: #337ab7;
+    color: var(--join-link-color);
     text-decoration: none;
-    background-color: #fff;
-    border: 1px solid #ddd;
+    background-color: var(--join-variation-default-bg);
+    border: 1px solid var(--join-border-subtle);
 }
 
 .join-pager__item:first-child > .join-pager__link {
@@ -43,12 +44,12 @@
 a.join-pager__link:hover,
 a.join-pager__link:focus {
     z-index: 2;
-    color: #23527c;
-    background-color: #eee;
-    border-color: #ddd;
+    color: var(--join-link-hover-color);
+    background-color: var(--join-hover-bg);
+    border-color: var(--join-border-subtle);
 }
 
-/* Текущая страница — цвета вариации primary из общей палитры пакета (css/variations.css). */
+/* Текущая страница — цвета вариации primary. */
 .join-pager__item--active > .join-pager__link {
     z-index: 3;
     color: var(--join-variation-primary-color);
@@ -58,8 +59,8 @@ a.join-pager__link:focus {
 }
 
 .join-pager__item--disabled > .join-pager__link {
-    color: #777;
+    color: var(--join-text-muted);
     cursor: not-allowed;
-    background-color: #fff;
-    border-color: #ddd;
+    background-color: var(--join-variation-default-bg);
+    border-color: var(--join-border-subtle);
 }

@@ -67,7 +67,8 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 `@rendermode`, формы постятся нативно или enhanced, биндинг через `[SupplyParameterFromForm]`),
 `Interactive` — нет. Исключения внутри статических и гибридных компонентов: у `JoinButton` без
 интерактивности работают ссылка `Href` и `Submit`, а кнопка с `OnClick` или `AutoConfirm` неактивна;
-выбор пункта `JoinTypedDropdownButton` без `ToLink` срабатывает только в интерактивном режиме;
+выбор пункта `JoinTypedDropdownButton` без `ToLink` срабатывает только в интерактивном режиме; у `JoinPager`
+`PageChanged` срабатывает только в интерактивном режиме, без него — переход по `PageHref`;
 `JoinEditForm` работает без интерактивности только с `Static="true"` (рендерится без гейта
 интерактивности, `method="post"` принудительно). Внутри
 такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,

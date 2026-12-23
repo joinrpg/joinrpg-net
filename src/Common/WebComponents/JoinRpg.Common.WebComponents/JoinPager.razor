@@ -1,9 +1,15 @@
-@* Переключатель страниц: «назад», номера вокруг текущей с первой и последней, «вперёд». *@
-@attribute [RenderCategory(RenderCategory.Interactive)]
+@*
+    Переключатель страниц: «назад», номера вокруг текущей с первой и последней, «вперёд».
+
+    Режим: гибридный. Ссылки ведут на настоящие адреса страниц (PageHref) и работают без
+    Blazor-рантайма — на статической странице и в острове до загрузки WebAssembly. В интерактивном
+    режиме при заданном PageChanged нажатие перехватывается: вместо перехода вызывается PageChanged.
+*@
+@attribute [RenderCategory(RenderCategory.Hybrid)]
 @if (TotalPages > 1)
 {
-    <nav aria-label="Страницы">
-        <ul class="join-pager">
+    <nav aria-label="Страницы" @attributes="AdditionalAttributes" class="@CssClass">
+        <ul class="join-pager__list">
             @PageItem(Current - 1, "«", "Предыдущая страница", disabled: Current <= 1)
             @foreach (var page in VisiblePages())
             {
@@ -33,25 +39,50 @@
     [Parameter, EditorRequired]
     public int TotalPages { get; set; }
 
-    /// <summary>Выбрана другая страница; аргумент — её номер с единицы.</summary>
+    /// <summary>
+    /// Адрес страницы по её номеру с единицы — выводится в <c>href</c> ссылки. По нему переходят без
+    /// Blazor-рантайма; его же копируют и открывают в новой вкладке средней кнопкой или через
+    /// контекстное меню (Ctrl+клик при заданном <see cref="PageChanged"/> перехватывается, как обычный).
+    /// </summary>
     [Parameter, EditorRequired]
+    public Func<int, string> PageHref { get; set; } = null!;
+
+    /// <summary>
+    /// Выбрана другая страница; аргумент — её номер с единицы. Если задан, в интерактивном режиме
+    /// нажатие на ссылку не уходит по адресу <see cref="PageHref"/>, а вызывает этот обработчик.
+    /// Не задан — ссылки всегда ведут по адресу.
+    /// </summary>
+    [Parameter]
     public EventCallback<int> PageChanged { get; set; }
+
+    /// <summary>
+    /// Атрибуты, выводимые на корневой <c>&lt;nav&gt;</c>; <c>class</c> дописывается к собственному.
+    /// Здесь же переопределяется <c>aria-label="Страницы"</c> — например, когда переключателей на
+    /// странице два.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     /// <summary>Сколько номеров показывать по обе стороны от текущей страницы.</summary>
     private const int Neighbours = 2;
 
     private int Current => Math.Clamp(Page, 1, Math.Max(TotalPages, 1));
 
+    private string CssClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-pager {extra}"
+            : "join-pager";
+
     // У стрелок имя для скринридера — из aria-label: сам символ «« читается как кавычка.
-    private RenderFragment PageItem(int page, string text, string title, bool disabled = false, bool active = false)
+    private RenderFragment PageItem(int page, string text, string label, bool disabled = false, bool active = false)
         => @<li class="join-pager__item @(active ? "join-pager__item--active" : disabled ? "join-pager__item--disabled" : null)">
             @if (disabled || active)
             {
-                <span class="join-pager__link" aria-label="@title" aria-current="@(active ? "page" : null)">@text</span>
+                <span class="join-pager__link" aria-label="@label" aria-current="@(active ? "page" : null)">@text</span>
             }
             else
             {
-                <a class="join-pager__link" href="" aria-label="@title" title="@title" @onclick="() => PageChanged.InvokeAsync(page)" @onclick:preventDefault>@text</a>
+                <a class="join-pager__link" href="@PageHref(page)" aria-label="@label" @onclick="() => PageChanged.InvokeAsync(page)" @onclick:preventDefault="PageChanged.HasDelegate">@text</a>
             }
         </li>;
 

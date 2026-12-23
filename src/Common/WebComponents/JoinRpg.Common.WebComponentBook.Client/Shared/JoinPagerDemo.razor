@@ -3,6 +3,8 @@
 <p>
     Переключатель страниц: номера вокруг текущей, первая и последняя, пропуски «…». Номер вне
     диапазона рисуется как ближайшая страница; при одной странице переключателя нет.
+    Ссылки ведут на настоящие адреса страниц (PageHref, здесь — <code>?page=N</code>): без
+    интерактивности по ним переходят, а в интерактивном режиме нажатие вызывает PageChanged.
 </p>
 
 <label>
@@ -10,7 +12,7 @@
     <input type="number" min="0" @bind="totalPages" @bind:after="() => current = Math.Clamp(current, 1, Math.Max(totalPages, 1))" />
 </label>
 
-<JoinPager Page="current" TotalPages="totalPages" PageChanged="p => current = p" />
+<JoinPager Page="current" TotalPages="totalPages" PageHref="@(p => $"?page={p}")" PageChanged="p => current = p" />
 
 <p>Выбрана страница @current.</p>
 

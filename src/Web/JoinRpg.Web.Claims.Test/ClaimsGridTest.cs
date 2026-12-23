@@ -135,6 +135,26 @@ public class ClaimsGridTest : BunitContext
         LastReplacedUrl.ShouldEndWith($"?{UgQueryParameterNames.Status}={UgStatusFilterView.Approved}&{UgQueryParameterNames.Page}=2");
     }
 
+    /// <summary>
+    /// Ссылки пейджера — настоящие адреса страниц с текущим фильтром: их копируют и открывают в новой
+    /// вкладке. У первой страницы номера в адресе нет; после смены фильтра адреса следуют за ним.
+    /// </summary>
+    [Fact]
+    public void PagerLinksAreAddressesWithCurrentFilter()
+    {
+        var cut = RenderGrid(initialStatus: UgStatusFilterView.Approved, initialPage: 2);
+        WaitCalls(cut, (UgScopeView.Captain, new UgFilterView(UgStatusFilterView.Approved), 2));
+
+        string Href(string label) => cut.FindAll($"a[aria-label='{label}']")[0].GetAttribute("href")!;
+
+        Href("Страница 1").ShouldEndWith($"/claims?{UgQueryParameterNames.Status}={UgStatusFilterView.Approved}");
+        Href("Страница 3").ShouldEndWith($"/claims?{UgQueryParameterNames.Status}={UgStatusFilterView.Approved}&{UgQueryParameterNames.Page}=3");
+
+        cut.Find("input[value='OnHold']").Change(true);
+
+        cut.WaitForAssertion(() => Href("Страница 2").ShouldEndWith($"/claims?{UgQueryParameterNames.Status}={UgStatusFilterView.OnHold}&{UgQueryParameterNames.Page}=2"));
+    }
+
     /// <summary>Скоуп передаётся серверу: правами на него занимается сервер, а не компонент.</summary>
     [Fact]
     public void MasterScopeIsPassedToServer()

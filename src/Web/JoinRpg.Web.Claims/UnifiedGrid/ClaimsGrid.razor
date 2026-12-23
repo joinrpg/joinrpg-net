@@ -47,8 +47,9 @@
 }
 
 @* Пейджер в двух местах: после длинной сетки до нижнего ещё скроллить, а переключить страницу
-   хочется сразу после смены фильтра. Оба работают на одном событии. *@
-<JoinPager Page="gridPage.Page" TotalPages="gridPage.TotalPages" PageChanged="ChangePage" />
+   хочется сразу после смены фильтра. Оба работают на одном событии, а их ссылки — настоящие
+   адреса страниц с текущим фильтром: их можно скопировать или открыть в новой вкладке. *@
+<JoinPager Page="gridPage.Page" TotalPages="gridPage.TotalPages" PageHref="PageUrl" PageChanged="ChangePage" aria-label="Страницы над списком" />
 
 <JoinItemsTable Items="gridPage.Items" Context="item" Bordered="true" Hover="true">
     <TableHeader>
@@ -189,7 +190,7 @@
     </ItemTemplate>
 </JoinItemsTable>
 
-<JoinPager Page="gridPage.Page" TotalPages="gridPage.TotalPages" PageChanged="ChangePage" />
+<JoinPager Page="gridPage.Page" TotalPages="gridPage.TotalPages" PageHref="PageUrl" PageChanged="ChangePage" aria-label="Страницы под списком" />
 
 
     @code {
@@ -327,14 +328,17 @@
     /// <summary>Та же выгрузка без персональных данных игроков.</summary>
     private string ExportWithoutPersonalDataUri => BuildUrl(export: true, withoutPersonalData: true);
 
-    private string BuildUrl(bool export, bool withoutPersonalData = false)
+    /// <summary>Адрес страницы списка с тем же фильтром — для ссылок пейджера.</summary>
+    private string PageUrl(int page) => BuildUrl(export: false, page: page);
+
+    private string BuildUrl(bool export, bool withoutPersonalData = false, int? page = null)
     {
         var query = new List<string>();
         if (StatusFilter != UgStatusFilterView.Active)
         {
             query.Add($"{UgQueryParameterNames.Status}={StatusFilter}");
         }
-        var actualPage = gridPage?.Page;
+        var actualPage = page ?? gridPage?.Page;
         if (actualPage > 1)
         {
             query.Add($"{UgQueryParameterNames.Page}={actualPage}");
