@@ -1,14 +1,17 @@
 @*
     Одиночный выбор значения enum на JoinTypedSelector: пункты — все значения, текст — [Display(Name)],
     подстрочник — [Display(Description)]. Разметка та же, что у JoinTypedSelector: radio с value = имя значения.
+    В отличие от JoinEnumRadioGroup — выпадающий список для длинных enum (поиск — если значений больше 10).
     Для enum без алиасов (одинаковые значения дали бы дубли @key) и не [Flags].
     Как поле формы — через @bind-Value: ValueExpression даёт имя поля и уведомление EditContext.
+    Режим: гибридный, как у JoinTypedSelector — radio постятся нативно, поиск и раскрытие в статике ведёт lib.module.js.
 *@
 @using System.Linq.Expressions
 @typeparam TValue where TValue : struct, Enum
 @attribute [RenderCategory(RenderCategory.Hybrid)]
 
 <JoinTypedSelector TKey="TValue" TItem="TValue"
+                   @attributes="AdditionalAttributes"
                    Name="@EffectiveName"
                    Items="items"
                    KeySelector="@(v => v)"
@@ -16,6 +19,7 @@
                    Values="@([Value])"
                    ValuesChanged="@OnPicked"
                    Width="@Width"
+                   Disabled="@Disabled"
                    Multiple="false" />
 
 @code {
@@ -24,13 +28,30 @@
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
 
+    /// <summary>Выбранное значение.</summary>
     [Parameter] public TValue Value { get; set; }
+    /// <summary>Вызывается с новым значением, когда его выбрали в списке.</summary>
     [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    /// <summary>
+    /// Привязываемое свойство: из него берутся имя поля и поле для <see cref="EditContext"/>.
+    /// Без него компонент работает, но не сообщает форме об изменениях.
+    /// </summary>
     [Parameter] public Expression<Func<TValue>>? ValueExpression { get; set; }
     /// <summary>Имя поля формы. Без него — имя из <see cref="ValueExpression"/>, если оно задано.</summary>
     [Parameter] public string? Name { get; set; }
     /// <summary>CSS-ширина, см. <see cref="JoinTypedSelector{TKey, TItem}.Width"/>.</summary>
     [Parameter] public string? Width { get; set; }
+    /// <summary>Неактивный список: все пункты отключены, панель не раскрывается, см. <see cref="JoinTypedSelector{TKey, TItem}.Disabled"/>.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — уходят в <see cref="JoinTypedSelector{TKey, TItem}"/>
+    /// и выводятся на его корневой <c>&lt;details&gt;</c>; <c>class</c> и <c>style</c> дописываются к собственным.
+    /// Ключ, совпадающий с именем параметра <see cref="JoinTypedSelector{TKey, TItem}"/>, попадёт в этот параметр,
+    /// а не в разметку, — передавайте сюда только HTML-атрибуты.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
     [CascadingParameter]
@@ -40,6 +61,7 @@
 
     private string? EffectiveName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
 
+    /// <inheritdoc />
     protected override void OnParametersSet()
         => fieldIdentifier = ValueExpression is null ? default : FieldIdentifier.Create(ValueExpression);
 

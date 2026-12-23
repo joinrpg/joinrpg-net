@@ -27,7 +27,6 @@ public class ComponentApiFollowsStandardsTest
     private static readonly string[] AdditionalAttributesDebt =
     [
         "EnumSelector",
-        "EnumTypedSelector",
         "JoinAvatar",
         "JoinBadge",
         "JoinCheckbox",
@@ -196,7 +195,6 @@ public class ComponentApiFollowsStandardsTest
     private static readonly string[] JoinPrefixDebt =
     [
         "EnumSelector",
-        "EnumTypedSelector",
         "JoinRpgDatePicker",
         "JoinRpgTimePicker",
         "Tooltip",

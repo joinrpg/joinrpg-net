@@ -8,7 +8,7 @@ namespace JoinRpg.Common.WebComponents;
 /// Выбор одного или нескольких пунктов из списка на нативном <c>&lt;details&gt;</c>: в раскрывающейся панели —
 /// поиск (если пунктов больше 10) и radio/checkbox с <c>name</c>, поэтому обычная форма постит выбранное сама,
 /// без скриптов. В отличие от <see cref="JoinTypedDropdownButton{TKey, TItem}"/>, хранит выбор, а не запускает
-/// действие; для значения enum есть готовая обёртка <see cref="EnumTypedSelector{TValue}"/>.
+/// действие; для значения enum есть готовая обёртка <see cref="JoinEnumTypedSelector{TValue}"/>.
 /// </summary>
 /// <remarks>
 /// <para>

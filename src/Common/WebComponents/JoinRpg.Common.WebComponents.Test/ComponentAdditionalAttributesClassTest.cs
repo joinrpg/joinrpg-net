@@ -56,6 +56,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinEditForm"] = (typeof(JoinEditForm), new() { ["FormName"] = "Form", ["Model"] = Model, ["ChildContent"] = Content }),
         ["JoinEmailLink"] = (typeof(JoinEmailLink), new() { ["Contact"] = new Email("test@example.com") }),
         ["JoinEnumRadioGroup"] = (typeof(JoinEnumRadioGroup<VariationStyleEnum>), new() { ["Value"] = default(VariationStyleEnum) }),
+        ["JoinEnumTypedSelector"] = (typeof(JoinEnumTypedSelector<VariationStyleEnum>), new() { ["Value"] = VariationStyleEnum.Info }),
         ["JoinErrorMessage"] = (typeof(JoinErrorMessage), []),
         ["JoinEventTime"] = (typeof(JoinEventTime), new() { ["Model"] = new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero) }),
         ["JoinFormDialog"] = (typeof(JoinFormDialog<FormModel>), new() { ["Model"] = Model, ["FormName"] = "Form", ["SubmitButtonPreset"] = ButtonPreset.Save, ["ChildContent"] = Content }),
