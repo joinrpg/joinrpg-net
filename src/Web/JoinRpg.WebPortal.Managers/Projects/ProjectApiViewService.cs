@@ -57,6 +57,15 @@ internal class ProjectApiViewService(
                 FieldType = field.Type.ToString(),
                 ProgrammaticValue = field.ProgrammaticValue,
                 SpecialGroupId = field.SpecialGroupId?.CharacterGroupId,
+                IsNameField = field.IsName,
+                IsDescriptionField = field.IsDescription,
+                BoundTo = ProjectFieldApiMapper.MapBoundTo(field.BoundTo),
+                MandatoryStatus = ProjectFieldApiMapper.MapMandatoryStatus(field.MandatoryStatus),
+                Visibility = ProjectFieldApiMapper.MapVisibility(field.ProjectFieldVisibility),
+                CanPlayerEdit = field.CanPlayerEdit,
+                ShowOnUnApprovedClaims = field.ShowOnUnApprovedClaims,
+                ValidForNpc = field.ValidForNpc,
+                ShowForGroupIds = [.. field.GroupsAvailableForIds.Select(id => id.CharacterGroupId)],
                 ValueList = field.SortedVariants.Select(variant =>
                     new JoinRpg.XGameApi.Contract.ProjectFieldVariant
                     {

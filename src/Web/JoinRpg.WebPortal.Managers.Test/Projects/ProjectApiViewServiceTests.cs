@@ -5,6 +5,7 @@ using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Advertisement;
 using JoinRpg.WebPortal.Managers.Projects;
+using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.WebPortal.Managers.Test.Projects;
 
@@ -39,6 +40,88 @@ public class ProjectApiViewServiceTests
         overview.Groups.ShouldContain(g => g.CharacterGroupId == Mock.Group.CharacterGroupId);
         overview.Fields.ShouldContain(f => f.ProjectFieldId == Mock.CharacterFieldInfo.Id.ProjectFieldId);
     }
+
+    [Fact]
+    public async Task GetFieldsMetadata_MarksNameAndDescriptionFields()
+    {
+        var nameField = Mock.AddField(field =>
+        {
+            field.FieldName = "Имя персонажа";
+            field.FieldType = ProjectFieldType.String;
+            field.FieldBoundTo = FieldBoundTo.Character;
+        });
+        var descriptionField = Mock.AddField(field =>
+        {
+            field.FieldName = "Описание персонажа";
+            field.FieldType = ProjectFieldType.Text;
+            field.FieldBoundTo = FieldBoundTo.Character;
+        });
+        var regularField = Mock.AddField(field => field.FieldName = "Обычное поле");
+        Mock.Project.Details.CharacterNameField = FindEntity(nameField);
+        Mock.Project.Details.CharacterDescription = FindEntity(descriptionField);
+        Mock.ReInitProjectInfo();
+        var service = CreateService(Mock.Master.UserId);
+
+        var fields = (await service.GetFieldsMetadata(Mock.ProjectInfo.ProjectId)).Fields.ToList();
+
+        var name = fields.Single(f => f.ProjectFieldId == nameField.Id.ProjectFieldId);
+        name.IsNameField.ShouldBeTrue();
+        name.IsDescriptionField.ShouldBeFalse();
+        var description = fields.Single(f => f.ProjectFieldId == descriptionField.Id.ProjectFieldId);
+        description.IsDescriptionField.ShouldBeTrue();
+        description.IsNameField.ShouldBeFalse();
+        var regular = fields.Single(f => f.ProjectFieldId == regularField.Id.ProjectFieldId);
+        regular.IsNameField.ShouldBeFalse();
+        regular.IsDescriptionField.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GetFieldsMetadata_TransfersBindingMandatoryAndVisibility()
+    {
+        var claimField = Mock.AddField(field =>
+        {
+            field.FieldName = "Поле заявки";
+            field.FieldBoundTo = FieldBoundTo.Claim;
+            field.MandatoryStatus = MandatoryStatus.Required;
+            field.CanPlayerView = true;
+            field.CanPlayerEdit = true;
+            field.ShowOnUnApprovedClaims = true;
+            field.ValidForNpc = false;
+        });
+        var groupField = Mock.AddField(field =>
+        {
+            field.FieldName = "Поле группы";
+            field.FieldBoundTo = FieldBoundTo.Character;
+            field.MandatoryStatus = MandatoryStatus.Recommended;
+            field.IsPublic = true;
+            field.CanPlayerView = true;
+            field.ValidForNpc = true;
+            field.AvailableForCharacterGroupIds = [Mock.Group.CharacterGroupId];
+        });
+        var service = CreateService(Mock.Master.UserId);
+
+        var fields = (await service.GetFieldsMetadata(Mock.ProjectInfo.ProjectId)).Fields.ToList();
+
+        var claim = fields.Single(f => f.ProjectFieldId == claimField.Id.ProjectFieldId);
+        claim.BoundTo.ShouldBe(FieldBoundToApi.Claim);
+        claim.MandatoryStatus.ShouldBe(FieldMandatoryStatusApi.Required);
+        claim.Visibility.ShouldBe(FieldVisibilityApi.PlayerAndMaster);
+        claim.CanPlayerEdit.ShouldBeTrue();
+        claim.ShowOnUnApprovedClaims.ShouldBeTrue();
+        claim.ValidForNpc.ShouldBeFalse();
+        claim.ShowForGroupIds.ShouldBeEmpty();
+
+        var group = fields.Single(f => f.ProjectFieldId == groupField.Id.ProjectFieldId);
+        group.BoundTo.ShouldBe(FieldBoundToApi.Character);
+        group.MandatoryStatus.ShouldBe(FieldMandatoryStatusApi.Recommended);
+        group.Visibility.ShouldBe(FieldVisibilityApi.Public);
+        group.CanPlayerEdit.ShouldBeFalse();
+        group.ValidForNpc.ShouldBeTrue();
+        group.ShowForGroupIds.ShouldBe([Mock.Group.CharacterGroupId]);
+    }
+
+    private ProjectField FindEntity(DomainTypes.ProjectMetadata.ProjectFieldInfo field)
+        => Mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
 
     [Fact]
     public async Task ListMasterProjects_ReturnsOnlyProjectsWithMasterAccess()
