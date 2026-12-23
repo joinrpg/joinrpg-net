@@ -13,12 +13,16 @@ updates:
       - dependency-name: "Microsoft.CodeAnalysis.Analyzers"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
+    # Пакеты групп net, efcore и openiddict берут версию из общего свойства в Directory.Packages.props.
+    # Состав группы и свойства должен совпадать: обновление одного пакета двигает все пакеты свойства.
+    # Исключение — dotnet-ef: его версия лежит в .config/dotnet-tools.json.
       net: #I like to merge this groups, but it will cause dependabot to timeout
         patterns:
           - "Microsoft.Extensions.*"
           - "System.Text.Json"
           - "System.Net.Http.Json"
           - "Microsoft.AspNetCore.*"
+          - "Microsoft.Bcl.Cryptography"
       efcore:
         patterns:
           - "Microsoft.EntityFrameworkCore*"
