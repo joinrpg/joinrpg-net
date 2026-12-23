@@ -298,7 +298,7 @@ public class JoinEnumRadioGroupTest
         using var ctx = NewContext();
         var cut = ctx.Render<JoinFormRow>(p => p
             .Add(x => x.Label, "Когда")
-            .AddChildContent<JoinRpgDatePicker>(f => f.Add(x => x.Name, "date"))
+            .AddChildContent<JoinDatePicker>(f => f.Add(x => x.Name, "date"))
             .AddChildContent<JoinEnumRadioGroup<Choice>>(f => f.Add(x => x.Value, Choice.First)));
 
         cut.Find("[role=radiogroup]").HasAttribute("aria-labelledby").ShouldBeFalse();

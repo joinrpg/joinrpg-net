@@ -95,7 +95,7 @@
                 </JoinFormRowFor>
             }
             <JoinFormRowFor For="@(() => newFee.StartDate)">
-                <JoinRpgDatePicker Name="@nameof(newFee.StartDate)" @bind-Value="newFee.StartDate" Min="@Today" />
+                <JoinDatePicker Name="@nameof(newFee.StartDate)" @bind-Value="newFee.StartDate" Min="@Today" />
             </JoinFormRowFor>
         </JoinFormDialog>
         <JoinMessageDialog @ref="errorDialog" Type="MessageDialogType.Fail">@error</JoinMessageDialog>

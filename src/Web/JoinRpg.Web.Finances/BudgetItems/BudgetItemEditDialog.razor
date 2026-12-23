@@ -41,7 +41,7 @@
         <JoinInputNumber TValue="decimal?" Value="Model.ActualPrice" ValueChanged="OnActualPriceChanged" ValueExpression="() => Model.ActualPrice" Min="0" step="0.01" />
     </JoinFormRowFor>
     <JoinFormRowFor For="@(() => Model.OccurredAt)">
-        <JoinRpgDatePicker Name="@nameof(Model.OccurredAt)" @bind-Value="Model.OccurredAt" />
+        <JoinDatePicker Name="@nameof(Model.OccurredAt)" @bind-Value="Model.OccurredAt" />
     </JoinFormRowFor>
     <JoinFormRowFor For="@(() => Model.Description)">
         <JoinMarkdownTextArea @bind-Value="Model.Description" />

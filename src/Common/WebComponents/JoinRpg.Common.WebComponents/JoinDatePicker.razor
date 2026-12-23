@@ -1,0 +1,91 @@
+@*
+    Поле ввода даты (DateOnly?) — нативный <input type="date">: календарь и формат показа даёт браузер,
+    а значение в разметке и при постинге — ISO 8601 (yyyy-MM-dd) независимо от языка браузера.
+    Пустое или непонятное значение — null. Для времени — JoinTimePicker.
+
+    Режим: гибридный. Без Blazor-рантайма поле постится нативно (имя — Name или из ValueExpression),
+    в интерактивном острове поверх работают привязка @bind-Value и уведомление EditContext.
+*@
+@using System.Linq.Expressions
+@attribute [RenderCategory(RenderCategory.Hybrid)]
+<input type="date" id="@inputId" @onchange="UpdateValue" name="@InputName" value="@Format(Value)" min="@Format(Min)" max="@Format(Max)" @attributes="AdditionalAttributes" />
+
+@code {
+    private const string IsoDateFormat = "yyyy-MM-dd";
+
+    [CascadingParameter]
+    private EditContext? EditContext { get; set; }
+
+    /// <summary>Выбранная дата; <c>null</c> — дата не выбрана.</summary>
+    [Parameter]
+    public DateOnly? Value { get; set; }
+
+    /// <summary>Вызывается с новой датой, когда пользователь её меняет; <c>null</c> — поле очищено.</summary>
+    [Parameter]
+    public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Выражение привязки (задаётся <c>@bind-Value</c>). Из него берутся имя поля формы и поле
+    /// для <see cref="Microsoft.AspNetCore.Components.Forms.EditContext"/>: форма узнаёт об изменении по этому выражению.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<DateOnly?>>? ValueExpression { get; set; }
+
+    /// <summary>
+    /// Имя поля формы. Если задано — побеждает имя из <see cref="ValueExpression"/> и префикс формы
+    /// (<see cref="JoinEditForm"/>); иначе имя выводится из <see cref="ValueExpression"/>.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Самая ранняя дата, которую можно выбрать (атрибут <c>min</c>).</summary>
+    [Parameter]
+    public DateOnly? Min { get; set; }
+
+    /// <summary>Самая поздняя дата, которую можно выбрать (атрибут <c>max</c>).</summary>
+    [Parameter]
+    public DateOnly? Max { get; set; }
+
+    /// <summary>
+    /// Прочие атрибуты (<c>id</c>, <c>aria-*</c>, <c>required</c>, <c>disabled</c>…) — выводятся на <c>input</c>.
+    /// Явный <c>id</c> использует подпись <see cref="JoinFormRowFor{T}"/>.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    [CascadingParameter]
+    private FormRowLabelTarget? LabelTarget { get; set; }
+
+    /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
+    [CascadingParameter]
+    private InputNameScope? NameScope { get; set; }
+
+    private string? inputId;
+    private FieldIdentifier fieldIdentifier;
+
+    private string? InputName => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValueExpression);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
+        // Как в CharacterGroupSelector: пересоздаём при каждом вызове — модель формы может быть заменена.
+        fieldIdentifier = ValueExpression is not null ? FieldIdentifier.Create(ValueExpression) : default;
+    }
+
+    private static string? Format(DateOnly? date) => date?.ToString(IsoDateFormat, System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task UpdateValue(ChangeEventArgs eventArgs)
+    {
+        var value = eventArgs.Value?.ToString();
+        await ValueChanged.InvokeAsync(
+            DateOnly.TryParseExact(value, IsoDateFormat, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var parsed)
+                ? parsed
+                : null);
+        if (ValueExpression is not null)
+        {
+            EditContext?.NotifyFieldChanged(fieldIdentifier);
+        }
+    }
+}

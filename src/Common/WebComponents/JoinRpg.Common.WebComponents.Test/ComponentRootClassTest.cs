@@ -49,8 +49,6 @@ public class ComponentRootClassTest
     {
         ["JoinFormDialog"] = (typeof(JoinFormDialog<FormModel>), new() { ["Model"] = new FormModel(), ["FormName"] = "Form", ["SubmitButtonPreset"] = ButtonPreset.Save, ["ChildContent"] = Content }),
         ["JoinMoveControl"] = (typeof(JoinMoveControl<MoveItem>), new() { ["Items"] = MoveItems, ["Self"] = MoveItems[1] }),
-        ["JoinRpgDatePicker"] = (typeof(JoinRpgDatePicker), new() { ["Name"] = "Date" }),
-        ["JoinRpgTimePicker"] = (typeof(JoinRpgTimePicker), new() { ["Name"] = "Time" }),
         ["JoinTypedDropdownButton"] = (typeof(JoinTypedDropdownButton<int, int>), new() { ["Label"] = "Действия", ["Items"] = Keys, ["ToListItem"] = (Func<int, TypedSelectListItem<int>>)(key => TypedSelectList.CreateItem(key, $"Пункт {key}")), ["ToLink"] = (Func<int, string>)(key => $"/item/{key}") }),
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request-1", ["PodName"] = "portal-1", ["Version"] = "1.2.3" }),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
@@ -59,12 +57,13 @@ public class ComponentRootClassTest
     /// <summary>Долг: у первого элемента разметки нет класса <c>join-*</c>. Номер — issue, который его снимает.</summary>
     private static readonly (string Component, int Issue)[] RootClassDebt =
     [
+        ("JoinDatePicker", 6568),
         ("JoinEditForm", 6569),
         ("JoinInputNumber", 6541),
         ("JoinPasswordInput", 6541),
         ("JoinRpgDatePicker", 6568),
-        ("JoinRpgTimePicker", 6568),
         ("JoinTextInput", 6541),
+        ("JoinTimePicker", 6568),
     ];
 
     /// <summary>
@@ -73,14 +72,15 @@ public class ComponentRootClassTest
     /// </summary>
     private static readonly (string Component, int Issue)[] ControlClassDebt =
     [
+        ("JoinDatePicker", 6568),
         ("JoinEnumTypedSelector", 6593), // радиокнопки JoinTypedSelector
         ("JoinInputNumber", 6541),
         ("JoinMarkdownTextArea", 6541), // textarea JoinTextArea
         ("JoinPasswordInput", 6541),
         ("JoinRpgDatePicker", 6568),
-        ("JoinRpgTimePicker", 6568),
         ("JoinTextArea", 6541),
         ("JoinTextInput", 6541),
+        ("JoinTimePicker", 6568),
         ("JoinTimeZoneSelector", 6593), // радиокнопки JoinTypedSelector
         ("JoinTypedSelector", 6593),
         ("JoinUserLinkEditor", 6541), // поле JoinTextInput

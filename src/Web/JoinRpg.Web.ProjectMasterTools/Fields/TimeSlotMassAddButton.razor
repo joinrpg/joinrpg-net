@@ -19,13 +19,13 @@
         <JoinTextInput @bind-Value="form.Prefix" Immediate="true" />
     </JoinFormRowFor>
     <JoinFormRowFor For="@(() => form.Date)">
-        <JoinRpgDatePicker Name="@nameof(form.Date)" @bind-Value="form.Date" />
+        <JoinDatePicker Name="@nameof(form.Date)" @bind-Value="form.Date" />
     </JoinFormRowFor>
     <JoinFormRowFor For="@(() => form.StartTime)">
-        <JoinRpgTimePicker Name="@nameof(form.StartTime)" @bind-Value="form.StartTime" />
+        <JoinTimePicker Name="@nameof(form.StartTime)" @bind-Value="form.StartTime" />
     </JoinFormRowFor>
     <JoinFormRowFor For="@(() => form.EndTime)">
-        <JoinRpgTimePicker Name="@nameof(form.EndTime)" @bind-Value="form.EndTime" />
+        <JoinTimePicker Name="@nameof(form.EndTime)" @bind-Value="form.EndTime" />
         @if (form.EndsNextDay)
         {
             <JoinDescription>Конец — на следующий день</JoinDescription>

@@ -41,7 +41,7 @@
                 <div class="form-group">
                   @Html.LabelFor(model => model.OperationDate, htmlAttributes: new { @class = "control-label col-md-4" })
                   <div class="col-md-8">
-                    <component type="typeof(JoinRpg.Common.WebComponents.JoinRpgDatePicker)"
+                    <component type="typeof(JoinRpg.Common.WebComponents.JoinDatePicker)"
                                param-Name="nameof(Model.OperationDate)"
                                param-Value="Model.OperationDate"
                                param-Max="DateOnly.FromDateTime(DateTime.Today)"

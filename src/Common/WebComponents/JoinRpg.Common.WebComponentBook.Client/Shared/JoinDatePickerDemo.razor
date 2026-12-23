@@ -1,0 +1,25 @@
+<h3>JoinDatePicker</h3>
+
+<p>
+    Поле даты (<code>DateOnly?</code>) на нативном календаре браузера. Значение постится в формате ISO
+    (<code>yyyy-MM-dd</code>), имя поля выводится из <code>@@bind-Value</code>. Прочие атрибуты
+    (<code>id</code>, <code>aria-*</code>, <code>disabled</code>) выводятся на <code>input</code>.
+</p>
+
+<JoinFormRow Label="Дата в пределах года">
+    <JoinDatePicker @bind-Value="@Selected" Min="@Min" Max="@Max" />
+</JoinFormRow>
+
+<JoinFormRow Label="Отключённое поле">
+    <JoinDatePicker Value="@Selected" disabled />
+</JoinFormRow>
+
+<p>Выбрано: @(Selected?.ToString("yyyy-MM-dd") ?? "(ничего)")</p>
+
+@code {
+    private DateOnly? Selected { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+
+    private DateOnly Min { get; set; } = DateOnly.FromDateTime(DateTime.Today).AddYears(-1);
+
+    private DateOnly Max { get; set; } = DateOnly.FromDateTime(DateTime.Today).AddYears(1);
+}

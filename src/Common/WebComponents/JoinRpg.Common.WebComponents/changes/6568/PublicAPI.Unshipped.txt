@@ -1,0 +1,63 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.EditContext.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Max.get -> System.DateOnly?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Max.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Min.get -> System.DateOnly?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Min.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Name.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Value.get -> System.DateOnly?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.Value.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.DateOnly?>
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.ValueChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<System.DateOnly?>!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgDatePicker.ValueExpression.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.EditContext.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.JoinRpgTimePicker() -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.Name.get -> string!
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.Name.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.Value.get -> System.TimeOnly?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.Value.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.TimeOnly?>
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueChanged.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<System.TimeOnly?>!>?
+*REMOVED*JoinRpg.Common.WebComponents.JoinRpgTimePicker.ValueExpression.set -> void
+*REMOVED*override JoinRpg.Common.WebComponents.JoinRpgDatePicker.OnParametersSet() -> void
+*REMOVED*override JoinRpg.Common.WebComponents.JoinRpgTimePicker.OnParametersSet() -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.JoinRpgDatePicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.JoinRpgTimePicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+JoinRpg.Common.WebComponents.JoinDatePicker
+JoinRpg.Common.WebComponents.JoinDatePicker.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinDatePicker.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.JoinDatePicker() -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Max.get -> System.DateOnly?
+JoinRpg.Common.WebComponents.JoinDatePicker.Max.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Min.get -> System.DateOnly?
+JoinRpg.Common.WebComponents.JoinDatePicker.Min.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinDatePicker.Name.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.Value.get -> System.DateOnly?
+JoinRpg.Common.WebComponents.JoinDatePicker.Value.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.DateOnly?>
+JoinRpg.Common.WebComponents.JoinDatePicker.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinDatePicker.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<System.DateOnly?>!>?
+JoinRpg.Common.WebComponents.JoinDatePicker.ValueExpression.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker
+JoinRpg.Common.WebComponents.JoinTimePicker.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTimePicker.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.JoinTimePicker() -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.Name.get -> string?
+JoinRpg.Common.WebComponents.JoinTimePicker.Name.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.Value.get -> System.TimeOnly?
+JoinRpg.Common.WebComponents.JoinTimePicker.Value.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.TimeOnly?>
+JoinRpg.Common.WebComponents.JoinTimePicker.ValueChanged.set -> void
+JoinRpg.Common.WebComponents.JoinTimePicker.ValueExpression.get -> System.Linq.Expressions.Expression<System.Func<System.TimeOnly?>!>?
+JoinRpg.Common.WebComponents.JoinTimePicker.ValueExpression.set -> void
+override JoinRpg.Common.WebComponents.JoinDatePicker.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinTimePicker.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinDatePicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinTimePicker.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

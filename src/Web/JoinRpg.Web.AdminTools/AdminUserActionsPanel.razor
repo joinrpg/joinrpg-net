@@ -93,7 +93,7 @@
     @ref="birthDateDialog"
 >
     <JoinFormRowFor For="@(() => birthDateModel.Value)">
-        <JoinRpgDatePicker Name="@nameof(birthDateModel.Value)" @bind-Value="birthDateModel.Value" Max="@DateOnly.FromDateTime(DateTime.Today)" />
+        <JoinDatePicker Name="@nameof(birthDateModel.Value)" @bind-Value="birthDateModel.Value" Max="@DateOnly.FromDateTime(DateTime.Today)" />
     </JoinFormRowFor>
 </JoinFormDialog>
 

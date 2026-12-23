@@ -1,0 +1,21 @@
+<h3>JoinTimePicker</h3>
+
+<p>
+    Поле времени суток (<code>TimeOnly?</code>). Значение постится в формате <code>HH:mm</code>, имя поля
+    выводится из <code>@@bind-Value</code>. Прочие атрибуты выводятся на <code>input</code>: например,
+    <code>step="1"</code> включает секунды.
+</p>
+
+<JoinFormRow Label="Время">
+    <JoinTimePicker @bind-Value="@Selected" />
+</JoinFormRow>
+
+<JoinFormRow Label="Время с секундами">
+    <JoinTimePicker @bind-Value="@Selected" step="1" />
+</JoinFormRow>
+
+<p>Выбрано: @(Selected?.ToString("HH:mm:ss") ?? "(ничего)")</p>
+
+@code {
+    private TimeOnly? Selected { get; set; } = new TimeOnly(10, 0);
+}

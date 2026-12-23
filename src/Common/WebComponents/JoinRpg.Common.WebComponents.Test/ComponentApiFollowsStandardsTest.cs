@@ -32,8 +32,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinMarkdownTextArea",
         "JoinMoveControl",
         "JoinPasswordInput",
-        "JoinRpgDatePicker",
-        "JoinRpgTimePicker",
         "JoinTextArea",
         "JoinTextInput",
     ];
@@ -179,8 +177,6 @@ public class ComponentApiFollowsStandardsTest
     /// <summary>Долг по стандарту 27: компоненты, ждущие переименования.</summary>
     private static readonly string[] JoinPrefixDebt =
     [
-        "JoinRpgDatePicker",
-        "JoinRpgTimePicker",
     ];
 
     [Fact]
@@ -225,6 +221,7 @@ public class ComponentApiFollowsStandardsTest
         ("JoinButton.Style", "второй выпуск после 2026.9.919 (#6543)"),
         ("JoinDialog.DisableSumbit", "второй выпуск после 2026.9.919 (#6544)"),
         ("JoinPanel.Body", "второй выпуск после 2026.9.919 (#6580)"),
+        ("JoinRpgDatePicker", "второй выпуск после 2026.9.919 (#6568)"),
         ("SupportInfoPanel", "второй выпуск после 2026.9.919 (#6585)"),
         ("TelegramLink", "второй выпуск после 2026.9.919 (#6555)"),
         ("Tooltip", "второй выпуск после 2026.9.919 (#6565)"),
