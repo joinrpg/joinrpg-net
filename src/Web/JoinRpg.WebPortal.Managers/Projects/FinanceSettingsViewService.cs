@@ -99,7 +99,8 @@ internal class FinanceSettingsViewService(
             var player = playerInfo.GetValueOrDefault(pt.PaymentTypeId);
             return new(pt.PaymentTypeId, pt.TypeKind, pt.GetDisplayNameWithoutMaster(),
                 pt.Enabled, pt.IsDefault, new UserLinkViewModel(pt.User), CanToggle(pt.TypeKind),
-                player?.PaymentLink?.ToString(),
+                // OriginalString — ровно то, что ввёл мастер, с шаблоном {claimId} как есть
+                player?.PaymentLink?.OriginalString,
                 player?.Description);
         }
 

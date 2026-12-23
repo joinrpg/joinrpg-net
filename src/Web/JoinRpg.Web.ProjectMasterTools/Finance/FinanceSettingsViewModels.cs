@@ -97,7 +97,9 @@ public class EditPaymentTypeViewModel
     public bool IsDefault { get; set; }
 
     [Display(Name = "Ссылка для оплаты",
-        Description = "Полный адрес страницы оплаты (начинается с http:// или https://). Оставьте пустым, если ссылки нет.")]
+        Description = "Полный адрес страницы оплаты (начинается с http:// или https://). "
+            + "Можно вставить {claimId} — вместо него подставится идентификатор заявки игрока вида ClaimId(1-23), "
+            + "например https://pay.example.com/?order={claimId}. Оставьте пустым, если ссылки нет.")]
     public string PaymentLink { get; set; } = "";
 
     [Display(Name = "Описание для игроков",

@@ -382,6 +382,7 @@ public class ProjectFinanceSettingsServiceTest : ProjectMetadataServiceTestBase
     [InlineData("https://pay.example.com/1", "https://pay.example.com/1")]
     [InlineData("http://pay.example.com/1", "http://pay.example.com/1")]
     [InlineData("  https://pay.example.com/1  ", "https://pay.example.com/1")] // пробелы по краям обрезаются
+    [InlineData("https://pay.example.com/?order={claimId}", "https://pay.example.com/?order={claimId}")] // шаблон заявки
     public async Task EditPaymentTypeAcceptsAbsoluteHttpLink(string paymentLink, string expectedLink)
     {
         var paymentType = AddPaymentType(PaymentTypeKind.Custom);
