@@ -12,14 +12,15 @@ namespace JoinRpg.Services.Impl.Test.Finances;
 /// появится позже. При <c>today = 2026-11-21</c> периоды: октябрь/сентябрь/август 2026 (новый →
 /// старый), YearToDate с 2026-01-01 без верхней границы, завершённый 2025 год. Операция попадает
 /// в период, если Start &lt;= Date &lt; ExclusiveEnd; доход — сумма всех операций периода
-/// (возвраты отрицательные), расход — только одобренный с фактом и датой в периоде.
+/// (возвраты отрицательные) плюс факт неудалённых прочих доходов с датой в периоде (ADR033 §7),
+/// расход — только одобренный с фактом и датой в периоде.
 /// </summary>
 public class BudgetWidgetServiceTest
 {
     private static readonly DateOnly Today = new(2026, 11, 21);
 
     private readonly ProjectIdentification projectId = new(4);
-    private readonly List<BudgetItem> expenses = [];
+    private readonly List<BudgetItem> budgetItems = [];
     private readonly List<ApprovedMoneyOperation> operations = [];
     private readonly FakeMoneyOperationsRepository moneyOperationsRepository;
 
@@ -29,13 +30,13 @@ public class BudgetWidgetServiceTest
     }
 
     private BudgetWidgetService CreateService()
-        => new(moneyOperationsRepository, new FakeBudgetItemRepository([], expenses));
+        => new(moneyOperationsRepository, new FakeBudgetItemRepository([], budgetItems));
 
     [Fact]
     public async Task LoadBudgetReport_DistributesIncomeAndExpensesAcrossPeriods()
     {
         operations.Add(new ApprovedMoneyOperation(new DateOnly(2026, 9, 15), 5000));
-        expenses.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 3000m, spentAt: new DateOnly(2026, 10, 20)));
+        budgetItems.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 3000m, spentAt: new DateOnly(2026, 10, 20)));
 
         var report = await CreateService().LoadBudgetReport(projectId, Today);
 
@@ -69,11 +70,11 @@ public class BudgetWidgetServiceTest
     public async Task LoadBudgetReport_SkipsExpensesWithoutFactApprovalOrDate()
     {
         // Одобрен без факта — ActualCost null
-        expenses.Add(CreateExpense(BudgetItemState.Approved, spentAt: new DateOnly(2026, 10, 20)));
+        budgetItems.Add(CreateExpense(BudgetItemState.Approved, spentAt: new DateOnly(2026, 10, 20)));
         // Не одобрен (Proposed), хотя факт и дата есть
-        expenses.Add(CreateExpense(BudgetItemState.Proposed, actualQuantity: 1, actualPrice: 4000m, spentAt: new DateOnly(2026, 10, 21)));
+        budgetItems.Add(CreateExpense(BudgetItemState.Proposed, actualQuantity: 1, actualPrice: 4000m, spentAt: new DateOnly(2026, 10, 21)));
         // Одобрен с фактом, но без даты
-        expenses.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 2000m));
+        budgetItems.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 2000m));
 
         var report = await CreateService().LoadBudgetReport(projectId, Today);
 
@@ -110,7 +111,7 @@ public class BudgetWidgetServiceTest
         operations.Add(new ApprovedMoneyOperation(new DateOnly(2025, 6, 1), 12000));
         // Раньше Start завершённого года: репозиторий отфильтрует, в отчёте не учитывается
         operations.Add(new ApprovedMoneyOperation(new DateOnly(2024, 12, 31), 99999));
-        expenses.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 5000m, spentAt: new DateOnly(2025, 7, 15)));
+        budgetItems.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 5000m, spentAt: new DateOnly(2025, 7, 15)));
 
         var report = await CreateService().LoadBudgetReport(projectId, Today);
 
@@ -140,23 +141,120 @@ public class BudgetWidgetServiceTest
         ]);
     }
 
+    [Fact]
+    public async Task LoadBudgetReport_IncomeWithFactAddsToPeriodIncome()
+    {
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 4000m, receivedAt: new DateOnly(2026, 10, 5)));
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 1500m, receivedAt: new DateOnly(2025, 3, 10)));
+
+        var report = await CreateService().LoadBudgetReport(projectId, Today);
+
+        report.Periods.ShouldBe([
+            Month(2026, 10, Income: 4000, Expense: 0),
+            Month(2026, 9, Income: 0, Expense: 0),
+            Month(2026, 8, Income: 0, Expense: 0),
+            YearToDate(Income: 4000, Expense: 0),
+            CompletedYear(Income: 1500, Expense: 0),
+        ]);
+    }
+
+    [Fact]
+    public async Task LoadBudgetReport_SkipsIncomesOutsidePeriodsWithoutFactOrDeleted()
+    {
+        // Раньше Start завершённого года
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 1000m, receivedAt: new DateOnly(2024, 12, 31)));
+        // В текущем, ещё не завершённом месяце — ни в один месячный период не попадает
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 2000m, receivedAt: new DateOnly(2026, 11, 3)));
+        // Плановый доход без факта
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, receivedAt: new DateOnly(2026, 10, 5)));
+        // Удалённый доход с фактом
+        budgetItems.Add(CreateIncome(BudgetItemState.Rejected, actualQuantity: 1, actualPrice: 3000m, receivedAt: new DateOnly(2026, 10, 6)));
+        // С фактом, но без даты
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 5000m));
+
+        var report = await CreateService().LoadBudgetReport(projectId, Today);
+
+        report.Periods.ShouldBe([
+            Month(2026, 10, Income: 0, Expense: 0),
+            Month(2026, 9, Income: 0, Expense: 0),
+            Month(2026, 8, Income: 0, Expense: 0),
+            // YearToDate без верхней границы — доход текущего месяца в нём есть
+            YearToDate(Income: 2000, Expense: 0),
+            CompletedYear(Income: 0, Expense: 0),
+        ]);
+    }
+
+    [Fact]
+    public async Task LoadBudgetReport_IncomeDoesNotCountAsExpense()
+    {
+        budgetItems.Add(CreateExpense(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 3000m, spentAt: new DateOnly(2026, 9, 20)));
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 7000m, receivedAt: new DateOnly(2026, 9, 21)));
+
+        var report = await CreateService().LoadBudgetReport(projectId, Today);
+
+        report.Periods.ShouldBe([
+            Month(2026, 10, Income: 0, Expense: 0),
+            Month(2026, 9, Income: 7000, Expense: 3000),
+            Month(2026, 8, Income: 0, Expense: 0),
+            YearToDate(Income: 7000, Expense: 3000),
+            CompletedYear(Income: 0, Expense: 0),
+        ]);
+    }
+
+    [Fact]
+    public async Task LoadBudgetReport_DonationsAndIncomesAddUpWithFractionalKopecks()
+    {
+        operations.Add(new ApprovedMoneyOperation(new DateOnly(2026, 8, 10), 1000));
+        operations.Add(new ApprovedMoneyOperation(new DateOnly(2026, 8, 12), -200));
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 3, actualPrice: 33.33m, receivedAt: new DateOnly(2026, 8, 15)));
+        budgetItems.Add(CreateIncome(BudgetItemState.Approved, actualQuantity: 1, actualPrice: 0.50m, receivedAt: new DateOnly(2026, 8, 31)));
+
+        var report = await CreateService().LoadBudgetReport(projectId, Today);
+
+        report.Periods.ShouldBe([
+            Month(2026, 10, Income: 0, Expense: 0),
+            Month(2026, 9, Income: 0, Expense: 0),
+            // 1000 − 200 + 3 × 33,33 + 0,50
+            Month(2026, 8, Income: 900.49m, Expense: 0),
+            YearToDate(Income: 900.49m, Expense: 0),
+            CompletedYear(Income: 0, Expense: 0),
+        ]);
+    }
+
     private BudgetItem CreateExpense(
         BudgetItemState state,
         int? actualQuantity = null,
         decimal? actualPrice = null,
         DateOnly? spentAt = null)
+        => CreateBudgetItem(BudgetItemKind.Expense, "Аренда домика", state, actualQuantity, actualPrice, spentAt);
+
+    private BudgetItem CreateIncome(
+        BudgetItemState state,
+        int? actualQuantity = null,
+        decimal? actualPrice = null,
+        DateOnly? receivedAt = null)
+        => CreateBudgetItem(BudgetItemKind.Income, "Спонсорство", state, actualQuantity, actualPrice, receivedAt);
+
+    private BudgetItem CreateBudgetItem(
+        BudgetItemKind kind,
+        string name,
+        BudgetItemState state,
+        int? actualQuantity,
+        decimal? actualPrice,
+        DateOnly? occurredAt)
         => new()
         {
             ProjectId = projectId.Value,
-            Name = "Аренда домика",
+            Name = name,
             MasterId = 1,
             CreatedById = 1,
             PlannedQuantity = 1,
             PlannedPrice = 5000m,
             ActualQuantity = actualQuantity,
             ActualPrice = actualPrice,
-            OccurredAt = spentAt?.ToDateTime(TimeOnly.MinValue),
+            OccurredAt = occurredAt?.ToDateTime(TimeOnly.MinValue),
             State = state,
+            Kind = kind,
         };
 
     private static BudgetPeriodSums Month(int year, int month, decimal Income, decimal Expense)

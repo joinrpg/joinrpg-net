@@ -6,8 +6,10 @@ namespace JoinRpg.Services.Impl.Finances;
 /// <summary>
 /// Сервис сводки бюджета по завершённым периодам для виджета бюджета. Операции (взносы
 /// и возвраты) читаются одним запросом с Start завершённого года, доход периода — сумма
-/// всех операций в нём (возвраты отрицательные и вычитаются). Расход учитывается, только
-/// если одобрен, у него есть фактическая сумма и дата, попадающая в период.
+/// всех операций в нём (возвраты отрицательные и вычитаются) плюс факт прочих доходов
+/// (ADR033 §7): доход учитывается, если не удалён (не Rejected), у него есть фактическая сумма
+/// и дата, попадающая в период. Расход учитывается, только если одобрен, у него есть
+/// фактическая сумма и дата, попадающая в период.
 /// </summary>
 internal class BudgetWidgetService(
     IFinanceOperationsRepository financeOperationsRepository,
@@ -20,12 +22,21 @@ internal class BudgetWidgetService(
 
         var operations = await financeOperationsRepository.GetApprovedMoneyOperations(budgetProject, from);
         var expenses = await budgetItemRepository.GetBudgetItems(budgetProject, BudgetItemKind.Expense);
+        var incomes = await budgetItemRepository.GetBudgetItems(budgetProject, BudgetItemKind.Income);
 
         var sums = periods.Select(period =>
         {
-            var income = operations
+            var operationsIncome = operations
                 .Where(operation => InPeriod(period, operation.Date))
                 .Sum(operation => (decimal)operation.AmountRubles);
+            var otherIncome = incomes
+                .Where(i => i.State != BudgetItemState.Rejected
+                    && i.ActualCost is not null
+                    && i.OccurredAt is { } receivedAt
+                    && receivedAt >= from
+                    && InPeriod(period, receivedAt))
+                .Sum(i => i.ActualCost ?? 0m);
+            var income = operationsIncome + otherIncome;
             var expense = expenses
                 .Where(e => e.State == BudgetItemState.Approved
                     && e.ActualCost is not null
