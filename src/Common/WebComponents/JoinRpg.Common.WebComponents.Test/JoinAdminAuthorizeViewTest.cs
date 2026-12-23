@@ -56,6 +56,26 @@ public class JoinAdminAuthorizeViewTest
         cut.Markup.ShouldNotContain("Секретный контент");
     }
 
+    [Fact]
+    public void NotAuthorizedContent_ReplacesDefaultDeniedMessage()
+    {
+        using var ctx = new BunitContext();
+        var authContext = ctx.AddAuthorization();
+        authContext.SetAuthorized("user@test.com");
+
+        var cut = ctx.Render<JoinAdminAuthorizeView>(parameters =>
+            {
+                parameters.Add(x => x.Roles, "master");
+                parameters.Add(x => x.NotAuthorizedContent, "<p>Только для мастеров</p>");
+                parameters.AddChildContent("<p>Секретный контент</p>");
+            }
+            );
+
+        cut.Markup.ShouldContain("Только для мастеров");
+        cut.Markup.ShouldNotContain("Доступ запрещён");
+        cut.Markup.ShouldNotContain("Секретный контент");
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

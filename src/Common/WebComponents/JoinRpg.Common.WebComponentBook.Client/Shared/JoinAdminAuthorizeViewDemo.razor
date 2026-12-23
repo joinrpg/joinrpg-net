@@ -1,0 +1,49 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+<h3>JoinAdminAuthorizeView</h3>
+
+<p>
+    Обёртка над <code>AuthorizeView</code>: содержимое видит только пользователь с одной из ролей
+    <code>Roles</code> (список через запятую), остальным — плашка отказа. Свой текст отказа задаёт
+    <code>NotAuthorizedContent</code>. Входа в каталоге компонентов нет, поэтому пользователь здесь
+    фиктивный — переключите его роль.
+</p>
+
+<label>
+    <JoinCheckbox @bind-Value="isAdmin" />
+    Пользователь — администратор
+</label>
+
+<CascadingValue Value="@AuthenticationState">
+    <h4>Отказ по умолчанию</h4>
+    <JoinAdminAuthorizeView Roles="admin">
+        <JoinAlert Variation="VariationStyleEnum.Success">Содержимое для администратора.</JoinAlert>
+    </JoinAdminAuthorizeView>
+
+    <h4>Свой текст отказа</h4>
+    <JoinAdminAuthorizeView Roles="admin">
+        <ChildContent>
+            <JoinAlert Variation="VariationStyleEnum.Success">Настройки OAuth-клиентов.</JoinAlert>
+        </ChildContent>
+        <NotAuthorizedContent>
+            <JoinAlert Variation="VariationStyleEnum.Warning">Настройки OAuth-клиентов доступны только администраторам сайта.</JoinAlert>
+        </NotAuthorizedContent>
+    </JoinAdminAuthorizeView>
+</CascadingValue>
+
+@code {
+    private bool isAdmin = true;
+
+    private Task<AuthenticationState> AuthenticationState
+    {
+        get
+        {
+            Claim[] claims = isAdmin
+                ? [new(ClaimTypes.Name, "admin"), new(ClaimTypes.Role, "admin")]
+                : [new(ClaimTypes.Name, "player")];
+            var user = new ClaimsPrincipal(new ClaimsIdentity(claims, authenticationType: "Demo"));
+            return Task.FromResult(new AuthenticationState(user));
+        }
+    }
+}

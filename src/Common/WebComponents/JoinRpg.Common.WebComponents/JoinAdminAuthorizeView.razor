@@ -1,20 +1,49 @@
+@*
+    Обёртка над AuthorizeView: показывает содержимое только пользователю с одной из ролей Roles,
+    остальным (и анонимам) — сообщение об отказе в доступе. В отличие от AuthorizeView, роли
+    обязательны (пустое значение — исключение), а отказ по умолчанию выводится плашкой JoinAlert,
+    так что страница не остаётся пустой.
+
+    Режим: статический. AuthorizeView работает и при статическом SSR.
+*@
 @attribute [RenderCategory(RenderCategory.Static)]
 <AuthorizeView Roles="@Roles">
     <Authorized>
         @ChildContent
     </Authorized>
     <NotAuthorized>
-        <JoinAlert Variation="VariationStyleEnum.Danger">Доступ запрещён. Требуются права администратора.</JoinAlert>
+        @if (NotAuthorizedContent is not null)
+        {
+            @NotAuthorizedContent
+        }
+        else
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@DefaultNotAuthorizedText</JoinAlert>
+        }
     </NotAuthorized>
 </AuthorizeView>
 
 @code {
+    private const string DefaultNotAuthorizedText = "Доступ запрещён. Требуются права администратора.";
+
+    /// <summary>Содержимое, которое видит только пользователь с одной из ролей <see cref="Roles"/>.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Роли, которым доступно содержимое: список через запятую, как у <c>AuthorizeView.Roles</c>
+    /// (достаточно любой из них). Пустое или пробельное значение — <see cref="ArgumentException"/>.
+    /// </summary>
     [Parameter]
     [EditorRequired]
     public string Roles { get; set; } = null!;
+
+    /// <summary>
+    /// Что показать пользователю без нужной роли. null — плашка «Доступ запрещён. Требуются права
+    /// администратора.»; задайте свою, если <see cref="Roles"/> — не администраторские.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? NotAuthorizedContent { get; set; }
 
     protected override void OnParametersSet()
     {
