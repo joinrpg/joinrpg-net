@@ -88,6 +88,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinTypedSelector"] = (typeof(JoinTypedSelector<string, string>), new() { ["Items"] = new[] { "запись" }, ["KeySelector"] = (Func<string, string>)(item => item), ["ToListItem"] = (Func<string, TypedSelectListItem<string>>)(item => new(item, item)) }),
         ["JoinUserLink"] = (typeof(JoinUserLink), new() { ["Model"] = new UserLinkViewModel(new UserIdentification(42), "Вася", ViewMode.Show) }),
         ["JoinUserLinkEditor"] = (typeof(JoinUserLinkEditor), new() { ["Values"] = Array.Empty<string>() }),
+        ["JoinVersionPanel"] = (typeof(JoinVersionPanel), new() { ["Version"] = "2026.9.919" }),
         ["JoinVkLink"] = (typeof(JoinVkLink), new() { ["Contact"] = new VkSocialLink(123, new PrefferedName("durov"), isVerified: true) }),
 #pragma warning disable CS0618
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request", ["PodName"] = "pod", ["Version"] = "2026.9.919" }),

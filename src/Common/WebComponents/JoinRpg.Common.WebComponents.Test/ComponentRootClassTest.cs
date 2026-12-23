@@ -61,7 +61,6 @@ public class ComponentRootClassTest
         ["JoinTypedDropdownButton"] = (typeof(JoinTypedDropdownButton<int, int>), new() { ["Label"] = "Действия", ["Items"] = Keys, ["ToListItem"] = (Func<int, TypedSelectListItem<int>>)(key => TypedSelectList.CreateItem(key, $"Пункт {key}")), ["ToLink"] = (Func<int, string>)(key => $"/item/{key}") }),
         ["SupportInfoPanel"] = (typeof(SupportInfoPanel), new() { ["RequestId"] = "request-1", ["PodName"] = "portal-1", ["Version"] = "1.2.3" }),
         ["Tooltip"] = (typeof(Tooltip), new() { ["Title"] = "Подсказка", ["ChildContent"] = Content }),
-        ["VersionPanel"] = (typeof(VersionPanel), new() { ["Version"] = "1.2.3" }),
     };
 
     /// <summary>Долг: у первого элемента разметки нет класса <c>join-*</c>. Номер — issue, который его снимает.</summary>

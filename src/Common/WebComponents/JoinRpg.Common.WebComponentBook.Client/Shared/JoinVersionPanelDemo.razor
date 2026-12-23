@@ -1,0 +1,11 @@
+<h3>JoinVersionPanel</h3>
+
+<p>
+    Панель «Версия» для админки: версия сборки и ссылка на коммит. Строка коммита выводится, только если
+    заданы и <code>CommitSha</code>, и <code>CommitUrl</code>.
+</p>
+
+<JoinVersionPanel Version="1.0.0" CommitSha="ade5733a9" CommitUrl="@(new Uri("https://github.com/joinrpg/joinrpg-net/commit/ade5733a9"))" />
+
+<h4>Без коммита</h4>
+<JoinVersionPanel Version="1.0.0" />

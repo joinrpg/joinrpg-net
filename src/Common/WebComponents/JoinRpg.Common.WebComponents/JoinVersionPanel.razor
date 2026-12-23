@@ -1,0 +1,37 @@
+@*
+    Панель «Версия» для админки: версия сборки и, если известен, коммит со ссылкой на него
+    (открывается в новой вкладке). Отличие от JoinSupportInfoPanel: та собирает данные запроса для
+    техподдержки и коммит выводит текстом, без ссылки, а эта — только версия, со ссылкой на коммит.
+
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<JoinPanel @attributes="AdditionalAttributes">
+    <Header>Версия</Header>
+    <ChildContent>
+        Версия: @Version
+        @if (CommitSha is not null && CommitUrl is not null)
+        {
+            <br />
+            <text>Коммит: </text><a href="@CommitUrl" target="_blank" rel="noopener">@CommitSha</a>
+        }
+    </ChildContent>
+</JoinPanel>
+
+@code {
+    /// <summary>Версия сборки, как её показать пользователю.</summary>
+    [Parameter, EditorRequired]
+    public string Version { get; set; } = null!;
+
+    /// <summary>Хеш коммита сборки — текст ссылки. Строка коммита выводится, только если заданы и он, и <see cref="CommitUrl"/>.</summary>
+    [Parameter]
+    public string? CommitSha { get; set; }
+
+    /// <summary>Адрес коммита (например, на GitHub). Строка коммита выводится, только если заданы и он, и <see cref="CommitSha"/>.</summary>
+    [Parameter]
+    public Uri? CommitUrl { get; set; }
+
+    /// <summary>Атрибуты, выводимые на корневой элемент панели (например, <c>id</c>); <c>class</c> дописывается к собственным классам панели.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
