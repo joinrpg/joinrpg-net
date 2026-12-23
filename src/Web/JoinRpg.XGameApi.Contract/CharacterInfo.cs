@@ -76,7 +76,14 @@ public class CharacterInfo
 /// <summary>
 /// Info about player
 /// </summary>
-public record CharacterPlayerInfo(int PlayerUserId, bool PaidInFull, string PlayerDisplayName, PlayerContacts PlayerContacts)
+public record CharacterPlayerInfo(
+    int PlayerUserId,
+    bool PaidInFull,
+    string PlayerDisplayName,
+    string? SurName,
+    string? BornName,
+    string? FatherName,
+    PlayerContacts PlayerContacts)
 {
     /// <summary>
     /// true — claim fee paid in full
@@ -94,6 +101,21 @@ public record CharacterPlayerInfo(int PlayerUserId, bool PaidInFull, string Play
     /// Preffered display name (nickname/fullname depending on player settings). 
     /// </summary>
     public string PlayerDisplayName { get; } = PlayerDisplayName;
+
+    /// <summary>
+    /// Surname (фамилия). null, if not filled by player
+    /// </summary>
+    public string? SurName { get; } = SurName;
+
+    /// <summary>
+    /// First name (имя). null, if not filled by player
+    /// </summary>
+    public string? BornName { get; } = BornName;
+
+    /// <summary>
+    /// Patronymic (отчество). null, if not filled by player
+    /// </summary>
+    public string? FatherName { get; } = FatherName;
 
     /// <summary>
     /// Player contacts

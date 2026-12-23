@@ -19,7 +19,7 @@ public class XUserInfoController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status410Gone)]
     [ProducesDefaultResponseType]
-    public async Task<ActionResult<CheckinPlayerInfo>> GetUser(int userId)
+    public async Task<ActionResult<PlayerInfo>> GetUser(int userId)
     {
         var userInfo = await userRepository.GetUserInfoExtended(new(userId));
         if (userInfo is null)
@@ -31,7 +31,15 @@ public class XUserInfoController(
             ? avatarUriResolver.GetAvatarUri(avatar.CachedUri, avatar.OriginalUri).AbsoluteUri
             : "";
         return Ok(
-            new PlayerInfo(userInfo.UserId, userInfo.DisplayName.DisplayName, userInfo.UserFullName.FullName, avatarUrl, ApiInfoBuilder.ToPlayerContacts(userInfo))
+            new PlayerInfo(
+                userInfo.UserId,
+                userInfo.DisplayName.DisplayName,
+                userInfo.UserFullName.FullName,
+                SurName: userInfo.UserFullName.SurName?.Value,
+                BornName: userInfo.UserFullName.BornName?.Value,
+                FatherName: userInfo.UserFullName.FatherName?.Value,
+                AvatarUrl: avatarUrl,
+                PlayerContacts: ApiInfoBuilder.ToPlayerContacts(userInfo))
             );
     }
 

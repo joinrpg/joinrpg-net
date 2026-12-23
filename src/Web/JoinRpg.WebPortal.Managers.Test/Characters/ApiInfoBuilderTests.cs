@@ -1,7 +1,9 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
+using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.WebPortal.Managers.Characters;
 using JoinRpg.WebPortal.Managers.Test.CharacterGroups;
+using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.WebPortal.Managers.Test.Characters;
 
@@ -48,5 +50,36 @@ public class ApiInfoBuilderTests
 
         contacts.Telegram.ShouldBeNull();
         contacts.TelegramChatId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void CreatePlayerInfo_ReturnsFullNameParts()
+    {
+        var info = CreatePlayerInfo(new UserFullName(
+            new PrefferedName("Player"), new BornName("Иван"), new SurName("Петров"), new FatherName("Сергеевич")));
+
+        info.SurName.ShouldBe("Петров");
+        info.BornName.ShouldBe("Иван");
+        info.FatherName.ShouldBe("Сергеевич");
+    }
+
+    [Fact]
+    public void CreatePlayerInfo_NameNotFilled_ReturnsNulls()
+    {
+        var info = CreatePlayerInfo(new UserFullName(new PrefferedName("Player"), null, null, null));
+
+        info.SurName.ShouldBeNull();
+        info.BornName.ShouldBeNull();
+        info.FatherName.ShouldBeNull();
+    }
+
+    private CharacterPlayerInfo CreatePlayerInfo(UserFullName fullName)
+    {
+        var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
+        claim.FinanceOperations = [];
+        var character = mock.GetCharacterInfo(mock.Character, mock.ProjectInfo);
+
+        return ApiInfoBuilder.CreatePlayerInfo(
+            new ClaimInfo(new ClaimInCharacter(character, claim.GetId()), mock.PlayerInfo with { UserFullName = fullName }));
     }
 }

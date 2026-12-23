@@ -31,6 +31,9 @@ public class ApiInfoBuilder
             claim.Claim.PlayerId.Value,
             claim.ClaimInCharacter.CalculateBalance().FeeDue <= 0,
             claim.Player.DisplayName.DisplayName,
+            claim.Player.UserFullName.SurName?.Value,
+            claim.Player.UserFullName.BornName?.Value,
+            claim.Player.UserFullName.FatherName?.Value,
             ToPlayerContacts(claim.Player));
 
     public static PlayerContacts ToPlayerContacts(UserInfo player)
