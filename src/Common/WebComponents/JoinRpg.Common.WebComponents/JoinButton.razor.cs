@@ -123,11 +123,13 @@ public partial class JoinButton : IDisposable
     public bool InProgress { get; set; }
 
     /// <summary>
-    /// По нажатию переходить в состояние прогресса на время <see cref="OnClick"/>. Когда обработчик завершился
-    /// (успешно или с исключением) или подтверждение отменили, прогресс снимается сам. Оставить прогресс — например,
+    /// По нажатию переходить в состояние прогресса на время <see cref="OnClick"/> (и диалога <see cref="AutoConfirm"/>):
+    /// кнопка не нажимается повторно. Когда обработчик завершился (успешно или с исключением) или подтверждение
+    /// отменили, прогресс снимается сам. Оставить прогресс — например,
     /// когда обработчик уходит со страницы, — <see cref="ButtonClickEventArgs.ExitProgressState"/> = <c>false</c>.
     /// Кнопка <see cref="Submit"/> по умолчанию прогресс после <see cref="OnClick"/> не снимает: его снимает
-    /// валидация формы или переход на другую страницу.
+    /// валидация формы или переход на другую страницу. При <c>false</c> или <see cref="InProgress"/> = <c>true</c>
+    /// прогрессом управляет родитель.
     /// </summary>
     [Parameter]
     public bool AutoProgress { get; set; } = true; // true — для обратной совместимости
@@ -151,8 +153,11 @@ public partial class JoinButton : IDisposable
     /// <summary>
     /// Нажатие на кнопку. Пока обработчик выполняется, кнопка в прогрессе (<see cref="AutoProgress"/>); после
     /// завершения прогресс снимается сам. Через <see cref="ButtonClickEventArgs"/> обработчик может оставить прогресс
-    /// (<see cref="ButtonClickEventArgs.ExitProgressState"/> = <c>false</c> — например, перед переходом на другую
-    /// страницу) или сделать кнопку неактивной. Исключение обработчика пробрасывается дальше, прогресс при этом снимается.
+    /// (<see cref="ButtonClickEventArgs.ExitProgressState"/> = <c>false</c> — если после успеха обработчик уходит со
+    /// страницы или перезагружает её: <c>NavigateTo(..., forceLoad: true)</c>, <c>Refresh(forceReload: true)</c>; иначе
+    /// до перехода кнопку можно нажать второй раз) или сделать кнопку неактивной. Исключение обработчика
+    /// пробрасывается дальше, прогресс при этом снимается (кроме прогресса, который держит родитель через
+    /// <see cref="InProgress"/>).
     /// Требует интерактивного рендера; вместе с <see cref="Href"/> не задаётся.
     /// </summary>
     [Parameter]
@@ -266,16 +271,15 @@ public partial class JoinButton : IDisposable
         }
 
         var confirmed = true;
-        if (AutoConfirm)
-        {
-            Debug.Assert(_confirmDialogRef is not null);
-            confirmed = await _confirmDialogRef.ShowBoolModalAsync();
-        }
-
         var args = new ButtonClickEventArgs { MouseEvent = e };
         var failed = true;
         try
         {
+            if (AutoConfirm)
+            {
+                Debug.Assert(_confirmDialogRef is not null);
+                confirmed = await _confirmDialogRef.ShowBoolModalAsync();
+            }
             if (confirmed)
             {
                 await OnClick.InvokeAsync(args);
