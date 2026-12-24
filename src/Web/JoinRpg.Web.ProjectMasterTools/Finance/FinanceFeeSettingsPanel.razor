@@ -64,7 +64,7 @@
                                     <JoinButton Preset="ButtonPreset.Delete" Size="SizeStyleEnum.Small"
                                                 AutoConfirm="true"
                                                 AutoConfirmMessage="@($"Удалить взнос {fee.Fee} ₽, действующий с {fee.StartDate.ToShortDateString()}?")"
-                                                OnClick="args => Delete(args, fee.ProjectFeeSettingId)" />
+                                                OnClick="() => Delete(fee.ProjectFeeSettingId)" />
                                 }
                             </td>
                         </tr>
@@ -136,35 +136,19 @@
         }
     }
 
-    private async Task Add(ButtonClickEventArgs args)
+    private async Task Add()
     {
-        // Страница не перезагружается — кнопку надо вывести из состояния «в процессе» при любом исходе,
-        // в том числе когда диалог отменили.
-        try
+        // Новый экземпляр модели — новый EditContext у формы: сообщения прошлого показа не остаются.
+        newFee = new CreateFeeSettingViewModel { StartDate = Today };
+        if (await addDialog.ShowModalAsync() is { } result)
         {
-            // Новый экземпляр модели — новый EditContext у формы: сообщения прошлого показа не остаются.
-            newFee = new CreateFeeSettingViewModel { StartDate = Today };
-            if (await addDialog.ShowModalAsync() is { } result)
-            {
-                await Mutate(() => settingsClient.CreateFeeSetting(ProjectId, result), "Не удалось добавить взнос");
-            }
-        }
-        finally
-        {
-            args.ExitProgressState = true;
+            await Mutate(() => settingsClient.CreateFeeSetting(ProjectId, result), "Не удалось добавить взнос");
         }
     }
 
-    private async Task Delete(ButtonClickEventArgs args, int projectFeeSettingId)
+    private async Task Delete(int projectFeeSettingId)
     {
-        try
-        {
-            await Mutate(() => settingsClient.DeleteFeeSetting(ProjectId, projectFeeSettingId), "Не удалось удалить взнос");
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
+        await Mutate(() => settingsClient.DeleteFeeSetting(ProjectId, projectFeeSettingId), "Не удалось удалить взнос");
     }
 
     private async Task Mutate(Func<Task> action, string failMessage)

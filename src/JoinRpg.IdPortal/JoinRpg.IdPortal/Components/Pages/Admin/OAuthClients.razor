@@ -33,7 +33,9 @@
                 <th>Действия</th>
             </TableHeader>
             <ItemTemplate>
-                <tr>
+                @* @key — удалённый клиент пропадает из списка, строки сдвигаются: кнопка «Удалить»
+                   (её прогресс) не должна переходить к следующему клиенту *@
+                <tr @key="client.ClientId">
                     <td>@client.ClientId</td>
                     <td>@client.DisplayName</td>
                     <td>@client.ClientType</td>

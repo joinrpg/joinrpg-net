@@ -21,24 +21,24 @@
         {
             await ClaimClient.AutoApproveMyClaim(ClaimId);
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException exception)
         {
             // Например, между показом кнопки и кликом заявка изменилась — причину показываем как есть.
-            ShowError(args, $"Не удалось принять заявку автоматически: {exception.Message}");
+            ShowError($"Не удалось принять заявку автоматически: {exception.Message}");
         }
         catch (Exception exception)
         {
             Logger.LogError(exception, "Ошибка при автоприёме своей заявки {ClaimId}", ClaimId);
-            ShowError(args, "Не удалось принять заявку автоматически");
+            ShowError("Не удалось принять заявку автоматически");
         }
     }
 
-    private void ShowError(ButtonClickEventArgs args, string text)
+    private void ShowError(string text)
     {
         error = text;
-        // Страница не перезагрузится — кнопку надо вывести из состояния «в процессе», иначе повторить нельзя.
-        args.ExitProgressState = true;
         StateHasChanged();
         _ = errorDialog.ShowModalAsync();
     }

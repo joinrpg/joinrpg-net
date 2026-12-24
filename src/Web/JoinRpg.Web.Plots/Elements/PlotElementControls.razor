@@ -86,6 +86,7 @@ else
         if (model is null)
         {
             NavigationManager.Refresh(forceReload: true);
+            args.ExitProgressState = false;
             return;
         }
         await ExecuteAndRefresh(args, () => plotClient.PublishVersion(model), "Не удалось опубликовать вводную");
@@ -97,24 +98,24 @@ else
         {
             await action();
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException exception)
         {
             // Отказ сервера (проект заблокирован, нет прав) — причину показываем как есть
-            ShowError(args, exception.Message);
+            ShowError(exception.Message);
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Ошибка операции над вводной {PlotElementId}", Model.PlotElementId);
-            ShowError(args, failureText);
+            ShowError(failureText);
         }
     }
 
-    private void ShowError(ButtonClickEventArgs args, string text)
+    private void ShowError(string text)
     {
         error = text;
-        // Страница не перезагрузится — кнопку надо вывести из состояния «в процессе», иначе повторить нельзя.
-        args.ExitProgressState = true;
         StateHasChanged();
         _ = errorDialog.ShowModalAsync();
     }

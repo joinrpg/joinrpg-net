@@ -57,16 +57,16 @@ else
                     {
                         <JoinButton Label="Одобрить" Variation="VariationStyleEnum.Success"
                                     AutoConfirm="true" AutoConfirmMessage="@($"Одобрить расход «{expense.Name}»?")"
-                                    OnClick="@(args => Decide(args, expense, Client.ApproveExpense))" />
+                                    OnClick="@(() => Decide(expense, Client.ApproveExpense))" />
                         <JoinButton Label="Отклонить" Variation="VariationStyleEnum.Danger"
                                     AutoConfirm="true" AutoConfirmMessage="@($"Отклонить расход «{expense.Name}»?")"
-                                    OnClick="@(args => Decide(args, expense, Client.RejectExpense))" />
+                                    OnClick="@(() => Decide(expense, Client.RejectExpense))" />
                     }
                     @if (CanDeclineApproved(expense))
                     {
                         <JoinButton Label="Отклонить" Variation="VariationStyleEnum.Danger"
                                     AutoConfirm="true" AutoConfirmMessage="@($"Отклонить расход «{expense.Name}»?")"
-                                    OnClick="@(args => Decide(args, expense, Client.RejectExpense))" />
+                                    OnClick="@(() => Decide(expense, Client.RejectExpense))" />
                     }
                 </JoinButtonGroup>
             }
@@ -251,7 +251,7 @@ else
         }
     }
 
-    private async Task Decide(ButtonClickEventArgs args, BudgetItemViewModel expense, Func<BudgetItemIdentification, string?, Task> decision)
+    private async Task Decide(BudgetItemViewModel expense, Func<BudgetItemIdentification, string?, Task> decision)
     {
         actionError = null;
         try
@@ -268,8 +268,5 @@ else
             Logger.LogError(exception, "Ошибка согласования расхода {BudgetItemId}", expense.BudgetItemId);
             actionError = "Не удалось сохранить решение по расходу. Обновите страницу и попробуйте ещё раз.";
         }
-        // Прогресс снимаем и при успехе: если строка после перечитывания осталась на месте
-        // (с тем же расходом), кнопка остаётся видна и иначе зависла бы в состоянии прогресса
-        args.ExitProgressState = true;
     }
 }

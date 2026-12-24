@@ -96,7 +96,6 @@
 
     private async Task ShowDialog(ButtonClickEventArgs args)
     {
-        args.ExitProgressState = true;
         errorMessage = null;
         chosenTypeId = model!.SelectedTypeId;
 
@@ -110,6 +109,8 @@
             await Client.SetAccommodationType(ClaimId, chosenTypeId);
             // Смена типа переселяет игрока и рушит приглашения — перезагружаем страницу целиком
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException exception)
         {

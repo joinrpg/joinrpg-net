@@ -26,7 +26,7 @@
         <JoinButton Label="Добавить тип размещения" Href="#" />
         <JoinButton Label="Игроки без поселения…" Href="#" />
         <JoinButton Label="Список расселения (Excel)" Href="#" />
-        <JoinButton Label="Выселить всех" OnClick="ExitProgress" />
+        <JoinButton Label="Выселить всех" OnClick="DoNothing" />
     </JoinButtonGroup>
 </div>
 
@@ -34,17 +34,17 @@
 <p>Так группа используется в панели действий администратора: все кнопки должны растягиваться на одну ширину. Название группы — атрибутом <code>aria-label</code> или <code>aria-labelledby</code>.</p>
 <div style="width: 300px">
     <JoinButtonGroup Vertical="true" aria-label="Действия">
-        <JoinButton Label="Без подсказки" OnClick="ExitProgress" />
-        <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="ExitProgress" />
+        <JoinButton Label="Без подсказки" OnClick="DoNothing" />
+        <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="DoNothing" />
         <JoinButton Label="С подтверждением"
                     AutoConfirm="true"
                     AutoConfirmMessage="Действительно выполнить действие?"
-                    OnClick="ExitProgress" />
+                    OnClick="DoNothing" />
         <JoinButton Label="Подсказка и подтверждение"
                     Title="Подсказка к кнопке с подтверждением"
                     AutoConfirm="true"
                     AutoConfirmMessage="Действительно выполнить действие?"
-                    OnClick="ExitProgress" />
+                    OnClick="DoNothing" />
         <JoinButton Label="Ссылка" Href="#" />
     </JoinButtonGroup>
 </div>
@@ -67,9 +67,9 @@
                     <JoinButtonGroup Size="SizeStyleEnum.Small">
                         <JoinButton Href="#" Preset="ButtonPreset.Add" Label="Добавить вводную" />
                         <JoinButton Href="#" Preset="ButtonPreset.Delete" Label="Удалить" />
-                        <JoinButton Preset="ButtonPreset.Restore" OnClick="ExitProgress" />
-                        <JoinButton Preset="ButtonPreset.Up" Title="Переместить выше" OnClick="ExitProgress" />
-                        <JoinButton Preset="ButtonPreset.Down" Title="Переместить ниже" OnClick="ExitProgress" />
+                        <JoinButton Preset="ButtonPreset.Restore" OnClick="DoNothing" />
+                        <JoinButton Preset="ButtonPreset.Up" Title="Переместить выше" OnClick="DoNothing" />
+                        <JoinButton Preset="ButtonPreset.Down" Title="Переместить ниже" OnClick="DoNothing" />
                     </JoinButtonGroup>
                 </td>
             </tr>
@@ -80,20 +80,21 @@
 @code {
     private RenderFragment MixedButtons =>
         @<text>
-            <JoinButton Label="Без подсказки" OnClick="ExitProgress" />
-            <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="ExitProgress" />
+            <JoinButton Label="Без подсказки" OnClick="DoNothing" />
+            <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="DoNothing" />
             <JoinButton Label="С подтверждением"
                         AutoConfirm="true"
                         AutoConfirmMessage="Действительно выполнить действие?"
-                        OnClick="ExitProgress" />
+                        OnClick="DoNothing" />
             <JoinButton Label="Подсказка и подтверждение"
                         Title="Подсказка к кнопке с подтверждением"
                         AutoConfirm="true"
                         AutoConfirmMessage="Действительно выполнить действие?"
-                        OnClick="ExitProgress" />
+                        OnClick="DoNothing" />
             <JoinButton Label="Ссылка" Href="#" />
-            <JoinButton Preset="ButtonPreset.Delete" OnClick="ExitProgress" />
+            <JoinButton Preset="ButtonPreset.Delete" OnClick="DoNothing" />
         </text>;
 
-    private static void ExitProgress(ButtonClickEventArgs args) => args.ExitProgressState = true;
+    // Обработчик нужен, чтобы кнопка была интерактивной; прогресс после него снимается сам.
+    private static void DoNothing() { }
 }

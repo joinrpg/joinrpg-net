@@ -90,18 +90,18 @@
             await action();
             // Ответ на приглашение меняет и панель проживания, и оба списка — перезагружаем страницу целиком
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException exception)
         {
             // Отказ сервера (приглашение уже отозвано, проект в архиве) — с понятной игроку причиной
             errorMessage = exception.Message;
-            args.ExitProgressState = true;
         }
         catch (Exception exception)
         {
             Logger.LogError(exception, "Ошибка операции с приглашением к проживанию: {FailureText}", failureText);
             errorMessage = $"{failureText}. Попробуйте ещё раз.";
-            args.ExitProgressState = true;
         }
     }
 }

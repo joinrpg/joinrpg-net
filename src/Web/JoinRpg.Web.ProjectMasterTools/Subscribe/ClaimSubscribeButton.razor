@@ -62,13 +62,13 @@ else
 
     private string? error;
 
-    private Task OnSubscribeClicked(ButtonClickEventArgs args)
-        => Change(args, () => Client.SubscribeClaimToUser(ClaimId), "Не удалось подписаться на заявку");
+    private Task OnSubscribeClicked()
+        => Change(() => Client.SubscribeClaimToUser(ClaimId), "Не удалось подписаться на заявку");
 
-    private Task OnUnsubscribeClicked(ButtonClickEventArgs args)
-        => Change(args, () => Client.UnsubscribeClaimToUser(ClaimId), "Не удалось отписаться от заявки");
+    private Task OnUnsubscribeClicked()
+        => Change(() => Client.UnsubscribeClaimToUser(ClaimId), "Не удалось отписаться от заявки");
 
-    private async Task Change(ButtonClickEventArgs args, Func<Task<ClaimSubscribeViewModel>> action, string failureText)
+    private async Task Change(Func<Task<ClaimSubscribeViewModel>> action, string failureText)
     {
         error = null;
         try
@@ -85,6 +85,5 @@ else
             Logger.LogError(exception, "Ошибка при изменении подписки на заявку {ClaimId}", ClaimId);
             error = failureText;
         }
-        args.ExitProgressState = true;
     }
 }

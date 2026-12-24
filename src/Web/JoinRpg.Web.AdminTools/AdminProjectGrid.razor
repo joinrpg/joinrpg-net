@@ -32,7 +32,9 @@
         <th>&nbsp;</th>
     </TableHeader>
     <ItemTemplate>
-        <tr class="@(project.HasDeletedKiLinks ? "warning" : null)">
+        @* @key — чтобы кнопка «Привязать...» (её прогресс, диалог) не переходила к другому проекту,
+           если перечитанный после привязки список встанет иначе *@
+        <tr @key="project.ProjectId" class="@(project.HasDeletedKiLinks ? "warning" : null)">
             <td><ProjectLink Model="project" /></td>
             <td>@project.LastUpdatedAt</td>
             <td>
@@ -70,7 +72,7 @@
             <td>
                 @if (KogdaIgraCandidates?.Length > 0)
                 {
-                    <JoinButton Preset="ButtonPreset.Link" Title="Привязать..." OnClick="(args) => OpenBindDialogAsync(args, project)" />
+                    <JoinButton Preset="ButtonPreset.Link" Title="Привязать..." OnClick="() => OpenBindDialogAsync(project)" />
                 }
             </td>
         </tr>
@@ -150,7 +152,7 @@
     private async Task<IReadOnlyList<ProjectAdminListItemViewModel>> LoadProjectsAsync()
         => [.. (await ProjectListClient.GetProjectsForAdmin(Criteria)).OrderByDescending(x => x.ProjectId)];
 
-    private async Task OpenBindDialogAsync(ButtonClickEventArgs args, ProjectAdminListItemViewModel project)
+    private async Task OpenBindDialogAsync(ProjectAdminListItemViewModel project)
     {
         try
         {
@@ -171,10 +173,6 @@
         {
             logger.LogError(ex, "Ошибка при привязке проекта {ProjectId} к КогдаИгре", project.ProjectId);
             bindError = "Не удалось сохранить привязку к КогдаИгре";
-        }
-        finally
-        {
-            args.ExitProgressState = true;
         }
     }
 

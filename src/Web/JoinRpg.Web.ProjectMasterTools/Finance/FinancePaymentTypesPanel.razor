@@ -59,7 +59,7 @@
                                 @* Онлайн-оплату не редактирует никто: её настраивает платёжная система *@
                                 @if (item.IsActive && !item.IsOnline && item.PaymentTypeId is not null)
                                 {
-                                    <JoinButton Label="Изменить" Size="SizeStyleEnum.Small" OnClick="args => Edit(args, item)" />
+                                    <JoinButton Label="Изменить" Size="SizeStyleEnum.Small" OnClick="() => Edit(item)" />
                                 }
                                 @if (item.CanToggle)
                                 {
@@ -68,7 +68,7 @@
                                                 Variation="@(item.IsActive ? VariationStyleEnum.Danger : VariationStyleEnum.Success)"
                                                 AutoConfirm="true"
                                                 AutoConfirmMessage="@($"{action} метод оплаты «{item.Name}»?")"
-                                                OnClick="args => Toggle(args, item)" />
+                                                OnClick="() => Toggle(item)" />
                                 }
                             </td>
                         }
@@ -167,69 +167,46 @@
         }
     }
 
-    private async Task Add(ButtonClickEventArgs args)
+    private async Task Add()
     {
-        // Страница не перезагружается — кнопку надо вывести из состояния «в процессе» при любом исходе,
-        // в том числе когда диалог отменили.
-        try
-        {
-            // Новый экземпляр модели — новый EditContext у формы: сообщения прошлого показа не остаются.
-            newPaymentType = new AddPaymentTypeViewModel();
-            if (await addDialog.ShowModalAsync() is { } result)
-            {
-                await Mutate(
-                    () => settingsClient.CreatePaymentType(ProjectId, new NewPaymentTypeViewModel(PaymentTypeKind.Custom, result.MasterId, result.Name.Trim(), result.PaymentLink, result.Description)),
-                    "Не удалось добавить метод оплаты");
-            }
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
-    }
-
-    private async Task Edit(ButtonClickEventArgs args, FinancePaymentTypeItemViewModel item)
-    {
-        try
-        {
-            // Новый экземпляр модели — новый EditContext у формы: сообщения прошлого показа не остаются.
-            editingItem = item;
-            editPaymentType = new EditPaymentTypeViewModel
-            {
-                Name = item.Name,
-                IsDefault = item.IsDefault,
-                PaymentLink = item.PaymentLink,
-                Description = item.Description,
-            };
-            StateHasChanged();
-            if (await editDialog.ShowModalAsync() is { } result && item.PaymentTypeId is { } paymentTypeId)
-            {
-                await Mutate(
-                    () => settingsClient.EditPaymentType(paymentTypeId, result),
-                    "Не удалось изменить метод оплаты");
-            }
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
-    }
-
-    private async Task Toggle(ButtonClickEventArgs args, FinancePaymentTypeItemViewModel item)
-    {
-        try
+        // Новый экземпляр модели — новый EditContext у формы: сообщения прошлого показа не остаются.
+        newPaymentType = new AddPaymentTypeViewModel();
+        if (await addDialog.ShowModalAsync() is { } result)
         {
             await Mutate(
-                () => item.PaymentTypeId is { } paymentTypeId
-                    ? settingsClient.TogglePaymentType(paymentTypeId)
-                    // Метода ещё нет — «Включить» создаёт его
-                    : settingsClient.CreatePaymentType(ProjectId, new NewPaymentTypeViewModel(item.Kind, item.IsOnline ? null : item.Master.UserId, Name: null)),
+                () => settingsClient.CreatePaymentType(ProjectId, new NewPaymentTypeViewModel(PaymentTypeKind.Custom, result.MasterId, result.Name.Trim(), result.PaymentLink, result.Description)),
+                "Не удалось добавить метод оплаты");
+        }
+    }
+
+    private async Task Edit(FinancePaymentTypeItemViewModel item)
+    {
+        // Новый экземпляр модели — новый EditContext у формы: сообщения прошлого показа не остаются.
+        editingItem = item;
+        editPaymentType = new EditPaymentTypeViewModel
+        {
+            Name = item.Name,
+            IsDefault = item.IsDefault,
+            PaymentLink = item.PaymentLink,
+            Description = item.Description,
+        };
+        StateHasChanged();
+        if (await editDialog.ShowModalAsync() is { } result && item.PaymentTypeId is { } paymentTypeId)
+        {
+            await Mutate(
+                () => settingsClient.EditPaymentType(paymentTypeId, result),
                 "Не удалось изменить метод оплаты");
         }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
+    }
+
+    private async Task Toggle(FinancePaymentTypeItemViewModel item)
+    {
+        await Mutate(
+            () => item.PaymentTypeId is { } paymentTypeId
+                ? settingsClient.TogglePaymentType(paymentTypeId)
+                // Метода ещё нет — «Включить» создаёт его
+                : settingsClient.CreatePaymentType(ProjectId, new NewPaymentTypeViewModel(item.Kind, item.IsOnline ? null : item.Master.UserId, Name: null)),
+            "Не удалось изменить метод оплаты");
     }
 
     private async Task Mutate(Func<Task> action, string failMessage)

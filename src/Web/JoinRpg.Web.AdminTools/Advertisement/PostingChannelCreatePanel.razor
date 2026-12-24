@@ -32,29 +32,22 @@
 
     private async Task OpenDialogAsync(ButtonClickEventArgs args)
     {
-        try
+        // После отказа ссылку и название оставляем: админ добавит бота в чат и повторит, не вставляя ссылку заново
+        if (actionError is null)
         {
-            // После отказа ссылку и название оставляем: админ добавит бота в чат и повторит, не вставляя ссылку заново
-            if (actionError is null)
-            {
-                model.Link = "";
-                model.Name = "";
-            }
-            actionError = null;
-
-            var result = await dialog.ShowModalAsync();
-            if (result is not null)
-            {
-                await CreateChannelAsync(result.Link, result.Name);
-            }
+            model.Link = "";
+            model.Name = "";
         }
-        finally
+        actionError = null;
+
+        var result = await dialog.ShowModalAsync();
+        if (result is not null)
         {
-            args.ExitProgressState = true;
+            await CreateChannelAsync(result.Link, result.Name, args);
         }
     }
 
-    private async Task CreateChannelAsync(string link, string name)
+    private async Task CreateChannelAsync(string link, string name, ButtonClickEventArgs args)
     {
         try
         {
@@ -65,6 +58,8 @@
             // Грид каналов получает Model при пререндере страницы и сам не обновится,
             // поэтому после создания перезагружаем страницу целиком
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
