@@ -207,7 +207,7 @@ public class ProjectRoleGridScenario(JoinApplicationFactory factory) : IClassFix
         });
         await factory.Services.RunAsAsync(masterId, sp => sp.GetRequiredService<IClaimService>().ApproveByMaster(claimId, "Принято"));
 
-        // Отображаемое имя игрока без ФИО — часть почты до «@».
+        // Отображаемое имя игрока без ника — часть почты до «@».
         var playerName = playerEmail.Split('@')[0];
 
         var masterClient = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email, password);

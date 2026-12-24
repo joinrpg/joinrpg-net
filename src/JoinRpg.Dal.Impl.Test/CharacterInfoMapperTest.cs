@@ -635,15 +635,17 @@ public class CharacterInfoMapperTest
     }
 
     [Fact]
-    public void Map_ClaimPlayerWithoutPrefferedName_ShouldFallBackToFullName()
+    public void Map_ClaimPlayerWithoutPrefferedName_ShouldNotUseFullNameAsDisplayName()
     {
         var row = MakeRow(claims:
         [
-            MakeClaimRow(playerBornName: "Алексей", playerSurName: "Иванов"),
+            MakeClaimRow(playerBornName: "Алексей", playerSurName: "Иванов", playerEmail: "alexey@example.com"),
         ]);
 
-        CharacterInfoMapper.Map(row, ProjectInfo).Claims.Single()
-            .Player.DisplayName.DisplayName.ShouldBe("Алексей Иванов");
+        var displayName = CharacterInfoMapper.Map(row, ProjectInfo).Claims.Single().Player.DisplayName;
+
+        displayName.DisplayName.ShouldBe("alexey");
+        displayName.FullName.ShouldBe("Алексей Иванов");
     }
 
     [Fact]
