@@ -28,19 +28,18 @@
         catch (ServerProblemException exception)
         {
             // Например, проект заблокирован — причину показываем как есть
-            ShowError(args, $"Произошла ошибка при выселении: {exception.Message}");
+            ShowError($"Произошла ошибка при выселении: {exception.Message}");
         }
         catch (Exception exception)
         {
             Logger.LogError(exception, "Ошибка при выселении всех в проекте {ProjectId}", ProjectId);
-            ShowError(args, "Произошла ошибка при выселении");
+            ShowError("Произошла ошибка при выселении");
         }
     }
 
-    private void ShowError(ButtonClickEventArgs args, string text)
+    private void ShowError(string text)
     {
         error = text;
-        args.ExitProgressState = true;
         StateHasChanged();
         _ = errorDialog.ShowModalAsync();
     }

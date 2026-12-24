@@ -315,7 +315,16 @@ public partial class JoinButton : IDisposable
             // Прогрессом управляет родитель через InProgress.
             return false;
         }
-        if (!confirmed || failed)
+        if (!confirmed)
+        {
+            return true;
+        }
+        if (InProgress)
+        {
+            // Родитель сам держит кнопку в прогрессе — снимет, когда сочтёт нужным.
+            return false;
+        }
+        if (failed)
         {
             // Действие не выполнено, страница остаётся: кнопку можно нажать снова.
             return true;
@@ -324,9 +333,8 @@ public partial class JoinButton : IDisposable
         {
             return false;
         }
-        // По умолчанию прогресс снимается, кроме двух случаев: родитель сам держит кнопку в прогрессе (InProgress),
-        // и Submit — его прогресс снимает валидация формы или переход на другую страницу (#6536).
-        return !Submit && !InProgress;
+        // Submit по умолчанию прогресс не снимает: его снимает валидация формы или переход на другую страницу (#6536).
+        return !Submit;
     }
 
     /// <inheritdoc />

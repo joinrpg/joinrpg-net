@@ -128,6 +128,40 @@ public class JoinMoveControlTest
         Ids(items).ShouldBe(["1", "2", "3"]);
     }
 
+    /// <summary>Сервер, который считает запросы перемещения.</summary>
+    private sealed class CountingMoveClient : IMoveClient
+    {
+        public int Calls { get; private set; }
+
+        public Task<string[]> MoveAfterAsync(string selfId, string parentId, string? moveAfterId)
+        {
+            Calls++;
+            return Task.FromResult(new[] { "1", "2", "3" });
+        }
+    }
+
+    /// <summary>
+    /// С <see cref="JoinMoveControl{TItem}.AutoRefresh"/> страница перезагружается после перемещения: до перезагрузки
+    /// кнопка остаётся в прогрессе и второй раз не нажимается. Без него прогресс снимается сам (#6688).
+    /// </summary>
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 2)]
+    public async Task AutoRefresh_KeepsProgressUntilReload(bool autoRefresh, int expectedCalls)
+    {
+        var client = new CountingMoveClient();
+        using var ctx = CreateContext(client);
+        var cut = ctx.Render<JoinMoveControl<Item>>(p => p
+            .Add(x => x.Items, Items)
+            .Add(x => x.Self, Items[2])
+            .Add(x => x.AutoRefresh, autoRefresh));
+
+        await cut.Find("button[aria-label='Переместить вверх']").ClickAsync(new MouseEventArgs());
+        await cut.Find("button[aria-label='Переместить вверх']").ClickAsync(new MouseEventArgs());
+
+        client.Calls.ShouldBe(expectedCalls);
+    }
+
     /// <summary>
     /// Сервер вернул не все id (или лишние и повторные): элементы не теряются и не дублируются,
     /// отсутствующие в ответе идут в конце в прежнем порядке.
