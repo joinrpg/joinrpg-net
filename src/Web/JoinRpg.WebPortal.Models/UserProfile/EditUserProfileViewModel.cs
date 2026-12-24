@@ -18,8 +18,7 @@ public class EditUserProfileViewModel
     [Display(Name = "Как называть",
         Description =
             "Под каким именем/ником вы хотите быть известны? Рекомендуем ввести ник русскими буквами (или фамилию/имя, если у вас нет ника).")]
-    [Required(ErrorMessage = "Укажите, как вас называть")]
-    public string PrefferedName { get; set; }
+    public string? PrefferedName { get; set; }
 
     [Display(Name = "Пол")]
     public Gender Gender { get; set; }

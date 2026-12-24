@@ -18,10 +18,7 @@ public record UserDisplayName(
         {
             return fullName.PrefferedName.Value;
         }
-        if (!string.IsNullOrWhiteSpace(fullName.FullName))
-        {
-            return fullName.FullName;
-        }
+        // ФИО намеренно не подставляем вместо ника: оно доступно отдельно, в FullName.
         return email.UserPart;
     }
 

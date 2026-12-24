@@ -244,7 +244,7 @@ public class ManageController(
             UserId = user.UserId,
             FatherName = user.FatherName ?? "",
             BornName = user.BornName ?? "",
-            PrefferedName = user.GetDisplayName(),
+            PrefferedName = user.PrefferedName,
             //Gender = user.Extra.Gender,
             BirthDate = user.Extra?.BirthDate is DateTime birthDate ? DateOnly.FromDateTime(birthDate) : null,
             AgeMarker = UserProfileDetailsViewModel.FormatAgeMarker(userInfo, DateOnly.FromDateTime(DateTime.UtcNow)),
@@ -278,7 +278,7 @@ public class ManageController(
             await
               userService.UpdateProfile(viewModel.UserId,
                 new UserFullName(
-                    new PrefferedName(viewModel.PrefferedName),
+                    PrefferedName.FromOptional(viewModel.PrefferedName),
                     new BornName(viewModel.BornName),
                     new SurName(viewModel.SurName),
                     new FatherName(viewModel.FatherName)),
