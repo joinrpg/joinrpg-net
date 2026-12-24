@@ -7,6 +7,7 @@ using JoinRpg.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Claim = System.Security.Claims.Claim;
@@ -150,14 +151,75 @@ public class ExternalLoginFlowServiceTest
         userService.SetName.ShouldNotBeNull();
     }
 
-    private static (ExternalLoginFlowService Service, FakeJoinSignInManager SignInManager, FakeJoinUserManager UserManager, FakeUserService UserService, FakeLoginStore Store) Create()
+    [Theory]
+    [InlineData("user.@example.com", "example.com", true)]
+    [InlineData("player@localhost", "localhost", true)]
+    [InlineData("player", null, false)]
+    public async Task Confirm_NotWellFormedEmail_LogsWarningWithoutAddress_AndCreatesUser(string email, string? expectedDomain, bool expectedHasAt)
+    {
+        var logger = new CapturingLogger();
+        var (service, signInManager, _, _, store) = Create(logger);
+        signInManager.ExternalLoginInfo = CreateLoginInfo(UserExternalLogin.VkProvider, key: "777", email: email, withVkId: true);
+
+        var result = await service.ConfirmExternalLoginAsync(returnUrl: null, CancellationToken.None);
+
+        _ = result.ShouldBeOfType<ExternalLoginConfirmationResult.SignedIn>();
+        store.CreatedUsers.Single().UserName.ShouldBe(email);
+        var warning = logger.Entries.ShouldHaveSingleItem();
+        AssertNotWellFormedWarning(warning, email, expectedDomain, expectedHasAt, expectedOuterWhitespace: false);
+    }
+
+    [Fact]
+    public async Task Confirm_EmailWithOuterWhitespace_LogsWarning_UserValidatorStillRejects()
+    {
+        // Пробел не входит в AllowedUserNameCharacters: стандартный UserValidator, как и в проде, отвергает такой UserName.
+        const string email = " player2@example.com";
+        var logger = new CapturingLogger();
+        var (service, signInManager, _, _, store) = Create(logger);
+        signInManager.ExternalLoginInfo = CreateLoginInfo(UserExternalLogin.VkProvider, key: "777", email: email, withVkId: true);
+
+        var result = await service.ConfirmExternalLoginAsync(returnUrl: null, CancellationToken.None);
+
+        _ = result.ShouldBeOfType<ExternalLoginConfirmationResult.IdentityFailed>();
+        store.CreatedUsers.ShouldBeEmpty();
+        var warning = logger.Entries.ShouldHaveSingleItem();
+        AssertNotWellFormedWarning(warning, email, "example.com", expectedHasAt: true, expectedOuterWhitespace: true);
+    }
+
+    private static void AssertNotWellFormedWarning(LogEntry warning, string email, string? expectedDomain, bool expectedHasAt, bool expectedOuterWhitespace)
+    {
+        warning.Level.ShouldBe(LogLevel.Warning);
+        warning.State["loginProvider"].ShouldBe(UserExternalLogin.VkProvider);
+        warning.State["emailDomain"].ShouldBe(expectedDomain);
+        warning.State["emailHasAt"].ShouldBe(expectedHasAt);
+        warning.State["emailHasOuterWhitespace"].ShouldBe(expectedOuterWhitespace);
+        // Локальная часть адреса не должна попасть ни в текст, ни в структурные поля.
+        var localPart = email.Trim().Split('@')[0];
+        warning.Message.ShouldNotContain(localPart);
+        warning.State.Values.Select(v => Convert.ToString(v) ?? "").ShouldAllBe(v => !v.Contains(localPart));
+    }
+
+    [Fact]
+    public async Task Confirm_WellFormedEmail_DoesNotLogWarning()
+    {
+        var logger = new CapturingLogger();
+        var (service, signInManager, _, _, _) = Create(logger);
+        signInManager.ExternalLoginInfo = CreateLoginInfo(UserExternalLogin.VkProvider, key: "777", email: "new-player@example.com", withVkId: true);
+
+        _ = await service.ConfirmExternalLoginAsync(returnUrl: null, CancellationToken.None);
+
+        logger.Entries.ShouldNotContain(e => e.Level >= LogLevel.Warning);
+    }
+
+    private static (ExternalLoginFlowService Service, FakeJoinSignInManager SignInManager, FakeJoinUserManager UserManager, FakeUserService UserService, FakeLoginStore Store) Create(
+        ILogger<ExternalLoginFlowService>? logger = null)
     {
         var store = new FakeLoginStore();
         var userManager = new FakeJoinUserManager(store, new StubServiceProvider(), Options.Create(CreateIdentityOptions()));
         var signInManager = new FakeJoinSignInManager(userManager, Options.Create(new IdentityOptions()), Options.Create(new AuthenticationOptions()));
         var userService = new FakeUserService();
         var extractor = new ExternalLoginProfileExtractor(userService, userManager, NullLogger<ExternalLoginProfileExtractor>.Instance);
-        var service = new ExternalLoginFlowService(signInManager, userManager, extractor, NullLogger<ExternalLoginFlowService>.Instance);
+        var service = new ExternalLoginFlowService(signInManager, userManager, extractor, logger ?? NullLogger<ExternalLoginFlowService>.Instance);
         return (service, signInManager, userManager, userService, store);
     }
 
@@ -191,6 +253,24 @@ public class ExternalLoginFlowServiceTest
             displayName: provider);
     }
 
+    private sealed record LogEntry(LogLevel Level, string Message, IReadOnlyDictionary<string, object?> State);
+
+    /// <summary>Запоминает уровень, текст и структурные поля записей лога.</summary>
+    private sealed class CapturingLogger : ILogger<ExternalLoginFlowService>
+    {
+        public List<LogEntry> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            var fields = state as IEnumerable<KeyValuePair<string, object?>> ?? [];
+            Entries.Add(new LogEntry(logLevel, formatter(state, exception), fields.ToDictionary(kv => kv.Key, kv => kv.Value)));
+        }
+    }
+
     /// <summary>
     /// Отдаёт <see cref="EmailTokenProvider{JoinIdentityUser}"/> при запросе из <c>TokenOptions.ProviderMap</c>:
     /// без этого <c>GenerateEmailConfirmationTokenAsync</c> падает («No token provider registered»).
@@ -208,7 +288,7 @@ public class ExternalLoginFlowServiceTest
         private readonly FakeLoginStore store;
 
         public FakeJoinUserManager(FakeLoginStore store, StubServiceProvider services, IOptions<IdentityOptions> options)
-            : base(store, options, new PasswordHasher<JoinIdentityUser>(), [], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), services, NullLogger<JoinUserManager>.Instance, new CaptureAccountEmailService())
+            : base(store, options, new PasswordHasher<JoinIdentityUser>(), [new UserValidator<JoinIdentityUser>()], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), services, NullLogger<JoinUserManager>.Instance, new CaptureAccountEmailService())
         {
             this.store = store;
         }
