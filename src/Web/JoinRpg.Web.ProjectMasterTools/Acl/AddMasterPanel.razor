@@ -85,7 +85,7 @@
         }
     }
 
-    private async Task HandleValidSubmit()
+    private async Task HandleValidSubmit(EditContext submittedContext)
     {
         try
         {
@@ -104,6 +104,8 @@
             return;
         }
         navigationManager.NavigateTo(MastersUrl, forceLoad: true);
+        // Уходим со страницы — кнопка остаётся в прогрессе до перехода.
+        submittedContext.KeepSubmitProgress();
     }
 
     private void ShowError(string text)

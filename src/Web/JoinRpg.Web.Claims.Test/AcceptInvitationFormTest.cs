@@ -1,6 +1,7 @@
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -68,6 +69,44 @@ public class AcceptInvitationFormTest : BunitContext
             .Add(c => c.RequestedSensitiveData, new RequestedSensitiveDataView(false, false, false)));
 
         cut.Markup.ShouldNotContain("Предоставить доступ к защищённым данным");
+    }
+
+    /// <summary>
+    /// Пока приглашение принимается, кнопка в прогрессе; после успеха страница перезагружается, и прогресс
+    /// остаётся до перезагрузки (#6696).
+    /// </summary>
+    [Fact]
+    public async Task ButtonKeepsProgress_WhileAcceptingAndAfterSuccess()
+    {
+        var gate = new TaskCompletionSource();
+        client.Gate = gate.Task;
+        var cut = Render<AcceptInvitationForm>(parameters => parameters
+            .Add(c => c.ClaimId, ClaimId)
+            .Add(c => c.RequestedSensitiveData, new RequestedSensitiveDataView(false, false, false)));
+
+        // bUnit, как и браузер, после нажатия на кнопку отправки отправляет форму.
+        var submit = cut.Find("button[type=submit]").ClickAsync(new MouseEventArgs());
+        cut.Find("button[type=submit]").TextContent.ShouldContain("Принимаем...");
+
+        gate.SetResult();
+        await submit;
+
+        cut.Find("button[type=submit]").TextContent.ShouldContain("Принимаем...");
+    }
+
+    [Fact]
+    public async Task ButtonExitsProgress_AfterRefusal()
+    {
+        client.Failure = new ServerProblemException("Проект заблокирован");
+        var cut = Render<AcceptInvitationForm>(parameters => parameters
+            .Add(c => c.ClaimId, ClaimId)
+            .Add(c => c.RequestedSensitiveData, new RequestedSensitiveDataView(false, false, false)));
+
+        await cut.Find("button[type=submit]").ClickAsync(new MouseEventArgs());
+
+        cut.Markup.ShouldContain("Проект заблокирован");
+        cut.Find("button[type=submit]").TextContent.ShouldContain("Принять приглашение");
+        cut.Find("button[type=submit]").TextContent.ShouldNotContain("Принимаем...");
     }
 
     [Fact]

@@ -6,12 +6,6 @@
 @inject NavigationManager NavigationManager
 @inject ILogger<InvitePlayer> Logger
 
-@if (loading)
-{
-    <JoinLoadingMessage Message="Отправка приглашения..." />
-    return;
-}
-
 <JoinPanel>
     <Header>Пригласить игрока</Header>
     <ChildContent>
@@ -41,7 +35,8 @@
            </JoinFormRowFor>
 
            <JoinFormRow>
-               <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Пригласить" ProgressLabel="Приглашаем..." InProgress="@loading" AutoProgress="false" />
+               @* Пока приглашения отправляются, кнопка в прогрессе (JoinEditForm держит его до конца HandleSubmit). *@
+               <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Пригласить" ProgressLabel="Приглашаем..." />
            </JoinFormRow>
         </JoinEditForm>
     </ChildContent>
@@ -61,7 +56,6 @@
     private InvitePlayerViewModel model = new();
     private EditContext editContext = null!;
     private FieldIdentifier characterField;
-    private bool loading = false;
     private string? errorMessage = null;
     private string? successMessage = null;
 
@@ -123,9 +117,8 @@
         base.OnInitialized();
     }
 
-    private async Task HandleSubmit()
+    private async Task HandleSubmit(EditContext submittedContext)
     {
-        loading = true;
         errorMessage = null;
         successMessage = null;
 
@@ -157,10 +150,9 @@
             successMessage = succeeded.Count == 1
                 ? $"Игрок успешно приглашён. Заявка создана: {lastClaimId.ClaimId}"
                 : $"Игроки успешно приглашены. Создано заявок: {succeeded.Count}";
-            model = new InvitePlayerViewModel { ProjectId = ProjectId };
-            editContext = new EditContext(model);
-            characterField = FieldIdentifier.Create(() => model.CharacterId);
             NavigationManager.NavigateTo($"/{lastClaimId.ProjectId.Value}/claim/{lastClaimId.ClaimId}/edit", forceLoad: true);
+            // Страница уходит на заявку — кнопка остаётся в прогрессе до перехода.
+            submittedContext.KeepSubmitProgress();
         }
         else
         {
@@ -170,7 +162,5 @@
                 ? $"Не удалось пригласить игроков: {failedText}"
                 : $"Приглашено игроков: {succeeded.Count}. Не удалось пригласить: {failedText}";
         }
-
-        loading = false;
     }
 }

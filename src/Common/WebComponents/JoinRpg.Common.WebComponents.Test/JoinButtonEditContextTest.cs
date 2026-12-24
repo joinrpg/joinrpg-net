@@ -12,7 +12,8 @@ namespace JoinRpg.Common.WebComponents.Test;
 /// <summary>
 /// Кнопка внутри формы подписывается на <see cref="EditContext.OnValidationStateChanged"/> (#6536):
 /// подписка одна на кнопку и снимается вместе с ней, а выход из прогресса по валидации — только у кнопки,
-/// которая отправила форму.
+/// которая отправила форму. Здесь форма — голый <c>EditForm</c> (только каскадный <see cref="EditContext"/>);
+/// в <see cref="JoinEditForm"/> прогресс кнопки снимает сама форма — <see cref="JoinEditFormSubmitProgressTest"/>.
 /// </summary>
 public class JoinButtonEditContextTest
 {
@@ -160,8 +161,9 @@ public class JoinButtonEditContextTest
     }
 
     /// <summary>
-    /// Успешная валидация тоже снимает прогресс отправившей кнопки: когда закончится <c>OnValidSubmit</c>,
-    /// кнопка не знает, а форма без перехода на другую страницу иначе оставила бы её в прогрессе навсегда.
+    /// В голом <c>EditForm</c> успешная валидация тоже снимает прогресс отправившей кнопки: когда закончится
+    /// <c>OnValidSubmit</c>, кнопка не знает, а форма без перехода на другую страницу иначе оставила бы её
+    /// в прогрессе навсегда. <see cref="JoinEditForm"/> держит прогресс до конца обработчика (#6696).
     /// </summary>
     [Fact]
     public async Task SubmitButton_ExitsProgress_WhenSubmitPassesValidation()

@@ -82,7 +82,7 @@
         StateHasChanged();
     }
 
-    private async Task HandleValidSubmit()
+    private async Task HandleValidSubmit(EditContext submittedContext)
     {
         success = false;
         errorMessage = null;
@@ -106,6 +106,8 @@
         {
             // Мастер вернулся — перезагружаем страницу правки целиком: на ней появится его профиль.
             navigationManager.NavigateTo(navigationManager.Uri, forceLoad: true);
+            // Уходим со страницы — кнопка остаётся в прогрессе до перехода.
+            submittedContext.KeepSubmitProgress();
             return;
         }
         // Показываем то, что записано: последнему с правом выдавать доступ сервис это право не снимает.

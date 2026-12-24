@@ -104,7 +104,7 @@
             async () => await FieldsClient.GetProjectFields(ProjectId))];
     }
 
-    private async Task OnSave()
+    private async Task OnSave(EditContext editContext)
     {
         _saving = true;
         _error = null;
@@ -122,6 +122,8 @@
                 await Client.Create(ProjectId, _model);
                 NavigationManager.NavigateTo($"/{ProjectId.Value}/tools/roleslist");
             }
+            // Уходим со страницы — кнопка остаётся в прогрессе до перехода.
+            editContext.KeepSubmitProgress();
         }
         catch (ServerProblemException ex)
         {
