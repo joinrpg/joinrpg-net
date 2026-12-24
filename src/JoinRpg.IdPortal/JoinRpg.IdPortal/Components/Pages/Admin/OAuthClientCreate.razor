@@ -36,7 +36,7 @@
     }
     else
     {
-        <EditForm Model="Input" OnValidSubmit="OnValidSubmitAsync">
+        <JoinEditForm FormName="OAuthClientCreate" Model="Input" OnValidSubmit="OnValidSubmitAsync" PrerenderDisabled="true">
             <DataAnnotationsValidator />
 
             @if (errorMessage is not null)
@@ -76,7 +76,7 @@
 
             <JoinButton Submit="true" Preset="ButtonPreset.Create" />
             <JoinButton Href="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
-        </EditForm>
+        </JoinEditForm>
     }
 </JoinAdminAuthorizeView>
 

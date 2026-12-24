@@ -1,5 +1,6 @@
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -20,6 +21,20 @@ public class AcceptInvitationFormTest : BunitContext
     {
         Services.AddSingleton<IClaimOperationClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
+    }
+
+    // Остров пререндерится (WebAssemblyPrerendered): до загрузки WebAssembly форма видна, но заблокирована, а не заменена заглушкой.
+    [Fact]
+    public void PrerenderedFormIsVisibleButDisabled()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<AcceptInvitationForm>(parameters => parameters
+            .Add(c => c.ClaimId, ClaimId)
+            .Add(c => c.RequestedSensitiveData, new RequestedSensitiveDataView(false, false, false)));
+
+        cut.Find("form fieldset[disabled] button[type=submit]").TextContent.ShouldContain("Принять приглашение");
     }
 
     private async Task<IRenderedComponent<AcceptInvitationForm>> Submit()

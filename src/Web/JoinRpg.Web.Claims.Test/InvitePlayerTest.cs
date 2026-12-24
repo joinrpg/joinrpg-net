@@ -3,6 +3,7 @@ using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectCommon.Claims;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -27,6 +28,8 @@ public class InvitePlayerTest : BunitContext
         // Выбор персонажа и игроков ходят на сервер и в JS — для отказа сервера они не важны
         _ = ComponentFactories.AddStub<SingleCharacterSelector>();
         _ = ComponentFactories.AddStub<JoinUserLinkEditor>();
+        // Остров не пререндерится (RenderMode.WebAssembly) — форма всегда интерактивна.
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
     private async Task<IRenderedComponent<InvitePlayer>> Submit()
