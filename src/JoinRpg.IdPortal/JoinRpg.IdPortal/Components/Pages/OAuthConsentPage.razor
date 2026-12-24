@@ -53,8 +53,23 @@ else
         </JoinAlert>
     }
 
-    <p>Запрошенные права:</p>
+    <p>Приложение получит:</p>
     <ul>
+        @* Список должен совпадать с тем, что отдаёт connect/user_info
+           (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
+        <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
+        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Email))
+        {
+            <li>Адрес электронной почты</li>
+        }
+        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Phone))
+        {
+            <li>Номер телефона</li>
+        }
+        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Profile))
+        {
+            <li>Данные профиля: фамилия, имя и отчество, дата рождения, аватарка, Telegram</li>
+        }
         @if (requestsRead)
         {
             <li>Чтение данных ваших проектов (список проектов, персонажи, группы, поля)</li>
@@ -62,6 +77,10 @@ else
         @if (requestsCharactersWrite)
         {
             <li>Создание и правка персонажей в выбранных проектах</li>
+        }
+        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
+        {
+            <li>Всё перечисленное — и без вашего участия: повторно входить не потребуется</li>
         }
     </ul>
 

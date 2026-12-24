@@ -1,6 +1,9 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using Joinrpg.Web.Identity;
 using JoinRpg.IdPortal.OAuthServer;
 using JoinRpg.IdPortal.OAuthServer.Cimd;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -219,6 +222,185 @@ public class CimdScenario(IdPortalApplicationFactory factory)
             .ShouldStartWith(IdPortalApplicationFactory.TestRedirectUri, Case.Insensitive);
     }
 
+    // Согласие для CIMD-клиента обязательно при любых scope (#6698): базовые сведения об аккаунте
+    // он получает даже без joinrpg.*, а сам клиент никем не проверен.
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("openid")]
+    [InlineData("openid offline_access")]
+    [InlineData("offline_access")]
+    public async Task Authorize_WithoutJoinRpgScopes_AsksForConsentOnce(string scope)
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        var authorizeUrl = BuildAuthorizeUrl(clientId, scope: scope);
+
+        var first = await client.GetAsync(authorizeUrl);
+        first.StatusCode.ShouldBe(HttpStatusCode.Found);
+        first.Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
+
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(authorizeUrl));
+
+        // Тот же набор scope второй раз — уже без экрана.
+        ShouldReturnCode(await client.GetAsync(authorizeUrl));
+    }
+
+    [Fact]
+    public async Task Authorize_WithoutJoinRpgScopes_ConsentDenied_ReturnsAccessDenied()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        var authorizeUrl = BuildAuthorizeUrl(clientId, scope: "openid");
+
+        var response = await client.AuthorizeWithConsentAsync(authorizeUrl, grant: false);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Found);
+        var location = response.Headers.Location!.ToString();
+        location.ShouldStartWith(RedirectUri, Case.Insensitive);
+        location.ShouldContain("error=access_denied");
+
+        // Отказ не запоминается как согласие.
+        var next = await client.GetAsync(authorizeUrl);
+        next.Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
+    }
+
+    [Fact]
+    public async Task Authorize_ConsentForOpenIdOnly_DoesNotCoverJoinRpgScopes()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(BuildAuthorizeUrl(clientId, scope: "openid")));
+
+        var response = await client.GetAsync(BuildAuthorizeUrl(clientId));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Found);
+        response.Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
+    }
+
+    [Fact]
+    public async Task AdminRegisteredClient_WithHttpsUrlClientId_OidcLoginSkipsConsent()
+    {
+        // Признак CIMD — происхождение строки, а не вид client_id.
+        var clientId = $"https://admin-{Guid.NewGuid():N}.example.com/login";
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IOAuthClientService>()
+                .CreateClientAsync(
+                    clientId,
+                    "Сайт, зарегистрированный администратором",
+                    [new Uri(RedirectUri)],
+                    OAuthClientType.Public,
+                    ["openid", "email", "profile"],
+                    allowRefreshToken: false);
+        }
+        PublishDocument(clientId, RedirectUri);
+        var client = await LoginAsync();
+
+        ShouldReturnCode(await client.GetAsync(BuildAuthorizeUrl(clientId, scope: "openid email profile")));
+    }
+
+    [Fact]
+    public async Task ConsentPage_ListsEverythingClientReceives()
+    {
+        const string basicInfo = "Основные сведения об аккаунте";
+        const string projectsRead = "Чтение данных ваших проектов";
+        const string charactersWrite = "Создание и правка персонажей";
+        const string offlineAccess = "без вашего участия";
+        var client = await LoginAsync();
+
+        var basic = await GetConsentPageTextAsync(client, "openid");
+        basic.ShouldContain(basicInfo);
+        basic.ShouldNotContain(projectsRead);
+        basic.ShouldNotContain(charactersWrite);
+        basic.ShouldNotContain(offlineAccess);
+
+        var full = await GetConsentPageTextAsync(
+            client, $"offline_access {JoinRpgScopes.Read} {JoinRpgScopes.CharactersWrite}");
+        full.ShouldContain(basicInfo);
+        full.ShouldContain(projectsRead);
+        full.ShouldContain(charactersWrite);
+        full.ShouldContain(offlineAccess);
+    }
+
+    [Theory]
+    [InlineData(JoinRpgScopes.Read, true)]
+    [InlineData("openid", false)]
+    public async Task Token_HasMcpAudienceAndClaims_OnlyWithJoinRpgScopes(string scope, bool hasMcpClaims)
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        // В обоих случаях сначала даём широкое согласие с проектом: оно покрывает и узкий запрос,
+        // но расширять его токен не должно.
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(
+            BuildAuthorizeUrl(clientId, scope: $"openid {JoinRpgScopes.Read}"), projectIds: [factory.TestProjectId]));
+
+        var verifier = CreateVerifier();
+        var authorize = await client.GetAsync(
+            BuildAuthorizeUrl(clientId, scope: scope, challenge: CreateChallenge(verifier)));
+        ShouldReturnCode(authorize);
+
+        var tokenResponse = await client.PostAsync("/connect/token", new FormUrlEncodedContent(
+        [
+            new KeyValuePair<string?, string?>("grant_type", "authorization_code"),
+            new KeyValuePair<string?, string?>("code", System.Web.HttpUtility
+                .ParseQueryString(authorize.Headers.Location!.Query)["code"]),
+            new KeyValuePair<string?, string?>("redirect_uri", RedirectUri),
+            new KeyValuePair<string?, string?>("client_id", clientId),
+            new KeyValuePair<string?, string?>("code_verifier", verifier),
+        ]));
+        tokenResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var token = (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("access_token").GetString().ShouldNotBeNull();
+
+        // На active смотреть бесполезно: токен без аудитории OpenIddict показывает любому
+        // resource server. Portal такой токен отвергнет сам — он требует аудиторию /mcp.
+        var payload = await IntrospectAsMcpAsync(token);
+        payload.TryGetProperty("aud", out _).ShouldBe(hasMcpClaims);
+        payload.TryGetProperty(JoinClaimTypes.DisplayName, out _).ShouldBe(hasMcpClaims);
+        payload.TryGetProperty(OAuthConsent.ProjectsClaimType, out _).ShouldBe(hasMcpClaims);
+    }
+
+    private async Task<JsonElement> IntrospectAsMcpAsync(string token)
+    {
+        // MainHost в тестовом хосте — localhost, см. IdPortalApplicationFactory.
+        const string mcpResource = "https://localhost/mcp";
+        string secret;
+        using (var scope = factory.Services.CreateScope())
+        {
+            secret = await scope.ServiceProvider.GetRequiredService<IOAuthClientService>()
+                .CreateResourceServerAsync(mcpResource, "Тестовый resource server");
+        }
+
+        var http = factory.CreateClient();
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic",
+            Convert.ToBase64String(Encoding.UTF8.GetBytes(
+                $"{Uri.EscapeDataString(mcpResource)}:{Uri.EscapeDataString(secret)}")));
+        var response = await http.PostAsync("/connect/introspect", new FormUrlEncodedContent(
+            [new KeyValuePair<string?, string?>("token", token)]));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    private async Task<string> GetConsentPageTextAsync(HttpClient client, string scope)
+    {
+        var authorize = await client.GetAsync(BuildAuthorizeUrl(PublishDocument(), scope: scope));
+        authorize.StatusCode.ShouldBe(HttpStatusCode.Found);
+        var page = await client.GetAsync(authorize.Headers.Location!.ToString());
+        page.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return WebUtility.HtmlDecode((await page.AsHtmlDocument()).DocumentNode.InnerText);
+    }
+
+    private static void ShouldReturnCode(HttpResponseMessage response)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.Found);
+        var location = response.Headers.Location!.ToString();
+        location.ShouldStartWith(RedirectUri, Case.Insensitive);
+        location.ShouldContain("code=");
+    }
+
     private string PublishDocument(bool loopbackOnly = false)
     {
         var clientId = $"https://app-{Guid.NewGuid():N}.example.com/client.json";
@@ -259,18 +441,19 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         return client;
     }
 
-    private static string BuildAuthorizeUrl(string clientId, string redirectUri = RedirectUri) =>
+    private static string BuildAuthorizeUrl(string clientId, string redirectUri = RedirectUri, string scope = JoinRpgScopes.Read, string? challenge = null) =>
         $"/connect/authorize?client_id={Uri.EscapeDataString(clientId)}" +
         "&response_type=code" +
-        $"&scope={Uri.EscapeDataString(JoinRpgScopes.Read)}" +
+        $"&scope={Uri.EscapeDataString(scope)}" +
         $"&redirect_uri={Uri.EscapeDataString(redirectUri)}" +
-        $"&code_challenge={Uri.EscapeDataString(CreateChallenge())}&code_challenge_method=S256";
+        $"&code_challenge={Uri.EscapeDataString(challenge ?? CreateChallenge())}&code_challenge_method=S256";
 
-    private static string CreateChallenge()
-    {
-        var verifier = Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
-        return Base64UrlEncode(SHA256.HashData(System.Text.Encoding.ASCII.GetBytes(verifier)));
-    }
+    private static string CreateChallenge() => CreateChallenge(CreateVerifier());
+
+    private static string CreateChallenge(string verifier) =>
+        Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+
+    private static string CreateVerifier() => Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
 
     private static string Base64UrlEncode(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
