@@ -25,10 +25,21 @@ public class CimdMetadataLoaderTimeoutTests
         CimdMetadataLoader.RequestTimeout.ShouldBeGreaterThan(CimdMetadataLoader.ConnectTimeout);
 
     [Fact]
-    public void Handler_DoesNotFollowRedirects()
+    public void DirectAttempt_LeavesRoomForHandshakeAndForProxy()
+    {
+        CimdMetadataLoader.DirectWithFallbackTimeout.ShouldBeGreaterThan(ObservedTlsHandshake);
+        (CimdMetadataLoader.TotalWithFallbackTimeout - CimdMetadataLoader.DirectWithFallbackTimeout)
+            .ShouldBeGreaterThan(ObservedTlsHandshake);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("socks5://proxy.example.com:1080")]
+    public void Handler_DoesNotFollowRedirects(string? proxyAddress)
     {
         // Следовать за редиректом — обход проверки адреса: публичный URL увёл бы на 127.0.0.1.
-        using var handler = CimdMetadataLoader.CreateHandler();
+        using var handler = CimdMetadataLoader.CreateHandler(
+            proxyAddress is null ? null : new CimdProxyOptions { Address = proxyAddress });
 
         var sockets = handler.ShouldBeOfType<SocketsHttpHandler>();
         sockets.AllowAutoRedirect.ShouldBeFalse();

@@ -133,6 +133,65 @@ public class TelegramServiceFactoryTest
     }
 
     [Fact]
+    public void AddJoinRpgTelegram_WithoutProxySections_HasNoProxy()
+        => BindProxy([]).ShouldBeNull();
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void AddJoinRpgTelegram_WithoutOutboundProxyAddress_UsesTelegramProxy(string? outboundAddress)
+    {
+        var proxy = BindProxy(new Dictionary<string, string?>
+        {
+            ["OutboundProxy:Address"] = outboundAddress,
+            ["Telegram:Proxy:Address"] = "http://old.example.com:8080",
+            ["Telegram:Proxy:Username"] = "old-user",
+            ["Telegram:Proxy:Password"] = "old-password",
+        }).ShouldNotBeNull();
+
+        proxy.Address.ShouldBe("http://old.example.com:8080");
+        proxy.Username.ShouldBe("old-user");
+        proxy.Password.ShouldBe("old-password");
+    }
+
+    [Fact]
+    public void AddJoinRpgTelegram_WithOnlyOutboundProxy_UsesIt()
+    {
+        var proxy = BindProxy(new Dictionary<string, string?>
+        {
+            ["OutboundProxy:Address"] = "socks5://new.example.com:1080",
+            ["OutboundProxy:Username"] = "new-user",
+            ["OutboundProxy:Password"] = "new-password",
+        }).ShouldNotBeNull();
+
+        proxy.Address.ShouldBe("socks5://new.example.com:1080");
+        proxy.Username.ShouldBe("new-user");
+        proxy.Password.ShouldBe("new-password");
+    }
+
+    [Fact]
+    public void AddJoinRpgTelegram_WithBothProxies_TakesOutboundProxyWithoutOldCredentials()
+    {
+        var proxy = BindProxy(new Dictionary<string, string?>
+        {
+            ["OutboundProxy:Address"] = "socks5://new.example.com:1080",
+            ["Telegram:Proxy:Address"] = "http://old.example.com:8080",
+            ["Telegram:Proxy:Username"] = "old-user",
+            ["Telegram:Proxy:Password"] = "old-password",
+        }).ShouldNotBeNull();
+
+        proxy.Address.ShouldBe("socks5://new.example.com:1080");
+        proxy.Username.ShouldBeNull();
+        proxy.Password.ShouldBeNull();
+    }
+
+    private static TelegramProxyOptions? BindProxy(Dictionary<string, string?> values)
+    {
+        using var provider = BuildProvider(values);
+        return provider.GetRequiredService<IOptions<TelegramBotOptions>>().Value.Proxy;
+    }
+
+    [Fact]
     public void AddJoinRpgTelegram_DoesNotRegisterBotServicesBypassingFactory()
     {
         using var provider = BuildProvider(new Dictionary<string, string?>());

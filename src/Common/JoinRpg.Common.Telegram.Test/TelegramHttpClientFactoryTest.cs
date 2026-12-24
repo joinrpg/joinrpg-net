@@ -56,8 +56,10 @@ public class TelegramHttpClientFactoryTest
         _ = Should.Throw<UriFormatException>(() => TelegramHttpClientFactory.CreateHandler(options));
     }
 
-    [Fact]
-    public void AddJoinRpgTelegram_WithProxy_LogsProxyWithoutSecrets()
+    [Theory]
+    [InlineData("http://proxy.example.com:8080")]
+    [InlineData("http://address-user:proxy-password@proxy.example.com:8080")]
+    public void AddJoinRpgTelegram_WithProxy_LogsProxyWithoutSecrets(string address)
     {
         const string botSecret = "bot-secret";
         const string proxyPassword = "proxy-password";
@@ -66,7 +68,7 @@ public class TelegramHttpClientFactoryTest
         {
             ["Telegram:BotId"] = "123",
             ["Telegram:BotSecret"] = botSecret,
-            ["Telegram:Proxy:Address"] = "http://proxy.example.com:8080",
+            ["Telegram:Proxy:Address"] = address,
             ["Telegram:Proxy:Username"] = "proxy-user",
             ["Telegram:Proxy:Password"] = proxyPassword,
         }).Build();

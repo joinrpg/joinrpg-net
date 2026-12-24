@@ -1,7 +1,8 @@
 namespace JoinRpg.Common.Telegram;
 
 /// <summary>
-/// Proxy для запросов к Bot API — секция <c>Telegram:Proxy</c>.
+/// Proxy для запросов к Bot API — секция <c>OutboundProxy</c>, а если она не настроена —
+/// <c>Telegram:Proxy</c>.
 /// </summary>
 public class TelegramProxyOptions
 {
