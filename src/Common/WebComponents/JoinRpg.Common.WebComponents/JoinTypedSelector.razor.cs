@@ -104,10 +104,11 @@ public partial class JoinTypedSelector<TKey, TItem>
     public bool Disabled { get; set; }
 
     /// <summary>
-    /// Обязательный выбор: у одиночного выбора список радиокнопок становится группой (<c>role="radiogroup"</c>)
-    /// с <c>aria-required</c> для экранного диктора. Без параметра выбор обязателен, если на свойстве из
-    /// <see cref="ValuesExpression"/> стоит <c>[Required]</c>. У множественного выбора (<see cref="Multiple"/>)
-    /// обязательность диктору не сообщается: у группы галочек в ARIA нет <c>aria-required</c>.
+    /// Обязательный выбор. Кнопка списка (<c>&lt;summary&gt;</c>) получает описание <see cref="RequiredDescription"/>
+    /// (<c>aria-describedby</c>): диктор сообщает обязательность, пока панель свёрнута, и у множественного выбора
+    /// (<see cref="Multiple"/>), где у группы галочек в ARIA нет <c>aria-required</c>. У одиночного выбора список
+    /// радиокнопок вдобавок становится группой (<c>role="radiogroup"</c>) с <c>aria-required</c>. Без параметра
+    /// выбор обязателен, если на свойстве из <see cref="ValuesExpression"/> стоит <c>[Required]</c>.
     /// Клиентской валидации (<c>data-val-*</c>) нет.
     /// </summary>
     [Parameter]
@@ -120,6 +121,10 @@ public partial class JoinTypedSelector<TKey, TItem>
     /// <summary>Имя поля поиска для экранного диктора (<c>aria-label</c>).</summary>
     [Parameter]
     public string SearchLabel { get; set; } = "Поиск по списку";
+
+    /// <summary>Описание кнопки обязательного списка для экранного диктора (см. <see cref="Required"/>); на экране его не видно.</summary>
+    [Parameter]
+    public string RequiredDescription { get; set; } = "Обязательное поле";
 
     /// <summary>
     /// Прочие атрибуты (<c>id</c>, <c>data-*</c>, <c>aria-*</c>…) — выводятся на корневой <c>&lt;details&gt;</c>.
@@ -162,6 +167,8 @@ public partial class JoinTypedSelector<TKey, TItem>
     private string query = "";
 
     private string ValueId => $"{generatedName}-value";
+
+    private string RequiredId => $"{generatedName}-required";
 
     private string InputName
         => InputNameScope.Resolve(Name, NameScope, fieldIdentifier, ValuesExpression) ?? generatedName;

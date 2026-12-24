@@ -64,12 +64,7 @@ public class ComponentRootClassTest
     /// Долг: у нативного контрола поля ввода нет класса <c>join-*</c>. Номер — issue, который его снимает;
     /// у обёрток это issue вложенного поля.
     /// </summary>
-    private static readonly (string Component, int Issue)[] ControlClassDebt =
-    [
-        ("JoinEnumTypedSelector", 6593), // радиокнопки JoinTypedSelector
-        ("JoinTimeZoneSelector", 6593), // радиокнопки JoinTypedSelector
-        ("JoinTypedSelector", 6593),
-    ];
+    private static readonly (string Component, int Issue)[] ControlClassDebt = [];
 
     /// <summary>Компоненты без своего корня — те же, что не перехватывают прочие атрибуты.</summary>
     private static IEnumerable<string> NotApplicable

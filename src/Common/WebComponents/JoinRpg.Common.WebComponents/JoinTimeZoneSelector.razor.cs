@@ -63,7 +63,7 @@ public partial class JoinTimeZoneSelector
     public bool Disabled { get; set; }
 
     /// <summary>
-    /// Обязательный выбор: <c>aria-required</c> для экранного диктора, см. <see cref="JoinTypedSelector{TKey, TItem}.Required"/>.
+    /// Обязательный выбор: экранный диктор узнаёт о нём по описанию кнопки списка (и по <c>aria-required</c> группы радиокнопок), см. <see cref="JoinTypedSelector{TKey, TItem}.Required"/>.
     /// Без параметра выбор обязателен, если на свойстве из <see cref="ValueExpression"/> стоит <c>[Required]</c>.
     /// </summary>
     [Parameter]

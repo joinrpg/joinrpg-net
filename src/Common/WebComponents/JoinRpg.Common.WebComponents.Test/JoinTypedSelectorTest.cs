@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using AngleSharp.Dom;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -445,9 +446,89 @@ public class JoinTypedSelectorTest
         cut.Find(".join-typed-selector__toggle").HasAttribute("aria-disabled").ShouldBeFalse();
     }
 
+    /// <summary>Стандарт 3: у радиокнопок и галочек пунктов (и пустого пункта) — свой класс, а не селектор по тегу.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemInputs_HaveOwnClass(bool multiple)
+    {
+        using var ctx = CreateContext();
+
+        var cut = Render(ctx, configure: p => p
+            .Add(x => x.Multiple, multiple)
+            .Add(x => x.AllowEmpty, true));
+
+        var inputs = cut.FindAll(".join-typed-selector__list input");
+        inputs.Count.ShouldBe(multiple ? 2 : 3);
+        inputs.ShouldAllBe(i => i.ClassList.Contains("join-typed-selector__input"));
+    }
+
+    /// <summary>
+    /// Обязательность видна диктору на самой кнопке: панель свёрнута, а у группы галочек нет aria-required.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Required_ToggleDescribedAsRequired(bool multiple)
+    {
+        using var ctx = CreateContext();
+
+        var cut = Render(ctx, configure: p => p
+            .Add(x => x.Multiple, multiple)
+            .Add(x => x.Required, true));
+
+        var toggle = cut.Find(".join-typed-selector__toggle");
+        var descriptionId = toggle.GetAttribute("aria-describedby");
+        descriptionId.ShouldNotBeNullOrEmpty();
+        var description = cut.Find($"#{descriptionId}");
+        description.TextContent.ShouldBe("Обязательное поле");
+        description.HasAttribute("hidden").ShouldBeTrue("Текст только для диктора: на кнопке его не видно.");
+    }
+
+    [Fact]
+    public void RequiredDescription_OverriddenByParameter()
+    {
+        using var ctx = CreateContext();
+
+        var cut = Render(ctx, configure: p => p
+            .Add(x => x.Required, true)
+            .Add(x => x.RequiredDescription, "Выберите хотя бы одну группу"));
+
+        var descriptionId = cut.Find(".join-typed-selector__toggle").GetAttribute("aria-describedby");
+        cut.Find($"#{descriptionId}").TextContent.ShouldBe("Выберите хотя бы одну группу");
+    }
+
+    [Fact]
+    public void RequiredOnModel_Multiple_ToggleDescribedAsRequired()
+    {
+        using var ctx = CreateContext();
+        var model = new Model();
+
+        var cut = Render(ctx, configure: p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.ValuesExpression, () => model.RequiredGroupIds));
+
+        cut.Find(".join-typed-selector__toggle").HasAttribute("aria-describedby").ShouldBeTrue(cut.Markup);
+        cut.FindAll("[aria-required]").ShouldBeEmpty("У группы галочек aria-required в ARIA нет — только описание кнопки.");
+    }
+
+    [Fact]
+    public void NotRequired_ToggleWithoutDescription()
+    {
+        using var ctx = CreateContext();
+
+        var cut = Render(ctx);
+
+        cut.Find(".join-typed-selector__toggle").HasAttribute("aria-describedby").ShouldBeFalse();
+        cut.Markup.ShouldNotContain("Обязательное поле");
+    }
+
     private sealed class Model
     {
         public int[] GroupIds { get; set; } = [];
+
+        [Required]
+        public int[] RequiredGroupIds { get; set; } = [];
     }
 
     [Fact]
