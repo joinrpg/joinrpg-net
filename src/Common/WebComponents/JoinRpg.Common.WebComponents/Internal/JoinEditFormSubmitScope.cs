@@ -20,23 +20,50 @@ internal sealed class JoinEditFormSubmitScope
     private static readonly object SubmissionKey = new();
 
     private JoinButton? pendingButton;
-    private bool locked;
 
-    /// <summary>Кнопка <see cref="JoinButton.Submit"/> нажата и сейчас отправит форму.</summary>
-    internal void RegisterSubmitButton(JoinButton button) => pendingButton = button;
+    /// <summary>Идёт обработчик отправки, или обработчик попросил оставить прогресс — новые отправки игнорируются.</summary>
+    internal bool IsLocked { get; private set; }
+
+    /// <summary>
+    /// Кнопка <see cref="JoinButton.Submit"/> нажата и сейчас отправит форму. Если отправки от прошлой нажатой
+    /// кнопки так и не было (её не пустила нативная проверка браузера), та кнопка выходит из прогресса.
+    /// </summary>
+    internal void RegisterSubmitButton(JoinButton button)
+    {
+        var previous = pendingButton;
+        pendingButton = button;
+        if (previous is not null && !ReferenceEquals(previous, button))
+        {
+            previous.CompleteSubmit(keepProgress: false);
+        }
+    }
+
+    /// <summary>
+    /// Кнопка нажата, но форма так и не отправилась, а поле уже изменили (например, браузер не пустил отправку
+    /// нативной проверкой) — кнопка больше не ждёт отправки. <c>true</c>, если кнопка её ждала.
+    /// </summary>
+    internal bool CancelPendingSubmit(JoinButton button)
+    {
+        if (!ReferenceEquals(pendingButton, button))
+        {
+            return false;
+        }
+        pendingButton = null;
+        return true;
+    }
 
     /// <summary>Выполнить обработчик отправки и сообщить кнопке, отправившей форму, что он завершился.</summary>
     internal async Task RunAsync(EditContext editContext, Func<Task> handler)
     {
         var button = TakePendingButton();
-        if (locked)
+        if (IsLocked)
         {
             // Предыдущая отправка ещё обрабатывается или страница уже уходит — эту не выполняем.
             button?.CompleteSubmit(keepProgress: false);
             return;
         }
 
-        locked = true;
+        IsLocked = true;
         var submission = new Submission();
         editContext.Properties[SubmissionKey] = submission;
         var keepProgress = false;
@@ -48,7 +75,7 @@ internal sealed class JoinEditFormSubmitScope
         finally
         {
             _ = editContext.Properties.Remove(SubmissionKey);
-            locked = keepProgress;
+            IsLocked = keepProgress;
             button?.CompleteSubmit(keepProgress);
         }
     }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -42,13 +43,24 @@ public class JoinEditFormSubmitProgressTest
         [Parameter] public Func<EditContext, Task> OnValidSubmit { get; set; } = _ => Task.CompletedTask;
         [Parameter] public bool ShowButton { get; set; } = true;
         [Parameter] public bool BareEditForm { get; set; }
+        [Parameter] public bool Static { get; set; }
+
+        /// <summary>Обработчик задан через <see cref="JoinEditForm.OnSubmit"/>, а не <see cref="JoinEditForm.OnValidSubmit"/>.</summary>
+        [Parameter] public bool UseOnSubmit { get; set; }
+
         [Parameter] public bool SecondButton { get; set; }
+        [Parameter] public bool FirstAutoProgress { get; set; } = true;
+        [Parameter] public bool FirstInProgress { get; set; }
+
+        public EditContext EditContext { get; private set; } = null!;
 
         public void HideButton()
         {
             ShowButton = false;
             StateHasChanged();
         }
+
+        protected override void OnInitialized() => EditContext = new EditContext(Model);
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
         {
@@ -59,18 +71,26 @@ public class JoinEditFormSubmitProgressTest
                 b.CloseComponent();
                 if (ShowButton)
                 {
-                    RenderButton(b, 1, "first");
+                    b.OpenComponent<JoinButton>(1);
+                    b.SetKey("first");
+                    AddButtonParameters(b, "first");
+                    b.AddComponentParameter(6, nameof(JoinButton.AutoProgress), FirstAutoProgress);
+                    b.AddComponentParameter(7, nameof(JoinButton.InProgress), FirstInProgress);
+                    b.CloseComponent();
                 }
                 if (SecondButton)
                 {
-                    RenderButton(b, 2, "second");
+                    b.OpenComponent<JoinButton>(10);
+                    b.SetKey("second");
+                    AddButtonParameters(b, "second");
+                    b.CloseComponent();
                 }
             };
 
             if (BareEditForm)
             {
                 builder.OpenComponent<EditForm>(0);
-                builder.AddComponentParameter(1, nameof(EditForm.Model), Model);
+                builder.AddComponentParameter(1, nameof(EditForm.EditContext), EditContext);
                 builder.AddComponentParameter(2, nameof(EditForm.OnValidSubmit), submit);
                 builder.AddComponentParameter(3, nameof(EditForm.ChildContent), (RenderFragment<EditContext>)(_ => content));
                 builder.CloseComponent();
@@ -79,31 +99,45 @@ public class JoinEditFormSubmitProgressTest
             {
                 builder.OpenComponent<JoinEditForm>(10);
                 builder.AddComponentParameter(11, nameof(JoinEditForm.FormName), "Test");
-                builder.AddComponentParameter(12, nameof(JoinEditForm.Model), Model);
-                builder.AddComponentParameter(13, nameof(JoinEditForm.OnValidSubmit), submit);
-                builder.AddComponentParameter(14, nameof(JoinEditForm.ChildContent), content);
+                builder.AddComponentParameter(12, nameof(JoinEditForm.EditContext), EditContext);
+                builder.AddComponentParameter(13, nameof(JoinEditForm.Static), Static);
+                if (UseOnSubmit)
+                {
+                    builder.AddComponentParameter(14, nameof(JoinEditForm.OnSubmit), EventCallback.Factory.Create(this, () => OnValidSubmit(EditContext)));
+                }
+                else
+                {
+                    builder.AddComponentParameter(15, nameof(JoinEditForm.OnValidSubmit), submit);
+                }
+                builder.AddComponentParameter(16, nameof(JoinEditForm.ChildContent), content);
                 builder.CloseComponent();
             }
         }
 
-        private static void RenderButton(RenderTreeBuilder b, int sequence, string id)
+        private static void AddButtonParameters(RenderTreeBuilder b, string id)
         {
-            b.OpenComponent<JoinButton>(sequence);
-            b.SetKey(id);
-            b.AddComponentParameter(sequence + 100, nameof(JoinButton.Label), Label);
-            b.AddComponentParameter(sequence + 200, nameof(JoinButton.ProgressLabel), ProgressLabel);
-            b.AddComponentParameter(sequence + 300, nameof(JoinButton.Submit), true);
-            b.AddComponentParameter(sequence + 400, "id", id);
-            b.CloseComponent();
+            b.AddComponentParameter(2, nameof(JoinButton.Label), Label);
+            b.AddComponentParameter(3, nameof(JoinButton.ProgressLabel), ProgressLabel);
+            b.AddComponentParameter(4, nameof(JoinButton.Submit), true);
+            b.AddComponentParameter(5, "id", id);
         }
     }
 
-    private static IRenderedComponent<FormHost> Render(BunitContext ctx, Func<EditContext, Task> onValidSubmit, FormModel? model = null, bool bare = false, bool secondButton = false)
-        => ctx.Render<FormHost>(p => p
-            .Add(x => x.Model, model ?? new FormModel())
-            .Add(x => x.OnValidSubmit, onValidSubmit)
-            .Add(x => x.BareEditForm, bare)
-            .Add(x => x.SecondButton, secondButton));
+    private static IRenderedComponent<FormHost> Render(
+        BunitContext ctx,
+        Func<EditContext, Task> onValidSubmit,
+        FormModel? model = null,
+        bool bare = false,
+        bool secondButton = false,
+        Action<ComponentParameterCollectionBuilder<FormHost>>? parameters = null)
+        => ctx.Render<FormHost>(p =>
+        {
+            p.Add(x => x.Model, model ?? new FormModel())
+                .Add(x => x.OnValidSubmit, onValidSubmit)
+                .Add(x => x.BareEditForm, bare)
+                .Add(x => x.SecondButton, secondButton);
+            parameters?.Invoke(p);
+        });
 
     /// <summary>
     /// Нажатие на кнопку отправки. Как и браузер, bUnit после нажатия на <c>type="submit"</c> отправляет форму;
@@ -111,6 +145,19 @@ public class JoinEditFormSubmitProgressTest
     /// </summary>
     private static Task ClickAndSubmit(IRenderedComponent<FormHost> cut, string buttonId = "first")
         => cut.Find($"#{buttonId}").ClickAsync(new MouseEventArgs());
+
+    /// <summary>
+    /// Нажатие, после которого форма не отправилась (в браузере — не пустила нативная проверка). bUnit после любого
+    /// <c>onclick</c> по кнопке <c>type="submit"</c> отправляет форму, поэтому обработчик нажатия вызывается напрямую.
+    /// </summary>
+    private static async Task ClickWithoutSubmit(IRenderedComponent<FormHost> cut, string buttonId = "first")
+    {
+        var button = cut.FindComponents<JoinButton>().Single(b => b.Find("button").Id == buttonId);
+        var onClick = typeof(JoinButton).GetMethod("OnClickHappened", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await button.InvokeAsync(() => (Task)onClick.Invoke(button.Instance, [new MouseEventArgs()])!);
+        // После настоящего события Blazor перерисовал бы кнопку сам.
+        button.Render();
+    }
 
     private static string ButtonText(IRenderedComponent<FormHost> cut, string buttonId = "first") => cut.Find($"#{buttonId}").TextContent;
 
@@ -165,26 +212,128 @@ public class JoinEditFormSubmitProgressTest
     }
 
     [Fact]
-    public async Task KeepSubmitProgress_AppliesOnlyToCurrentSubmit()
+    public async Task KeepSubmitProgress_OutsideSubmitHandler_DoesNothing()
     {
         using var ctx = CreateContext();
-        var keep = false;
+        var handler = new TaskCompletionSource();
+        var cut = Render(ctx, _ => handler.Task);
+
+        // Пометка до отправки на неё не переносится.
+        cut.Instance.EditContext.KeepSubmitProgress();
+        var submit = ClickAndSubmit(cut);
+        handler.SetResult();
+        await submit;
+
+        ButtonText(cut).ShouldNotContain(ProgressLabel);
+    }
+
+    [Fact]
+    public async Task OnSubmit_KeepsProgress_UntilHandlerCompletes()
+    {
+        using var ctx = CreateContext();
+        var handler = new TaskCompletionSource();
+        var cut = Render(ctx, _ => handler.Task, parameters: p => p.Add(x => x.UseOnSubmit, true));
+
+        var submit = ClickAndSubmit(cut);
+        ButtonText(cut).ShouldContain(ProgressLabel);
+
+        handler.SetResult();
+        await submit;
+        ButtonText(cut).ShouldNotContain(ProgressLabel);
+    }
+
+    [Fact]
+    public async Task OnSubmit_KeepSubmitProgress_KeepsProgress()
+    {
+        using var ctx = CreateContext();
         var cut = Render(ctx, editContext =>
         {
-            if (keep)
-            {
-                editContext.KeepSubmitProgress();
-            }
+            editContext.KeepSubmitProgress();
             return Task.CompletedTask;
-        });
+        }, parameters: p => p.Add(x => x.UseOnSubmit, true));
 
-        keep = false;
         await ClickAndSubmit(cut);
+
+        ButtonText(cut).ShouldContain(ProgressLabel);
+    }
+
+    /// <summary>При <see cref="JoinButton.AutoProgress"/> = <c>false</c> прогрессом управляет родитель: нажатие его не включает.</summary>
+    [Fact]
+    public async Task AutoProgressFalse_ButtonDoesNotEnterProgress()
+    {
+        using var ctx = CreateContext();
+        var handler = new TaskCompletionSource();
+        var cut = Render(ctx, _ => handler.Task, parameters: p => p.Add(x => x.FirstAutoProgress, false));
+
+        var submit = ClickAndSubmit(cut);
         ButtonText(cut).ShouldNotContain(ProgressLabel);
 
-        keep = true;
-        await ClickAndSubmit(cut);
+        handler.SetResult();
+        await submit;
+    }
+
+    /// <summary>Прогресс, который родитель держит через <see cref="JoinButton.InProgress"/>, форма не снимает.</summary>
+    [Fact]
+    public async Task ParentInProgress_NotRemovedByForm()
+    {
+        using var ctx = CreateContext();
+        var cut = Render(ctx, _ => Task.CompletedTask, parameters: p => p.Add(x => x.FirstInProgress, true));
+
+        await cut.Find("form").SubmitAsync();
+
         ButtonText(cut).ShouldContain(ProgressLabel);
+    }
+
+    /// <summary>Статическая форма обработчики не оборачивает: кнопка ведёт себя, как в голом <c>EditForm</c>.</summary>
+    [Fact]
+    public async Task StaticForm_ExitsProgress_OnValidation()
+    {
+        using var ctx = CreateContext();
+        var handler = new TaskCompletionSource();
+        var cut = Render(ctx, _ => handler.Task, parameters: p => p.Add(x => x.Static, true));
+
+        var submit = ClickAndSubmit(cut);
+        ButtonText(cut).ShouldNotContain(ProgressLabel);
+
+        handler.SetResult();
+        await submit;
+    }
+
+    /// <summary>
+    /// Нажатие без отправки (браузер не пустил её нативной проверкой): изменение поля снимает прогресс, как в голом
+    /// <c>EditForm</c> его сняла бы валидация.
+    /// </summary>
+    [Fact]
+    public async Task ClickWithoutSubmit_FieldChange_ExitsProgress()
+    {
+        using var ctx = CreateContext();
+        var cut = Render(ctx, _ => Task.CompletedTask);
+
+        await ClickWithoutSubmit(cut);
+        ButtonText(cut).ShouldContain(ProgressLabel);
+
+        await cut.InvokeAsync(() => cut.Instance.EditContext.NotifyFieldChanged(FieldIdentifier.Create(() => cut.Instance.Model.Name)));
+
+        ButtonText(cut).ShouldNotContain(ProgressLabel);
+    }
+
+    /// <summary>Нажатие без отправки, потом отправка другой кнопкой: первая кнопка выходит из прогресса.</summary>
+    [Fact]
+    public async Task ClickWithoutSubmit_ThenOtherButtonSubmits_FirstExitsProgress()
+    {
+        using var ctx = CreateContext();
+        var handler = new TaskCompletionSource();
+        var cut = Render(ctx, _ => handler.Task, secondButton: true);
+
+        await ClickWithoutSubmit(cut, "first");
+        var submit = ClickAndSubmit(cut, "second");
+
+        ButtonText(cut, "first").ShouldNotContain(ProgressLabel);
+        ButtonText(cut, "second").ShouldContain(ProgressLabel);
+
+        handler.SetResult();
+        await submit;
+        ButtonText(cut, "second").ShouldNotContain(ProgressLabel);
     }
 
     [Fact]

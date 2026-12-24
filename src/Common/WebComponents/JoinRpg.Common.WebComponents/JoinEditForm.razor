@@ -183,7 +183,8 @@ else
     private Task HandleInvalidSubmitAsync(EditContext editContext)
     {
         submitScope.RejectPendingSubmit();
-        return OnInvalidSubmit.InvokeAsync(editContext);
+        // Повторная отправка во время обработчика (или после KeepSubmitProgress) игнорируется и при ошибке валидации.
+        return submitScope.IsLocked ? Task.CompletedTask : OnInvalidSubmit.InvokeAsync(editContext);
     }
 
     private RenderFragment RenderForm(InputNameScope scope, bool disableUntilInteractive) =>

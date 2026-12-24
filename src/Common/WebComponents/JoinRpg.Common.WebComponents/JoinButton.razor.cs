@@ -422,11 +422,13 @@ public partial class JoinButton : IDisposable
         if (_subscribedEditContext is not null)
         {
             _subscribedEditContext.OnValidationStateChanged -= EditContextValidationStateChanged;
+            _subscribedEditContext.OnFieldChanged -= EditContextFieldChanged;
         }
         _subscribedEditContext = editContext;
         if (editContext is not null)
         {
             editContext.OnValidationStateChanged += EditContextValidationStateChanged;
+            editContext.OnFieldChanged += EditContextFieldChanged;
         }
     }
 
@@ -446,6 +448,18 @@ public partial class JoinButton : IDisposable
         {
             _inProgress = false;
             _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>
+    /// Кнопка нажата в <see cref="JoinEditForm"/>, но форма не отправилась (не пустила нативная проверка браузера),
+    /// а поле уже изменили — прогресс снимаем, как в голом <c>EditForm</c> его сняла бы валидация.
+    /// </summary>
+    private void EditContextFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        if (FormSubmitScope?.CancelPendingSubmit(this) == true)
+        {
+            _ = InvokeAsync(() => CompleteSubmit(keepProgress: false));
         }
     }
 
