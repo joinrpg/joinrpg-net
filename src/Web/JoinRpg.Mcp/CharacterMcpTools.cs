@@ -35,7 +35,7 @@ public sealed class CharacterMcpTools(
     [McpServerTool(Name = "get_characters"), Description(
         "Полные данные нескольких персонажей по их id одним вызовом — не вызывай по одному персонажу, " +
         "сначала отбери id через list_characters или search_characters.")]
-    public async Task<IReadOnlyCollection<CharacterInfo>> GetCharacters(
+    public async Task<IReadOnlyCollection<McpCharacterInfo>> GetCharacters(
         [Description("Id проекта")] int projectId,
         // Именно List<int>, а не int[] и не IReadOnlyList<int>. Autofac неявно разрешает
         // массивы и интерфейсные коллекции как «все регистрации элемента»: для int это пустой
@@ -57,7 +57,8 @@ public sealed class CharacterMcpTools(
                 + "Отбери id через list_characters или search_characters и передай их массивом.");
         }
 
-        return await characterApiViewService.GetCharactersByIds(new ProjectIdentification(projectId), characterIds);
+        var characters = await characterApiViewService.GetCharactersByIds(new ProjectIdentification(projectId), characterIds);
+        return [.. characters.Select(McpCharacterInfo.From)];
     }
 
     [McpServerTool(Name = "search_characters"), Description(
