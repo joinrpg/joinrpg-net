@@ -39,6 +39,8 @@
 - `JoinRpg.Common.WebInfrastructure.Interfaces` — контракты фоновых джоб (`IJob`, `IJobRepository`, `IJobRunner`, `JobsOptions`, `AddJob<T>()`, `IContinuousJob`, `AddContinuousJob<T>()`) и HTML-санитайзеров (`IJoinSimpleHtmlSanitizer`, `IJoinRemoveAllHtmlSanitizer`, deprecated `IJoinTelegramHtmlSanitizer`): лёгкая зависимость для проектов, объявляющих джобы или рендерящих markdown, без тяжёлого WebInfrastructure
 - `JoinRpg.Common.Telegram.Interfaces` — публикуемые нейтральные контракты Telegram: фабрика по `botKey`, отправка и структурные ошибки, bot info, discovery/доступ чатов, `ITelegramHtmlPreparer`, transport options и `TelegramDiagnostics.MeterName`. Не зависит от Telegram.Bot
 - `JoinRpg.Common.Telegram` — публикуемая реализация Telegram Bot API: `AddJoinRpgTelegram`, отправка без собственного retry, bot info, разовый discovery и проверка доступа, явная подготовка HTML, логи и метрики. Не зависит от WebInfrastructure и доменных проектов JoinRpg; Telegram.Bot не передаёт compile assets потребителям
+- `JoinRpg.Common.Postbox.Interfaces` — публикуемые контракты отправки писем через Yandex Cloud Postbox: `IPostboxSender`, `PostboxMessage`, `PostboxOptions`. Не зависит от AWS SDK
+- `JoinRpg.Common.Postbox` — публикуемая реализация: `AddJoinRpgPostbox`, отправка готового письма и разбор ошибок Postbox. Очередь, подпись и markdown — в `JoinRpg.Services.Notifications`
 - `JoinRpg.Common.BastiliaRatingClient` — HTTP-клиент к сайту клуба #Бастилия
 - `JoinRpg.Common.KogdaIgraClient` — HTTP-клиент к сервису KogdaIgra (сырые вызовы API)
 - `JoinRpg.Common.WebComponents` — базовые Razor-компоненты. Правила для компонентов, в том числе bUnit-тест у каждого, — [STANDARDS.md](../src/Common/WebComponents/JoinRpg.Common.WebComponents/STANDARDS.md).

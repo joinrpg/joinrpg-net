@@ -4,12 +4,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.SimpleEmailV2" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
-    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Common\JoinRpg.Common.Postbox.Interfaces\JoinRpg.Common.Postbox.Interfaces.csproj" />
     <ProjectReference Include="..\Common\JoinRpg.Common.Telegram.Interfaces\JoinRpg.Common.Telegram.Interfaces.csproj" />
     <ProjectReference Include="..\Common\WebInfrastructure\JoinRpg.Common.WebInfrastructure.Interfaces\JoinRpg.Common.WebInfrastructure.Interfaces.csproj" />
     <ProjectReference Include="..\JoinRpg.Data.Interfaces\JoinRpg.Data.Interfaces.csproj" />

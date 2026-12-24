@@ -1,6 +1,4 @@
-using JoinRpg.Services.Notifications.Senders.PostboxEmail;
-
-namespace JoinRpg.Services.Notifications.Test;
+namespace JoinRpg.Common.Postbox.Test;
 
 public class FormatAddressTest
 {
@@ -12,6 +10,6 @@ public class FormatAddressTest
     [InlineData("O\"Brien", "x@y.ru", "\"O\\\"Brien\" <x@y.ru>")]
     public void FormatAddress(string displayName, string email, string expected)
     {
-        PostboxSenderJobService.FormatAddress(displayName, email).ShouldBe(expected);
+        PostboxSender.FormatAddress(new PostboxAddress(displayName, new Email(email))).ShouldBe(expected);
     }
 }

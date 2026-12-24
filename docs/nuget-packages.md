@@ -13,6 +13,8 @@
 | `JoinRpg.Common.WebInfrastructure.Interfaces` | контракты фоновых джоб (`IJob`, `AddJob<T>()`, `IJobRepository`, `JobsOptions`) и HTML-санитайзеров (`IJoinSimpleHtmlSanitizer`, `IJoinRemoveAllHtmlSanitizer`, deprecated `IJoinTelegramHtmlSanitizer`) | — |
 | `JoinRpg.Common.Telegram.Interfaces` | нейтральные контракты отправки, фабрики по `botKey`, bot info, чатов и HTML-preparer; результаты и ошибки без типов Telegram.Bot; transport options и имя meter | PrimitiveTypes |
 | `JoinRpg.Common.Telegram` | реализация Telegram Bot API, DI, HTTP/SOCKS proxy, явная подготовка HTML, логи и метрики | Telegram.Interfaces; Telegram.Bot доступен только в runtime, его compile assets не передаются потребителю |
+| `JoinRpg.Common.Postbox.Interfaces` | контракты отправки писем через Yandex Cloud Postbox без AWS SDK: `IPostboxSender`, `PostboxMessage`, `PostboxOptions` | PrimitiveTypes |
+| `JoinRpg.Common.Postbox` | реализация отправки через Postbox, DI, проверка настроек на старте | Postbox.Interfaces; AWSSDK.SimpleEmailV2 доступен только в runtime, его compile assets не передаются потребителю |
 | `JoinRpg.Common.WebComponents` | Blazor-компоненты, каталог — components.joinrpg.ru | PrimitiveTypes |
 | `JoinRpg.Common.KogdaIgraClient` | HTTP-клиент к kogda-igra.ru | — |
 

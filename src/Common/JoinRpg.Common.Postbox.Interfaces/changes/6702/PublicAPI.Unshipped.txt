@@ -1,0 +1,48 @@
+#nullable enable
+JoinRpg.Common.Postbox.IPostboxSender
+JoinRpg.Common.Postbox.IPostboxSender.SendAsync(JoinRpg.Common.Postbox.PostboxMessage! message, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<JoinRpg.Common.PrimitiveTypes.SendingResult>!
+JoinRpg.Common.Postbox.PostboxAddress
+JoinRpg.Common.Postbox.PostboxAddress.<Clone>$() -> JoinRpg.Common.Postbox.PostboxAddress!
+JoinRpg.Common.Postbox.PostboxAddress.Deconstruct(out string! DisplayName, out JoinRpg.Common.PrimitiveTypes.Email! Email) -> void
+JoinRpg.Common.Postbox.PostboxAddress.DisplayName.get -> string!
+JoinRpg.Common.Postbox.PostboxAddress.DisplayName.init -> void
+JoinRpg.Common.Postbox.PostboxAddress.Email.get -> JoinRpg.Common.PrimitiveTypes.Email!
+JoinRpg.Common.Postbox.PostboxAddress.Email.init -> void
+JoinRpg.Common.Postbox.PostboxAddress.Equals(JoinRpg.Common.Postbox.PostboxAddress? other) -> bool
+JoinRpg.Common.Postbox.PostboxAddress.PostboxAddress(string! DisplayName, JoinRpg.Common.PrimitiveTypes.Email! Email) -> void
+JoinRpg.Common.Postbox.PostboxMessage
+JoinRpg.Common.Postbox.PostboxMessage.<Clone>$() -> JoinRpg.Common.Postbox.PostboxMessage!
+JoinRpg.Common.Postbox.PostboxMessage.Equals(JoinRpg.Common.Postbox.PostboxMessage? other) -> bool
+JoinRpg.Common.Postbox.PostboxMessage.From.get -> JoinRpg.Common.Postbox.PostboxAddress!
+JoinRpg.Common.Postbox.PostboxMessage.From.init -> void
+JoinRpg.Common.Postbox.PostboxMessage.Html.get -> string!
+JoinRpg.Common.Postbox.PostboxMessage.Html.init -> void
+JoinRpg.Common.Postbox.PostboxMessage.PostboxMessage() -> void
+JoinRpg.Common.Postbox.PostboxMessage.ReplyTo.get -> JoinRpg.Common.Postbox.PostboxAddress?
+JoinRpg.Common.Postbox.PostboxMessage.ReplyTo.init -> void
+JoinRpg.Common.Postbox.PostboxMessage.Subject.get -> string!
+JoinRpg.Common.Postbox.PostboxMessage.Subject.init -> void
+JoinRpg.Common.Postbox.PostboxMessage.Text.get -> string!
+JoinRpg.Common.Postbox.PostboxMessage.Text.init -> void
+JoinRpg.Common.Postbox.PostboxMessage.To.get -> JoinRpg.Common.PrimitiveTypes.Email!
+JoinRpg.Common.Postbox.PostboxMessage.To.init -> void
+JoinRpg.Common.Postbox.PostboxOptions
+JoinRpg.Common.Postbox.PostboxOptions.AccessKey.get -> string?
+JoinRpg.Common.Postbox.PostboxOptions.AccessKey.set -> void
+JoinRpg.Common.Postbox.PostboxOptions.Enabled.get -> bool
+JoinRpg.Common.Postbox.PostboxOptions.Enabled.set -> void
+JoinRpg.Common.Postbox.PostboxOptions.Endpoint.get -> string?
+JoinRpg.Common.Postbox.PostboxOptions.Endpoint.set -> void
+JoinRpg.Common.Postbox.PostboxOptions.PostboxOptions() -> void
+JoinRpg.Common.Postbox.PostboxOptions.SecretKey.get -> string?
+JoinRpg.Common.Postbox.PostboxOptions.SecretKey.set -> void
+override JoinRpg.Common.Postbox.PostboxAddress.Equals(object? obj) -> bool
+override JoinRpg.Common.Postbox.PostboxAddress.GetHashCode() -> int
+override JoinRpg.Common.Postbox.PostboxAddress.ToString() -> string!
+override JoinRpg.Common.Postbox.PostboxMessage.Equals(object? obj) -> bool
+override JoinRpg.Common.Postbox.PostboxMessage.GetHashCode() -> int
+override JoinRpg.Common.Postbox.PostboxMessage.ToString() -> string!
+static JoinRpg.Common.Postbox.PostboxAddress.operator !=(JoinRpg.Common.Postbox.PostboxAddress? left, JoinRpg.Common.Postbox.PostboxAddress? right) -> bool
+static JoinRpg.Common.Postbox.PostboxAddress.operator ==(JoinRpg.Common.Postbox.PostboxAddress? left, JoinRpg.Common.Postbox.PostboxAddress? right) -> bool
+static JoinRpg.Common.Postbox.PostboxMessage.operator !=(JoinRpg.Common.Postbox.PostboxMessage? left, JoinRpg.Common.Postbox.PostboxMessage? right) -> bool
+static JoinRpg.Common.Postbox.PostboxMessage.operator ==(JoinRpg.Common.Postbox.PostboxMessage? left, JoinRpg.Common.Postbox.PostboxMessage? right) -> bool

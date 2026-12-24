@@ -16,9 +16,7 @@ public class VerifyPostboxBody
     {
         var body = PostboxSenderJobService.FormatBody(new MarkdownString(s), new UserDisplayName("Master", null), withLink ? SampleLink : null);
 
-        body.Text.Charset.ShouldBe("UTF-8");
-
-        return Verify(body.Text.Data).UseParameters(num);
+        return Verify(body.Text).UseParameters(num);
     }
 
     [Theory]
@@ -28,8 +26,6 @@ public class VerifyPostboxBody
     {
         var body = PostboxSenderJobService.FormatBody(new MarkdownString(s), new UserDisplayName("Master", null), withLink ? SampleLink : null);
 
-        body.Html.Charset.ShouldBe("UTF-8");
-
-        return Verify(body.Html.Data).UseParameters(num);
+        return Verify(body.Html).UseParameters(num);
     }
 }
