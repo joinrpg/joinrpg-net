@@ -1,7 +1,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inject ILogger<AddResponsibleMasterRuleForm> Logger
 
-<EditForm Model="_model" OnValidSubmit="OnAdd">
+<JoinEditForm FormName="AddResponsibleMasterRule" Model="_model" OnValidSubmit="OnAdd">
     <JoinFormRow Label="Группа">
         <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="_model.Group" />
     </JoinFormRow>
@@ -11,7 +11,7 @@
     <br />
     <JoinButton Preset="ButtonPreset.Add" Submit="true" /> |
     <JoinButton Preset="ButtonPreset.Cancel" OnClick="OnCancelAdd" />
-</EditForm>
+</JoinEditForm>
 
 @code {
 

@@ -24,7 +24,7 @@
             <JoinAlert Variation="VariationStyleEnum.Success">@successMessage</JoinAlert>
         }
 
-        <EditForm EditContext="@editContext" OnValidSubmit="@HandleSubmit">
+        <JoinEditForm FormName="InvitePlayer" EditContext="@editContext" OnValidSubmit="@HandleSubmit">
            <DataAnnotationsValidator />
            <ValidationSummary />
 
@@ -43,7 +43,7 @@
            <JoinFormRow>
                <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Пригласить" ProgressLabel="Приглашаем..." InProgress="@loading" AutoProgress="false" />
            </JoinFormRow>
-        </EditForm>
+        </JoinEditForm>
     </ChildContent>
 </JoinPanel>
 

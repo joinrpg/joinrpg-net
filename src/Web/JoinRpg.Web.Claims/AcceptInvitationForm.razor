@@ -21,7 +21,7 @@
                     <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
                 }
 
-                <EditForm Model="@model" OnValidSubmit="@HandleSubmit">
+                <JoinEditForm FormName="AcceptInvitation" Model="@model" OnValidSubmit="@HandleSubmit" PrerenderDisabled="true">
                     <JoinFormRowFor For="@(() => model.CommentText)">
                         <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
                     </JoinFormRowFor>
@@ -38,7 +38,7 @@
                         <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Принять приглашение"
                                     ProgressLabel="Принимаем..." InProgress="@loading" AutoProgress="false" />
                     </JoinFormRow>
-                </EditForm>
+                </JoinEditForm>
             }
         </ChildContent>
     </JoinPanel>

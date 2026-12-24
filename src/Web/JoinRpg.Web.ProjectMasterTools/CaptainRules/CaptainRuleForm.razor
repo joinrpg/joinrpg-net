@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inject ILogger<CaptainRuleForm> Logger
 
-<EditForm Model="_model" OnValidSubmit="OnAdd">
+<JoinEditForm FormName="CaptainRule" Model="_model" OnValidSubmit="OnAdd">
     <JoinFormRow Label="Группа">
         <SingleCharacterGroupSelector ProjectId="@ProjectId" @bind-SelectedGroup="_model.Group" />
     </JoinFormRow>
@@ -19,7 +19,7 @@
     <br />
     <JoinButton Preset="ButtonPreset.Add" Submit="true" /> |
     <JoinButton Preset="ButtonPreset.Cancel" OnClick="OnCancelAdd" />
-</EditForm>
+</JoinEditForm>
 
 @code {
 

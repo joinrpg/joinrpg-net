@@ -30,7 +30,7 @@ public class OAuthClientCreateScenario(IdPortalApplicationFactory factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var doc = await response.AsHtmlDocument();
-        // The page is InteractiveServer — inputs have name="ClientId", labels come from [Display(Name=...)]
+        // The page is InteractiveServer — inputs have name="OAuthClientCreate.ClientId" (JoinEditForm prefix), labels come from [Display(Name=...)]
         doc.DocumentNode.InnerHtml.ShouldContain("Client ID", Case.Insensitive);
         doc.DocumentNode.InnerHtml.ShouldContain("Redirect URIs", Case.Insensitive);
     }
