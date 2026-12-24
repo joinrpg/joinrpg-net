@@ -62,7 +62,9 @@
         <TableBody>
             @foreach (var item in items)
             {
-                <tr title="@item.Label">
+                @* @key — JoinMoveControl переставляет строки на месте: кнопки строки (прогресс, диалоги)
+                   должны переезжать вместе со своим значением, а не оставаться на позиции *@
+                <tr @key="item.VariantId" title="@item.Label">
                     <td class="@(item.IsActive ? "" : "deleted")">
                         @item.Label
                         @if (item.MasterRestricted)

@@ -141,6 +141,26 @@ public class JoinUserLinkEditorTest
     }
 
     /// <summary>
+    /// Строки редактора идут по индексу: после удаления на место убранной строки встаёт следующая
+    /// со своей кнопкой «Удалить ссылку». Её тоже должно быть можно нажать сразу.
+    /// </summary>
+    [Fact]
+    public void MultipleMode_RemoveButton_WorksAgainForRowInSamePosition()
+    {
+        using var ctx = CreateContext();
+        IReadOnlyList<string> captured = ["a", "b", "c"];
+        var cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, captured)
+            .Add(x => x.ValuesChanged, v => captured = v));
+
+        cut.FindAll("button")[0].Click();
+        cut.FindAll("button")[0].Click();
+
+        captured.ShouldBe(["c"]);
+    }
+
+    /// <summary>
     /// Без <c>Name</c> скрытого инпута нет: компонент живёт и внутри Blazor-форм, где значение
     /// уезжает через биндинг, а лишний именованный инпут только мешал бы.
     /// </summary>

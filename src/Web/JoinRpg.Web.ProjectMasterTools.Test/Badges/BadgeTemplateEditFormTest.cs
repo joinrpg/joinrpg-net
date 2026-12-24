@@ -111,6 +111,21 @@ public class BadgeTemplateEditFormTest : BunitContext
         cut.FindAll(".help-block").ShouldBeEmpty();
     }
 
+    // Кнопка остаётся на месте после нажатия — мастер добавляет несколько строк подряд, не перезагружая страницу.
+    [Fact]
+    public void AddLine_CanBeClickedRepeatedly()
+    {
+        var cut = RenderForm(ValidModel());
+
+        AddLineButton(cut).Click();
+        AddLineButton(cut).Click();
+
+        cut.WaitForAssertion(() => cut.FindAll(".join-printable-badge__line").Count.ShouldBe(4));
+    }
+
+    private static AngleSharp.Dom.IElement AddLineButton(IRenderedComponent<BadgeTemplateEditForm> cut)
+        => cut.FindAll("button").Single(b => b.TextContent.Trim() == "Добавить строку");
+
     [Fact]
     public void ShouldShowServerRefusal()
     {

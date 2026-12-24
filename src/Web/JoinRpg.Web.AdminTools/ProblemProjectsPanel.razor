@@ -99,7 +99,9 @@
                 <th>&nbsp;</th>
             </TableHeader>
             <ItemTemplate>
-                <tr>
+                @* @key — после закрытия проекта строки сдвигаются: кнопка «Закрыть…» не должна
+                   переходить к соседнему проекту вместе со своим состоянием *@
+                <tr @key="project.ProjectId">
                     <td><ProjectLink Model="project" /></td>
                     @* Формат явный: культура в WASM не задана, и после гидратации дата сменила бы вид *@
                     <td>@project.LastUpdated.ToString("dd.MM.yyyy HH:mm")</td>

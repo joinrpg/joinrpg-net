@@ -32,7 +32,9 @@
         <th>&nbsp;</th>
     </TableHeader>
     <ItemTemplate>
-        <tr class="@(project.HasDeletedKiLinks ? "warning" : null)">
+        @* @key — чтобы кнопка «Привязать...» (её прогресс, диалог) не переходила к другому проекту,
+           если перечитанный после привязки список встанет иначе *@
+        <tr @key="project.ProjectId" class="@(project.HasDeletedKiLinks ? "warning" : null)">
             <td><ProjectLink Model="project" /></td>
             <td>@project.LastUpdatedAt</td>
             <td>
