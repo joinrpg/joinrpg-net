@@ -24,10 +24,14 @@ namespace JoinRpg.Common.WebComponents;
 /// </para>
 /// </remarks>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinCheckbox
+public partial class JoinCheckbox : IDisposable
 {
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     /// <summary>
     /// Отмечена ли галочка. Изменение снаружи отражается в галочке; если родитель перерисовался с прежним
@@ -93,6 +97,8 @@ public partial class JoinCheckbox
 
     private FieldRequirement requirement;
 
+    private FieldValidation validation = null!;
+
     private bool internalValue;
 
     /// <summary>Значение <see cref="Value"/> при прошлой установке параметров: с ним сравниваем, менял ли его родитель.</summary>
@@ -117,7 +123,12 @@ public partial class JoinCheckbox
         inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes));
         // Сообщение не нужно: клиентской валидации у галочки нет.
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, EffectiveName, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)
     {

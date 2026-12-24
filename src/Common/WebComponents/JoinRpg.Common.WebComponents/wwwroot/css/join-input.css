@@ -48,15 +48,36 @@
 }
 
 /*
- * Место для сообщения клиентской валидации обязательного поля: unobtrusive-валидация
- * (подключена в Portal) пишет текст в span[data-valmsg-for], меняя класс field-validation-valid
- * на field-validation-error. Классы самой валидации — замена Bootstrap 3; оформление
- * невалидного поля целиком решается отдельно (стандарт 17).
+ * Невалидное поле (стандарт 17): aria-invalid="true" ставит поле, пока у него есть сообщения
+ * в EditContext, а на статической странице — клиентская валидация jquery.validate. Один селектор
+ * на оба механизма и на все поля; значения — .has-error .form-control из Bootstrap 3.4.0.
  */
-.join-input__message.field-validation-valid {
-    display: none;
+.join-input[aria-invalid="true"] {
+    border-color: var(--join-input-invalid-border);
 }
 
-.join-input__message.field-validation-error {
+.join-input[aria-invalid="true"]:focus {
+    border-color: var(--join-input-invalid-focus-border);
+    box-shadow: var(--join-input-shadow), var(--join-input-invalid-focus-shadow);
+}
+
+/*
+ * Сообщение об ошибке поля (стандарт 17). Одно на строку JoinFormRowFor: там это элемент
+ * join-form-row__message с role="alert", в котором и сообщения EditContext (div.validation-message),
+ * и сообщение клиентской валидации (unobtrusive-валидация Portal пишет его в [data-valmsg-for]).
+ * Поле вне JoinFormRowFor выводит своё место для сообщения jquery.validate — span join-input__message.
+ * Класс field-validation-valid (его ставит jquery.validate) скрывает место, пока ошибки нет.
+ * Правила строки — здесь, а не в scoped CSS JoinFormRow: элемент выводит внутренний FormRowMessage,
+ * и оформление сообщения должно быть одним местом на все поля.
+ * Цвет у вложенного .validation-message задан явно — перебивает цвет потребителя (site.css, app.css).
+ */
+.join-input__message,
+.join-form-row__message,
+.join-form-row__message .validation-message {
     color: var(--join-input-error-color);
+}
+
+.join-input__message.field-validation-valid,
+.join-form-row__message.field-validation-valid {
+    display: none;
 }

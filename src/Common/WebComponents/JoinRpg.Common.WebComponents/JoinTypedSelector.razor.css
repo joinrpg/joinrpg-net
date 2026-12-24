@@ -45,6 +45,13 @@
         box-shadow: var(--join-shadow-inset);
     }
 
+    /* Невалидный селектор (стандарт 17): рамка на кнопке-переключателе — её видно и в свёрнутом списке. */
+    .join-typed-selector--invalid > .join-typed-selector__toggle,
+    .join-typed-selector--invalid > .join-typed-selector__toggle:hover,
+    .join-typed-selector--invalid > .join-typed-selector__toggle:focus {
+        border-color: var(--join-input-invalid-border);
+    }
+
 /* Неактивный (Disabled или внутри отключённого <fieldset>) — как отключённый .form-control: пункты отключает
    разметка или сам браузер, а раскрыть список не даёт lib.module.js. */
 .join-typed-selector__toggle[aria-disabled="true"],

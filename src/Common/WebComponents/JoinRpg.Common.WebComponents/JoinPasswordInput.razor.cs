@@ -21,10 +21,14 @@ namespace JoinRpg.Common.WebComponents;
 /// </para>
 /// </summary>
 [RenderCategory(RenderCategory.Hybrid)]
-public partial class JoinPasswordInput
+public partial class JoinPasswordInput : IDisposable
 {
     [CascadingParameter]
     private EditContext? EditContext { get; set; }
+
+    /// <summary>Сообщение валидации строки <see cref="JoinFormRowFor{T}"/>: на него ссылается <c>aria-describedby</c>.</summary>
+    [CascadingParameter]
+    private FormRowValidation? RowValidation { get; set; }
 
     /// <summary>Область имён формы (<see cref="InputNameScope"/>): квалифицирует производное имя поля.</summary>
     [CascadingParameter]
@@ -108,6 +112,8 @@ public partial class JoinPasswordInput
 
     private FieldRequirement requirement;
 
+    private FieldValidation validation = null!;
+
     private string CssClass => AttributeClass.Merge("join-input join-password-input", AdditionalAttributes);
 
     private string Autocomplete => Purpose switch
@@ -133,7 +139,12 @@ public partial class JoinPasswordInput
             fieldIdentifier = FieldIdentifier.Create(ValueExpression);
         }
         requirement = FieldRequirement.Resolve(Required, RequiredMessage, ValueExpression);
+        validation ??= new FieldValidation(this, StateHasChanged);
+        validation.Update(EditContext, RowValidation, InputName ?? inputId, claimRow: ValueExpression is not null);
     }
+
+    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
+    public void Dispose() => validation?.Dispose();
 
     private async Task UpdateValue(ChangeEventArgs eventArgs)
     {

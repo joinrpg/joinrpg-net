@@ -15,6 +15,8 @@
                                Immediate="@Multiple"
                                ReadOnly="@ReadOnly"
                                aria-required="@(index == 0 ? requirement.AriaRequired : null)"
+                               aria-invalid="@(index == 0 ? validation.AriaInvalid(fieldIdentifier) : null)"
+                               aria-describedby="@(index == 0 ? validation.AriaDescribedBy(fieldIdentifier) : null)"
                                autocomplete="off" />
                 @if (Multiple && !ReadOnly && index < currentValues.Count)
                 {

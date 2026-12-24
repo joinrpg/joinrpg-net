@@ -14,6 +14,17 @@
   border-radius: 4px;
 }
 
+/* Невалидное поле (стандарт 17) — как .join-input[aria-invalid] в css/join-input.css. */
+.join-enum-selector[aria-invalid="true"] {
+  border-color: var(--join-input-invalid-border);
+}
+
+.join-enum-selector[aria-invalid="true"]:focus {
+  border-color: var(--join-input-invalid-focus-border);
+  outline: 0;
+  box-shadow: var(--join-input-invalid-focus-shadow);
+}
+
 /* Неактивное поле — как .form-control[disabled] в Bootstrap 3.4.0. */
 .join-enum-selector:disabled {
   background-color: var(--join-input-disabled-bg);

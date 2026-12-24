@@ -1,4 +1,4 @@
-@* Свои атрибуты — до @attributes, чтобы явно переданные (aria-required) побеждали;
-   class — после: переданный дописывается к собственному. *@
-<input type="checkbox" id="@inputId" name="@EffectiveName" value="true" @onchange="UpdateValue" checked="@internalValue" disabled="@Disabled" aria-required="@requirement.AriaRequired" @attributes="AdditionalAttributes" class="@CssClass" />
+@* Свои атрибуты — до @attributes, чтобы явно переданные (aria-required, aria-invalid) побеждали;
+   aria-describedby и class — после: переданные дописываются к собственным. *@
+<input type="checkbox" id="@inputId" name="@EffectiveName" value="true" @onchange="UpdateValue" checked="@internalValue" disabled="@Disabled" aria-required="@requirement.AriaRequired" aria-invalid="@validation.AriaInvalid(fieldIdentifier)" @attributes="AdditionalAttributes" aria-describedby="@validation.AriaDescribedBy(fieldIdentifier, AdditionalAttributes)" class="@CssClass" />
 <input type="hidden" name="@EffectiveName" value="@(Disabled && internalValue ? "true" : "false")" />
