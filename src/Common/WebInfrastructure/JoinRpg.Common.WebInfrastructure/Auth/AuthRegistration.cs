@@ -66,7 +66,7 @@ public static class AuthRegistration
                     Issuer = oidcOptions.Issuer,
                     ClientId = oidcOptions.ClientId,
                     ClientSecret = oidcOptions.ClientSecret,
-                    Scopes = { Scopes.OpenId, Scopes.Profile },
+                    Scopes = { Scopes.OpenId, Scopes.Profile, Scopes.Email },
                     RedirectUri = new Uri("/signin-joinrpg", UriKind.Relative),
                 });
             });
