@@ -65,8 +65,12 @@ internal static class ClaimRestorePlanBuilder
             }))
             .ToList();
 
+        // ФИО — тоже: в старых уведомлениях и выгрузках оно стоит вместо ника у мастеров, у которых ника не было.
         var masters = projectInfo.Masters
-            .Select(m => new ProjectMasterName(m.UserId, m.Name.DisplayName))
+            .SelectMany(m => new[] { m.Name.DisplayName, m.Name.FullName }
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => new ProjectMasterName(m.UserId, name!.Trim())))
+            .Distinct()
             .ToList();
 
         return new ClaimRestoreSource(

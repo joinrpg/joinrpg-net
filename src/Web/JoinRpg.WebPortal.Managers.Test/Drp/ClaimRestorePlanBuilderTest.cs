@@ -62,6 +62,20 @@ public class ClaimRestorePlanBuilderTest
         source.BackupTakenAt.ShouldBe(BackupTakenAt);
     }
 
+    [Theory]
+    [InlineData(null, new[] { "master", "Иван Мастеров" })]
+    [InlineData("Ник", new[] { "Ник", "Иван Мастеров" })]
+    [InlineData("Иван Мастеров", new[] { "Иван Мастеров" })]
+    public void BuildSource_MasterIsKnownByDisplayNameAndFullName(string? nickname, string[] expected)
+    {
+        mock.Master.PrefferedName = nickname;
+        mock.Master.BornName = "Иван";
+        mock.Master.SurName = "Мастеров";
+        mock.ReInitProjectInfo();
+
+        BuildSource().Masters.Where(m => m.UserId == MasterId).Select(m => m.DisplayName).ShouldBe(expected);
+    }
+
     [Fact]
     public void BuildSource_FeePaidIsSumOfApprovedOperations()
     {

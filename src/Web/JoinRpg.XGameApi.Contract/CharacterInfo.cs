@@ -98,7 +98,7 @@ public record CharacterPlayerInfo(
     public int PlayerUserId { get; } = PlayerUserId;
 
     /// <summary>
-    /// Preffered display name (nickname/fullname depending on player settings). 
+    /// Display name: nickname or, if it is not set, the part of email before "@". Never a full name.
     /// </summary>
     public string PlayerDisplayName { get; } = PlayerDisplayName;
 

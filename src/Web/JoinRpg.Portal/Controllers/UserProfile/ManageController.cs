@@ -1,7 +1,6 @@
 using Joinrpg.Web.Identity;
 using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.Data.Interfaces;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces;

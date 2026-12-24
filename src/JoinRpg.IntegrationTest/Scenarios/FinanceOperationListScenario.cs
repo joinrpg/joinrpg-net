@@ -117,7 +117,7 @@ public class FinanceOperationListScenario(JoinApplicationFactory factory) : ICla
 
     private sealed record Seed(ProjectIdentification ProjectId, UserIdentification MasterId, string MasterEmail, IReadOnlyCollection<string> PlayerEmails)
     {
-        /// <summary>Отображаемые имена игроков: без ФИО в профиле это часть email до «@».</summary>
+        /// <summary>Отображаемые имена игроков: без ника в профиле это часть email до «@».</summary>
         public IEnumerable<string> PlayerNames => PlayerEmails.Select(email => email.Split('@')[0]);
     }
 
