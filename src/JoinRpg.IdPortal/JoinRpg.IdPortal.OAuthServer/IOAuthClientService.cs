@@ -93,7 +93,9 @@ public interface IOAuthClientService
     /// The newly generated secret when the client is confidential and did not previously have one
     /// (e.g. it is being switched from public to confidential); otherwise <c>null</c>.
     /// </returns>
-    /// <exception cref="InvalidOperationException">Thrown when the client is not found.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the client is not found or was registered via CIMD: its data comes from the client's own document.
+    /// </exception>
     Task<string?> UpdateClientAsync(
         string clientId,
         string? displayName,

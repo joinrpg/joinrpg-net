@@ -8,7 +8,9 @@ using JoinRpg.IdPortal.OAuthServer;
 using JoinRpg.IdPortal.OAuthServer.Cimd;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 using OpenIddict.EntityFrameworkCore.Models;
+using OpenIddict.Validation;
 
 namespace JoinRpg.IdPortal.Test.Scenarios;
 
@@ -338,12 +340,34 @@ public class CimdScenario(IdPortalApplicationFactory factory)
 
         var token = await IssueTokenAsync(client, clientId, scope);
 
-        // На active смотреть бесполезно: токен без аудитории OpenIddict показывает любому
-        // resource server. Portal такой токен отвергнет сам — он требует аудиторию /mcp.
-        var payload = await IntrospectAsMcpAsync(token);
-        payload.TryGetProperty("aud", out _).ShouldBe(hasMcpClaims);
-        payload.TryGetProperty(JoinClaimTypes.DisplayName, out _).ShouldBe(hasMcpClaims);
-        payload.TryGetProperty(OAuthConsent.ProjectsClaimType, out _).ShouldBe(hasMcpClaims);
+        // Разбираем сам токен, а не ответ интроспекции: без аудитории она не показывает claims,
+        // даже если они в токене есть.
+        using var serviceScope = factory.Services.CreateScope();
+        var principal = await serviceScope.ServiceProvider.GetRequiredService<OpenIddictValidationService>()
+            .ValidateAccessTokenAsync(token);
+        principal.GetAudiences().ShouldBe(hasMcpClaims ? ["https://localhost/mcp"] : []);
+        principal.HasClaim(JoinClaimTypes.DisplayName).ShouldBe(hasMcpClaims);
+        principal.HasClaim(OAuthConsent.ProjectsClaimType).ShouldBe(hasMcpClaims);
+    }
+
+    [Fact]
+    public async Task CimdClient_CannotBeEditedByAdmin()
+    {
+        // Правка стёрла бы метку CIMD, и клиент стал бы входить без согласия.
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(BuildAuthorizeUrl(clientId)));
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            await Should.ThrowAsync<InvalidOperationException>(
+                scope.ServiceProvider.GetRequiredService<IOAuthClientService>().UpdateClientAsync(
+                    clientId, "Новое название", [new Uri(RedirectUri)], OAuthClientType.Public,
+                    ["openid"], allowRefreshToken: false));
+        }
+
+        (await client.GetAsync(BuildAuthorizeUrl(clientId, scope: "openid")))
+            .Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
     }
 
     /// <summary>Ровно этот набор scope присылает ChatGPT (#6699).</summary>
@@ -410,28 +434,6 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         tokenResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         return (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>())
             .GetProperty("access_token").GetString().ShouldNotBeNull();
-    }
-
-    private async Task<JsonElement> IntrospectAsMcpAsync(string token)
-    {
-        // MainHost в тестовом хосте — localhost, см. IdPortalApplicationFactory.
-        const string mcpResource = "https://localhost/mcp";
-        string secret;
-        using (var scope = factory.Services.CreateScope())
-        {
-            secret = await scope.ServiceProvider.GetRequiredService<IOAuthClientService>()
-                .CreateResourceServerAsync(mcpResource, "Тестовый resource server");
-        }
-
-        var http = factory.CreateClient();
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic",
-            Convert.ToBase64String(Encoding.UTF8.GetBytes(
-                $"{Uri.EscapeDataString(mcpResource)}:{Uri.EscapeDataString(secret)}")));
-        var response = await http.PostAsync("/connect/introspect", new FormUrlEncodedContent(
-            [new KeyValuePair<string?, string?>("token", token)]));
-
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
     private async Task<string> GetConsentPageTextAsync(HttpClient client, string scope)

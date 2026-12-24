@@ -104,7 +104,7 @@ public class CimdApplicationManager(
         }
 
         // Своя строка в БД может уже существовать (её заводит EnsurePersistedAsync после
-        // согласия), но содержимое всё равно берём из свежего документа: иначе redirect_uri,
+        // входа пользователя), но содержимое всё равно берём из свежего документа: иначе redirect_uri,
         // удалённый клиентом из документа, продолжал бы приниматься по устаревшей строке.
         var application = existing ?? await Store.InstantiateAsync(cancellationToken);
 
@@ -116,8 +116,8 @@ public class CimdApplicationManager(
     /// Завёл ли клиента CIMD, а не администратор. По виду <c>client_id</c> судить нельзя:
     /// HTTPS-URL бывает и у клиента, созданного администратором.
     /// </summary>
-    internal static async ValueTask<bool> IsCimdOriginAsync(
-        IOpenIddictApplicationManager manager, object application, CancellationToken cancellationToken)
+    public static async ValueTask<bool> IsCimdOriginAsync(
+        IOpenIddictApplicationManager manager, object application, CancellationToken cancellationToken = default)
     {
         var properties = await manager.GetPropertiesAsync(application, cancellationToken);
         return properties.TryGetValue(OriginPropertyName, out var marker)

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.IdPortal.OAuthServer.Cimd;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -105,6 +106,13 @@ internal class OAuthClientService(
     {
         var existing = await manager.FindByClientIdAsync(clientId, ct)
             ?? throw new InvalidOperationException($"OAuth client with ClientId={clientId} not found.");
+
+        // Сохранение стёрло бы метку CIMD, и непроверенный клиент сошёл бы за заведённого
+        // администратором — то есть входил бы без экрана согласия.
+        if (await CimdApplicationManager.IsCimdOriginAsync(manager, existing, ct))
+        {
+            throw new InvalidOperationException($"OAuth client with ClientId={clientId} is managed by its CIMD document and cannot be edited.");
+        }
 
         string? newSecret = null;
         string? secretForDescriptor = null;

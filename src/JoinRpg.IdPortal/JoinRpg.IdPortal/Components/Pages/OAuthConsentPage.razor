@@ -161,7 +161,8 @@ else
 
         clientDisplayName = await ApplicationManager.GetDisplayNameAsync(application) ?? clientId;
 
-        if (CimdClientId.TryParse(clientId, out var cimdClientId))
+        if (await CimdApplicationManager.IsCimdOriginAsync(ApplicationManager, application)
+            && CimdClientId.TryParse(clientId, out var cimdClientId))
         {
             cimdHost = cimdClientId.Host;
         }

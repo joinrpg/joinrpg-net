@@ -3,6 +3,7 @@
 @attribute [Authorize]
 @using System.ComponentModel.DataAnnotations
 @using JoinRpg.IdPortal.OAuthServer
+@using JoinRpg.IdPortal.OAuthServer.Cimd
 @using OpenIddict.Abstractions
 @inject IOAuthClientService OAuthClientService
 @inject IOpenIddictApplicationManager OpenIddictApplicationManager
@@ -15,6 +16,14 @@
     @if (notFound)
     {
         <JoinAlert Variation="VariationStyleEnum.Danger">Клиент «@ClientId» не найден.</JoinAlert>
+        <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
+    }
+    else if (isCimd)
+    {
+        <JoinAlert Variation="VariationStyleEnum.Info">
+            Клиент подключился сам: его название, адреса возврата и права берутся из документа
+            по адресу «@ClientId», поэтому править их здесь нельзя.
+        </JoinAlert>
         <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
     }
     else if (Input is null)
@@ -115,6 +124,7 @@
     public string ClientId { get; set; } = "";
 
     private bool notFound;
+    private bool isCimd;
     private bool updated;
     private bool wasConfidentialBefore;
     private string? newSecret;
@@ -129,6 +139,12 @@
         if (application is null)
         {
             notFound = true;
+            return;
+        }
+
+        if (await CimdApplicationManager.IsCimdOriginAsync(OpenIddictApplicationManager, application))
+        {
+            isCimd = true;
             return;
         }
 
