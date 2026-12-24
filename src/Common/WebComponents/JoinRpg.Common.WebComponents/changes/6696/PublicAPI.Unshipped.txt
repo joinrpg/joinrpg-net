@@ -1,0 +1,3 @@
+#nullable enable
+JoinRpg.Common.WebComponents.EditContextSubmitProgressExtensions
+static JoinRpg.Common.WebComponents.EditContextSubmitProgressExtensions.KeepSubmitProgress(this Microsoft.AspNetCore.Components.Forms.EditContext! editContext) -> void

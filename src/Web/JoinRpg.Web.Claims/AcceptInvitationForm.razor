@@ -10,36 +10,29 @@
     <JoinPanel>
         <Header>Принятие приглашения</Header>
         <ChildContent>
-            @if (loading)
+            @if (!string.IsNullOrEmpty(errorMessage))
             {
-                <JoinLoadingMessage Message="Принимаем приглашение..." />
+                <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
             }
-            else
-            {
-                @if (!string.IsNullOrEmpty(errorMessage))
+
+            @* Пока приглашение принимается, кнопка в прогрессе (JoinEditForm держит его до конца HandleSubmit). *@
+            <JoinEditForm FormName="AcceptInvitation" Model="@model" OnValidSubmit="@HandleSubmit" PrerenderDisabled="true">
+                <JoinFormRowFor For="@(() => model.CommentText)">
+                    <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
+                </JoinFormRowFor>
+
+                @if (RequestedSensitiveData.IsAnyRequested())
                 {
-                    <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
+                    <JoinFormRowFor For="@(() => model.SensitiveDataAllowed)">
+                        <JoinCheckbox @bind-Value="model.SensitiveDataAllowed" />
+                        <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
+                    </JoinFormRowFor>
                 }
 
-                <JoinEditForm FormName="AcceptInvitation" Model="@model" OnValidSubmit="@HandleSubmit" PrerenderDisabled="true">
-                    <JoinFormRowFor For="@(() => model.CommentText)">
-                        <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
-                    </JoinFormRowFor>
-
-                    @if (RequestedSensitiveData.IsAnyRequested())
-                    {
-                        <JoinFormRowFor For="@(() => model.SensitiveDataAllowed)">
-                            <JoinCheckbox @bind-Value="model.SensitiveDataAllowed" />
-                            <JoinDescription>@RequestedSensitiveData.ConsentDescription()</JoinDescription>
-                        </JoinFormRowFor>
-                    }
-
-                    <JoinFormRow>
-                        <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Принять приглашение"
-                                    ProgressLabel="Принимаем..." InProgress="@loading" AutoProgress="false" />
-                    </JoinFormRow>
-                </JoinEditForm>
-            }
+                <JoinFormRow>
+                    <JoinButton Submit="true" Preset="ButtonPreset.Save" Label="Принять приглашение" ProgressLabel="Принимаем..." />
+                </JoinFormRow>
+            </JoinEditForm>
         </ChildContent>
     </JoinPanel>
 </div>
@@ -64,35 +57,28 @@
     }
 
     private readonly FormModel model = new();
-    private bool loading;
     private string? errorMessage;
 
-    private async Task HandleSubmit()
+    private async Task HandleSubmit(EditContext editContext)
     {
-        loading = true;
         errorMessage = null;
 
         try
         {
             await ClaimClient.AcceptInvitation(ClaimId, new AcceptInvitationRequest(model.CommentText, model.SensitiveDataAllowed));
             NavigationManager.Refresh(forceReload: true);
+            // Страница перезагружается — кнопка остаётся в прогрессе до перезагрузки.
+            editContext.KeepSubmitProgress();
         }
         catch (ServerProblemException ex)
         {
             // Отказ сервера (например, проект заблокирован) — текст предназначен игроку
-            ShowError(ex.Message);
+            errorMessage = ex.Message;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Ошибка при принятии приглашения по заявке {ClaimId}", ClaimId);
-            ShowError("Не удалось принять приглашение. Обновите страницу и попробуйте ещё раз.");
+            errorMessage = "Не удалось принять приглашение. Обновите страницу и попробуйте ещё раз.";
         }
-    }
-
-    private void ShowError(string text)
-    {
-        errorMessage = text;
-        loading = false;
-        StateHasChanged();
     }
 }

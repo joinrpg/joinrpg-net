@@ -175,7 +175,7 @@
         return line.FieldId is null ? "(пустая строка)" : fieldNames.GetValueOrDefault(line.FieldId) ?? line.FieldId.ToString();
     }
 
-    private async Task OnSave()
+    private async Task OnSave(EditContext editContext)
     {
         saving = true;
         error = null;
@@ -190,6 +190,8 @@
                 _ = await Client.Create(ProjectId, model);
             }
             NavigationManager.NavigateTo(ListUri);
+            // Уходим со страницы — кнопка остаётся в прогрессе до перехода.
+            editContext.KeepSubmitProgress();
         }
         catch (ServerProblemException ex)
         {

@@ -10,12 +10,14 @@
     Ошибка — одна на строку, с <code>role="alert"</code>; поле с ошибкой выделено рамкой и сообщает о ней
     экранному диктору (<code>aria-invalid</code>, <code>aria-describedby</code>).
     С <code>PrerenderDisabled</code> до загрузки WebAssembly форма видна, но заблокирована.
+    Сохранение длится пару секунд: кнопка «Сохранить» остаётся в прогрессе, пока <code>OnValidSubmit</code>
+    не завершится, а повторная отправка формы до этого игнорируется.
 </p>
 
 <JoinEditForm FormName="JoinFormRowDemo"
               Model="@model"
               PrerenderDisabled="true"
-              OnValidSubmit="@(() => status = $"Форма прошла валидацию: «{model.Name}», {model.Kind}, {model.Size}.")"
+              OnValidSubmit="@SaveAsync"
               OnInvalidSubmit="@(() => status = "Форма не прошла валидацию.")">
     <DataAnnotationsValidator />
 
@@ -44,7 +46,7 @@
     </JoinFormRow>
 
     <JoinFormRow>
-        <JoinButton Preset="ButtonPreset.Save" Submit="true" AutoProgress="false" />
+        <JoinButton Preset="ButtonPreset.Save" Submit="true" />
     </JoinFormRow>
 </JoinEditForm>
 
@@ -58,6 +60,14 @@
 
     private string freeText = "";
     private string? status;
+
+    private async Task SaveAsync()
+    {
+        status = null;
+        // Имитация запроса к серверу: кнопка в прогрессе до конца обработчика.
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        status = $"Форма прошла валидацию: «{model.Name}», {model.Kind}, {model.Size}.";
+    }
 
     private sealed class DemoFormModel
     {

@@ -3,6 +3,9 @@
     (см. InputNameScope). В отличие от голого EditForm, поля ввода пакета с производным именем
     рендерят name с префиксом FormName (например, name="AddPaymentType.Name" вместо name="Name") —
     браузерное автодополнение перестаёт предлагать имя пользователя в нерелевантных полях.
+    Ещё одно отличие: в интерактивной форме кнопка JoinButton Submit остаётся в прогрессе до конца
+    OnValidSubmit/OnSubmit (уход со страницы — EditContext.KeepSubmitProgress()), а повторная отправка
+    до этого момента игнорируется.
 
     Режим: гибридный — зависит от параметра Static.
 
@@ -61,15 +64,25 @@ else
     /// <summary>
     /// Отправка формы без проверки: валидировать обработчик должен сам. Нельзя задавать вместе
     /// с <see cref="OnValidSubmit"/> и <see cref="OnInvalidSubmit"/>, как у <c>EditForm</c>.
+    /// Кнопка <see cref="JoinButton.Submit"/> остаётся в прогрессе до конца обработчика, как у <see cref="OnValidSubmit"/>.
     /// </summary>
     [Parameter]
     public EventCallback OnSubmit { get; set; }
 
-    /// <summary>Отправка формы, прошедшей валидацию.</summary>
+    /// <summary>
+    /// Отправка формы, прошедшей валидацию. В интерактивной форме кнопка <see cref="JoinButton.Submit"/>, которая
+    /// отправила форму, остаётся в прогрессе, пока обработчик не завершится (успешно или с исключением), а повторная
+    /// отправка формы до этого момента игнорируется. Если после успеха обработчик уходит со страницы или перезагружает
+    /// её (<c>NavigateTo(..., forceLoad: true)</c>, <c>Refresh(forceReload: true)</c>), он вызывает
+    /// <see cref="EditContextSubmitProgressExtensions.KeepSubmitProgress"/> — прогресс останется до перехода.
+    /// </summary>
     [Parameter]
     public EventCallback<EditContext> OnValidSubmit { get; set; }
 
-    /// <summary>Попытка отправить форму, не прошедшую валидацию; сообщения об ошибках уже в контексте.</summary>
+    /// <summary>
+    /// Попытка отправить форму, не прошедшую валидацию; сообщения об ошибках уже в контексте. Кнопка
+    /// <see cref="JoinButton.Submit"/> к этому моменту уже вышла из прогресса.
+    /// </summary>
     [Parameter]
     public EventCallback<EditContext> OnInvalidSubmit { get; set; }
 
@@ -139,24 +152,72 @@ else
         }
     }
 
+    /// <summary>
+    /// Связь кнопки <see cref="JoinButton.Submit"/> с обработчиком отправки: каскадируется только в интерактивной
+    /// форме. Статическая форма постится нативно, её обработчики не оборачиваются.
+    /// </summary>
+    private readonly JoinEditFormSubmitScope submitScope = new();
+
+    // EditForm не даёт задать OnSubmit вместе с OnValidSubmit/OnInvalidSubmit, поэтому при OnSubmit
+    // остальные передаются как есть: такая ошибка потребителя по-прежнему видна.
+    private bool WrapsValidation => !Static && !OnSubmit.HasDelegate;
+
+    private EventCallback<EditContext> EditFormOnSubmit => !Static && OnSubmit.HasDelegate
+        ? EventCallback.Factory.Create<EditContext>(this, HandleSubmitAsync)
+        : EventCallback.Factory.Create<EditContext>(this, OnSubmit);
+
+    private EventCallback<EditContext> EditFormOnValidSubmit => WrapsValidation
+        ? EventCallback.Factory.Create<EditContext>(this, HandleValidSubmitAsync)
+        : OnValidSubmit;
+
+    private EventCallback<EditContext> EditFormOnInvalidSubmit => WrapsValidation
+        ? EventCallback.Factory.Create<EditContext>(this, HandleInvalidSubmitAsync)
+        : OnInvalidSubmit;
+
+    private Task HandleSubmitAsync(EditContext editContext)
+        => submitScope.RunAsync(editContext, () => OnSubmit.InvokeAsync());
+
+    private Task HandleValidSubmitAsync(EditContext editContext)
+        => submitScope.RunAsync(editContext, () => OnValidSubmit.InvokeAsync(editContext));
+
+    private Task HandleInvalidSubmitAsync(EditContext editContext)
+    {
+        submitScope.RejectPendingSubmit();
+        return OnInvalidSubmit.InvokeAsync(editContext);
+    }
+
     private RenderFragment RenderForm(InputNameScope scope, bool disableUntilInteractive) =>
         @<EditForm FormName="@FormName"
-                   OnSubmit="@OnSubmit" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit"
+                   OnSubmit="@EditFormOnSubmit" OnValidSubmit="@EditFormOnValidSubmit" OnInvalidSubmit="@EditFormOnInvalidSubmit"
                    @attributes="FormAttributes">
             @* Не IsFixed: при смене FormName поля должны получить новую область. *@
             <CascadingValue Value="scope">
-                @if (disableUntilInteractive)
+                @if (Static)
                 {
-                    <fieldset class="join-edit-form__fieldset" disabled="@(!RendererInfo.IsInteractive)">
-                        @ChildContent
-                    </fieldset>
+                    @RenderContent(disableUntilInteractive)
                 }
                 else
                 {
-                    @ChildContent
+                    <CascadingValue Value="submitScope" IsFixed="true">
+                        @RenderContent(disableUntilInteractive)
+                    </CascadingValue>
                 }
             </CascadingValue>
         </EditForm>;
+
+    private RenderFragment RenderContent(bool disableUntilInteractive) =>
+        @<text>
+            @if (disableUntilInteractive)
+            {
+                <fieldset class="join-edit-form__fieldset" disabled="@(!RendererInfo.IsInteractive)">
+                    @ChildContent
+                </fieldset>
+            }
+            else
+            {
+                @ChildContent
+            }
+        </text>;
 
     /// <inheritdoc />
     protected override void OnParametersSet()

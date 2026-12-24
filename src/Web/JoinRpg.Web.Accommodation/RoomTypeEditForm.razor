@@ -224,7 +224,7 @@ else
         }
     }
 
-    private async Task OnSave()
+    private async Task OnSave(EditContext editContext)
     {
         saving = true;
         errorMessage = null;
@@ -241,6 +241,8 @@ else
 
             // Список типов — MVC-страница, поэтому переход полной загрузкой.
             NavigationManager.NavigateTo(ListUri, forceLoad: true);
+            // Повторная отправка формы до перехода игнорируется.
+            editContext.KeepSubmitProgress();
         }
         catch (ServerProblemException exception)
         {

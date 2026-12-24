@@ -155,7 +155,7 @@
         }
     }
 
-    private async Task HandleValidSubmit()
+    private async Task HandleValidSubmit(EditContext submittedContext)
     {
         try {
             creating = true;
@@ -163,6 +163,8 @@
             if (result.Error is null && result.ProjectId is ProjectIdentification id)
             {
                 NavigationManager.NavigateTo($"/{id.Value}/home", forceLoad: true);
+                // Уходим со страницы — кнопка остаётся в прогрессе до перехода.
+                submittedContext.KeepSubmitProgress();
             }
             else
             {

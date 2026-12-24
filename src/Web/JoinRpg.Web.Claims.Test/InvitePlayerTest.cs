@@ -4,6 +4,7 @@ using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectCommon.Claims;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -40,6 +41,46 @@ public class InvitePlayerTest : BunitContext
             .Add(c => c.PreselectedUserLink, "42"));
         await cut.Find("form").SubmitAsync();
         return cut;
+    }
+
+    private IRenderedComponent<InvitePlayer> RenderForm()
+        => Render<InvitePlayer>(parameters => parameters
+            .Add(c => c.ProjectId, ProjectId)
+            .Add(c => c.PreselectedCharacterId, CharacterId)
+            .Add(c => c.PreselectedUserLink, "42"));
+
+    /// <summary>
+    /// Пока приглашения отправляются, кнопка в прогрессе; после успеха страница уходит на заявку, и прогресс
+    /// остаётся до перехода (#6696).
+    /// </summary>
+    [Fact]
+    public async Task ButtonKeepsProgress_WhileInvitingAndAfterSuccess()
+    {
+        var gate = new TaskCompletionSource();
+        client.Gate = gate.Task;
+        var cut = RenderForm();
+
+        // bUnit, как и браузер, после нажатия на кнопку отправки отправляет форму.
+        var submit = cut.Find("button[type=submit]").ClickAsync(new MouseEventArgs());
+        cut.Find("button[type=submit]").TextContent.ShouldContain("Приглашаем...");
+
+        gate.SetResult();
+        await submit;
+
+        cut.Find("button[type=submit]").TextContent.ShouldContain("Приглашаем...");
+    }
+
+    [Fact]
+    public async Task ButtonExitsProgress_AfterRefusal()
+    {
+        client.Failure = new ServerProblemException("Персонаж уже занят");
+        var cut = RenderForm();
+
+        await cut.Find("button[type=submit]").ClickAsync(new MouseEventArgs());
+
+        cut.Markup.ShouldContain("Персонаж уже занят");
+        cut.Find("button[type=submit]").TextContent.ShouldContain("Пригласить");
+        cut.Find("button[type=submit]").TextContent.ShouldNotContain("Приглашаем...");
     }
 
     [Fact]
@@ -86,9 +127,13 @@ public class InvitePlayerTest : BunitContext
     {
         public Exception? Failure { get; set; }
 
-        public Task<ClaimIdentification> InvitePlayer(CharacterIdentification CharacterId, string UserLink, string ClaimText)
-            => Failure is null
-                ? Task.FromResult(new ClaimIdentification(CharacterId.ProjectId, 1))
-                : Task.FromException<ClaimIdentification>(Failure);
+        /// <summary>Пока задача не завершена, <see cref="InvitePlayer"/> не отвечает.</summary>
+        public Task Gate { get; set; } = Task.CompletedTask;
+
+        public async Task<ClaimIdentification> InvitePlayer(CharacterIdentification CharacterId, string UserLink, string ClaimText)
+        {
+            await Gate;
+            return Failure is null ? new ClaimIdentification(CharacterId.ProjectId, 1) : throw Failure;
+        }
     }
 }

@@ -58,6 +58,16 @@ public partial class JoinButton : IDisposable
 
     /// <summary>
     /// Кнопка отправляет форму (<c>type="submit"</c>). Для ссылки (<see cref="Href"/>) не действует.
+    /// Прогресс (<see cref="AutoProgress"/>) после нажатия снимает форма, а не <see cref="OnClick"/>:
+    /// <list type="bullet">
+    /// <item>в интерактивной <see cref="JoinEditForm"/> — при неуспешной валидации сразу, при успешной — когда
+    /// <see cref="JoinEditForm.OnValidSubmit"/> (или <see cref="JoinEditForm.OnSubmit"/>) завершился, успешно или
+    /// с исключением; обработчик, который уходит со страницы, оставляет прогресс через
+    /// <see cref="EditContextSubmitProgressExtensions.KeepSubmitProgress"/>;</item>
+    /// <item>в голом <c>EditForm</c> — при первом изменении состояния валидации после нажатия, при любом её
+    /// результате: когда закончится обработчик, кнопка не знает;</item>
+    /// <item>в обычной HTML-форме (и вне формы) прогресс остаётся до перехода на другую страницу.</item>
+    /// </list>
     /// </summary>
     [Parameter]
     public bool Submit { get; set; }
@@ -128,7 +138,7 @@ public partial class JoinButton : IDisposable
     /// отменили, прогресс снимается сам. Оставить прогресс — например,
     /// когда обработчик уходит со страницы, — <see cref="ButtonClickEventArgs.ExitProgressState"/> = <c>false</c>.
     /// Кнопка <see cref="Submit"/> по умолчанию прогресс после <see cref="OnClick"/> не снимает: его снимает
-    /// валидация формы или переход на другую страницу. При <c>false</c> или <see cref="InProgress"/> = <c>true</c>
+    /// форма (см. <see cref="Submit"/>) или переход на другую страницу. При <c>false</c> или <see cref="InProgress"/> = <c>true</c>
     /// прогрессом управляет родитель.
     /// </summary>
     [Parameter]
@@ -174,6 +184,10 @@ public partial class JoinButton : IDisposable
     [CascadingParameter]
     private EditContext? CascadingEditContext { get; set; }
 
+    /// <summary>Отправка интерактивной <see cref="JoinEditForm"/>, в которой лежит кнопка.</summary>
+    [CascadingParameter]
+    private JoinEditFormSubmitScope? FormSubmitScope { get; set; }
+
     [Inject]
     private ILogger<JoinButton> Logger { get; set; } = null!;
 
@@ -185,7 +199,7 @@ public partial class JoinButton : IDisposable
     private bool _inProgress;
     private bool _lastInProgressParameter;
 
-    /// <summary>Кнопка отправила форму и ждёт результата её валидации.</summary>
+    /// <summary>Кнопка отправила голый <c>EditForm</c> и ждёт результата его валидации.</summary>
     private bool _awaitingSubmitValidation;
 
     private bool _disposed;
@@ -266,8 +280,18 @@ public partial class JoinButton : IDisposable
         if (AutoProgress)
         {
             _inProgress = true;
-            // Отправку формы проверит EditForm; если валидация не пройдёт, прогресс снимет EditContextValidationStateChanged.
-            _awaitingSubmitValidation = Submit && CascadingEditContext is not null;
+            if (Submit && FormSubmitScope is not null)
+            {
+                // Нажатие приходит раньше отправки формы: JoinEditForm заберёт кнопку и сообщит, когда обработчик
+                // отправки завершится (CompleteSubmit).
+                FormSubmitScope.RegisterSubmitButton(this);
+                _awaitingSubmitValidation = false;
+            }
+            else
+            {
+                // Отправку голого EditForm проверит он сам; прогресс снимет EditContextValidationStateChanged.
+                _awaitingSubmitValidation = Submit && CascadingEditContext is not null;
+            }
         }
 
         var confirmed = true;
@@ -337,8 +361,24 @@ public partial class JoinButton : IDisposable
         {
             return false;
         }
-        // Submit по умолчанию прогресс не снимает: его снимает валидация формы или переход на другую страницу (#6536).
+        // Submit по умолчанию прогресс не снимает: его снимает форма или переход на другую страницу (#6536, #6696).
         return !Submit;
+    }
+
+    /// <summary>
+    /// <see cref="JoinEditForm"/>, которую отправила эта кнопка, закончила отправку: обработчик завершился или
+    /// форма не прошла валидацию. <paramref name="keepProgress"/> — обработчик уходит со страницы
+    /// (<see cref="EditContextSubmitProgressExtensions.KeepSubmitProgress"/>).
+    /// </summary>
+    internal void CompleteSubmit(bool keepProgress)
+    {
+        // Удалённую кнопку перерисовывать незачем; прогресс, который держит родитель, снимает он сам.
+        if (_disposed || keepProgress || InProgress || !_inProgress)
+        {
+            return;
+        }
+        _inProgress = false;
+        StateHasChanged();
     }
 
     /// <inheritdoc />
