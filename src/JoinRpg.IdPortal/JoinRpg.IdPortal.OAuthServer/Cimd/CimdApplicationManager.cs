@@ -87,7 +87,7 @@ public class CimdApplicationManager(
         }
 
         var existing = await base.FindByClientIdAsync(identifier, cancellationToken);
-        if (existing is not null && !await IsCimdOriginAsync(existing, cancellationToken))
+        if (existing is not null && !await IsCimdOriginAsync(this, existing, cancellationToken))
         {
             // Регистрация администратора главнее: HTTPS-URL в client_id бывает и у обычного
             // клиента (так у resource server идентификатором становится URI ресурса). Иначе
@@ -104,7 +104,7 @@ public class CimdApplicationManager(
         }
 
         // Своя строка в БД может уже существовать (её заводит EnsurePersistedAsync после
-        // согласия), но содержимое всё равно берём из свежего документа: иначе redirect_uri,
+        // входа пользователя), но содержимое всё равно берём из свежего документа: иначе redirect_uri,
         // удалённый клиентом из документа, продолжал бы приниматься по устаревшей строке.
         var application = existing ?? await Store.InstantiateAsync(cancellationToken);
 
@@ -112,10 +112,14 @@ public class CimdApplicationManager(
         return application;
     }
 
-    private async ValueTask<bool> IsCimdOriginAsync(
-        OpenIddictEntityFrameworkCoreApplication application, CancellationToken cancellationToken)
+    /// <summary>
+    /// Завёл ли клиента CIMD, а не администратор. По виду <c>client_id</c> судить нельзя:
+    /// HTTPS-URL бывает и у клиента, созданного администратором.
+    /// </summary>
+    public static async ValueTask<bool> IsCimdOriginAsync(
+        IOpenIddictApplicationManager manager, object application, CancellationToken cancellationToken = default)
     {
-        var properties = await GetPropertiesAsync(application, cancellationToken);
+        var properties = await manager.GetPropertiesAsync(application, cancellationToken);
         return properties.TryGetValue(OriginPropertyName, out var marker)
             && marker.ValueKind is JsonValueKind.True;
     }
@@ -140,7 +144,7 @@ public class CimdApplicationManager(
         }
 
         var existing = await base.FindByClientIdAsync(identifier, cancellationToken);
-        if (existing is not null && !await IsCimdOriginAsync(existing, cancellationToken))
+        if (existing is not null && !await IsCimdOriginAsync(this, existing, cancellationToken))
         {
             // Строку администратора не трогаем — она главнее, см. FindByClientIdAsync. Иначе
             // документ по этому URL переписывал бы её прямо в БД, а не только в памяти.
@@ -167,8 +171,8 @@ public class CimdApplicationManager(
 
     /// <summary>
     /// CIMD-клиент всегда публичный (симметричные секреты документ иметь не может) и получает
-    /// ровно те же права, что и обычный MCP-клиент, — кроме redirect_uri, которые берутся
-    /// из документа.
+    /// те же права, что и обычный MCP-клиент, плюс email (его безусловно просит ChatGPT);
+    /// redirect_uri берутся из документа.
     /// </summary>
     private OpenIddictApplicationDescriptor BuildDescriptor(CimdClientId clientId, CimdDocument document)
     {
@@ -186,6 +190,9 @@ public class CimdApplicationManager(
                 Permissions.GrantTypes.RefreshToken,
                 Permissions.ResponseTypes.Code,
                 Permissions.Prefixes.Scope + Scopes.OfflineAccess,
+                // Из данных аккаунта — только email. Phone и profile (ФИО, дата рождения, Telegram)
+                // сюда не добавлять: для MCP они не нужны (ADR012 §4).
+                Permissions.Prefixes.Scope + Scopes.Email,
             },
         };
 

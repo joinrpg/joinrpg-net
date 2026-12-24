@@ -8,7 +8,7 @@ public static class JoinRpgScopes
     public const string Read = "joinrpg.read";
     public const string CharactersWrite = "joinrpg.characters.write";
 
-    /// <summary>Все joinrpg-scope — то, что вправе запросить MCP-клиент.</summary>
+    /// <summary>Все joinrpg-scope: доступ к данным проектов, который вправе запросить MCP-клиент.</summary>
     public static readonly string[] All = [Read, CharactersWrite];
 
     public static bool IsJoinRpgScope(string scope) => scope.StartsWith("joinrpg.", StringComparison.Ordinal);

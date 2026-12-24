@@ -304,9 +304,13 @@ public static class OAuthServerRegistration
         var subject = currentUserAccessor.UserIdentification.ToString();
         var requestedScopes = request.GetScopes();
 
-        // Only joinrpg.* (MCP) scopes go through explicit consent (ADR012 §4) — the site's own
-        // OIDC login (openid/email/profile/...) keeps behaving exactly as before this change.
-        var requiresConsent = requestedScopes.Any(JoinRpgScopes.IsJoinRpgScope);
+        var hasJoinRpgScopes = requestedScopes.Any(JoinRpgScopes.IsJoinRpgScope);
+
+        // Согласие (ADR012 §4) нужно для joinrpg.* и для любого CIMD-клиента: его никто не
+        // проверял, а id, имя и ссылку на профиль он получает при любом наборе scope. Клиентов,
+        // заведённых администратором, при входе только с OIDC-scope не спрашиваем.
+        var requiresConsent = hasJoinRpgScopes
+            || await CimdApplicationManager.IsCimdOriginAsync(applicationManager, application, context.RequestAborted);
 
         int[] grantedProjectIds = [];
         if (requiresConsent)
@@ -328,8 +332,13 @@ public static class OAuthServerRegistration
                 return TypedResults.Redirect($"/oauth/consent{context.Request.QueryString}");
             }
 
-            grantedProjectIds = OAuthConsent.ReadGrantedProjects(
-                await authorizationManager.GetPropertiesAsync(existingAuthorization));
+            // Под запрос без joinrpg.* может подойти и более широкое согласие — проекты из него
+            // в такой токен не попадают.
+            if (hasJoinRpgScopes)
+            {
+                grantedProjectIds = OAuthConsent.ReadGrantedProjects(
+                    await authorizationManager.GetPropertiesAsync(existingAuthorization));
+            }
         }
 
         // Create a new ClaimsIdentity containing the claims that
@@ -339,7 +348,7 @@ public static class OAuthServerRegistration
         identity.SetClaim(Claims.Subject, subject);
         identity.SetScopes(requestedScopes);
 
-        if (requiresConsent)
+        if (hasJoinRpgScopes)
         {
             // Аудитория токена (RFC 8707). Portal требует её в AddAudiences, и спека MCP
             // обязывает ресурс проверять, что токен выписан именно ему. Значение прибито к
