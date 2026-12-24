@@ -72,6 +72,70 @@ public class OAuthIntrospectionScenario(IdPortalApplicationFactory factory)
         payload.GetProperty("active").GetBoolean().ShouldBeFalse();
     }
 
+    // Тесты GarbageToken_* — контракт для health check «mcp» в Portal (McpIntrospectionHealthCheck):
+    // он шлёт мусорный токен и по ответу судит, принял ли IdPortal клиента (#6691).
+
+    [Fact]
+    public async Task GarbageToken_WithValidClient_IsReportedAsInactive()
+    {
+        var clientId = $"test-rs-probe-{Guid.NewGuid():N}";
+        var secret = await CreateResourceServerAsync(clientId);
+
+        var response = await ProbeAsync(clientId, secret);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("active").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GarbageToken_WithUnknownClient_IsInvalidClient()
+        // Именно URL, как у настоящего ресурса: такой client_id проходит ещё и через поиск CIMD-документа.
+        => await ShouldBeInvalidClientAsync(await ProbeAsync($"https://missing-{Guid.NewGuid():N}.example.com/mcp", "secret"), "ID2052");
+
+    [Fact]
+    public async Task GarbageToken_WithWrongSecret_IsInvalidClient()
+    {
+        var clientId = $"test-rs-probe-{Guid.NewGuid():N}";
+        _ = await CreateResourceServerAsync(clientId);
+
+        await ShouldBeInvalidClientAsync(await ProbeAsync(clientId, "wrong-secret"), "ID2055");
+    }
+
+    [Fact]
+    public async Task GarbageToken_WithClientLackingIntrospectionPermission_IsReportedAsInactive()
+    {
+        // Известное ограничение пробы: токен отвергается раньше проверки прав, поэтому обычный
+        // клиент вместо resource server неотличим от верной настройки.
+        var clientId = $"test-rs-probe-{Guid.NewGuid():N}";
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IOAuthClientService>()
+                .CreateOrUpdateClientAsync(clientId, "secret", "Обычный клиент",
+                    [new Uri(RedirectUri)], OAuthClientType.Confidential, [JoinRpgScopes.Read], false);
+        }
+
+        var response = await ProbeAsync(clientId, "secret");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("active").GetBoolean().ShouldBeFalse();
+    }
+
+    private static async Task ShouldBeInvalidClientAsync(HttpResponseMessage response, string code)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        payload.GetProperty("error").GetString().ShouldBe("invalid_client");
+        payload.GetProperty("error_uri").GetString().ShouldNotBeNull().ShouldEndWith(code);
+    }
+
+    private async Task<HttpResponseMessage> ProbeAsync(string clientId, string secret)
+        => await factory.CreateClient().PostAsync("/connect/introspect", new FormUrlEncodedContent(
+        [
+            new KeyValuePair<string?, string?>("client_id", clientId),
+            new KeyValuePair<string?, string?>("client_secret", secret),
+            new KeyValuePair<string?, string?>("token", "mcp-health-check-invalid-token"),
+        ]));
+
     private async Task<string> CreateResourceServerAsync(string clientId)
     {
         using var scope = factory.Services.CreateScope();

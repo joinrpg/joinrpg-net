@@ -1,6 +1,7 @@
 using JoinRpg.Common.WebInfrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.AspNetCore.Authentication;
@@ -46,17 +47,34 @@ public static class McpRegistration
         // недонастроенное окружение. При этом Degraded не отдаёт 503 (по умолчанию 200) и
         // тегом ready не помечен, так что ни liveness, ни readiness не ломает — инстанс
         // продолжает обслуживать сайт, у которого просто нет MCP.
-        services.AddHealthChecks().AddCheck(
-            McpHealthCheckName,
-            () => !enabled
-                ? HealthCheckResult.Degraded("MCP выключен: не заданы Mcp:ClientId/Mcp:ClientSecret")
-                : clientIdMatchesResource
-                    ? HealthCheckResult.Healthy("MCP включён, /mcp зарегистрирован")
+        if (enabled && clientIdMatchesResource)
+        {
+            // Конфиг выглядит верным, но есть ли такой клиент в IdPortal и подходит ли секрет,
+            // знает только сам IdPortal.
+            services.TryAddSingleton(TimeProvider.System);
+            services.AddHttpClient(
+                McpIntrospectionHealthCheck.HttpClientName,
+                client => client.Timeout = McpIntrospectionHealthCheck.RequestTimeout);
+            services.AddSingleton(provider => ActivatorUtilities.CreateInstance<McpIntrospectionHealthCheck>(
+                provider, idPortalIssuer, mcpOptions!));
+
+            // failureStatus — на случай, если сработает общий таймаут health check: по умолчанию
+            // это Unhealthy и 503 на /health.
+            services.AddHealthChecks().AddCheck<McpIntrospectionHealthCheck>(
+                McpHealthCheckName, failureStatus: HealthStatus.Degraded);
+        }
+        else
+        {
+            services.AddHealthChecks().AddCheck(
+                McpHealthCheckName,
+                () => !enabled
+                    ? HealthCheckResult.Degraded("MCP выключен: не заданы Mcp:ClientId/Mcp:ClientSecret")
                     : HealthCheckResult.Degraded(
                         $"MCP включён, но Mcp:ClientId ('{mcpOptions!.ClientId}') не равен ресурсу "
                         + $"('{resourceUri}'). IdPortal пускает в интроспекцию только сторону из "
                         + "аудитории токена, поэтому все токены будут отвергаться как неактивные, "
                         + "а /mcp отвечать 401."));
+        }
 
         if (!enabled)
         {
