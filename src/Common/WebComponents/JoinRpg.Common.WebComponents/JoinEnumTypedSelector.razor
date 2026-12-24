@@ -41,7 +41,12 @@
     /// Без него компонент работает, но не сообщает форме об изменениях.
     /// </summary>
     [Parameter] public Expression<Func<TValue>>? ValueExpression { get; set; }
-    /// <summary>Имя поля формы. Без него — имя из <see cref="ValueExpression"/>, если оно задано.</summary>
+    /// <summary>
+    /// Имя поля формы. Без него — имя из <see cref="ValueExpression"/>, если оно задано.
+    /// Варианты — радиокнопки с этим именем: если в одной форме или вне форм несколько выпадашек (или
+    /// <see cref="JoinEnumRadioGroup{TValue}"/>) привязаны к полям с одинаковым именем, браузер объединит их
+    /// в одну группу — задайте каждой свой <c>Name</c>.
+    /// </summary>
     [Parameter] public string? Name { get; set; }
     /// <summary>CSS-ширина, см. <see cref="JoinTypedSelector{TKey, TItem}.Width"/>.</summary>
     [Parameter] public string? Width { get; set; }

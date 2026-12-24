@@ -5,19 +5,22 @@
     Выбор одного значения enum радиокнопками: подпись варианта — из <code>[Display(Name)]</code>,
     пояснение — из <code>[Display(Description)]</code>. Все варианты видны сразу — для коротких списков.
 </p>
-<JoinEnumRadioGroup @bind-Value="selected" />
+@* Все группы привязаны к одному полю, поэтому имя из выражения у них совпало бы («selected»). Вне формы
+   браузер объединяет радиокнопки с одним name в одну группу, и выбор в одной группе снимал бы отметку
+   в другой. Поэтому у каждой группы своё Name. *@
+<JoinEnumRadioGroup @bind-Value="selected" Name="demo-basic" />
 <p>Выбрано: @selected</p>
 
 <h4>Items — только часть значений, в заданном порядке</h4>
-<JoinEnumRadioGroup @bind-Value="selected" Items="@([DemoClaimStatus.Declined, DemoClaimStatus.Active])" />
+<JoinEnumRadioGroup @bind-Value="selected" Name="demo-items" Items="@([DemoClaimStatus.Declined, DemoClaimStatus.Active])" />
 
 <h4>Disabled="true"</h4>
-<JoinEnumRadioGroup @bind-Value="selected" Disabled="true" />
+<JoinEnumRadioGroup @bind-Value="selected" Name="demo-disabled" Disabled="true" />
 
 <h4>В строке формы</h4>
 <p>Подпись строки даёт группе доступное имя (<code>role="radiogroup"</code> + <code>aria-labelledby</code>).</p>
 <JoinFormRow Label="Статус заявки">
-    <JoinEnumRadioGroup @bind-Value="selected" />
+    <JoinEnumRadioGroup @bind-Value="selected" Name="demo-form-row" />
 </JoinFormRow>
 
 @code {
