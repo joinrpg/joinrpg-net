@@ -203,6 +203,30 @@ public class IncomesPageTest : BunitContext
     }
 
     [Fact]
+    public async Task AfterDeleteNoButtonStaysInProgress()
+    {
+        // Удаляем доход из второй строки: он уезжает наверх, а на его место встаёт соседний доход
+        // с такими же кнопками. Строки грида не привязаны к доходам — кнопка «Удалить» соседа
+        // не должна унаследовать «Удаляем…» от удалённого.
+        GrantMoneyRights();
+        var cut = RenderPage();
+
+        cut.FindAll("tr").Single(row => row.TextContent.Contains("Чужой грант"))
+            .QuerySelectorAll("button").Single(button => button.Closest("dialog") is null && button.TextContent.Trim() == "Удалить").Click();
+        var confirmDialog = cut.FindAll("dialog").Single(dialog => dialog.TextContent.Contains("Удалить доход «Чужой грант»?"));
+        await confirmDialog.QuerySelectorAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
+        await confirmDialog.TriggerEventAsync("onclose", EventArgs.Empty);
+
+        cut.WaitForAssertion(() => cut.FindAll("span.join-badge")[0].TextContent.Trim().ShouldBe("Удалён"));
+        // Кнопка снимает прогресс после завершения обработчика, следующим рендером после грида — ждём его
+        cut.WaitForAssertion(() =>
+        {
+            ButtonsInProgress(cut).ShouldBeEmpty();
+            RowButtons(cut, "Мой спонсор").ShouldBe(["Получил", "Изменить", "Удалить"]);
+        });
+    }
+
+    [Fact]
     public async Task EditSendsEditIncome()
     {
         GrantMoneyRights();
@@ -294,6 +318,12 @@ public class IncomesPageTest : BunitContext
             .Where(button => button.Closest("dialog") is null)
             .Select(button => button.TextContent.Trim())];
 
+    /// <summary>Кнопки страницы (вне диалогов) в состоянии прогресса — с иконкой песочных часов.</summary>
+    private static string[] ButtonsInProgress(IRenderedComponent<IncomesPage> cut)
+        => [.. cut.FindAll("button")
+            .Where(button => button.Closest("dialog") is null && button.QuerySelector("use[href$='#hourglass']") is not null)
+            .Select(button => button.TextContent.Trim())];
+
     private static void ClickButton(IRenderedComponent<IncomesPage> cut, string label)
         => cut.FindAll("button").Single(button => button.TextContent.Trim() == label).Click();
 
@@ -319,10 +349,13 @@ public class IncomesPageTest : BunitContext
         /// <summary>Исключение, которое бросит <c>GetIncomes</c>; null — загрузка успешна.</summary>
         public Exception? LoadFailure { get; set; }
 
+        /// <summary>Доходы проекта в порядке грида — последние изменённые сверху, как отдаёт сервер.</summary>
+        private BudgetItemViewModel[] Incomes { get; set; } = incomes;
+
         public Task<IReadOnlyList<BudgetItemViewModel>> GetIncomes(ProjectIdentification projectId)
             => LoadFailure is { } failure
                 ? Task.FromException<IReadOnlyList<BudgetItemViewModel>>(failure)
-                : Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(incomes);
+                : Task.FromResult<IReadOnlyList<BudgetItemViewModel>>(Incomes);
 
         public Task<IReadOnlyList<BudgetItemViewModel>> GetMyIncomes(ProjectIdentification projectId, UserIdentification? masterId = null)
             => throw new NotSupportedException();
@@ -355,6 +388,9 @@ public class IncomesPageTest : BunitContext
         public Task DeleteIncome(BudgetItemIdentification incomeId)
         {
             Deleted = incomeId;
+            // Удалённый доход остаётся в гриде зачёркнутым и, как только что изменённый, уезжает наверх
+            var deleted = Incomes.Single(income => income.BudgetItemId == incomeId) with { State = BudgetItemStateView.Rejected };
+            Incomes = [deleted, .. Incomes.Where(income => income.BudgetItemId != incomeId)];
             return Task.CompletedTask;
         }
     }

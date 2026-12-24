@@ -262,13 +262,14 @@ else
         catch (ServerProblemException exception)
         {
             actionError = $"Ошибка: {exception.Message}";
-            args.ExitProgressState = true;
         }
         catch (Exception exception)
         {
             Logger.LogError(exception, "Ошибка согласования расхода {BudgetItemId}", expense.BudgetItemId);
             actionError = "Не удалось сохранить решение по расходу. Обновите страницу и попробуйте ещё раз.";
-            args.ExitProgressState = true;
         }
+        // Прогресс снимаем и при успехе: если строка после перечитывания осталась на месте
+        // (с тем же расходом), кнопка остаётся видна и иначе зависла бы в состоянии прогресса
+        args.ExitProgressState = true;
     }
 }

@@ -235,10 +235,10 @@ else
     private async Task Delete(ButtonClickEventArgs args, BudgetItemViewModel income)
     {
         actionError = null;
-        if (!await RunAction(() => Client.DeleteIncome(income.BudgetItemId), "Не удалось удалить доход. Обновите страницу и попробуйте ещё раз."))
-        {
-            args.ExitProgressState = true;
-        }
+        _ = await RunAction(() => Client.DeleteIncome(income.BudgetItemId), "Не удалось удалить доход. Обновите страницу и попробуйте ещё раз.");
+        // Прогресс снимаем и при успехе: не полагаемся на то, что кнопка исчезнет вместе
+        // с действиями удалённой строки, — занятая кнопка не должна пережить действие
+        args.ExitProgressState = true;
     }
 
     /// <summary>Выполнить действие и перечитать грид. Ожидаемый отказ сервера (нет прав, удалённый доход)
