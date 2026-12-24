@@ -336,8 +336,65 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         ShouldReturnCode(await client.AuthorizeWithConsentAsync(
             BuildAuthorizeUrl(clientId, scope: $"openid {JoinRpgScopes.Read}"), projectIds: [factory.TestProjectId]));
 
+        var token = await IssueTokenAsync(client, clientId, scope);
+
+        // На active смотреть бесполезно: токен без аудитории OpenIddict показывает любому
+        // resource server. Portal такой токен отвергнет сам — он требует аудиторию /mcp.
+        var payload = await IntrospectAsMcpAsync(token);
+        payload.TryGetProperty("aud", out _).ShouldBe(hasMcpClaims);
+        payload.TryGetProperty(JoinClaimTypes.DisplayName, out _).ShouldBe(hasMcpClaims);
+        payload.TryGetProperty(OAuthConsent.ProjectsClaimType, out _).ShouldBe(hasMcpClaims);
+    }
+
+    /// <summary>Ровно этот набор scope присылает ChatGPT (#6699).</summary>
+    private const string ChatGptScopes = $"openid email offline_access {JoinRpgScopes.Read}";
+
+    [Fact]
+    public async Task ConsentPage_EmailRequested_ShowsAddress()
+    {
+        var client = await LoginAsync();
+
+        (await GetConsentPageTextAsync(client, ChatGptScopes))
+            .ShouldContain($"Адрес электронной почты: {IdPortalApplicationFactory.TestUserEmail}");
+        (await GetConsentPageTextAsync(client, JoinRpgScopes.Read)).ShouldNotContain("Адрес электронной почты");
+    }
+
+    [Fact]
+    public async Task UserInfo_ChatGptScopes_ReturnsEmailButNotPhoneOrProfile()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        var token = await IssueTokenAsync(client, clientId, ChatGptScopes);
+
+        var http = factory.CreateClient();
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var claims = await http.GetFromJsonAsync<Dictionary<string, JsonElement>>("/connect/user_info");
+
+        // Точный набор: лишний ключ означал бы, что клиент получил незаявленные данные.
+        claims.ShouldNotBeNull();
+        claims.Keys.ShouldBe(
+            ["sub", "preferred_username", "profile", "email", "email_verified"], ignoreOrder: true);
+        claims["email"].GetString().ShouldBe(IdPortalApplicationFactory.TestUserEmail);
+    }
+
+    [Theory]
+    [InlineData("phone")]
+    [InlineData("profile")]
+    public async Task Authorize_PersonalDataScopes_AreRejected(string scope)
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: $"{ChatGptScopes} {scope}"));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync()).ShouldContain("ID2051");
+    }
+
+    private async Task<string> IssueTokenAsync(HttpClient client, string clientId, string scope)
+    {
         var verifier = CreateVerifier();
-        var authorize = await client.GetAsync(
+        var authorize = await client.AuthorizeWithConsentAsync(
             BuildAuthorizeUrl(clientId, scope: scope, challenge: CreateChallenge(verifier)));
         ShouldReturnCode(authorize);
 
@@ -351,15 +408,8 @@ public class CimdScenario(IdPortalApplicationFactory factory)
             new KeyValuePair<string?, string?>("code_verifier", verifier),
         ]));
         tokenResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var token = (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>())
+        return (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>())
             .GetProperty("access_token").GetString().ShouldNotBeNull();
-
-        // На active смотреть бесполезно: токен без аудитории OpenIddict показывает любому
-        // resource server. Portal такой токен отвергнет сам — он требует аудиторию /mcp.
-        var payload = await IntrospectAsMcpAsync(token);
-        payload.TryGetProperty("aud", out _).ShouldBe(hasMcpClaims);
-        payload.TryGetProperty(JoinClaimTypes.DisplayName, out _).ShouldBe(hasMcpClaims);
-        payload.TryGetProperty(OAuthConsent.ProjectsClaimType, out _).ShouldBe(hasMcpClaims);
     }
 
     private async Task<JsonElement> IntrospectAsMcpAsync(string token)

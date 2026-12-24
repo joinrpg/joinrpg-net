@@ -9,6 +9,7 @@
 @inject IOpenIddictApplicationManager ApplicationManager
 @inject IOAuthConsentService ConsentService
 @inject IProjectRepository ProjectRepository
+@inject IUserRepository UserRepository
 @inject ICurrentUserAccessor CurrentUserAccessor
 @inject NavigationManager NavigationManager
 
@@ -58,9 +59,9 @@ else
         @* Список должен совпадать с тем, что отдаёт connect/user_info
            (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
         <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
-        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Email))
+        @if (email is not null)
         {
-            <li>Адрес электронной почты</li>
+            <li>Адрес электронной почты: <strong>@email</strong></li>
         }
         @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Phone))
         {
@@ -134,6 +135,8 @@ else
     private string? cimdHost;
     private bool loopbackOnly;
     private readonly List<string> redirectHosts = [];
+    /// <summary>Адрес, который получит приложение. Заполнен, только если запрошен scope email.</summary>
+    private string? email;
     private bool requestsRead;
     private bool requestsCharactersWrite;
     private string[] requestedScopes = [];
@@ -176,6 +179,13 @@ else
         requestedScopes = scopeValue.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         requestsRead = requestedScopes.Contains(JoinRpgScopes.Read);
         requestsCharactersWrite = requestedScopes.Contains(JoinRpgScopes.CharactersWrite);
+
+        if (requestedScopes.Contains(OpenIddictConstants.Scopes.Email))
+        {
+            // Тот же источник, что у connect/user_info, — показываем ровно то, что уйдёт приложению.
+            var userInfo = await UserRepository.GetRequiredUserInfoExtended(CurrentUserAccessor.UserIdentification);
+            email = userInfo.Email.Value;
+        }
 
         if (requestsRead)
         {

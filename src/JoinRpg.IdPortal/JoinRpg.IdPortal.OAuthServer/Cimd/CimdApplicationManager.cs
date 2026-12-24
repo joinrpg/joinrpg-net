@@ -171,8 +171,8 @@ public class CimdApplicationManager(
 
     /// <summary>
     /// CIMD-клиент всегда публичный (симметричные секреты документ иметь не может) и получает
-    /// ровно те же права, что и обычный MCP-клиент, — кроме redirect_uri, которые берутся
-    /// из документа.
+    /// те же права, что и обычный MCP-клиент, плюс email (его безусловно просит ChatGPT);
+    /// redirect_uri берутся из документа.
     /// </summary>
     private OpenIddictApplicationDescriptor BuildDescriptor(CimdClientId clientId, CimdDocument document)
     {
@@ -190,6 +190,9 @@ public class CimdApplicationManager(
                 Permissions.GrantTypes.RefreshToken,
                 Permissions.ResponseTypes.Code,
                 Permissions.Prefixes.Scope + Scopes.OfflineAccess,
+                // Из данных аккаунта — только email. Phone и profile (ФИО, дата рождения, Telegram)
+                // сюда не добавлять: для MCP они не нужны (ADR012 §4).
+                Permissions.Prefixes.Scope + Scopes.Email,
             },
         };
 
