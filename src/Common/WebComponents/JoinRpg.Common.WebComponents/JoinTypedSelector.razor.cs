@@ -40,6 +40,9 @@ public partial class JoinTypedSelector<TKey, TItem> : IDisposable
     /// <summary>
     /// Имя поля формы. Без него — имя из <see cref="ValuesExpression"/> (с учётом формы, см. <see cref="InputNameScope"/>),
     /// а без обоих radio получают сгенерированное имя — чтобы группировались между собой.
+    /// В одиночном выборе radio с одним именем в одной форме (или вне форм) браузер объединяет в одну группу
+    /// даже у разных селекторов: если несколько селекторов привязаны к полям с одинаковым именем, задайте
+    /// каждому свой <c>Name</c>.
     /// </summary>
     [Parameter]
     public string? Name { get; set; }

@@ -2,14 +2,16 @@
 <h3>JoinEnumTypedSelectorDemo</h3>
 
 <p>Значения enum в выпадашке JoinTypedSelector: описание из <code>[Display(Description)]</code> — подстрочником.</p>
-<JoinEnumTypedSelector @bind-Value="selected" />
+@* Все выпадашки привязаны к одному полю вне формы: без своего Name их радиокнопки получили бы общее
+   имя «selected», и браузер объединил бы их в одну группу. *@
+<JoinEnumTypedSelector @bind-Value="selected" Name="demo-typed-basic" />
 <p>Выбрано: @selected</p>
 
 <h4>Width="30em"</h4>
-<JoinEnumTypedSelector @bind-Value="selected" Width="30em" />
+<JoinEnumTypedSelector @bind-Value="selected" Name="demo-typed-width" Width="30em" />
 
 <h4>Disabled="true"</h4>
-<JoinEnumTypedSelector @bind-Value="selected" Disabled="true" />
+<JoinEnumTypedSelector @bind-Value="selected" Name="demo-typed-disabled" Disabled="true" />
 
 @code {
     private DemoClaimStatus selected = DemoClaimStatus.Active;
