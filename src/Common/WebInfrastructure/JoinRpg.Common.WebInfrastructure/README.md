@@ -97,6 +97,10 @@ app.MapAuthEndpoints();
 }
 ```
 
+Пакет запрашивает scope `openid`, `profile` и `email`. Клиенту на id.joinrpg.ru (`/admin/oauthclients`) должны быть разрешены `profile` и `email`: без любого из них сервер отклонит запрос авторизации и войти не получится.
+
+Благодаря scope `email` в principal есть claims `email` и `email_verified` (строка `true` или `false`). Прежде чем искать пользователя по почте, проверяйте `email_verified`. Как и остальные данные из `user_info` (см. ниже), при сбое запроса этих claims может не быть.
+
 При логине всегда (best effort) дополнительно вызывается `{Issuer}connect/user_info` с access token, и все скалярные свойства ответа мёржатся как claims во внешний principal, передаваемый в `IJoinUserLoginHandler.HandleLoginAsync`. Сбой или таймаут (5 с) не прерывают логин — только warning в лог, principal остаётся исходным.
 
 Получить id пользователя из текущего `ClaimsPrincipal`: `user.GetJoinrpgUserId()`.
