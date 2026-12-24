@@ -142,6 +142,8 @@ public class ExternalLoginFlowService(
             return new ExternalLoginConfirmationResult.EmailMissing();
         }
 
+        LogIfEmailNotWellFormed(loginInfo.LoginProvider, email);
+
         var user = new JoinIdentityUser() { UserName = email };
         var result = await userManager.CreateAsync(user);
         if (result.Succeeded)
@@ -160,5 +162,24 @@ public class ExternalLoginFlowService(
         }
 
         return new ExternalLoginConfirmationResult.IdentityFailed(result);
+    }
+
+    /// <summary>
+    /// Аккаунт по внешнему логину создаётся с email от провайдера как есть (#4936).
+    /// Пишем предупреждение, если адрес не проходит <see cref="Email.IsWellFormed"/>, чтобы увидеть,
+    /// случается ли это на самом деле. Адрес целиком не логируем — только домен.
+    /// </summary>
+    private void LogIfEmailNotWellFormed(string loginProvider, string email)
+    {
+        if (Email.IsWellFormed(email))
+        {
+            return;
+        }
+
+        var at = email.LastIndexOf('@');
+        var emailDomain = at >= 0 ? email[(at + 1)..] : null;
+        logger.LogWarning(
+            "Внешний логин {loginProvider} вернул email, не проходящий строгую проверку (домен {emailDomain}, есть @: {emailHasAt}, пробелы по краям: {emailHasOuterWhitespace}). Создание аккаунта не блокируем.",
+            loginProvider, emailDomain, at >= 0, email.Length != email.Trim().Length);
     }
 }
