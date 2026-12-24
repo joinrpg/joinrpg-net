@@ -22,6 +22,41 @@ public class SwaggerTests(JoinApplicationFactory factory) : IClassFixture<JoinAp
     }
 
     /// <summary>
+    /// Теги без единой операции Swagger UI показывает пустыми разделами — так в документ
+    /// просачивались контроллеры внутреннего API сайта (<c>/webapi</c>).
+    /// </summary>
+    [Fact]
+    public async Task DocumentShouldContainOnlyExternalApi()
+    {
+        var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var paths = document.RootElement.GetProperty("paths").EnumerateObject().ToList();
+        paths.ShouldNotBeEmpty();
+        paths.ShouldAllBe(p => p.Name.StartsWith("/x-api/") || p.Name.StartsWith("/x-game-api/"));
+
+        var usedTags = paths
+            .SelectMany(p => p.Value.EnumerateObject())
+            .Where(operation => operation.Value.ValueKind == JsonValueKind.Object)
+            .SelectMany(operation => operation.Value.GetProperty("tags").EnumerateArray())
+            .Select(tag => tag.GetString())
+            .Distinct();
+        var declaredTags = document.RootElement
+            .GetProperty("tags")
+            .EnumerateArray()
+            .Select(tag => tag.GetProperty("name").GetString());
+        declaredTags.ShouldBe(usedTags, ignoreOrder: true);
+
+        // Схема только из внутреннего API (ExpensesController)
+        document.RootElement
+            .GetProperty("components")
+            .GetProperty("schemas")
+            .TryGetProperty("BudgetItemViewModel", out _)
+            .ShouldBeFalse();
+    }
+
+    /// <summary>
     /// Swagger UI не умеет <c>type: ["integer", "string"]</c> и считает такой параметр незаполненным.
     /// </summary>
     [Fact]

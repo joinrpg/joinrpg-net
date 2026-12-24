@@ -2,9 +2,6 @@ namespace JoinRpg.Portal.Infrastructure;
 
 internal static class ApiPathHelper
 {
-
-    public static bool IsExternalApiPath(this string path) => path.StartsWith("/x-api") || path.StartsWith("/x-game-api");
-
     /// <summary>Внешние API на JWT: x-api и x-game-api. Первый сегмент пути — ровно «x-api»/«x-game-api», не префикс.</summary>
     public static bool IsExternalApiPath(this PathString path)
     {

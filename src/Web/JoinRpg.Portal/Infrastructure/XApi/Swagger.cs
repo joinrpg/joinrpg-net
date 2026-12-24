@@ -17,6 +17,10 @@ internal static class Swagger
     {
         return services.AddOpenApi("v1", options =>
         {
+            // Отбираем до генерации, а не вырезаем пути из готового документа: иначе в нём остаются
+            // теги (пустые разделы в Swagger UI) и схемы внутреннего API сайта.
+            options.ShouldInclude = description => new PathString("/" + description.RelativePath).IsExternalApiPath();
+
             _ = options.AddDocumentTransformer((document, _, _) =>
             {
                 document.Info = new OpenApiInfo
@@ -28,7 +32,6 @@ internal static class Swagger
                 return Task.CompletedTask;
             })
             .AddDocumentTransformer(new JwtSecuritySchemeTransformer())
-            .AddDocumentTransformer(new XGameApiPathFilter())
             .AddSchemaTransformer(new StrictNumberSchemaTransformer())
             .AddDocumentTransformer(new NullLastInOneOfTransformer());
         });
@@ -60,27 +63,6 @@ internal static class Swagger
             var schemeRef = new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, document);
             document.Security ??= [];
             document.Security.Add(new OpenApiSecurityRequirement { { schemeRef, [] } });
-
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class XGameApiPathFilter : IOpenApiDocumentTransformer
-    {
-        public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
-        {
-            if (document.Paths is null)
-            {
-                return Task.CompletedTask;
-            }
-
-            foreach (var item in document.Paths.ToList())
-            {
-                if (!item.Key.ToLower().IsExternalApiPath())
-                {
-                    _ = document.Paths.Remove(item.Key);
-                }
-            }
 
             return Task.CompletedTask;
         }
