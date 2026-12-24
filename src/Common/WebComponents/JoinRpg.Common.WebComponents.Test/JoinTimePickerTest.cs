@@ -125,6 +125,43 @@ public class JoinTimePickerTest
         cut.Find("input").GetAttribute("value").ShouldBe("10:30:15");
     }
 
+    /// <summary>
+    /// Поле, в котором браузер показывает секунды (шаг не кратен минуте), получает модификатор ширины
+    /// <c>--seconds</c>: в ширину для HH:mm значение HH:mm:ss не помещается (#6681). Шаг, кратный минуте, —
+    /// обычная ширина.
+    /// </summary>
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData("30", true)]
+    [InlineData("90", true)]
+    [InlineData("60", false)]
+    [InlineData("300", false)]
+    [InlineData(null, false)]
+    public void Step_SetsSecondsWidthModifier(string? step, bool expectSeconds)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTimePicker>(p =>
+        {
+            p.Add(x => x.Value, new TimeOnly(10, 0));
+            if (step is not null)
+            {
+                p.AddUnmatched("step", step);
+            }
+        });
+
+        cut.Find("input").ClassList.Contains("join-time-picker--seconds").ShouldBe(expectSeconds);
+    }
+
+    /// <summary>Значение с секундами браузер показывает и без step — поле тоже шире.</summary>
+    [Fact]
+    public void ValueWithSeconds_WithoutStep_SetsSecondsWidthModifier()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<JoinTimePicker>(p => p.Add(x => x.Value, new TimeOnly(10, 30, 15)));
+
+        cut.Find("input").ClassList.ShouldContain("join-time-picker--seconds");
+    }
+
     /// <summary>Явный id используется подписью строки формы.</summary>
     [Fact]
     public void ExplicitId_IsUsedByFormRowLabel()
