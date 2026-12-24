@@ -73,6 +73,8 @@
             errorMessage = null;
             await ProjectFieldOperationsClient.Delete(Item.Id);
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -83,10 +85,6 @@
         {
             Logger.LogError(ex, "Ошибка при удалении поля {FieldId}", Item.Id);
             errorMessage = "Не удалось удалить поле";
-        }
-        finally
-        {
-            args.ExitProgressState = true;
         }
     }
 }

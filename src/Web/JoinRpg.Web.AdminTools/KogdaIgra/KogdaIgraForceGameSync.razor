@@ -32,15 +32,8 @@
         result = null;
     }
 
-    private async Task OnForceResyncClicked(ButtonClickEventArgs args)
+    private async Task OnForceResyncClicked()
     {
-        try
-        {
-            result = await Client.ForceResyncGames(selectedIds);
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
+        result = await Client.ForceResyncGames(selectedIds);
     }
 }

@@ -209,17 +209,9 @@
         updated = true;
     }
 
-    private async Task RegenerateSecretAsync(ButtonClickEventArgs args)
+    private async Task RegenerateSecretAsync()
     {
-        try
-        {
-            regeneratedSecret = await OAuthClientService.RegenerateSecretAsync(ClientId);
-        }
-        finally
-        {
-            // Кнопка остаётся на странице рядом с новым секретом — без этого она навсегда застряла бы в прогрессе
-            args.ExitProgressState = true;
-        }
+        regeneratedSecret = await OAuthClientService.RegenerateSecretAsync(ClientId);
     }
 
     // Presentation-only mirror of OAuthClientType: JoinRpg.IdPortal.OAuthServer stays

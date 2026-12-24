@@ -63,6 +63,8 @@
             {
                 await BindClient.UpdateProjectKogdaIgraBindings(new KogdaIgraBindViewModel(Model.ProjectId, result.KogdaIgraIds, result.DisableKogdaIgraMapping));
                 NavigationManager.Refresh(forceReload: true);
+                // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+                args.ExitProgressState = false;
             }
         }
         catch (ServerProblemException ex)
@@ -73,10 +75,6 @@
         {
             logger.LogError(ex, "Ошибка при привязке проекта {ProjectId} к КогдаИгре", Model.ProjectId);
             bindError = "Не удалось сохранить привязку к КогдаИгре";
-        }
-        finally
-        {
-            args.ExitProgressState = true;
         }
     }
 

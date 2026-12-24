@@ -49,21 +49,13 @@
     [Parameter]
     public EventCallback<EditSubscribeViewModel> OnSave { get; set; }
 
-    private async Task PeformSave(ButtonClickEventArgs args)
+    private async Task PeformSave()
     {
-        try
+        if (SelectedGroup is null )
         {
-            if (SelectedGroup is null)
-            {
-                return;
-            }
-            Model.GroupId = SelectedGroup.CharacterGroupId;
-            await OnSave.InvokeAsync(Model);
+            return;
         }
-        finally
-        {
-            // Форма остаётся на месте, если группа не выбрана или сервер отказал, — кнопку надо вывести из прогресса
-            args.ExitProgressState = true;
-        }
+        Model.GroupId = SelectedGroup.CharacterGroupId;
+        await OnSave.InvokeAsync(Model);
     }
 }

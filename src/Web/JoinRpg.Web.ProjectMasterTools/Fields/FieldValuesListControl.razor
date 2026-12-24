@@ -156,6 +156,8 @@
             errorMessage = null;
             await ProjectFieldOperationsClient.SortVariantsByLabel(FieldId);
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -167,10 +169,6 @@
             Logger.LogError(ex, "Ошибка при сортировке значений поля {FieldId} по алфавиту", FieldId);
             errorMessage = "Не удалось отсортировать значения";
         }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
     }
 
     private async Task SortByStartTimeAsync(ButtonClickEventArgs args)
@@ -180,6 +178,8 @@
             errorMessage = null;
             await ProjectFieldOperationsClient.SortTimeSlotsByStartTime(FieldId);
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -191,10 +191,6 @@
             Logger.LogError(ex, "Ошибка при сортировке таймслотов поля {FieldId} по времени начала", FieldId);
             errorMessage = "Не удалось отсортировать значения";
         }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
     }
 
     private async Task DeleteUnusedAsync(ButtonClickEventArgs args)
@@ -204,6 +200,8 @@
             errorMessage = null;
             await ProjectFieldOperationsClient.DeleteUnusedVariants(FieldId);
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -215,10 +213,6 @@
             Logger.LogError(ex, "Ошибка при удалении неиспользованных значений поля {FieldId}", FieldId);
             errorMessage = "Не удалось удалить неиспользованные значения";
         }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
     }
 
     private async Task DeleteAsync(FieldVariantListItemViewModel item, ButtonClickEventArgs args)
@@ -228,6 +222,8 @@
             errorMessage = null;
             await ProjectFieldOperationsClient.DeleteVariant(item.VariantId);
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -238,10 +234,6 @@
         {
             Logger.LogError(ex, "Ошибка при удалении значения {VariantId}", item.VariantId);
             errorMessage = "Не удалось удалить значение";
-        }
-        finally
-        {
-            args.ExitProgressState = true;
         }
     }
 }

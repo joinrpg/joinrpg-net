@@ -18,7 +18,7 @@
                                autocomplete="off" />
                 @if (Multiple && !ReadOnly && index < currentValues.Count)
                 {
-                    <JoinButton Preset="ButtonPreset.Delete" Label="" Title="Удалить ссылку" Size="SizeStyleEnum.Small" OnClick="@(() => OnRemoveRowAsync(index))" AutoProgress="false" />
+                    <JoinButton Preset="ButtonPreset.Delete" Label="" Title="Удалить ссылку" Size="SizeStyleEnum.Small" OnClick="@(() => OnRemoveRowAsync(index))" />
                 }
             </div>
             var state = StateFor(RowsToRender[index]);

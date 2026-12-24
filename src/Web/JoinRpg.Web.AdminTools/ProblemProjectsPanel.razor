@@ -114,7 +114,7 @@
                         <JoinButton Label="Закрыть…"
                                     Variation="VariationStyleEnum.Danger"
                                     Size="SizeStyleEnum.ExtraSmall"
-                                    OnClick="args => CloseProjectAsync(args, project)" />
+                                    OnClick="() => CloseProjectAsync(project)" />
                     </td>
                 </tr>
             </ItemTemplate>
@@ -123,22 +123,13 @@
             </EmptyContent>
         </JoinItemsTable>;
 
-    private async Task CloseProjectAsync(ButtonClickEventArgs args, ProblemProjectViewModel project)
+    private async Task CloseProjectAsync(ProblemProjectViewModel project)
     {
-        try
+        errorMessage = null;
+        projectToClose = project;
+        if (await closeDialog.ShowBoolModalAsync())
         {
-            errorMessage = null;
-            projectToClose = project;
-            if (await closeDialog.ShowBoolModalAsync())
-            {
-                await DoCloseAsync(project);
-            }
-        }
-        finally
-        {
-            // Без этого кнопка осталась бы в прогрессе: после отмены, после ошибки, а строки таблицы
-            // переиспользуются по позиции — и у следующего проекта после успешного закрытия
-            args.ExitProgressState = true;
+            await DoCloseAsync(project);
         }
     }
 

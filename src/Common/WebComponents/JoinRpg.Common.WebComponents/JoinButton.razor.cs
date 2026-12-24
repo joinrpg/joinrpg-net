@@ -123,8 +123,11 @@ public partial class JoinButton : IDisposable
     public bool InProgress { get; set; }
 
     /// <summary>
-    /// По нажатию переходить в состояние прогресса до завершения <see cref="OnClick"/>; выход — через
-    /// <see cref="ButtonClickEventArgs.ExitProgressState"/>.
+    /// По нажатию переходить в состояние прогресса на время <see cref="OnClick"/>. Когда обработчик завершился
+    /// (успешно или с исключением) или подтверждение отменили, прогресс снимается сам. Оставить прогресс — например,
+    /// когда обработчик уходит со страницы, — <see cref="ButtonClickEventArgs.ExitProgressState"/> = <c>false</c>.
+    /// Кнопка <see cref="Submit"/> по умолчанию прогресс после <see cref="OnClick"/> не снимает: его снимает
+    /// валидация формы или переход на другую страницу.
     /// </summary>
     [Parameter]
     public bool AutoProgress { get; set; } = true; // true — для обратной совместимости
@@ -146,7 +149,10 @@ public partial class JoinButton : IDisposable
     public const JoinIconType DefaultProgressIcon = JoinIconType.Progress;
 
     /// <summary>
-    /// Нажатие на кнопку. Через <see cref="ButtonClickEventArgs"/> обработчик снимает прогресс или делает кнопку неактивной.
+    /// Нажатие на кнопку. Пока обработчик выполняется, кнопка в прогрессе (<see cref="AutoProgress"/>); после
+    /// завершения прогресс снимается сам. Через <see cref="ButtonClickEventArgs"/> обработчик может оставить прогресс
+    /// (<see cref="ButtonClickEventArgs.ExitProgressState"/> = <c>false</c> — например, перед переходом на другую
+    /// страницу) или сделать кнопку неактивной. Исключение обработчика пробрасывается дальше, прогресс при этом снимается.
     /// Требует интерактивного рендера; вместе с <see cref="Href"/> не задаётся.
     /// </summary>
     [Parameter]
@@ -176,6 +182,8 @@ public partial class JoinButton : IDisposable
 
     /// <summary>Кнопка отправила форму и ждёт результата её валидации.</summary>
     private bool _awaitingSubmitValidation;
+
+    private bool _disposed;
 
 #pragma warning disable CS0618 // Устаревшие синонимы параметров учитываются, пока живы
     private string? ActualHref => Href ?? Link;
@@ -265,21 +273,60 @@ public partial class JoinButton : IDisposable
         }
 
         var args = new ButtonClickEventArgs { MouseEvent = e };
-        if (confirmed)
+        var failed = true;
+        try
         {
-            await OnClick.InvokeAsync(args);
+            if (confirmed)
+            {
+                await OnClick.InvokeAsync(args);
+            }
+            failed = false;
         }
+        finally
+        {
+            if (ShouldExitProgress(args, confirmed, failed))
+            {
+                _inProgress = false;
+                _awaitingSubmitValidation = false;
+            }
 
-        if (args.ExitProgressState is true || AutoProgress && !confirmed)
-        {
-            _inProgress = false;
-            _awaitingSubmitValidation = false;
-        }
+            if (!failed && args.EnterDisabledState)
+            {
+                DisabledByClick = true;
+            }
 
-        if (args.EnterDisabledState)
-        {
-            DisabledByClick = true;
+            // После исключения Blazor сам кнопку не перерисует. Удалённую кнопку перерисовывать незачем.
+            if (failed && !_disposed)
+            {
+                StateHasChanged();
+            }
         }
+    }
+
+    /// <summary>Снимать ли после нажатия прогресс (см. <see cref="ButtonClickEventArgs.ExitProgressState"/>).</summary>
+    private bool ShouldExitProgress(ButtonClickEventArgs args, bool confirmed, bool failed)
+    {
+        if (args.ExitProgressState is true)
+        {
+            return true;
+        }
+        if (!AutoProgress)
+        {
+            // Прогрессом управляет родитель через InProgress.
+            return false;
+        }
+        if (!confirmed || failed)
+        {
+            // Действие не выполнено, страница остаётся: кнопку можно нажать снова.
+            return true;
+        }
+        if (args.ExitProgressState is false)
+        {
+            return false;
+        }
+        // По умолчанию прогресс снимается, кроме двух случаев: родитель сам держит кнопку в прогрессе (InProgress),
+        // и Submit — его прогресс снимает валидация формы или переход на другую страницу (#6536).
+        return !Submit && !InProgress;
     }
 
     /// <inheritdoc />
@@ -353,6 +400,7 @@ public partial class JoinButton : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _disposed = true;
         SubscribeTo(null);
         GC.SuppressFinalize(this);
     }

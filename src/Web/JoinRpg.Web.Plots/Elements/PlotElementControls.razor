@@ -86,6 +86,7 @@ else
         if (model is null)
         {
             NavigationManager.Refresh(forceReload: true);
+            args.ExitProgressState = false;
             return;
         }
         await ExecuteAndRefresh(args, () => plotClient.PublishVersion(model), "Не удалось опубликовать вводную");
@@ -97,6 +98,8 @@ else
         {
             await action();
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException exception)
         {

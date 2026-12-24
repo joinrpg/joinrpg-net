@@ -140,7 +140,7 @@
         }
     }
 
-    private async Task HandleCancel()
+    private async Task HandleCancel(ButtonClickEventArgs args)
     {
         if (OnCancel.HasDelegate)
         {
@@ -149,6 +149,8 @@
         else
         {
             NavigationManager.NavigateTo($"/{ProjectId.Value}/tools/roleslist");
+            // Кнопка остаётся в прогрессе до перехода на другую страницу
+            args.ExitProgressState = false;
         }
     }
 }

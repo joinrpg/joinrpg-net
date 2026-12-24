@@ -134,17 +134,10 @@
 
     private async Task OpenChangeEmailDialogAsync(ButtonClickEventArgs args)
     {
-        try
+        var result = await changeEmailDialog.ShowModalAsync();
+        if (result is not null)
         {
-            var result = await changeEmailDialog.ShowModalAsync();
-            if (result is not null)
-            {
-                await RunAsync(() => UserAdminClient.ChangeEmail(UserId, result.NewEmail), "Не удалось изменить email");
-            }
-        }
-        finally
-        {
-            args.ExitProgressState = true;
+            await RunAsync(() => UserAdminClient.ChangeEmail(UserId, result.NewEmail), "Не удалось изменить email", args);
         }
     }
 
@@ -159,18 +152,11 @@
 
     private async Task OpenBirthDateDialogAsync(ButtonClickEventArgs args)
     {
-        try
+        birthDateModel.Value = panel!.BirthDate;
+        var result = await birthDateDialog.ShowModalAsync();
+        if (result is not null)
         {
-            birthDateModel.Value = panel!.BirthDate;
-            var result = await birthDateDialog.ShowModalAsync();
-            if (result is not null)
-            {
-                await RunAsync(() => UserAdminClient.SetBirthDate(UserId, result.Value), "Не удалось изменить дату рождения");
-            }
-        }
-        finally
-        {
-            args.ExitProgressState = true;
+            await RunAsync(() => UserAdminClient.SetBirthDate(UserId, result.Value), "Не удалось изменить дату рождения", args);
         }
     }
 
@@ -178,35 +164,27 @@
         => RunAsync(() => UserAdminClient.SetBirthDate(UserId, null), "Не удалось очистить дату рождения", args);
 
     /// <summary>
-    /// Действие меняет данные на всей странице пользователя, поэтому после успеха перезагружаем её целиком.
+    /// Действие меняет данные на всей странице пользователя, поэтому после успеха перезагружаем её целиком,
+    /// а кнопка остаётся в прогрессе до перезагрузки. При ошибке прогресс снимается сам.
     /// </summary>
-    private async Task RunAsync(Func<Task> action, string failureText, ButtonClickEventArgs? args = null)
+    private async Task RunAsync(Func<Task> action, string failureText, ButtonClickEventArgs args)
     {
         actionError = null;
         try
         {
             await action();
             NavigationManager.Refresh(forceReload: true);
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
             // Например, нет прав или сессия истекла — причину показываем как есть
             actionError = $"{failureText}: {ex.Message}";
-            ExitProgress(args);
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Ошибка действия администратора над пользователем {UserId}", UserId.Value);
             actionError = failureText;
-            ExitProgress(args);
-        }
-    }
-
-    private static void ExitProgress(ButtonClickEventArgs? args)
-    {
-        if (args is not null)
-        {
-            args.ExitProgressState = true;
         }
     }
 

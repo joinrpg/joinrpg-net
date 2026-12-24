@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -138,6 +139,153 @@ public class JoinButtonBehaviorTest
         work.SetResult();
         await click;
         cut.Find("button").TextContent.ShouldNotContain("Сохраняем");
+    }
+
+    private static IRenderedComponent<JoinButton> RenderLongButton(BunitContext ctx, Func<ButtonClickEventArgs, Task> onClick)
+        => ctx.Render<JoinButton>(p => p
+            .Add(x => x.Label, "Сохранить")
+            .Add(x => x.ProgressLabel, "Сохраняем")
+            .Add(x => x.OnClick, onClick));
+
+    [Fact]
+    public async Task SuccessfulOnClick_ExitsProgress_WithoutExplicitFlag()
+    {
+        using var ctx = CreateContext();
+        var work = new TaskCompletionSource();
+        var cut = RenderLongButton(ctx, _ => work.Task);
+
+        var click = cut.Find("button").ClickAsync(new MouseEventArgs());
+        cut.Find("button").TextContent.ShouldContain("Сохраняем");
+
+        work.SetResult();
+        await click;
+
+        cut.Find("button").TextContent.ShouldNotContain("Сохраняем");
+    }
+
+    [Fact]
+    public async Task SuccessfulOnClick_CanBeClickedAgain()
+    {
+        using var ctx = CreateContext();
+        var clicks = 0;
+        var cut = ctx.Render<JoinButton>(p => p
+            .Add(x => x.Label, "Добавить")
+            .Add(x => x.OnClick, () => clicks++));
+
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+
+        clicks.ShouldBe(2);
+    }
+
+    /// <summary>Обработчик уходит со страницы: до перехода кнопку нельзя нажать второй раз.</summary>
+    [Fact]
+    public async Task ExitProgressStateFalse_KeepsProgress()
+    {
+        using var ctx = CreateContext();
+        var clicks = 0;
+        var cut = RenderLongButton(ctx, args =>
+        {
+            clicks++;
+            args.ExitProgressState = false;
+            return Task.CompletedTask;
+        });
+
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        cut.Find("button").TextContent.ShouldContain("Сохраняем");
+
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        clicks.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ThrowingOnClick_ExitsProgress_AndRethrows()
+    {
+        using var ctx = CreateContext();
+        var cut = RenderLongButton(ctx, args =>
+        {
+            // Даже просьба держать прогресс не оставляет кнопку занятой после ошибки.
+            args.ExitProgressState = false;
+            throw new InvalidOperationException("Сбой");
+        });
+
+        var exception = await Should.ThrowAsync<InvalidOperationException>(() => cut.Find("button").ClickAsync(new MouseEventArgs()));
+
+        exception.Message.ShouldBe("Сбой");
+        cut.Find("button").TextContent.ShouldNotContain("Сохраняем");
+    }
+
+    /// <summary>Прогрессом, который держит родитель через <see cref="JoinButton.InProgress"/>, управляет родитель.</summary>
+    [Fact]
+    public async Task ParentHoldsInProgress_OnClickDoesNotExitIt()
+    {
+        using var ctx = CreateContext();
+        var work = new TaskCompletionSource();
+        var cut = RenderLongButton(ctx, _ => work.Task);
+
+        var click = cut.Find("button").ClickAsync(new MouseEventArgs());
+        cut.Render(p => p.Add(x => x.InProgress, true));
+        work.SetResult();
+        await click;
+
+        cut.Find("button").TextContent.ShouldContain("Сохраняем");
+    }
+
+    /// <summary>Родитель кнопки, который может убрать её, пока выполняется её обработчик.</summary>
+    private sealed class RemovableHost : ComponentBase
+    {
+        [Parameter] public bool Show { get; set; } = true;
+        [Parameter] public Func<ButtonClickEventArgs, Task> OnClick { get; set; } = null!;
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            if (Show)
+            {
+                builder.OpenComponent<JoinButton>(0);
+                builder.AddComponentParameter(1, nameof(JoinButton.Label), "Удалить");
+                builder.AddComponentParameter(2, nameof(JoinButton.OnClick), EventCallback.Factory.Create(this, OnClick));
+                builder.CloseComponent();
+            }
+        }
+    }
+
+    [Fact]
+    public async Task ButtonRemovedDuringOnClick_DoesNotFail()
+    {
+        using var ctx = CreateContext();
+        var work = new TaskCompletionSource();
+        var cut = ctx.Render<RemovableHost>(p => p.Add(x => x.OnClick, _ => work.Task));
+
+        var click = cut.Find("button").ClickAsync(new MouseEventArgs());
+        cut.Render(p => p.Add(x => x.Show, false));
+        work.SetResult();
+        await click;
+
+        cut.FindAll("button").ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Ошибку обработчика удалённой кнопки рендерер не показывает. Важно, что кнопка не пытается
+    /// перерисоваться после удаления и не падает сама.
+    /// </summary>
+    [Fact]
+    public async Task ButtonRemovedDuringThrowingOnClick_DoesNotFail()
+    {
+        using var ctx = CreateContext();
+        var work = new TaskCompletionSource();
+        var cut = ctx.Render<RemovableHost>(p => p.Add(x => x.OnClick, async _ =>
+        {
+            await work.Task;
+            throw new InvalidOperationException("Сбой");
+        }));
+
+        var click = cut.Find("button").ClickAsync(new MouseEventArgs());
+        cut.Render(p => p.Add(x => x.Show, false));
+        work.SetResult();
+
+        await click;
+
+        cut.FindAll("button").ShouldBeEmpty();
     }
 
     [Fact]

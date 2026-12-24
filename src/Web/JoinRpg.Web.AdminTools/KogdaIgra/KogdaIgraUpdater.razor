@@ -90,46 +90,28 @@
         StateHasChanged();
     }
 
-    private async Task OnSyncClicked(ButtonClickEventArgs args)
+    private async Task OnSyncClicked()
     {
-        try {
-            NotUpdated = null;
-            resyncResult = await Client.ResyncKograIgra();
-            model = resyncResult.SyncStatus;
-            NotUpdated = await Client.GetKogdaIgraNotUpdated();
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
+        NotUpdated = null;
+        resyncResult = await Client.ResyncKograIgra();
+        model = resyncResult.SyncStatus;
+        NotUpdated = await Client.GetKogdaIgraNotUpdated();
     }
 
-    private async Task OnScheduleAllClicked(ButtonClickEventArgs args)
+    private async Task OnScheduleAllClicked()
     {
-        try {
-            NotUpdated = null;
-            resyncResult = await Client.ScheduleUpdateAllGames();
-            model = resyncResult.SyncStatus;
-            NotUpdated = await Client.GetKogdaIgraNotUpdated();
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
+        NotUpdated = null;
+        resyncResult = await Client.ScheduleUpdateAllGames();
+        model = resyncResult.SyncStatus;
+        NotUpdated = await Client.GetKogdaIgraNotUpdated();
     }
 
-    private async Task OnRunJobClicked(ButtonClickEventArgs args)
+    private async Task OnRunJobClicked()
     {
-        try {
-            NotUpdated = null;
-            resyncResult = await Client.RunSyncJob();
-            model = resyncResult.SyncStatus;
-            NotUpdated = await Client.GetKogdaIgraNotUpdated();
-        }
-        finally
-        {
-            args.ExitProgressState = true;
-        }
+        NotUpdated = null;
+        resyncResult = await Client.RunSyncJob();
+        model = resyncResult.SyncStatus;
+        NotUpdated = await Client.GetKogdaIgraNotUpdated();
     }
 
 }

@@ -125,6 +125,8 @@
                 result.SlotMinutes!.Value,
                 result.BreakMinutes!.Value));
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -135,10 +137,6 @@
         {
             Logger.LogError(ex, "Ошибка при массовом добавлении таймслотов");
             errorMessage = "Не удалось добавить значения";
-        }
-        finally
-        {
-            args.ExitProgressState = true;
         }
     }
 }

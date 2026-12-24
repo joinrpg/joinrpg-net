@@ -39,6 +39,8 @@
             }
             await ProjectFieldOperationsClient.CreateVariants(new FieldValuesMassAddRequest(FieldId, result.ValuesToAdd));
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException ex)
         {
@@ -49,10 +51,6 @@
         {
             Logger.LogError(ex, "Ошибка при добавлении нескольких значений поля");
             errorMessage = "Не удалось добавить значения";
-        }
-        finally
-        {
-            args.ExitProgressState = true;
         }
     }
 }

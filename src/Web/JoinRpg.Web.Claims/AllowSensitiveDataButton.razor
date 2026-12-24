@@ -27,6 +27,8 @@
         {
             await ClaimClient.AllowSensitiveData(ProjectId);
             NavigationManager.Refresh(forceReload: true);
+            // Кнопка остаётся в прогрессе до перезагрузки — без повторного нажатия
+            args.ExitProgressState = false;
         }
         catch (ServerProblemException exception)
         {

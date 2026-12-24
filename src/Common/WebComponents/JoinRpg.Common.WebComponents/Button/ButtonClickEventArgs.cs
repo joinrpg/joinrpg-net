@@ -8,8 +8,16 @@ namespace JoinRpg.Common.WebComponents;
 public class ButtonClickEventArgs : EventArgs
 {
     /// <summary>
-    /// <c>true</c> — после обработчика выйти из состояния прогресса, в которое кнопка перешла по нажатию
-    /// (<see cref="JoinButton.AutoProgress"/>). Иначе кнопка остаётся в прогрессе — например, до перехода на другую страницу.
+    /// Что делать с прогрессом, в который кнопка перешла по нажатию (<see cref="JoinButton.AutoProgress"/>), когда
+    /// обработчик завершился.
+    /// <list type="bullet">
+    /// <item><c>null</c> (по умолчанию) — снять прогресс, если кнопка ещё на странице. Исключение: кнопка
+    /// <see cref="JoinButton.Submit"/> (её прогресс снимает валидация формы) и кнопка, которую родитель держит
+    /// в прогрессе через <see cref="JoinButton.InProgress"/>.</item>
+    /// <item><c>true</c> — снять прогресс в любом случае, в том числе у кнопки без <see cref="JoinButton.AutoProgress"/>.</item>
+    /// <item><c>false</c> — оставить кнопку в прогрессе: обработчик уходит со страницы или перезагружает её,
+    /// и повторное нажатие до перехода не нужно. Если обработчик выбросил исключение, прогресс всё равно снимается.</item>
+    /// </list>
     /// </summary>
     public bool? ExitProgressState { get; set; }
 

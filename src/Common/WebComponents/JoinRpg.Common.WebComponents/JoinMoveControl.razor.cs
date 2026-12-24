@@ -122,17 +122,9 @@ public partial class JoinMoveControl<TItem> where TItem : class, IMoveableListIt
         selectorItems = [.. Items.Where(i => i.Id != selfId)];
     }
 
-    private async Task MoveUpAsync(ButtonClickEventArgs args)
-    {
-        try { await ExecuteMoveAsync(targetIfUp?.Id); }
-        finally { args.ExitProgressState = true; }
-    }
+    private Task MoveUpAsync(ButtonClickEventArgs args) => ExecuteMoveAsync(targetIfUp?.Id, args);
 
-    private async Task MoveDownAsync(ButtonClickEventArgs args)
-    {
-        try { await ExecuteMoveAsync(targetIfDown?.Id); }
-        finally { args.ExitProgressState = true; }
-    }
+    private Task MoveDownAsync(ButtonClickEventArgs args) => ExecuteMoveAsync(targetIfDown?.Id, args);
 
     private async Task OpenSortDialogAsync(ButtonClickEventArgs args)
     {
@@ -146,14 +138,13 @@ public partial class JoinMoveControl<TItem> where TItem : class, IMoveableListIt
             _sortDialogOpen = false;
             if (result == nameof(ButtonPreset.Sort))
             {
-                await ExecuteMoveAsync(_selectedTarget);
+                await ExecuteMoveAsync(_selectedTarget, args);
             }
         }
         finally
         {
             _sortDialogOpen = false;
             _sortDialogRendered = null;
-            args.ExitProgressState = true;
         }
     }
 
@@ -181,7 +172,11 @@ public partial class JoinMoveControl<TItem> where TItem : class, IMoveableListIt
         StateHasChanged();
     }
 
-    private async Task ExecuteMoveAsync(string? moveAfterIdStr)
+    /// <summary>
+    /// Переместить элемент. С <see cref="AutoRefresh"/> после успеха страница перезагружается, и кнопка
+    /// остаётся в прогрессе до перезагрузки; иначе прогресс снимается сам.
+    /// </summary>
+    private async Task ExecuteMoveAsync(string? moveAfterIdStr, ButtonClickEventArgs args)
     {
         string[] newOrder;
         try
@@ -209,6 +204,7 @@ public partial class JoinMoveControl<TItem> where TItem : class, IMoveableListIt
         if (AutoRefresh)
         {
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+            args.ExitProgressState = false;
         }
     }
 
