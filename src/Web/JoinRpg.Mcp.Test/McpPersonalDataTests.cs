@@ -1,0 +1,230 @@
+using System.Reflection;
+using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using JoinRpg.DomainTypes;
+using JoinRpg.WebPortal.Managers.Characters;
+using JoinRpg.XGameApi.Contract;
+using Microsoft.AspNetCore.Http;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+
+namespace JoinRpg.Mcp.Test;
+
+/// <summary>
+/// LLM-клиенты не должны получать персональные данные игроков (#6664).
+/// </summary>
+public class McpPersonalDataTests
+{
+    private static readonly Type[] TypesWithPersonalData =
+        [typeof(CharacterInfo), typeof(CharacterPlayerInfo), typeof(PlayerInfo), typeof(PlayerContacts)];
+
+    /// <summary>
+    /// Полный состав ответа get_characters. Если тест упал из-за нового поля — убедись, что это
+    /// не персональные данные игрока, и только потом дописывай его сюда.
+    /// </summary>
+    [Fact]
+    public void GetCharacters_ReturnsOnlyAllowedFields()
+    {
+        var method = typeof(CharacterMcpTools).GetMethod(nameof(CharacterMcpTools.GetCharacters)).ShouldNotBeNull();
+
+        Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
+            [
+                "characterId",
+                "updatedAt",
+                "isActive",
+                "inGame",
+                "busyStatus",
+                "groups",
+                "groups.characterGroupId",
+                "groups.characterGroupName",
+                "allGroups",
+                "allGroups.characterGroupId",
+                "allGroups.characterGroupName",
+                "fields",
+                "fields.projectFieldId",
+                "fields.value",
+                "fields.displayString",
+                "characterName",
+                "characterDescription",
+                "playerInfo",
+                "playerInfo.playerUserId",
+                "playerInfo.playerDisplayName",
+                "playerInfo.paidInFull",
+            ],
+            ignoreOrder: true,
+            "Состав ответа get_characters изменился: проверь, что это не персональные данные игрока, см. #6664");
+    }
+
+    /// <summary>
+    /// Эти инструменты отдают контракты x-game-api напрямую, поэтому их состав тоже закреплён.
+    /// </summary>
+    [Theory]
+    [InlineData(nameof(CharacterMcpTools.ListCharacters), "characterId", "characterName", "isActive")]
+    [InlineData(nameof(CharacterMcpTools.SearchCharacters), "characterId", "characterName", "isPerfectMatch")]
+    public void CharacterLists_ReturnOnlyAllowedFields(string methodName, params string[] allowedFields)
+    {
+        var method = typeof(CharacterMcpTools).GetMethod(methodName).ShouldNotBeNull();
+
+        Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
+            allowedFields,
+            ignoreOrder: true,
+            $"Состав ответа {methodName} изменился: проверь, что это не персональные данные игрока, см. #6664");
+    }
+
+    public static TheoryData<string, string> AllTools()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var method in ToolMethods())
+        {
+            data.Add(method.DeclaringType!.Name, method.Name);
+        }
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(AllTools))]
+    public void Tool_DoesNotReturnTypesWithPersonalData(string typeName, string methodName)
+    {
+        var method = ToolMethods().Single(m => m.DeclaringType!.Name == typeName && m.Name == methodName);
+
+        Walk(ResultType(method))
+            .Where(node => TypesWithPersonalData.Contains(node.OwnerType) || TypesWithPersonalData.Contains(node.Type))
+            .Select(node => node.Path)
+            .ShouldBeEmpty($"{typeName}.{methodName} отдаёт LLM-клиенту персональные данные игрока, см. #6664");
+    }
+
+    [Fact]
+    public async Task GetCharacters_DropsContactsAndFullName()
+    {
+        var tools = new CharacterMcpTools(
+            new FakeCharacterApiViewService(CreateCharacter()), new FakeSearchApiViewService(), CreateAuthContext("1"));
+
+        var result = await tools.GetCharacters(1, [10]);
+
+        var character = result.ShouldHaveSingleItem();
+        character.CharacterId.ShouldBe(10);
+        character.CharacterName.ShouldBe("Character");
+        character.CharacterDescription.ShouldBe("Description");
+        character.BusyStatus.ShouldBe(CharacterBusyStatus.HasPlayer);
+        character.IsActive.ShouldBeTrue();
+        character.InGame.ShouldBeTrue();
+        character.UpdatedAt.ShouldBe(new DateTime(2026, 1, 2));
+        character.Groups.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(20);
+        character.AllGroups.Select(g => g.CharacterGroupId).ShouldBe([20, 21]);
+        character.Fields.ShouldHaveSingleItem().Value.ShouldBe("FieldValue");
+        var player = character.PlayerInfo.ShouldNotBeNull();
+        player.PlayerUserId.ShouldBe(30);
+        player.PlayerDisplayName.ShouldBe("Nick");
+        player.PaidInFull.ShouldBeTrue();
+
+        var json = JsonSerializer.Serialize(result, McpJsonUtilities.DefaultOptions);
+        foreach (var secret in new[]
+            { "SecretSurName", "SecretBornName", "SecretFatherName", "secret@example.com", "SecretPhone", "SecretVk", "SecretTelegram", "987654321" })
+        {
+            json.ShouldNotContain(secret);
+        }
+    }
+
+    [Fact]
+    public async Task GetCharacters_NoPlayer_ReturnsNullPlayerInfo()
+    {
+        var source = CreateCharacter();
+        source.PlayerInfo = null;
+        var tools = new CharacterMcpTools(
+            new FakeCharacterApiViewService(source), new FakeSearchApiViewService(), CreateAuthContext("1"));
+
+        var result = await tools.GetCharacters(1, [10]);
+
+        result.ShouldHaveSingleItem().PlayerInfo.ShouldBeNull();
+    }
+
+    private static IEnumerable<MethodInfo> ToolMethods() =>
+        typeof(CharacterMcpTools).Assembly.GetTypes()
+            .SelectMany(type => type.GetMethods(
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(method => method.GetCustomAttribute<McpServerToolAttribute>() is not null);
+
+    private static Type ResultType(MethodInfo method) =>
+        method.ReturnType is { IsGenericType: true } type
+        && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>))
+            ? type.GetGenericArguments()[0]
+            : method.ReturnType;
+
+    private sealed record Node(string Path, Type OwnerType, Type Type);
+
+    /// <summary>
+    /// Все поля результата так, как их видит сериализатор MCP. Элементы коллекций своего уровня в пути не дают.
+    /// </summary>
+    private static IEnumerable<Node> Walk(Type type, string prefix = "")
+    {
+        var typeInfo = McpJsonUtilities.DefaultOptions.GetTypeInfo(type);
+
+        if (typeInfo.Kind is JsonTypeInfoKind.Enumerable or JsonTypeInfoKind.Dictionary)
+        {
+            return Walk(typeInfo.ElementType.ShouldNotBeNull(), prefix);
+        }
+
+        return typeInfo.Kind is JsonTypeInfoKind.Object
+            ? typeInfo.Properties.SelectMany(property => (IEnumerable<Node>)[
+                new Node(prefix + property.Name, type, property.PropertyType),
+                .. Walk(property.PropertyType, prefix + property.Name + ".")])
+            : [];
+    }
+
+    private static CharacterInfo CreateCharacter() => new()
+    {
+        CharacterId = 10,
+        CharacterName = "Character",
+        CharacterDescription = "Description",
+        BusyStatus = CharacterBusyStatus.HasPlayer,
+        IsActive = true,
+        InGame = true,
+        UpdatedAt = new DateTime(2026, 1, 2),
+        Groups = [new GroupHeader { CharacterGroupId = 20, CharacterGroupName = "Group" }],
+        AllGroups =
+        [
+            new GroupHeader { CharacterGroupId = 20, CharacterGroupName = "Group" },
+            new GroupHeader { CharacterGroupId = 21, CharacterGroupName = "Parent" },
+        ],
+        Fields = [new FieldValue { ProjectFieldId = 40, Value = "FieldValue", DisplayString = "FieldValue" }],
+        PlayerInfo = new CharacterPlayerInfo(
+            30, PaidInFull: true, "Nick", "SecretSurName", "SecretBornName", "SecretFatherName",
+            new PlayerContacts("secret@example.com", "SecretPhone", "SecretVk", "SecretTelegram", 987654321)),
+    };
+
+    private static McpAuthContext CreateAuthContext(string projects) =>
+        new(new HttpContextAccessor
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("projects", projects)])),
+            },
+        });
+
+    private sealed class FakeCharacterApiViewService(CharacterInfo character) : ICharacterApiViewService
+    {
+        public Task<IReadOnlyCollection<CharacterInfo>> GetCharactersByIds(ProjectIdentification projectId, IReadOnlyCollection<int> characterIds)
+            => Task.FromResult<IReadOnlyCollection<CharacterInfo>>([character]);
+
+        public Task<IReadOnlyCollection<CharacterHeader>> GetCharacterHeaders(ProjectIdentification projectId, DateTime? modifiedSince)
+            => throw new NotSupportedException();
+
+        public Task<CharacterInfo> GetCharacterInfo(CharacterIdentification characterId) => throw new NotSupportedException();
+
+        public Task<IReadOnlyCollection<CharacterInfo>> ListCharactersByGroup(CharacterGroupIdentification groupId)
+            => throw new NotSupportedException();
+
+        public Task<CharacterHeader> CreateCharacter(ProjectIdentification projectId, CreateCharacterRequest request)
+            => throw new NotSupportedException();
+
+        public Task SetCharacterFields(CharacterIdentification characterId, Dictionary<int, JsonElement> fieldValues)
+            => throw new NotSupportedException();
+    }
+
+    private sealed class FakeSearchApiViewService : ISearchApiViewService
+    {
+        public Task<IReadOnlyCollection<CharacterSearchResult>> SearchCharacters(ProjectIdentification projectId, string query)
+            => throw new NotSupportedException();
+    }
+}
