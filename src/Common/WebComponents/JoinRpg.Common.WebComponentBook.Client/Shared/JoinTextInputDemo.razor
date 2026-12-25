@@ -6,32 +6,27 @@
     (клиентская валидация в Portal), placeholder и подсказки вариантов (datalist).
 </p>
 
-<label>
-    Обычное поле:
+<JoinFormRow Label="Обычное поле">
     <JoinTextInput @bind-Value="text" Placeholder="Введите текст" />
-</label>
+</JoinFormRow>
 
 <p>Значение: «@text».</p>
 
-<label>
-    Обязательное поле (атрибуты data-val для клиентской валидации):
+<JoinFormRow Label="Обязательное поле (атрибуты data-val для клиентской валидации)">
     <JoinTextInput @bind-Value="requiredText" Required="true" />
-</label>
+</JoinFormRow>
 
-<label>
-    Только для чтения:
+<JoinFormRow Label="Только для чтения">
     <JoinTextInput Value="Нельзя изменить, можно скопировать" ReadOnly="true" />
-</label>
+</JoinFormRow>
 
-<label>
-    Неактивное:
+<JoinFormRow Label="Неактивное">
     <JoinTextInput Value="Нельзя изменить" Disabled="true" />
-</label>
+</JoinFormRow>
 
-<label>
-    С подсказками вариантов:
+<JoinFormRow Label="С подсказками вариантов">
     <JoinTextInput @bind-Value="variant" Variants="variants" />
-</label>
+</JoinFormRow>
 
 @code {
     private string text = "";

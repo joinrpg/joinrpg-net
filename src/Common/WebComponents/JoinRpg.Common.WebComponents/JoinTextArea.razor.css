@@ -39,6 +39,8 @@
     cursor: pointer;
     opacity: 0.5;
     line-height: 1;
+    /* Шрифт страницы, а не системный шрифт кнопок браузера (Bootstrap 3 наследует его глобально). */
+    font-family: inherit;
 }
 
 /* Счётчик «текущая/максимальная длина» — как .text-muted.small в Bootstrap 3.4.0;

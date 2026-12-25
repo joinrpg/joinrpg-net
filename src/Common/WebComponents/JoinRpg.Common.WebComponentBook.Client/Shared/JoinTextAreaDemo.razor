@@ -6,10 +6,9 @@
     Высота растёт вместе с текстом (до 75% высоты окна), <code>Rows</code> — минимальная высота в строках.
 </p>
 
-<label>
-    Обычное поле:
+<JoinFormRow Label="Обычное поле">
     <JoinTextArea @bind-Value="text" Placeholder="Введите текст" />
-</label>
+</JoinFormRow>
 <p>Значение: «@text».</p>
 <p>
     Изменение значения снаружи отражается в поле:
@@ -17,30 +16,28 @@
     <JoinButton Label="Очистить" AutoProgress="false" OnClick="@(() => text = "")" />
 </p>
 
-<label>
-    Со счётчиком (не больше 100 символов):
+<JoinFormRow Label="Со счётчиком (не больше 100 символов)">
     <JoinTextArea @bind-Value="limited" MaxLength="100" ShowCounter="true" Rows="2" />
-</label>
+</JoinFormRow>
 
-<label>
-    Только для чтения, с кнопкой копирования:
+<JoinFormRow Label="Только для чтения, с кнопкой копирования">
     <JoinTextArea Value="@readOnlyText" ReadOnly="true" HasCopyButton="true" Rows="2" />
-</label>
+</JoinFormRow>
 
 <h3>JoinMarkdownTextArea</h3>
 <p><code>JoinTextArea</code> с подсказкой о Markdown-разметке под полем.</p>
 
-<label>
-    Описание:
+<JoinFormRow Label="Описание">
     <JoinMarkdownTextArea @bind-Value="markdown" />
-</label>
+</JoinFormRow>
 
-<label>
-    Своя подсказка вместо стандартной (<code>HintContent</code>; скрыть — <code>ShowHint="false"</code>):
+<p>Своя подсказка вместо стандартной — <code>HintContent</code>; скрыть подсказку — <code>ShowHint="false"</code>.</p>
+
+<JoinFormRow Label="Своя подсказка">
     <JoinMarkdownTextArea @bind-Value="markdown" Rows="2">
         <HintContent>Поддерживается <b>Markdown</b>; ссылки откроются в новой вкладке.</HintContent>
     </JoinMarkdownTextArea>
-</label>
+</JoinFormRow>
 
 @code {
     private string text = "";

@@ -7,7 +7,8 @@
     box-shadow: var(--join-popup-shadow);
     outline: 0;
     padding: 0;
-    max-width: min(100%, calc(100vw - 2rem));
+    /* Зазор до краёв окна — в px: rem зависит от корневого шрифта (у Bootstrap 3 он 10px, у браузера 16px). */
+    max-width: min(100%, calc(100vw - 20px));
 }
 
 .join-dialog[open] {
@@ -56,6 +57,8 @@
     flex-shrink: 0;
     margin-left: auto;
     line-height: 0;
+    /* Шрифт страницы, а не системный шрифт кнопок браузера (Bootstrap 3 наследует его глобально). */
+    font-family: inherit;
     font-size: 1.5em;
     text-align: center;
     height: 1.5em;

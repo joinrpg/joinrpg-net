@@ -21,7 +21,7 @@
     Контейнер шириной 300px. Группа не растягивает страницу, а переносится на следующую строку;
     скругления на стыке строк остаются срезанными — CSS не знает, где случился перенос.
 </p>
-<div style="width: 300px; border: 1px solid silver">
+<div style="box-sizing: border-box; width: 300px; border: 1px solid silver">
     <JoinButtonGroup>
         <JoinButton Label="Добавить тип размещения" Href="#" />
         <JoinButton Label="Игроки без поселения…" Href="#" />
@@ -54,7 +54,7 @@
     Таблица шириной 600px, группе места в ячейке хватает. Группа не должна вылезать из ячейки:
     у прокручиваемой обёртки <code>JoinTable</code> не должно появляться горизонтальной прокрутки.
 </p>
-<div style="width: 600px; border: 1px solid silver">
+<div style="box-sizing: border-box; width: 600px; border: 1px solid silver">
     <JoinTable style="margin-bottom: 0">
         <TableHeader>
             <th>Название</th>

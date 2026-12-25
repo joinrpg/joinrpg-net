@@ -36,7 +36,9 @@
 <JoinDialog id="demo-static-dialog" Caption="Добавить тип оплаты" Width="30rem">
     <ChildContent>
         <form id="demo-static-dialog-form" method="dialog">
-            <label>Название <input name="name" /></label>
+            <JoinFormRow Label="Название">
+                <JoinTextInput Name="name" Value="" />
+            </JoinFormRow>
         </form>
     </ChildContent>
     <FooterContent>

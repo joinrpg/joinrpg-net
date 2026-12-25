@@ -5,10 +5,12 @@
     пока строка не влезет в ширину; если не влезает и на минимальном — переносится на вторую строку.
 </p>
 
-<p>
-    <label>Имя: <input @bind="name" @bind:event="oninput" style="width: 30em" /></label>
-    <label>Ширина, мм: <input type="number" @bind="widthMm" @bind:event="oninput" min="10" max="200" /></label>
-</p>
+<JoinFormRow Label="Имя">
+    <JoinTextInput @bind-Value="name" Immediate="true" Trim="false" />
+</JoinFormRow>
+<JoinFormRow Label="Ширина, мм">
+    <JoinInputNumber @bind-Value="widthMm" Min="10" Max="200" />
+</JoinFormRow>
 
 @* Пунктирная рамка — только в демо, чтобы был виден размер бейджа без фона *@
 <div class="printable-badge-demo" style="display: flex; gap: 1em; flex-wrap: wrap; align-items: flex-start">

@@ -17,7 +17,7 @@
     Подсказка рисуется в top layer, поэтому её не обрезают ни рамки блока, ни его прокрутка —
     именно это нужно шапке и левой колонке сетки расписания.
 </p>
-<div style="width: 220px; height: 90px; overflow: hidden; border: 1px solid silver; padding: 0.5em">
+<div style="box-sizing: border-box; width: 220px; height: 90px; overflow: hidden; border: 1px solid silver; padding: 0.5em">
     <JoinTooltip Title="Длинная подсказка, которая заметно шире и выше блока с overflow: hidden, в котором лежит цель">
         <span class="demo-tooltip-target">Цель в тесном блоке</span>
     </JoinTooltip>
@@ -28,9 +28,9 @@
     С <code>Block="true"</code> цель растянута на родителя и подсказка открывается над любой точкой
     блока — так висит название на карточке мероприятия в сетке расписания.
 </p>
-<div style="width: 220px; height: 90px; padding: 3px">
+<div style="box-sizing: border-box; width: 220px; height: 90px; padding: 3px">
     <JoinTooltip Title="Подсказка на всём блоке" Placement="TooltipPlacement.Right" Block="true">
-        <div style="height: 100%; padding: 0.5em; background-color: cornsilk; border: 1px solid burlywood; border-radius: 5px">
+        <div style="box-sizing: border-box; height: 100%; padding: 0.5em; background-color: cornsilk; border: 1px solid burlywood; border-radius: 5px">
             Карточка на весь блок
         </div>
     </JoinTooltip>
