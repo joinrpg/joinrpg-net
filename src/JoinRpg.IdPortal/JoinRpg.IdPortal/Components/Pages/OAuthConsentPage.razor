@@ -22,13 +22,13 @@
 
 <PageTitle>Запрос доступа — id.joinrpg.ru</PageTitle>
 
-<JoinPanel>
-    @if (notFound)
-    {
-        <JoinAlert Variation="VariationStyleEnum.Danger">Приложение не найдено.</JoinAlert>
-    }
-    else
-    {
+@if (notFound)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">Приложение не найдено.</JoinAlert>
+}
+else
+{
+    <JoinPanel>
         <h3>«@clientDisplayName» запрашивает доступ</h3>
 
         @if (cimdHost is not null)
@@ -101,12 +101,9 @@
                 {
                     @foreach (var project in projects)
                     {
-                        <div>
-                            <label>
-                                <JoinCheckbox Name="@OAuthConsent.GetProjectFieldName(project.ProjectId)" />
-                                @project.Name.Value
-                            </label>
-                        </div>
+                        <JoinFormRow Label="@project.Name.Value">
+                            <JoinCheckbox Name="@OAuthConsent.GetProjectFieldName(project.ProjectId)" />
+                        </JoinFormRow>
                     }
                 }
             }
@@ -118,8 +115,8 @@
                             Label="Отклонить" Preset="ButtonPreset.Cancel" />
             </p>
         </JoinEditForm>
-    }
-</JoinPanel>
+    </JoinPanel>
+}
 
 @code {
     private const string FormName = "oauth-consent";

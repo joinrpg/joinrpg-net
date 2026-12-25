@@ -199,9 +199,12 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         form.GetAttributeValue("method", "").ShouldBe("post");
         form.SelectSingleNode(".//input[@name='__RequestVerificationToken']").ShouldNotBeNull();
 
-        // Проект тестового пользователя предлагается к выбору.
-        WebUtility.HtmlDecode(form.InnerText).ShouldContain(IdPortalApplicationFactory.TestProjectName);
-        form.SelectSingleNode($".//input[@type='checkbox' and @name='{OAuthConsent.GetProjectFieldName(factory.TestProjectId)}']").ShouldNotBeNull();
+        // Проект тестового пользователя предлагается к выбору, и галочка подписана именно его названием.
+        var checkbox = form.SelectSingleNode($".//input[@type='checkbox' and @name='{OAuthConsent.GetProjectFieldName(factory.TestProjectId)}']");
+        checkbox.ShouldNotBeNull();
+        var label = form.SelectSingleNode($".//label[@for='{checkbox.Id}']");
+        label.ShouldNotBeNull();
+        WebUtility.HtmlDecode(label.InnerText).ShouldContain(IdPortalApplicationFactory.TestProjectName);
     }
 
     /// <summary>У клиента, заведённого администратором, домена CIMD нет — адрес возврата виден всегда.</summary>
