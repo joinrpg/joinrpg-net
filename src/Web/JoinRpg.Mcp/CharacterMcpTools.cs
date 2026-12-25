@@ -13,7 +13,7 @@ public sealed class CharacterMcpTools(
     ISearchApiViewService searchApiViewService,
     McpAuthContext authContext)
 {
-    [McpServerTool(Name = "list_characters"), Description(
+    [McpServerTool(Name = "list_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Персонажи, лежащие непосредственно в указанной группе или в её подгруппах (в т.ч. в спецгруппах " +
         "вариантов полей — id спецгрупп берутся из get_project_overview). Используй это, а не выгрузку " +
         "всех персонажей проекта с фильтрацией в контексте.")]
@@ -32,7 +32,7 @@ public sealed class CharacterMcpTools(
         })];
     }
 
-    [McpServerTool(Name = "get_characters"), Description(
+    [McpServerTool(Name = "get_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Полные данные нескольких персонажей по их id одним вызовом — не вызывай по одному персонажу, " +
         "сначала отбери id через list_characters или search_characters.")]
     public async Task<IReadOnlyCollection<McpCharacterInfo>> GetCharacters(
@@ -61,7 +61,7 @@ public sealed class CharacterMcpTools(
         return [.. characters.Select(McpCharacterInfo.From)];
     }
 
-    [McpServerTool(Name = "search_characters"), Description(
+    [McpServerTool(Name = "search_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Полнотекстовый поиск персонажей по имени в пределах одного проекта. Возвращает только id и имя — " +
         "за деталями обращайся к get_characters по найденным id.")]
     public async Task<IReadOnlyCollection<CharacterSearchResult>> SearchCharacters(
