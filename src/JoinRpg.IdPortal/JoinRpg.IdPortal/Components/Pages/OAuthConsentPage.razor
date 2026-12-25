@@ -86,9 +86,8 @@
             }
         </ul>
 
-        <form method="post" id="@FormName" @formname="@FormName" @onsubmit="SubmitAsync">
-            <AntiforgeryToken />
-
+        @* Antiforgery-токен статическая форма выводит сама. Валидировать нечего, поэтому OnSubmit. *@
+        <JoinEditForm Static Model="projects" FormName="@FormName" id="@FormName" OnSubmit="SubmitAsync">
             @if (requestsRead)
             {
                 <p>Выберите проекты, к которым приложение получит доступ:</p>
@@ -102,11 +101,9 @@
                 {
                     @foreach (var project in projects)
                     {
-                        <div class="checkbox">
+                        <div>
                             <label>
-                                <input type="checkbox"
-                                       name="@OAuthConsent.ProjectsParameter"
-                                       value="@project.ProjectId" />
+                                <JoinCheckbox Name="@OAuthConsent.GetProjectFieldName(project.ProjectId)" />
                                 @project.Name.Value
                             </label>
                         </div>
@@ -120,7 +117,7 @@
                 <JoinButton Submit="true" name="@OAuthConsent.DecisionField" value="@OAuthConsent.Denied"
                             Label="Отклонить" Preset="ButtonPreset.Cancel" />
             </p>
-        </form>
+        </JoinEditForm>
     }
 </JoinPanel>
 
@@ -226,12 +223,11 @@
             return;
         }
 
-        // Из присланных отметок берём только те проекты, которые пользователю действительно
-        // показали: форму отправляет он сам, и дописать в неё чужой id ничто не мешает.
-        var allowedProjectIds = projects.Select(p => p.ProjectId).ToHashSet();
-        var selectedProjectIds = OAuthConsent
-            .ParseProjectIds(form[OAuthConsent.ProjectsParameter])
-            .Where(allowedProjectIds.Contains)
+        // Идём по проектам, доступным пользователю, а не по присланным полям: форму отправляет он
+        // сам, и дописать в неё чужой id ничто не мешает.
+        var selectedProjectIds = projects
+            .Select(p => p.ProjectId)
+            .Where(projectId => OAuthConsent.IsProjectSelected(form, projectId))
             .ToList();
 
         await ConsentService.GrantAsync(

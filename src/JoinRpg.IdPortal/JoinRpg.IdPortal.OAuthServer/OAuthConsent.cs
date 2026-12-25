@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
-using Microsoft.Extensions.Primitives;
+using Microsoft.AspNetCore.Http;
 
 namespace JoinRpg.IdPortal.OAuthServer;
 
@@ -24,8 +24,17 @@ public static class OAuthConsent
     public const string ConsentParameter = "consent";
     public const string Denied = "denied";
 
-    /// <summary>Имя поля формы с выбранными проектами — по одному на каждый отмеченный чекбокс.</summary>
-    public const string ProjectsParameter = "projects";
+    /// <summary>
+    /// Имя галочки проекта. Id — в имени, а не порядковый номер: список проектов мог измениться между
+    /// показом страницы и отправкой, и номер указал бы на другой проект.
+    /// </summary>
+    public static string GetProjectFieldName(int projectId) => $"project-{projectId}";
+
+    /// <summary>
+    /// Отмечен ли проект. Галочка (JoinCheckbox) постит пару true + скрытое false, снятая — только false.
+    /// </summary>
+    public static bool IsProjectSelected(IFormCollection form, int projectId)
+        => form[GetProjectFieldName(projectId)].Contains("true");
 
     /// <summary>Имя поля формы с решением пользователя и его значение «разрешить».</summary>
     public const string DecisionField = "decision";
@@ -37,27 +46,6 @@ public static class OAuthConsent
     public const string ProjectsClaimType = "projects";
 
     public static string FormatProjectIds(IEnumerable<int> projectIds) => string.Join(",", projectIds);
-
-    public static IReadOnlyList<int> ParseProjectIds(string? value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return [];
-        }
-
-        return value
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(int.Parse)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Страница согласия — обычная HTML-форма, и каждый отмеченный чекбокс приезжает
-    /// отдельным <c>projects=N</c>. Поэтому значений в query может быть несколько,
-    /// и каждое из них само по себе может быть списком через запятую.
-    /// </summary>
-    public static IReadOnlyList<int> ParseProjectIds(StringValues values)
-        => [.. values.SelectMany(value => ParseProjectIds(value))];
 
     internal static void StoreGrantedProjects(Dictionary<string, JsonElement> properties, IReadOnlyCollection<int> projectIds)
     {
