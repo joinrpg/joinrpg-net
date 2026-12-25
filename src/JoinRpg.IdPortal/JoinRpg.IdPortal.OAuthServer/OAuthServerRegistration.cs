@@ -118,8 +118,16 @@ public static class OAuthServerRegistration
                     configuration => configuration.UseInlineHandler(eventContext =>
                     {
                         eventContext.Metadata[CimdRegistration.SupportedMetadataParameter] = true;
+
+                        // CIMD-клиенты публичные: на token endpoint они приходят без аутентификации (#6711).
+                        // private_key_jwt не объявляем: ключи клиентов (jwks_uri) мы не читаем, а ChatGPT,
+                        // увидев его, предпочтёт его способу none и получит invalid_client.
+                        eventContext.TokenEndpointAuthenticationMethods.Add(ClientAuthenticationMethods.None);
+                        eventContext.TokenEndpointAuthenticationMethods.Remove(ClientAuthenticationMethods.PrivateKeyJwt);
                         return default;
-                    }));
+                    })
+                    // После встроенных обработчиков: они заполняют список способов аутентификации.
+                    .SetOrder(int.MaxValue));
 
                 if (certOptions?.Signing?.Base64 is { } signingBase64)
                 {
