@@ -1,6 +1,7 @@
 @using JoinRpg.Web.Models
 
 @model EditUserProfileViewModel
+@inject Microsoft.Extensions.Options.IOptions<JoinRpg.Common.WebInfrastructure.JoinRpgHostNamesOptions> HostNames
 
 @{
     ViewBag.Title = "Редактирование профиля";
@@ -325,6 +326,11 @@
                 @Html.ActionLink("Задать пароль", "SetPassword")
             }
             ]
+        </dd>
+        <dt>Приложения:</dt>
+        <dd>
+            [ <a href="https://@(HostNames.Value.IdHost)/oauth/applications">Подключённые приложения</a> ]
+            <join-icon icon="Info" title="Приложения и ИИ-ассистенты, которым вы открыли доступ к своим проектам" />
         </dd>
     </dl>
 </div>

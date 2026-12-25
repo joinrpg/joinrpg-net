@@ -1,0 +1,146 @@
+@page "/oauth/applications"
+@attribute [Authorize]
+@* InteractiveServer — временно, вместе с админкой переедет на WASM (#6732). *@
+@rendermode InteractiveServer
+@using System.Security.Claims
+@using JoinRpg.Data.Interfaces
+@using JoinRpg.DomainTypes
+@using JoinRpg.DomainTypes.ProjectMetadata
+@using JoinRpg.IdPortal.OAuthServer
+@inject IConnectedAppsService ConnectedAppsService
+@inject IProjectRepository ProjectRepository
+@inject ILogger<ConnectedAppsPage> Logger
+
+<PageTitle>Подключённые приложения — id.joinrpg.ru</PageTitle>
+
+@if (apps is null)
+{
+    <JoinLoadingMessage />
+}
+else
+{
+    @if (error is not null)
+    {
+        <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    }
+
+    <JoinItemListPanel Items="apps" ItemKey="app => app.ApplicationId" HeadingLevel="1" CountLabel="Приложений:">
+        <Header>Подключённые приложения</Header>
+        <Description>
+            <p>
+                Приложения, которым вы открыли доступ к своему аккаунту и проектам. Чтобы изменить список
+                проектов, отзовите доступ и подключите приложение заново.
+            </p>
+        </Description>
+        <ItemContent Context="app">
+            <p><strong>@app.DisplayName</strong></p>
+            @if (app.CimdHost is not null)
+            {
+                @* Название приложение задаёт себе само, достоверен только домен. *@
+                <p>Домен приложения: <strong>@app.CimdHost</strong></p>
+            }
+            @if (app.GrantedAt is not null)
+            {
+                <p>Доступ выдан: <JoinEventTime Model="app.GrantedAt" /></p>
+            }
+            <p>Приложение получает:</p>
+            <OAuthScopeList Scopes="app.Scopes" />
+            @if (app.Scopes.Any(JoinRpgScopes.IsJoinRpgScope))
+            {
+                @if (app.ProjectIds.Count == 0)
+                {
+                    <p>Проекты не выбраны.</p>
+                }
+                else
+                {
+                    <p>Выбранные проекты:</p>
+                    <ul>
+                        @foreach (var projectId in app.ProjectIds)
+                        {
+                            <li>@DescribeProject(projectId)</li>
+                        }
+                    </ul>
+                }
+            }
+        </ItemContent>
+        <ItemActions Context="app">
+            <JoinButton Label="Отозвать доступ" ProgressLabel="Отзываем..." Variation="VariationStyleEnum.Danger"
+                        OnClick="() => RevokeAsync(app)" />
+        </ItemActions>
+        <EmptyContent>Вы не давали доступ ни одному приложению.</EmptyContent>
+    </JoinItemListPanel>
+
+    <JoinMessageDialog @ref="confirmDialog" Type="MessageDialogType.Confirmation" Caption="Отозвать доступ?">
+        «@appToRevoke?.DisplayName» сразу потеряет доступ к вашему аккаунту и проектам.
+    </JoinMessageDialog>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    private UserIdentification user = null!;
+    private List<ConnectedApp>? apps;
+    private Dictionary<ProjectIdentification, ProjectPersonalizedInfo> projects = [];
+    private JoinMessageDialog confirmDialog = null!;
+    private ConnectedApp? appToRevoke;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Не ICurrentUserAccessor: он читает HttpContext, а внутри circuit запроса нет.
+        var principal = (await AuthenticationState).User;
+        user = UserIdentification.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), provider: null, out var id)
+            ? id
+            : throw new InvalidOperationException("У вошедшего пользователя нет id.");
+
+        var connected = await ConnectedAppsService.GetConnectedAppsAsync(user);
+        var projectIds = connected.SelectMany(app => app.ProjectIds).Distinct().ToArray();
+        if (projectIds.Length > 0)
+        {
+            projects = (await ProjectRepository.GetProjectsByIds(user, projectIds)).ToDictionary(p => p.ProjectId);
+        }
+
+        apps = [.. connected];
+    }
+
+    private async Task RevokeAsync(ConnectedApp app)
+    {
+        error = null;
+        appToRevoke = app;
+        StateHasChanged();
+
+        if (!await confirmDialog.ShowBoolModalAsync())
+        {
+            return;
+        }
+
+        try
+        {
+            await ConnectedAppsService.RevokeAsync(user, app.ApplicationId);
+            _ = apps!.Remove(app);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось отозвать доступ приложения {ApplicationId}", app.ApplicationId);
+            error = $"Не удалось отозвать доступ «{app.DisplayName}». Попробуйте ещё раз.";
+        }
+    }
+
+    /// <summary>Проект из согласия мог уйти в архив, а пользователь — перестать быть в нём мастером.</summary>
+    private string DescribeProject(ProjectIdentification projectId)
+    {
+        if (!projects.TryGetValue(projectId, out var project))
+        {
+            return $"Проект №{projectId.Value}";
+        }
+
+        var name = project.ProjectName.Value;
+        return project switch
+        {
+            { HasMyMasterAccess: false } => $"{name} (вы больше не мастер)",
+            { Active: false } => $"{name} (в архиве)",
+            _ => name,
+        };
+    }
+}

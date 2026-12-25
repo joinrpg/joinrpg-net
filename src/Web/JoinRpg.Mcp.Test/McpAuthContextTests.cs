@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using JoinRpg.Common.WebInfrastructure;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
 using ModelContextProtocol;
 
 namespace JoinRpg.Mcp.Test;
@@ -39,7 +41,10 @@ public class McpAuthContextTests
     {
         var context = CreateContext("1,2,3");
 
-        Should.Throw<McpException>(() => context.EnsureProjectGranted(999));
+        var exception = Should.Throw<McpException>(() => context.EnsureProjectGranted(999));
+
+        // Без отзыва переподключение берёт старый список проектов — ошибка обязана вести на страницу отзыва.
+        exception.Message.ShouldContain("https://id.example.com/oauth/applications");
     }
 
     [Fact]
@@ -50,6 +55,14 @@ public class McpAuthContextTests
         Should.NotThrow(() => context.EnsureProjectGranted(1));
     }
 
+    internal static readonly IOptions<JoinRpgHostNamesOptions> HostNames = Options.Create(new JoinRpgHostNamesOptions
+    {
+        MainHost = "example.com",
+        IdHost = "id.example.com",
+        KogdaIgraHost = "kogda-igra.example.com",
+        RatingHost = "rating.example.com",
+    });
+
     private static McpAuthContext CreateContext(string? claimValue)
     {
         var identity = claimValue is null
@@ -59,7 +72,7 @@ public class McpAuthContextTests
         var httpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
         var accessor = new FakeHttpContextAccessor { HttpContext = httpContext };
 
-        return new McpAuthContext(accessor);
+        return new McpAuthContext(accessor, HostNames);
     }
 
     private sealed class FakeHttpContextAccessor : IHttpContextAccessor

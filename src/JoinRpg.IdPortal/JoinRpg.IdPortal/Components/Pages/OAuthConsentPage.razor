@@ -56,35 +56,7 @@ else
         }
 
         <p>Приложение получит:</p>
-        <ul>
-            @* Список должен совпадать с тем, что отдаёт connect/user_info
-               (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
-            <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
-            @if (email is not null)
-            {
-                <li>Адрес электронной почты: <strong>@email</strong></li>
-            }
-            @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Phone))
-            {
-                <li>Номер телефона</li>
-            }
-            @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Profile))
-            {
-                <li>Данные профиля: фамилия, имя и отчество, дата рождения, аватарка, Telegram</li>
-            }
-            @if (requestsRead)
-            {
-                <li>Чтение данных ваших проектов (список проектов, персонажи, группы, поля)</li>
-            }
-            @if (requestsCharactersWrite)
-            {
-                <li>Создание и правка персонажей в выбранных проектах</li>
-            }
-            @if (requestedScopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
-            {
-                <li>Доступ к этим данным, даже если вы офлайн</li>
-            }
-        </ul>
+        <OAuthScopeList Scopes="requestedScopes" Email="@email" />
 
         @* Antiforgery-токен статическая форма выводит сама. Валидировать нечего, поэтому OnSubmit. *@
         <JoinEditForm Static Model="projects" FormName="@FormName" id="@FormName" OnSubmit="SubmitAsync">
@@ -134,7 +106,6 @@ else
     /// <summary>Адрес, который получит приложение. Заполнен, только если запрошен scope email.</summary>
     private string? email;
     private bool requestsRead;
-    private bool requestsCharactersWrite;
     private string[] requestedScopes = [];
     private readonly List<ProjectChoice> projects = [];
 
@@ -182,7 +153,6 @@ else
         var scopeValue = query.TryGetValue("scope", out var scopeValues) ? scopeValues.ToString() : "";
         requestedScopes = scopeValue.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         requestsRead = requestedScopes.Contains(JoinRpgScopes.Read);
-        requestsCharactersWrite = requestedScopes.Contains(JoinRpgScopes.CharactersWrite);
 
         if (requestedScopes.Contains(OpenIddictConstants.Scopes.Email))
         {

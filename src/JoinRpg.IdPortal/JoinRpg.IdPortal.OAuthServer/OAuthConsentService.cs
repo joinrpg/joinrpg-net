@@ -47,6 +47,8 @@ internal class OAuthConsentService(
             Subject = user.ToString(),
             Type = AuthorizationTypes.Permanent,
             Status = Statuses.Valid,
+            // Сам OpenIddict дату при создании по дескриптору не ставит.
+            CreationDate = DateTimeOffset.UtcNow,
         };
 
         foreach (var scope in scopes)
