@@ -28,98 +28,94 @@
 }
 else
 {
-    <h3>«@clientDisplayName» запрашивает доступ</h3>
+    <JoinPanel>
+        <h3>«@clientDisplayName» запрашивает доступ</h3>
 
-    @if (cimdHost is not null)
-    {
-        @* Имя приложение задаёт себе само, а домен — единственное, что проверил joinrpg.
-           Спека требует показывать его явно. *@
-        <p>
-            Приложение опознано по адресу <strong>@cimdHost</strong>: описание опубликовано
-            на этом домене. За само приложение JoinRpg.ru не ручается.
-        </p>
-    }
+        @if (cimdHost is not null)
+        {
+            @* Имя приложение задаёт себе само, а домен — единственное, что известно достоверно:
+               документ приложения скачан с него. Спека требует показывать домен явно. *@
+            <p>
+                Приложение находится на домене <strong>@cimdHost</strong>. Разрешайте доступ, если вы
+                доверяете этому домену. JoinRpg.ru никак не проверяло этот домен и не может ручаться за него.
+            </p>
+        }
 
-    @if (redirectHosts.Count > 0)
-    {
-        <p>После подтверждения вас вернёт на: <strong>@string.Join(", ", redirectHosts)</strong></p>
-    }
+        @if (redirectHosts.Count > 0)
+        {
+            <p>После подтверждения вас вернёт на: <strong>@string.Join(", ", redirectHosts)</strong></p>
+        }
 
-    @if (loopbackOnly)
-    {
-        <JoinAlert Variation="VariationStyleEnum.Warning">
-            Это приложение работает на вашем компьютере. JoinRpg.ru не может проверить,
-            какая именно программа запросила доступ, — разрешайте, только если вы сами
-            сейчас её запустили.
-        </JoinAlert>
-    }
+        @if (loopbackOnly)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Warning">
+                Это приложение работает на вашем компьютере. JoinRpg.ru не может проверить,
+                какая именно программа запросила доступ, — разрешайте, только если вы сами
+                сейчас её запустили.
+            </JoinAlert>
+        }
 
-    <p>Приложение получит:</p>
-    <ul>
-        @* Список должен совпадать с тем, что отдаёт connect/user_info
-           (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
-        <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
-        @if (email is not null)
-        {
-            <li>Адрес электронной почты: <strong>@email</strong></li>
-        }
-        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Phone))
-        {
-            <li>Номер телефона</li>
-        }
-        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Profile))
-        {
-            <li>Данные профиля: фамилия, имя и отчество, дата рождения, аватарка, Telegram</li>
-        }
-        @if (requestsRead)
-        {
-            <li>Чтение данных ваших проектов (список проектов, персонажи, группы, поля)</li>
-        }
-        @if (requestsCharactersWrite)
-        {
-            <li>Создание и правка персонажей в выбранных проектах</li>
-        }
-        @if (requestedScopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
-        {
-            <li>Всё перечисленное — и без вашего участия: повторно входить не потребуется</li>
-        }
-    </ul>
-
-    <form method="post" id="@FormName" @formname="@FormName" @onsubmit="SubmitAsync">
-        <AntiforgeryToken />
-
-        @if (requestsRead)
-        {
-            <p>Выберите проекты, к которым приложение получит доступ:</p>
-            @if (projects.Count == 0)
+        <p>Приложение получит:</p>
+        <ul>
+            @* Список должен совпадать с тем, что отдаёт connect/user_info
+               (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
+            <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
+            @if (email is not null)
             {
-                <JoinAlert Variation="VariationStyleEnum.Warning">
-                    У вас нет проектов с правами мастера — доступ открывать не к чему.
-                </JoinAlert>
+                <li>Адрес электронной почты: <strong>@email</strong></li>
             }
-            else
+            @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Phone))
             {
-                @foreach (var project in projects)
+                <li>Номер телефона</li>
+            }
+            @if (requestedScopes.Contains(OpenIddictConstants.Scopes.Profile))
+            {
+                <li>Данные профиля: фамилия, имя и отчество, дата рождения, аватарка, Telegram</li>
+            }
+            @if (requestsRead)
+            {
+                <li>Чтение данных ваших проектов (список проектов, персонажи, группы, поля)</li>
+            }
+            @if (requestsCharactersWrite)
+            {
+                <li>Создание и правка персонажей в выбранных проектах</li>
+            }
+            @if (requestedScopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
+            {
+                <li>Доступ к этим данным, даже если вы оффлайн</li>
+            }
+        </ul>
+
+        @* Antiforgery-токен статическая форма выводит сама. Валидировать нечего, поэтому OnSubmit. *@
+        <JoinEditForm Static Model="projects" FormName="@FormName" id="@FormName" OnSubmit="SubmitAsync">
+            @if (requestsRead)
+            {
+                <p>Выберите проекты, к которым приложение получит доступ:</p>
+                @if (projects.Count == 0)
                 {
-                    <div class="checkbox">
-                        <label>
-                            <input type="checkbox"
-                                   name="@OAuthConsent.ProjectsParameter"
-                                   value="@project.ProjectId" />
-                            @project.Name.Value
-                        </label>
-                    </div>
+                    <JoinAlert Variation="VariationStyleEnum.Warning">
+                        У вас нет проектов с правами мастера — доступ открывать не к чему.
+                    </JoinAlert>
+                }
+                else
+                {
+                    @foreach (var project in projects)
+                    {
+                        <JoinFormRow Label="@project.Name.Value">
+                            <JoinCheckbox Name="@OAuthConsent.GetProjectFieldName(project.ProjectId)" />
+                        </JoinFormRow>
+                    }
                 }
             }
-        }
 
-        <p>
-            <JoinButton Submit="true" name="@OAuthConsent.DecisionField" value="@OAuthConsent.Granted"
-                        Label="Разрешить" Preset="ButtonPreset.Save" />
-            <JoinButton Submit="true" name="@OAuthConsent.DecisionField" value="@OAuthConsent.Denied"
-                        Label="Отклонить" Preset="ButtonPreset.Cancel" />
-        </p>
-    </form>
+            <p>
+                <JoinButton Submit="true" name="@OAuthConsent.DecisionField" value="@OAuthConsent.Granted"
+                            Label="Разрешить" Preset="ButtonPreset.Save" />
+                <JoinButton Submit="true" name="@OAuthConsent.DecisionField" value="@OAuthConsent.Denied"
+                            Label="Отклонить" Preset="ButtonPreset.Cancel" />
+            </p>
+        </JoinEditForm>
+    </JoinPanel>
 }
 
 @code {
@@ -167,10 +163,17 @@ else
             cimdHost = cimdClientId.Host;
         }
 
-        // Куда уйдёт пользователь после подтверждения — спека требует показать явно.
+        // Куда уйдёт пользователь после подтверждения — спека требует показать явно. Берём адрес из
+        // запроса, проверяя его так же, как connect/authorize (у loopback порт может быть любым);
+        // если его нет или он не подходит — все зарегистрированные. Совпадает с доменом CIMD — не повторяем: он уже показан выше.
         var redirectUris = await ApplicationManager.GetRedirectUrisAsync(application);
-        redirectHosts.AddRange(redirectUris
+        var requestedRedirectUri = query.TryGetValue("redirect_uri", out var redirectUriValues) ? redirectUriValues.ToString() : "";
+        var isRequestedUriValid = requestedRedirectUri.Length > 0
+            && await ApplicationManager.ValidateRedirectUriAsync(application, requestedRedirectUri);
+        var shownRedirectUris = isRequestedUriValid ? [requestedRedirectUri] : redirectUris;
+        redirectHosts.AddRange(shownRedirectUris
             .Select(uri => Uri.TryCreate(uri, UriKind.Absolute, out var parsed) ? parsed.Host : uri)
+            .Where(host => !string.Equals(host, cimdHost, StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase));
 
         loopbackOnly = redirectUris.Length > 0 && redirectUris.All(
@@ -217,12 +220,11 @@ else
             return;
         }
 
-        // Из присланных отметок берём только те проекты, которые пользователю действительно
-        // показали: форму отправляет он сам, и дописать в неё чужой id ничто не мешает.
-        var allowedProjectIds = projects.Select(p => p.ProjectId).ToHashSet();
-        var selectedProjectIds = OAuthConsent
-            .ParseProjectIds(form[OAuthConsent.ProjectsParameter])
-            .Where(allowedProjectIds.Contains)
+        // Идём по проектам, доступным пользователю, а не по присланным полям: форму отправляет он
+        // сам, и дописать в неё чужой id ничто не мешает.
+        var selectedProjectIds = projects
+            .Select(p => p.ProjectId)
+            .Where(projectId => OAuthConsent.IsProjectSelected(form, projectId))
             .ToList();
 
         await ConsentService.GrantAsync(

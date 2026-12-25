@@ -62,7 +62,7 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         var client = await LoginAsync();
 
         var response = await client.GetAsync(BuildAuthorizeUrl(clientId, CreatePkcePair().Challenge) +
-            $"&{OAuthConsent.ConsentParameter}=granted&{OAuthConsent.ProjectsParameter}={factory.TestProjectId}");
+            $"&{OAuthConsent.ConsentParameter}=granted&{OAuthConsent.GetProjectFieldName(factory.TestProjectId)}=true");
 
         // Не код клиенту, а снова экран согласия.
         response.StatusCode.ShouldBe(HttpStatusCode.Found);
@@ -132,6 +132,18 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         (await ReadGrantedProjectsAsync(clientId)).ShouldBe([factory.TestProjectId]);
     }
 
+    [Fact]
+    public async Task ConsentPage_SubmitGrantWithoutProjects_NoProjectsGranted()
+    {
+        var clientId = await CreateMcpClientAsync();
+        var client = await LoginAsync();
+
+        _ = await client.AuthorizeWithConsentAsync(BuildAuthorizeUrl(clientId, CreatePkcePair().Challenge));
+
+        // Снятая галочка тоже постится (false) — выбором она считаться не должна.
+        await ShouldHaveNoGrantedProjectsAsync(clientId);
+    }
+
     /// <summary>
     /// Форму отправляет сам пользователь, поэтому дописать в неё чужой id ничто не мешает —
     /// в согласие должны попасть только те проекты, которые ему на странице показали.
@@ -187,9 +199,24 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         form.GetAttributeValue("method", "").ShouldBe("post");
         form.SelectSingleNode(".//input[@name='__RequestVerificationToken']").ShouldNotBeNull();
 
-        // Проект тестового пользователя предлагается к выбору.
-        WebUtility.HtmlDecode(form.InnerText).ShouldContain(IdPortalApplicationFactory.TestProjectName);
-        form.SelectSingleNode($".//input[@type='checkbox' and @value='{factory.TestProjectId}']").ShouldNotBeNull();
+        // Проект тестового пользователя предлагается к выбору, и галочка подписана именно его названием.
+        var checkbox = form.SelectSingleNode($".//input[@type='checkbox' and @name='{OAuthConsent.GetProjectFieldName(factory.TestProjectId)}']");
+        checkbox.ShouldNotBeNull();
+        var label = form.SelectSingleNode($".//label[@for='{checkbox.Id}']");
+        label.ShouldNotBeNull();
+        WebUtility.HtmlDecode(label.InnerText).ShouldContain(IdPortalApplicationFactory.TestProjectName);
+    }
+
+    /// <summary>У клиента, заведённого администратором, домена CIMD нет — адрес возврата виден всегда.</summary>
+    [Fact]
+    public async Task ConsentPage_AdminRegisteredClient_ShowsReturnHost()
+    {
+        var client = await LoginAsync();
+        var page = await GetConsentPageAsync(client, await CreateMcpClientAsync());
+
+        var text = WebUtility.HtmlDecode((await page.AsHtmlDocument()).DocumentNode.InnerText);
+        text.ShouldContain("После подтверждения вас вернёт на: localhost");
+        text.ShouldNotContain("Приложение находится на домене");
     }
 
     /// <summary>Идёт на connect/authorize и переходит по редиректу на страницу согласия.</summary>
@@ -213,6 +240,17 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         var properties = await authorizationManager.GetPropertiesAsync(authorization);
         properties.ShouldContainKey(OAuthConsent.ProjectsClaimType);
         return properties[OAuthConsent.ProjectsClaimType].Deserialize<int[]>()!;
+    }
+
+    private async Task ShouldHaveNoGrantedProjectsAsync(string clientId)
+    {
+        var authorization = await FindAuthorizationAsync(clientId);
+        authorization.ShouldNotBeNull();
+
+        using var scope = factory.Services.CreateScope();
+        var properties = await scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>()
+            .GetPropertiesAsync(authorization);
+        properties.ShouldNotContainKey(OAuthConsent.ProjectsClaimType);
     }
 
     private async Task<object?> FindAuthorizationAsync(string clientId)

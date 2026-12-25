@@ -51,17 +51,18 @@ public static class ConsentFlowHelpers
         var form = doc.DocumentNode.SelectSingleNode($"//form[@id='{ConsentFormId}']");
         form.ShouldNotBeNull();
 
-        var fields = (form.SelectNodes(".//input[@type='hidden']") ?? Enumerable.Empty<HtmlNode>())
+        // Как в браузере: отмеченная галочка (true) идёт перед своим скрытым полем (false).
+        var fields = projectIds
+            .Select(id => new KeyValuePair<string, string?>(OAuthConsent.GetProjectFieldName(id), "true"))
+            .ToList();
+
+        fields.AddRange((form.SelectNodes(".//input[@type='hidden']") ?? Enumerable.Empty<HtmlNode>())
             .Select(input => new KeyValuePair<string, string?>(
                 input.GetAttributeValue("name", ""),
                 WebUtility.HtmlDecode(input.GetAttributeValue("value", ""))))
-            .Where(field => field.Key.Length > 0)
-            .ToList();
+            .Where(field => field.Key.Length > 0));
 
         fields.Add(new(OAuthConsent.DecisionField, grant ? OAuthConsent.Granted : OAuthConsent.Denied));
-        fields.AddRange(projectIds.Select(id =>
-            new KeyValuePair<string, string?>(OAuthConsent.ProjectsParameter, id.ToString())));
-
         return fields;
     }
 }

@@ -1,22 +1,23 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 
 namespace JoinRpg.IdPortal.OAuthServer.Test;
 
 public class OAuthConsentTest
 {
-    [Fact]
-    public void ParseProjectIds_SingleCommaSeparatedValue_Parsed()
-        => OAuthConsent.ParseProjectIds(new StringValues("123,456")).ShouldBe([123, 456]);
+    // Отмеченная галочка JoinCheckbox постит true и следом скрытое false, снятая — только false.
+    [Theory]
+    [InlineData(new[] { "true", "false" }, true)]
+    [InlineData(new[] { "false" }, false)]
+    [InlineData(new string[0], false)]
+    public void IsProjectSelected_ReadsCheckboxPair(string[] postedValues, bool expected)
+    {
+        var form = new FormCollection(new Dictionary<string, StringValues>
+        {
+            [OAuthConsent.GetProjectFieldName(123)] = postedValues,
+        });
 
-    /// <summary>
-    /// Страница согласия — обычная HTML-форма, и каждый отмеченный чекбокс уезжает
-    /// отдельным projects=N, то есть в query приходит несколько значений.
-    /// </summary>
-    [Fact]
-    public void ParseProjectIds_RepeatedValues_Parsed()
-        => OAuthConsent.ParseProjectIds(new StringValues(["123", "456"])).ShouldBe([123, 456]);
-
-    [Fact]
-    public void ParseProjectIds_NoValues_Empty()
-        => OAuthConsent.ParseProjectIds(StringValues.Empty).ShouldBeEmpty();
+        OAuthConsent.IsProjectSelected(form, 123).ShouldBe(expected);
+        OAuthConsent.IsProjectSelected(form, 12).ShouldBeFalse();
+    }
 }
