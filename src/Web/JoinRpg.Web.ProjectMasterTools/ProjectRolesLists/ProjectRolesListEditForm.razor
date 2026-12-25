@@ -52,7 +52,7 @@
         }
     </JoinFormRowFor>
     <br />
-    <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@SaveButtonLabel" Disabled="@_saving" /> |
+    <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@SaveButtonLabel" /> |
     <JoinButton Preset="ButtonPreset.Cancel" OnClick="HandleCancel" Label="Назад к списку" Disabled="@_saving" />
     @if (!string.IsNullOrEmpty(_error))
     {

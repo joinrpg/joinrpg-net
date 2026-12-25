@@ -109,15 +109,15 @@
     <JoinFormRow>
         @if (model.IsCreating)
         {
-            <JoinButton Preset="ButtonPreset.Add" Variation="VariationStyleEnum.Success" Submit="true" Disabled="@saving" />
+            <JoinButton Preset="ButtonPreset.Add" Variation="VariationStyleEnum.Success" Submit="true" />
         }
         else if (model.IsActive)
         {
-            <JoinButton Preset="ButtonPreset.Save" Submit="true" Disabled="@saving" />
+            <JoinButton Preset="ButtonPreset.Save" Submit="true" />
         }
         else
         {
-            <JoinButton Preset="ButtonPreset.Restore" Submit="true" Disabled="@saving" />
+            <JoinButton Preset="ButtonPreset.Restore" Submit="true" />
         }
         <JoinButton Preset="ButtonPreset.Cancel" Label="Назад к списку полей" Href="@ListUri" Disabled="@saving" />
         @if (error is not null)
@@ -145,6 +145,8 @@
 
     private async Task OnSave(EditContext editContext)
     {
+        // saving блокирует «Назад к списку полей»; снимаем его только при ошибке: после успеха браузер
+        // уходит со страницы не сразу. Повторную отправку блокирует сама JoinEditForm (KeepSubmitProgress).
         saving = true;
         error = null;
         try
@@ -165,8 +167,6 @@
             // Уходим со страницы — кнопка остаётся в прогрессе до перехода.
             editContext.KeepSubmitProgress();
         }
-        // saving снимаем только при ошибке: после успеха браузер уходит со страницы не сразу,
-        // и снова активная кнопка «Добавить» успела бы создать второе такое же поле.
         catch (ServerProblemException ex)
         {
             // Отказ сервера (нет прав, нарушено правило настроек) — причину показываем как есть.

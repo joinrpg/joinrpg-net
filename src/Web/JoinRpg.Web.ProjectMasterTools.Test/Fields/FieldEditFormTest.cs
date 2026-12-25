@@ -192,7 +192,7 @@ public class FieldEditFormTest : BunitContext
     }
 
     [Fact]
-    public void ServerRefusal_ShownAsIs_ButtonsEnabledAgain()
+    public void ServerRefusal_ShownAsIs_CanSubmitAgain()
     {
         const string refusal = "Проект заблокирован на время восстановления данных, изменения в нём сейчас невозможны";
         client.FailWith = new ServerProblemException(refusal);
@@ -201,7 +201,12 @@ public class FieldEditFormTest : BunitContext
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => cut.Find(".join-alert").TextContent.Trim().ShouldBe(refusal));
-        SubmitButton(cut).HasAttribute("disabled").ShouldBeFalse();
+
+        // После отказа форма не заблокирована: повторная отправка сохраняет
+        client.FailWith = null;
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() => client.Updated.Count.ShouldBe(1));
     }
 
     [Fact]
@@ -217,18 +222,21 @@ public class FieldEditFormTest : BunitContext
     }
 
     [Fact]
-    public void WhileSaving_ButtonsDisabled()
+    public void RepeatSubmit_SavesOnce()
     {
         client.Pending = new TaskCompletionSource();
         var cut = RenderForm(EditModel());
 
         cut.Find("form").Submit();
+        // Повторная отправка, пока идёт сохранение
+        cut.Find("form").Submit();
 
-        cut.WaitForAssertion(() => SubmitButton(cut).HasAttribute("disabled").ShouldBeTrue());
         client.Pending.SetResult();
         cut.WaitForAssertion(() => CurrentUri.ShouldBe(ListUri));
-        // Браузер уходит со страницы не сразу — повторный клик не должен сохранить второй раз
-        SubmitButton(cut).HasAttribute("disabled").ShouldBeTrue();
+        // Браузер уходит со страницы не сразу — повторная отправка не должна сохранить второй раз
+        cut.Find("form").Submit();
+
+        client.Updated.Count.ShouldBe(1);
     }
 
     [Fact]
