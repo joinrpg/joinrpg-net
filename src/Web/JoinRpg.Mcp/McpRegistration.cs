@@ -132,7 +132,11 @@ public static class McpRegistration
                 McpAuthenticationDefaults.AuthenticationScheme)
             .RequireAuthenticatedUser()));
 
-        services.AddMcpServer(options => options.ServerInstructions = McpInstructions.Text)
+        services.AddMcpServer(options =>
+            {
+                options.ServerInfo = McpServerInfo.Create(hostNames);
+                options.ServerInstructions = McpInstructions.Text;
+            })
             .WithHttpTransport()
             .WithTools<CharacterMcpTools>()
             .WithTools<ProjectMcpTools>();
