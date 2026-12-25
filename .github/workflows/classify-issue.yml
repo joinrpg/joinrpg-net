@@ -62,10 +62,10 @@ jobs:
         env:
           ANTHROPIC_BASE_URL: https://api.kimi.com/coding/
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.KIMI_API_KEY }}
-          ANTHROPIC_MODEL: kimi-k2.7
-          ANTHROPIC_DEFAULT_OPUS_MODEL: kimi-k2.7
-          ANTHROPIC_DEFAULT_SONNET_MODEL: kimi-k2.7
-          ANTHROPIC_DEFAULT_HAIKU_MODEL: kimi-k2.7
+          ANTHROPIC_MODEL: kimi-for-coding
+          ANTHROPIC_DEFAULT_OPUS_MODEL: kimi-for-coding
+          ANTHROPIC_DEFAULT_SONNET_MODEL: kimi-for-coding
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: kimi-for-coding
         run: >-
           claude -p --safe-mode --strict-mcp-config --no-session-persistence --tools ""
           --output-format json --json-schema "$(cat schema.json)"
