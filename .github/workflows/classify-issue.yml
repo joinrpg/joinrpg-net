@@ -1,0 +1,79 @@
+name: Классификация issue
+
+# Проставляет новому issue тип (Bug/Feature/Task) и добавляет его в проект организации.
+# Настройка — docs/issue-classification.md.
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Номер issue
+        required: true
+        type: number
+
+concurrency:
+  group: classify-issue-${{ github.event.issue.number || inputs.issue }}
+
+permissions: {}
+
+jobs:
+  classify:
+    if: github.repository == 'joinrpg/joinrpg-net'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # проставить тип
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # GITHUB_TOKEN не видит проекты организации. Пока приложение не настроено, ставим только тип.
+      - name: Токен для проектов организации
+        id: app-token
+        if: vars.ISSUE_CLASSIFIER_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.ISSUE_CLASSIFIER_CLIENT_ID }}
+          private-key: ${{ secrets.ISSUE_CLASSIFIER_PRIVATE_KEY }}
+          owner: joinrpg
+          permission-organization-projects: write
+          permission-issues: read
+
+      - name: Собрать запрос
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: ./scripts/Classify-Issue.ps1 -Mode Prepare -Issue $env:ISSUE_NUMBER -WorkDir "$env:RUNNER_TEMP/classify"
+
+      - name: Установить Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.356
+
+      # Текст issue пишет кто угодно, поэтому у модели нет ни инструментов, ни токенов GitHub.
+      # Вывод — только в файл: в запросе есть названия закрытых проектов, а логи публичные.
+      - name: Классифицировать
+        working-directory: ${{ runner.temp }}/classify
+        env:
+          ANTHROPIC_BASE_URL: https://api.kimi.com/coding/
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.KIMI_API_KEY }}
+          ANTHROPIC_MODEL: kimi-k2.7
+          ANTHROPIC_DEFAULT_OPUS_MODEL: kimi-k2.7
+          ANTHROPIC_DEFAULT_SONNET_MODEL: kimi-k2.7
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: kimi-k2.7
+        run: >-
+          claude -p --safe-mode --strict-mcp-config --no-session-persistence --tools ""
+          --output-format json --json-schema "$(cat schema.json)"
+          < prompt.md > result.json || echo "CLI завершился с ошибкой, причину покажет следующий шаг"
+
+      - name: Применить
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTS_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: ./scripts/Classify-Issue.ps1 -Mode Apply -Issue $env:ISSUE_NUMBER -WorkDir "$env:RUNNER_TEMP/classify"
