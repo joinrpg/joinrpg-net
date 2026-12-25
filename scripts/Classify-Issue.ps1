@@ -193,7 +193,9 @@ else {
     $result = Get-Content -Raw (Join-Path $WorkDir 'result.json') | ConvertFrom-Json
     if ($result.is_error -or -not $result.structured_output) {
         # Поле result не выводим: в тексте модели могут быть названия закрытых проектов.
-        throw "Модель не вернула ответ: subtype=$($result.subtype), HTTP=$($result.api_error_status)"
+        # Исключение — ошибки доступа и лимитов: там result — это ответ сервера, без него причину не понять.
+        $details = if ($result.api_error_status -in 401, 403, 404, 429) { ": $($result.result)" }
+        throw "Модель не вернула ответ: subtype=$($result.subtype), HTTP=$($result.api_error_status)$details"
     }
     Set-IssueType $result.structured_output.type
     Add-IssueToProject $result.structured_output.project
