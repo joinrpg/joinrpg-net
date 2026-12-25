@@ -10,10 +10,9 @@
     фиктивный — переключите его роль.
 </p>
 
-<label>
+<JoinFormRow Label="Пользователь — администратор">
     <JoinCheckbox @bind-Value="isAdmin" />
-    Пользователь — администратор
-</label>
+</JoinFormRow>
 
 <CascadingValue Value="@AuthenticationState">
     <h4>Отказ по умолчанию</h4>

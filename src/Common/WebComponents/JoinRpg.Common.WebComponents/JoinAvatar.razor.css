@@ -1,3 +1,5 @@
 .join-avatar {
   border: 1px solid var(--join-avatar-border);
+  /* Как img в Bootstrap 3: аватар стоит по середине строки текста, а не на базовой линии. */
+  vertical-align: middle;
 }

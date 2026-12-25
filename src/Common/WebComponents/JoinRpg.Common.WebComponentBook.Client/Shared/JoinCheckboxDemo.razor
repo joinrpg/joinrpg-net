@@ -5,25 +5,21 @@
     как у MVC), поэтому годится и для статических форм. Изменение значения снаружи отражается в галочке.
 </p>
 
-<label>
+<JoinFormRow Label="Отмеченная">
     <JoinCheckbox @bind-Value="isChecked" />
-    Отмеченная
-</label>
+</JoinFormRow>
 
-<label>
+<JoinFormRow Label="Снятая">
     <JoinCheckbox @bind-Value="isUnchecked" />
-    Снятая
-</label>
+</JoinFormRow>
 
-<label>
+<JoinFormRow Label="Отключённая (отмеченная)">
     <JoinCheckbox Value="true" Disabled="true" />
-    Отключённая (отмеченная)
-</label>
+</JoinFormRow>
 
-<label>
+<JoinFormRow Label="Отключённая (снятая)">
     <JoinCheckbox Value="false" Disabled="true" />
-    Отключённая (снятая)
-</label>
+</JoinFormRow>
 
 <p>
     Значения: @isChecked, @isUnchecked.

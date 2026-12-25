@@ -5,29 +5,25 @@
     Работает без Bootstrap-классов: оформление задаёт общий CSS полей ввода пакета (<code>css/join-input.css</code>).
 </p>
 
-<label>
-    Пустое поле (int?):
+<JoinFormRow Label="Пустое поле (int?)">
     <JoinInputNumber @bind-Value="emptyValue" />
-</label>
+</JoinFormRow>
 
 <p>Значение: @(emptyValue?.ToString() ?? "не задано").</p>
 
-<label>
-    С ограничением 1–10:
+<JoinFormRow Label="С ограничением 1–10">
     <JoinInputNumber @bind-Value="limitedValue" Min="1" Max="10" />
-</label>
+</JoinFormRow>
 
 <p>Значение: @(limitedValue?.ToString() ?? "не задано").</p>
 
-<label>
-    Только для чтения:
+<JoinFormRow Label="Только для чтения">
     <JoinInputNumber Value="limitedValue" ReadOnly="true" />
-</label>
+</JoinFormRow>
 
-<label>
-    Неактивное:
+<JoinFormRow Label="Неактивное">
     <JoinInputNumber Value="limitedValue" Disabled="true" />
-</label>
+</JoinFormRow>
 
 @code {
     private int? emptyValue;
