@@ -30,20 +30,15 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Run Claude Code via Kimi API
+      - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@v1
-        env:
-          ANTHROPIC_BASE_URL: https://api.kimi.com/coding/
-          ANTHROPIC_AUTH_TOKEN: ${{ secrets.KIMI_API_KEY }}
-          ANTHROPIC_MODEL: kimi-k2.7
-          ANTHROPIC_DEFAULT_OPUS_MODEL: kimi-k2.7
-          ANTHROPIC_DEFAULT_SONNET_MODEL: kimi-k2.7
-          ANTHROPIC_DEFAULT_HAIKU_MODEL: kimi-k2.7
-          CLAUDE_CODE_SUBAGENT_MODEL: kimi-k2.7
         with:
-          # OAuth token для установки CLI (можно оставить пустым если не требуется)
-          claude_code_oauth_token: ${{ secrets.KIMI_API_KEY }}
+          # Токен подписки Claude: запросы расходуют её лимиты. Как перевыпустить — docs/issue-classification.md
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          # Прежний режим разрешений: без него action включает auto, где команды вне списка разрешённых пропускает автопроверка
+          claude_args: --permission-mode acceptEdits
 
           # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
