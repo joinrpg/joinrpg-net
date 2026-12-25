@@ -13,7 +13,7 @@ public sealed class ProjectMcpTools(
     ICurrentUserAccessor currentUserAccessor,
     McpAuthContext authContext)
 {
-    [McpServerTool(Name = "list_projects"), Description(
+    [McpServerTool(Name = "list_projects", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Проекты, где пользователь — мастер, из числа выбранных на экране согласия OAuth. " +
         "Всегда вызывай первым, чтобы получить id проектов для остальных инструментов.")]
     public async Task<IReadOnlyCollection<ProjectHeader>> ListProjects()
@@ -22,7 +22,7 @@ public sealed class ProjectMcpTools(
         return [.. projects.Where(p => authContext.IsProjectGranted(p.ProjectId))];
     }
 
-    [McpServerTool(Name = "get_project_overview"), Description(
+    [McpServerTool(Name = "get_project_overview", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Дерево групп персонажей (включая спецгруппы вариантов полей) и все поля/варианты проекта " +
         "одним вызовом. Вызывай первым для проекта, прежде чем list_characters/search_characters/get_characters — " +
         "значения полей и id групп бери отсюда, не выдумывай.")]
