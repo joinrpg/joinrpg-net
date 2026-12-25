@@ -82,7 +82,7 @@
                 </ChildContent>
             </JoinPanel>
 
-            <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@(IsEditMode ? "Сохранить изменения" : "Создать шаблон")" Disabled="@saving" />
+            <JoinButton Preset="ButtonPreset.Save" Submit="true" Label="@(IsEditMode ? "Сохранить изменения" : "Создать шаблон")" />
             <JoinButton Preset="ButtonPreset.Cancel" Label="Назад к списку" Href="@ListUri" Disabled="@saving" />
             @if (!string.IsNullOrEmpty(error))
             {
