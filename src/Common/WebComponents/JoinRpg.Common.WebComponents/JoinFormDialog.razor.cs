@@ -13,9 +13,9 @@ namespace JoinRpg.Common.WebComponents;
 /// </summary>
 /// <remarks>
 /// Режим: интерактивный. Окно открывает <see cref="ShowModalAsync"/>, без интерактивности он бросает
-/// <see cref="InvalidOperationException"/>. До загрузки WebAssembly содержимое формы закрыто
-/// <see cref="JoinInteractiveGate"/> внутри <see cref="JoinEditForm"/>, а кнопка отправки неактивна; окно с
-/// <c>id</c> можно открыть разметкой, как <see cref="JoinDialog"/>, но внутри будет только заглушка загрузки.
+/// <see cref="InvalidOperationException"/>. До загрузки WebAssembly поля формы заблокированы
+/// <c>&lt;fieldset disabled&gt;</c> внутри <see cref="JoinEditForm"/>, а кнопка отправки неактивна; окно с
+/// <c>id</c> можно открыть разметкой, как <see cref="JoinDialog"/>, но заполнить форму до загрузки не получится.
 /// </remarks>
 /// <typeparam name="TViewModel">Модель формы.</typeparam>
 public partial class JoinFormDialog<TViewModel> : IDisposable

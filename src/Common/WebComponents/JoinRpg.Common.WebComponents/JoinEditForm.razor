@@ -9,15 +9,15 @@
 
     Режим: гибридный — зависит от параметра Static.
 
-    По умолчанию (интерактивная форма острова) содержимое гейтится JoinInteractiveGate: префиксные
-    имена безопасны только когда форма не постится нативно — пререндеренная форма с ними сломала бы
-    биндинг. Поэтому до загрузки WebAssembly вместо формы показывается заглушка, как уже принято
-    у CreateProjectPanel. С PrerenderDisabled="true" вместо заглушки пререндеренная форма видна сразу,
-    но заблокирована <fieldset disabled>: браузер не даёт ни вводить (ввод при загрузке WebAssembly
-    стёрся бы), ни отправлять форму нативно.
+    По умолчанию (интерактивная форма острова) пререндеренная форма видна сразу, но до загрузки
+    WebAssembly заблокирована <fieldset disabled>: браузер не даёт ни вводить (ввод при загрузке
+    WebAssembly стёрся бы — источником истины станет состояние C#), ни отправлять форму нативно
+    (префиксные имена безопасны только когда форма не постится нативно — нативный пост сломал бы
+    биндинг). Ссылки внутри формы остаются кликабельными. На статической странице такая форма так
+    и останется заблокированной.
 
     Режим Static — для статических SSR-страниц (нативный/enhanced постинг с
-    [SupplyParameterFromForm]): гейт снимается, method="post" рендерится принудительно, а вместо
+    [SupplyParameterFromForm]): блокировка снимается, method="post" рендерится принудительно, а вместо
     префикса формы поля получают полный путь выражения привязки (Input.Email) — только такое имя
     биндер свяжет с параметром Input. В интерактивных островах не использовать — там префиксы
     защищают от ложного автодополнения.
@@ -27,15 +27,9 @@
 {
     @RenderForm(InputNameScope.ExpressionPath, disableUntilInteractive: false)
 }
-else if (PrerenderDisabled)
-{
-    @RenderForm(inputNameScope, disableUntilInteractive: true)
-}
 else
 {
-    <JoinInteractiveGate Message="@GateMessage">
-        @RenderForm(inputNameScope, disableUntilInteractive: false)
-    </JoinInteractiveGate>
+    @RenderForm(inputNameScope, disableUntilInteractive: true)
 }
 
 @code {
@@ -87,28 +81,13 @@ else
     public EventCallback<EditContext> OnInvalidSubmit { get; set; }
 
     /// <summary>
-    /// Режим статической SSR-формы: содержимое рендерится без гейта интерактивности, имена полей
+    /// Режим статической SSR-формы: содержимое не блокируется до загрузки WebAssembly, имена полей
     /// не префиксуются именем формы, а получают полный путь выражения привязки (<c>Input.Email</c>) —
     /// по нему связывает поля [SupplyParameterFromForm]; method="post" принудительно.
     /// Только для нативного/enhanced постинга; в интерактивных островах не использовать.
     /// </summary>
     [Parameter]
     public bool Static { get; set; }
-
-    /// <summary>
-    /// До загрузки WebAssembly показывать пререндеренную форму заблокированной (внутри
-    /// <c>&lt;fieldset disabled&gt;</c>) вместо заглушки загрузки. Ссылки внутри формы остаются
-    /// кликабельными. В режиме <see cref="Static"/> игнорируется.
-    /// </summary>
-    [Parameter]
-    public bool PrerenderDisabled { get; set; }
-
-    /// <summary>
-    /// Текст заглушки на время пререндера. null — стандартный текст загрузки. В режимах <see cref="Static"/>
-    /// и <see cref="PrerenderDisabled"/> игнорируется.
-    /// </summary>
-    [Parameter]
-    public string? GateMessage { get; set; }
 
     /// <summary>Содержимое формы.</summary>
     [Parameter, EditorRequired]

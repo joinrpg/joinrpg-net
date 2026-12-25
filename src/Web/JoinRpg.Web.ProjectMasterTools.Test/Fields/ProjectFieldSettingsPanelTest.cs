@@ -30,7 +30,7 @@ public class ProjectFieldSettingsPanelTest : BunitContext
         _ = AddBunitPersistentComponentState();
         Services.AddSingleton<IProjectFieldUriLocator>(new FakeProjectFieldUriLocator());
         // JoinTypedSelector читает RendererInfo — без него bUnit падает при рендере. Интерактивный обязателен:
-        // панель на JoinEditForm, а статический рендер гейтится до загрузки WASM.
+        // панель на JoinEditForm, а до загрузки WASM форма заблокирована.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
@@ -67,7 +67,8 @@ public class ProjectFieldSettingsPanelTest : BunitContext
         var cut = Render(NameFieldId, hasEditAccess: false);
 
         cut.FindAll("button[type=submit]").ShouldBeEmpty();
-        cut.Find("fieldset").HasAttribute("disabled").ShouldBeTrue();
+        // Своя блокировка панели, а не fieldset JoinEditForm (он блокирует форму только до загрузки WebAssembly).
+        cut.Find("fieldset:not(.join-edit-form__fieldset)").HasAttribute("disabled").ShouldBeTrue();
         Text(cut).ShouldContain("«Настраивать поля персонажа»");
     }
 

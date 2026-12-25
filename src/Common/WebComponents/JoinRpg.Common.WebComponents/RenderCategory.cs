@@ -23,7 +23,8 @@ public enum RenderCategory
 
     /// <summary>
     /// Без Blazor-рантайма не работает и на статической странице не используется. До загрузки
-    /// WebAssembly сам неактивен (по <c>RendererInfo.IsInteractive</c>) или скрыт за <c>JoinInteractiveGate</c>.
+    /// WebAssembly сам неактивен (по <c>RendererInfo.IsInteractive</c>) или заблокирован <c>&lt;fieldset disabled&gt;</c>
+    /// формы <see cref="JoinEditForm"/>.
     /// </summary>
     Interactive = 2,
 }

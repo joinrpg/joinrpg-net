@@ -102,7 +102,7 @@ public class TimeSlotMassAddTest : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IProjectFieldOperationsClient>(new NotUsedClient());
         Services.AddSingleton<ILogger<TimeSlotMassAddButton>>(new NullLogger<TimeSlotMassAddButton>());
-        // Внутри диалог на JoinEditForm: содержимое гейтится до интерактивности.
+        // Внутри диалог на JoinEditForm: до интерактивности форма заблокирована.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
 
         var cut = Render<TimeSlotMassAddButton>(p => p.Add(x => x.Model, Model));

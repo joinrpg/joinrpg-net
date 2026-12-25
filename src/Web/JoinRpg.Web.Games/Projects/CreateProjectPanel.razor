@@ -34,9 +34,9 @@
 <JoinPanel>
     <Header>Создание новой базы заявок</Header>
     <ChildContent>
-        @* До загрузки WebAssembly форма не показывается (гейт внутри JoinEditForm): пререндеренная разметка собрала бы ввод,
-           который Blazor при гидратации острова тихо стер бы (селектор снова «(нет)», поля пустые). *@
-        <JoinEditForm FormName="CreateProject" EditContext="@editContext" OnValidSubmit="HandleValidSubmit" GateMessage="Загружаем форму...">
+        @* До загрузки WebAssembly форма заблокирована (fieldset disabled внутри JoinEditForm): пререндеренная разметка
+           собрала бы ввод, который Blazor при гидратации острова тихо стер бы (селектор снова «(нет)», поля пустые). *@
+        <JoinEditForm FormName="CreateProject" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
             <DataAnnotationsValidator />
             <JoinFormRowFor For="@(() => Model.ProjectName)">
                 <JoinTextInput @bind-Value="Model.ProjectName" />

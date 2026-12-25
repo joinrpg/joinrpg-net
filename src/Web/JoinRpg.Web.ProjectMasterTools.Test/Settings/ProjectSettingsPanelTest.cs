@@ -19,7 +19,7 @@ public class ProjectSettingsPanelTest : BunitContext
     {
         Services.AddSingleton<IProjectSettingsClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
-        // Панели на JoinEditForm: содержимое гейтится до интерактивности, статический рендер дал бы заглушку.
+        // Панели на JoinEditForm: до интерактивности форма заблокирована, тесты проверяют интерактивный рендер.
         SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("WebAssembly", isInteractive: true));
     }
 
@@ -192,7 +192,8 @@ public class ProjectSettingsPanelTest : BunitContext
         var cut = Render<ProjectMainSettingsPanel>(p => p.Add(x => x.ProjectId, new ProjectIdentification(1)));
 
         cut.FindAll("button[type=submit]").ShouldBeEmpty();
-        cut.Find("fieldset").HasAttribute("disabled").ShouldBeTrue();
+        // Своя блокировка панели, а не fieldset JoinEditForm (он блокирует форму только до загрузки WebAssembly).
+        cut.Find("fieldset:not(.join-edit-form__fieldset)").HasAttribute("disabled").ShouldBeTrue();
         cut.Find("input[type=text]").GetAttribute("value").ShouldBe("Тестовый проект");
         cut.Markup.ShouldContain("Только просмотр");
     }

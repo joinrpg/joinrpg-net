@@ -7,12 +7,11 @@ using Microsoft.AspNetCore.Components.Rendering;
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// Обёртка формы: в статическом рендере содержимое не рендерится вовсе (иначе форма с
-/// префиксными именами полей постилась бы нативно и ломала бы биндинг), в интерактивном —
-/// поля получают имена с префиксом FormName, обработчики EditForm пробрасываются.
-/// Режим Static (для статических SSR-страниц): форма рендерится без гейта, имена полей — полный
-/// путь привязки, method="post" принудительно. С PrerenderDisabled до интерактивности форма видна,
-/// но заблокирована <c>&lt;fieldset disabled&gt;</c>.
+/// Обёртка формы: до интерактивности форма видна, но заблокирована <c>&lt;fieldset disabled&gt;</c>
+/// (иначе форма с префиксными именами полей постилась бы нативно и ломала бы биндинг, а ввод стёрся бы
+/// при загрузке WebAssembly), в интерактивном рендере поля получают имена с префиксом FormName,
+/// обработчики EditForm пробрасываются. Режим Static (для статических SSR-страниц): форма не
+/// блокируется, имена полей — полный путь привязки, method="post" принудительно.
 /// </summary>
 public class JoinEditFormTest
 {
@@ -28,20 +27,6 @@ public class JoinEditFormTest
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: interactive));
         return ctx;
-    }
-
-    [Fact]
-    public void StaticRender_ShowsLoadingInsteadOfForm()
-    {
-        using var ctx = NewContext(interactive: false);
-        var cut = ctx.Render<JoinEditForm>(p => p
-            .Add(x => x.FormName, "Test")
-            .Add(x => x.EditContext, new EditContext(new FormModel()))
-            .AddChildContent("<p>секретная форма</p>"));
-
-        cut.Markup.ShouldNotContain("<form");
-        cut.Markup.ShouldNotContain("секретная форма");
-        cut.Markup.ShouldContain("Идет загрузка");
     }
 
     [Fact]
@@ -93,7 +78,7 @@ public class JoinEditFormTest
     }
 
     [Fact]
-    public void StaticMode_NonInteractiveRender_RendersFormWithoutGate()
+    public void StaticMode_NonInteractiveRender_RendersFormNotDisabled()
     {
         using var ctx = NewContext(interactive: false);
         var cut = ctx.Render<JoinEditForm>(p => p
@@ -104,7 +89,7 @@ public class JoinEditFormTest
 
         cut.Markup.ShouldContain("<form");
         cut.Markup.ShouldContain("форма");
-        cut.Markup.ShouldNotContain("Идет загрузка");
+        cut.FindAll("fieldset[disabled]").ShouldBeEmpty();
     }
 
     /// <summary>Модель как у страницы: свойство компонента под [SupplyParameterFromForm].</summary>
@@ -270,26 +255,23 @@ public class JoinEditFormTest
 
     /// <summary>#6528: до загрузки WebAssembly форма видна, но заблокирована — ни ввода, ни нативной отправки.</summary>
     [Fact]
-    public void PrerenderDisabled_NonInteractiveRender_ShowsFormInsideDisabledFieldset()
+    public void NonInteractiveRender_ShowsFormInsideDisabledFieldset()
     {
         using var ctx = NewContext(interactive: false);
         var cut = ctx.Render<JoinEditForm>(p => p
             .Add(x => x.FormName, "Test")
-            .Add(x => x.PrerenderDisabled, true)
             .Add(x => x.EditContext, new EditContext(new FormModel()))
             .AddChildContent("<p class=\"content\">форма</p>"));
 
         cut.Find("form fieldset[disabled] .content").TextContent.ShouldBe("форма");
-        cut.Markup.ShouldNotContain("Идет загрузка");
     }
 
     [Fact]
-    public void PrerenderDisabled_InteractiveRender_FieldsetEnabled()
+    public void InteractiveRender_FieldsetEnabled()
     {
         using var ctx = NewContext(interactive: true);
         var cut = ctx.Render<JoinEditForm>(p => p
             .Add(x => x.FormName, "Test")
-            .Add(x => x.PrerenderDisabled, true)
             .Add(x => x.EditContext, new EditContext(new FormModel()))
             .AddChildContent("<p class=\"content\">форма</p>"));
 
@@ -299,13 +281,12 @@ public class JoinEditFormTest
 
     /// <summary>Префиксные имена до интерактивности безопасны: поля в отключённом fieldset браузер не постит.</summary>
     [Fact]
-    public void PrerenderDisabled_FieldNamePrefixedWithFormName()
+    public void NonInteractiveRender_FieldNamePrefixedWithFormName()
     {
         using var ctx = NewContext(interactive: false);
         var model = new FormModel();
         var cut = ctx.Render<JoinEditForm>(p => p
             .Add(x => x.FormName, "Test")
-            .Add(x => x.PrerenderDisabled, true)
             .Add(x => x.EditContext, new EditContext(model))
             .AddChildContent<JoinTextInput>(f => f
                 .Add(x => x.Value, model.Name)
@@ -316,7 +297,7 @@ public class JoinEditFormTest
     }
 
     [Fact]
-    public void StaticMode_InteractiveRender_RendersWithoutGate()
+    public void StaticMode_InteractiveRender_RendersForm()
     {
         using var ctx = NewContext(interactive: true);
         var cut = ctx.Render<JoinEditForm>(p => p
