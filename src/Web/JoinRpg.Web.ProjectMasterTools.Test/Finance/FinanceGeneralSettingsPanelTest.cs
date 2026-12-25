@@ -19,7 +19,7 @@ public class FinanceGeneralSettingsPanelTest : BunitContext
     {
         Services.AddSingleton<IFinanceSettingsClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
-        // Панель на JoinEditForm: содержимое гейтится до интерактивности, статический рендер дал бы заглушку.
+        // Панель на JoinEditForm: до интерактивности форма заблокирована, тесты проверяют интерактивный рендер.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 
@@ -59,7 +59,8 @@ public class FinanceGeneralSettingsPanelTest : BunitContext
         var cut = RenderPanel();
 
         cut.FindAll("button[type=submit]").ShouldBeEmpty();
-        cut.Find("fieldset").HasAttribute("disabled").ShouldBeTrue();
+        // Своя блокировка панели, а не fieldset JoinEditForm (он блокирует форму только до загрузки WebAssembly).
+        cut.Find("fieldset:not(.join-edit-form__fieldset)").HasAttribute("disabled").ShouldBeTrue();
         cut.Markup.ShouldContain("Только просмотр");
     }
 

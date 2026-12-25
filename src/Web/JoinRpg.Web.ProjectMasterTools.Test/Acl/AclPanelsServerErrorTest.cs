@@ -32,7 +32,7 @@ public class AclPanelsServerErrorTest : BunitContext
         Services.AddSingleton<IMasterAccessClient>(client);
         Services.AddSingleton<IMasterProfileClient>(client);
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
-        // Панели на JoinEditForm: содержимое гейтится до интерактивности, статический рендер дал бы заглушку.
+        // Панели на JoinEditForm: до интерактивности форма заблокирована, тесты проверяют интерактивный рендер.
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
     }
 

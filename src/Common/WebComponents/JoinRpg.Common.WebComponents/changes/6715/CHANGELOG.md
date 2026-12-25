@@ -1,0 +1,3 @@
+### Ломающие изменения
+- Удалён `JoinInteractiveGate`. Переход: форму оборачивать в `JoinEditForm` — до загрузки WebAssembly она заблокирована `<fieldset disabled>`; прочее содержимое — проверять `RendererInfo.IsInteractive` самому. ([#6715](https://github.com/joinrpg/joinrpg-net/issues/6715))
+- `JoinEditForm` без `Static` до загрузки WebAssembly показывает форму, заблокированную `<fieldset disabled>`, вместо заглушки загрузки; параметр `GateMessage` удалён. Переход: убрать `GateMessage` из разметки; на статической странице форма останется заблокированной — там нужен `Static`. ([#6715](https://github.com/joinrpg/joinrpg-net/issues/6715))

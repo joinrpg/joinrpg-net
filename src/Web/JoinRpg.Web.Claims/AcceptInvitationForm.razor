@@ -16,7 +16,7 @@
             }
 
             @* Пока приглашение принимается, кнопка в прогрессе (JoinEditForm держит его до конца HandleSubmit). *@
-            <JoinEditForm FormName="AcceptInvitation" Model="@model" OnValidSubmit="@HandleSubmit" PrerenderDisabled="true">
+            <JoinEditForm FormName="AcceptInvitation" Model="@model" OnValidSubmit="@HandleSubmit">
                 <JoinFormRowFor For="@(() => model.CommentText)">
                     <JoinMarkdownTextArea @bind-Value="model.CommentText" Placeholder="Комментарий (необязательно)" />
                 </JoinFormRowFor>

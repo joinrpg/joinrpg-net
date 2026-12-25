@@ -22,7 +22,7 @@ public class JoinFormDialogTest
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-        // JoinEditForm внутри диалога гейтит содержимое до интерактивности: без WASM тесты видели бы заглушку.
+        // JoinEditForm внутри диалога блокирует поля до интерактивности: без WASM форма была бы заблокирована.
         ctx.SetRendererInfo(new RendererInfo(interactive ? "WebAssembly" : "Static", isInteractive: interactive));
         return ctx;
     }
@@ -240,16 +240,16 @@ public class JoinFormDialogTest
     }
 
     /// <summary>
-    /// До загрузки WebAssembly поля формы закрыты заглушкой (ввод потерялся бы при загрузке), отправка
-    /// неактивна, а открыть окно из кода нельзя.
+    /// До загрузки WebAssembly поля формы заблокированы <c>&lt;fieldset disabled&gt;</c> (ввод потерялся бы
+    /// при загрузке), отправка неактивна, а открыть окно из кода нельзя.
     /// </summary>
     [Fact]
-    public async Task NonInteractive_FieldsGated_SubmitDisabled_CannotBeShown()
+    public async Task NonInteractive_FieldsDisabled_SubmitDisabled_CannotBeShown()
     {
         using var ctx = NewContext(interactive: false);
         var cut = RenderDialog(ctx, new FormModel { Value = "заполнено" });
 
-        cut.Markup.ShouldNotContain("поле");
+        cut.Find("fieldset[disabled] span").TextContent.ShouldBe("поле");
         SubmitDisabled(cut).ShouldBeTrue();
         _ = await Should.ThrowAsync<InvalidOperationException>(() => cut.InvokeAsync(() => cut.Instance.ShowModalAsync()));
     }

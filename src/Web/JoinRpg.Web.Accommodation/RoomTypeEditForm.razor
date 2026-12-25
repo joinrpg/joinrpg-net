@@ -11,9 +11,9 @@
 }
 else
 {
-    @* PrerenderDisabled: пререндер подставляет текущие значения в поля (это пинят интеграционные
-       тесты) — форма видна сразу, но заблокирована до загрузки WASM. *@
-    <JoinEditForm FormName="RoomTypeEdit" Model="model" OnValidSubmit="OnSave" PrerenderDisabled="true">
+    @* Пререндер подставляет текущие значения в поля (это пинят интеграционные тесты) — форма видна
+       сразу, но заблокирована до загрузки WASM. *@
+    <JoinEditForm FormName="RoomTypeEdit" Model="model" OnValidSubmit="OnSave">
         <DataAnnotationsValidator />
         @* Отступ от вкладок страницы изменения — как был у MVC-формы. *@
         <div style="margin-top: 1em;">

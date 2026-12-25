@@ -1,0 +1,10 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebComponents.JoinEditForm.GateMessage.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.JoinEditForm.GateMessage.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinInteractiveGate
+*REMOVED*JoinRpg.Common.WebComponents.JoinInteractiveGate.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+*REMOVED*JoinRpg.Common.WebComponents.JoinInteractiveGate.ChildContent.set -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinInteractiveGate.JoinInteractiveGate() -> void
+*REMOVED*JoinRpg.Common.WebComponents.JoinInteractiveGate.Message.get -> string?
+*REMOVED*JoinRpg.Common.WebComponents.JoinInteractiveGate.Message.set -> void
+*REMOVED*~override JoinRpg.Common.WebComponents.JoinInteractiveGate.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -20,7 +20,6 @@ public class ComponentApiFollowsStandardsTest
     internal static readonly (string Component, string Reason)[] AdditionalAttributesNotApplicable =
     [
         ("JoinAdminAuthorizeView", "выводит либо ChildContent, либо сообщение об отказе — своего корня нет"),
-        ("JoinInteractiveGate", "выводит либо ChildContent, либо сообщение о загрузке — своего корня нет"),
     ];
 
     /// <summary>Долг по стандарту 7: снимается PR'ами по issue компонентов.</summary>
