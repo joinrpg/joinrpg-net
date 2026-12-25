@@ -38,6 +38,43 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         discovery[CimdRegistration.SupportedMetadataParameter].GetBoolean().ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("/.well-known/openid-configuration")]
+    [InlineData("/.well-known/oauth-authorization-server")]
+    public async Task Discovery_TokenEndpointAuthMethods_FitPublicClients(string metadataUrl)
+    {
+        var metadata = await factory.CreateClient().GetFromJsonAsync<JsonElement>(metadataUrl);
+
+        // ChatGPT умеет none и private_key_jwt и предпочитает второй, а его ключей у нас нет (#6711).
+        ReadStrings("token_endpoint_auth_methods_supported")
+            .ShouldBe(["none", "client_secret_post", "client_secret_basic"], ignoreOrder: true);
+
+        // Интроспекцию вызывает Portal с секретом — без аутентификации она не объявляется.
+        var introspection = ReadStrings("introspection_endpoint_auth_methods_supported");
+        introspection.ShouldContain("client_secret_basic");
+        introspection.ShouldNotContain("none");
+
+        string?[] ReadStrings(string name) =>
+            [.. metadata.GetProperty(name).EnumerateArray().Select(x => x.GetString())];
+    }
+
+    [Fact]
+    public async Task Token_WithoutClientAuthentication_IssuesAndRefreshesTokens()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        var issued = await ExchangeCodeAsync(client, clientId, ChatGptScopes);
+
+        var refreshed = await PostTokenRequestAsync(client,
+        [
+            new("grant_type", "refresh_token"),
+            new("refresh_token", issued.GetProperty("refresh_token").GetString()),
+            new("client_id", clientId),
+        ]);
+        refreshed.GetProperty("access_token").GetString().ShouldNotBeNullOrEmpty();
+    }
+
     [Fact]
     public async Task Authorize_WithCimdClientId_ResolvesClientAndAsksForConsent()
     {
@@ -415,25 +452,32 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         (await response.Content.ReadAsStringAsync()).ShouldContain("ID2051");
     }
 
-    private async Task<string> IssueTokenAsync(HttpClient client, string clientId, string scope)
+    private async Task<string> IssueTokenAsync(HttpClient client, string clientId, string scope) =>
+        (await ExchangeCodeAsync(client, clientId, scope)).GetProperty("access_token").GetString().ShouldNotBeNull();
+
+    /// <summary>Авторизация и обмен кода — без аутентификации клиента, только PKCE.</summary>
+    private async Task<JsonElement> ExchangeCodeAsync(HttpClient client, string clientId, string scope)
     {
         var verifier = CreateVerifier();
         var authorize = await client.AuthorizeWithConsentAsync(
             BuildAuthorizeUrl(clientId, scope: scope, challenge: CreateChallenge(verifier)));
         ShouldReturnCode(authorize);
 
-        var tokenResponse = await client.PostAsync("/connect/token", new FormUrlEncodedContent(
+        return await PostTokenRequestAsync(client,
         [
-            new KeyValuePair<string?, string?>("grant_type", "authorization_code"),
-            new KeyValuePair<string?, string?>("code", System.Web.HttpUtility
-                .ParseQueryString(authorize.Headers.Location!.Query)["code"]),
-            new KeyValuePair<string?, string?>("redirect_uri", RedirectUri),
-            new KeyValuePair<string?, string?>("client_id", clientId),
-            new KeyValuePair<string?, string?>("code_verifier", verifier),
-        ]));
-        tokenResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
-        return (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>())
-            .GetProperty("access_token").GetString().ShouldNotBeNull();
+            new("grant_type", "authorization_code"),
+            new("code", System.Web.HttpUtility.ParseQueryString(authorize.Headers.Location!.Query)["code"]),
+            new("redirect_uri", RedirectUri),
+            new("client_id", clientId),
+            new("code_verifier", verifier),
+        ]);
+    }
+
+    private static async Task<JsonElement> PostTokenRequestAsync(HttpClient client, KeyValuePair<string?, string?>[] fields)
+    {
+        var response = await client.PostAsync("/connect/token", new FormUrlEncodedContent(fields));
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
     private async Task<string> GetConsentPageTextAsync(HttpClient client, string scope)
