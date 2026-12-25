@@ -345,7 +345,7 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         const string basicInfo = "Основные сведения об аккаунте";
         const string projectsRead = "Чтение данных ваших проектов";
         const string charactersWrite = "Создание и правка персонажей";
-        const string offlineAccess = "Доступ к этим данным, даже если вы оффлайн";
+        const string offlineAccess = "Доступ к этим данным, даже если вы офлайн";
         var client = await LoginAsync();
 
         var basic = await GetConsentPageTextAsync(client, "openid");
