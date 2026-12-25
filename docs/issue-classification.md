@@ -4,9 +4,10 @@ Workflow [`classify-issue.yml`](../.github/workflows/classify-issue.yml) зап�
 и с помощью LLM (Claude Code CLI, модель Claude Haiku):
 
 - ставит тип: Bug, Feature или Task;
-- добавляет issue в подходящий [проект организации](https://github.com/orgs/joinrpg/projects).
+- добавляет issue в подходящий [проект организации](https://github.com/orgs/joinrpg/projects), а на пересечении тем — в два.
 
-Уже заданные тип и проект не меняются. Если модель не уверена в проекте, issue остаётся без проекта.
+Уже заданный тип не меняется; issue, который уже лежит хотя бы в одном проекте, никуда не добавляется.
+Если модель не уверена в проекте, issue остаётся без проекта.
 
 Для старого issue или повторного прогона: Actions → «Классификация issue» → Run workflow, указать номер.
 

@@ -33,6 +33,7 @@ $types = 'Bug', 'Feature', 'Task'
 # Сборные проекты без темы — модели не предлагаются.
 $excludedProjects = @(32)
 $maxBodyLength = 8000
+$maxProjects = 2
 
 function Invoke-GitHub([string] $Token, [string[]] $Arguments) {
     $previous = $env:GH_TOKEN
@@ -90,7 +91,7 @@ function Write-Prompt {
         if ($project.description) { "  Описание: $($project.description)" }
         foreach ($example in $project.examples) { "  Пример issue: $example" }
     }
-    if (-not $projectList) { $projectList = '(проектов нет, верни null)' }
+    if (-not $projectList) { $projectList = '(проектов нет, верни пустой список)' }
 
     @"
 Классифицируй issue из репозитория joinrpg.ru — сайта для организации ролевых игр.
@@ -100,9 +101,10 @@ type — тип issue:
 - Feature: новая возможность или изменение поведения, заметное пользователям сайта либо внешним приложениям, работающим через API.
 - Task: внутренняя работа — рефакторинг, документация, инфраструктура, мониторинг, зависимости, исследование.
 
-project — номер проекта из списка, к теме которого относится issue. Выбирай по предметной области, а не по
-случайному совпадению слов. Если ни один проект явно не подходит или подходят несколько одинаково — верни null:
-issue без проекта лучше, чем в чужом.
+projects — номера проектов из списка, к теме которых относится issue. Выбирай по предметной области, а не по
+случайному совпадению слов. Обычно проект один. Если issue на пересечении тем и прямо относится к двум проектам —
+верни оба, главный первым. Больше $maxProjects не возвращай. Если ни один проект явно не подходит — верни пустой
+список: issue без проекта лучше, чем в чужом.
 
 <projects>
 $($projectList -join "`n")
@@ -120,10 +122,10 @@ $body
     [ordered]@{
         type                 = 'object'
         properties           = [ordered]@{
-            type    = @{ type = 'string'; enum = $types }
-            project = @{ type = @('integer', 'null') }
+            type     = @{ type = 'string'; enum = $types }
+            projects = @{ type = 'array'; items = @{ type = 'integer' }; maxItems = $maxProjects }
         }
-        required             = @('type', 'project')
+        required             = @('type', 'projects')
         additionalProperties = $false
     } | ConvertTo-Json -Depth 5 -Compress | Set-Content (Join-Path $WorkDir 'schema.json')
 
@@ -147,18 +149,20 @@ function Set-IssueType([string] $Type) {
     }
 }
 
-function Add-IssueToProject($Number) {
+function Add-IssueToProjects([int[]] $Numbers) {
     if (-not $env:PROJECTS_TOKEN) {
         Write-Host 'Доступ к проектам не настроен, проект не выбирался'
         return
     }
-    if ($null -eq $Number) {
+    $Numbers = @($Numbers | Select-Object -Unique)
+    if ($Numbers.Count -eq 0) {
         Write-Host 'Подходящего проекта нет'
         return
     }
     $projects = Get-Content -Raw (Join-Path $WorkDir 'projects.json') | ConvertFrom-Json
-    $project = $projects | Where-Object number -EQ $Number
-    if (-not $project) { throw 'Модель вернула номер проекта не из списка' }
+    $selected = @(foreach ($number in $Numbers) { $projects | Where-Object number -EQ $number })
+    if ($selected.Count -ne $Numbers.Count) { throw 'Модель вернула номер проекта не из списка' }
+    if ($selected.Count -gt $maxProjects) { throw "Модель вернула больше $maxProjects проектов" }
 
     $query = @'
 query($owner: String!, $repo: String!, $issue: Int!) {
@@ -174,15 +178,17 @@ query($owner: String!, $repo: String!, $issue: Int!) {
         Write-Host 'Issue уже в проекте'
         return
     }
-    if ($PSCmdlet.ShouldProcess("#$Issue", "проект №$Number")) {
-        $mutation = @'
+    $mutation = @'
 mutation($project: ID!, $content: ID!) {
   addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { item { id } }
 }
 '@
-        Invoke-GitHub $env:PROJECTS_TOKEN @(
-            'graphql', '-f', "query=$mutation", '-f', "project=$($project.id)", '-f', "content=$($issueNode.id)") | Out-Null
-        Write-Host 'Issue добавлен в проект'
+    foreach ($project in $selected) {
+        if ($PSCmdlet.ShouldProcess("#$Issue", "проект №$($project.number)")) {
+            Invoke-GitHub $env:PROJECTS_TOKEN @(
+                'graphql', '-f', "query=$mutation", '-f', "project=$($project.id)", '-f', "content=$($issueNode.id)") | Out-Null
+            Write-Host 'Issue добавлен в проект'
+        }
     }
 }
 
@@ -198,5 +204,5 @@ else {
         throw "Модель не вернула ответ: subtype=$($result.subtype), HTTP=$($result.api_error_status)$details"
     }
     Set-IssueType $result.structured_output.type
-    Add-IssueToProject $result.structured_output.project
+    Add-IssueToProjects $result.structured_output.projects
 }
