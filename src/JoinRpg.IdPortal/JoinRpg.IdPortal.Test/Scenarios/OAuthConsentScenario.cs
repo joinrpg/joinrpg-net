@@ -192,6 +192,18 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         form.SelectSingleNode($".//input[@type='checkbox' and @value='{factory.TestProjectId}']").ShouldNotBeNull();
     }
 
+    /// <summary>У клиента, заведённого администратором, домена CIMD нет — адрес возврата виден всегда.</summary>
+    [Fact]
+    public async Task ConsentPage_AdminRegisteredClient_ShowsReturnHost()
+    {
+        var client = await LoginAsync();
+        var page = await GetConsentPageAsync(client, await CreateMcpClientAsync());
+
+        var text = WebUtility.HtmlDecode((await page.AsHtmlDocument()).DocumentNode.InnerText);
+        text.ShouldContain("После подтверждения вас вернёт на: localhost");
+        text.ShouldNotContain("Приложение находится на домене");
+    }
+
     /// <summary>Идёт на connect/authorize и переходит по редиректу на страницу согласия.</summary>
     private static async Task<HttpResponseMessage> GetConsentPageAsync(HttpClient client, string clientId)
     {

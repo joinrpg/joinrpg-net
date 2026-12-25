@@ -308,7 +308,7 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         const string basicInfo = "Основные сведения об аккаунте";
         const string projectsRead = "Чтение данных ваших проектов";
         const string charactersWrite = "Создание и правка персонажей";
-        const string offlineAccess = "без вашего участия";
+        const string offlineAccess = "Доступ к этим данным, даже если вы оффлайн";
         var client = await LoginAsync();
 
         var basic = await GetConsentPageTextAsync(client, "openid");
@@ -383,6 +383,64 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         (await GetConsentPageTextAsync(client, JoinRpgScopes.Read)).ShouldNotContain("Адрес электронной почты");
     }
 
+    /// <summary>
+    /// Адрес возврата показывается, только если его хост отличается от домена CIMD, и берётся
+    /// из запроса, а не из всего списка в документе.
+    /// </summary>
+    [Theory]
+    [InlineData("https://{host}/callback", null)]
+    [InlineData("https://other.example.net/callback", "other.example.net")]
+    [InlineData("http://localhost/callback", "localhost")]
+    [InlineData("http://localhost:43575/callback", "localhost")]
+    public async Task ConsentPage_ShowsReturnHost_OnlyWhenDiffersFromCimdHost(string redirectUriTemplate, string? shownHost)
+    {
+        const string returnText = "После подтверждения вас вернёт на:";
+
+        var host = $"app-{Guid.NewGuid():N}.example.com";
+        var clientId = $"https://{host}/client.json";
+        PublishDocument(
+            clientId,
+            $"https://{host}/callback", "https://other.example.net/callback", "http://localhost/callback");
+        var client = await LoginAsync();
+
+        var text = await GetConsentPageTextByUrlAsync(
+            client, BuildAuthorizeUrl(clientId, redirectUriTemplate.Replace("{host}", host)));
+
+        text.ShouldContain($"Приложение находится на домене {host}.");
+
+        if (shownHost is null)
+        {
+            text.ShouldNotContain(returnText);
+        }
+        else
+        {
+            text.ShouldContain($"{returnText} {shownHost}");
+            // Остальные адреса документа к этому запросу не относятся.
+            text.ShouldNotContain($"{shownHost},");
+        }
+    }
+
+    /// <summary>Адреса в запросе нет или он чужой — показываем все хосты, кроме домена CIMD.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("&redirect_uri=https%3A%2F%2Fevil.example.org%2Fcallback")]
+    public async Task ConsentPage_WithoutValidRedirectUri_ShowsAllForeignHosts(string redirectUriParameter)
+    {
+        var host = $"app-{Guid.NewGuid():N}.example.com";
+        var clientId = $"https://{host}/client.json";
+        PublishDocument(
+            clientId,
+            $"https://{host}/callback", "https://other.example.net/callback", "http://localhost/callback");
+        var client = await LoginAsync();
+
+        var page = await client.GetAsync(
+            $"/oauth/consent?client_id={Uri.EscapeDataString(clientId)}&scope=openid{redirectUriParameter}");
+
+        page.StatusCode.ShouldBe(HttpStatusCode.OK);
+        WebUtility.HtmlDecode((await page.AsHtmlDocument()).DocumentNode.InnerText)
+            .ShouldContain("После подтверждения вас вернёт на: other.example.net, localhost");
+    }
+
     [Fact]
     public async Task UserInfo_ChatGptScopes_ReturnsEmailButNotPhoneOrProfile()
     {
@@ -436,9 +494,12 @@ public class CimdScenario(IdPortalApplicationFactory factory)
             .GetProperty("access_token").GetString().ShouldNotBeNull();
     }
 
-    private async Task<string> GetConsentPageTextAsync(HttpClient client, string scope)
+    private Task<string> GetConsentPageTextAsync(HttpClient client, string scope) =>
+        GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(PublishDocument(), scope: scope));
+
+    private static async Task<string> GetConsentPageTextByUrlAsync(HttpClient client, string authorizeUrl)
     {
-        var authorize = await client.GetAsync(BuildAuthorizeUrl(PublishDocument(), scope: scope));
+        var authorize = await client.GetAsync(authorizeUrl);
         authorize.StatusCode.ShouldBe(HttpStatusCode.Found);
         var page = await client.GetAsync(authorize.Headers.Location!.ToString());
         page.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -460,13 +521,13 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         return clientId;
     }
 
-    /// <summary>Выложить (или переложить) документ по заданному URL — с заданным redirect_uri.</summary>
-    private void PublishDocument(string clientId, string redirectUri) =>
+    /// <summary>Выложить (или переложить) документ по заданному URL — с заданными redirect_uri.</summary>
+    private void PublishDocument(string clientId, params string[] redirectUris) =>
         factory.Cimd.Publish(clientId, $$"""
             {
               "client_id": "{{clientId}}",
               "client_name": "Тестовый CIMD-клиент",
-              "redirect_uris": ["{{redirectUri}}"],
+              "redirect_uris": {{JsonSerializer.Serialize(redirectUris)}},
               "token_endpoint_auth_method": "none"
             }
             """);
