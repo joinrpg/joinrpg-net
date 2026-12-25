@@ -22,11 +22,11 @@
            <DataAnnotationsValidator />
            <ValidationSummary />
 
-           <JoinFormRowFor For="@(() => model.CharacterId)" Required="true">
+           <JoinFormRowFor For="@(() => model.CharacterId)">
                <SingleCharacterSelector SelectedCharacterId="@selectedCharacterId" SelectedCharacterIdChanged="@OnSelectedCharacterChanged" ProjectId="@ProjectId" AllowEmpty="false" ListType="@characterListType" />
            </JoinFormRowFor>
 
-           <JoinFormRowFor For="@(() => model.UserLinks)" Required="true">
+           <JoinFormRowFor For="@(() => model.UserLinks)">
                <JoinUserLinkEditor Multiple="true" Values="@model.UserLinks" ValuesChanged="@OnUserLinksChanged" />
            </JoinFormRowFor>
 
