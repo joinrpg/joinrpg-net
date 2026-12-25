@@ -2,13 +2,13 @@ using Amazon.Runtime;
 using Amazon.SimpleEmailV2;
 using Microsoft.Extensions.Options;
 
-namespace JoinRpg.Services.Notifications.Senders.PostboxEmail;
+namespace JoinRpg.Common.Postbox;
 
 internal class PostboxClientFactory(IOptions<PostboxOptions> options)
 {
     private readonly Lazy<IAmazonSimpleEmailServiceV2> client = new Lazy<IAmazonSimpleEmailServiceV2>(() => CreateClient(options.Value));
 
-    public IAmazonSimpleEmailServiceV2 Get() => client.Value;
+    public virtual IAmazonSimpleEmailServiceV2 Get() => client.Value;
     internal static IAmazonSimpleEmailServiceV2 CreateClient(PostboxOptions options)
     {
         var config = new AmazonSimpleEmailServiceV2Config()

@@ -5,6 +5,7 @@ using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.BastiliaRatingClient;
 using JoinRpg.Common.KogdaIgraClient;
+using JoinRpg.Common.Postbox;
 using JoinRpg.Common.Telegram;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Common.WebInfrastructure;
@@ -15,7 +16,6 @@ using JoinRpg.Dal.Notifications;
 using JoinRpg.Domain;
 using JoinRpg.Integrations.KogdaIgra;
 using JoinRpg.Interfaces;
-using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Mcp;
 using JoinRpg.Portal.Infrastructure;
 using JoinRpg.Portal.Infrastructure.Authentication;
@@ -82,7 +82,6 @@ public class Startup(WebApplicationBuilder builder)
         services.AddOptionsWithValidateOnStart<BudgetOptions>().BindConfiguration("Budget").ValidateDataAnnotations();
         services.AddOptionsWithValidateOnStart<BudgetMonthlyReportOptions>().BindConfiguration("BudgetMonthlyReport").ValidateDataAnnotations();
 
-        services.AddOptions<PostboxOptions>().BindConfiguration("Postbox");
         services.AddOptions<BastiliaRatingOptions>().BindConfiguration("BastiliaRating");
 
         services
@@ -178,6 +177,7 @@ public class Startup(WebApplicationBuilder builder)
             .AddJoinManagers()
             .AddJoinNotificationLayerServices()
             .AddJoinNotificationJobs()
+            .AddJoinRpgPostbox(Configuration)
             .AddJoinRpgTelegram(Configuration)
             .AddTransient<TelegramLoginValidator>()
             .AddJoinBlobStorage();

@@ -57,7 +57,8 @@
         <PackageVersion Include="Microsoft.Extensions.Configuration.UserSecrets" Version="$(DotNetPackagesVersion)" />
         <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="$(DotNetPackagesVersion)" />
         <PackageVersion Include="Microsoft.Extensions.Http" Version="$(DotNetPackagesVersion)" />
-        <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="$(DotNetPackagesVersion)" />
+        <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNetPackagesVersion)" />
+        <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(DotNetPackagesVersion)" />
         <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
         <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

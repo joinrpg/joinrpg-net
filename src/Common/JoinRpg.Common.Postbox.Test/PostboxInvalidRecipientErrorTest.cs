@@ -1,6 +1,4 @@
-using JoinRpg.Services.Notifications.Senders.PostboxEmail;
-
-namespace JoinRpg.Services.Notifications.Test;
+namespace JoinRpg.Common.Postbox.Test;
 
 public class PostboxInvalidRecipientErrorTest
 {
@@ -11,12 +9,12 @@ public class PostboxInvalidRecipientErrorTest
     [InlineData("validation failed: invalid “to” addresses")]
     [InlineData("validation failed: invalid \"to\" addresses")]
     public void InvalidToAddress_IsRecognized(string message)
-        => PostboxSenderJobService.IsInvalidRecipientError(message).ShouldBeTrue();
+        => PostboxSender.IsInvalidRecipientError(message).ShouldBeTrue();
 
     [Theory]
     [InlineData("validation failed: invalid “from” address")]
     [InlineData("Email address is not verified")]
     [InlineData("")]
     public void OtherBadRequest_IsNotRecognized(string message)
-        => PostboxSenderJobService.IsInvalidRecipientError(message).ShouldBeFalse();
+        => PostboxSender.IsInvalidRecipientError(message).ShouldBeFalse();
 }

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>Yandex Cloud Postbox email client: sends ready-made messages, classifies delivery errors, validates configuration on startup.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.SimpleEmailV2" PrivateAssets="compile" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JoinRpg.Common.Postbox.Interfaces\JoinRpg.Common.Postbox.Interfaces.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -33,6 +33,7 @@
     <ProjectReference Include="..\JoinRpg.Blazor.Client\JoinRpg.Blazor.Client.csproj" />
     <ProjectReference Include="..\..\JoinRpg.BlobStorage\JoinRpg.BlobStorage.csproj" />
     <ProjectReference Include="..\..\Common\JoinRpg.Common.BastiliaRatingClient\JoinRpg.Common.BastiliaRatingClient.csproj" />
+    <ProjectReference Include="..\..\Common\JoinRpg.Common.Postbox\JoinRpg.Common.Postbox.csproj" />
     <ProjectReference Include="..\..\Common\JoinRpg.Common.Telegram\JoinRpg.Common.Telegram.csproj" />
     <ProjectReference Include="..\..\Common\WebInfrastructure\JoinRpg.Common.WebInfrastructure\JoinRpg.Common.WebInfrastructure.csproj" />
     <ProjectReference Include="..\JoinRpg.Mcp\JoinRpg.Mcp.csproj" />
