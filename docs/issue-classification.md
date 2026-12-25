@@ -1,7 +1,7 @@
 # Автоматическая классификация issue
 
 Workflow [`classify-issue.yml`](../.github/workflows/classify-issue.yml) запускается на каждый новый issue
-и с помощью LLM (Claude Code CLI, модель Kimi):
+и с помощью LLM (Claude Code CLI, модель Claude Haiku):
 
 - ставит тип: Bug, Feature или Task;
 - добавляет issue в подходящий [проект организации](https://github.com/orgs/joinrpg/projects).
@@ -16,6 +16,12 @@ Workflow [`classify-issue.yml`](../.github/workflows/classify-issue.yml) зап�
 название проекта, короткое описание (Short description в настройках проекта) и заголовки десяти последних
 issue в нём. Если проекты путаются — уточните описание. Сборные проекты без темы исключаются в
 `$excludedProjects` в [`Classify-Issue.ps1`](../scripts/Classify-Issue.ps1).
+
+## Токен Claude
+
+Секрет `CLAUDE_CODE_OAUTH_TOKEN` — токен подписки Claude, запросы расходуют её лимиты. Токен действует год.
+Чтобы выпустить новый, выполните `claude setup-token` и запишите результат в секрет:
+`gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo joinrpg/joinrpg-net`.
 
 ## Настройка доступа к проектам
 
@@ -36,10 +42,10 @@ issue в нём. Если проекты путаются — уточните �
 
 Принятые риски:
 
-- названия, описания и примеры issue закрытых проектов уходят в Kimi вместе с запросом;
+- названия, описания и примеры issue закрытых проектов уходят в Anthropic вместе с запросом;
 - тип issue виден всем, поэтому специально составленным текстом можно по одному ответу за issue угадывать,
   есть ли среди проектов закрытый с таким-то названием. Секретов в названиях и описаниях проектов быть не должно;
-- при ошибках доступа и лимитов (401, 403, 404, 429) ответ Kimi выводится в публичный лог, в нём могут быть
+- при ошибках доступа и лимитов (401, 403, 404, 429) ответ API выводится в публичный лог, в нём могут быть
   идентификаторы аккаунта.
 
 ## Проверка локально
@@ -48,6 +54,6 @@ issue в нём. Если проекты путаются — уточните �
 $env:PROJECTS_TOKEN = gh auth token   # нужен scope project
 $dir = "$env:TEMP/classify"
 ./scripts/Classify-Issue.ps1 -Mode Prepare -Issue 6712 -WorkDir $dir
-Get-Content -Raw "$dir/prompt.md" | claude -p --safe-mode --strict-mcp-config --tools "" --output-format json --json-schema (Get-Content -Raw "$dir/schema.json") > "$dir/result.json"
+Get-Content -Raw "$dir/prompt.md" | claude -p --model haiku --safe-mode --strict-mcp-config --tools "" --output-format json --json-schema (Get-Content -Raw "$dir/schema.json") > "$dir/result.json"
 ./scripts/Classify-Issue.ps1 -Mode Apply -Issue 6712 -WorkDir $dir -WhatIf
 ```
