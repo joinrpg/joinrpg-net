@@ -130,6 +130,7 @@ public class PlotController(
             PlotFolderName = element.PlotFolderMasterTitle,
             ElementType = (PlotElementTypeView)element.ElementType,
             ProjectRolesListId = element.RolesListId,
+            ProjectRolesListName = element.RolesListId is null ? null : projectInfo.GetRolesListByIdOrDefault(element.RolesListId)?.Name,
             IsMasterOnly = element.IsMasterOnly,
             Status = element.GetStatus(),
             HasManageAccess = projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots),

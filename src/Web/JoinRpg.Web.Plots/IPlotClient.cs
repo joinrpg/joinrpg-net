@@ -17,7 +17,7 @@ public interface IPlotClient
     Task CreatePlotElement(PlotElementCreateViewModel model);
 
     /// <summary>
-    /// Сохраняет вводную; удалённая при этом восстанавливается. Без права управлять сюжетами меняются только текст и TODO.
+    /// Сохраняет вводную; удалённая при этом восстанавливается. Без права управлять сюжетами у опубликованной меняются только текст и TODO.
     /// </summary>
     Task UpdatePlotElement(PlotElementEditViewModel model);
 

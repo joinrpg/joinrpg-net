@@ -1,5 +1,6 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
+using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.DomainTypes.ProjectMetadata;
 
@@ -18,11 +19,21 @@ public class PlotServiceImplTest
     {
         unitOfWork = new FakeUnitOfWork(mock);
         unitOfWork.UseDbSet(mock.PlotElements);
-        service = new PlotServiceImpl(
-            unitOfWork,
-            massProjectEmailService: null!,
-            new FakeCurrentUserAccessor(mock.Master.UserId),
-            new FakeProjectMetadataRepository(mock));
+        service = CreateService(mock.Master.UserId);
+    }
+
+    private PlotServiceImpl CreateService(int userId) => new(
+        unitOfWork,
+        massProjectEmailService: null!,
+        new FakeCurrentUserAccessor(userId),
+        new FakeProjectMetadataRepository(mock));
+
+    private PlotServiceImpl CreateServiceWithoutPlotPermission()
+    {
+        var master = mock.CreateMaster("Без сюжетов");
+        mock.Project.ProjectAcls.Single(acl => acl.UserId == master.UserId).CanManagePlots = false;
+        mock.ReInitProjectInfo();
+        return CreateService(master.UserId);
     }
 
     [Theory]
@@ -105,6 +116,60 @@ public class PlotServiceImplTest
             .GroupIds.ShouldBe([foreignGroup]);
 
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>Привязку опубликованной вводной игроки видят сразу, поэтому менять её может только редактор сюжетов.</summary>
+    [Fact]
+    public async Task PublishedElement_MasterWithoutPlotPermission_OnlyTextAllowed()
+    {
+        var element = CreateElement(PlotElementType.RegularPlot, OldText);
+        var restricted = CreateServiceWithoutPlotPermission();
+
+        _ = await Should.ThrowAsync<JoinValidationException>(() => restricted.EditPlotElement(
+            element.GetId(), "Новый текст", "", targetGroups: [], targetChars: [mock.Character.GetId()], isMasterOnly: false));
+
+        _ = element.Texts.ShouldHaveSingleItem();
+        element.TargetCharacters.ShouldBeEmpty();
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+
+        await restricted.EditPlotElementText(element.GetId(), "Новый текст", "");
+
+        element.LastVersion().Content.Contents.ShouldBe("Новый текст");
+        element.Published.ShouldBe(0);
+    }
+
+    /// <summary>Сетку и признак мастерского текста после публикации («готов» — у мастерского) тоже меняет только редактор.</summary>
+    [Theory]
+    [InlineData(PlotElementType.RoleGrid, false, "Вводная уже опубликована")]
+    [InlineData(PlotElementType.RegularPlot, true, "Текст уже отмечен готовым")]
+    public async Task PublishedGridAndReadyMasterText_FullEditRefused(PlotElementType type, bool isMasterOnly, string expected)
+    {
+        var element = CreateElement(type, OldText);
+        element.IsMasterOnly = isMasterOnly;
+
+        (await Should.ThrowAsync<JoinValidationException>(() => CreateServiceWithoutPlotPermission().EditPlotElement(
+            element.GetId(), OldText, "", targetGroups: [], targetChars: [], isMasterOnly: false)))
+            .Message.ShouldStartWith(expected);
+
+        element.IsMasterOnly.ShouldBe(isMasterOnly);
+        element.Published.ShouldBe(0);
+    }
+
+    /// <summary>Сохранение восстанавливает удалённую вводную; опубликованную игроки сразу увидели бы снова.</summary>
+    [Fact]
+    public async Task DeletedElement_PublishedOneRestoredOnlyByPlotEditor()
+    {
+        var element = CreateElement(PlotElementType.RegularPlot, OldText);
+        element.IsActive = false;
+        var restricted = CreateServiceWithoutPlotPermission();
+
+        _ = await Should.ThrowAsync<JoinValidationException>(() => restricted.EditPlotElementText(element.GetId(), "Новый текст", ""));
+        element.IsActive.ShouldBeFalse();
+        _ = element.Texts.ShouldHaveSingleItem();
+
+        element.Published = null;
+        await restricted.EditPlotElementText(element.GetId(), "Новый текст", "");
+        element.IsActive.ShouldBeTrue();
     }
 
     private PlotElement CreateElement(PlotElementType elementType, string text)

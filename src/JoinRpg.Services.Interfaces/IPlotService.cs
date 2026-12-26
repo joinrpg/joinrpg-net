@@ -23,6 +23,10 @@ public interface IPlotService
     Task DeleteFolder(int projectId, int plotFolderId);
     Task DeleteElement(PlotElementIdentification plotElementId);
 
+    /// <summary>
+    /// Правит вводную целиком. Неопубликованную может править любой мастер, опубликованную — только редактор сюжетов
+    /// (остальным остаётся <see cref="EditPlotElementText"/>).
+    /// </summary>
     Task EditPlotElement(PlotElementIdentification plotelementid, string contents, string todoField,
       IReadOnlyCollection<CharacterGroupIdentification> targetGroups, IReadOnlyCollection<CharacterIdentification> targetChars, bool isMasterOnly,
       ProjectRolesListIdentification? projectRolesListId = null);
@@ -31,6 +35,10 @@ public interface IPlotService
 
     Task UnPublishElement(PlotElementIdentification element);
 
+    /// <summary>
+    /// Правит только текст и TODO. Доступно любому мастеру: игроки увидят новую версию лишь после публикации.
+    /// Удалённая вводная восстанавливается; если она была опубликована, это может только редактор сюжетов.
+    /// </summary>
     Task EditPlotElementText(PlotElementIdentification plotelementid, string content, string todoField);
     Task<IReadOnlyList<PlotFolderIdentification>> ReorderPlots(PlotFolderIdentification plotFolderId, PlotFolderIdentification? afterPlotFolderId);
     Task<IReadOnlyList<PlotElementIdentification>> ReorderPlotByChar(CharacterIdentification characterIdentification, PlotElementIdentification targetId, PlotElementIdentification? afterId);

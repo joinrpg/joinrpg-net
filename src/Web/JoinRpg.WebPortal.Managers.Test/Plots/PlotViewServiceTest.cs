@@ -30,14 +30,14 @@ public class PlotViewServiceTest
         return master.UserId;
     }
 
-    // HasManageAccess нарочно врёт: это поле приходит с клиента, верить ему нельзя.
-    private PlotElementEditViewModel EditForm() => new()
+    private PlotElementEditViewModel EditForm(bool published, bool hasManageAccess) => new()
     {
         ProjectId = ProjectId,
         ElementId = new(ProjectId, 5, 7),
         Content = "Текст",
         TodoField = null!,
-        HasManageAccess = true,
+        HasPublishedVersion = published,
+        HasManageAccess = hasManageAccess,
     };
 
     private PlotElementCreateViewModel CreateForm(PlotElementTypeView type) => new()
@@ -52,20 +52,17 @@ public class PlotViewServiceTest
         PublishNow = true,
     };
 
-    [Fact]
-    public async Task Update_WithoutPlotPermission_OnlyTextChanged()
+    /// <summary>Сохраняется ровно то, что форма давала менять; право на это проверяет сервис.</summary>
+    [Theory]
+    [InlineData(false, false, "Edit masterOnly=False list=")]
+    [InlineData(false, true, "Edit masterOnly=False list=")]
+    [InlineData(true, true, "Edit masterOnly=False list=")]
+    [InlineData(true, false, "EditText")]
+    public async Task Update_SavesWhatFormAllowedToEdit(bool published, bool hasManageAccess, string expected)
     {
-        await CreateService(MasterWithoutPlots()).UpdatePlotElement(EditForm());
+        await CreateService(mock.Master.UserId).UpdatePlotElement(EditForm(published, hasManageAccess));
 
-        plotService.Calls.ShouldBe(["EditText"]);
-    }
-
-    [Fact]
-    public async Task Update_WithPlotPermission_WholeElementChanged()
-    {
-        await CreateService(mock.Master.UserId).UpdatePlotElement(EditForm());
-
-        plotService.Calls.ShouldBe(["Edit masterOnly=False list="]);
+        plotService.Calls.ShouldBe([expected]);
     }
 
     /// <summary>Отказ в публикации — до создания, иначе повторная отправка формы создала бы дубль.</summary>

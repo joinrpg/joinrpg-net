@@ -125,12 +125,22 @@ public class PlotElementEditViewModel : PlotElementViewModelBase
     [ReadOnly(true), Display(Name = "Статус")]
     public PlotStatus Status { get; set; }
 
-    /// <summary>Только для показа: что можно менять, сервер решает сам.</summary>
+    /// <summary>Определяет, что форма даёт менять (<see cref="OnlyTextEditable"/>); само право проверяет сервис.</summary>
     [ReadOnly(true)]
     public bool HasManageAccess { get; set; }
 
     [ReadOnly(true)]
     public bool HasPublishedVersion { get; set; }
+
+    /// <summary>
+    /// Без права редактора сюжетов в опубликованной вводной меняются только текст и TODO, остальное форма лишь показывает.
+    /// </summary>
+    [JsonIgnore]
+    public bool OnlyTextEditable => HasPublishedVersion && !HasManageAccess;
+
+    /// <summary>Название сетки — чтобы показать её, когда менять нельзя.</summary>
+    [ReadOnly(true)]
+    public string? ProjectRolesListName { get; set; }
 
     [ReadOnly(true)]
     public TargetsInfo? Target { get; set; }

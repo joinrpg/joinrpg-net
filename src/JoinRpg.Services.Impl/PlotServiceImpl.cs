@@ -189,6 +189,10 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         await UnitOfWork.SaveChangesAsync();
     }
 
+    private async Task<bool> IsPlotEditorAsync(ProjectIdentification projectId)
+        => (await projectMetadataRepository.GetProjectMetadata(projectId))
+            .HasMasterAccess(currentUserAccessor, Permission.CanManagePlots);
+
     private async Task<PlotElement> LoadElement(PlotElementIdentification plotElementId)
     {
         await RequestMasterAccessAsync(plotElementId.ProjectId, Permission.None);
@@ -226,6 +230,14 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
       ProjectRolesListIdentification? projectRolesListId = null)
     {
         var plotElement = await LoadElement(plotelementid);
+
+        if (plotElement.Published is not null && !await IsPlotEditorAsync(plotelementid.ProjectId))
+        {
+            // Привязка и сетка опубликованной вводной сразу меняют то, что видят игроки, — это право редактора сюжетов.
+            //TODO[Localize]
+            var state = plotElement.IsMasterOnly ? "Текст уже отмечен готовым" : "Вводная уже опубликована";
+            throw new JoinValidationException($"{state}: без права редактора сюжетов в ней можно менять только текст и TODO. Скопируйте свои правки и обновите страницу.");
+        }
 
         if (isMasterOnly)
         {
@@ -373,6 +385,13 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
     public async Task EditPlotElementText(PlotElementIdentification plotelementid, string contents, string todoField)
     {
         var plotElement = await LoadElement(plotelementid);
+
+        if (!plotElement.IsActive && plotElement.Published is not null && !await IsPlotEditorAsync(plotelementid.ProjectId))
+        {
+            // Сохранение восстанавливает вводную, и опубликованная версия снова стала бы видна игрокам.
+            //TODO[Localize]
+            throw new JoinValidationException("Вводная удалена, а до этого была опубликована. Восстановить её может только редактор сюжетов.");
+        }
 
         UpdateElementText(contents, todoField, plotElement);
 

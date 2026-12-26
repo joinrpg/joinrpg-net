@@ -1,3 +1,4 @@
+using Bunit.TestDoubles;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.Plots.Elements;
 using JoinRpg.Web.Plots.Folders;
@@ -192,4 +193,37 @@ public class PlotElementEditPanelTest
         cut.Markup.ShouldNotContain("Текст вводной");
     }
 
+    /// <summary>Без права редактора сюжетов у опубликованной вводной меняется только текст, у неопубликованной — всё.</summary>
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    public void EditableFields_DependOnPublicationAndRights(bool published, bool hasManageAccess, bool canEditAll)
+    {
+        using var ctx = CreateContext();
+        var model = new PlotElementEditViewModel
+        {
+            ProjectId = ProjectId,
+            ElementId = new(ProjectId, 2, 3),
+            ElementType = PlotElementTypeView.RegularPlot,
+            Content = "Текст",
+            HasPublishedVersion = published,
+            HasManageAccess = hasManageAccess,
+            Target = new([], []),
+        };
+
+        var cut = RenderPanel(ctx, model);
+
+        cut.Markup.ShouldContain("Текст вводной");
+        cut.FindAll("input[type=checkbox]").Count.ShouldBe(canEditAll ? 1 : 0);
+        cut.HasComponent<Stub<CharacterSelector>>().ShouldBe(canEditAll);
+        cut.HasComponent<Stub<CharacterGroupSelector>>().ShouldBe(canEditAll);
+
+        model.ElementType = PlotElementTypeView.RoleGrid;
+        model.ProjectRolesListName = "Двор короля";
+        cut = RenderPanel(ctx, model);
+
+        cut.HasComponent<Stub<RolesListSelector>>().ShouldBe(canEditAll);
+        cut.Markup.Contains("Двор короля").ShouldBe(!canEditAll);
+    }
 }

@@ -33,6 +33,12 @@ else if (Model is PlotElementEditViewModel editModel)
         <ValidationMessage For="@(() => Model.Content)" />
     </JoinFormRow>
 }
+else if (Model is PlotElementEditViewModel { ElementType: PlotElementTypeView.RoleGrid, OnlyTextEditable: true } readOnlyGrid)
+{
+    <JoinFormRow Label="Сетка ролей" Description="Только редакторы сюжетов могут менять сетку у вводных, которые уже опубликованы.">
+        <span>@(readOnlyGrid.ProjectRolesListName ?? "сетка удалена")</span>
+    </JoinFormRow>
+}
 else if (Model.ElementType == PlotElementTypeView.RoleGrid)
 {
     <JoinFormRowFor For="@(() => Model.ProjectRolesListId)">
@@ -52,7 +58,16 @@ else
     <JoinTextArea @bind-Value="Model.TodoField" />
 </JoinFormRowFor>
 
-@if (Model.ElementType == PlotElementTypeView.RegularPlot)
+@if (Model is PlotElementEditViewModel { OnlyTextEditable: true })
+{
+    @if (Model.IsMasterOnlyText)
+    {
+        <JoinFormRow Label="Мастерский текст" Description="Только редакторы сюжетов могут менять этот признак у текстов, которые уже отмечены готовыми.">
+            <span>Да</span>
+        </JoinFormRow>
+    }
+}
+else if (Model.ElementType == PlotElementTypeView.RegularPlot)
 {
     <JoinFormRowFor For="@(() => Model.IsMasterOnly)">
         <JoinCheckbox @bind-Value="Model.IsMasterOnly" />
@@ -61,7 +76,7 @@ else
 
 @if (!Model.IsMasterOnlyText)
 {
-    @if (Model is PlotElementEditViewModel { HasPublishedVersion: true, HasManageAccess: false } readOnlyTargets)
+    @if (Model is PlotElementEditViewModel { OnlyTextEditable: true } readOnlyTargets)
     {
         <JoinFormRow Label="Для кого" Description="Только редакторы сюжетов могут изменять привязку вводных, которые уже опубликованы.">
             <PlotTargetDisplay Target="@readOnlyTargets.Target" />

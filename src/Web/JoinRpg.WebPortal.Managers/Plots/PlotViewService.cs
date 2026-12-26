@@ -58,16 +58,17 @@ internal class PlotViewService(
 
     public async Task UpdatePlotElement(PlotElementEditViewModel model)
     {
-        var project = await projectMetadataRepository.GetProjectMetadata(model.ElementId.ProjectId);
-        if (project.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots))
+        // Что показывала форма, то и сохраняем. Права по полям формы не определяем: полную правку
+        // опубликованной вводной без права редактора сервис отвергнет сам.
+        if (model.OnlyTextEditable)
+        {
+            await plotService.EditPlotElementText(model.ElementId, model.Content, model.TodoField ?? "");
+        }
+        else
         {
             await plotService.EditPlotElement(
                 model.ElementId, model.Content, model.TodoField ?? "", model.TargetGroups ?? [], model.TargetCharacters ?? [],
                 model.IsMasterOnlyText, model.RolesListForType);
-        }
-        else
-        {
-            await plotService.EditPlotElementText(model.ElementId, model.Content, model.TodoField ?? "");
         }
     }
 

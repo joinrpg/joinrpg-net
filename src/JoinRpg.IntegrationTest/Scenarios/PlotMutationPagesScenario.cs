@@ -9,6 +9,8 @@ using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.IntegrationTest.TestInfrastructure;
+using JoinRpg.Services.Interfaces;
+using JoinRpg.Services.Interfaces.ProjectAccess;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Web.Plots.Elements;
 using JoinRpg.Web.Plots.Folders;
@@ -221,6 +223,59 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         element.CurrentVersion.Content.ShouldNotBeNull().Value.ShouldBe(seed.ElementContents[0]);
         element.IsLastVersionPublished.ShouldBeTrue();
         element.Target.GroupTargets.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(seed.TargetGroupId);
+    }
+
+    /// <summary>
+    /// Мастер без права редактора сюжетов правит неопубликованную вводную целиком, а у опубликованной — только текст.
+    /// </summary>
+    [Fact]
+    public async Task MasterWithoutPlotPermission_EditsEverythingUntilPublished()
+    {
+        var (ownerId, _) = await CreateMasterAsync();
+        var (projectId, seed) = await CreateProjectWithPlotAsync(ownerId);
+        var (masterId, email) = await CreateMasterAsync();
+        await factory.Services.RunAsAsync(ownerId, sp =>
+            sp.GetRequiredService<IProjectAccessService>().GrantAccess(new GrantAccessRequest
+            {
+                ProjectId = projectId,
+                UserId = masterId,
+                Role = new("Мастер"),
+                Permissions = [],
+            }));
+        var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email);
+
+        // Опубликована. Полную правку сервер не принимает, даже если форма уверяет, что можно.
+        var fullEdit = EditForm(seed, "Новый текст");
+        fullEdit.TargetGroups = [];
+        fullEdit.HasManageAccess = true;
+        fullEdit.HasPublishedVersion = true;
+        var refusal = await PostElementAsync(client, fullEdit);
+        refusal.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await Should.ThrowAsync<ServerProblemException>(refusal.EnsureSuccessOrThrowProblem))
+            .Message.ShouldStartWith("Вводная уже опубликована");
+
+        fullEdit.HasManageAccess = false;
+        await SaveElementAsync(client, fullEdit);
+        var element = await ReadElementAsync();
+        element.CurrentVersion.Content.ShouldNotBeNull().Value.ShouldBe("Новый текст");
+        element.Target.GroupTargets.ShouldHaveSingleItem();
+
+        await factory.Services.RunAsAsync(ownerId, sp => sp.GetRequiredService<IPlotService>().UnPublishElement(seed.ElementIds[0]));
+
+        // Снята с публикации: меняется и привязка, и признак мастерского текста.
+        fullEdit.HasPublishedVersion = false;
+        await SaveElementAsync(client, fullEdit);
+        element = await ReadElementAsync();
+        element.Target.GroupTargets.ShouldBeEmpty();
+        element.Target.CharacterTargets.ShouldHaveSingleItem().CharacterId.ShouldBe(seed.TargetCharacterId);
+
+        fullEdit.IsMasterOnly = true;
+        await SaveElementAsync(client, fullEdit);
+        element = await ReadElementAsync();
+        element.IsMasterOnly.ShouldBeTrue();
+        element.Target.CharacterTargets.ShouldBeEmpty();
+
+        async Task<PlotElementDetailsDto> ReadElementAsync() => (await ReadFolderAsync(seed.PlotFolderId)).Elements.ShouldHaveSingleItem();
     }
 
     /// <summary>
