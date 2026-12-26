@@ -1,0 +1,6 @@
+#nullable enable
+*REMOVED*JoinRpg.Common.WebInfrastructure.SiteBannerOptions
+*REMOVED*JoinRpg.Common.WebInfrastructure.SiteBannerOptions.SiteBannerOptions() -> void
+*REMOVED*JoinRpg.Common.WebInfrastructure.SiteBannerOptions.Text.get -> string?
+*REMOVED*JoinRpg.Common.WebInfrastructure.SiteBannerOptions.Text.set -> void
+*REMOVED*const JoinRpg.Common.WebInfrastructure.SiteBannerOptions.SectionName = "SiteBanner" -> string!
