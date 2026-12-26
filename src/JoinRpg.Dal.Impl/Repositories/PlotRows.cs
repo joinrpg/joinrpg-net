@@ -158,3 +158,28 @@ internal sealed class PlotFolderListRow : IOrderableEntity
             ElementsVisibleToAllCount,
             HasIncompleteElements);
 }
+
+/// <summary>Строка поиска по последним версиям текстов.</summary>
+internal sealed class PlotElementMatchRow : IOrderableEntity
+{
+    public int PlotFolderId { get; set; }
+    public int PlotElementId { get; set; }
+
+    /// <summary>Текст последней версии. Нужен условиям запроса, в результат не выбирается.</summary>
+    public string? Content { get; set; }
+
+    /// <summary>TODO последней версии, тоже только для условий.</summary>
+    public string? Todo { get; set; }
+
+    int IOrderableEntity.Id => PlotElementId;
+}
+
+/// <summary>Порядок сюжетов проекта и вводных в них.</summary>
+internal sealed class PlotFolderOrderRow : IOrderableEntity
+{
+    public int PlotFolderId { get; set; }
+    public string? ElementsOrdering { get; set; }
+    public string? FoldersOrdering { get; set; }
+
+    int IOrderableEntity.Id => PlotFolderId;
+}

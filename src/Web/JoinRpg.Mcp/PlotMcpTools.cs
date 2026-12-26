@@ -33,13 +33,12 @@ public sealed class PlotMcpTools(
 
     [McpServerTool(Name = "search_plots", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск сюжетов по названию, тегам и краткому содержанию; без условий — все сюжеты проекта. " +
-        "Тексты вводных не просматриваются: если ничего не нашлось, это не значит, что такого сюжета нет. " +
+        "Тексты вводных не просматриваются: по ним ищет search_plot_elements. " +
         "Сюжеты конкретного персонажа или группы ищи через get_plots_for_target. " + ListFields)]
     public async Task<PlotSearchResult> SearchPlots(
         [Description("Id проекта")] int projectId,
         [Description(
-            "Слова через пробел; должны найтись все. Регистр и е/ё не важны. Ищется часть слова, поэтому " +
-            "бери основу без окончания («заговор», а не «заговоре») и пробуй синонимы")] string? query = null,
+            QueryDescription)] string? query = null,
         [Description(
             "Any — все (по умолчанию); InWork — в работе: есть TODO, недоделанная вводная или вводных нет совсем; " +
             "Completed — доделанные")] PlotStatusFilterEnum? status = null,
@@ -70,7 +69,8 @@ public sealed class PlotMcpTools(
         "либо characterGroupId. targetedElements — эти вводные; relation: Direct — адресована самому персонажу или " +
         "самой группе, ViaGroup — группе, в которую он входит. Нет publishedVersion — игроки вводную не видят. " +
         "Упоминания в текстах привязкой не считаются, а у мастерских текстов (isMasterOnly) адресатов нет, поэтому здесь нет " +
-        "ни тех, ни других: персонаж может действовать и в сюжетах, которых этот инструмент не вернул. " + ListFields)]
+        "ни тех, ни других. Для персонажа вызови ещё search_plot_elements дважды: отдельно с mentionedCharacterId и отдельно с query — " +
+        "основой имени (вместе они сужают поиск). Для группы ищи через query её название. " + ListFields)]
     public async Task<PlotsForTarget> GetPlotsForTarget(
         [Description("Id проекта")] int projectId,
         [Description("Id персонажа: вводные, адресованные ему и всем группам, в которые он входит")] int? characterId = null,
@@ -110,15 +110,84 @@ public sealed class PlotMcpTools(
         "summary — краткое содержание, написанное мастерами: по нему выбирай, какие сюжеты читать. Если его нет, мастера " +
         "его не заполнили — о чём сюжет, видно только из get_plots. summaryTruncated — оно обрезано, целиком есть в get_plots.";
 
+    private const string QueryDescription =
+        "Слова через пробел; должны найтись все. Регистр и е/ё не важны. Ищется часть слова, поэтому " +
+        "бери основу без окончания («заговор», а не «заговоре») и пробуй синонимы";
+
     private const string AfterDescription =
         "Вернуть сюжеты, которые идут после сюжета с этим id; без него — с начала списка";
 
     private static PlotFolderIdentification? ToAfter(ProjectIdentification projectId, int? afterPlotFolderId)
         => afterPlotFolderId is { } id ? new PlotFolderIdentification(projectId, id) : null;
 
+    [McpServerTool(Name = "search_plot_elements", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
+        "Поиск по текстам вводных, в том числе мастерских. Задай query, mentionedCharacterId или оба: тогда вводная должна " +
+        "подойти под оба условия. Просматриваются только последние версии: если у вводной опубликована более старая, " +
+        "найденного в ней может не быть, и наоборот. " +
+        "Возвращает по 20 вводных в порядке, заданном мастерами; totalCount — сколько нашлось всего. " +
+        "Если hasMore = true, есть ещё: повтори вызов, передав в afterPlotFolderId и afterPlotElementId оба id последней вводной из ответа. " +
+        "fragment — кусок вокруг первого найденного слова, а если слов в тексте нет — вокруг упоминания; fragmentPlace — откуда он: из текста (Text) или заметки мастеров (Todo). " +
+        "Целиком вводную читай через get_plot_elements, textLength — длина её текста. " +
+        "Нет publishedVersion — игроки вводную не видят. isMasterOnly — мастерский текст, адресатов у него нет. " +
+        "Мастерские тексты и заметки не переноси в тексты для игроков.")]
+    public async Task<PlotElementSearchResult> SearchPlotElements(
+        [Description("Id проекта")] int projectId,
+        [Description(QueryDescription + ". Все слова должны быть в одной вводной. Не больше 10 слов и 200 символов")] string? query = null,
+        [Description(
+            "Id персонажа, упомянутого в тексте ссылкой (%персонаж12 или %контакты12). Имя, написанное обычными словами, " +
+            "так не находится — ищи его через query. Упоминание всей группы (%группа45) не учитывается")]
+        int? mentionedCharacterId = null,
+        [Description("plotFolderId последней вводной предыдущей страницы; только вместе с afterPlotElementId")]
+        int? afterPlotFolderId = null,
+        [Description("plotElementId последней вводной предыдущей страницы: вернуть те, что идут после неё. Без него — с начала списка")]
+        int? afterPlotElementId = null)
+    {
+        authContext.EnsureProjectGranted(projectId);
+
+        if (string.IsNullOrWhiteSpace(query) && mentionedCharacterId is null)
+        {
+            throw new McpException("Передай query, mentionedCharacterId или оба. Список всех сюжетов даёт search_plots.");
+        }
+
+        if (afterPlotFolderId is null != afterPlotElementId is null)
+        {
+            throw new McpException("afterPlotFolderId и afterPlotElementId передавай вместе: оба из последней вводной предыдущего ответа.");
+        }
+
+        var project = new ProjectIdentification(projectId);
+        try
+        {
+            return await plotApiViewService.SearchPlotElements(
+                project,
+                query,
+                mentionedCharacterId is { } character ? new CharacterIdentification(project, character) : null,
+                afterPlotFolderId is { } folder && afterPlotElementId is { } element
+                    ? new PlotElementIdentification(project, folder, element)
+                    : null);
+        }
+        catch (ArgumentException exception) when (exception.ParamName == nameof(query))
+        {
+            throw new McpException(
+                $"Слишком длинный запрос: можно не больше {IPlotApiViewService.MaxQueryWords} разных слов "
+                + $"и {IPlotApiViewService.MaxQueryLength} символов. Оставь самые редкие слова.");
+        }
+        catch (JoinRpgEntityNotFoundException)
+        {
+            string[] reasons = [
+                .. mentionedCharacterId is null
+                    ? Array.Empty<string>()
+                    : [$"в проекте {projectId} нет персонажа {mentionedCharacterId} — id бери из search_characters или list_characters"],
+                .. afterPlotElementId is null
+                    ? Array.Empty<string>()
+                    : [$"вводной {afterPlotElementId} из сюжета {afterPlotFolderId} нет среди найденных — передавай оба id последней вводной из ответа с теми же "
+                        + "условиями, а если так и было, начни с первой страницы, без них"]];
+            throw new McpException($"Не найдено: {string.Join("; либо ", reasons)}.");
+        }
+    }
+
     // plotFolderIds — именно List<int>: почему не массив и не интерфейс — см. CharacterMcpTools.GetCharacters.
     [McpServerTool(Name = "get_plots", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
-        "Сюжеты целиком по id: краткое содержание, TODO и последние версии всех вводных. Id бери из search_plots или get_plots_for_target. " +
+        "Сюжеты целиком по id: краткое содержание, TODO и последние версии всех вводных. Id бери из search_plots, get_plots_for_target или search_plot_elements. " +
         "Объём ответа ограничен 20 000 символов текста: у вводной с textOmitted = true текст не поместился (textLength — его длина в символах), " +
         "а вводные сверх 50 на ответ перечислены только номерами в moreElementIds. И то и другое читай через get_plot_elements. " +
         VersionFields)]

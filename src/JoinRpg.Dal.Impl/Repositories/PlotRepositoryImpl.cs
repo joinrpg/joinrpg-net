@@ -299,6 +299,68 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
             ];
     }
 
+    public async Task<IReadOnlyList<PlotElementIdentification>> FindActiveElements(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<string> words,
+        IReadOnlyCollection<string> anyOfInText)
+    {
+        var predicate = PredicateBuilder.New<PlotElementMatchRow>(true);
+        foreach (var word in words)
+        {
+            // Collation базы регистр не различает, а е и ё — различает.
+            predicate = predicate.And(row => row.Content!.Replace("ё", "е").Contains(word) || row.Todo!.Replace("ё", "е").Contains(word));
+        }
+        if (anyOfInText.Count > 0)
+        {
+            var anyOf = PredicateBuilder.New<PlotElementMatchRow>(false);
+            foreach (var substring in anyOfInText)
+            {
+                anyOf = anyOf.Or(row => row.Content!.Contains(substring));
+            }
+            predicate = predicate.And(anyOf);
+        }
+        Expression<Func<PlotElementMatchRow, bool>> filter = predicate;
+
+        var found = await Ctx.Set<PlotElementTexts>()
+            .AsExpandable()
+            .Where(t => t.PlotElement.ProjectId == projectId.Value && t.PlotElement.IsActive && t.PlotElement.PlotFolder.IsActive)
+            .Where(t => t.Version == t.PlotElement.Texts.Max(other => other.Version))
+            .Select(t => new PlotElementMatchRow
+            {
+                PlotFolderId = t.PlotElement.PlotFolderId,
+                PlotElementId = t.PlotElementId,
+                Content = t.Content.Contents,
+                Todo = t.TodoField,
+            })
+            .Where(filter)
+            .Select(row => new { row.PlotFolderId, row.PlotElementId })
+            .ToListAsync();
+
+        if (found.Count == 0)
+        {
+            return [];
+        }
+
+        var folderIds = found.Select(row => row.PlotFolderId).Distinct().ToArray();
+        var folders = await Ctx.Set<PlotFolder>()
+            .Where(pf => folderIds.Contains(pf.PlotFolderId))
+            .Select(pf => new PlotFolderOrderRow
+            {
+                PlotFolderId = pf.PlotFolderId,
+                ElementsOrdering = pf.ElementsOrdering,
+                FoldersOrdering = pf.Project.Details.PlotFoldersOrdering,
+            })
+            .ToListAsync();
+        var elements = found.ToLookup(
+            row => row.PlotFolderId,
+            row => new PlotElementMatchRow { PlotFolderId = row.PlotFolderId, PlotElementId = row.PlotElementId });
+
+        // Порядок сюжетов — тем же контейнером, что в LoadFolderList.
+        return [.. VirtualOrderContainerFacade.Create(folders, folders[0].FoldersOrdering).OrderedItems
+            .SelectMany(folder => elements[folder.PlotFolderId].OrderByStoredOrder(folder.ElementsOrdering))
+            .Select(row => new PlotElementIdentification(projectId.Value, row.PlotFolderId, row.PlotElementId))];
+    }
+
     private static Expression<Func<PlotElement, bool>> GetTargetPredicate(TargetsInfo targets)
     {
         List<int> charIds = [.. targets.CharacterTargets.Select(x => x.CharacterId.CharacterId)];

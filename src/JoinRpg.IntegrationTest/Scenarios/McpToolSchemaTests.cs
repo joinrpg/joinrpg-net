@@ -45,6 +45,7 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("add_comment", "isVisibleToPlayer", "boolean")]
     [InlineData("search_plots", "projectId", "integer")]
     [InlineData("get_plots_for_target", "projectId", "integer")]
+    [InlineData("search_plot_elements", "projectId", "integer")]
     [InlineData("get_plots", "projectId", "integer")]
     [InlineData("get_plots", "plotFolderIds", "array")]
     [InlineData("get_plot_elements", "projectId", "integer")]
@@ -90,6 +91,10 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("get_plots_for_target", "characterId")]
     [InlineData("get_plots_for_target", "characterGroupId")]
     [InlineData("get_plots_for_target", "afterPlotFolderId")]
+    [InlineData("search_plot_elements", "query")]
+    [InlineData("search_plot_elements", "mentionedCharacterId")]
+    [InlineData("search_plot_elements", "afterPlotFolderId")]
+    [InlineData("search_plot_elements", "afterPlotElementId")]
     public void OptionalParameters_ArePublishedAndNotRequired(string toolName, string parameter)
     {
         var schema = SchemaOf(toolName);

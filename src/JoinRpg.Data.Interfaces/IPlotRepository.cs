@@ -86,6 +86,21 @@ public interface IPlotRepository : IDisposable
     Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName);
 
     Task<IReadOnlyCollection<PlotTextDto>> GetPlotsBySpecification(PlotSpecification plotSpecification);
+
+    /// <summary>
+    /// Неудалённые вводные неудалённых сюжетов, последняя версия которых подходит под условия.
+    /// </summary>
+    /// <remarks>
+    /// Вводные приходят в порядке, заданном мастерами: по сюжетам, внутри сюжета — по его вводным.
+    /// Только идентификаторы: частое слово находит вводные на миллионы символов, а показывают одну страницу.
+    /// </remarks>
+    /// <param name="projectId">Проект.</param>
+    /// <param name="words">Подстроки, каждая из которых есть в тексте или в TODO. Регистр не важен, <c>ё</c> уже заменено на <c>е</c>.</param>
+    /// <param name="anyOfInText">Подстроки, хотя бы одна из которых есть в тексте; пусто — условия нет.</param>
+    Task<IReadOnlyList<PlotElementIdentification>> FindActiveElements(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<string> words,
+        IReadOnlyCollection<string> anyOfInText);
 }
 
 /// <summary>

@@ -82,6 +82,7 @@ public class PlotApiViewServiceTests
         _ = await Should.ThrowAsync<NoAccessToProjectException>(() => service.SearchPlots(ProjectId));
         _ = await Should.ThrowAsync<NoAccessToProjectException>(() => service.GetPlotsForTarget(new CharacterIdentification(ProjectId, 1)));
         _ = await Should.ThrowAsync<NoAccessToProjectException>(() => service.GetPlotsForTarget(mock.ProjectInfo.GroupTree.RootGroupId));
+        _ = await Should.ThrowAsync<NoAccessToProjectException>(() => service.SearchPlotElements(ProjectId, "слово"));
         _ = await Should.ThrowAsync<NoAccessToProjectException>(() => service.GetPlots(ProjectId, [1]));
         _ = await Should.ThrowAsync<NoAccessToProjectException>(
             () => service.GetPlotElements(ProjectId, [new PlotElementRequest { PlotFolderId = 1, PlotElementId = 1 }]));
@@ -277,6 +278,107 @@ public class PlotApiViewServiceTests
         var elements = await CreateService().GetPlotElements(
             ProjectId, [new PlotElementRequest { PlotFolderId = 1, PlotElementId = 1 }, new PlotElementRequest { PlotFolderId = 1, PlotElementId = 2 }]);
         elements.Select(element => element.PublishedVersion).ShouldBe([2, null]);
+    }
+
+    [Fact]
+    public async Task SearchElements_ReturnsFragmentFromTextOrTodo()
+    {
+        repository.Elements.Add(Details(1, text: "Граф готовит Чёрный заговор", todo: "заговор описать"));
+        repository.Elements.Add(Details(2, text: "Бал", todo: "Дописать про заговор", isMasterOnly: true, published: 1));
+
+        var result = await CreateService().SearchPlotElements(ProjectId, "ЗАГОВОР");
+
+        result.TotalCount.ShouldBe(2);
+        result.HasMore.ShouldBeFalse();
+        result.Elements.Select(element => (element.PlotElementId, element.FragmentPlace, element.Fragment)).ShouldBe([
+            (1, PlotFragmentPlaceEnum.Text, "Граф готовит Чёрный заговор"),
+            (2, PlotFragmentPlaceEnum.Todo, "Дописать про заговор")]);
+        result.Elements[1].PublishedVersion.ShouldBeNull();
+        result.Elements[1].TextLength.ShouldBe(3);
+    }
+
+    /// <summary>База отбирает подстрокой, поэтому приносит и %персонаж127, и директиву без пробела перед ней.</summary>
+    [Fact]
+    public async Task SearchElements_ByMention_ChecksExactCharacter()
+    {
+        var id = mock.CreateCharacter("Герой").GetId();
+        repository.Elements.Add(Details(1, text: $"Вас нанял %персонаж{id.CharacterId}7"));
+        repository.Elements.Add(Details(2, text: $"Не он: %персонаж{id.CharacterId}7, а %персонаж{id.CharacterId}(граф)"));
+        repository.Elements.Add(Details(3, text: $"Пишите: %контакты{id.CharacterId}"));
+
+        var result = await CreateService().SearchPlotElements(ProjectId, mentionedCharacterId: id);
+
+        result.TotalCount.ShouldBe(2);
+        result.Elements.Select(element => element.PlotElementId).ShouldBe([2, 3]);
+    }
+
+    [Fact]
+    public async Task SearchElements_PagesAfterElement()
+    {
+        foreach (var id in Enumerable.Range(1, IPlotApiViewService.PageSize + 1).Reverse())
+        {
+            repository.Elements.Add(Details(id));
+        }
+
+        var first = await CreateService().SearchPlotElements(ProjectId, "текст");
+        first.HasMore.ShouldBeTrue();
+        first.Elements.Length.ShouldBe(IPlotApiViewService.PageSize);
+
+        var second = await CreateService().SearchPlotElements(ProjectId, "текст", after: new PlotElementIdentification(ProjectId, 1, first.Elements[^1].PlotElementId));
+        second.HasMore.ShouldBeFalse();
+        second.TotalCount.ShouldBe(first.TotalCount);
+        second.Elements.ShouldHaveSingleItem().PlotElementId.ShouldBe(1);
+
+        _ = await Should.ThrowAsync<JoinRpgEntityNotFoundException>(() => CreateService().SearchPlotElements(ProjectId, "текст", after: new PlotElementIdentification(ProjectId, 1, 777)));
+    }
+
+    /// <summary>С обоими условиями вводная подходит под оба, а фрагмент берётся вокруг слова.</summary>
+    [Fact]
+    public async Task SearchElements_ByWordAndMention_NeedsBoth()
+    {
+        var id = mock.CreateCharacter("Герой").GetId();
+        repository.Elements.Add(Details(1, text: $"Вас нанял %персонаж{id.CharacterId}"));
+        repository.Elements.Add(Details(2, text: "Вас нанял граф"));
+        repository.Elements.Add(Details(3, text: $"Вас предал %персонаж{id.CharacterId}"));
+
+        (await CreateService().SearchPlotElements(ProjectId, "нанял", id)).Elements
+            .ShouldHaveSingleItem().PlotElementId.ShouldBe(1);
+    }
+
+    /// <summary>База сравнивает строки по своим правилам: если .NET совпадения не видит, показываем начало текста.</summary>
+    [Fact]
+    public async Task SearchElements_WhenMatchIsNotVisibleToDotNet_ShowsBeginning()
+    {
+        repository.Elements.Add(Details(1, text: "Начало текста"));
+        repository.FindEverything = true;
+
+        var element = (await CreateService().SearchPlotElements(ProjectId, "другое")).Elements.ShouldHaveSingleItem();
+
+        element.FragmentPlace.ShouldBe(PlotFragmentPlaceEnum.Text);
+        element.Fragment.ShouldBe("Начало текста");
+    }
+
+    [Fact]
+    public async Task SearchElements_LimitsQuery_CountingRepeatedWordsOnce()
+    {
+        repository.Elements.Add(Details(1));
+        var service = CreateService();
+
+        var repeated = string.Join(' ', Enumerable.Repeat("текст ТЕКСТ", 10));
+        (await service.SearchPlotElements(ProjectId, repeated)).TotalCount.ShouldBe(1);
+
+        var tooMany = string.Join(' ', Enumerable.Range(1, IPlotApiViewService.MaxQueryWords + 1));
+        _ = await Should.ThrowAsync<ArgumentException>(() => service.SearchPlotElements(ProjectId, tooMany));
+        _ = await Should.ThrowAsync<ArgumentException>(
+            () => service.SearchPlotElements(ProjectId, new string('а', IPlotApiViewService.MaxQueryLength + 1)));
+    }
+
+    [Fact]
+    public async Task SearchElements_WithoutConditionsOrWithUnknownCharacter_Throws()
+    {
+        _ = await Should.ThrowAsync<ArgumentException>(() => CreateService().SearchPlotElements(ProjectId, "  "));
+        _ = await Should.ThrowAsync<JoinRpgEntityNotFoundException>(
+            () => CreateService().SearchPlotElements(ProjectId, mentionedCharacterId: new CharacterIdentification(ProjectId, 99999)));
     }
 
     [Fact]

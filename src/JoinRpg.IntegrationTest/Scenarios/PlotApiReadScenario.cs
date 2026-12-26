@@ -88,6 +88,62 @@ public class PlotApiReadScenario(JoinApplicationFactory factory) : IClassFixture
         });
     }
 
+    [Fact]
+    public async Task SearchesLastVersionsOfElements()
+    {
+        UserIdentification masterId;
+        ProjectIdentification projectId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            (masterId, _) = await TestUserProjectHelpers.CreateTestUserWithEmailAsync(scope.ServiceProvider);
+            projectId = await TestUserProjectHelpers.CreateProjectAsync(scope.ServiceProvider, masterId, "Проект для поиска по вводным");
+        }
+
+        var seed = await factory.Services.RunAsAsync(masterId, sp => SeedAsync(sp, projectId));
+
+        var (inText, inTodo, mention) = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var plotService = sp.GetRequiredService<IPlotService>();
+            var characterId = seed.Character.CharacterId;
+            var inText = await AddElement(plotService, seed.First, "Граф прячет Чёрный кинжал, 100% яд");
+            var inTodo = (await plotService.CreatePlotElement(
+                seed.Second, "Бал у графа", todoField: "кинжал?", targetGroups: [], targetChars: [], PlotElementType.RegularPlot, isMasterOnly: true)).PlotElementId;
+            var mention = await AddElement(plotService, seed.Second, $"Вас нанял %персонаж{characterId}");
+            // Подстрока та же, а персонаж другой: LIKE эту вводную находит, разбор директив отбрасывает.
+            _ = await AddElement(plotService, seed.Second, $"Вас нанял %персонаж{characterId}0");
+            await plotService.DeleteElement(await AddElement(plotService, seed.First, $"Удалённый кинжал %персонаж{characterId}"));
+            return (inText, inTodo, mention);
+        });
+        _ = await factory.Services.RunAsAsync(masterId, sp => sp.GetRequiredService<IPlotService>().ReorderPlots(seed.Second, afterPlotFolderId: null));
+
+        await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var service = sp.GetRequiredService<IPlotApiViewService>();
+            async Task<int[]> Find(string? query, CharacterIdentification? mentioned = null)
+                => [.. (await service.SearchPlotElements(projectId, query, mentioned)).Elements.Select(element => element.PlotElementId)];
+
+            // Порядок сюжетов — мастерский: второй сюжет переставлен в начало.
+            (await Find("КИНЖАЛ")).ShouldBe([inTodo.PlotElementId, inText.PlotElementId]);
+            (await service.SearchPlotElements(projectId, "кинжал", after: inTodo)).Elements
+                .ShouldHaveSingleItem().PlotElementId.ShouldBe(inText.PlotElementId);
+            // Одно слово в тексте, другое в TODO; е вместо ё; % — обычный символ, а не маска.
+            (await Find("бал кинжал")).ShouldBe([inTodo.PlotElementId]);
+            (await Find("черный")).ShouldBe([inText.PlotElementId]);
+            (await Find("100%")).ShouldBe([inText.PlotElementId]);
+            (await Find("граф%яд")).ShouldBeEmpty();
+
+            // Последняя версия находится, прежняя — нет, хотя игроки видят именно её.
+            (await Find("новый")).ShouldBe([seed.Edited.PlotElementId]);
+            (await Find("старый")).ShouldBeEmpty();
+            // Вводная восстановлена, но её сюжет удалён.
+            (await Find("правка")).ShouldBeEmpty();
+
+            (await Find(null, seed.Character)).ShouldBe([mention.PlotElementId]);
+            (await Find("нанял", seed.Character)).ShouldBe([mention.PlotElementId]);
+            (await Find("кинжал", seed.Character)).ShouldBeEmpty();
+        });
+    }
+
     /// <summary>Чужой проект по id вводной не читается, даже если пользователь мастер в своём.</summary>
     [Fact]
     public async Task ElementOfAnotherProject_IsNotReturned()
@@ -123,6 +179,7 @@ public class PlotApiReadScenario(JoinApplicationFactory factory) : IClassFixture
             (await service.GetPlots(own, [folder.PlotFolderId])).ShouldBeEmpty();
             (await service.GetPlotElements(own, exactVersion)).ShouldBeEmpty();
             (await service.GetPlotElements(other, wrongPlot)).ShouldBeEmpty();
+            (await service.SearchPlotElements(own, "Текст")).TotalCount.ShouldBe(0);
             (await service.GetPlotElements(other, request)).Count.ShouldBe(1);
             (await service.GetPlotElements(other, exactVersion)).Count.ShouldBe(1);
         });

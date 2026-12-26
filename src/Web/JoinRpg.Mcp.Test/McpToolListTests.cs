@@ -14,7 +14,7 @@ public class McpToolListTests
             [
                 "list_projects", "get_project_overview", "list_characters", "search_characters", "get_characters",
                 "search_claims", "get_claims", "get_comments", "add_comment",
-                "search_plots", "get_plots_for_target", "get_plots", "get_plot_elements",
+                "search_plots", "get_plots_for_target", "search_plot_elements", "get_plots", "get_plot_elements",
             ],
             ignoreOrder: true,
             "Список инструментов изменился. Обнови его в этом тесте и в документации: "

@@ -30,8 +30,7 @@ internal class PlotApiViewService(
     {
         _ = await GetProjectForMaster(projectId);
 
-        string[] words = [.. NormalizeForSearch(query ?? "")
-            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+        string[] words = [.. PlotTextSearch.SplitWords(query)
             .Select(word => word.TrimStart('#'))
             .Where(word => word.Length > 0)];
 
@@ -103,6 +102,79 @@ internal class PlotApiViewService(
             Plots = [.. page.Plots.Select(plot => ToPlotForTarget(plot, elements[plot.Id], isDirect))],
         };
     }
+
+    public async Task<PlotElementSearchResult> SearchPlotElements(
+        ProjectIdentification projectId,
+        string? query = null,
+        CharacterIdentification? mentionedCharacterId = null,
+        PlotElementIdentification? after = null)
+    {
+        _ = await GetProjectForMaster(projectId);
+
+        if (query?.Length > IPlotApiViewService.MaxQueryLength)
+        {
+            throw new ArgumentException($"Запрос длиннее {IPlotApiViewService.MaxQueryLength} символов.", nameof(query));
+        }
+        var words = PlotTextSearch.SplitWords(query);
+        if (words.Length == 0 && mentionedCharacterId is null)
+        {
+            throw new ArgumentException("Нужны слова или персонаж.", nameof(query));
+        }
+        // Каждое слово — ещё два LIKE по всем текстам проекта.
+        if (words.Length > IPlotApiViewService.MaxQueryWords)
+        {
+            throw new ArgumentException($"В запросе больше {IPlotApiViewService.MaxQueryWords} разных слов.", nameof(query));
+        }
+
+        if (mentionedCharacterId is not null && await characterInfoRepository.GetCharacterInfoOrDefault(mentionedCharacterId) is null)
+        {
+            throw new JoinRpgEntityNotFoundException(mentionedCharacterId.CharacterId, "Character");
+        }
+
+        var found = await plotRepository.FindActiveElements(
+            projectId,
+            words,
+            mentionedCharacterId is null
+                ? []
+                : [.. characterDirectives.Select(directive => $"{directive}{mentionedCharacterId.CharacterId}")]);
+
+        Dictionary<PlotElementIdentification, PlotElementDetailsDto>? candidates = null;
+        if (mentionedCharacterId is not null)
+        {
+            // База отбирает подстрокой, и %персонаж12 находит заодно %персонаж123. Точно разбирает
+            // тот же парсер, которым тексты рендерятся на сайте.
+            candidates = await LoadLastVersions(found);
+            found = [.. found.Where(id => candidates.TryGetValue(id, out var element)
+                && Mentions(element.CurrentVersion.Content, mentionedCharacterId))];
+        }
+
+        var start = 0;
+        if (after is not null)
+        {
+            start = found.TakeWhile(id => id != after).Count() + 1;
+            if (start > found.Count)
+            {
+                throw new JoinRpgEntityNotFoundException(after.PlotElementId, "PlotElement");
+            }
+        }
+
+        PlotElementIdentification[] page = [.. found.Skip(start).Take(IPlotApiViewService.PageSize)];
+        var elements = candidates ?? await LoadLastVersions(page);
+
+        return new PlotElementSearchResult
+        {
+            TotalCount = found.Count,
+            HasMore = found.Count > start + page.Length,
+            Elements = [.. page.Where(elements.ContainsKey).Select(id => ToSearchItem(elements[id], words, mentionedCharacterId))],
+        };
+    }
+
+    private async Task<Dictionary<PlotElementIdentification, PlotElementDetailsDto>> LoadLastVersions(
+        IReadOnlyCollection<PlotElementIdentification> ids)
+        => (await plotRepository.GetPlotElementDetails(ids)).ToDictionary(element => element.Id);
+
+    private static bool Mentions(MarkdownString? text, CharacterIdentification characterId)
+        => text.ExtractEntityLinks().Any(link => characterDirectives.Contains(link.Match) && link.Index == characterId.CharacterId);
 
     public async Task<IReadOnlyCollection<PlotInfo>> GetPlots(ProjectIdentification projectId, IReadOnlyCollection<int> plotFolderIds)
     {
@@ -195,11 +267,9 @@ internal class PlotApiViewService(
             return true;
         }
 
-        var text = NormalizeForSearch(string.Join('\n', [plot.MasterTitle, .. plot.Tags, plot.MasterSummary?.Value ?? ""]));
+        var text = PlotTextSearch.Normalize(string.Join('\n', [plot.MasterTitle, .. plot.Tags, plot.MasterSummary?.Value ?? ""]));
         return words.All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
     }
-
-    private static string NormalizeForSearch(string text) => text.Replace('ё', 'е').Replace('Ё', 'Е');
 
     private static bool MatchesStatus(PlotFolderListItemDto plot, PlotStatusFilterEnum status) => status switch
     {
@@ -228,6 +298,36 @@ internal class PlotApiViewService(
             Tags = [.. plot.Tags],
             Status = ToStatus(plot.Completed),
             ElementsCount = plot.ActiveElementsCount,
+        };
+    }
+
+    private static PlotElementSearchItem ToSearchItem(PlotElementDetailsDto element, string[] words, CharacterIdentification? mentionedCharacterId)
+    {
+        var text = element.CurrentVersion.Content?.Value ?? "";
+        var todo = element.CurrentVersion.TodoField ?? "";
+
+        var inText = PlotTextSearch.FindFirst(text, words)
+            ?? (mentionedCharacterId is null
+                ? null
+                : PlotTextSearch.FindDirective(text, characterDirectives, mentionedCharacterId.CharacterId));
+        var inTodo = inText is null ? PlotTextSearch.FindFirst(todo, words) : null;
+
+        return new PlotElementSearchItem
+        {
+            PlotElementId = element.Id.PlotElementId,
+            PlotFolderId = element.Id.PlotFolderId.PlotFolderId,
+            PlotTitle = element.PlotFolderMasterTitle,
+            TargetCharacters = [.. element.Target.CharacterTargets.Select(target => ToReference(target.CharacterId, target.Name))],
+            TargetGroups = [.. element.Target.GroupTargets.Select(target => ToHeader(target.CharacterGroupId, target.Name))],
+            IsMasterOnly = element.IsMasterOnly,
+            LastVersion = element.LastVersionNumber,
+            PublishedVersion = ToPublishedToPlayers(element.PublishedVersion, element.IsMasterOnly),
+            FragmentPlace = inTodo is null ? PlotFragmentPlaceEnum.Text : PlotFragmentPlaceEnum.Todo,
+            // База сравнивает строки по своим правилам и может найти то, чего не видит .NET: тогда — начало текста.
+            Fragment = inTodo is { } match
+                ? PlotTextSearch.GetFragment(todo, match)
+                : PlotTextSearch.GetFragment(text, inText ?? (0, 0)),
+            TextLength = text.Length,
         };
     }
 

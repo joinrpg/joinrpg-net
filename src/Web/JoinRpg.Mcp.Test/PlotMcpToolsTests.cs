@@ -18,6 +18,7 @@ public class PlotMcpToolsTests
 
         _ = await Should.ThrowAsync<McpException>(() => tools.SearchPlots(2));
         _ = await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(2, characterId: 1));
+        _ = await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(2, "слово"));
         _ = await Should.ThrowAsync<McpException>(() => tools.GetPlots(2, [1]));
         _ = await Should.ThrowAsync<McpException>(() => tools.GetPlotElements(2, [Request(1)]));
     }
@@ -147,6 +148,22 @@ public class PlotMcpToolsTests
         (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(1, characterId: 1, afterPlotFolderId: 555))).Message.ShouldContain("не привязан сюжет 555");
     }
 
+    [Fact]
+    public async Task SearchPlotElements_ExplainsErrors()
+    {
+        var tools = CreateTools([]);
+
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, " "))).Message.ShouldContain("mentionedCharacterId");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, mentionedCharacterId: 777)))
+            .Message.ShouldContain("нет персонажа 777");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, "слово", afterPlotFolderId: 5, afterPlotElementId: 555)))
+            .Message.ShouldContain("вводной 555 из сюжета 5 нет среди найденных");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, "слово", afterPlotElementId: 555)))
+            .Message.ShouldContain("передавай вместе");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, "слишком длинный")))
+            .Message.ShouldContain("не больше 10 разных слов и 200 символов");
+    }
+
     private static PlotMcpTools CreateTools(PlotInfo[] plots)
         => new(new FakePlotApiViewService(plots), McpPersonalDataTests.CreateAuthContext("1"));
 
@@ -197,6 +214,9 @@ public class PlotMcpToolsTests
 
         public Task<PlotsForTarget> GetPlotsForTarget(CharacterGroupIdentification characterGroupId, PlotFolderIdentification? after)
             => throw new JoinRpgEntityNotFoundException(characterGroupId.CharacterGroupId, "CharacterGroup");
+
+        public Task<PlotElementSearchResult> SearchPlotElements(ProjectIdentification projectId, string? query, CharacterIdentification? mentionedCharacterId, PlotElementIdentification? after)
+            => throw (query == "слишком длинный" ? new ArgumentException("", nameof(query)) : new JoinRpgEntityNotFoundException(after?.PlotElementId ?? 0, "PlotElement"));
 
         public Task<IReadOnlyCollection<PlotInfo>> GetPlots(ProjectIdentification projectId, IReadOnlyCollection<int> plotFolderIds)
             => Task.FromResult<IReadOnlyCollection<PlotInfo>>([.. plots.Where(plot => plotFolderIds.Contains(plot.PlotFolderId))]);

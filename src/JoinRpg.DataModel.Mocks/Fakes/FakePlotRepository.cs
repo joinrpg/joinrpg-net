@@ -26,6 +26,12 @@ public sealed class FakePlotRepository : IPlotRepository
     /// <summary>Вводные с версиями текста — по одной записи на версию.</summary>
     public List<PlotElementDetailsDto> Elements { get; } = [];
 
+    /// <summary>
+    /// <see cref="FindActiveElements"/> находит всё, что бы ни искали: сравнение строк в базе и в .NET
+    /// расходится, и сервис должен пережить находку, которой сам не видит.
+    /// </summary>
+    public bool FindEverything { get; set; }
+
     /// <summary>Тексты вводных для выборок по адресатам.</summary>
     public List<PlotTextDto> Texts { get; } = [];
 
@@ -74,6 +80,18 @@ public sealed class FakePlotRepository : IPlotRepository
             }
             && IsTargeted(text.Target, plotSpecification.Targets))]);
     }
+
+    public Task<IReadOnlyList<PlotElementIdentification>> FindActiveElements(ProjectIdentification projectId, IReadOnlyCollection<string> words, IReadOnlyCollection<string> anyOfInText)
+        => Task.FromResult<IReadOnlyList<PlotElementIdentification>>([.. Elements
+            .Where(element => element.Id.ProjectId == projectId && element.IsActive && element.PlotFolderIsActive)
+            .Where(element => element.CurrentVersion.Version == element.LastVersionNumber)
+            .Where(element => FindEverything
+                || (words.All(word => Contains(element.CurrentVersion.Content?.Value, word) || Contains(element.CurrentVersion.TodoField, word))
+                    && (anyOfInText.Count == 0 || anyOfInText.Any(text => Contains(element.CurrentVersion.Content?.Value, text)))))
+            .Select(element => element.Id)]);
+
+    private static bool Contains(string? text, string word)
+        => text?.Replace('ё', 'е').Contains(word, StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>По id, как в базе: <see cref="TargetsInfo.HasIntersections"/> сравнивает и имена.</summary>
     private static bool IsTargeted(TargetsInfo element, TargetsInfo requested)

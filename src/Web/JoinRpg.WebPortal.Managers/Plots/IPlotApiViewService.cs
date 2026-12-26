@@ -10,11 +10,17 @@ namespace JoinRpg.WebPortal.Managers.Plots;
 /// <remarks>Удалённые сюжеты и вводные не отдаются нигде.</remarks>
 public interface IPlotApiViewService
 {
-    /// <summary>Сколько сюжетов на странице <see cref="SearchPlots"/> и <c>GetPlotsForTarget</c>.</summary>
+    /// <summary>Сколько сюжетов или вводных на странице у всех методов с листанием.</summary>
     const int PageSize = 20;
 
     /// <summary>Сколько символов краткого содержания отдаётся в списках сюжетов.</summary>
     const int ListSummaryLength = 300;
+
+    /// <summary>Сколько разных слов принимает поиск по текстам вводных.</summary>
+    const int MaxQueryWords = 10;
+
+    /// <summary>Сколько символов запроса принимает поиск по текстам вводных.</summary>
+    const int MaxQueryLength = 200;
 
     /// <summary>Сюжеты проекта в порядке, заданном мастерами.</summary>
     /// <param name="projectId">Проект.</param>
@@ -45,6 +51,26 @@ public interface IPlotApiViewService
     /// Группы нет в проекте, либо <paramref name="after"/> к ней не привязан.
     /// </exception>
     Task<PlotsForTarget> GetPlotsForTarget(CharacterGroupIdentification characterGroupId, PlotFolderIdentification? after = null);
+
+    /// <summary>
+    /// Поиск по последним версиям вводных, в том числе мастерских. Заданные условия сужают друг друга;
+    /// нужно хотя бы одно.
+    /// </summary>
+    /// <param name="projectId">Проект.</param>
+    /// <param name="query">Слова, каждое из которых есть в тексте или TODO вводной.</param>
+    /// <param name="mentionedCharacterId">Персонаж, упомянутый в тексте директивой.</param>
+    /// <param name="after">Последняя вводная предыдущей страницы; <c>null</c> — первая страница.</param>
+    /// <exception cref="ArgumentException">
+    /// Не задано ни одного условия, либо запрос больше <see cref="MaxQueryWords"/> слов или <see cref="MaxQueryLength"/> символов.
+    /// </exception>
+    /// <exception cref="JoinRpgEntityNotFoundException">
+    /// Персонажа нет в проекте, либо вводная <paramref name="after"/> под условия не подходит.
+    /// </exception>
+    Task<PlotElementSearchResult> SearchPlotElements(
+        ProjectIdentification projectId,
+        string? query = null,
+        CharacterIdentification? mentionedCharacterId = null,
+        PlotElementIdentification? after = null);
 
     /// <summary>
     /// Сюжеты по id, в порядке запроса. Кого в проекте нет, те в результат не попадают —
