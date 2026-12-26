@@ -171,8 +171,11 @@
         </tr>
     </TableBody>
 </JoinTable>
-<p>Перенос на узком экране: контейнер шириной 300px.</p>
-<div style="box-sizing: border-box; width: 300px; border: 1px solid silver">
+<p>
+    Перенос на узком экране: контейнер шириной 300px. Строки кнопок разводит <code>row-gap</code> контейнера
+    (<code>display: flex; flex-wrap: wrap; row-gap: 4px</code>) — сами кнопки отступа снизу не дают.
+</p>
+<div style="box-sizing: border-box; width: 300px; border: 1px solid silver; display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px">
     <JoinButton Label="Сохранить изменения" OnClick="DoNothing" />@if (showSecond)
     {
         <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="DoNothing" />

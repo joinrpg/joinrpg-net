@@ -1,0 +1,7 @@
+/* Две группы кнопок над таблицей переносятся на узком экране: row-gap разводит строки. Зазор между группами в строке даёт общее правило кнопок WebComponents. */
+.field-values-list__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+}

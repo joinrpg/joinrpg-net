@@ -215,6 +215,32 @@ fieldset:disabled summary.join-button:focus {
     margin-right: 0.5em;
 }
 
+/*
+ * Строка кнопок формы — JoinFormRow, в поле которой только кнопки (и плашка или пояснение под ними).
+ * На узком экране ряд переносится, и строки кнопок касались бы рамками: отступ справа выше разводит
+ * кнопки только по горизонтали. Поле становится flex-контейнером с row-gap, как JoinButtonGroup;
+ * column-gap не задан — его даёт отступ справа. Плашка и пояснение встают отдельной строкой во всю ширину.
+ * Поле с другим содержимым (поле ввода, текст в элементе) остаётся как есть.
+ */
+.join-form-row__field:has(
+    > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group),
+    > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + dialog + :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group)
+):not(:has(> :not(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group, dialog, .join-alert, .join-description))) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+}
+
+.join-form-row__field:has(
+    > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group),
+    > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + dialog + :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group)
+):not(:has(> :not(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group, dialog, .join-alert, .join-description))) > :is(.join-alert, .join-description) {
+    flex: 0 0 100%;
+    /* Ширина 100% с padding и рамкой плашки не должна вылезать из поля на сайте без глобального border-box */
+    box-sizing: border-box;
+}
+
 /* Плашка (например, ошибка сохранения) сразу под кнопками формы. Вне формы плашка под кнопками — редкость. */
 :is(.join-form-row__field, .join-edit-form__fieldset) > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + .join-alert,
 :is(.join-form-row__field, .join-edit-form__fieldset) > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + dialog + .join-alert {
