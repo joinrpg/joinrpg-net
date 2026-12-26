@@ -1,3 +1,4 @@
+using JoinRpg.Data.Interfaces;
 using JoinRpg.IntegrationTest.TestInfrastructure;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.XGameApi.Contract;
@@ -66,6 +67,32 @@ public class XApiCreateCharacterTests(XApiMasterFixture fixture)
         var projectId = await fixture.CreateNewProject(fixture.MasterUserId, projectType);
         var header = await fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest());
         header.CharacterId.ShouldBePositive();
+    }
+
+    /// <summary>
+    /// Когда в проекте есть обычная группа, список групп персонажа обязателен. Клиент API группы не
+    /// задаёт, поэтому персонаж попадает в корневую, а не роняет запрос 500-й (#6765).
+    /// </summary>
+    [Fact]
+    public async Task CreateCharacter_ProjectWithRegularGroup_PlacedInRootGroup()
+    {
+        var projectId = await fixture.CreateNewProject(fixture.MasterUserId);
+        var rootGroupId = await fixture.Factory.Services.RunAsAsync(fixture.MasterUserId, async sp =>
+        {
+            var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(projectId);
+            _ = await sp.GetRequiredService<ICharacterGroupService>().AddCharacterGroup(
+                projectId,
+                "Отряд",
+                isPublic: true,
+                parentCharacterGroupIds: [projectInfo.GroupTree.RootGroupId],
+                description: "");
+            return projectInfo.GroupTree.RootGroupId;
+        });
+
+        var header = await fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest());
+
+        var character = await fixture.MasterClient.GetCharacterAsync(projectId, header.CharacterId);
+        character.Groups.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(rootGroupId.CharacterGroupId);
     }
 
     [Fact]

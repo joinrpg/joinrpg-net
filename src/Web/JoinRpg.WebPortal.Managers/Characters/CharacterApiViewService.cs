@@ -127,9 +127,11 @@ internal class CharacterApiViewService(
 
         var fieldsToSet = BuildFieldsFromRequest(projectInfo, request.FieldValues);
 
+        // Группы клиент API не задаёт (ADR012 §6). Пустой список передать нельзя: в проекте
+        // с обычными группами он считается ошибкой валидации (#6765).
         var characterId = await characterService.AddCharacter(new AddCharacterRequest(
             projectId,
-            [],
+            [projectInfo.GroupTree.RootGroupId],
             characterTypeInfo,
             fieldsToSet));
 
