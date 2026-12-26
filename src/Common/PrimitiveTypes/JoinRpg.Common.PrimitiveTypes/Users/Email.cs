@@ -1,5 +1,7 @@
 namespace JoinRpg.Common.PrimitiveTypes;
 
+/// <summary>Адрес электронной почты пользователя.</summary>
+/// <param name="Value">Адрес почты. При создании проверяется наличие «@»; строгая проверка — <see cref="IsWellFormed"/>.</param>
 [TypedStringValue]
 public partial record Email(string Value)
 {
@@ -13,6 +15,7 @@ public partial record Email(string Value)
         }
         return value;
     }
+    /// <summary>Локальная часть адреса: всё до первого «@» (вся строка, если «@» нет).</summary>
     public string UserPart => string.Join("", Value.TakeWhile(ch => ch != '@'));
 
     private const int MaxAddressLength = 254;

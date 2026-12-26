@@ -29,9 +29,13 @@ public record struct SendingResult(bool Succeeded, bool Repeatable, bool Common)
     /// </summary>
     public TimeSpan? RetryAfter { get; init; }
 
+    /// <summary>Отправка прошла успешно.</summary>
     public static SendingResult Success() => new(true, false, false);
 
+    /// <summary>Неудача, которую имеет смысл повторить для этого сообщения (<c>Repeatable</c>, не <c>Common</c>).</summary>
     public static SendingResult RepeatableFailure() => new(false, true, false);
+
+    /// <summary>Неудача из-за общего статуса сервиса: повторять с кулдауном, без увеличения счётчика попыток (<c>Repeatable</c> и <c>Common</c>).</summary>
     public static SendingResult CommonFailure() => new(false, true, true);
 
     /// <summary>

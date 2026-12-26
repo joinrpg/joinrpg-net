@@ -1,7 +1,9 @@
 namespace JoinRpg.Common.PrimitiveTypes;
 
+/// <summary>Разбор составных идентификаторов вида «123-45» или «1,2,3» с необязательными префиксами.</summary>
 public static class IdentificationParseHelper
 {
+    /// <summary>Разбирает три целых числа, разделённых «-» или «,»; возвращает <c>null</c>, если чисел не ровно три или любое не парсится.</summary>
     public static (int i1, int i2, int i3)? TryParse3(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -19,6 +21,7 @@ public static class IdentificationParseHelper
         return null;
     }
 
+    /// <summary>Разбирает два целых числа, разделённых «-» или «,»; возвращает <c>null</c>, если чисел не ровно два или любое не парсится.</summary>
     public static (int i1, int i2)? TryParse2(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -35,6 +38,7 @@ public static class IdentificationParseHelper
         return null;
     }
 
+    /// <summary>Разбирает положительное целое число после удаления префиксов; возвращает <c>null</c>, если строка не число или число не больше нуля.</summary>
     public static int? TryParse1(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -47,6 +51,7 @@ public static class IdentificationParseHelper
         return null;
     }
 
+    /// <summary>Разбирает целое <c>long</c> после удаления префиксов; при <paramref name="allowNonPositive"/> = false отвергает значения не больше нуля.</summary>
     public static long? TryParse1Long(ReadOnlySpan<char> value, IFormatProvider? provider, bool allowNonPositive, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -59,6 +64,10 @@ public static class IdentificationParseHelper
         return null;
     }
 
+    /// <summary>
+    /// Обрезает пробелы, убирает первый подходящий префикс (только если за ним идёт «(» или конец строки),
+    /// затем снимает одну пару внешних скобок «(…)».
+    /// </summary>
     public static ReadOnlySpan<char> RemovePrefixes(ReadOnlySpan<char> value, ReadOnlySpan<string> prefixes)
     {
         var val = value.Trim();
@@ -87,6 +96,7 @@ public static class IdentificationParseHelper
         return val;
     }
 
+    /// <summary>Разбирает четыре целых числа, разделённых «-» или «,»; возвращает <c>null</c>, если чисел не ровно четыре или любое не парсится.</summary>
     public static (int i1, int i2, int i3, int i4)? TryParse4(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -105,5 +115,6 @@ public static class IdentificationParseHelper
         return null;
     }
 
+    /// <summary>Делит строку по «-» и «,» с обрезкой пробелов; записывает диапазоны в <paramref name="ranges"/> и возвращает их число (может быть меньше длины буфера).</summary>
     public static int SplitIdentifier(ReadOnlySpan<char> val, Span<Range> ranges) => val.SplitAny(ranges, "-,", StringSplitOptions.TrimEntries);
 }

@@ -11,8 +11,10 @@ public interface IEntityId<TSelf, TValue>
     where TSelf : class, IEntityId<TSelf, TValue>
     where TValue : struct
 {
+    /// <summary>Исходное числовое значение идентификатора.</summary>
     TValue Id { get; }
 
+    /// <summary>Создаёт идентификатор из значения; возвращает <c>null</c>, если значение <c>null</c>.</summary>
     [return: NotNullIfNotNull(nameof(value))]
     static abstract TSelf? FromOptional(TValue? value);
 }

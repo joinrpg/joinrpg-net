@@ -12,9 +12,11 @@ namespace JoinRpg.Common.PrimitiveTypes;
 /// </summary>
 public sealed class TypedEntityIdTypeConverter<T> : TypeConverter where T : class, ISpanParsable<T>
 {
+    /// <summary>Поддерживает преобразование из строки и из того, что поддерживает базовый конвертер.</summary>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
         => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
 
+    /// <summary>Разбирает строку; пустая или из пробелов даёт <c>null</c>, нераспознанная строка — <see cref="FormatException"/>.</summary>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
         if (value is not string text)
