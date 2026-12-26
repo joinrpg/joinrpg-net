@@ -139,6 +139,24 @@ public class ApiInfoBuilder
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
     };
 
+    /// <summary>Тип персонажа во внешнем контракте. Отображение явное — см. <see cref="ToApiStatus"/>.</summary>
+    public static CharacterTypeApi ToApiCharacterType(CharacterType type) => type switch
+    {
+        CharacterType.Player => CharacterTypeApi.Player,
+        CharacterType.NonPlayer => CharacterTypeApi.NonPlayer,
+        CharacterType.Slot => CharacterTypeApi.Slot,
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+    };
+
+    /// <summary>Видимость персонажа во внешнем контракте. Отображение явное — см. <see cref="ToApiStatus"/>.</summary>
+    public static CharacterVisibilityApi ToApiCharacterVisibility(CharacterVisibility visibility) => visibility switch
+    {
+        CharacterVisibility.Public => CharacterVisibilityApi.Public,
+        CharacterVisibility.PlayerHidden => CharacterVisibilityApi.PlayerHidden,
+        CharacterVisibility.Private => CharacterVisibilityApi.Private,
+        _ => throw new ArgumentOutOfRangeException(nameof(visibility), visibility, null),
+    };
+
     public static FieldValue ToFieldValue(FieldWithValue field)
     {
         return new FieldValue

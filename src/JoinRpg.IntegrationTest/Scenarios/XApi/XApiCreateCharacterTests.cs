@@ -116,6 +116,53 @@ public class XApiCreateCharacterTests(XApiMasterFixture fixture)
         character.Groups.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(rootGroupId.CharacterGroupId);
     }
 
+    /// <summary>Настройки, заданные при создании, видны при чтении (#6512).</summary>
+    [Fact]
+    public async Task CreateCharacter_TypeSettings_AreReturnedOnRead()
+    {
+        var projectId = await fixture.CreateNewProject(fixture.MasterUserId, ProjectTypeDto.EmptyProject);
+
+        var closed = await CreateAndRead(new CreateCharacterRequest
+        {
+            CharacterVisibility = CharacterVisibilityApi.PlayerHidden,
+            IsAcceptingClaims = false,
+        });
+        closed.CharacterType.ShouldBe(CharacterTypeApi.Player);
+        closed.CharacterVisibility.ShouldBe(CharacterVisibilityApi.PlayerHidden);
+        closed.IsAcceptingClaims.ShouldBeFalse();
+        closed.IsHot.ShouldBeFalse();
+        closed.SlotName.ShouldBeNull();
+
+        var npc = await CreateAndRead(new CreateCharacterRequest
+        {
+            CharacterType = CharacterTypeApi.NonPlayer,
+            CharacterVisibility = CharacterVisibilityApi.Private,
+        });
+        npc.CharacterType.ShouldBe(CharacterTypeApi.NonPlayer);
+        npc.CharacterVisibility.ShouldBe(CharacterVisibilityApi.Private);
+        npc.IsAcceptingClaims.ShouldBeFalse();
+
+        var slot = await CreateAndRead(new CreateCharacterRequest
+        {
+            CharacterType = CharacterTypeApi.Slot,
+            IsHot = true,
+            SlotLimit = 5,
+            SlotName = "Стражник",
+        });
+        slot.CharacterType.ShouldBe(CharacterTypeApi.Slot);
+        slot.CharacterVisibility.ShouldBe(CharacterVisibilityApi.Public);
+        slot.IsHot.ShouldBeTrue();
+        slot.IsAcceptingClaims.ShouldBeTrue();
+        slot.SlotLimit.ShouldBe(5);
+        slot.SlotName.ShouldBe("Стражник");
+
+        async Task<CharacterInfo> CreateAndRead(CreateCharacterRequest request)
+        {
+            var header = await fixture.MasterClient.CreateCharacterAsync(projectId, request);
+            return await fixture.MasterClient.GetCharacterAsync(projectId, header.CharacterId);
+        }
+    }
+
     [Fact]
     public async Task WithoutAuth_Returns401()
     {

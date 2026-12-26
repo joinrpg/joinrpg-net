@@ -117,6 +117,12 @@ internal class CharacterApiViewService(
                     ? ApiInfoBuilder.CreatePlayerInfo(approvedClaim)
                     : null,
                 Claims = ApiInfoBuilder.ToClaimHeaders(character.Claims),
+                CharacterType = ApiInfoBuilder.ToApiCharacterType(character.CharacterTypeInfo.CharacterType),
+                CharacterVisibility = ApiInfoBuilder.ToApiCharacterVisibility(character.CharacterTypeInfo.CharacterVisibility),
+                IsHot = character.CharacterTypeInfo.IsHot,
+                IsAcceptingClaims = character.CharacterTypeInfo.IsAcceptingClaims,
+                SlotLimit = character.CharacterTypeInfo.SlotLimit,
+                SlotName = character.CharacterTypeInfo.SlotName,
             };
     }
 

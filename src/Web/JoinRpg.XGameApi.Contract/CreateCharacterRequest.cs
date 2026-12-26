@@ -18,12 +18,19 @@ public class CreateCharacterRequest
     public bool IsHot { get; set; } = false;
 
     /// <summary>
+    /// Игроки могут сами подавать заявки на персонажа (по умолчанию — да). Если false, попасть на него можно
+    /// только через мастера: приглашением или переносом заявки. Горячий персонаж обязан принимать заявки.
+    /// Для типа NonPlayer значение не используется: NPC заявок не принимает.
+    /// </summary>
+    public bool IsAcceptingClaims { get; set; } = true;
+
+    /// <summary>
     /// Видимость персонажа
     /// </summary>
     public CharacterVisibilityApi CharacterVisibility { get; set; } = CharacterVisibilityApi.Public;
 
     /// <summary>
-    /// Максимальное количество заявок на шаблон (только для типа Slot; null — без ограничений)
+    /// Сколько персонажей можно создать из шаблона (только для типа Slot; null — без ограничений)
     /// </summary>
     public int? SlotLimit { get; set; }
 
@@ -45,7 +52,7 @@ public class CreateCharacterRequest
 public enum CharacterTypeApi
 {
     /// <summary>
-    /// Персонаж для игрока — заявки принимаются
+    /// Персонаж для игрока
     /// </summary>
     Player,
 
@@ -66,12 +73,12 @@ public enum CharacterTypeApi
 public enum CharacterVisibilityApi
 {
     /// <summary>
-    /// Персонаж виден всем (игрокам и мастерам)
+    /// Персонаж и его игрок видны всем
     /// </summary>
     Public,
 
     /// <summary>
-    /// Персонаж виден только владельцу заявки и мастерам
+    /// Персонаж, его имя и публичные поля видны всем, но кто его играет — скрыто
     /// </summary>
     PlayerHidden,
 

@@ -81,6 +81,34 @@ public class CreateCharacterRequestMapperTest
         Should.Throw<ArgumentException>(() => CreateCharacterRequestMapper.ToCharacterTypeInfo(request));
     }
 
+    /// <summary>Клиенты, которые про поле не знают, создают персонажей, открытых для заявок, — как раньше.</summary>
+    [Fact]
+    public void ToCharacterTypeInfo_IsAcceptingClaims_TrueByDefault()
+        => CreateCharacterRequestMapper.ToCharacterTypeInfo(new CreateCharacterRequest()).IsAcceptingClaims.ShouldBeTrue();
+
+    [Fact]
+    public void ToCharacterTypeInfo_ClosedForClaims_Mapped()
+        => CreateCharacterRequestMapper.ToCharacterTypeInfo(new CreateCharacterRequest { IsAcceptingClaims = false })
+            .IsAcceptingClaims.ShouldBeFalse();
+
+    [Fact]
+    public void ToCharacterTypeInfo_HotButClosedForClaims_ThrowsArgumentException()
+    {
+        var request = new CreateCharacterRequest { IsHot = true, IsAcceptingClaims = false };
+        Should.Throw<ArgumentException>(() => CreateCharacterRequestMapper.ToCharacterTypeInfo(request));
+    }
+
+    /// <summary>Что клиент прочитал, то он и передаёт при создании копии: туда и обратно значение то же.</summary>
+    [Theory]
+    [MemberData(nameof(AllCharacterTypeApiValues))]
+    public void CharacterType_RoundTrips(CharacterTypeApi value)
+        => ApiInfoBuilder.ToApiCharacterType(CreateCharacterRequestMapper.MapCharacterType(value)).ShouldBe(value);
+
+    [Theory]
+    [MemberData(nameof(AllCharacterVisibilityApiValues))]
+    public void CharacterVisibility_RoundTrips(CharacterVisibilityApi value)
+        => ApiInfoBuilder.ToApiCharacterVisibility(CreateCharacterRequestMapper.MapCharacterVisibility(value)).ShouldBe(value);
+
     [Theory]
     [MemberData(nameof(AllCharacterVisibilityApiValues))]
     public void ToCharacterTypeInfo_AllVisibilities_Mapped(CharacterVisibilityApi visibilityApi)

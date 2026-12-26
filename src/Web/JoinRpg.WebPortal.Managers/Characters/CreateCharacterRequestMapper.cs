@@ -9,7 +9,13 @@ public static class CreateCharacterRequestMapper
     {
         var characterType = MapCharacterType(request.CharacterType);
         var characterVisibility = MapCharacterVisibility(request.CharacterVisibility);
-        return new CharacterTypeInfo(characterType, request.IsHot, request.SlotLimit, request.SlotName, characterVisibility);
+        return new CharacterTypeInfo(
+            characterType,
+            request.IsHot,
+            request.SlotLimit,
+            request.SlotName,
+            characterVisibility,
+            request.IsAcceptingClaims);
     }
 
     public static CharacterType MapCharacterType(CharacterTypeApi type) => type switch

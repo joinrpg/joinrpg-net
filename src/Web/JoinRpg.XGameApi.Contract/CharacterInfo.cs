@@ -76,6 +76,39 @@ public class CharacterInfo
     /// All claims for this character in any status, including declined and withdrawn
     /// </summary>
     public required CharacterClaimHeader[] Claims { get; set; }
+
+    /// <summary>
+    /// Character type: for player, NPC or template (slot).
+    /// </summary>
+    public CharacterTypeApi CharacterType { get; set; }
+
+    /// <summary>
+    /// Visibility of the character and its player
+    /// </summary>
+    public CharacterVisibilityApi CharacterVisibility { get; set; }
+
+    /// <summary>
+    /// Hot role — advertised to players first. Always false for NPC.
+    /// </summary>
+    public bool IsHot { get; set; }
+
+    /// <summary>
+    /// Players can send claims to this character themselves. If false, only a master can bring a player here
+    /// (invite or move a claim). Always false for NPC.
+    /// This is only a setting of the character. Even if it is true, a claim is impossible when the project is closed
+    /// for claims, the character is deleted or already has a player, or <see cref="SlotLimit"/> is 0.
+    /// </summary>
+    public bool IsAcceptingClaims { get; set; }
+
+    /// <summary>
+    /// How many more characters can be created from this template. null — no limit or not a template.
+    /// </summary>
+    public int? SlotLimit { get; set; }
+
+    /// <summary>
+    /// Name of the template (same as <see cref="CharacterName"/>). null, if not a template.
+    /// </summary>
+    public string? SlotName { get; set; }
 }
 
 /// <summary>
