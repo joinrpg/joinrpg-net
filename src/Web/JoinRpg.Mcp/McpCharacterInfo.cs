@@ -5,7 +5,7 @@ using JoinRpg.XGameApi.Contract;
 namespace JoinRpg.Mcp;
 
 /// <summary>
-/// Персонаж в ответе <c>get_characters</c> и <c>create_character</c>.
+/// Персонаж в ответе <c>get_characters</c>, <c>create_character</c> и <c>update_character_fields</c>.
 /// </summary>
 /// <remarks>
 /// Отдельный тип, а не <see cref="CharacterInfo"/> из x-game-api: внешним игровым системам нужны контакты

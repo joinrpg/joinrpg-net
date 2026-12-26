@@ -140,6 +140,28 @@ public class McpScopeScenario : IAsyncLifetime
         character.GetProperty("slotLimit").GetInt32().ShouldBe(3);
         character.GetProperty("detailsUrl").GetString().ShouldNotBeNull()
             .ShouldEndWith($"/{projectId.Value}/character/{character.GetProperty("characterId").GetInt32()}/details");
+
+        // Тем же правом персонажа и правят.
+        var updateArguments = new Dictionary<string, object?>
+        {
+            ["projectId"] = projectId.Value,
+            ["characterId"] = character.GetProperty("characterId").GetInt32(),
+            ["fields"] = new[] { new { fieldId = nameFieldId, value = "Чародей" } },
+        };
+        var updated = await client.CallToolAsync("update_character_fields", updateArguments);
+        updated.IsError.ShouldNotBe(true, GetText(updated));
+        using var updatedJson = JsonDocument.Parse(GetText(updated));
+        updatedJson.RootElement.GetProperty("characterName").GetString().ShouldBe("Чародей");
+
+        updateArguments["fields"] = new[] { new { fieldId = nameFieldId, value = "" } };
+        var cleared = await client.CallToolAsync("update_character_fields", updateArguments);
+        cleared.IsError.ShouldBe(true);
+        GetText(cleared).ShouldContain("это поле очистить нельзя");
+
+        updateArguments["characterId"] = int.MaxValue;
+        var unknown = await client.CallToolAsync("update_character_fields", updateArguments);
+        unknown.IsError.ShouldBe(true);
+        GetText(unknown).ShouldContain($"нет персонажа {int.MaxValue}");
     }
 
     /// <summary>Проверка scope не должна мешать SDK самому ответить на негодное тело.</summary>

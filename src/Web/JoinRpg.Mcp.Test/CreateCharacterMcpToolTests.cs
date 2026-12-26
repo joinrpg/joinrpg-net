@@ -1,5 +1,6 @@
 using System.Text.Json;
 using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.ProjectCommon;
@@ -72,6 +73,9 @@ public class CreateCharacterMcpToolTests
         { new ProjectDeactivatedException(new ProjectIdentification(1)), "в архиве" },
         { new ArgumentException("Для шаблона нужно указать slotName"), "slotName" },
         { new FieldValueInvalidException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Раса", 404), "Раса" },
+        { new FieldNotAvailableException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Заклинания"), "«Заклинания»" },
+        { new ClaimFieldWithoutApprovedClaimException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Взнос"), "принята заявка" },
+        { new FieldCannotHaveValueException("Заголовок"), "не может иметь значение" },
     };
 
     /// <summary>Внутренняя ошибка — не отказ: её текст модели не показываем.</summary>
@@ -152,7 +156,7 @@ public class CreateCharacterMcpToolTests
             => throw new NotSupportedException();
     }
 
-    private sealed class NoSearch : ISearchApiViewService
+    internal sealed class NoSearch : ISearchApiViewService
     {
         public Task<IReadOnlyCollection<CharacterSearchResult>> SearchCharacters(ProjectIdentification projectId, string query)
             => throw new NotSupportedException();
