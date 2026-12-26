@@ -211,7 +211,7 @@ public class Startup(WebApplicationBuilder builder)
     public void Configure(WebApplication app, IWebHostEnvironment env)
     {
 
-        app.MapStaticAssets().ShortCircuit();
+        app.MapStaticAssets().WithoutAcceptRangesForCompressed().ShortCircuit();
         app.UseOpenTelemetryPrometheusScrapingEndpoint();
 
         _ = app.UseRequestLocalization(options =>
