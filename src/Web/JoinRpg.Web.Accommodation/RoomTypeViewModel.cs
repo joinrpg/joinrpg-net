@@ -74,6 +74,8 @@ public abstract class RoomTypeViewModelBase
 
     public bool CanAssignRooms { get; set; }
     public bool CanManageRooms { get; set; }
+
+    protected RoomTypeViewModelBase(string name) => Name = name;
 }
 
 //todo I18n
@@ -100,11 +102,10 @@ public class RoomTypeViewModel : RoomTypeViewModelBase
         MarkupString descriptionView,
         UserIdentification currentUserId,
         ProjectInfo projectInfo)
-        : this(currentUserId, projectInfo)
+        : this(typeInfo.Name, currentUserId, projectInfo)
     {
         Id = typeInfo.Id.AccommodationTypeId;
         Cost = typeInfo.Cost;
-        Name = typeInfo.Name;
         Capacity = typeInfo.Capacity;
         IsPlayerSelectable = typeInfo.IsPlayerSelectable;
         // Флаги берём из метаданных явно, а не оставляем в дефолте вью-модели: форма должна
@@ -119,7 +120,8 @@ public class RoomTypeViewModel : RoomTypeViewModelBase
     /// Общая часть: проект и права на странице, которые считаются по текущему пользователю
     /// <paramref name="currentUserId"/>.
     /// </summary>
-    private RoomTypeViewModel(UserIdentification currentUserId, ProjectInfo projectInfo)
+    private RoomTypeViewModel(string name, UserIdentification currentUserId, ProjectInfo projectInfo)
+        : base(name)
     {
         ProjectName = projectInfo.ProjectName.Value;
         ProjectId = projectInfo.ProjectId.Value;

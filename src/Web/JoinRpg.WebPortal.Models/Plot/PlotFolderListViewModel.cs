@@ -57,9 +57,9 @@ public class PlotFolderListFullItemViewModel : PlotFolderViewModelBase, IPlotFol
     public IEnumerable<string> TagNames { get; }
 
     public PlotFolderListFullItemViewModel(PlotFolderDetailsDto folder, ICurrentUserAccessor currentUser, ProjectInfo projectInfo, ILinkRenderer linkRenderer)
+        : base(folder.MasterTitle)
     {
         PlotFolderId = folder.Id;
-        PlotFolderMasterTitle = folder.MasterTitle;
         TagNames = folder.Tags;
         ProjectId = folder.Id.ProjectId.Value;
         Status = folder.GetStatus();

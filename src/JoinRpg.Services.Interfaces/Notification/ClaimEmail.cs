@@ -5,19 +5,13 @@ using JoinRpg.DomainTypes.Interfaces;
 
 namespace JoinRpg.Services.Interfaces.Notification;
 
-public class NewClaimEmail : ClaimEmailModel, IEmailWithUpdatedFieldsInfo
+public class FieldsChangedEmail : IEmailWithUpdatedFieldsInfo
 {
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> UpdatedFields { get; set; } =
-        new List<FieldWithPreviousAndNewValue>();
+    public string ProjectName { get; }
+    public User Initiator { get; }
+    public MarkdownDbValue Text { get; }
+    public ICollection<User> Recipients { get; }
 
-    public IFieldContainter FieldsContainer => Claim;
-
-    public IReadOnlyDictionary<string, PreviousAndNewValue> OtherChangedAttributes { get; } =
-        new Dictionary<string, PreviousAndNewValue>();
-}
-
-public class FieldsChangedEmail : EmailModelBase, IEmailWithUpdatedFieldsInfo
-{
     public IReadOnlyCollection<FieldWithPreviousAndNewValue> UpdatedFields { get; }
 
     public IFieldContainter FieldsContainer { get; }
@@ -98,18 +92,4 @@ public class FieldsChangedEmail : EmailModelBase, IEmailWithUpdatedFieldsInfo
         UpdatedFields = updatedFields ?? throw new ArgumentNullException(nameof(updatedFields));
         OtherChangedAttributes = otherChangedAttributes ?? new Dictionary<string, PreviousAndNewValue>();
     }
-}
-
-public class ClaimEmailModel : EmailModelBase
-{
-    public ParcipantType InitiatorType { get; set; }
-    public Claim Claim { get; set; }
-    public CommentExtraAction? CommentExtraAction { get; set; }
-}
-
-public enum ParcipantType
-{
-    Nobody,
-    Master,
-    Player,
 }

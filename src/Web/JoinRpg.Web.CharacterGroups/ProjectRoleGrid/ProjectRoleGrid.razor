@@ -197,7 +197,7 @@ else
     // (GameGroups/Index), строится от ProjectId + ClassicGroupId (null, если группа в URL не
     // указана — тогда сетка строится от корня проекта без спецгрупп).
     [Parameter] public ProjectRolesListIdentification? RolesListId { get; set; }
-    [Parameter] public ProjectIdentification ProjectId { get; set; }
+    [Parameter] public ProjectIdentification? ProjectId { get; set; }
     [Parameter] public CharacterGroupIdentification? ClassicGroupId { get; set; }
     [Parameter] public bool HotRolesOnly { get; set; }
 
@@ -206,7 +206,10 @@ else
 
     private string PrintUri => (RolesListId is { } rolesListId
         ? ProjectUriLocator.GetRoleGridPrintUri(rolesListId)
-        : ProjectUriLocator.GetClassicRoleGridPrintUri(ProjectId, ClassicGroupId, HotRolesOnly)).ToString();
+        : ProjectUriLocator.GetClassicRoleGridPrintUri(ClassicProjectId, ClassicGroupId, HotRolesOnly)).ToString();
+
+    private ProjectIdentification ClassicProjectId => ProjectId
+        ?? throw new InvalidOperationException("Классической сетке ролей нужен параметр ProjectId");
 
     /// <summary>Сетка вшита в вводную: доступ проверяется по её таргетам (ADR029).</summary>
     [Parameter] public PlotElementIdentification? AccessViaPlotElement { get; set; }
@@ -239,7 +242,7 @@ else
                     ? await Client.GetRoleGridForPlot(plotElementId)
                     : RolesListId is { } rolesListId
                         ? await Client.GetRoleGrid(rolesListId)
-                        : await Client.GetClassicRoleGrid(ProjectId, ClassicGroupId, HotRolesOnly);
+                        : await Client.GetClassicRoleGrid(ClassicProjectId, ClassicGroupId, HotRolesOnly);
             }
             Result = result;
 
