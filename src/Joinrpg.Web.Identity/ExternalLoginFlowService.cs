@@ -7,7 +7,7 @@ namespace Joinrpg.Web.Identity;
 /// Сценарий входа через внешний логин (VK): общий для Portal (<c>AccountController</c>)
 /// и IdPortal (страница внешнего логина). Проверка external-cookie
 /// (<c>HttpContext.AuthenticateAsync(ExternalScheme)</c>) остаётся у вызывающего —
-/// сервис начинается с <see cref="SignInManager{JoinIdentityUser}.GetExternalLoginInfoAsync()"/>.
+/// сервис начинается с <see cref="Microsoft.AspNetCore.Identity.SignInManager{JoinIdentityUser}.GetExternalLoginInfoAsync(string)"/>.
 /// </summary>
 public class ExternalLoginFlowService(
     JoinSignInManager signInManager,

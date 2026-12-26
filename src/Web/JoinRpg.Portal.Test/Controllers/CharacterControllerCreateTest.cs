@@ -17,7 +17,7 @@ using Microsoft.Extensions.Primitives;
 namespace JoinRpg.Portal.Test.Controllers;
 
 /// <summary>
-/// Регрессия: в POST <see cref="CharacterController.Create"/> не было проверки
+/// Регрессия: в POST <see cref="JoinRpg.Portal.Controllers.CharacterController.Create(JoinRpg.Web.Models.Characters.AddCharacterViewModel)"/> не было проверки
 /// <c>ModelState.IsValid</c>. Если <c>ProjectEntityIdModelBinder</c> отвергал идентификатор
 /// группы (чужой проект, нераспознанная строка), элемент просто выбрасывался из коллекции —
 /// роль создавалась не в тех группах, и пользователь об этом не узнавал.

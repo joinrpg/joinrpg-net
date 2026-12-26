@@ -22,7 +22,7 @@ public static class DataProtectionRegistration
 
     /// <summary>
     /// Хранить ключи в DbContext самого приложения, без отдельной базы для ключей.
-    /// Контекст регистрируется отдельно (например, через <see cref="DbContextRegisterHelper.AddJoinEfCoreDbContext"/>),
+    /// Контекст регистрируется отдельно (например, через <see cref="DbContextRegisterHelper.AddJoinEfCoreDbContext{TContext}(Microsoft.Extensions.DependencyInjection.IServiceCollection, Microsoft.Extensions.Configuration.IConfiguration, Microsoft.Extensions.Hosting.IHostEnvironment, string, System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder})"/>),
     /// таблица ключей появляется в его миграциях.
     /// </summary>
     public static void AddJoinDataProtection<TContext>(this IServiceCollection services, string appName)

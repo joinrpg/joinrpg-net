@@ -4,7 +4,7 @@ using JoinRpg.DomainTypes;
 namespace JoinRpg.Web.Plots.Test;
 
 /// <summary>
-/// <see cref="TargetsInfo"/> едет в Blazor-остров внутри <see cref="Elements.PlotElementEditModel"/>
+/// <see cref="TargetsInfo"/> едет в Blazor-остров внутри <c>Elements.PlotElementEditModel</c>
 /// и <see cref="Elements.PlotRenderedTextViewModel"/>, поэтому обязан переживать JSON round-trip.
 /// </summary>
 public class TargetsInfoJsonTest

@@ -5,7 +5,7 @@ namespace JoinRpg.DomainTypes.Characters;
 /// <summary>
 /// Замена пользователя в значениях полей «ссылка на пользователя» (ADR017) — для слияния
 /// пользователей (ADR024). Работает с сырым <c>JsonData</c> персонажа или заявки: без
-/// <see cref="ProjectInfo"/>, поэтому годится для массовой правки в DAL.
+/// <see cref="JoinRpg.DomainTypes.ProjectMetadata.ProjectInfo"/>, поэтому годится для массовой правки в DAL.
 /// </summary>
 public static class UserLinkFieldRewriter
 {

@@ -37,7 +37,6 @@ public interface IRoomCategoryPlanWriteRepository
     /// поэтому план ищется по принадлежности комнаты категории (ADR018, §10).
     /// </summary>
     /// <param name="projectInfo">См. <see cref="LoadPlanForUpdate"/>.</param>
-    /// <param name="projectInfo">См. <see cref="LoadPlanForUpdate"/>.</param>
     /// <param name="roomId">Комната, которая будет изменена.</param>
     /// <param name="tracking">Что грузить трекаемым помимо категории и её комнат.</param>
     /// <exception cref="AccommodationRoomNotFoundException">

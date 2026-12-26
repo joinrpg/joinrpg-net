@@ -175,7 +175,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
 
     /// <summary>
     /// У приглашающего не выбран тип проживания — отказ именно об этом, а не о чужой заявке на
-    /// проживание: сверять <paramref name="senderRequestId"/> не с чем, и проверка пропускается.
+    /// проживание: сверять <c>senderRequestId</c> не с чем, и проверка пропускается.
     /// </summary>
     [Fact]
     public async Task CreateInvite_BySenderWithoutAccommodationType_ThrowsAboutMissingType()

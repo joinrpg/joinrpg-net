@@ -17,7 +17,7 @@ namespace JoinRpg.Portal.Infrastructure.IslandState;
 /// <remarks>
 /// <para>Только для HTML-страниц (<see cref="ViewResult"/>, <see cref="PageResult"/>): webapi-ответам состояние
 /// островов не нужно. На обычной странице проекта метаданные всё равно грузит меню, а кеш на запрос
-/// (<see cref="ProjectMetadataRepositoryCacheDecorator"/>) отдаёт их повторно без БД.</para>
+/// (<see cref="JoinRpg.WebPortal.Managers.Projects.ProjectMetadataRepositoryCacheDecorator"/>) отдаёт их повторно без БД.</para>
 /// <para>Страницу ошибки (перезапуск после исключения или по коду статуса) пропускаем: она не трогает БД
 /// (#6232), а при сбое БД повторная загрузка уронила бы и её. По той же причине любой сбой загрузки — не
 /// повод ронять страницу: прав нет, острова покажут интерфейс без мастерских действий, а сервер всё равно

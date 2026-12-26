@@ -109,16 +109,13 @@ internal class UnifiedGridViewService(
     }
 
     /// <summary>Результат общих шагов конвейера грида (ревью #6025): загрузка и фильтрация — до пейджинга.</summary>
+    /// <param name="Problems">Проблемы всех заявок результата — посчитаны, если фильтру они были нужны; иначе <c>null</c>.</param>
+    /// <param name="Players">Профили игроков результата — <c>null</c>, пока фильтру они были не нужны.</param>
+    /// <param name="ProjectInfo">Метаданные проекта — нужны сборке строк (права на редактирование ролей).</param>
     private sealed record FilteredGrid(
         IReadOnlyList<GridRow> Rows,
-
-        /// <summary>Проблемы всех заявок результата — посчитаны, если фильтру они были нужны; иначе <c>null</c>.</summary>
         Dictionary<ClaimIdentification, IReadOnlyCollection<ClaimProblem>>? Problems,
-
-        /// <summary>Профили игроков результата — <c>null</c>, пока фильтру они были не нужны.</summary>
         IReadOnlyDictionary<UserIdentification, UserInfo>? Players,
-
-        /// <summary>Метаданные проекта — нужны сборке строк (права на редактирование ролей).</summary>
         ProjectInfo ProjectInfo);
 
     /// <summary>

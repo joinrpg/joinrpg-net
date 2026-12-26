@@ -116,7 +116,7 @@ internal partial class CreateProjectService
     // TODO[Localize]
     /// <summary>
     /// Роль создателя на странице мастеров (ADR019, §4). Тип проекта известен только здесь, поэтому
-    /// выбирается здесь, а не в <see cref="ProjectService.AddProject"/>.
+    /// выбирается здесь, а не в <see cref="ProjectService.AddProject(JoinRpg.DomainTypes.ProjectMetadata.ProjectName, string, JoinRpg.DomainTypes.ProjectIdentification?, string)"/>.
     /// </summary>
     internal static string GetOwnerRole(ProjectTypeDto projectType) => projectType switch
     {

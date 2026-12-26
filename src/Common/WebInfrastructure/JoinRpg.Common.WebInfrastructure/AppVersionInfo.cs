@@ -10,6 +10,8 @@ namespace JoinRpg.Common.WebInfrastructure;
 /// Ссылка на коммит в репозитории самого приложения (а не joinrpg-net: пакет подключают и другие
 /// приложения). Есть только для репозитория на GitHub.
 /// </param>
+/// <param name="Version">Номер версии из InformationalVersion (без коммита) или «неизвестна».</param>
+/// <param name="CommitSha">SHA коммита из InformationalVersion; <c>null</c>, если его там нет.</param>
 public record AppVersionInfo(string Version, string? CommitSha, Uri? CommitUrl)
 {
     private static readonly Lazy<AppVersionInfo> current = new(() =>

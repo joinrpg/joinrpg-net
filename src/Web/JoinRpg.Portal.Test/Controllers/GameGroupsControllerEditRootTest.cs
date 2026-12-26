@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace JoinRpg.Portal.Test.Controllers;
 
 /// <summary>
-/// Настройка корневой группы (<see cref="GameGroupsController.Edit"/>) — страницы для неё нет.
+/// Настройка корневой группы (<see cref="GameGroupsController.Edit(int, int)"/>) — страницы для неё нет.
 /// </summary>
 /// <remarks>
 /// Раньше оба метода отвечали <c>RedirectToActionPermanent("Index")</c> без route values. Ambient

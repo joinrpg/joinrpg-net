@@ -2,14 +2,14 @@ namespace JoinRpg.Services.Impl.Finances;
 
 internal readonly record struct BudgetPeriod(BudgetPeriodKind Kind, DateOnly Start, DateOnly? ExclusiveEnd);
 
-/// <summary>
-/// Калькулятор завершённых периодов для виджета бюджета: по <paramref name="today"/>
-/// возвращает 3 завершённых календарных месяца (от нового к старому), текущий год
-/// без верхней границы (<see cref="BudgetPeriodKind.YearToDate"/>) и последний
-/// завершённый год. Месяц завершён с 16-го числа следующего, год — с 31 января следующего.
-/// </summary>
 internal static class BudgetPeriods
 {
+    /// <summary>
+    /// Калькулятор завершённых периодов для виджета бюджета: по <paramref name="today"/>
+    /// возвращает 3 завершённых календарных месяца (от нового к старому), текущий год
+    /// без верхней границы (<see cref="BudgetPeriodKind.YearToDate"/>) и последний
+    /// завершённый год. Месяц завершён с 16-го числа следующего, год — с 31 января следующего.
+    /// </summary>
     public static IReadOnlyList<BudgetPeriod> For(DateOnly today)
     {
         var periods = new List<BudgetPeriod>(capacity: 5);

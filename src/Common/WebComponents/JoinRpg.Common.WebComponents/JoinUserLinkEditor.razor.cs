@@ -119,6 +119,8 @@ public partial class JoinUserLinkEditor : IDisposable
     /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
     public void Dispose() => validation?.Dispose();
 
+    /// <param name="User">Найденный пользователь; <c>null</c>, если не найден или проверка не удалась.</param>
+    /// <param name="Error">Сообщение об ошибке; <c>null</c>, если проверка прошла.</param>
     /// <param name="IsTransient">Сбой, а не ответ: такой результат не запоминаем и при следующей правке строки спрашиваем снова.</param>
     private sealed record ResolveState(UserLinkViewModel? User, string? Error, bool IsTransient = false);
 
