@@ -51,8 +51,9 @@
         </EditForm>
     </ChildContent>
     <FooterContent>
-        @* Стили футера JoinDialog — scoped и на эту разметку не действуют; перенос нужен на узком экране *@
-        <div style="display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: flex-end; flex: 1 1 auto; min-width: 0;">
+        @* Стили футера JoinDialog — scoped и на эту разметку не действуют; перенос нужен на узком экране.
+           Зазор между кнопками по горизонтали даёт общее правило кнопок пакета WebComponents. *@
+        <div style="display: flex; flex-wrap: wrap; row-gap: 0.5em; justify-content: flex-end; flex: 1 1 auto; min-width: 0;">
         <JoinButton Preset="ButtonPreset.Cancel" AutoProgress="false" Disabled="@inProgress" OnClick="CloseDialog" />
         <JoinButton Label="@SubmitLabel" Icon="@SubmitIcon" Variation="@SubmitStyle" AutoProgress="false"
                     InProgress="@inProgress" Disabled="@inProgress" OnClick="Submit" />

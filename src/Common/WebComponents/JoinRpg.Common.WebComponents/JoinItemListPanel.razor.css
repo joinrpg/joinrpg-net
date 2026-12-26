@@ -42,12 +42,15 @@
   border-radius: 10px;
 }
 
-/* Действия прижаты вправо; на узком экране переносятся под название. */
+/*
+ * Действия прижаты вправо; на узком экране переносятся под название. Зазор между кнопками подряд
+ * даёт общее правило кнопок пакета; здесь — только между строками при переносе.
+ */
 .join-item-list-panel__header-actions {
   margin-left: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  row-gap: 8px;
 }
 
 .join-item-list-panel__description {
@@ -123,10 +126,11 @@
   min-width: 0;
 }
 
+/* Зазор между кнопками подряд даёт общее правило кнопок пакета; здесь — только между строками при переносе. */
 .join-item-list-panel__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  row-gap: 4px;
   margin-left: auto;
 }
 

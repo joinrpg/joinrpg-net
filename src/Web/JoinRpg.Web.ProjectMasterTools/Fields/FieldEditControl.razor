@@ -27,6 +27,12 @@
                     AutoConfirm="true"
                     AutoConfirmMessage="@DeleteConfirmMessage"
                     OnClick="DeleteAsync" />
+        <JoinMoveControl TItem="GameFieldListItemViewModel"
+                         Items="AllItems"
+                         Self="Item"
+                         SkipGroup="true"
+                         Size="SizeStyleEnum.Small"
+                         AutoRefresh="true" />
     }
     else
     {
@@ -35,17 +41,6 @@
                     Href="@UriLocator.GetEditUri(Item.Id).ToString()" />
     }
 </JoinButtonGroup>
-
-@if (Item.IsActive)
-{
-    <JoinMoveControl TItem="GameFieldListItemViewModel"
-                      Items="AllItems"
-                      Self="Item"
-                      SkipGroup="true"
-                      Size="SizeStyleEnum.Small"
-                      AutoRefresh="true"
-                      />
-}
 
 @if (errorMessage is not null)
 {

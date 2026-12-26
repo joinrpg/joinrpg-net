@@ -114,7 +114,76 @@
     </TableBody>
 </JoinTable>
 
+<h4>Кнопки подряд</h4>
+<p>
+    Соседние кнопки вне <code>JoinButtonGroup</code> не слипаются, даже если пробел между ними вырезан
+    (вторая кнопка под <code>@@if</code>), у кнопки есть подсказка или подтверждение.
+    Отступ — справа, поэтому перенесённая кнопка встаёт вровень с левым краем.
+    В группе кнопки, наоборот, склеены — см. <code>JoinButtonGroup</code>.
+</p>
+<JoinTable>
+    <TableHeader>
+        <th>Вариант</th>
+        <th>Кнопки</th>
+    </TableHeader>
+    <TableBody>
+        <tr>
+            <td>Две кнопки, вторая под <code>@@if</code></td>
+            <td>
+                <JoinButton Label="Первая" OnClick="DoNothing" />
+                @if (showSecond)
+                {
+                    <JoinButton Label="Вторая" OnClick="DoNothing" />
+                }
+            </td>
+        </tr>
+        <tr>
+            <td>С подсказкой и обычная</td>
+            <td><JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="DoNothing" />@if (showSecond)
+                {
+                    <JoinButton Label="Обычная" OnClick="DoNothing" />
+                }
+            </td>
+        </tr>
+        <tr>
+            <td>С подтверждением и обычная</td>
+            <td><JoinButton Label="С подтверждением"
+                            AutoConfirm="true"
+                            AutoConfirmMessage="Действительно выполнить действие?"
+                            OnClick="DoNothing" />@if (showSecond)
+                {
+                    <JoinButton Label="Обычная" OnClick="DoNothing" />
+                }
+            </td>
+        </tr>
+        <tr>
+            <td>Кнопка, меню и «три точки»</td>
+            <td><JoinButton Label="Кнопка" OnClick="DoNothing" />@if (showSecond)
+                {
+                    <JoinDropdownButton Label="Меню">
+                        <JoinMenuItem Href="#" Label="Пункт" />
+                    </JoinDropdownButton>
+                    <JoinDotsMenu>
+                        <JoinMenuItem Href="#" Label="Пункт" />
+                    </JoinDotsMenu>
+                }
+            </td>
+        </tr>
+    </TableBody>
+</JoinTable>
+<p>Перенос на узком экране: контейнер шириной 300px.</p>
+<div style="box-sizing: border-box; width: 300px; border: 1px solid silver">
+    <JoinButton Label="Сохранить изменения" OnClick="DoNothing" />@if (showSecond)
+    {
+        <JoinButton Label="С подсказкой" Title="Подсказка к кнопке" OnClick="DoNothing" />
+        <JoinButton Label="Вернуться к списку" Href="#" />
+    }
+</div>
+
 @code {
+    // Кнопка под @if: Blazor вырезает пробел между ней и соседней, отступ даёт только CSS.
+    private readonly bool showSecond = true;
+
     private static readonly VariationStyleEnum[] styles =
     [
         VariationStyleEnum.None,
