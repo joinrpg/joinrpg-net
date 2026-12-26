@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <Description>Yandex Cloud Postbox email client: sends ready-made messages, classifies delivery errors, validates configuration on startup.</Description>
   </PropertyGroup>
 

@@ -3,6 +3,7 @@
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <Description>Telegram Bot API transport with message sending, bot information, recent chat discovery, access checks, explicit HTML preparation, logging and metrics.</Description>
   </PropertyGroup>
 

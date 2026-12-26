@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <Description>Common primitive types for JoinRpg (emails, user IDs, etc.)</Description>
   </PropertyGroup>
 

@@ -13,8 +13,9 @@
     WebAssembly заблокирована <fieldset disabled>: браузер не даёт ни вводить (ввод при загрузке
     WebAssembly стёрся бы — источником истины станет состояние C#), ни отправлять форму нативно
     (префиксные имена безопасны только когда форма не постится нативно — нативный пост сломал бы
-    биндинг). Ссылки внутри формы остаются кликабельными. На статической странице такая форма так
-    и останется заблокированной.
+    биндинг). Ссылки внутри формы остаются кликабельными. Почему форма не отвечает, объясняет плашка
+    LoadingMessage: она появляется с небольшой задержкой (чтобы не мигать, когда WebAssembly уже в кеше)
+    и не сдвигает вёрстку. На статической странице такая форма так и останется заблокированной.
 
     Режим Static — для статических SSR-страниц (нативный/enhanced постинг с
     [SupplyParameterFromForm]): блокировка снимается, method="post" рендерится принудительно, а вместо
@@ -88,6 +89,13 @@ else
     /// </summary>
     [Parameter]
     public bool Static { get; set; }
+
+    /// <summary>
+    /// Текст плашки поверх формы, пока она заблокирована до загрузки WebAssembly.
+    /// В режиме <see cref="Static"/> форма не блокируется и плашки нет.
+    /// </summary>
+    [Parameter]
+    public string LoadingMessage { get; set; } = "Форма загружается, подождите…";
 
     /// <summary>Содержимое формы.</summary>
     [Parameter, EditorRequired]
@@ -189,6 +197,14 @@ else
         @<text>
             @if (disableUntilInteractive)
             {
+                @if (!RendererInfo.IsInteractive)
+                {
+                    <div class="join-edit-form__loading">
+                        <div class="join-edit-form__loading-message">
+                            <JoinAlert Variation="VariationStyleEnum.Info" role="status">@LoadingMessage</JoinAlert>
+                        </div>
+                    </div>
+                }
                 <fieldset class="join-edit-form__fieldset" disabled="@(!RendererInfo.IsInteractive)">
                     @ChildContent
                 </fieldset>

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <Description>Provider-neutral contracts for Telegram message sending, bot information, chat discovery and access checks, and explicit Telegram HTML preparation.</Description>
   </PropertyGroup>
 

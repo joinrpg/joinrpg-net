@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <Description>.NET client for the kogda-igra.ru API.</Description>
   </PropertyGroup>
 

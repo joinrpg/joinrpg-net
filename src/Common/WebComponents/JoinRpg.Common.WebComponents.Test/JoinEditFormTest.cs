@@ -266,6 +266,27 @@ public class JoinEditFormTest
         cut.Find("form fieldset[disabled] .content").TextContent.ShouldBe("форма");
     }
 
+    /// <summary>
+    /// Плашка объясняет, почему форма не отвечает. Она вне fieldset и есть, только пока форма заблокирована.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void LoadingMessage_ShownOnlyWhileFormBlocked(bool interactive, bool staticMode, bool shown)
+    {
+        using var ctx = NewContext(interactive);
+        var cut = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "Test")
+            .Add(x => x.Static, staticMode)
+            .Add(x => x.LoadingMessage, "Ждём")
+            .Add(x => x.EditContext, new EditContext(new FormModel()))
+            .AddChildContent("<p>форма</p>"));
+
+        cut.FindAll("[role=status]").Select(x => x.TextContent).ShouldBe(shown ? ["Ждём"] : []);
+        cut.FindAll("fieldset [role=status]").ShouldBeEmpty();
+    }
+
     [Fact]
     public void InteractiveRender_FieldsetEnabled()
     {

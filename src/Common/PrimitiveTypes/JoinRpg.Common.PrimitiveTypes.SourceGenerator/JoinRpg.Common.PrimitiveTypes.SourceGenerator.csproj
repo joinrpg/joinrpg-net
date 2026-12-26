@@ -12,6 +12,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <Description>Source generator for typed entity IDs</Description>
     <!--

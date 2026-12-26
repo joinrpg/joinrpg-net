@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <DebugType>embedded</DebugType>
     <Description>EF Core helpers for JoinRpg: typed entity id mapping and PostgreSQL DbContext registration (Npgsql, EntityFramework.Exceptions, health check).</Description>
   </PropertyGroup>
 
