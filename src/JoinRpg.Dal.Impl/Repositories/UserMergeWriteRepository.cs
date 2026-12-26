@@ -233,6 +233,7 @@ public static class UserReferences
         new("ProjectFields", "UpdatedById"),
         // Дубли отметок «прочитано» по одному обсуждению код терпит и сам подчищает.
         new("ReadCommentWatermarks", "UserId"),
+        new("SiteBanners", "CreatedById"),
         new("UserAvatars", "UserId"),
     ];
 

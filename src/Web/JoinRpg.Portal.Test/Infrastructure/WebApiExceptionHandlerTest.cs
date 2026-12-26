@@ -5,6 +5,7 @@ using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.ProjectMetadata;
+using JoinRpg.DomainTypes.SiteBanners;
 using JoinRpg.Portal.Infrastructure;
 using JoinRpg.Web.AdminTools;
 using JoinRpg.Web.AdminTools.Advertisement;
@@ -146,6 +147,21 @@ public class WebApiExceptionHandlerTest
         httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status400BadRequest);
         problem.GetProperty("title").GetString().ShouldBe("Этот чат уже занят каналом рекламы");
         WebApiExceptionHandler.IsExpectedRefusal(new PostingChannelActionRefusedException("")).ShouldBeTrue();
+    }
+
+    // Два админа правят баннер одновременно: второй видит причину, а не 500 (ADR034)
+    [Fact]
+    public async Task SiteBannerNotCurrent_InWebApi_ReturnsConflictWithReason()
+    {
+        var httpContext = CreateHttpContext("/webapi/SiteBanner/Withdraw");
+        var exception = new SiteBannerNotCurrentException(new SiteBannerIdentification(1));
+
+        var (handled, problem) = await Handle(httpContext, exception);
+
+        handled.ShouldBeTrue();
+        WebApiExceptionHandler.IsExpectedRefusal(exception).ShouldBeTrue();
+        httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
+        problem.GetProperty("title").GetString().ShouldStartWith("Этот баннер уже не показывается");
     }
 
     [Fact]

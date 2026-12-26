@@ -48,6 +48,12 @@ public interface IUnitOfWork : IDisposable
     /// </summary>
     IPostingChannelWriteRepository GetPostingChannelWriteRepository();
 
+    /// <summary>
+    /// Репозиторий записи баннеров сайта (ADR034). Доступен только отсюда по той же
+    /// причине, что и репозитории выше.
+    /// </summary>
+    ISiteBannerWriteRepository GetSiteBannerWriteRepository();
+
     IClaimsRepository GetClaimsRepository();
     IPlotRepository GetPlotRepository();
     IForumRepository GetForumRepository();

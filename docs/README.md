@@ -61,6 +61,7 @@
 - [ADR031: Leader election для фоновых сервисов](adr031-leader-election.md)
 - [ADR032: Единая реализация URI-локаторов, проверенная роутингом](adr032-single-uri-locator.md)
 - [ADR033: Статьи бюджета — расходы и прочие доходы](adr033-budget-incomes.md)
+- [ADR034: Баннеры — объявления администрации на всех страницах](adr034-site-banners.md)
 
 ## Быстрые ссылки
 

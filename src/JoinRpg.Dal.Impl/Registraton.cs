@@ -58,6 +58,7 @@ public static class Registraton
             .AddTransient<IAdvertisementLogRepository, AdvertisementLogRepository>()
             .AddTransient<IPostingChannelRepository, PostingChannelRepository>()
             .AddTransient<IAdvertisementScheduleRepository, AdvertisementScheduleRepository>()
+            .AddTransient<ISiteBannerRepository, SiteBannerRepository>()
             .AddTransient<IUserMergeRepository, UserMergeRepository>()
             .AddTransient<IProjectRestoreLookupRepository, ProjectRestoreLookupRepository>()
             .AddSingleton<IJoinDbContextConfiguration, ConfigurationAdapter>();

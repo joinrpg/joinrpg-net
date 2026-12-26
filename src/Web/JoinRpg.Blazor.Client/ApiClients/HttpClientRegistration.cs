@@ -90,6 +90,7 @@ public static class HttpClientRegistration
                 .AddHttpClient<IUserAdminClient, UserAdminHttpClient>()
                 .AddHttpClient<JoinRpg.Web.AdminTools.UserMerge.IUserMergeClient, UserMergeHttpClient>()
                 .AddHttpClient<JoinRpg.Web.AdminTools.Advertisement.IPostingChannelClient, PostingChannelHttpClient>()
+                .AddHttpClient<JoinRpg.Web.AdminTools.SiteBanners.ISiteBannerClient, SiteBannerHttpClient>()
                 .AddHttpClient<JoinRpg.Web.AdminTools.PscbPayments.IPscbPaymentsClient, PscbPaymentsHttpClient>()
                 .AddHttpClient<JoinRpg.Web.AdminTools.PscbPayments.IPscbPaymentsRestoreClient, PscbPaymentsRestoreHttpClient>();
     }
