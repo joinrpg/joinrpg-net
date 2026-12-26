@@ -1,3 +1,4 @@
+@using JoinRpg.Web.Claims
 @using JoinRpg.Web.Plots.Elements
 @model JoinRpg.Web.Models.Characters.CharacterDetailsViewModel
   
@@ -24,8 +25,21 @@
                     </dd>
                     
                 }
-                <dt>Игрок</dt>
-                <dd>@Html.DisplayFor(model => model.PlayerLink)</dd>
+                @if (Model.PlayerLink is not null)
+                {
+                    <dt>Игрок</dt>
+                    <dd>@Html.DisplayFor(model => model.PlayerLink)</dd>
+                }
+                else
+                {
+                    <dt>Статус</dt>
+                    <dd>
+                        <component type="typeof(CharacterBusyStatusBadge)"
+                                   render-mode="Static"
+                                   param-CharacterBusyStatus="Model.BusyStatus"
+                                   param-SlotCount="Model.SlotCount" />
+                    </dd>
+                }
                 @if (Model.ParentGroups.HasAnyGroups)
                 {
                   <dt>@Html.DisplayNameFor(model => model.ParentGroups)</dt>

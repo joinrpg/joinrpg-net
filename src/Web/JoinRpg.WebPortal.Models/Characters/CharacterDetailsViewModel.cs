@@ -55,6 +55,11 @@ public class CharacterDetailsViewModel
 
     public UserLinkViewModel? PlayerLink { get; }
 
+    /// <summary>Показывается вместо игрока, если его нет: NPC, шаблон, вакансия.</summary>
+    public CharacterBusyStatusView BusyStatus { get; }
+
+    public int? SlotCount { get; }
+
     public PlotDisplayViewModel Plot { get; }
 
     public CustomFieldsViewModel Fields { get; }
@@ -79,6 +84,8 @@ public class CharacterDetailsViewModel
         // Ссылка на игрока строится поверх агрегата (ADR013): PublishPlot берётся из ProjectInfo,
         // без ленивой загрузки ProjectDetails (#4992).
         PlayerLink = characterInfo.GetCharacterPlayerLinkViewModel(currentUserId.UserIdentificationOrDefault);
+        BusyStatus = characterInfo.GetBusyStatus();
+        SlotCount = characterInfo.CharacterTypeInfo.SlotLimit;
 
         var accessArguments = AccessArgumentsFactory.Create(character, currentUserId, projectInfo) with { EditAllowed = false };
 
