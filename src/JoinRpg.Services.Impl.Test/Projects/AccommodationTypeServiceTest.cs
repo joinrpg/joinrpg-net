@@ -440,12 +440,10 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
 
         await CreateService().DeleteAccommodationType(new AccommodationTypeIdentification(ProjectId, type.Id));
 
-        claim.AccommodationRequest.ShouldBeNull();
         claim.AccommodationRequest_Id.ShouldBeNull();
-        neighbour.AccommodationRequest.ShouldBeNull();
         neighbour.AccommodationRequest_Id.ShouldBeNull();
         mock.AccommodationRequests.ShouldBe([otherGroup]);
-        bystander.AccommodationRequest.ShouldBe(otherGroup);
+        bystander.AccommodationRequest_Id.ShouldBe(otherGroup.Id);
 
         Result.AccommodationSettings.Types.ShouldHaveSingleItem().Name.ShouldBe("Домик");
         mock.AccommodationTypes.ShouldBe([otherType]);
@@ -499,7 +497,7 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
 
         await CreateService(master.UserId).DeleteAccommodationType(new AccommodationTypeIdentification(ProjectId, type.Id));
 
-        claim.AccommodationRequest.ShouldBeNull();
+        claim.AccommodationRequest_Id.ShouldBeNull();
         mock.AccommodationTypes.ShouldBeEmpty();
     }
 
@@ -520,7 +518,7 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
         _ = await Should.ThrowAsync<AccommodationTypeIsOccupiedException>(
             () => CreateService().DeleteAccommodationType(new AccommodationTypeIdentification(ProjectId, type.Id)));
 
-        claim.AccommodationRequest.ShouldBe(group);
+        claim.AccommodationRequest_Id.ShouldBe(group.Id);
         mock.AccommodationRequests.ShouldBe([group]);
         mock.AccommodationTypes.ShouldHaveSingleItem();
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
@@ -546,7 +544,7 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
 
         await service.DeleteAccommodationType(new AccommodationTypeIdentification(ProjectId, type.Id));
 
-        claim.AccommodationRequest.ShouldBe(otherGroup);
+        claim.AccommodationRequest_Id.ShouldBe(otherGroup.Id);
         mock.AccommodationRequests.ShouldBe([otherGroup]);
         mock.AccommodationTypes.ShouldBe([otherType]);
         // Сохранение одно — удаление типа; холостая мутация заявки не сохраняет.
@@ -565,7 +563,7 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
             () => CreateService(mock.Player.UserId).DeleteAccommodationType(
                 new AccommodationTypeIdentification(ProjectId, type.Id)));
 
-        claim.AccommodationRequest.ShouldBe(group);
+        claim.AccommodationRequest_Id.ShouldBe(group.Id);
         mock.AccommodationRequests.ShouldBe([group]);
         mock.AccommodationTypes.ShouldHaveSingleItem();
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
@@ -634,7 +632,7 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
         _ = await Should.ThrowAsync<ProjectBlockedException>(
             () => CreateService().DeleteAccommodationType(new AccommodationTypeIdentification(ProjectId, type.Id)));
 
-        claim.AccommodationRequest.ShouldBe(group);
+        claim.AccommodationRequest_Id.ShouldBe(group.Id);
         pending.IsAccepted.ShouldBe(InviteState.Unanswered);
         mock.AccommodationTypes.ShouldHaveSingleItem();
         accommodationNotifications.Invites.ShouldBeEmpty();
@@ -696,9 +694,10 @@ public class AccommodationTypeServiceTest : ProjectMetadataServiceTestBase
 
         public Task<IReadOnlyCollection<ClaimIdentification>> GetClaimsInGroupsOfType(
             AccommodationTypeIdentification accommodationTypeId)
-            => Task.FromResult<IReadOnlyCollection<ClaimIdentification>>(staleClaims ?? [.. mock.AccommodationRequests
-                    .Where(request => request.AccommodationTypeId == accommodationTypeId.AccommodationTypeId)
-                    .SelectMany(request => request.Subjects)
+            => Task.FromResult<IReadOnlyCollection<ClaimIdentification>>(staleClaims ?? [.. mock.Project.Claims
+                    .Where(claim => mock.AccommodationRequests.Any(request =>
+                        request.Id == claim.AccommodationRequest_Id
+                        && request.AccommodationTypeId == accommodationTypeId.AccommodationTypeId))
                     .Select(claim => claim.GetId())]);
 
         public Task<IReadOnlyCollection<ClaimAccommodationInfoRow>> GetClaimAccommodationReport(int project)

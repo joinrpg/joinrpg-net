@@ -39,8 +39,10 @@ public class AccommodationOccupancyServiceTest : AccommodationServiceTestBase
     }
 
     /// <summary>Идентификаторы заявок группы — по составу, который тест сам и собрал.</summary>
-    private static IReadOnlyCollection<ClaimIdentification> SubjectIds(AccommodationRequest group)
-        => [.. group.Subjects.Select(claim => claim.GetId())];
+    private IReadOnlyCollection<ClaimIdentification> SubjectIds(AccommodationRequest group)
+        => [.. mock.Project.Claims
+            .Where(claim => claim.AccommodationRequest_Id == group.Id)
+            .Select(claim => claim.GetId())];
 
     [Fact]
     public async Task OccupyRoom_MovesGroupIntoRoom()
@@ -221,9 +223,7 @@ public class AccommodationOccupancyServiceTest : AccommodationServiceTestBase
         var staying = CreateGroup(tent);
         var leaving = CreateGroup(tent);
         var room = mock.CreateRoom(staying, "101");
-        leaving.Accommodation = room;
         leaving.AccommodationId = room.Id;
-        room.Inhabitants.Add(leaving);
 
         await CreateService().UnOccupyGroup(leaving.GetId());
 
@@ -296,9 +296,7 @@ public class AccommodationOccupancyServiceTest : AccommodationServiceTestBase
         var staying = CreateGroup(tent);
         var leaving = CreateGroup(tent);
         var room = mock.CreateRoom(staying, "101");
-        leaving.Accommodation = room;
         leaving.AccommodationId = room.Id;
-        room.Inhabitants.Add(leaving);
 
         await CreateService().UnOccupyGroup(leaving.GetId());
 
@@ -314,9 +312,7 @@ public class AccommodationOccupancyServiceTest : AccommodationServiceTestBase
         var first = CreateGroup(tent);
         var second = CreateGroup(tent);
         var room = mock.CreateRoom(first, "101");
-        second.Accommodation = room;
         second.AccommodationId = room.Id;
-        room.Inhabitants.Add(second);
 
         await CreateService().UnOccupyRoom(room.GetId());
 
@@ -352,9 +348,7 @@ public class AccommodationOccupancyServiceTest : AccommodationServiceTestBase
         var first = CreateGroup(tent);
         var second = CreateGroup(tent);
         var room = mock.CreateRoom(first, "101");
-        second.Accommodation = room;
         second.AccommodationId = room.Id;
-        room.Inhabitants.Add(second);
 
         await CreateService().UnOccupyRoom(room.GetId());
 
