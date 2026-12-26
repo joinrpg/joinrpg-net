@@ -9,29 +9,27 @@
 
 <h2>Не пришло письмо подтверждения?</h2>
 
-<div class="row">
-    <div class="col-md-6">
-        @if (sent)
-        {
-            @* Одинаковый ответ, есть такой email или нет: по нему нельзя узнать, кто зарегистрирован *@
-            <JoinAlert Variation="VariationStyleEnum.Success">
-                Если такой email зарегистрирован и ещё не подтверждён, мы отправили на него новое письмо —
-                откройте его и нажмите на ссылку. Если письма нет, проверьте папку «Спам».
-            </JoinAlert>
-        }
-        <JoinEditForm Static Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="resend-email-confirmation">
-            <DataAnnotationsValidator />
-            <p>Укажите email, с которым вы регистрировались, и мы пришлём письмо для подтверждения ещё раз.</p>
-            <ValidationSummary />
-            <JoinFormRowFor For="() => Input.Email">
-                <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="email" Placeholder="name@example.com" />
-            </JoinFormRowFor>
-            <JoinFormRow>
-                <JoinButton Submit="true" Label="Отправить письмо" Variation="VariationStyleEnum.Primary" />
-            </JoinFormRow>
-        </JoinEditForm>
-    </div>
-</div>
+<AccountColumns MainColumns="6">
+    @if (sent)
+    {
+        @* Одинаковый ответ, есть такой email или нет: по нему нельзя узнать, кто зарегистрирован *@
+        <JoinAlert Variation="VariationStyleEnum.Success">
+            Если такой email зарегистрирован и ещё не подтверждён, мы отправили на него новое письмо —
+            откройте его и нажмите на ссылку. Если письма нет, проверьте папку «Спам».
+        </JoinAlert>
+    }
+    <JoinEditForm Static Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="resend-email-confirmation">
+        <DataAnnotationsValidator />
+        <p>Укажите email, с которым вы регистрировались, и мы пришлём письмо для подтверждения ещё раз.</p>
+        <ValidationSummary />
+        <JoinFormRowFor For="() => Input.Email">
+            <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="email" Placeholder="name@example.com" />
+        </JoinFormRowFor>
+        <JoinFormRow>
+            <JoinButton Submit="true" Label="Отправить письмо" Variation="VariationStyleEnum.Primary" />
+        </JoinFormRow>
+    </JoinEditForm>
+</AccountColumns>
 
 @code {
     private bool sent;

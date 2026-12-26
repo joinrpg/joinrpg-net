@@ -10,56 +10,47 @@
 @inject IUserStore<JoinIdentityUser> UserStore
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Manage your external logins</PageTitle>
+<PageTitle>Внешние входы</PageTitle>
 
 <StatusMessage />
 @if (currentLogins?.Count > 0)
 {
-    <h3>Registered Logins</h3>
-    <table class="table">
-        <tbody>
-            @foreach (var login in currentLogins)
-            {
-                <tr>
-                    <td>@login.ProviderDisplayName</td>
-                    <td>
-                        @if (showRemoveButton)
-                        {
-                            <form @formname="@($"remove-login-{login.LoginProvider}")" @onsubmit="OnSubmitAsync" method="post">
-                                <AntiforgeryToken />
-                                <div>
-                                    <input type="hidden" name="@nameof(LoginProvider)" value="@login.LoginProvider" />
-                                    <input type="hidden" name="@nameof(ProviderKey)" value="@login.ProviderKey" />
-                                    <button type="submit" class="btn btn-primary" title="Remove this @login.ProviderDisplayName login from your account">Remove</button>
-                                </div>
-                            </form>
-                        }
-                        else
-                        {
-                            @: &nbsp;
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <h3>Привязанные соцсети</h3>
+    <JoinItemsTable Items="currentLogins" Context="login">
+        <TableHeader>
+            <th>Соцсеть</th>
+            <th></th>
+        </TableHeader>
+        <ItemTemplate>
+            <tr>
+                <td>@login.ProviderDisplayName</td>
+                <td>
+                    @if (showRemoveButton)
+                    {
+                        <form @formname="@($"remove-login-{login.LoginProvider}")" @onsubmit="OnSubmitAsync" method="post">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="@nameof(LoginProvider)" value="@login.LoginProvider" />
+                            <input type="hidden" name="@nameof(ProviderKey)" value="@login.ProviderKey" />
+                            <JoinButton Submit="true" Label="Отвязать" Variation="VariationStyleEnum.Primary" Title="@($"Отвязать {login.ProviderDisplayName} от вашего аккаунта")" />
+                        </form>
+                    }
+                </td>
+            </tr>
+        </ItemTemplate>
+    </JoinItemsTable>
 }
 @if (otherLogins?.Count > 0)
 {
-    <h4>Add another service to log in.</h4>
+    <h4>Привязать ещё одну соцсеть для входа</h4>
     <hr />
-    <form class="form-horizontal" action="Account/Manage/LinkExternalLogin" method="post">
+    <form action="Account/Manage/LinkExternalLogin" method="post">
         <AntiforgeryToken />
-        <div>
-            <p>
-                @foreach (var provider in otherLogins)
-                {
-                    <button type="submit" class="btn btn-primary" name="Provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">
-                        @provider.DisplayName
-                    </button>
-                }
-            </p>
-        </div>
+        <p class="external-logins__providers">
+            @foreach (var provider in otherLogins)
+            {
+                <JoinButton Submit="true" Label="@provider.DisplayName" Variation="VariationStyleEnum.Primary" name="Provider" value="@provider.Name" Title="@($"Входить через {provider.DisplayName}")" />
+            }
+        </p>
     </form>
 }
 
@@ -67,7 +58,7 @@
     public const string LinkLoginCallbackAction = "LinkLoginCallback";
 
     private JoinIdentityUser user = default!;
-    private IList<UserLoginInfo>? currentLogins;
+    private List<UserLoginInfo>? currentLogins;
     private IList<AuthenticationScheme>? otherLogins;
     private bool showRemoveButton;
 
@@ -86,7 +77,7 @@
     protected override async Task OnInitializedAsync()
     {
         user = await UserAccessor.GetRequiredUserAsync(HttpContext);
-        currentLogins = await UserManager.GetLoginsAsync(user);
+        currentLogins = [.. await UserManager.GetLoginsAsync(user)];
         otherLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync())
             .Where(auth => currentLogins.All(ul => auth.Name != ul.LoginProvider))
             .ToList();
@@ -110,11 +101,11 @@
         var result = await UserManager.RemoveLoginAsync(user, LoginProvider!, ProviderKey!);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The external login was not removed.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus("Ошибка: соцсеть не отвязана.", HttpContext);
         }
 
         await SignInManager.RefreshSignInAsync(user);
-        RedirectManager.RedirectToCurrentPageWithStatus("The external login was removed.", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus("Соцсеть отвязана.", HttpContext);
     }
 
     private async Task OnGetLinkLoginCallbackAsync()
@@ -123,18 +114,18 @@
         var info = await SignInManager.GetExternalLoginInfoAsync(userId);
         if (info is null)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: Could not load external login info.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus("Ошибка: не удалось получить данные входа через соцсеть.", HttpContext);
         }
 
         var result = await UserManager.AddLoginAsync(user, info);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The external login was not added. External logins can only be associated with one account.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus("Ошибка: соцсеть не привязана. Аккаунт соцсети можно привязать только к одному аккаунту на сайте.", HttpContext);
         }
 
         // Clear the existing external cookie to ensure a clean login process
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-        RedirectManager.RedirectToCurrentPageWithStatus("The external login was added.", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus("Соцсеть привязана.", HttpContext);
     }
 }

@@ -52,12 +52,14 @@ public class LoginScenario(IdPortalApplicationFactory factory)
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         using var request = new HttpRequestMessage(HttpMethod.Get, "/Account/Login");
         // Так IdentityRedirectManager.RedirectToWithStatus передаёт сообщение на следующую страницу
-        request.Headers.Add("Cookie", $"Identity.StatusMessage={Uri.EscapeDataString("Сессия входа истекла")}");
+        request.Headers.Add("Cookie", $"Identity.StatusMessage={Uri.EscapeDataString("Ошибка: сессия входа истекла")}");
 
         var response = await client.SendAsync(request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()).ShouldContain("Сессия входа истекла");
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+        html.ShouldContain("Ошибка: сессия входа истекла");
+        html.ShouldContain("join-alert--danger");
     }
 
     [Fact]

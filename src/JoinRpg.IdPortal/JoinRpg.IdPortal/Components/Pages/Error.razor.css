@@ -1,0 +1,4 @@
+/* Заголовок и пояснение ошибки красным — цвет .text-danger Bootstrap 3 из палитры пакета. */
+.error-page__title {
+    color: var(--join-variation-danger-text);
+}

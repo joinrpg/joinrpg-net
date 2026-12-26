@@ -4,17 +4,19 @@
 
 <PageTitle>@title</PageTitle>
 
-<h1 class="text-danger">@title</h1>
-@if (StatusCode == StatusCodes.Status404NotFound)
-{
-    <h3 class="text-danger">
-        Если вы перешли на эту страницу по ссылке с нашего сайта, обратитесь в техподдержку.
-    </h3>
-}
-else
-{
-    <h3 class="text-danger">При обработке вашего запроса возникла ошибка.</h3>
-}
+<div class="error-page__title">
+    <h1>@title</h1>
+    @if (StatusCode == StatusCodes.Status404NotFound)
+    {
+        <h3>
+            Если вы перешли на эту страницу по ссылке с нашего сайта, обратитесь в техподдержку.
+        </h3>
+    }
+    else
+    {
+        <h3>При обработке вашего запроса возникла ошибка.</h3>
+    }
+</div>
 
 @if (info is not null)
 {

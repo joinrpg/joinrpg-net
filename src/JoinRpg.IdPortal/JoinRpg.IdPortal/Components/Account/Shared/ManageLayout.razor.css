@@ -1,0 +1,30 @@
+/*
+ * Меню слева и содержимое справа вместо .row/.col-lg-3/.col-lg-9 Bootstrap 3: те же поля
+ * (±15px у строки, 15px у колонок) и тот же порог 1200px; на узком экране меню над содержимым.
+ */
+.manage-layout {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px;
+}
+
+.manage-layout__menu,
+.manage-layout__body {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 15px;
+}
+
+@media (min-width: 1200px) {
+    .manage-layout__menu {
+        flex-basis: 25%;
+        max-width: 25%;
+    }
+
+    .manage-layout__body {
+        flex-basis: 75%;
+        max-width: 75%;
+    }
+}
