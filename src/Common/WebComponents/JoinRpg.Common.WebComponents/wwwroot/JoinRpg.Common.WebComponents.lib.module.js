@@ -2,7 +2,7 @@
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
 // JoinTypedSelector.razor по клику мимо и по Esc, поиск в статических JoinTypedSelector, открытие и закрытие
 // окон JoinDialog.razor без интерактивности, крестик JoinSiteBanner.razor, клик по JoinButton.razor, уехавшей
-// из-под курсора.
+// из-под курсора, измерение текста в JoinCollapsibleText.razor.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
 // лежать в её wwwroot. Blazor импортирует такой модуль сам — и в Blazor Web App (Portal, IdPortal),
@@ -16,7 +16,7 @@
 // считаются от окна — отсюда getBoundingClientRect и выставление left/top.
 //
 // Слушатели навешиваются на document один раз, поэтому Blazor-острова, отрисованные позже,
-// работают без дополнительной регистрации.
+// работают без дополнительной регистрации. Исключение — JoinCollapsibleText, см. в конце файла.
 
 const CONTAINER_SELECTOR = '.join-tooltip';
 const TOOLTIP_SELECTOR = ':scope > .join-tooltip__popup';
@@ -660,3 +660,67 @@ document.addEventListener('click', event => {
     event.stopImmediatePropagation();
     button.click();
 }, true);
+
+// JoinCollapsibleText.razor: помещается ли текст в свёрнутые строки. Пользовательский элемент, а не слушатель на
+// document: браузер сам сообщает о появлении каждого такого текста, в том числе в острове, отрисованном позже.
+// ResizeObserver следит за шириной страницы, загрузкой картинок и сменой содержимого.
+class JoinCollapsibleText extends HTMLElement {
+    static observedAttributes = ['data-join-text'];
+
+    #observer = new ResizeObserver(() => this.#measure());
+
+    constructor() {
+        super();
+        // Свернули текст, который за это время стал помещаться: размер не изменится, и наблюдатель промолчит.
+        // toggle и scroll не всплывают, поэтому слушаем на погружении.
+        this.addEventListener('toggle', () => this.#measure(), true);
+        // Фокус или якорь в скрытой части: браузер прокрутил бы текст внутри обрезанного блока без полосы
+        // прокрутки, и первые строки пропали бы. Раскрываем.
+        this.addEventListener('scroll', event => {
+            if (event.target === this.#body && this.#body.scrollTop > 0) {
+                this.querySelector(':scope > details').open = true;
+            }
+        }, true);
+    }
+
+    get #body() {
+        return this.querySelector(':scope > .join-collapsible-text__body');
+    }
+
+    // Enhanced navigation Blazor убирает атрибуты, которых нет в новом HTML, — ставим отметку заново.
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (newValue === null) {
+            this.#measure();
+        }
+    }
+
+    connectedCallback() {
+        // Blazor вставляет элемент раньше, чем его содержимое; микрозадача выполнится, когда всё уже на месте.
+        queueMicrotask(() => {
+            const body = this.#body;
+            if (this.isConnected && body) {
+                this.#observer.observe(body);
+                this.#observer.observe(body.firstElementChild);
+            }
+        });
+    }
+
+    disconnectedCallback() {
+        this.#observer.disconnect();
+    }
+
+    #measure() {
+        const body = this.#body;
+        // Раскрытый текст не мерим: высота не ограничена, и переключатель пропал бы вместе с «Свернуть».
+        // Скрытый (закрытая вкладка, панель) — тоже: у него нет размеров, наблюдатель сработает при показе.
+        if (body && body.clientWidth > 0 && !this.querySelector(':scope > details[open]')) {
+            // Пиксель — на округление: scrollHeight и clientHeight целые, высота строки — нет.
+            this.setAttribute('data-join-text', body.scrollHeight <= body.clientHeight + 1 ? 'fits' : 'clipped');
+        }
+    }
+}
+
+// Модуль может выполниться дважды: тегом в layout и инициализатором Blazor по другому адресу.
+if (!customElements.get('join-collapsible-text')) {
+    customElements.define('join-collapsible-text', JoinCollapsibleText);
+}

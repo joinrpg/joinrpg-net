@@ -1,0 +1,52 @@
+@*
+    Длинный текст, свёрнутый до первых строк: под ним переключатель «Показать полностью» / «Свернуть».
+    Текст, который и так помещается, показан целиком и без переключателя.
+
+    Раскрывает браузер: переключатель — нативный <details> из одного <summary>, а текст лежит рядом, и CSS
+    снимает с него ограничение высоты по атрибуту open. Внутрь <details> текст положить нельзя: закрытый
+    <details> скрыл бы его целиком, вместе с первыми строками.
+
+    Помещается ли текст, знает только браузер (ширина, шрифт, картинки). Корень — пользовательский элемент:
+    JoinRpg.Common.WebComponents.lib.module.js измеряет текст и пишет в атрибут data-join-text,
+    поместился он (fits) или обрезан (clipped). Без скрипта всё раскрывается так же, но переключатель есть и
+    у короткого текста, а последняя строка длинного не тает.
+
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<join-collapsible-text @attributes="AdditionalAttributes" class="@RootClass">
+    <div class="join-collapsible-text__body" id="@bodyId" style="--join-collapsible-text-lines: @Lines">
+        <div class="join-collapsible-text__content">@ChildContent</div>
+    </div>
+    <details class="join-collapsible-text__toggle">
+        <summary class="join-collapsible-text__summary" aria-controls="@bodyId">
+            <span class="join-collapsible-text__more">@MoreLabel</span>
+            <span class="join-collapsible-text__less">@LessLabel</span>
+        </summary>
+    </details>
+</join-collapsible-text>
+
+@code {
+    /// <summary>Текст: абзацы, списки, картинки — любая разметка.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    /// <summary>Сколько строк видно в свёрнутом виде. Строка — высота строки обычного текста в этом месте страницы.</summary>
+    [Parameter] public int Lines { get; set; } = 3;
+
+    /// <summary>Подпись переключателя у свёрнутого текста.</summary>
+    [Parameter] public string MoreLabel { get; set; } = "Показать полностью";
+
+    /// <summary>Подпись переключателя у раскрытого текста.</summary>
+    [Parameter] public string LessLabel { get; set; } = "Свернуть";
+
+    /// <summary>Атрибуты, выводимые на корневой элемент (например, <c>id</c>); <c>class</c> дописывается к собственному.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private readonly string bodyId = $"join-collapsible-text-{Guid.NewGuid():N}";
+
+    private string RootClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra is not null
+            ? $"join-collapsible-text {extra}"
+            : "join-collapsible-text";
+}

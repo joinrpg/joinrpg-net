@@ -1,0 +1,14 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinCollapsibleText
+JoinRpg.Common.WebComponents.JoinCollapsibleText.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinCollapsibleText.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinCollapsibleText.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinCollapsibleText.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinCollapsibleText.JoinCollapsibleText() -> void
+JoinRpg.Common.WebComponents.JoinCollapsibleText.LessLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinCollapsibleText.LessLabel.set -> void
+JoinRpg.Common.WebComponents.JoinCollapsibleText.Lines.get -> int
+JoinRpg.Common.WebComponents.JoinCollapsibleText.Lines.set -> void
+JoinRpg.Common.WebComponents.JoinCollapsibleText.MoreLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinCollapsibleText.MoreLabel.set -> void
+~override JoinRpg.Common.WebComponents.JoinCollapsibleText.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

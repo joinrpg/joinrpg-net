@@ -44,7 +44,8 @@ dotnet add package JoinRpg.Common.WebComponents
 3. Скрипт (подсказки `JoinTooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
    `JoinTypedDropdownButton`, `JoinTypedSelector` и `JoinEnumTypedSelector`, раскрытие `JoinCollapsePanel`, открытие и
    закрытие окон `JoinDialog` без интерактивности, крестик `JoinSiteBanner` без перезагрузки,
-   клик по `JoinButton`, сдвинувшейся из-под курсора). Blazor загружает его
+   клик по `JoinButton`, сдвинувшейся из-под курсора,
+   скрытие лишнего «Показать полностью» у короткого `JoinCollapsibleText`). Blazor загружает его
    сам при старте интерактивного рантайма; на
    странице из одних статических компонентов добавьте тег. Адрес — тот же, что у Blazor: с
    MapStaticAssets `~/` в `.cshtml` и `@Assets[...]` в `App.razor`, иначе на странице с островом
@@ -60,7 +61,7 @@ dotnet add package JoinRpg.Common.WebComponents
 ## Стили
 
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
-`JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
+`JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinCollapsibleText`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinDatePicker`, `JoinTimePicker`, `JoinDescription`, `JoinFormRow` и `JoinFormRowFor`, `JoinTooltip`, `JoinTypedSelector` и `JoinEnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`, `JoinCheckbox`, `JoinAvatar`,
 `JoinEditForm`, `JoinValidationSummary`, `JoinAdminAuthorizeView`, `JoinSiteBanner`, `JoinSupportInfoPanel`, `JoinEmailLink`.

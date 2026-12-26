@@ -50,6 +50,7 @@ public class ComponentAdditionalAttributesClassTest
         ["JoinCheckbox"] = (typeof(JoinCheckbox), new() { ["Value"] = false }),
         ["JoinCollapsePanel"] = (typeof(JoinCollapsePanel), new() { ["Header"] = Content, ["ChildContent"] = Content }),
         ["JoinCollapsePanelGroup"] = (typeof(JoinCollapsePanelGroup), new() { ["ChildContent"] = Content }),
+        ["JoinCollapsibleText"] = (typeof(JoinCollapsibleText), new() { ["ChildContent"] = Content }),
         ["JoinContactLink"] = (typeof(JoinContactLink), new() { ["Icon"] = JoinIconType.Email, ["Href"] = "mailto:test@example.com" }),
         ["JoinDatePicker"] = (typeof(JoinDatePicker), new() { ["Value"] = new DateOnly(2026, 3, 1) }),
         ["JoinDateRange"] = (typeof(JoinDateRange), new() { ["Start"] = new DateOnly(2026, 3, 1), ["End"] = new DateOnly(2026, 3, 5) }),

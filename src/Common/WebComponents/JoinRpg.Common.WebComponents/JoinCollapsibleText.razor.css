@@ -1,0 +1,68 @@
+.join-collapsible-text {
+  display: block;
+}
+
+.join-collapsible-text__content {
+  /* Отступы первого и последнего абзаца остаются внутри: иначе измеренная высота была бы меньше настоящей. */
+  display: flow-root;
+  overflow-wrap: break-word;
+}
+
+.join-collapsible-text__content ::deep > :first-child {
+  margin-top: 0;
+}
+
+.join-collapsible-text__content ::deep > :last-child {
+  margin-bottom: 0;
+}
+
+/*
+  Высота, а не line-clamp: он считает строки только в сплошном тексте, а здесь бывают списки, таблицы
+  и картинки. Браузер без единицы lh текст не сворачивает.
+*/
+.join-collapsible-text:not(:has(> .join-collapsible-text__toggle[open])) > .join-collapsible-text__body {
+  max-height: calc(var(--join-collapsible-text-lines) * 1lh);
+  overflow: hidden;
+}
+
+/* Последняя видимая строка тает — видно, что текст не кончился. */
+@media screen {
+  .join-collapsible-text[data-join-text="clipped"]:not(:has(> .join-collapsible-text__toggle[open])) > .join-collapsible-text__body {
+    mask-image: linear-gradient(to top, transparent, currentcolor 1.5em);
+  }
+}
+
+.join-collapsible-text[data-join-text="fits"] > .join-collapsible-text__toggle {
+  display: none;
+}
+
+.join-collapsible-text__summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  color: var(--join-variation-primary-text);
+}
+
+.join-collapsible-text__summary::-webkit-details-marker {
+  display: none;
+}
+
+.join-collapsible-text__summary:hover {
+  text-decoration: underline;
+}
+
+.join-collapsible-text__toggle[open] .join-collapsible-text__more,
+.join-collapsible-text__toggle:not([open]) .join-collapsible-text__less {
+  display: none;
+}
+
+/* На бумаге раскрыть нечем — печатаем весь текст. */
+@media print {
+  .join-collapsible-text:not(:has(> .join-collapsible-text__toggle[open])) > .join-collapsible-text__body {
+    max-height: none;
+  }
+
+  .join-collapsible-text__toggle {
+    display: none;
+  }
+}
