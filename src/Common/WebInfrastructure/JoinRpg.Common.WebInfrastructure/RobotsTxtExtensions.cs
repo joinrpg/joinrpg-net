@@ -10,6 +10,9 @@ namespace JoinRpg.Common.WebInfrastructure;
 /// </summary>
 public class RobotsTxtOptions
 {
+    /// <summary>
+    /// Имя секции конфигурации (<c>RobotsTxt</c>).
+    /// </summary>
     public const string SectionName = "RobotsTxt";
 
     /// <summary>
@@ -32,6 +35,9 @@ public class RobotsTxtOptions
     public List<string> DisallowedPaths { get; set; } = [];
 }
 
+/// <summary>
+/// Отдача <c>/robots.txt</c>.
+/// </summary>
 public static class RobotsTxtExtensions
 {
     /// <summary>

@@ -7,6 +7,9 @@ using Microsoft.Extensions.Logging;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Health-чеки приложения: регистрация с таймаутом по умолчанию и эндпоинты <c>/health</c>.
+/// </summary>
 public static class HealthCheckExtensions
 {
     /// <summary>
@@ -40,6 +43,10 @@ public static class HealthCheckExtensions
         return services;
     }
 
+    /// <summary>
+    /// Регистрирует <c>/health</c> (ответ UI-формата), <c>/health/ready</c> (чеки с тегом ready)
+    /// и <c>/health/live</c> (без чеков). Эндпоинты анонимные и без rate limiting.
+    /// </summary>
     public static void MapJoinHealthChecks(this IEndpointRouteBuilder endpoints)
     {
         _ = endpoints.MapJoinHealthCheck("/health",

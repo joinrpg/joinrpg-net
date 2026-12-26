@@ -5,6 +5,9 @@ using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Регистрация S3-хранилища.
+/// </summary>
 public static class AmazonS3Registration
 {
     /// <summary>

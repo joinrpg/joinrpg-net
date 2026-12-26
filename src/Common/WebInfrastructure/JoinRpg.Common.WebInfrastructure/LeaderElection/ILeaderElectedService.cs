@@ -7,5 +7,8 @@ namespace JoinRpg.Common.WebInfrastructure.LeaderElection;
 /// </summary>
 public interface ILeaderElectedService
 {
+    /// <summary>
+    /// Работа лидера. Должна завершаться по <paramref name="cancellationToken"/>.
+    /// </summary>
     Task ExecuteAsync(CancellationToken cancellationToken);
 }

@@ -1,5 +1,8 @@
 namespace JoinRpg.Common.WebInfrastructure.EfCoreMigration;
 
+/// <summary>
+/// Миграция одной базы данных при старте приложения.
+/// </summary>
 public interface IMigratorService
 {
     /// <summary>
@@ -14,5 +17,8 @@ public interface IMigratorService
     /// </summary>
     Task CheckConnectionAsync(CancellationToken ct);
 
+    /// <summary>
+    /// Применяет миграции к базе.
+    /// </summary>
     Task MigrateAsync(CancellationToken ct);
 }

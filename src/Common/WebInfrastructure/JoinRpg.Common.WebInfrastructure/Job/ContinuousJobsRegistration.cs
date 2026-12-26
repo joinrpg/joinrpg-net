@@ -1,5 +1,8 @@
 namespace JoinRpg.Common.WebInfrastructure.Job;
 
+/// <summary>
+/// Регистрация хоста непрерывных джоб.
+/// </summary>
 public static class ContinuousJobsRegistration
 {
     /// <summary>

@@ -14,6 +14,10 @@ namespace JoinRpg.Common.WebInfrastructure.Auth;
 /// </summary>
 public static class AuthEndpoints
 {
+    /// <summary>
+    /// Регистрирует <c>/login</c>, <c>/signin-joinrpg</c> и <c>/logout</c>. При ошибке OIDC или
+    /// нечитаемом claim <c>sub</c> callback отвечает 401 (Problem), после входа редиректит на <c>/</c>.
+    /// </summary>
     public static void MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/login", (HttpContext context) =>

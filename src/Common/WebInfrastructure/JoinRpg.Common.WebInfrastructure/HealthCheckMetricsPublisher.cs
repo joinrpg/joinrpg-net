@@ -3,6 +3,9 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Публикует результаты health-чеков в метрики <c>healthcheck.duration</c> и <c>healthcheck.status</c>.
+/// </summary>
 public class HealthCheckMetricsPublisher : IHealthCheckPublisher
 {
     private static readonly Meter meter = new(WebInfrastructureMetrics.MeterName);
@@ -15,6 +18,9 @@ public class HealthCheckMetricsPublisher : IHealthCheckPublisher
         "healthcheck.status",
         description: "Health check status (0=Unhealthy, 1=Healthy, 2=Degraded)");
 
+    /// <summary>
+    /// Записывает длительность и статус каждого чека, а также общий статус отчёта (<c>healthcheck.name = overall</c>).
+    /// </summary>
     public Task PublishAsync(HealthReport report, CancellationToken cancellationToken)
     {
         foreach (var entry in report.Entries)

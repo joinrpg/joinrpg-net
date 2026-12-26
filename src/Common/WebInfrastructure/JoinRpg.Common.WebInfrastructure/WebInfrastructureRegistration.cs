@@ -7,8 +7,16 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Регистрация базовой веб-платформы JoinRpg: Data Protection, OpenTelemetry, ForwardedHeaders,
+/// health-чеки, S3, robots.txt, джобы и кеши.
+/// </summary>
 public static class WebInfrastructureRegistration
 {
+    /// <summary>
+    /// Регистрирует веб-платформу. Ключи Data Protection сохраняются в базе строки подключения
+    /// <paramref name="dataProtectionConnectionStringName"/>, если она задана.
+    /// </summary>
     public static void AddJoinWebPlatform(this IServiceCollection services,
        IConfiguration configuration, IWebHostEnvironment environment, string appName, string dataProtectionConnectionStringName,
        IEnumerable<string> telemetryServiceNames)

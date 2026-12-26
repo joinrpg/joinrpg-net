@@ -3,8 +3,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JoinRpg.Common.WebInfrastructure.EfCoreMigration;
 
+/// <summary>
+/// Регистрация мигратора EF Core, который накатывает миграции при старте приложения.
+/// </summary>
 public static class EfCoreMigrationExtensions
 {
+    /// <summary>
+    /// Регистрирует <typeparamref name="TContext"/> и <see cref="IMigratorService"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Не задана строка подключения <paramref name="connectionStringName"/>.</exception>
     public static void RegisterMigrator<TContext>(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -36,5 +43,8 @@ public static class EfCoreMigrationExtensions
     }
 
 
+    /// <summary>
+    /// Регистрирует <c>MigrationsLauncher</c> как hosted service.
+    /// </summary>
     public static IServiceCollection AddMigrationsLauncher(this IServiceCollection services) => services.AddHostedService<MigrationsLauncher>();
 }

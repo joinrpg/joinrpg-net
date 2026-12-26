@@ -7,6 +7,13 @@ namespace JoinRpg.Common.WebInfrastructure.Job;
 /// </summary>
 public static class BackgroundServiceActivity
 {
+    /// <summary>
+    /// Имя источника активностей фоновых джоб.
+    /// </summary>
     public const string ActivitySourceName = "BackgroundJobService";
+
+    /// <summary>
+    /// Источник активностей для запусков фоновых джоб.
+    /// </summary>
     public static readonly ActivitySource ActivitySource = new(ActivitySourceName);
 }

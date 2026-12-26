@@ -1,8 +1,15 @@
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Ожидание полного запуска хоста из фонового сервиса.
+/// </summary>
 public static class HostRuntimeStartWaiter
 {
     //https://andrewlock.net/finding-the-urls-of-an-aspnetcore-app-from-a-hosted-service-in-dotnet-6/
+    /// <summary>
+    /// Ждёт запуска хоста (<c>ApplicationStarted</c>) или отмены <paramref name="stoppingToken"/>.
+    /// При отмене бросает <see cref="OperationCanceledException"/>.
+    /// </summary>
     public static async Task WaitForAppStartup(this IHostApplicationLifetime lifetime, CancellationToken stoppingToken)
     {
         var startedSource = new TaskCompletionSource();

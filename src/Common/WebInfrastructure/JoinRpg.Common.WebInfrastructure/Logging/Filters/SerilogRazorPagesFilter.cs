@@ -3,8 +3,14 @@ using Serilog;
 
 namespace JoinRpg.Common.WebInfrastructure.Logging.Filters;
 
+/// <summary>
+/// Добавляет в диагностический контекст Serilog данные Razor Pages: обработчик, маршрут, имя и валидность модели.
+/// </summary>
 public class SerilogRazorPagesFilter(IDiagnosticContext diagnosticContext) : IPageFilter
 {
+    /// <summary>
+    /// Записывает имя обработчика страницы (если известно) и данные маршрута.
+    /// </summary>
     public void OnPageHandlerSelected(PageHandlerSelectedContext context)
     {
         var name = context.HandlerMethod?.Name ?? context.HandlerMethod?.MethodInfo.Name;
@@ -20,6 +26,13 @@ public class SerilogRazorPagesFilter(IDiagnosticContext diagnosticContext) : IPa
     }
 
     // Required by the interface
+    /// <summary>
+    /// Пустая реализация.
+    /// </summary>
     public void OnPageHandlerExecuted(PageHandlerExecutedContext context) { }
+
+    /// <summary>
+    /// Пустая реализация.
+    /// </summary>
     public void OnPageHandlerExecuting(PageHandlerExecutingContext context) { }
 }

@@ -15,6 +15,10 @@ public record ErrorSupportInfo(
     string PodName,
     AppVersionInfo Version)
 {
+    /// <summary>
+    /// Собирает данные для техподдержки из текущего запроса: ActivityId, TraceIdentifier,
+    /// исходный адрес (RawTarget), Referer, имя пода и версию приложения.
+    /// </summary>
     public static ErrorSupportInfo FromHttpContext(HttpContext httpContext)
     {
         // RawTarget — исходный адрес запроса, даже если страница ошибки отрисована через re-execute.

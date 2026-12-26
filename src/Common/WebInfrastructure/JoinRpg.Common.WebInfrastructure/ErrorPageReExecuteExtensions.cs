@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Diagnostics;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Настройка страницы ошибки, перезапущенной middleware обработки исключений или кодов статуса.
+/// </summary>
 public static class ErrorPageReExecuteExtensions
 {
     /// <summary>

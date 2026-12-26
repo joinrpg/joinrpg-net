@@ -5,6 +5,9 @@ namespace JoinRpg.Common.WebInfrastructure;
 /// </summary>
 public class JoinHttpsRedirectionOptions
 {
+    /// <summary>
+    /// Имя секции конфигурации (<c>HttpsRedirection</c>).
+    /// </summary>
     public const string SectionName = "HttpsRedirection";
 
     /// <summary>

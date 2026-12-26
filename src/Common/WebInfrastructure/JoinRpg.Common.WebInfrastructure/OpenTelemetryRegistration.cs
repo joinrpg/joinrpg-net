@@ -7,8 +7,17 @@ using OpenTelemetry.Trace;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Подключение OpenTelemetry: трассировка и метрики (метрики экспортируются в Prometheus).
+/// </summary>
 public static class OpenTelemetryRegistration
 {
+    /// <summary>
+    /// Подключает трассировку (HTTP-клиент, ASP.NET Core, источники <paramref name="sourceNames"/> и источник фоновых джоб)
+    /// и метрики: meter с именем <paramref name="serviceName"/>, общие meter-ы JoinRpg, Telegram и WebInfrastructure,
+    /// ASP.NET Core (hosting, rate limiting), HTTP-клиента и DNS-резолва. <paramref name="serviceName"/> также
+    /// попадает в ресурс как имя сервиса.
+    /// </summary>
     public static void AddJoinOpenTelemetry(this IServiceCollection services, string serviceName, params IEnumerable<string> sourceNames)
     {
         _ = services.AddOpenTelemetry()

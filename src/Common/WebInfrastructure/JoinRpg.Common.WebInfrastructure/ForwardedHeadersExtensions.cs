@@ -5,6 +5,9 @@ using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>
+/// Настройка заголовков X-Forwarded-* и HTTPS-редиректа за прокси.
+/// </summary>
 public static class ForwardedHeadersExtensions
 {
     /// <summary>
@@ -13,6 +16,10 @@ public static class ForwardedHeadersExtensions
     /// </summary>
     internal static readonly TimeSpan HstsMaxAge = TimeSpan.FromDays(1);
 
+    /// <summary>
+    /// Доверяет X-Forwarded-Proto и X-Forwarded-For от любого прокси (списки KnownProxies и KnownIPNetworks очищены),
+    /// учитывает один прокси (ForwardLimit = 1).
+    /// </summary>
     public static IServiceCollection ConfigureForwardedHeaders(this IServiceCollection services)
     {
         return services.Configure<ForwardedHeadersOptions>(options =>

@@ -4,6 +4,9 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace JoinRpg.Common.WebInfrastructure.Auth;
 
+/// <summary>
+/// Регистрация аутентификации через id.joinrpg.ru.
+/// </summary>
 public static class AuthRegistration
 {
     /// <summary>

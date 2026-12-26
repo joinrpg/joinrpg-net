@@ -2,6 +2,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace JoinRpg.Common.WebInfrastructure.Job;
 
+/// <summary>
+/// Регистрация планировщика ежедневных джоб.
+/// </summary>
 public static class MidnightJobsRegistration
 {
     /// <summary>
