@@ -15,7 +15,8 @@ param-Blocked="Model.Blocked"
 param-HasEditAccess="Model.HasEditAccess" />
 <hr/>
 
-@* Панели — один остров: внутри собираются в аккордеон JoinCollapsePanelGroup. *@
-<component type="typeof(JoinRpg.Web.ProjectMasterTools.Settings.ProjectSettingsPanels)" render-mode="WebAssembly"
+@* Панели — один остров: внутри собираются в аккордеон JoinCollapsePanelGroup.
+   Пререндерится только сообщение о загрузке, см. ProjectSettingsPanels. *@
+<component type="typeof(JoinRpg.Web.ProjectMasterTools.Settings.ProjectSettingsPanels)" render-mode="WebAssemblyPrerendered"
            param-ProjectId="new ProjectIdentification(Model.ProjectId)"
            param-Active="Model.Active" />

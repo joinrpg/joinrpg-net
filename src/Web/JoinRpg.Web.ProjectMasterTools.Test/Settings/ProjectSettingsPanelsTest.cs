@@ -76,6 +76,23 @@ public class ProjectSettingsPanelsTest : BunitContext
         cut.Markup.ShouldContain("Основное");
     }
 
+    /// <summary>
+    /// При пререндере панелей быть не должно: скрипт якоря открыл бы пререндеренную панель,
+    /// а WebAssembly при старте заменил бы её закрытой.
+    /// </summary>
+    [Fact]
+    public void PrerenderShowsLoadingMessageInsteadOfPanels()
+    {
+        SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<ProjectSettingsPanels>(p => p
+            .Add(x => x.ProjectId, new ProjectIdentification(1))
+            .Add(x => x.Active, true));
+
+        cut.Find("[role=status]").TextContent.ShouldContain("Настройки загружаются");
+        cut.FindAll("details").ShouldBeEmpty();
+    }
+
     private sealed class FakeSettingsClient : IProjectSettingsClient
     {
         public bool FailTimeZoneLoad { get; set; }
