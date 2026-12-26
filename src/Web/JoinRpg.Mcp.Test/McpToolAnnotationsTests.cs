@@ -42,7 +42,7 @@ public class McpToolAnnotationsTests
         annotations.OpenWorldHint.ShouldNotBeNull("задай OpenWorld в [McpServerTool]");
     }
 
-    private static IEnumerable<MethodInfo> ToolMethods() =>
+    internal static IEnumerable<MethodInfo> ToolMethods() =>
         typeof(CharacterMcpTools).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
