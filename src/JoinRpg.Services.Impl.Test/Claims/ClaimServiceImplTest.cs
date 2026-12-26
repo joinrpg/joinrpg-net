@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes.Characters;
@@ -134,6 +135,10 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         _ = mock.CreateRoom(request);
         return request;
     }
+
+    /// <summary>Состав группы — по внешнему ключу заявок (ADR022 §4).</summary>
+    private IReadOnlyCollection<Claim> MembersOf(AccommodationRequest group)
+        => [.. mock.Project.Claims.Where(claim => claim.AccommodationRequest_Id == group.Id)];
 
     [Fact]
     public async Task DeclineByMaster_ChangesStatus_SavesOnce_AndNotifiesOnce()
@@ -292,7 +297,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         claim.AccommodationRequest_Id.ShouldBeNull();
         neighbourClaim.AccommodationRequest_Id.ShouldBe(request.Id);
         mock.AccommodationRequests.ShouldContain(request);
-        request.Subjects.ShouldBe([neighbourClaim]);
+        MembersOf(request).ShouldBe([neighbourClaim]);
 
         var notification = SentRoomNotifications.ShouldHaveSingleItem();
         notification.Changed.ShouldBe([claim.GetId()]);
@@ -313,8 +318,6 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         var group = mock.CreateAccommodationRequest(type, claim, groupmate);
         var room = mock.CreateRoom(group, "Домик №7");
         var otherGroup = mock.CreateAccommodationRequest(type, roommate);
-        room.Inhabitants.Add(otherGroup);
-        otherGroup.Accommodation = room;
         otherGroup.AccommodationId = room.Id;
 
         await CreateService().DeclineByMaster(
@@ -329,7 +332,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
 
         // Группа не опустела — остаётся.
         mock.AccommodationRequests.ShouldContain(group);
-        group.Subjects.ShouldBe([groupmate]);
+        MembersOf(group).ShouldBe([groupmate]);
     }
 
     /// <summary>
@@ -346,7 +349,6 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService(mock.Player.UserId).DeclineByPlayer(claim.GetId(), "передумал");
 
         claim.AccommodationRequest_Id.ShouldBeNull();
-        claim.AccommodationRequest.ShouldBeNull();
         mock.AccommodationRequests.ShouldNotContain(group);
         SentRoomNotifications.ShouldBeEmpty();
         SaveChangesCallCount.ShouldBe(1);
@@ -2072,12 +2074,10 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService().SetAccommodationType(
             ProjectId.Value, claim.ClaimId, newType.Id);
 
-        var request = claim.AccommodationRequest.ShouldNotBeNull();
-        mock.AccommodationRequests.ShouldContain(request);
-        claim.AccommodationRequest_Id.ShouldBe(request.Id);
+        var request = mock.GetAccommodationGroup(claim);
         request.AccommodationTypeId.ShouldBe(newType.Id);
         request.IsAccepted.ShouldBe(InviteState.Accepted);
-        request.Subjects.ShouldBe([claim]);
+        MembersOf(request).ShouldBe([claim]);
 
         SaveChangesCallCount.ShouldBe(1);
         SentInviteNotifications.ShouldBeEmpty();
@@ -2097,10 +2097,10 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService().SetAccommodationType(
             ProjectId.Value, claim.ClaimId, guestType.Id);
 
-        var request = claim.AccommodationRequest.ShouldNotBeNull();
+        var request = mock.GetAccommodationGroup(claim);
         request.AccommodationTypeId.ShouldBe(guestType.Id);
         request.AccommodationId.ShouldBeNull();
-        request.Subjects.ShouldBe([claim]);
+        MembersOf(request).ShouldBe([claim]);
         SentRoomNotifications.ShouldBeEmpty();
     }
 
@@ -2121,17 +2121,16 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService().SetAccommodationType(
             ProjectId.Value, claim.ClaimId, newType.Id);
 
-        var request = claim.AccommodationRequest.ShouldNotBeNull();
+        var request = mock.GetAccommodationGroup(claim);
         request.ShouldNotBe(oldRequest);
         request.AccommodationTypeId.ShouldBe(newType.Id);
-        claim.AccommodationRequest_Id.ShouldBe(request.Id);
         // Заявка жила в группе одна — опустевшая группа удалена.
         mock.AccommodationRequests.ShouldNotContain(oldRequest);
 
         SaveChangesCallCount.ShouldBe(1);
         var notification = SentRoomNotifications.ShouldHaveSingleItem();
         notification.Kind.ShouldBe(RoomOccupancyChangeKind.LeftRoom);
-        notification.RoomCategoryId.ShouldBe(new RoomCategoryIdentification(ProjectId, oldRequest.Accommodation!.RoomCategoryId));
+        notification.RoomCategoryId.ShouldBe(new RoomCategoryIdentification(ProjectId, mock.Rooms.ShouldHaveSingleItem().RoomCategoryId));
         notification.Remaining.ShouldBeEmpty();
         savesWhenNotificationSent.ShouldBe(1);
     }
@@ -2146,7 +2145,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService().SetAccommodationType(
             ProjectId.Value, claim.ClaimId, request.AccommodationTypeId);
 
-        claim.AccommodationRequest.ShouldBe(request);
+        claim.AccommodationRequest_Id.ShouldBe(request.Id);
         mock.AccommodationRequests.ShouldBe([request]);
         SaveChangesCallCount.ShouldBe(0);
         SentNotifications.ShouldBeEmpty();
@@ -2182,7 +2181,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
             () => CreateService(mock.Player.UserId).SetAccommodationType(
                 ProjectId.Value, claim.ClaimId, newType.Id));
 
-        claim.AccommodationRequest.ShouldBeNull();
+        claim.AccommodationRequest_Id.ShouldBeNull();
         SaveChangesCallCount.ShouldBe(0);
     }
 
@@ -2197,7 +2196,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService(mock.Player.UserId).SetAccommodationType(
             ProjectId.Value, claim.ClaimId, newType.Id);
 
-        claim.AccommodationRequest.ShouldNotBeNull().AccommodationTypeId.ShouldBe(newType.Id);
+        mock.GetAccommodationGroup(claim).AccommodationTypeId.ShouldBe(newType.Id);
         SaveChangesCallCount.ShouldBe(1);
     }
 
@@ -2212,7 +2211,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
 
         await CreateService().LeaveAccommodationGroupAsync(ProjectId.Value, claim.ClaimId);
 
-        claim.AccommodationRequest.ShouldBeNull();
+        claim.AccommodationRequest_Id.ShouldBeNull();
         mock.AccommodationRequests.ShouldBeEmpty();
         SaveChangesCallCount.ShouldBe(0);
         SentInviteNotifications.ShouldBeEmpty();
@@ -2231,9 +2230,9 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
 
         await CreateService().LeaveAccommodationGroupAsync(ProjectId.Value, claim.ClaimId);
 
-        claim.AccommodationRequest.ShouldBe(request);
+        claim.AccommodationRequest_Id.ShouldBe(request.Id);
         mock.AccommodationRequests.ShouldBe([request]);
-        request.Subjects.ShouldBe([claim]);
+        MembersOf(request).ShouldBe([claim]);
         SaveChangesCallCount.ShouldBe(0);
         SentInviteNotifications.ShouldBeEmpty();
         SentRoomNotifications.ShouldBeEmpty();
@@ -2252,17 +2251,16 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
 
         // Старая группа не опустела — остаётся с соседом.
         mock.AccommodationRequests.ShouldContain(request);
-        request.Subjects.ShouldBe([neighbourClaim]);
+        MembersOf(request).ShouldBe([neighbourClaim]);
         neighbourClaim.AccommodationRequest_Id.ShouldBe(request.Id);
 
         // Ушедший получил собственную одноместную заявку того же типа.
-        var ownRequest = claim.AccommodationRequest.ShouldNotBeNull();
+        var ownRequest = mock.GetAccommodationGroup(claim);
         ownRequest.ShouldNotBe(request);
-        claim.AccommodationRequest_Id.ShouldBe(ownRequest.Id);
         ownRequest.AccommodationTypeId.ShouldBe(accommodationType.Id);
         ownRequest.IsAccepted.ShouldBe(InviteState.Accepted);
         ownRequest.AccommodationId.ShouldBeNull();
-        ownRequest.Subjects.ShouldBe([claim]);
+        MembersOf(ownRequest).ShouldBe([claim]);
 
         SaveChangesCallCount.ShouldBe(1);
         var notification = SentRoomNotifications.ShouldHaveSingleItem();
@@ -2289,11 +2287,10 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         await CreateService().LeaveAccommodationGroupAsync(ProjectId.Value, claim.ClaimId);
 
         mock.AccommodationRequests.Count.ShouldBe(2);
-        request.Subjects.ShouldBe([neighbourClaim]);
+        MembersOf(request).ShouldBe([neighbourClaim]);
 
-        var ownRequest = claim.AccommodationRequest.ShouldNotBeNull();
+        var ownRequest = mock.GetAccommodationGroup(claim);
         ownRequest.ShouldNotBe(request);
-        claim.AccommodationRequest_Id.ShouldBe(ownRequest.Id);
         ownRequest.AccommodationTypeId.ShouldBe(accommodationType.Id);
 
         SaveChangesCallCount.ShouldBe(1);
