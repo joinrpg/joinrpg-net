@@ -1,0 +1,9 @@
+/*
+ * Список ошибок формы — тем же цветом, что и сообщение под полем (css/join-input.css): ошибка выглядит
+ * одинаково, где бы её ни вывели. Цвет на корне — его наследуют пункты и их маркеры. Отступы и маркеры
+ * списка — как у штатного ValidationSummary: браузерные, а у сайта с Bootstrap 3.4.0 или
+ * css/join-base.css — margin-top: 0; margin-bottom: 10px у ul.
+ */
+.join-validation-summary {
+    color: var(--join-input-error-color);
+}

@@ -172,7 +172,7 @@ public class FieldEditFormTest : BunitContext
         const string error = "Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля.";
         Row(cut, "Кому видно")!.TextContent.ShouldContain(error);
         Row(cut, "Игрок может менять")!.TextContent.ShouldContain(error);
-        cut.FindAll(".validation-errors li").ShouldBeEmpty();
+        cut.FindAll(".join-validation-summary li").ShouldBeEmpty();
         client.Created.ShouldBeEmpty();
         CurrentUri.ShouldNotBe(ListUri);
     }
@@ -188,7 +188,7 @@ public class FieldEditFormTest : BunitContext
         cut.Find("form").Submit();
 
         Row(cut, "Цена").ShouldBeNull();
-        cut.Find(".validation-errors").TextContent.ShouldContain("Поле этого типа не поддерживает ввод цены.");
+        cut.Find(".join-validation-summary").TextContent.ShouldContain("Поле этого типа не поддерживает ввод цены.");
     }
 
     [Fact]

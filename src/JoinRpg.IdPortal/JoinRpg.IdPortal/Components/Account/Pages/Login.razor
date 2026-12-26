@@ -28,7 +28,7 @@
                 <DataAnnotationsValidator />
                 <h4>Войти по email и паролю</h4>
                 <hr />
-                <ValidationSummary role="alert" />
+                <JoinValidationSummary />
                 <JoinFormRowFor For="() => Input.Email">
                     <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="username" Placeholder="name@example.com" />
                 </JoinFormRowFor>

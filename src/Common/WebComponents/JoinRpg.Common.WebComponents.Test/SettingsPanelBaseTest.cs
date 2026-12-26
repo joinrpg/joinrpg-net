@@ -43,8 +43,8 @@ public class SettingsPanelBaseTest : BunitContext
             {
                 b.OpenComponent<DataAnnotationsValidator>(0);
                 b.CloseComponent();
-                b.OpenComponent<ValidationSummary>(1);
-                b.AddComponentParameter(2, nameof(ValidationSummary.Model), Model);
+                b.OpenComponent<JoinValidationSummary>(1);
+                b.AddComponentParameter(2, nameof(JoinValidationSummary.Model), Model);
                 b.CloseComponent();
                 b.OpenComponent<InputText>(3);
                 b.AddComponentParameter(4, nameof(InputText.Value), Model.Name);
@@ -109,7 +109,7 @@ public class SettingsPanelBaseTest : BunitContext
 
         cut.Find("form").Submit();
 
-        cut.Find(".validation-errors").TextContent.ShouldContain("Проект в архиве");
+        cut.Find(".join-validation-summary").TextContent.ShouldContain("Проект в архиве");
         cut.FindAll(".saved").ShouldBeEmpty();
 
         cut.Find("input").Change("Игра 2");
@@ -117,7 +117,7 @@ public class SettingsPanelBaseTest : BunitContext
         // Ошибка прошлой попытки сохранения сбрасывается, форма снова проходит проверку
         cut.WaitForAssertion(() =>
         {
-            cut.FindAll(".validation-errors li").ShouldBeEmpty();
+            cut.FindAll(".join-validation-summary li").ShouldBeEmpty();
             cut.Find("button").HasAttribute("disabled").ShouldBeFalse();
         });
     }
@@ -129,7 +129,7 @@ public class SettingsPanelBaseTest : BunitContext
 
         cut.Find("form").Submit();
 
-        var summary = cut.Find(".validation-errors").TextContent;
+        var summary = cut.Find(".join-validation-summary").TextContent;
         summary.ShouldContain("Неизвестная серверная ошибка при сохранении");
         summary.ShouldNotContain("подробности");
     }

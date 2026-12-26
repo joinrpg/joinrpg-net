@@ -23,14 +23,15 @@ dotnet add package JoinRpg.Common.WebComponents
 2. Статический CSS пакета — в layout, одной ссылкой (scoped-бандл подключается отдельно,
    как обычно). Включает общую палитру вариаций (`--join-variation-*`, без неё `JoinBadge`,
    `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel`, иконка `JoinMessageDialog`
-   теряют фон, `JoinIcon` и ошибки `JoinUserLinkEditor` — цвет, а `JoinAvatar` — рамку), подсветку скрытых от игроков
+   теряют фон, `JoinIcon`, ошибки `JoinUserLinkEditor` и список ошибок `JoinValidationSummary` — цвет, а `JoinAvatar` — рамку), подсветку скрытых от игроков
    объектов (`--join-hidden-object-bg`, без неё `JoinUserLink` в режиме `ShowAsPrivate` без фона), цвета
    таблицы (`--join-table-*`, без них `JoinTable` и `JoinItemsTable` теряют рамки и подсветку строки),
    вид панелей `JoinPanel` и `JoinCollapsePanel` (`css/join-panel.css`, без него у панелей нет рамки
    и отступов), оформление кнопки (`css/join-button.css`: без него `JoinButton` и кнопка
    `JoinDropdownButton` не похожи на кнопки), оформление полей ввода (`css/join-input.css`: без него
    `JoinTextInput`, `JoinPasswordInput`, `JoinInputNumber`, `JoinTextArea`, `JoinMarkdownTextArea`,
-   `JoinDatePicker`, `JoinTimePicker` — голые поля браузера) и иконки:
+   `JoinDatePicker`, `JoinTimePicker` — голые поля браузера, а сообщения об ошибках под полями — без
+   цвета ошибки) и иконки:
 
    ```html
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
@@ -62,7 +63,7 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinDatePicker`, `JoinTimePicker`, `JoinDescription`, `JoinFormRow` и `JoinFormRowFor`, `JoinTooltip`, `JoinTypedSelector` и `JoinEnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
 `JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`, `JoinCheckbox`, `JoinAvatar`,
-`JoinEditForm`, `JoinAdminAuthorizeView`, `JoinSiteBanner`, `JoinSupportInfoPanel`, `JoinEmailLink`.
+`JoinEditForm`, `JoinValidationSummary`, `JoinAdminAuthorizeView`, `JoinSiteBanner`, `JoinSupportInfoPanel`, `JoinEmailLink`.
 Строка формы (`JoinFormRow`, `JoinFormRowFor`) самодостаточна — обёртка вокруг формы не нужна, и за
 родителя она не выходит: отступ ±15px контейнера Bootstrap ей не нужен.
 

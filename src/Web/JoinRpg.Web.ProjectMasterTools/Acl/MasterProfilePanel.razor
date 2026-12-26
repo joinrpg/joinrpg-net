@@ -17,7 +17,7 @@
     <Header>Профиль мастера</Header>
     <ChildContent>
         <JoinEditForm FormName="MasterProfile" EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
-            <ValidationSummary />
+            <JoinValidationSummary />
             <DataAnnotationsValidator />
 
             <MasterProfileFields Model="Model" />

@@ -23,7 +23,7 @@
             return;
         }
         <JoinEditForm FormName="FinanceGeneralSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <ValidationSummary Model="Model" />
+            <JoinValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
                 <JoinFormRowFor For="@(() => Model.WarnOnOverPayment)">

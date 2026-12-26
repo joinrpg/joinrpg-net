@@ -154,7 +154,7 @@ public class ProjectSettingsPanelTest : BunitContext
 
         cut.Find("input[type=text]").Input("Тест");
 
-        cut.FindAll(".validation-message, .validation-errors li")
+        cut.FindAll(".validation-message, .join-validation-summary li")
             .Count(e => e.TextContent.Contains("Название проекта должно быть длиной"))
             .ShouldBe(1);
     }

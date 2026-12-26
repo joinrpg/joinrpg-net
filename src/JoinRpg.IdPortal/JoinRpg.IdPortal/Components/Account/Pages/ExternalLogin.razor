@@ -36,7 +36,7 @@ else if (state == PageState.Confirmation)
 
     <JoinEditForm Static Model="Input" OnValidSubmit="ConfirmExternalLogin" FormName="external-login-confirmation">
         <DataAnnotationsValidator />
-        <ValidationSummary role="alert" />
+        <JoinValidationSummary />
         <RegistrationRules />
         <JoinAlert Variation="VariationStyleEnum.Info">
             Вы успешно вошли через <strong>@providerName</strong>.
