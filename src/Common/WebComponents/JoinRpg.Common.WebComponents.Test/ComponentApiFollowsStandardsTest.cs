@@ -104,7 +104,6 @@ public class ComponentApiFollowsStandardsTest
         "JoinButton.Style",
         "JoinHelpLink.Link",
         "JoinPanel.Body",
-        "JoinSiteBanner.Text",
     ];
 
     /// <summary>Имена-синонимы и чем их заменить.</summary>

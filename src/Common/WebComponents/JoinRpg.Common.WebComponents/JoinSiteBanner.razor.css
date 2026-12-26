@@ -2,3 +2,35 @@
 .join-site-banner {
     margin-top: 20px;
 }
+
+.join-site-banner__content {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.join-site-banner__text {
+    flex: 1;
+    /* Длинный адрес переносится, а не выталкивает крестик за край */
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Последний абзац разметки — без нижнего отступа, его даёт сама плашка */
+.join-site-banner__text ::deep > :last-child {
+    margin-bottom: 0;
+}
+
+.join-site-banner__dismiss {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.join-site-banner__dismiss-button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}

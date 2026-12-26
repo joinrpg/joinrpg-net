@@ -1,3 +1,4 @@
+using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.IdPortal;
 using JoinRpg.IdPortal.Components;
@@ -41,6 +42,8 @@ app.MapAdditionalIdentityEndpoints();
 app.MapJoinExternalLoginEndpoints("/Account/ExternalLogin", callbackAction: ExternalLogin.LoginCallbackAction);
 
 app.Map("/user/{userId:int}", (int userId, IOptions<JoinRpgHostNamesOptions> options) => TypedResults.Redirect("https://" + options.Value.MainHost + "/user/" + userId));
+
+app.MapJoinSiteBanner();
 
 app.MapJoinOAuthServer();
 

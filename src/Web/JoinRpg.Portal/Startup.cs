@@ -1,6 +1,7 @@
 using System.Globalization;
 using Autofac;
 using Joinrpg.Web.Identity;
+using Joinrpg.Web.Identity.SiteBanners;
 using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.BastiliaRatingClient;
@@ -186,6 +187,7 @@ public class Startup(WebApplicationBuilder builder)
 
         _ = services.AddRazorComponents().AddInteractiveWebAssemblyComponents().AddCurrentUserStateServer();
         _ = services.AddJoinRpgWebComponents();
+        _ = services.AddJoinSiteBanner();
 
         // Общий локатор ссылок (ADR032). UriServiceImpl регистрируется в Autofac позже и перекрыл бы
         // эти интерфейсы, поэтому он их не реализует.
@@ -287,6 +289,7 @@ public class Startup(WebApplicationBuilder builder)
 
         _ = app.MapControllers().WithStaticAssets();
         app.MapJoinExternalLoginEndpoints("/Account/ExternalLoginCallback");
+        app.MapJoinSiteBanner();
         app.MapJoinMcp();
         _ = app.MapAreaControllerRoute("Admin_default", "Admin", "Admin/{controller}/{action=Index}/{id?}");
         _ = app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");

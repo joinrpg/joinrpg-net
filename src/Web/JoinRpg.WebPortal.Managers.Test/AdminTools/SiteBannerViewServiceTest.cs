@@ -47,5 +47,6 @@ public class SiteBannerViewServiceTest
     private sealed class FakeRepository(IReadOnlyCollection<SiteBannerInfo> banners) : ISiteBannerRepository
     {
         public Task<IReadOnlyCollection<SiteBannerInfo>> GetLatest(int count) => Task.FromResult(banners);
+        public Task<SiteBannerInfo?> GetLast() => throw new NotSupportedException();
     }
 }

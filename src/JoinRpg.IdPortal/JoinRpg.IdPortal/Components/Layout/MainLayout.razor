@@ -2,7 +2,6 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
-@inject Microsoft.Extensions.Options.IOptions<JoinRpg.Common.WebInfrastructure.SiteBannerOptions> SiteBannerOptions
 
 <div id="blazor-error-ui" data-nosnippet>
     Произошла непредвиденная ошибка.
@@ -27,7 +26,7 @@
     </div>
 
     <div class="page-content">
-        <JoinSiteBanner Text="@SiteBannerOptions.Value.Text" />
+        <Joinrpg.Web.Identity.SiteBanners.CurrentSiteBanner />
         @Body
     </div>
 </LayoutView>
