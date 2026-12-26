@@ -14,8 +14,9 @@ public interface IProjectRoleGridClient
 
     /// <summary>
     /// Сетка, вшитая в вводную (ADR029). Доступ — по правилам показа вводной: мастеру всегда,
-    /// остальным — только для опубликованной вводной при публичной сетке, публикации вводных
-    /// проекта или наличии approved/checked-in заявки на персонажа из её таргетов.
+    /// остальным — если вводная опубликована игрокам и при этом сетка публична, опубликован сюжет всей
+    /// игры или есть approved/checked-in заявка на персонажа из таргетов вводной. Мастерская вводная —
+    /// только когда опубликован сюжет всей игры. См. docs/plot-visibility.md.
     /// </summary>
     Task<ProjectRoleGridViewResult> GetRoleGridForPlot(PlotElementIdentification plotElementId);
 

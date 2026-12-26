@@ -11,6 +11,11 @@ public class ProjectDetails : IValidatableObject
     public MarkdownDbValue ProjectAnnounce { get; set; } = new MarkdownDbValue();
 
     public bool EnableManyCharacters { get; set; }
+
+    /// <summary>
+    /// Весь сюжет игры опубликован для всех, вместе с мастерскими материалами. Включается только у закрытого проекта.
+    /// Не связано с публикацией отдельной вводной игрокам (<see cref="PlotElement.Published"/>), см. docs/plot-visibility.md.
+    /// </summary>
     public bool PublishPlot { get; set; }
 
     public bool FinanceWarnOnOverPayment { get; set; } = true;

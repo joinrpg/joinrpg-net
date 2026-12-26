@@ -61,10 +61,11 @@ public class PlotFolderListFullItemViewModel : PlotFolderViewModelBase, IPlotFol
         TagNames = folder.Tags;
         ProjectId = folder.Id.ProjectId.Value;
         Status = folder.GetStatus();
-        ElementsCount = folder.Elements.Count(x => x.IsActive);
         TodoField = folder.TodoField;
         HasEditAccess = projectInfo.HasMasterAccess(currentUser, Permission.CanManagePlots) && projectInfo.IsActive;
         Elements = PlotElementListItemViewModel.FromFolder(folder, currentUser, projectInfo, linkRenderer);
+        // Удалённые вводные мастер видит, но в количество они не входят.
+        ElementsCount = Elements.Count(e => e.Status != PlotStatus.Deleted);
         Summary = folder.MasterSummary.ToHtmlString();
     }
 }

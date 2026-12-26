@@ -108,7 +108,7 @@ erDiagram
         bool IsPublicProject
         bool EnableManyCharacters
         bool AutoAcceptClaims
-        bool PublishPlot
+        bool PublishPlot "сюжет всей игры опубликован для всех"
         bool ScheduleEnabled
         bool EnableCheckInModule
         bool CheckInProgress
@@ -461,7 +461,7 @@ erDiagram
         int PlotFolderId FK
         enum ElementType "PlotElementType: RegularPlot, Handout, RoleGrid"
         bool IsCompleted
-        bool IsMasterOnly
+        bool IsMasterOnly "мастерский текст: игрокам не виден, всем — при PublishPlot"
         bool IsActive "soft-delete"
         int Published "опубликованная игрокам версия текста; null = не опубликовано"
         int ProjectRolesListId "ссылка на сетку ролей для RoleGrid; мягкая, без FK (ADR029)"

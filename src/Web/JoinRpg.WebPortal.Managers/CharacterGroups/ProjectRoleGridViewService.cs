@@ -52,14 +52,15 @@ internal class ProjectRoleGridViewService(
         var isMaster = projectInfo.HasMasterAccess(currentUserAccessor.UserIdentificationOrDefault);
         if (!isMaster)
         {
-            // Игроку доступна только опубликованная немастерская вводная — ровно та, которую он
+            // Обычная вводная доступна, только если опубликована игрокам, — ровно та, которую игрок
             // мог бы увидеть на странице персонажа. Дальше доступ повторяет CharacterPlotAccess:
             // публичная сетка, PublishPlot проекта или approved/checked-in заявка на таргет (ADR029).
-            var plotPublished = !element.IsMasterOnly && element.PublishedVersion is not null;
+            // Мастерская игрокам не публикуется, но открывается вместе со всем сюжетом игры (PublishPlot).
+            var canBeShown = element.IsMasterOnly ? projectInfo.PublishPlot : element.PublishedVersion is not null;
             var hasGeneralAccess = config.PublicMode || projectInfo.PublishPlot;
             var hasCharacterAccess = false;
 
-            if (plotPublished && !hasGeneralAccess && currentUserAccessor.UserIdentificationOrDefault is { } userId)
+            if (canBeShown && !hasGeneralAccess && currentUserAccessor.UserIdentificationOrDefault is { } userId)
             {
                 var playerCharacters = await characterInfoRepository.GetCharacterInfosByPlayer(
                     plotElementId.ProjectId, userId, ClaimStatusSpec.Approved);
@@ -67,7 +68,7 @@ internal class ProjectRoleGridViewService(
                     new TargetsInfo(character).HasIntersections(element.Target));
             }
 
-            if (!plotPublished || (!hasGeneralAccess && !hasCharacterAccess))
+            if (!canBeShown || (!hasGeneralAccess && !hasCharacterAccess))
             {
                 return new ProjectRoleGridViewResult(
                     HasAccess: false,

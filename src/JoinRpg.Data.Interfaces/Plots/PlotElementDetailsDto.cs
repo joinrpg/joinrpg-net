@@ -13,11 +13,11 @@ namespace JoinRpg.Data.Interfaces.Plots;
 /// </remarks>
 /// <param name="Id">Идентификатор вводной.</param>
 /// <param name="ElementType">Тип вводной (обычная, входящая в группу и т.п.).</param>
-/// <param name="IsMasterOnly">Вводная видна только мастерам.</param>
+/// <param name="IsMasterOnly">Мастерский текст: игрокам не показывается, но виден всем, если опубликован сюжет всей игры.</param>
 /// <param name="IsActive">Вводная не удалена.</param>
 /// <param name="IsCompleted">Мастера отметили вводную как доделанную. Отдельный флаг в БД,
 /// не то же самое, что «опубликована последняя версия»: от него зависит статус всей папки.</param>
-/// <param name="PublishedVersion">Номер опубликованной версии, <c>null</c> если не опубликована ни одна.</param>
+/// <param name="PublishedVersion">Номер версии, опубликованной адресатам вводной, <c>null</c> если не опубликована ни одна.</param>
 /// <param name="Target">Персонажи и группы, которым адресована вводная.</param>
 /// <param name="PlotFolderMasterTitle">Название папки сюжета — страницы показывают его в заголовке.</param>
 /// <param name="CurrentVersion">Отображаемая версия.</param>

@@ -48,7 +48,7 @@
         }
         @if (Model.HasMasterAccess && Model.ThisPublished && Model.Status != PlotStatus.Completed)
         {
-            <div><b>Опубликованная версия вводной</b>.</div>
+            <div><b>@(Model.IsMasterOnly ? "Готовая версия текста" : "Опубликованная версия вводной")</b>.</div>
         }
     </HeaderExtra>
     <ChildContent>
@@ -56,9 +56,9 @@
         {
             @if (Model.PublishedVersion is { } published && published.Version < Model.CurrentVersion.Version)
             {
-                <JoinButton Href="@PlotUriLocator.GetVersionUri(published).ToString()" Size="SizeStyleEnum.Small" Title="Предыдущая версия (опубликованная)">
+                <JoinButton Href="@PlotUriLocator.GetVersionUri(published).ToString()" Size="SizeStyleEnum.Small" Title="@(Model.IsMasterOnly ? "Предыдущая версия (готовая)" : "Предыдущая версия (опубликованная)")">
                     <JoinIcon Icon="JoinIconType.GoToFirst" />
-                    <JoinEventTime Model="Model.PrevModifiedAt" /> — опубликованная версия
+                    <JoinEventTime Model="Model.PrevModifiedAt" /> — @(Model.IsMasterOnly ? "готовая" : "опубликованная") версия
                 </JoinButton>
             }
             @if (Model.PrevModifiedAt is not null
@@ -99,7 +99,8 @@
             }
         }
 
-        <div class="@(Model.ThisPublished ? "" : "world-object-hidden")">
+        @* Подсветка — подсказка мастеру, что игроки этого не видят. Остальные скрытого не получают вовсе. *@
+        <div class="@(Model.HasMasterAccess && (Model.IsMasterOnly || !Model.ThisPublished) ? "world-object-hidden" : "")">
             @if (Model.ElementType == PlotElementTypeView.RoleGrid)
             {
                 <b>Сетка ролей: @(Model.RolesListName ?? "сетка удалена")</b>
@@ -144,5 +145,6 @@
         Model.Status,
         Model.ElementId,
         Model.CurrentVersion,
-        CouldBePublished: !string.IsNullOrWhiteSpace(Model.Todo) && Model.Target.Any());
+        CouldBePublished: !string.IsNullOrWhiteSpace(Model.Todo) && Model.Target.Any(),
+        Model.IsMasterOnly);
 }

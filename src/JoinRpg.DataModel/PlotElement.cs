@@ -44,8 +44,17 @@ public class PlotElement : IProjectEntity, IDeletableSubEntity
     /// </summary>
     public int? ProjectRolesListId { get; set; }
 
+    /// <summary>
+    /// Мастерский текст: игрокам не показывается никогда, посторонним — только когда опубликован сюжет всей игры
+    /// (<see cref="ProjectDetails.PublishPlot"/>).
+    /// </summary>
     public bool IsMasterOnly { get; set; }
 
+    /// <summary>
+    /// Версия, опубликованная адресатам вводной (игрокам персонажей и групп); <c>null</c> — не опубликована.
+    /// Мастерских материалов сюжета не открывает: для этого есть <see cref="ProjectDetails.PublishPlot"/>,
+    /// см. docs/plot-visibility.md.
+    /// </summary>
     public int? Published { get; set; }
 }
 
