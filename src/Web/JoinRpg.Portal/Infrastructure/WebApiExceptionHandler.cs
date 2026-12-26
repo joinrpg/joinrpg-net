@@ -1,5 +1,6 @@
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.SiteBanners;
 using JoinRpg.Web.AdminTools;
 using JoinRpg.Web.AdminTools.Advertisement;
 using Microsoft.AspNetCore.Diagnostics;
@@ -62,6 +63,7 @@ internal class WebApiExceptionHandler(IProblemDetailsService problemDetailsServi
         // Текст отказа собирается в админском сервисе и уже на русском
         UserAdminActionRefusedException refused => (StatusCodes.Status400BadRequest, refused.Message),
         PostingChannelActionRefusedException refused => (StatusCodes.Status400BadRequest, refused.Message),
+        SiteBannerNotCurrentException => (StatusCodes.Status409Conflict, "Этот баннер уже не показывается: его сняли или заменили новым. Обновите страницу"),
         VisibleReplyToHiddenCommentException => (StatusCodes.Status409Conflict, "Ответ на комментарий, скрытый от игрока, тоже должен быть скрыт от игрока"),
         JoinRpgNameFieldShouldBePublicException => (StatusCodes.Status409Conflict, "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта"),
         JoinRpgNameFieldDeleteException => (StatusCodes.Status409Conflict, "Невозможно удалить поле, потому что оно привязано к имени персонажа"),

@@ -103,6 +103,7 @@ public static class Services
             .AddTransient<IUserMergeService, UserMergeService>()
             .AddTransient<UserMergeNotifier>()
             .AddTransient<IChannelControlServiceFactory, ChannelControlServiceFactory>()
+            .AddTransient<ISiteBannerService, SiteBannerService>()
             .AddScoped<IJobImpersonator, RobotJobImpersonator>()
             ;
     }

@@ -100,6 +100,7 @@ public static class Registration
         .AddScoped<INotificationLogClient, AdminTools.NotificationLogManager>()
         .AddScoped<JoinRpg.Web.AdminTools.UserMerge.IUserMergeClient, AdminTools.UserMergeViewService>()
         .AddScoped<JoinRpg.Web.AdminTools.Advertisement.IPostingChannelClient, AdminTools.PostingChannelViewService>()
+        .AddScoped<JoinRpg.Web.AdminTools.SiteBanners.ISiteBannerClient, AdminTools.SiteBannerViewService>()
         .AddScoped<AdminTools.PscbPaymentsViewService>()
         // Шлюз списка и восстановление (ADR028) делят один экземпляр: восстановление переиспользует
         // скачивание и обогащение списка, а не ходит в банк второй раз.

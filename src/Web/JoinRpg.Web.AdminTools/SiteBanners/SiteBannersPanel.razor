@@ -1,0 +1,151 @@
+@using JoinRpg.DomainTypes.SiteBanners
+@inject ISiteBannerClient Client
+@inject ILogger<SiteBannersPanel> Logger
+@* Пробелы вокруг времени и имени — значимые, без директивы Blazor их вырезает *@
+@preservewhitespace true
+
+<JoinItemListPanel Items="banners" ItemKey="banner => banner.BannerId">
+    <Header>Последние баннеры</Header>
+    <HeaderActions>
+        <JoinButton Preset="ButtonPreset.Publish" Label="Новый баннер" OnClick="PublishAsync" />
+    </HeaderActions>
+    <Description>
+        <p>
+            Всем показывается последний баннер, если он не снят. Новый баннер увидят и те, кто закрыл предыдущий.
+        </p>
+        @* Убрать вместе с переключением показа (ADR034, PR 2) *@
+        <p>
+            Пока сайт показывает баннер из конфигурации. Опубликованные здесь появятся на страницах после следующего обновления сайта.
+        </p>
+        @if (error is not null)
+        {
+            <JoinErrorMessage>@error</JoinErrorMessage>
+        }
+    </Description>
+    <ItemContent Context="banner">
+        @((MarkupString)banner.TextHtml)
+        <small>
+            @if (banner.IsCurrent)
+            {
+                <JoinBadge Variation="VariationStyleEnum.Success">Показывается</JoinBadge>
+            }
+            else if (banner.WithdrawnAt is not null)
+            {
+                <text>Снят <JoinEventTime Model="banner.WithdrawnAt" />.</text>
+            }
+            else
+            {
+                <text>Заменён новым.</text>
+            }
+            Опубликован <JoinEventTime Model="banner.CreatedAt" />, <JoinUserLink Model="banner.CreatedBy" />
+        </small>
+    </ItemContent>
+    <ItemActions Context="banner">
+        @if (banner.IsCurrent)
+        {
+            <JoinButton Preset="ButtonPreset.Edit" OnClick="() => ChangeTextAsync(banner)" />
+            <JoinButton Preset="ButtonPreset.Hide" Label="Снять"
+                        AutoConfirm="true" AutoConfirmMessage="Баннер исчезнет у всех. Предыдущий вместо него не появится."
+                        OnClick="() => WithdrawAsync(banner)" />
+        }
+    </ItemActions>
+    <EmptyContent>Баннеров ещё не было</EmptyContent>
+</JoinItemListPanel>
+
+<JoinFormDialog
+    Caption="@dialogCaption"
+    SubmitButtonPreset="@dialogPreset"
+    Model="@model"
+    FormName="SiteBannerForm"
+    @ref="dialog"
+>
+    <JoinFormRowFor For="@(() => model.Text)">
+        <JoinMarkdownTextArea @bind-Value="model.Text" MaxLength="SiteBannerInfo.MaxTextLength" />
+    </JoinFormRowFor>
+</JoinFormDialog>
+
+@code {
+    /// <summary>Последние баннеры, новые сверху.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SiteBannerViewModel> Model { get; set; } = null!;
+
+    private JoinFormDialog<SiteBannerTextRequest> dialog = default!;
+    private readonly SiteBannerTextRequest model = new();
+    private string dialogCaption = "";
+    private ButtonPreset dialogPreset = ButtonPreset.Publish;
+
+    private IReadOnlyList<SiteBannerViewModel> banners = [];
+    private string? error;
+
+    // Текст, который не удалось сохранить: в следующий раз диалог откроется с ним, а не заставит набирать заново.
+    // BannerId = null — черновик нового баннера.
+    private (SiteBannerIdentification? BannerId, string Text)? draft;
+
+    protected override void OnInitialized() => banners = Model;
+
+    private Task PublishAsync()
+        => EditAsync(bannerId: null, "Новый баннер", ButtonPreset.Publish, text: "", Client.Publish, "Не удалось опубликовать баннер");
+
+    private Task ChangeTextAsync(SiteBannerViewModel banner)
+        => EditAsync(banner.BannerId, "Изменить текст баннера", ButtonPreset.Save, banner.Text,
+            request => Client.ChangeText(banner.BannerId, request), "Не удалось изменить баннер");
+
+    private Task WithdrawAsync(SiteBannerViewModel banner)
+        => RunAsync(() => Client.Withdraw(banner.BannerId), "Не удалось снять баннер");
+
+    private async Task EditAsync(
+        SiteBannerIdentification? bannerId, string caption, ButtonPreset preset, string text,
+        Func<SiteBannerTextRequest, Task> save, string failureMessage)
+    {
+        dialogCaption = caption;
+        dialogPreset = preset;
+        model.Text = draft is { } saved && saved.BannerId == bannerId ? saved.Text : text;
+        if (await dialog.ShowModalAsync() is not { } request)
+        {
+            return;
+        }
+        if (!await RunAsync(() => save(request), failureMessage))
+        {
+            // Баннер за это время сняли или заменили — править уже нечего, текст пригодится для нового
+            var canRetry = banners.Any(b => b.IsCurrent && b.BannerId == bannerId);
+            draft = (canRetry ? bannerId : null, request.Text);
+        }
+        else if (draft?.BannerId == bannerId)
+        {
+            draft = null;
+        }
+    }
+
+    /// <summary>
+    /// Выполняет операцию и перечитывает список. Перечитывает и после отказа (баннер мог снять другой админ), а сбой
+    /// самого перечитывания не выдаёт за сбой операции: иначе админ опубликовал бы баннер второй раз.
+    /// </summary>
+    private async Task<bool> RunAsync(Func<Task> action, string failureMessage)
+    {
+        var actionError = await TryAsync(action, failureMessage);
+        var loadError = await TryAsync(LoadAsync, "Не удалось обновить список. Обновите страницу");
+        error = actionError ?? loadError;
+        return actionError is null;
+    }
+
+    private async Task LoadAsync() => banners = await Client.GetLatest();
+
+    /// <returns>Сообщение об ошибке или <c>null</c>, если всё получилось.</returns>
+    private async Task<string?> TryAsync(Func<Task> action, string failureMessage)
+    {
+        try
+        {
+            await action();
+            return null;
+        }
+        catch (ServerProblemException ex)
+        {
+            // Штатный отказ: баннер уже снял или заменил другой админ
+            return ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка в админке баннеров");
+            return failureMessage;
+        }
+    }
+}

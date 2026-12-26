@@ -119,6 +119,8 @@ public class MyDbContext : DbContext, IUnitOfWork
 
     public IPostingChannelWriteRepository GetPostingChannelWriteRepository() => new PostingChannelWriteRepository(this);
 
+    public ISiteBannerWriteRepository GetSiteBannerWriteRepository() => new SiteBannerWriteRepository(this);
+
     public IClaimsRepository GetClaimsRepository() => new ClaimsRepositoryImpl(this);
     public IPlotRepository GetPlotRepository() => new PlotRepositoryImpl(this);
     public IForumRepository GetForumRepository() => new ForumRepositoryImpl(this);
@@ -360,6 +362,10 @@ public class MyDbContext : DbContext, IUnitOfWork
 
         modelBuilder.Entity<JoinRpg.DataModel.AdvertisementScheduleEntity>()
             .HasIndex(e => e.AdvertisementChannelId);
+
+        // SiteBanner configuration (ADR034)
+        modelBuilder.Entity<SiteBannerEntity>().HasRequired(b => b.CreatedBy)
+            .WithMany().HasForeignKey(b => b.CreatedById).WillCascadeOnDelete(false);
 
         modelBuilder.Entity<UserForumSubscription>().HasRequired(ufs => ufs.User).WithMany()
             .WillCascadeOnDelete(false);

@@ -1,0 +1,7 @@
+@page "/admin/banners"
+@model JoinRpg.Portal.Pages.Admin.SiteBannersModel
+@{
+    ViewBag.Title = "Баннеры";
+}
+
+<component type="typeof(JoinRpg.Web.AdminTools.SiteBanners.SiteBannersPanel)" param-Model="Model.Banners" render-mode="WebAssemblyPrerendered" />
