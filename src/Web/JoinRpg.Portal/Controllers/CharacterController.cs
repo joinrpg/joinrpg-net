@@ -32,9 +32,6 @@ public class CharacterController(
         ) : JoinControllerGameBase
 {
 
-    [Obsolete]
-    private int CurrentUserId => currentUser.UserId;
-
     [HttpGet("~/{projectId}/character/{characterid}/")]
     [HttpGet("~/{projectId}/character/{characterid}/details")]
     [AllowAnonymous]
@@ -122,7 +119,7 @@ public class CharacterController(
     public async Task<ActionResult> Edit(EditCharacterViewModel viewModel)
     {
         var field =
-             await characterRepository.GetCharacterAsync(viewModel.ProjectId, viewModel.CharacterId);
+             await characterRepository.GetCharacterAsync(new CharacterIdentification(viewModel.ProjectId, viewModel.CharacterId));
 
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(viewModel.ProjectId));
 
@@ -188,7 +185,7 @@ public class CharacterController(
             ParentCharacterGroupIds = [characterGroup.GetId()],
             ContinueCreating = continueCreating,
             CharacterTypeInfo = CharacterTypeInfo.Default(),
-        }.Fill(characterGroup, CurrentUserId, projectInfo));
+        }.Fill(characterGroup, currentUser.UserId, projectInfo));
     }
 
     [HttpPost("~/{ProjectId}/character/create")]
@@ -245,22 +242,13 @@ public class CharacterController(
 
         async Task<ActionResult> ShowFormAgain()
         {
-            CharacterGroup? characterGroup;
-            if (characterGroupId == null)
+            var characterGroup = await projectRepository.GetGroupAsync(characterGroupId ?? projectInfo.GroupTree.RootGroupId);
+            if (characterGroup is null)
             {
-                characterGroup = (await projectRepository.GetProjectAsync(viewModel.ProjectId))
-                    .RootGroup;
-            }
-            else
-            {
-                characterGroup = await projectRepository.GetGroupAsync(characterGroupId);
-                if (characterGroup is null)
-                {
-                    return NotFound();
-                }
+                return NotFound();
             }
 
-            return View(viewModel.Fill(characterGroup, CurrentUserId, projectInfo));
+            return View(viewModel.Fill(characterGroup, currentUser.UserId, projectInfo));
         }
     }
 

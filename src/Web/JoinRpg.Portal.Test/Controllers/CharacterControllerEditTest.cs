@@ -122,8 +122,8 @@ public class CharacterControllerEditTest
     /// <summary>Из всего репозитория персонажей возврат формы использует только загрузку персонажа.</summary>
     private sealed class FakeCharacterRepository(MockedProject mock) : ICharacterRepository
     {
-        public Task<Character> GetCharacterAsync(int projectId, int characterId)
-            => Task.FromResult(mock.Project.Characters.Single(c => c.ProjectId == projectId && c.CharacterId == characterId));
+        public Task<Character> GetCharacterAsync(CharacterIdentification characterId)
+            => Task.FromResult(mock.Project.Characters.Single(c => c.ProjectId == characterId.ProjectId && c.CharacterId == characterId.CharacterId));
 
         public void Dispose() { }
 
@@ -131,7 +131,7 @@ public class CharacterControllerEditTest
 
         public Task<IReadOnlyCollection<Character>> GetCharacters(IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotSupportedException();
 
-        public Task<Character> GetCharacterAsync(CharacterIdentification characterId) => throw new NotSupportedException();
+        public Task<Character> GetCharacterAsync(int projectId, int characterId) => throw new NotSupportedException();
 
         public Task<Character> GetCharacterWithGroups(int projectId, int characterId) => throw new NotSupportedException();
 
