@@ -5,11 +5,11 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Microsoft.AspNetCore.Routing;
+namespace JoinRpg.IdPortal.Components.Account;
 
 internal static class IdentityComponentsEndpointRouteBuilderExtensions
 {
-    // These endpoints are required by the Identity Razor components defined in the /Components/Account/Pages directory of this project.
+    // POST-эндпоинты для страниц аккаунта из Components/Account/Pages: выход и привязка внешнего входа.
     public static IEndpointConventionBuilder MapAdditionalIdentityEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
@@ -32,7 +32,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             [FromServices] SignInManager<JoinIdentityUser> signInManager,
             [FromForm] string provider) =>
         {
-            // Clear the existing external cookie to ensure a clean login process
+            // Сбрасываем оставшуюся внешнюю cookie, чтобы вход начинался с чистого состояния
             await context.SignOutAsync(IdentityConstants.ExternalScheme);
 
             var redirectUrl = UriHelper.BuildRelative(
@@ -43,9 +43,6 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             var properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl, signInManager.UserManager.GetUserId(context.User));
             return TypedResults.Challenge(properties, [provider]);
         });
-
-        var loggerFactory = endpoints.ServiceProvider.GetRequiredService<ILoggerFactory>();
-        var downloadLogger = loggerFactory.CreateLogger("DownloadPersonalData");
 
         return accountGroup;
     }
