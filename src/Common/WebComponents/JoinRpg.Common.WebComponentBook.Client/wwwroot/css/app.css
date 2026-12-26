@@ -1,11 +1,6 @@
 
-html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
-
-a, .btn-link {
-    color: #0366d6;
-}
+/* Шрифт страницы и цвет ссылок здесь не задаются: их даёт Bootstrap (страница «/») или базовый
+   слой пакета (страница «/no-bootstrap», css/join-base.css), а правила вне слоёв перебили бы базу. */
 
 .btn-primary {
     color: #fff;

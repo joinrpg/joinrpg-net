@@ -1,5 +1,8 @@
 .join-avatar {
   border: 1px solid var(--join-avatar-border);
+  /* Квадрат, даже если CSS сайта задаёт img { height: auto } (css/join-base.css, img-reset'ы):
+     иначе неквадратная картинка перебила бы атрибут height пропорциями файла. */
+  aspect-ratio: 1;
   /* Как img в Bootstrap 3: аватар стоит по середине строки текста, а не на базовой линии. */
   vertical-align: middle;
 }

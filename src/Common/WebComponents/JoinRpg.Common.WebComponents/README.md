@@ -60,8 +60,40 @@ dotnet add package JoinRpg.Common.WebComponents
 Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
 `JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
 `JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinDatePicker`, `JoinTimePicker`, `JoinDescription`, `JoinFormRow` и `JoinFormRowFor`, `JoinTooltip`, `JoinTypedSelector` и `JoinEnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
-`JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`, `JoinCheckbox`, `JoinAvatar`.
-Строка формы (`JoinFormRow`, `JoinFormRowFor`) самодостаточна — обёртка вокруг формы не нужна.
+`JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`, `JoinCheckbox`, `JoinAvatar`,
+`JoinEditForm`, `JoinAdminAuthorizeView`, `JoinSiteBanner`, `JoinSupportInfoPanel`, `JoinEmailLink`.
+Строка формы (`JoinFormRow`, `JoinFormRowFor`) самодостаточна — обёртка вокруг формы не нужна, и за
+родителя она не выходит: отступ ±15px контейнера Bootstrap ей не нужен.
+
+### Базовый слой для сайта без Bootstrap
+
+Сайту, который не подключает Bootstrap, пакет даёт опциональный базовый слой — то, что Bootstrap 3
+задавал глобально:
+
+- `css/join-reset.css` — сброс браузерных стилей, [modern-normalize](https://github.com/sindresorhus/modern-normalize)
+  3.0.1 без изменений (MIT): `box-sizing: border-box` для всех элементов, `body` без отступа, единый
+  шрифт полей ввода. Отступы заголовков, абзацев и списков не обнуляет.
+- `css/join-base.css` — метрики страницы как в Bootstrap 3.4.0: `body` 14px / 1.42857 цветом #333 на
+  белом, ссылки без подчёркивания (подчёркивание при наведении), размеры и отступы `h1`–`h6`, отступы
+  `p`, `ul`, `ol`, `hr`, жирный `label`, `code`, таблица без зазоров между ячейками, картинки не шире
+  родителя, видимая рамка `:focus-visible`, без анимаций при `prefers-reduced-motion`. Шрифт —
+  переменная `--join-font-family` (Roboto, дальше стек Bootstrap); сам Roboto подключает
+  `css/roboto.css`. Цвета ссылок и разделителя берутся из палитры `join-components.css`.
+
+Подключать в таком порядке, до стилей сайта:
+
+```html
+<link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-reset.css" />
+<link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-base.css" />
+<link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/roboto.css" />
+<link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
+<!-- scoped-бандл сайта и его CSS -->
+```
+
+Оба файла лежат в каскадных слоях `@layer reset, base`, поэтому любой CSS вне слоёв — пакета,
+scoped CSS компонентов, CSS сайта — перебивает их независимо от специфичности и порядка подключения.
+Классов и контейнера страницы в базе нет — их задаёт сайт. Сайту с Bootstrap база не нужна: он
+даёт то же самое сам Bootstrap.
 
 ## Статический SSR
 

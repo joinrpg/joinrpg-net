@@ -224,6 +224,10 @@
   --join-link-color: var(--join-variation-primary-text);
   --join-link-hover-color: #23527c;
 
+  /* Код в строке — code в Bootstrap 3.4.0 (используется базовым слоем css/join-base.css). */
+  --join-code-color: #c7254e;
+  --join-code-bg: #f9f2f4;
+
   /* Светлая рамка-разделитель (ячейки переключателя страниц, таблицы) и фон наведения на
      нейтральном фоне — .pagination и .table в Bootstrap 3.4.0. */
   --join-border-subtle: #ddd;

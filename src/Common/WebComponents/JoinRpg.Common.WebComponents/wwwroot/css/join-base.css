@@ -1,0 +1,75 @@
+/*
+ * Базовый слой страницы для сайта без Bootstrap: то, что Bootstrap 3.4.0 задаёт глобально
+ * (scaffolding.less, type.less, code.less, tables.less), — метрики 1:1, шрифт Roboto.
+ * Подключается после css/join-reset.css; цвета ссылок и разделителя берутся из палитры
+ * (css/variations.css, входит в join-components.css). Только голые элементы: классов
+ * и контейнера страницы здесь нет — это зона сайта. Опционален, при Bootstrap не нужен.
+ *
+ * Каскадные слои: всё вне слоёв (CSS пакета, scoped CSS, CSS сайта) побеждает базу
+ * независимо от специфичности и порядка подключения.
+ */
+@layer reset, base;
+
+@layer base {
+    :root {
+        color-scheme: light;
+        /* Шрифт: Roboto (подключается отдельно — css/roboto.css), дальше стек Bootstrap 3. */
+        --join-font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        /* Текст и фон страницы — body в Bootstrap 3.4.0 (#333 на #fff). */
+        --join-body-color: var(--join-variation-default-color);
+        --join-body-bg: var(--join-surface-bg);
+        /* Рамка фокуса с клавиатуры: цвет ссылки, контраст с белым фоном выше 3:1. */
+        --join-focus-outline: 2px solid var(--join-link-color);
+    }
+
+    /* html остаётся с браузерными 16px: компоненты пакета задают размеры в px и em, rem не используют. */
+    body {
+        font-family: var(--join-font-family);
+        font-size: 14px;
+        line-height: 1.42857143;
+        color: var(--join-body-color);
+        background-color: var(--join-body-bg);
+    }
+
+    a { color: var(--join-link-color); text-decoration: none; }
+    a:hover, a:focus { color: var(--join-link-hover-color); text-decoration: underline; }
+
+    /* Заголовки — h1–h6 в Bootstrap 3.4.0. */
+    h1, h2, h3, h4, h5, h6 { font-family: inherit; font-weight: 500; line-height: 1.1; color: inherit; }
+    h1, h2, h3 { margin: 20px 0 10px; }
+    h4, h5, h6 { margin: 10px 0; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 30px; }
+    h3 { font-size: 24px; }
+    h4 { font-size: 18px; }
+    h5 { font-size: 14px; }
+    h6 { font-size: 12px; }
+
+    p { margin: 0 0 10px; }
+    ul, ol { margin-top: 0; margin-bottom: 10px; }
+    hr { margin: 20px 0; border: 0; border-top: 1px solid var(--join-divider); }
+    label { display: inline-block; max-width: 100%; margin-bottom: 5px; font-weight: 700; }
+    code { padding: 2px 4px; font-size: 90%; color: var(--join-code-color); background-color: var(--join-code-bg); border-radius: 4px; }
+
+    /* Таблица — table, th, td в Bootstrap 3.4.0. */
+    table { border-collapse: collapse; border-spacing: 0; }
+    td, th { padding: 0; }
+    th { text-align: left; }
+
+    /* Картинка не шире родителя и сжимается с сохранением пропорций; по середине строки,
+       как img в Bootstrap 3.4.0. height: auto перебивает атрибут height — JoinAvatar
+       держит квадрат через aspect-ratio. */
+    img, svg { max-width: 100%; }
+    img { height: auto; vertical-align: middle; }
+
+    :focus-visible { outline: var(--join-focus-outline); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
