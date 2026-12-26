@@ -33,6 +33,7 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("search_characters", "projectId", "integer")]
     [InlineData("search_characters", "query", "string")]
     [InlineData("get_project_overview", "projectId", "integer")]
+    [InlineData("get_masters", "projectId", "integer")]
     [InlineData("search_claims", "projectId", "integer")]
     [InlineData("get_claims", "projectId", "integer")]
     [InlineData("get_claims", "claimIds", "array")]

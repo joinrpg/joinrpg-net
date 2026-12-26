@@ -303,6 +303,18 @@ public class McpPersonalDataTests
             $"Состав ответа {methodName} изменился: проверь, что это не персональные данные автора, см. #6664");
     }
 
+    /// <summary>Контактов мастера в ответе нет (#6668).</summary>
+    [Fact]
+    public void GetMasters_ReturnsOnlyAllowedFields()
+    {
+        var method = typeof(ProjectMcpTools).GetMethod(nameof(ProjectMcpTools.GetMasters)).ShouldNotBeNull();
+
+        Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
+            ["userId", "displayName", "role", "description", "permissions"],
+            ignoreOrder: true,
+            "Состав ответа get_masters изменился: проверь, что это не контакты мастера, см. #6668");
+    }
+
     /// <summary>
     /// Эти инструменты отдают контракты x-game-api напрямую, поэтому их состав тоже закреплён.
     /// </summary>
