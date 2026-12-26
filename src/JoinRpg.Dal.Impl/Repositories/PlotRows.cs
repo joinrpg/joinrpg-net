@@ -119,3 +119,38 @@ internal sealed class PlotFolderRow
             [.. Tags.Order()],
             [.. Elements.OrderByStoredOrder(ElementsOrdering).Select(e => e.ToDto())]);
 }
+
+/// <summary>
+/// Строка выборки по папке сюжета для списков: поля для <see cref="PlotFolderListItemDto"/>
+/// с количествами вводных вместо самих вводных.
+/// </summary>
+internal sealed class PlotFolderListRow : IOrderableEntity
+{
+    public int ProjectId { get; set; }
+    public int PlotFolderId { get; set; }
+    public string MasterTitle { get; set; } = "";
+    public string? TodoField { get; set; }
+    public bool IsActive { get; set; }
+
+    public IEnumerable<string> Tags { get; set; } = [];
+
+    public int ActiveElementsCount { get; set; }
+    public int PublishedElementsCount { get; set; }
+    public bool HasIncompleteElements { get; set; }
+
+    /// <summary>Порядок папок проекта: приезжает с каждой строкой, чтобы не делать второй запрос.</summary>
+    public string? FoldersOrdering { get; set; }
+
+    int IOrderableEntity.Id => PlotFolderId;
+
+    public PlotFolderListItemDto ToDto()
+        => new(
+            new PlotFolderIdentification(ProjectId, PlotFolderId),
+            MasterTitle,
+            TodoField ?? "",
+            IsActive,
+            [.. Tags.Order()],
+            ActiveElementsCount,
+            PublishedElementsCount,
+            HasIncompleteElements);
+}

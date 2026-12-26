@@ -83,8 +83,12 @@ public class PlotElementListItemViewModel : IProjectIdAware
     {
         var accessArguments = AccessArgumentsFactory.CreatePlot(projectInfo, currentUserAccessor);
 
-        return [.. folder.Elements.Select(e => new PlotElementListItemViewModel(
-            e, accessArguments, linkRenderer, projectInfo: projectInfo))];
+        // Модель уходит в параметры WebAssembly-острова, то есть в исходник страницы, поэтому скрывать
+        // вводные при отрисовке мало. Правило — то же, что в PlotElementPanelViewModel.Visible.
+        return [.. folder.Elements
+            .Where(e => accessArguments.HasMasterAccess || e.GetStatus() == PlotStatus.Completed)
+            .Select(e => new PlotElementListItemViewModel(
+                e, accessArguments, linkRenderer, projectInfo: projectInfo))];
     }
 
     public PlotElementListItemViewModel(
@@ -101,9 +105,10 @@ public class PlotElementListItemViewModel : IProjectIdAware
 
         PlotElementId = element.Id.PlotElementId;
         PlotElementIdentification = element.Id;
-        Target = element.Target;
+        // Цели вводной «только для мастеров» панель не рисует — не-мастеру их и не отдаём.
+        Target = element.IsMasterOnly && !accessArguments.HasMasterAccess ? new TargetsInfo([], []) : element.Target;
         Content = currentVersionText.Content.ToHtmlString(renderer);
-        TodoField = currentVersionText.TodoField;
+        TodoField = accessArguments.HasMasterAccess ? currentVersionText.TodoField : "";
         ProjectId = element.Id.ProjectId.Value;
         PlotFolderId = element.Id.PlotFolderId.PlotFolderId;
         Status = element.GetStatus();
@@ -120,7 +125,7 @@ public class PlotElementListItemViewModel : IProjectIdAware
         HasEditAccess = accessArguments.HasEditAccess;
 
         ModifiedDateTime = currentVersionText.ModifiedAt;
-        Author = currentVersionText.Author is null ? null : new UserLinkViewModel(currentVersionText.Author);
+        Author = currentVersionText.Author is null || !accessArguments.HasMasterAccess ? null : new UserLinkViewModel(currentVersionText.Author);
         PrevModifiedDateTime = element.PrevVersionModifiedAt;
         NextModifiedDateTime = element.NextVersionModifiedAt;
 

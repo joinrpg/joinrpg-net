@@ -1,0 +1,385 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using HtmlAgilityPack;
+using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.Dal.Impl;
+using JoinRpg.Data.Interfaces;
+using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Plots;
+using JoinRpg.IntegrationTest.TestInfrastructure;
+using JoinRpg.Services.Interfaces;
+using JoinRpg.Services.Interfaces.Characters;
+using JoinRpg.Services.Interfaces.Projects;
+
+namespace JoinRpg.IntegrationTest.Scenarios;
+
+/// <summary>
+/// Списки сюжетов: порядок, счётчики, отбор по тегу и группе — и что не-мастер при опубликованных
+/// сюжетах не получает мастерских данных даже в исходнике страницы.
+/// </summary>
+/// <remarks>
+/// Счётчики и отбор считает SQL, поэтому проверяется настоящая база, а не юнит-тест.
+/// </remarks>
+public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<JoinApplicationFactory>
+{
+    [Fact]
+    public async Task Repository_ReturnsFoldersInStoredOrderWithCounts()
+    {
+        var seed = await GetSeedAsync();
+
+        var folders = await QueryAsync(repository => repository.GetPlots(seed.ProjectId));
+
+        // Second переставлен в начало, Late создан уже после перестановки и потому последний.
+        folders.Select(f => f.MasterTitle).ShouldBe([seed.Second, seed.First, seed.Hidden, seed.Deleted, seed.Late]);
+
+        var second = folders[0];
+        second.TodoField.ShouldBe(seed.SecondTodo);
+        second.Tags.ShouldBe([seed.ExtraTag, seed.Tag]);
+        second.ActiveElementsCount.ShouldBe(2);
+        second.PublishedElementsCount.ShouldBe(1);
+        second.HasIncompleteElements.ShouldBeTrue();
+        second.InWork.ShouldBeTrue();
+
+        var first = folders[1];
+        first.ActiveElementsCount.ShouldBe(1);
+        first.PublishedElementsCount.ShouldBe(1);
+        first.HasIncompleteElements.ShouldBeFalse();
+        first.Completed.ShouldBeTrue();
+
+        var deleted = folders[3];
+        deleted.IsActive.ShouldBeFalse();
+        deleted.ActiveElementsCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Repository_FiltersByTagAndTargets()
+    {
+        var seed = await GetSeedAsync();
+
+        (await QueryAsync(repository => repository.GetPlotsByTag(seed.ProjectId, seed.Tag)))
+            .Select(f => f.MasterTitle).ShouldBe([seed.Second, seed.First, seed.Hidden]);
+
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [seed.CharacterId], [seed.GroupId])))
+            .Select(f => f.MasterTitle).ShouldBe([seed.Second, seed.First]);
+
+        // Пустой набор персонажей или групп не должен ни ронять запрос, ни отбирать всё подряд.
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [], [seed.GroupId])))
+            .Select(f => f.MasterTitle).ShouldBe([seed.First]);
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [seed.CharacterId], [])))
+            .Select(f => f.MasterTitle).ShouldBe([seed.Second]);
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [], [])))
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Repository_HeadersIncludeDeletedFolders()
+    {
+        var seed = await GetSeedAsync();
+
+        (await QueryAsync(repository => repository.GetPlotFolderHeaders(seed.ProjectId)))
+            .Select(f => f.MasterTitle)
+            .ShouldBe([seed.First, seed.Second, seed.Hidden, seed.Deleted, seed.Late], ignoreOrder: true);
+    }
+
+    /// <summary>Страницы со списком сюжетов.</summary>
+    public enum ListPage
+    {
+        Index,
+        InWork,
+        Ready,
+        ByTag,
+        ForGroup,
+    }
+
+    [Theory]
+    [InlineData(ListPage.Index)]
+    [InlineData(ListPage.InWork)]
+    [InlineData(ListPage.Ready)]
+    [InlineData(ListPage.ByTag)]
+    [InlineData(ListPage.ForGroup)]
+    public async Task Master_SeesFoldersWithActiveCounts(ListPage page)
+    {
+        var seed = await GetSeedAsync();
+
+        var (rows, source) = await OpenListAsync(seed.MasterClient, seed, page);
+
+        (string, string)[] expected = page switch
+        {
+            // Удалённые сюжеты панель показывает после живых.
+            ListPage.Index => [(seed.Second, "2 вводные"), (seed.First, "1 вводная"), (seed.Hidden, "1 вводная"), (seed.Late, "1 вводная"), (seed.Deleted, "0 вводных")],
+            ListPage.InWork => [(seed.Second, "2 вводные"), (seed.Hidden, "1 вводная")],
+            ListPage.Ready => [(seed.First, "1 вводная"), (seed.Late, "1 вводная")],
+            ListPage.ByTag => [(seed.Second, "2 вводные"), (seed.First, "1 вводная"), (seed.Hidden, "1 вводная")],
+            ListPage.ForGroup => [(seed.Second, "2 вводные"), (seed.First, "1 вводная")],
+            _ => throw new ArgumentOutOfRangeException(nameof(page)),
+        };
+        rows.ShouldBe(expected);
+
+        if (page != ListPage.Ready)
+        {
+            // Заодно доказывает, что проверка на отсутствие TODO у не-мастера смотрит туда, куда надо.
+            source.ShouldContain(seed.SecondTodo);
+        }
+    }
+
+    [Theory]
+    [InlineData(ListPage.Index)]
+    [InlineData(ListPage.InWork)]
+    [InlineData(ListPage.Ready)]
+    [InlineData(ListPage.ByTag)]
+    [InlineData(ListPage.ForGroup)]
+    public async Task NonMaster_SeesPublishedOnly_AndNoMasterDataInSource(ListPage page)
+    {
+        var seed = await GetSeedAsync();
+
+        var (rows, source) = await OpenListAsync(factory.CreateClient(), seed, page);
+
+        (string, string)[] expected = page switch
+        {
+            ListPage.Index => [(seed.Second, "1 вводная"), (seed.First, "1 вводная"), (seed.Late, "1 вводная")],
+            ListPage.InWork => [(seed.Second, "1 вводная")],
+            ListPage.Ready => [(seed.First, "1 вводная"), (seed.Late, "1 вводная")],
+            ListPage.ByTag or ListPage.ForGroup => [(seed.Second, "1 вводная"), (seed.First, "1 вводная")],
+            _ => throw new ArgumentOutOfRangeException(nameof(page)),
+        };
+        rows.ShouldBe(expected);
+
+        source.ShouldNotContain(seed.SecondTodo);
+        source.ShouldNotContain(seed.HiddenTodo);
+        source.ShouldNotContain(seed.Hidden);
+        source.ShouldNotContain(seed.Deleted);
+    }
+
+    /// <summary>Страница сюжета отдаёт черновики вводных только мастеру, даже в исходнике.</summary>
+    [Fact]
+    public async Task PlotPage_DraftsOnlyForMaster()
+    {
+        var seed = await GetSeedAsync();
+        var url = $"{seed.ProjectId.Value}/plots/Edit?plotFolderId={seed.SecondId!.PlotFolderId}";
+
+        var masterSource = await OpenAsync(seed.MasterClient);
+        masterSource.ShouldContain(seed.Draft);
+        masterSource.ShouldContain(seed.DraftTodo);
+
+        var strangerSource = await OpenAsync(factory.CreateClient());
+        strangerSource.ShouldContain(seed.Second);
+        strangerSource.ShouldNotContain(seed.Draft);
+        strangerSource.ShouldNotContain(seed.DraftTodo);
+
+        async Task<string> OpenAsync(HttpClient client)
+        {
+            var response = await client.GetAsync(url);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            return await response.Content.ReadAsStringAsync() + DecodeIslandParameters(await response.AsHtmlDocument());
+        }
+    }
+
+    /// <summary>
+    /// Открывает список и возвращает его строки (название и число вводных) и весь исходник страницы
+    /// вместе с раскодированными параметрами островов.
+    /// </summary>
+    private static async Task<(IReadOnlyList<(string Title, string Count)> Rows, string Source)> OpenListAsync(
+        HttpClient client, Seed seed, ListPage page)
+    {
+        var projectId = seed.ProjectId.Value;
+        var url = page switch
+        {
+            ListPage.Index => $"{projectId}/plots",
+            ListPage.InWork => $"{projectId}/plots/InWork",
+            ListPage.Ready => $"{projectId}/plots/Ready",
+            ListPage.ByTag => $"{projectId}/plots/ByTag?tagName={seed.Tag}",
+            ListPage.ForGroup => $"{projectId}/roles/{seed.GroupId.CharacterGroupId}/plots",
+            _ => throw new ArgumentOutOfRangeException(nameof(page)),
+        };
+
+        var response = await client.GetAsync(url);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, $"Страница {url} не открылась");
+
+        var html = await response.Content.ReadAsStringAsync();
+        var document = await response.AsHtmlDocument();
+
+        var rows = (document.DocumentNode.SelectNodes("//th[contains(., 'Название сюжета')]/ancestor::table[1]/tbody/tr")
+                ?? throw new InvalidOperationException($"На странице {url} нет списка сюжетов"))
+            .Select(row => row.SelectNodes("td"))
+            .Select(cells => (
+                Title: WebUtility.HtmlDecode(cells[0].SelectSingleNode(".//a").InnerText).Trim(),
+                // Последняя колонка — кнопки, количество вводных перед ней.
+                Count: WebUtility.HtmlDecode(cells[^2].InnerText).Trim()))
+            .ToList();
+
+        return (rows, html + DecodeIslandParameters(document));
+    }
+
+    /// <summary>
+    /// Параметры WebAssembly-островов: в разметке они лежат в base64, поэтому поиск по сырому HTML
+    /// утечку через них не увидит.
+    /// </summary>
+    private static string DecodeIslandParameters(HtmlDocument document)
+    {
+        const string prefix = "<!--Blazor:";
+        const string suffix = "-->";
+
+        var parameters = (document.DocumentNode.SelectNodes("//comment()") ?? Enumerable.Empty<HtmlNode>())
+            .Select(comment => comment.OuterHtml)
+            .Where(comment => comment.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(comment => JsonDocument.Parse(comment[prefix.Length..^suffix.Length]).RootElement)
+            .Where(marker => marker.TryGetProperty("parameterValues", out _))
+            .Select(marker => Encoding.UTF8.GetString(Convert.FromBase64String(marker.GetProperty("parameterValues").GetString()!)))
+            .ToList();
+
+        parameters.ShouldNotBeEmpty("На странице нет островов с параметрами — проверка исходника ничего не проверяет");
+        return string.Join('\n', parameters);
+    }
+
+    /// <summary>Выполняет запрос к репозиторию и проверяет, что обошлось без ленивых загрузок.</summary>
+    private async Task<IReadOnlyList<T>> QueryAsync<T>(Func<IPlotRepository, Task<IReadOnlyList<T>>> query)
+    {
+        using var scope = factory.Services.CreateScope();
+        using var counter = LazyLoadCounter.BeginScope();
+        var result = await query(scope.ServiceProvider.GetRequiredService<IPlotRepository>());
+        counter.Count.ShouldBe(0);
+        return result;
+    }
+
+    // Названия — латиницей: в JSON параметров острова кириллица экранируется, и поиск подстроки
+    // по нему молча ничего бы не нашёл.
+    private sealed record Seed(ProjectIdentification ProjectId, HttpClient MasterClient, string Suffix)
+    {
+        public required CharacterIdentification CharacterId { get; init; }
+        public required CharacterGroupIdentification GroupId { get; init; }
+
+        public PlotFolderIdentification? SecondId { get; init; }
+
+        public string Draft => $"DraftText{Suffix}";
+        public string DraftTodo => $"DraftTodo{Suffix}";
+        public string First => $"First{Suffix}";
+        public string Second => $"Second{Suffix}";
+        public string SecondTodo => $"SecondTodo{Suffix}";
+        public string Hidden => $"Hidden{Suffix}";
+        public string HiddenTodo => $"TodoOfUnpublished{Suffix}";
+        public string Deleted => $"Deleted{Suffix}";
+        public string Late => $"Late{Suffix}";
+        public string Tag => $"tag{Suffix}";
+        public string ExtraTag => $"extra{Suffix}";
+    }
+
+    // Тесты только читают, а xUnit создаёт экземпляр класса на каждый кейс — сид общий на класс.
+    private static Task<Seed>? seedTask;
+    private static readonly SemaphoreSlim SeedLock = new(1, 1);
+
+    private async Task<Seed> GetSeedAsync()
+    {
+        await SeedLock.WaitAsync();
+        try
+        {
+            seedTask ??= SeedAsync();
+        }
+        finally
+        {
+            _ = SeedLock.Release();
+        }
+
+        return await seedTask;
+    }
+
+    private async Task<Seed> SeedAsync()
+    {
+        const string password = "Password123!";
+
+        UserIdentification masterId;
+        string email;
+        ProjectIdentification projectId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            (masterId, email) = await TestUserProjectHelpers.CreateTestUserWithEmailAsync(scope.ServiceProvider, password: password);
+            projectId = await TestUserProjectHelpers.CreateProjectAsync(scope.ServiceProvider, masterId, "Проект со списком сюжетов");
+        }
+
+        var masterClient = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email, password);
+
+        var (seed, second) = await factory.Services.RunAsAsync(masterId, sp => SeedPlotsAsync(sp, projectId, masterClient));
+
+        // Каждый шаг — в своём скоупе, как отдельный запрос: перестановка идёт по навигациям папки,
+        // а у только что созданной в том же контексте сущности они не догружаются.
+        _ = await factory.Services.RunAsAsync(
+            masterId,
+            sp => sp.GetRequiredService<IPlotService>().ReorderPlots(second, afterPlotFolderId: null));
+
+        await factory.Services.RunAsAsync(
+            masterId,
+            async sp =>
+            {
+                var plotService = sp.GetRequiredService<IPlotService>();
+                var late = await plotService.CreatePlotFolder(projectId, seed.Late, todo: "");
+                _ = await AddElement(plotService, late, publish: true);
+            });
+
+        // Опубликовать сюжеты можно только у закрытого проекта.
+        await factory.Services.RunAsAsync(
+            masterId,
+            sp => sp.GetRequiredService<IProjectService>().CloseProject(projectId, publishPlot: true));
+
+        return seed;
+    }
+
+    private static async Task<(Seed Seed, PlotFolderIdentification Second)> SeedPlotsAsync(IServiceProvider sp, ProjectIdentification projectId, HttpClient masterClient)
+    {
+        var plotService = sp.GetRequiredService<IPlotService>();
+        var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(projectId);
+
+        var groupId = await sp.GetRequiredService<ICharacterGroupService>().AddCharacterGroup(
+            projectId, "Группа", isPublic: true, parentCharacterGroupIds: [projectInfo.GroupTree.RootGroupId], description: "");
+        var characterId = await sp.GetRequiredService<ICharacterService>().AddCharacter(
+            new AddCharacterRequest(
+                projectId,
+                ParentCharacterGroupIds: [groupId],
+                new CharacterTypeInfo(CharacterType.Player, IsHot: false, SlotLimit: null, SlotName: null, CharacterVisibility.Public),
+                FieldValues: new FieldLayerContainer(
+                    projectInfo,
+                    new Dictionary<int, string?> { [projectInfo.CharacterNameField!.Id.ProjectFieldId] = "Персонаж" })));
+
+        var seed = new Seed(projectId, masterClient, Guid.NewGuid().ToString("N")[..8])
+        {
+            CharacterId = characterId,
+            GroupId = groupId,
+        };
+
+        var first = await plotService.CreatePlotFolder(projectId, $"{seed.First} #{seed.Tag}", todo: "");
+        _ = await AddElement(plotService, first, publish: true, groups: [groupId]);
+        // Удалённый недоделанный черновик не мешает сюжету считаться готовым.
+        await plotService.DeleteElement(await AddElement(plotService, first, publish: false));
+
+        var second = await plotService.CreatePlotFolder(projectId, $"{seed.Second} #{seed.Tag} #{seed.ExtraTag}", seed.SecondTodo);
+        _ = await AddElement(plotService, second, publish: true, characters: [characterId]);
+        _ = await plotService.CreatePlotElement(
+            second, seed.Draft, seed.DraftTodo, targetGroups: [], targetChars: [], PlotElementType.RegularPlot, isMasterOnly: false);
+        await plotService.DeleteElement(await AddElement(plotService, second, publish: true));
+
+        var hidden = await plotService.CreatePlotFolder(projectId, $"{seed.Hidden} #{seed.Tag}", seed.HiddenTodo);
+        _ = await AddElement(plotService, hidden, publish: false);
+
+        var deleted = await plotService.CreatePlotFolder(projectId, seed.Deleted, todo: "");
+        _ = await AddElement(plotService, deleted, publish: true);
+        await plotService.DeleteFolder(projectId.Value, deleted.PlotFolderId);
+
+        return (seed with { SecondId = second }, second);
+    }
+
+    private static async Task<PlotElementIdentification> AddElement(
+        IPlotService plotService,
+        PlotFolderIdentification folderId,
+        bool publish,
+        IReadOnlyCollection<CharacterGroupIdentification>? groups = null,
+        IReadOnlyCollection<CharacterIdentification>? characters = null)
+    {
+        var version = await plotService.CreatePlotElement(
+            folderId, "Текст вводной", todoField: "", groups ?? [], characters ?? [], PlotElementType.RegularPlot, isMasterOnly: false);
+        if (publish)
+        {
+            await plotService.PublishElementVersion(version, sendNotification: false, commentText: null);
+        }
+        return version.PlotElementId;
+    }
+}

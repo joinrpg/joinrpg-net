@@ -32,11 +32,6 @@ public class PlotFolder : IProjectEntity, IDeletableSubEntity
     /// </summary>
     public string? ElementsOrdering { get; set; }
 
-    public bool Completed
-      =>
-        IsActive && string.IsNullOrWhiteSpace(TodoField) && Elements.All(e => e.IsCompleted || !e.IsActive) &&
-        Elements.Any(e => e.IsActive);
-    public bool InWork => IsActive && !Completed;
     public bool CanBePermanentlyDeleted => !Elements.Any();
 
     public virtual ICollection<ProjectItemTag> PlotTags { get; set; } = new HashSet<ProjectItemTag>();

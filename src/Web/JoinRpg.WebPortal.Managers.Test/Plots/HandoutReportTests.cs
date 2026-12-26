@@ -68,13 +68,13 @@ public class HandoutReportTests
 
         public void Dispose() { }
 
-        public Task<IReadOnlyList<PlotFolder>> GetPlots(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId) => throw new NotSupportedException();
+        public Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId) => throw new NotSupportedException();
         public Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId) => throw new NotSupportedException();
         public Task<PlotElementDetailsDto?> GetPlotElementDetails(PlotElementIdentification elementId, int? version = null) => throw new NotSupportedException();
         public Task<IReadOnlyCollection<PlotElement>> GetDirectPlotsForCharacter(CharacterIdentification characterId) => throw new NotSupportedException();
         public Task<IReadOnlyList<PlotFolderDetailsDto>> GetActivePlotFolders(ProjectIdentification projectId) => throw new NotSupportedException();
-        [Obsolete]
-        public Task<List<PlotFolder>> GetPlotsForTargets(int projectId, List<int> characterIds, List<int> characterGroupIds) => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<PlotFolder>> GetPlotsByTag(int projectid, string tagname) => throw new NotSupportedException();
+        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds, IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds) => throw new NotSupportedException();
+        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName) => throw new NotSupportedException();
     }
 }

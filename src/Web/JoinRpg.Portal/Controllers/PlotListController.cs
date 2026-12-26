@@ -1,5 +1,5 @@
 using JoinRpg.Data.Interfaces;
-using JoinRpg.DataModel;
+using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.Interfaces;
 using JoinRpg.Portal.Controllers.Common;
 using JoinRpg.Portal.Infrastructure.Authorization;
@@ -37,7 +37,7 @@ public class PlotListController(
     [HttpGet]
     public async Task<ActionResult> ByTag(int projectid, string tagname)
     {
-        var allFolders = await plotRepository.GetPlotsByTag(projectid, tagname);
+        var allFolders = await plotRepository.GetPlotsByTag(new(projectid), tagname);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectid));
         return View("Index", PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(allFolders, currentUser, projectInfo, "Сюжеты по тегу «" + tagname + "»"));
     }
@@ -62,7 +62,7 @@ public class PlotListController(
         //TODO slow 
         var characters = await projectRepository.GetCharacterByGroups(characterGroupIds);
 
-        var folders = await plotRepository.GetPlotsForTargets(projectId, [.. characters.Select(x => x.CharacterId)], [.. characterGroupIds.Select(x => x.Id)]);
+        var folders = await plotRepository.GetPlotsForTargets(projectId, [.. characters.Select(x => x.GetId())], characterGroupIds);
 
         var charGroupFullInfo = await charGroupRepository.GetCharacterGroupFullInfo(characterGroupId2);
         if (charGroupFullInfo is null)
@@ -104,7 +104,7 @@ public class PlotListController(
             new PlotFolderFullListViewModel(folders, linkRenderer, currentUser, projectInfo, true));
     }
 
-    private async Task<ActionResult> PlotList(ProjectIdentification projectId, Func<PlotFolder, bool> predicate)
+    private async Task<ActionResult> PlotList(ProjectIdentification projectId, Func<PlotFolderListItemDto, bool> predicate)
     {
         var allFolders = await plotRepository.GetPlots(projectId);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
