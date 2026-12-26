@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace JoinRpg.Common.EntityFrameworkCore;
 
+/// <summary>
+/// Конвертация id-типов, реализующих <see cref="IEntityId{TSelf, TValue}"/>, в EF Core.
+/// </summary>
 public static class EntityIdConversionExtensions
 {
     /// <summary>
