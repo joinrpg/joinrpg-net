@@ -1,7 +1,8 @@
 // Подсказки компонента JoinTooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
 // JoinTypedSelector.razor по клику мимо и по Esc, поиск в статических JoinTypedSelector, открытие и закрытие
-// окон JoinDialog.razor без интерактивности, крестик JoinSiteBanner.razor.
+// окон JoinDialog.razor без интерактивности, крестик JoinSiteBanner.razor, клик по JoinButton.razor, уехавшей
+// из-под курсора.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
 // лежать в её wwwroot. Blazor импортирует такой модуль сам — и в Blazor Web App (Portal, IdPortal),
@@ -629,3 +630,33 @@ document.addEventListener('submit', async event => {
         form.querySelector('button')?.focus(); // Скрытая кнопка потеряла фокус
     }
 });
+
+// JoinButton.razor. Нажатие на кнопку уводит фокус из поля, поле проверяется, и сообщение об ошибке над кнопкой
+// исчезает или появляется — кнопка уезжает из-под курсора между нажатием и отпусканием. Клик тогда достаётся
+// общему предку, и форма молча не отправляется. Отдаём такой клик нажатой кнопке. Если сдвинули сам указатель,
+// это отмена нажатия, как у любой кнопки, — не вмешиваемся.
+const PRESS_MOVE_TOLERANCE = 4;
+let press = null;
+
+document.addEventListener('pointerdown', event => {
+    const button = event.button === 0 && event.target instanceof Element ? event.target.closest('.join-button') : null;
+    press = button && { button, x: event.clientX, y: event.clientY, rect: button.getBoundingClientRect() };
+}, true);
+document.addEventListener('click', event => {
+    const { button, x, y, rect } = press ?? {};
+    press = null;
+    // detail = 0 — клик с клавиатуры или из скрипта, с модификаторами — открытие ссылки в новой вкладке.
+    if (!button?.isConnected || event.detail === 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey
+        || !(event.target instanceof Element) || button.contains(event.target) || !event.target.contains(button)
+        || Math.hypot(event.clientX - x, event.clientY - y) > PRESS_MOVE_TOLERANCE) {
+        return;
+    }
+    const { left, top } = button.getBoundingClientRect();
+    if (left === rect.left && top === rect.top) {
+        return; // Кнопка на месте — с её края увели указатель.
+    }
+    // Исходный клик дальше не пускаем: он закрыл бы меню, которое сейчас откроется, и дошёл бы до обработчиков предка.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    button.click();
+}, true);

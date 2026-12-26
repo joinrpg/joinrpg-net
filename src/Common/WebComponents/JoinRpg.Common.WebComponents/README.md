@@ -42,7 +42,8 @@ dotnet add package JoinRpg.Common.WebComponents
 
 3. Скрипт (подсказки `JoinTooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
    `JoinTypedDropdownButton`, `JoinTypedSelector` и `JoinEnumTypedSelector`, раскрытие `JoinCollapsePanel`, открытие и
-   закрытие окон `JoinDialog` без интерактивности, крестик `JoinSiteBanner` без перезагрузки). Blazor загружает его
+   закрытие окон `JoinDialog` без интерактивности, крестик `JoinSiteBanner` без перезагрузки,
+   клик по `JoinButton`, сдвинувшейся из-под курсора). Blazor загружает его
    сам при старте интерактивного рантайма; на
    странице из одних статических компонентов добавьте тег. Адрес — тот же, что у Blazor: с
    MapStaticAssets `~/` в `.cshtml` и `@Assets[...]` в `App.razor`, иначе на странице с островом
