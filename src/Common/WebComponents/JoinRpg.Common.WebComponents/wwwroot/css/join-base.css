@@ -1,6 +1,7 @@
 /*
  * Базовый слой страницы для сайта без Bootstrap: то, что Bootstrap 3.4.0 задаёт глобально
- * (scaffolding.less, type.less, code.less, tables.less), — метрики 1:1, шрифт Roboto.
+ * (normalize.less, scaffolding.less, type.less, code.less, tables.less, forms.less) и чего нет
+ * в modern-normalize, — метрики 1:1, шрифт Roboto.
  * Подключается после css/join-reset.css; цвета ссылок и разделителя берутся из палитры
  * (css/variations.css, входит в join-components.css). Только голые элементы: классов
  * и контейнера страницы здесь нет — это зона сайта. Опционален, при Bootstrap не нужен.
@@ -45,11 +46,36 @@
     h5 { font-size: 14px; }
     h6 { font-size: 12px; }
 
+    /* Жирный и мелкий текст — b, strong и small в Bootstrap 3.4.0 (normalize.less, type.less);
+       modern-normalize даёт bolder (под жирным родителем — 900) и 80%. */
+    b, strong { font-weight: 700; }
+    small { font-size: 85%; }
+
     p { margin: 0 0 10px; }
     ul, ol { margin-top: 0; margin-bottom: 10px; }
     hr { margin: 20px 0; border: 0; border-top: 1px solid var(--join-divider); }
     label { display: inline-block; max-width: 100%; margin-bottom: 5px; font-weight: 700; }
+    /* Моноширинный стек — @font-family-monospace в Bootstrap 3.4.0 (code.less), у modern-normalize свой. */
+    code, kbd, pre, samp { font-family: Menlo, Monaco, Consolas, "Courier New", monospace; }
     code { padding: 2px 4px; font-size: 90%; color: var(--join-code-color); background-color: var(--join-code-bg); border-radius: 4px; }
+
+    /* Поля и кнопки наследуют шрифт, высоту строки и цвет текста — как в Bootstrap 3.4.0
+       (normalize.less: color и font: inherit; scaffolding.less: line-height: inherit).
+       modern-normalize наследует только гарнитуру, а размер, начертание, цвет и
+       line-height: 1.15 у него свои. Размеры полей пакета (css/join-input.css) лежат вне слоёв
+       и перебивают это правило. */
+    button, input, select, textarea { color: inherit; font: inherit; line-height: inherit; }
+    /* Галочка и радиокнопка — line-height: normal, как в forms.less Bootstrap 3.4.0. */
+    input[type="radio"], input[type="checkbox"] { line-height: normal; }
+    /* Неактивная кнопка остаётся браузерно-серой (в Bootstrap 3 она цвета текста из-за
+       color: inherit): revert-layer откатывает цвет к браузерному стилю :disabled. */
+    button:disabled, input:is([type="button"], [type="reset"], [type="submit"]):disabled { color: revert-layer; }
+
+    /* Курсор — как в Bootstrap 3.4.0: рука у кнопок (normalize.less), обычный у неактивных
+       кнопок и полей (normalize.less), «нельзя» у неактивных галочки и радиокнопки (forms.less). */
+    button, input:is([type="button"], [type="reset"], [type="submit"]) { cursor: pointer; }
+    button:disabled, input:disabled { cursor: default; }
+    input:is([type="radio"], [type="checkbox"]):disabled { cursor: not-allowed; }
 
     /* Таблица — table, th, td в Bootstrap 3.4.0. */
     table { border-collapse: collapse; border-spacing: 0; }

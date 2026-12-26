@@ -1,3 +1,8 @@
+/*
+ * Оболочка каталога одинакова на страницах с Bootstrap и без него: размеры в px (Bootstrap 3
+ * меняет корневой шрифт на 10px, без него он 16px), классы свои. Значения — как у шаблона Blazor
+ * при корневом шрифте 16px.
+ */
 .page {
     position: relative;
     display: flex;
@@ -6,6 +11,7 @@
 
 .main {
     flex: 1;
+    min-width: 0;
 }
 
 .sidebar {
@@ -13,35 +19,27 @@
 }
 
 .top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    height: 56px;
+    padding: 0 24px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #d6d5d5;
 }
 
-    .top-row ::deep a, .top-row .btn-link {
+    .top-row a {
+        margin-left: 24px;
         white-space: nowrap;
-        margin-left: 1.5rem;
     }
 
-    .top-row a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+.content {
+    padding: 18px 24px 0;
+}
 
 @media (max-width: 640.98px) {
-    .top-row:not(.auth) {
+    .top-row {
         display: none;
-    }
-
-    .top-row.auth {
-        justify-content: space-between;
-    }
-
-    .top-row a, .top-row .btn-link {
-        margin-left: 0;
     }
 }
 
@@ -63,8 +61,8 @@
         z-index: 1;
     }
 
-    .main > div {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+    .top-row, .content {
+        padding-left: 32px;
+        padding-right: 24px;
     }
 }

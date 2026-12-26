@@ -17,6 +17,9 @@
     vertical-align: -0.125em;
     /* Внутри flex-контейнера иконку нельзя сжимать. */
     flex-shrink: 0;
+    /* И сайту тоже: max-width: 100% у svg (так делает css/join-base.css) сжимал иконку в сжимаемом
+       родителе — в кнопке JoinUserLinkEditor она была 10.6px вместо 12px. */
+    max-width: none;
 }
 
 /* Собственный цвет иконки (JoinIconDefinition.Variation). Значения — из variations.css. */

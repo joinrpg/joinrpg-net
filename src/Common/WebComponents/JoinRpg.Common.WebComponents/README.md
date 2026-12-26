@@ -28,9 +28,11 @@ dotnet add package JoinRpg.Common.WebComponents
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
    ```
 
-   `css/roboto.css` — для `JoinPrintableBadge` (бейджи печатаются Roboto) или если сайту нужен этот
-   шрифт. `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужна
-   только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
+   `css/roboto.css` — для `JoinPrintableBadge` или если сайту нужен этот шрифт. `JoinPrintableBadge`
+   рассчитан на Roboto: бейдж печатается им и подгоняет размер текста под ширину бейджа по его
+   метрикам. Без `css/roboto.css` браузер возьмёт Arial, и строки бейджа выйдут другого размера.
+   `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужна только палитра;
+   `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 
 3. Скрипт — поведение, которое не зависит от рантайма Blazor: подсказки, меню, поиск в списках,
    панели, окна, закрытие баннера и т. п. Blazor загружает его сам при старте интерактивного
@@ -58,7 +60,10 @@ Bootstrap (и его JS) не нужен ни одному компоненту,
 - `css/join-reset.css` — сброс браузерных стилей, [modern-normalize](https://github.com/sindresorhus/modern-normalize)
   3.0.1 без изменений (MIT). Отступы заголовков, абзацев и списков не обнуляет.
 - `css/join-base.css` — шрифт, цвета и отступы текста, заголовков, списков, ссылок и таблиц как в
-  Bootstrap 3.4.0, плюс видимая рамка `:focus-visible` и отключение анимаций при
+  Bootstrap 3.4.0; `b`, `strong`, `small` и моноширинный шрифт `code` тоже как в нём. Кнопки и поля
+  наследуют шрифт, высоту строки и цвет текста, у кнопок курсор-рука, у неактивных галочки и
+  радиокнопки — «нельзя», как в Bootstrap 3; неактивная кнопка, в отличие от него, остаётся
+  браузерно-серой. Плюс видимая рамка `:focus-visible` и отключение анимаций при
   `prefers-reduced-motion`. Шрифт — переменная `--join-font-family` (Roboto, дальше стек Bootstrap);
   сам Roboto подключает `css/roboto.css`. Цвета ссылок и разделителя берутся из палитры `join-components.css`.
 

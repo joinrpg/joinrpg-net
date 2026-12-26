@@ -1,19 +1,20 @@
-﻿<div class="top-row pl-4 navbar navbar-dark">
-    <a class="navbar-brand" href="">JoinRpg.Common.WebComponentBook</a>
-    <button class="navbar-toggler" @onclick="ToggleNavMenu">
-        <span class="navbar-toggler-icon"></span>
+﻿<div class="nav-menu__top">
+    @* <wbr>: имя не влезает в ширину сайдбара одной строкой — переносится после точки *@
+    <a class="nav-menu__brand" href="">JoinRpg.Common.<wbr />WebComponentBook</a>
+    <button type="button" class="nav-menu__toggler" aria-label="Меню" aria-expanded="@(collapseNavMenu ? "false" : "true")" @onclick="ToggleNavMenu">
+        <JoinIcon Icon="JoinIconType.List" />
     </button>
 </div>
 
 <div class="@NavMenuCssClass" @onclick="ToggleNavMenu">
-    <ul class="nav flex-column">
-        <li class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+    <ul class="nav-menu__list">
+        <li class="nav-menu__item">
+            <NavLink class="nav-menu__link" href="" Match="NavLinkMatch.All">
                 <JoinIcon Icon="JoinIconType.Home" /> С Bootstrap
             </NavLink>
         </li>
-        <li class="nav-item px-3">
-            <NavLink class="nav-link" href="no-bootstrap">
+        <li class="nav-menu__item">
+            <NavLink class="nav-menu__link" href="no-bootstrap">
                 <JoinIcon Icon="JoinIconType.Forbidden" /> Без Bootstrap
             </NavLink>
         </li>
@@ -23,7 +24,7 @@
 @code {
     private bool collapseNavMenu = true;
 
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private string NavMenuCssClass => collapseNavMenu ? "nav-menu__body nav-menu__body--collapsed" : "nav-menu__body";
 
     private void ToggleNavMenu()
     {

@@ -1,0 +1,8 @@
+/*
+ * Только для страницы с Bootstrap («/»): шрифт Roboto поверх стека Bootstrap 3, как на портале
+ * (site.css) и как в базовом слое пакета на странице без Bootstrap (--join-font-family в
+ * css/join-base.css). Иначе Bootstrap падает на Arial — без начертания 500, с другими ширинами текста.
+ */
+body {
+    font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}

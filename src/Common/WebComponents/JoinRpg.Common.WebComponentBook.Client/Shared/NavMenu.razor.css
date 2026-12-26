@@ -1,62 +1,85 @@
-.navbar-toggler {
+/*
+ * Оболочка каталога одинакова на страницах с Bootstrap и без него: размеры в px (Bootstrap 3
+ * меняет корневой шрифт на 10px, без него он 16px), классы свои. Значения — как у шаблона Blazor
+ * при корневом шрифте 16px.
+ */
+.nav-menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 56px;
+    padding: 0 16px 0 24px;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.nav-menu__brand {
+    min-width: 0;
+    font-size: 18px;
+    line-height: 1.2;
+    color: #fff;
+}
+
+    .nav-menu__brand:hover, .nav-menu__brand:focus {
+        color: #fff;
+    }
+
+.nav-menu__toggler {
+    display: inline-flex;
+    padding: 4px 12px;
+    font-size: 20px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.75);
     background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    cursor: pointer;
 }
 
-.top-row {
-    height: 3.5rem;
-    background-color: rgba(0,0,0,0.4);
+.nav-menu__list {
+    margin: 0;
+    padding: 16px 0 8px;
+    list-style: none;
 }
 
-.navbar-brand {
-    font-size: 1.1rem;
+.nav-menu__item {
+    padding: 0 16px 8px;
+    font-size: 14px;
 }
 
-.oi {
-    width: 2rem;
-    font-size: 1.1rem;
-    vertical-align: text-top;
-    top: -2px;
-}
-
-.nav-item {
-    font-size: 0.9rem;
-    padding-bottom: 0.5rem;
-}
-
-    .nav-item:first-of-type {
-        padding-top: 1rem;
-    }
-
-    .nav-item:last-of-type {
-        padding-bottom: 1rem;
-    }
-
-    .nav-item ::deep a {
-        color: #d7d7d7;
-        border-radius: 4px;
-        height: 3rem;
+    .nav-menu__item ::deep .nav-menu__link {
         display: flex;
         align-items: center;
-        line-height: 3rem;
+        gap: 8px;
+        height: 48px;
+        padding: 0 16px;
+        color: #d7d7d7;
+        border-radius: 4px;
+        text-decoration: none;
     }
 
-.nav-item ::deep a.active {
-    background-color: rgba(255,255,255,0.25);
-    color: white;
-}
+        .nav-menu__item ::deep .nav-menu__link.active {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
 
-.nav-item ::deep a:hover {
-    background-color: rgba(255,255,255,0.1);
-    color: white;
+        .nav-menu__item ::deep .nav-menu__link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+/* На узком экране меню свёрнуто, пока его не раскроют кнопкой. */
+.nav-menu__body--collapsed {
+    display: none;
 }
 
 @media (min-width: 641px) {
-    .navbar-toggler {
+    .nav-menu__toggler {
         display: none;
     }
 
-    .collapse {
-        /* Never collapse the sidebar for wide screens */
+    /* На широком экране меню не сворачивается. */
+    .nav-menu__body--collapsed {
         display: block;
     }
 }
