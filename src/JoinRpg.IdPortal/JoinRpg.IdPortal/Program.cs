@@ -2,6 +2,7 @@ using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.IdPortal;
 using JoinRpg.IdPortal.Components;
+using JoinRpg.IdPortal.Components.Account;
 using JoinRpg.IdPortal.Components.Account.Pages;
 using JoinRpg.IdPortal.OAuthServer;
 using Microsoft.Extensions.Options;
