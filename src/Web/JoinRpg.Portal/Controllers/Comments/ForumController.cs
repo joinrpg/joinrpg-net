@@ -59,7 +59,8 @@ public class ForumController(
         viewModel.CharacterGroupName = group.Name;
         viewModel.ProjectName = projectInfo.ProjectName.Value;
 
-        if (!ModelState.IsValid)
+        // Пустые поля уже отклонены [Required], проверка на null — для компилятора.
+        if (!ModelState.IsValid || viewModel.Header is null || viewModel.CommentText is null)
         {
             return View(viewModel);
         }

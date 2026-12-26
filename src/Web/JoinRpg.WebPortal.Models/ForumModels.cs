@@ -34,16 +34,16 @@ public class CreateForumThreadViewModel
 
     public int CharacterGroupId { get; set; }
     [ReadOnly(true), Display(Name = "Группа")]
-    public string CharacterGroupName { get; set; }
+    public string? CharacterGroupName { get; set; }
     public int ProjectId { get; set; }
     [ReadOnly(true)]
-    public string ProjectName { get; set; }
+    public string? ProjectName { get; set; }
 
     [Required, Display(Name = "Заголовок")]
-    public string Header { get; set; }
+    public string? Header { get; set; }
 
     [Required(ErrorMessage = "Заполните текст комментария"), DisplayName("Текст комментария"), UIHint("MarkdownString")]
-    public string CommentText { get; set; }
+    public string? CommentText { get; set; }
 
     [DisplayName("Только для мастеров")]
     public bool HideFromUser { get; set; }

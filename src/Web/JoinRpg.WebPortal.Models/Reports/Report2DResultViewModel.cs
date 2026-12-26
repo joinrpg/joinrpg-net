@@ -51,7 +51,7 @@ public class Report2DResultViewModel
     private class GroupChars
     {
         public string? Name { get; set; }
-        public IReadOnlyCollection<Character> Characters { get; set; }
+        public required IReadOnlyCollection<Character> Characters { get; set; }
     }
 
     private static Dictionary<int, string?> GetChildGroups(Dictionary<int, GroupChars> gr)
