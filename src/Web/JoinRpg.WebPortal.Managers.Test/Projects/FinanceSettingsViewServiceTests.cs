@@ -40,10 +40,14 @@ public class FinanceSettingsViewServiceTests
             PaymentTypeId = Mock.Project.PaymentTypes.Count + 1,
             IsActive = isActive,
             IsDefault = isDefault,
-            Name = name,
             PaymentLink = paymentLink,
             Description = description,
         };
+        // Без названия остаётся то, что проставил конструктор
+        if (name is not null)
+        {
+            paymentType.Name = name;
+        }
         Mock.Project.PaymentTypes.Add(paymentType);
         Mock.ReInitProjectInfo();
         return paymentType;

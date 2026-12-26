@@ -660,7 +660,7 @@ public class UnifiedGridViewServiceTest
         });
 
     private async Task<IReadOnlyCollection<ClaimIdentification>> GetClaimIds(UgStatusFilterView status, UgProblemFilterView problems)
-        => [.. (await GetItems(status, UgScopeView.Master, problems: problems)).SelectMany(item => item.Claims).Select(c => c.ClaimId)];
+        => [.. (await GetItems(status, UgScopeView.Master, problems: problems)).SelectMany(item => item.Claims).Select(c => c.ClaimId.ShouldNotBeNull())];
 
     /// <summary>
     /// «Финансы» = старые «Неоплаченные принятые» + «Оплаченные отклонённые»: у

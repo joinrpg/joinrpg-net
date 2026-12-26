@@ -32,13 +32,13 @@ public class DefaultAvatarsBackfillScenario(JoinApplicationFactory factory) : IC
 
             // Как у старого пользователя: ни одной аватарки.
             var old = await LoadUser(db, withoutAvatars);
-            old.SelectedAvatar = null;
+            old.SelectedAvatarId = null;
             db.Set<UserAvatar>().RemoveRange(old.Avatars.ToList());
 
             // Gravatar есть, но не выбран — его и надо выбрать, а не заводить второй.
             var unselected = await LoadUser(db, withUnselectedGravatar);
             unselectedGravatarId = unselected.SelectedAvatarId!.Value;
-            unselected.SelectedAvatar = null;
+            unselected.SelectedAvatarId = null;
 
             selectedId = (await LoadUser(db, withSelected)).SelectedAvatarId!.Value;
 

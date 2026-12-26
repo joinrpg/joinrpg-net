@@ -218,7 +218,7 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         islands.ShouldContain(seed.FirstSummary);
         islands.ShouldNotContain(seed.Script);
         // Пустое поле разметки не оставляет: у Late содержания нет, у First, Second и Hidden есть.
-        list.DocumentNode.SelectNodes("//join-collapsible-text").Count.ShouldBe(3);
+        list.DocumentNode.SelectNodes("//join-collapsible-text").ShouldNotBeNull().Count.ShouldBe(3);
     }
 
     /// <summary>
@@ -409,9 +409,9 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
 
         var rows = (document.DocumentNode.SelectNodes("//th[contains(., 'Название сюжета')]/ancestor::table[1]/tbody/tr")
                 ?? throw new InvalidOperationException($"На странице {url} нет списка сюжетов"))
-            .Select(row => row.SelectNodes("td"))
+            .Select(row => row.SelectNodes("td").ShouldNotBeNull())
             .Select(cells => (
-                Title: WebUtility.HtmlDecode(cells[0].SelectSingleNode(".//a").InnerText).Trim(),
+                Title: WebUtility.HtmlDecode(cells[0].SelectSingleNode(".//a").ShouldNotBeNull().InnerText).Trim(),
                 // Последняя колонка — кнопки, количество вводных перед ней.
                 Count: WebUtility.HtmlDecode(cells[^2].InnerText).Trim()))
             .ToList();

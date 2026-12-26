@@ -26,7 +26,7 @@ public class SiteBannerScenario(IdPortalApplicationFactory factory)
             page.DocumentNode.SelectSingleNode("//div[@class='join-site-banner']//strong").ShouldNotBeNull("markdown не отрендерен");
 
             // Отправка формы крестика, как в браузере без JS: ответ возвращает на ту же страницу
-            var action = page.DocumentNode.SelectSingleNode("//form[@data-join-site-banner-dismiss]").GetAttributeValue("action", "");
+            var action = page.DocumentNode.SelectSingleNode("//form[@data-join-site-banner-dismiss]").ShouldNotBeNull().GetAttributeValue("action", "");
             var request = new HttpRequestMessage(HttpMethod.Post, action);
             request.Headers.Referrer = new Uri(client.BaseAddress!, "/Account/Login");
             var response = await client.SendAsync(request);

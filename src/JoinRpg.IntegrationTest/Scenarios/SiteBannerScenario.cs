@@ -19,7 +19,7 @@ public class SiteBannerScenario(JoinApplicationFactory factory) : IClassFixture<
 
         var page = await (await client.GetAsync("/about")).AsHtmlDocument();
         page.DocumentNode.SelectSingleNode("//div[@class='join-site-banner']//strong").ShouldNotBeNull();
-        var action = page.DocumentNode.SelectSingleNode("//form[@data-join-site-banner-dismiss]").GetAttributeValue("action", "");
+        var action = page.DocumentNode.SelectSingleNode("//form[@data-join-site-banner-dismiss]").ShouldNotBeNull().GetAttributeValue("action", "");
 
         // Как в браузере без JS: ответ возвращает на ту же страницу
         var request = new HttpRequestMessage(HttpMethod.Post, action);
