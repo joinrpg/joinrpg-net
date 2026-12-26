@@ -79,7 +79,7 @@
             }
             <JoinFormRow>
                 @* Сводка ошибок — рядом с кнопкой, иначе она оказывается за пределами экрана (#5325) *@
-                <ValidationSummary />
+                <JoinValidationSummary />
                 <JoinButton Preset="ButtonPreset.Create" Submit="true" Disabled="@formInvalid" />
             </JoinFormRow>
         </JoinEditForm>

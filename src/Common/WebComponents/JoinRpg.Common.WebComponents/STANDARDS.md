@@ -239,7 +239,9 @@ CSS пакета, а не копирует правила.
 - **Оформление** — через переменные палитры `--join-input-error-color` и `--join-input-invalid-*`:
   рамка поля `join-input` по `[aria-invalid="true"]` (этот атрибут ставит и jquery.validate) и цвет
   сообщения — в `css/join-input.css`, цвет сообщения — классы `join-form-row__message` (сообщение строки)
-  и `join-input__message` (место для сообщения у поля вне строки). Своя рамка — у `JoinEnumSelector` и
+  и `join-input__message` (место для сообщения у поля вне строки). Список ошибок над формой — компонент
+  `JoinValidationSummary` (`role="alert"`, цвет в его scoped CSS), а не штатный `ValidationSummary`: у того
+  нет ни цвета, ни роли, а `role`, переданная на его `ul`, отнимает у пунктов список. Своя рамка — у `JoinEnumSelector` и
   у переключателя `JoinTypedSelector` (в их scoped CSS, те же переменные). У галочки и группы радиокнопок
   рамки нет: выделять там нечего, ошибку показывает сообщение строки.
 

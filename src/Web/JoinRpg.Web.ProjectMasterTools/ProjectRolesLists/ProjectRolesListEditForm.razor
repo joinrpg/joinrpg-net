@@ -10,7 +10,7 @@
 
 <JoinEditForm FormName="ProjectRolesListEdit" Model="_model" OnValidSubmit="OnSave">
     <DataAnnotationsValidator />
-    <ValidationSummary />
+    <JoinValidationSummary />
     <JoinFormRowFor For="@(() => _model.Name)">
         <JoinTextInput @bind-Value="_model.Name" />
     </JoinFormRowFor>

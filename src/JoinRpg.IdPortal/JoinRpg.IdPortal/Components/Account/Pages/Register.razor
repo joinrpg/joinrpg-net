@@ -36,7 +36,7 @@
                 <RegistrationRules />
 
                 <hr />
-                <ValidationSummary />
+                <JoinValidationSummary />
                 <JoinFormRowFor For="() => Input.Email">
                     <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="username" Placeholder="name@example.com" />
                 </JoinFormRowFor>
@@ -144,7 +144,7 @@
         var messageStore = new ValidationMessageStore(editContext);
         foreach (var message in messages)
         {
-            // Ошибка уровня формы: её показывает ValidationSummary
+            // Ошибка уровня формы: её показывает JoinValidationSummary
             messageStore.Add(new FieldIdentifier(Input, string.Empty), message);
         }
         editContext.NotifyValidationStateChanged();

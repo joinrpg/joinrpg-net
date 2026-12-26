@@ -10,7 +10,7 @@
             return;
         }
         <JoinEditForm FormName="ProjectPublishSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <ValidationSummary Model="Model" />
+            <JoinValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
                 @if (Model.ProjectStatus == ProjectLifecycleStatus.Archived)

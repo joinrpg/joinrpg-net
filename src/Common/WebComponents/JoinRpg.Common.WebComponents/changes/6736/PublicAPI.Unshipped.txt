@@ -1,0 +1,10 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinValidationSummary
+JoinRpg.Common.WebComponents.JoinValidationSummary.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinValidationSummary.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinValidationSummary.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinValidationSummary.JoinValidationSummary() -> void
+JoinRpg.Common.WebComponents.JoinValidationSummary.Model.get -> object?
+JoinRpg.Common.WebComponents.JoinValidationSummary.Model.set -> void
+override JoinRpg.Common.WebComponents.JoinValidationSummary.OnParametersSet() -> void
+~override JoinRpg.Common.WebComponents.JoinValidationSummary.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -37,7 +37,8 @@ public class ChangePasswordScenario(IdPortalApplicationFactory factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
-        // Нет сообщений валидации (ни в ValidationSummary, ни под полями) — поля привязались к модели
+        // Нет сообщений валидации (ни в JoinValidationSummary, ни под полями) — поля привязались к модели
+        html.ShouldNotContain("join-validation-summary");
         html.ShouldNotContain("validation-message");
         html.ShouldContain("join-alert--danger");
         html.ShouldNotContain(wrongOldPassword);

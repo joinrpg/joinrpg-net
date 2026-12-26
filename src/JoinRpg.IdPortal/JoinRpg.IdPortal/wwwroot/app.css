@@ -1,12 +1,3 @@
 h1:focus {
     outline: none;
 }
-
-/*
- * Сообщения ValidationSummary (ul.validation-errors > li.validation-message) пакет
- * JoinRpg.Common.WebComponents не оформляет: он красит только сообщения под полем
- * (join-form-row__message). Цвет — тот же, что у сообщений под полем.
- */
-.validation-errors .validation-message {
-    color: var(--join-input-error-color);
-}

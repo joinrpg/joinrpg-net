@@ -16,7 +16,7 @@
     <DataAnnotationsValidator />
     @* Только ошибки уровня модели: ошибки полей видны под полями, а правило про несколько полей
        в общей сводке повторялось бы по разу на каждое поле *@
-    <ValidationSummary Model="model" />
+    <JoinValidationSummary Model="model" />
 
     <JoinFormRowFor For="@(() => model.Name)">
         <JoinTextInput @bind-Value="model.Name" Immediate="true" />

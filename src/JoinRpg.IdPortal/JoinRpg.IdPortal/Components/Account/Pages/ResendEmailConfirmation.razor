@@ -21,7 +21,7 @@
     <JoinEditForm Static Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="resend-email-confirmation">
         <DataAnnotationsValidator />
         <p>Укажите email, с которым вы регистрировались, и мы пришлём письмо для подтверждения ещё раз.</p>
-        <ValidationSummary />
+        <JoinValidationSummary />
         <JoinFormRowFor For="() => Input.Email">
             <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="email" Placeholder="name@example.com" />
         </JoinFormRowFor>

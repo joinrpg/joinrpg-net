@@ -19,7 +19,7 @@
         </JoinAlert>
 
         <JoinEditForm FormName="ProjectFieldSettings" EditContext="@editContext" OnSubmit="HandleSubmit">
-            <ValidationSummary Model="Model" />
+            <JoinValidationSummary Model="Model" />
             <DataAnnotationsValidator />
             <fieldset disabled="@(!Model.HasEditAccess)">
                 @if (Model.NameField is null)

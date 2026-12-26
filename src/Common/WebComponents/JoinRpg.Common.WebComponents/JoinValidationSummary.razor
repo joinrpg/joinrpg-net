@@ -1,0 +1,15 @@
+@* Свой role — до @attributes, чтобы явно переданный побеждал; class — после: переданный дописывается. *@
+@{
+    var messages = CurrentMessages();
+}
+@if (messages.Count > 0)
+{
+    <div role="alert" @attributes="AdditionalAttributes" class="@CssClass">
+        <ul class="join-validation-summary__list">
+            @foreach (var message in messages)
+            {
+                <li class="join-validation-summary__message">@message</li>
+            }
+        </ul>
+    </div>
+}
