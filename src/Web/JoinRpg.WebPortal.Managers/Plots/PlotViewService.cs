@@ -13,9 +13,9 @@ internal class PlotViewService(IPlotRepository plotRepository, IPlotService plot
 
     public async Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId)
     {
-        var allFolders = await plotRepository.GetPlots(projectId);
+        var allFolders = await plotRepository.GetPlotFolderHeaders(projectId);
         return [.. allFolders
-            .Select(folder => new PlotFolderDto(new PlotFolderIdentification(projectId, folder.PlotFolderId), folder.MasterTitle))
+            .Select(folder => new PlotFolderDto(folder.Id, folder.MasterTitle))
             .OrderBy(folder => folder.Name)
             ];
     }

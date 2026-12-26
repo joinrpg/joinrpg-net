@@ -92,39 +92,69 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
         return [.. folders.Select(row => row.ToDto())];
     }
 
-    public async Task<IReadOnlyList<PlotFolder>> GetPlots(ProjectIdentification projectId)
-    {
-        var project = await Ctx.Set<Project>()
-          .Include(p => p.PlotFolders.Select(pf => pf.Elements))
-          .Include(p => p.PlotFolders.Select(pf => pf.PlotTags))
-          .Include(p => p.Details)
-          .SingleAsync(pf => pf.ProjectId == projectId.Value);
+    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId)
+        => LoadFolderList(pf => pf.ProjectId == projectId.Value);
 
-        return VirtualOrderContainerFacade.Create(project.PlotFolders, project.Details.PlotFoldersOrdering).OrderedItems;
+    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<CharacterIdentification> characterIds,
+        IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds)
+    {
+        var targetPredicate = GetTargetPredicate(
+            [.. characterIds.Select(x => x.CharacterId)],
+            [.. characterGroupIds.Select(x => x.CharacterGroupId)]);
+
+        return LoadFolderList(
+            pf => pf.ProjectId == projectId.Value && pf.Elements.Any(e => targetPredicate.Invoke(e)));
     }
 
-    public Task<List<PlotFolder>> GetPlotsForTargets(int projectId, List<int> characterIds, List<int> characterGroupIds)
+    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName)
+        => LoadFolderList(pf => pf.ProjectId == projectId.Value && pf.PlotTags.Any(tag => tag.TagName == tagName));
+
+    public async Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId)
     {
-        return Ctx.Set<PlotFolder>()
-          .Include(pf => pf.Elements.Select(e => e.TargetCharacters))
-          .Include(pf => pf.Elements.Select(e => e.TargetGroups))
-          .Include(pf => pf.PlotTags)
-          .Where(pf => pf.ProjectId == projectId)
-          .Where(
-              pf =>
-                pf.Elements.Any(
-                  e => e.TargetCharacters.Select(c => c.CharacterId).Intersect(characterIds).Any()
-                       || e.TargetGroups.Select(c => c.CharacterGroupId).Intersect(characterGroupIds).Any()))
+        var rows = await Ctx.Set<PlotFolder>()
+            .Where(pf => pf.ProjectId == projectId.Value)
+            .Select(pf => new { pf.PlotFolderId, pf.MasterTitle })
             .ToListAsync();
+
+        return [.. rows.Select(row => new PlotFolderHeaderDto(new PlotFolderIdentification(projectId, row.PlotFolderId), row.MasterTitle))];
     }
 
-    public async Task<IReadOnlyCollection<PlotFolder>> GetPlotsByTag(int projectid, string tagname)
+    /// <summary>
+    /// Отбирает папки одного проекта для списка сюжетов — одним запросом и в порядке, заданном мастерами.
+    /// </summary>
+    /// <remarks>
+    /// Сами вводные не выбираются: списку нужны только их количества, и считает их база.
+    ///
+    /// Сортировка — <see cref="VirtualOrderContainerFacade"/>, а не <c>OrderByStoredOrder</c>: папки,
+    /// которых ещё нет в сохранённом порядке (только что созданные), первый ставит в конец списка,
+    /// а второй — в начало. Перестановка (<c>ReorderPlots</c>) работает с тем же контейнером.
+    /// </remarks>
+    private async Task<IReadOnlyList<PlotFolderListItemDto>> LoadFolderList(Expression<Func<PlotFolder, bool>> filter)
     {
-        return await Ctx.Set<PlotFolder>()
-          .Include(pf => pf.Elements)
-          .Include(pf => pf.PlotTags)
-          .Where(pf => pf.ProjectId == projectid && pf.PlotTags.Any(tag => tag.TagName == tagname))
+        var rows = await Ctx.Set<PlotFolder>()
+          .AsExpandable()
+          .Where(filter)
+          .Select(pf => new PlotFolderListRow
+          {
+              ProjectId = pf.ProjectId,
+              PlotFolderId = pf.PlotFolderId,
+              MasterTitle = pf.MasterTitle,
+              TodoField = pf.TodoField,
+              IsActive = pf.IsActive,
+              Tags = pf.PlotTags.Select(tag => tag.TagName),
+              ActiveElementsCount = pf.Elements.Count(e => e.IsActive),
+              PublishedElementsCount = pf.Elements.Count(e => e.IsActive && e.Published != null),
+              HasIncompleteElements = pf.Elements.Any(e => e.IsActive && !e.IsCompleted),
+              FoldersOrdering = pf.Project.Details.PlotFoldersOrdering,
+          })
           .ToListAsync();
+
+        // Порядок хранится в проекте, поэтому у всех строк он одинаковый.
+        var ordering = rows.FirstOrDefault()?.FoldersOrdering;
+
+        return [.. VirtualOrderContainerFacade.Create(rows, ordering).OrderedItems.Select(row => row.ToDto())];
     }
 
     public async Task<IReadOnlyCollection<PlotTextDto>> GetPlotsBySpecification(PlotSpecification plotSpecification)
@@ -210,11 +240,12 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
             ];
     }
 
-    private Expression<Func<PlotElement, bool>> GetTargetPredicate(TargetsInfo targets)
-    {
-        var charIds = targets.CharacterTargets.Select(x => x.CharacterId.CharacterId).ToList();
-        var groupIds = targets.GroupTargets.Select(x => x.CharacterGroupId.CharacterGroupId).ToList();
-        return element => element.TargetCharacters.Any(ch => charIds.Contains(ch.CharacterId)) ||
+    private static Expression<Func<PlotElement, bool>> GetTargetPredicate(TargetsInfo targets)
+        => GetTargetPredicate(
+            [.. targets.CharacterTargets.Select(x => x.CharacterId.CharacterId)],
+            [.. targets.GroupTargets.Select(x => x.CharacterGroupId.CharacterGroupId)]);
+
+    private static Expression<Func<PlotElement, bool>> GetTargetPredicate(List<int> charIds, List<int> groupIds)
+        => element => element.TargetCharacters.Any(ch => charIds.Contains(ch.CharacterId)) ||
                       element.TargetGroups.Any(g => groupIds.Contains(g.CharacterGroupId));
-    }
 }

@@ -93,7 +93,7 @@ public record PlotFolderDetailsDto(
     IReadOnlyList<PlotElementDetailsDto> Elements)
 {
     /// <summary>По папке нечего доделывать: нет TODO и все живые вводные завершены.</summary>
-    /// <remarks>Повторяет <c>PlotFolder.Completed</c>, включая требование хотя бы одной живой вводной.</remarks>
+    /// <remarks>Нужна хотя бы одна живая вводная. То же правило — в <see cref="PlotFolderListItemDto.Completed"/>.</remarks>
     public bool Completed
         => IsActive
         && string.IsNullOrWhiteSpace(TodoField)

@@ -99,7 +99,7 @@ public class PlotController(
     [HttpGet, MasterAuthorize()]
     public async Task<ActionResult> CreateElement(ProjectIdentification projectId, PlotFolderIdentification? plotFolderId, PlotElementIdentification? copyFrom)
     {
-        var folders = await plotRepository.GetPlots(projectId);
+        var folders = await plotRepository.GetPlotFolderHeaders(projectId);
         if (folders.Count == 0)
         {
             return RedirectToAction("Create", "Plot", new { projectId = projectId.Value });

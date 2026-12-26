@@ -7,8 +7,17 @@ namespace JoinRpg.Data.Interfaces;
 
 public interface IPlotRepository : IDisposable
 {
+    /// <summary>
+    /// Все папки сюжета проекта, включая удалённые, — для списка сюжетов.
+    /// </summary>
+    /// <remarks>Папки приходят в порядке, заданном мастерами.</remarks>
+    Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId);
 
-    Task<IReadOnlyList<PlotFolder>> GetPlots(ProjectIdentification projectId);
+    /// <summary>
+    /// Названия всех папок сюжета проекта, включая удалённые, — для выбора сюжета из списка.
+    /// </summary>
+    /// <remarks>Порядок не определён, его задаёт вызывающий.</remarks>
+    Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId);
 
     /// <summary>
     /// Папка сюжета со вводными для страниц просмотра и редактирования: <c>null</c>, если её нет.
@@ -43,10 +52,21 @@ public interface IPlotRepository : IDisposable
     /// </remarks>
     Task<IReadOnlyList<PlotFolderDetailsDto>> GetActivePlotFolders(ProjectIdentification projectId);
 
-    [Obsolete]
-    Task<List<PlotFolder>> GetPlotsForTargets(int projectId, List<int> characterIds, List<int> characterGroupIds);
+    /// <summary>
+    /// Папки сюжета, включая удалённые, где хотя бы одна вводная адресована кому-то из указанных
+    /// персонажей или групп.
+    /// </summary>
+    /// <remarks>Папки приходят в порядке, заданном мастерами.</remarks>
+    Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(
+        ProjectIdentification projectId,
+        IReadOnlyCollection<CharacterIdentification> characterIds,
+        IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds);
 
-    Task<IReadOnlyCollection<PlotFolder>> GetPlotsByTag(int projectid, string tagname);
+    /// <summary>
+    /// Папки сюжета с указанным тегом, включая удалённые.
+    /// </summary>
+    /// <remarks>Папки приходят в порядке, заданном мастерами.</remarks>
+    Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName);
 
     Task<IReadOnlyCollection<PlotTextDto>> GetPlotsBySpecification(PlotSpecification plotSpecification);
 }
