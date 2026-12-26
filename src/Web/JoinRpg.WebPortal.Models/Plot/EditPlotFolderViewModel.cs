@@ -37,12 +37,10 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
     public string? SummaryHtml { get; }
 
     public EditPlotFolderViewModel(PlotFolderDetailsDto folder, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, IUriService uriService, ProjectInfo projectInfo)
+        : base((folder ?? throw new ArgumentNullException(nameof(folder))).MasterTitle)
     {
-        ArgumentNullException.ThrowIfNull(folder);
-
         PlotFolderId = folder.Id;
         ProjectId = folder.Id.ProjectId.Value;
-        PlotFolderMasterTitle = folder.MasterTitle;
         Status = folder.GetStatus();
         TagNames = folder.Tags;
         Elements = PlotElementListItemViewModel.FromFolder(folder, currentUser, projectInfo, linkRenderer);

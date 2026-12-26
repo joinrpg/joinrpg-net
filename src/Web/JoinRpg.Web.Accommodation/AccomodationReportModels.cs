@@ -6,7 +6,7 @@ public class AccomodationReportListItemViewModel : ILinkable
 {
 
     [Display(Name = "Игрок")]
-    public string DisplayName { get; set; }
+    public required string DisplayName { get; set; }
 
     [Display(Name = "ФИО")]
     public string? FullName { get; set; }

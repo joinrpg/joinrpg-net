@@ -159,10 +159,10 @@ public class RoomTypeListItemViewModel : RoomTypeViewModelBase
         RoomTypeOccupancySummary occupancy,
         UserIdentification currentUserId,
         ProjectInfo projectInfo)
+        : base(typeInfo.Name)
     {
         Id = typeInfo.Id.AccommodationTypeId;
         Cost = typeInfo.Cost;
-        Name = typeInfo.Name;
         Capacity = typeInfo.Capacity;
         IsPlayerSelectable = typeInfo.IsPlayerSelectable;
         IsInfinite = typeInfo.IsInfinite;
