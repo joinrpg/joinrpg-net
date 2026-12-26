@@ -1,0 +1,85 @@
+using Bunit;
+using Joinrpg.Web.Identity;
+using JoinRpg.IdPortal.Components.Pages.Admin;
+using JoinRpg.IdPortal.OAuthServer;
+using Microsoft.AspNetCore.Components;
+using OpenIddict.Abstractions;
+
+namespace JoinRpg.IdPortal.Test.Components;
+
+/// <summary>
+/// Галочки scope в админке OAuth-клиентов. Страницы интерактивные, поэтому форма отправляется через
+/// bUnit, а клиент сохраняется настоящим сервисом в тестовую БД.
+/// </summary>
+[Collection("IdPortal")]
+public class OAuthClientFormsTest : BunitContext
+{
+    private const string RedirectUri = "https://example.com/callback";
+
+    private readonly IServiceScope scope;
+    private readonly IOAuthClientService clientService;
+    private readonly IOpenIddictApplicationManager manager;
+    private readonly string clientId = $"test-form-{Guid.NewGuid():N}";
+
+    public OAuthClientFormsTest(IdPortalApplicationFactory factory)
+    {
+        scope = factory.Services.CreateScope();
+        clientService = scope.ServiceProvider.GetRequiredService<IOAuthClientService>();
+        manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+
+        _ = Services.AddSingleton(clientService);
+        _ = Services.AddSingleton(manager);
+        _ = AddAuthorization().SetAuthorized("admin").SetRoles(Security.AdminRoleName);
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+    }
+
+    /// <summary>Если форма не прочитает scope клиента, сохранение молча отнимет у него это право.</summary>
+    [Fact]
+    public async Task Edit_SavedWithoutChanges_KeepsAllJoinRpgScopes()
+    {
+        _ = await clientService.CreateClientAsync(
+            clientId, "Клиент", [new Uri(RedirectUri)], OAuthClientType.Public, JoinRpgScopes.All, allowRefreshToken: true);
+
+        var cut = Render<OAuthClientEdit>(p => p.Add(c => c.ClientId, clientId));
+        await cut.Find("form").SubmitAsync();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("обновлён"));
+        (await GetScopesAsync()).ShouldBe(JoinRpgScopes.All, ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task Create_CommentsWriteChecked_GrantsOnlyThatScope()
+    {
+        var cut = Render<OAuthClientCreate>();
+        await cut.Find("input[name$='ClientId']").ChangeAsync(new ChangeEventArgs { Value = clientId });
+        await cut.Find("textarea[name$='RedirectUris']").ChangeAsync(new ChangeEventArgs { Value = RedirectUri });
+        await cut.FindAll("label").Single(l => l.TextContent.Contains(JoinRpgScopes.CommentsWrite))
+            .QuerySelector("input[type=checkbox]")!.ChangeAsync(new ChangeEventArgs { Value = true });
+        await cut.Find("form").SubmitAsync();
+
+        cut.WaitForAssertion(() => cut.FindAll("form").ShouldBeEmpty());
+        (await GetScopesAsync()).ShouldBe([JoinRpgScopes.CommentsWrite]);
+    }
+
+    /// <summary>Scope joinrpg.* из прав клиента: offline_access добавляется отдельно, от галочки refresh token.</summary>
+    private async Task<string[]> GetScopesAsync()
+    {
+        var application = await manager.FindByClientIdAsync(clientId);
+        var permissions = await manager.GetPermissionsAsync(application.ShouldNotBeNull());
+        const string prefix = OpenIddictConstants.Permissions.Prefixes.Scope;
+        return [.. permissions
+            .Where(p => p.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(p => p[prefix.Length..])
+            .Where(JoinRpgScopes.IsJoinRpgScope)];
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            scope.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

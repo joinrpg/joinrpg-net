@@ -18,6 +18,13 @@ public class OAuthScopeListTest : BunitContext
     public void EmailNotRequested_IsNotMentioned()
         => RenderItems([JoinRpgScopes.Read], "user@example.com").ShouldNotContain(item => item.Contains("почты"));
 
+    [Theory]
+    [InlineData(JoinRpgScopes.CommentsWrite, true)]
+    [InlineData(JoinRpgScopes.Read, false)]
+    [InlineData(JoinRpgScopes.CharactersWrite, false)]
+    public void CommentsWrite_IsListedOnlyWhenRequested(string scope, bool listed)
+        => RenderItems([scope], email: null).Any(item => item.Contains("комментариев от вашего имени")).ShouldBe(listed);
+
     private List<string> RenderItems(string[] scopes, string? email)
         => [.. Render<OAuthScopeList>(p => p.Add(c => c.Scopes, scopes).Add(c => c.Email, email))
             .FindAll("li").Select(li => li.TextContent.Trim())];

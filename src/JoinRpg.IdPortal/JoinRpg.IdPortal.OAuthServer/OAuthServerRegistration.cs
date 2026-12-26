@@ -103,7 +103,7 @@ public static class OAuthServerRegistration
                 options.SetRefreshTokenLifetime(TimeSpan.FromDays(90));
 
                 options.RegisterScopes(Scopes.OpenId, Scopes.Email, Scopes.Phone, Scopes.Profile, Scopes.OfflineAccess,
-                    JoinRpgScopes.Read, JoinRpgScopes.CharactersWrite);
+                    JoinRpgScopes.Read, JoinRpgScopes.CharactersWrite, JoinRpgScopes.CommentsWrite);
 
                 // RFC 8707. Ресурс надо объявить, иначе ValidateResources отвечает
                 // invalid_target (ID2190) — это отдельная проверка от прав rsrc: у клиента,

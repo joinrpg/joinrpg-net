@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -225,6 +226,54 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         stale.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
+    /// <summary>
+    /// Клиент подключился до появления нового scope, и в его строке в БД этого права нет. Права
+    /// берутся из кода, поэтому вход с новым scope не должен падать с ID2051.
+    /// </summary>
+    [Fact]
+    public async Task CimdCreatedRow_SavedBeforeNewScope_GetsPermissionAndAsksForNewConsent()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(
+            BuildAuthorizeUrl(clientId), projectIds: [factory.TestProjectId]));
+        await RemoveSavedScopePermissionAsync(clientId, JoinRpgScopes.CommentsWrite);
+        (await GetSavedPermissionsAsync(clientId)).ShouldNotContain(ScopePermission(JoinRpgScopes.CommentsWrite));
+
+        const string widerScope = $"{JoinRpgScopes.Read} {JoinRpgScopes.CommentsWrite}";
+        var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: widerScope));
+
+        // Прежнее согласие уже нового запроса — спрашиваем снова.
+        response.StatusCode.ShouldBe(HttpStatusCode.Found);
+        response.Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
+        (await GetSavedPermissionsAsync(clientId)).ShouldContain(ScopePermission(JoinRpgScopes.CommentsWrite));
+
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(
+            BuildAuthorizeUrl(clientId, scope: widerScope), projectIds: [factory.TestProjectId]));
+        var principal = await ValidateTokenAsync(await IssueTokenAsync(client, clientId, widerScope));
+        principal.HasScope(JoinRpgScopes.CommentsWrite).ShouldBeTrue();
+        principal.GetClaim(OAuthConsent.ProjectsClaimType).ShouldBe(factory.TestProjectId.ToString());
+    }
+
+    /// <summary>Без joinrpg.read выбора проектов на экране нет — значит, и доступа к ним нет.</summary>
+    [Fact]
+    public async Task Authorize_CommentsWriteWithoutRead_GrantsNoProjects()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        (await GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(clientId, scope: JoinRpgScopes.CommentsWrite)))
+            .ShouldNotContain("Выберите проекты");
+
+        // Поле проекта, дописанное в форму вручную, ничего не даёт.
+        ShouldReturnCode(await client.AuthorizeWithConsentAsync(
+            BuildAuthorizeUrl(clientId, scope: JoinRpgScopes.CommentsWrite), projectIds: [factory.TestProjectId]));
+
+        var principal = await ValidateTokenAsync(await IssueTokenAsync(client, clientId, JoinRpgScopes.CommentsWrite));
+        principal.HasScope(JoinRpgScopes.CommentsWrite).ShouldBeTrue();
+        principal.HasClaim(OAuthConsent.ProjectsClaimType).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task CimdCreatedRow_DocumentDisappeared_IsRejected()
     {
@@ -379,9 +428,7 @@ public class CimdScenario(IdPortalApplicationFactory factory)
 
         // Разбираем сам токен, а не ответ интроспекции: без аудитории она не показывает claims,
         // даже если они в токене есть.
-        using var serviceScope = factory.Services.CreateScope();
-        var principal = await serviceScope.ServiceProvider.GetRequiredService<OpenIddictValidationService>()
-            .ValidateAccessTokenAsync(token);
+        var principal = await ValidateTokenAsync(token);
         principal.GetAudiences().ShouldBe(hasMcpClaims ? ["https://localhost/mcp"] : []);
         principal.HasClaim(JoinClaimTypes.DisplayName).ShouldBe(hasMcpClaims);
         principal.HasClaim(OAuthConsent.ProjectsClaimType).ShouldBe(hasMcpClaims);
@@ -575,6 +622,34 @@ public class CimdScenario(IdPortalApplicationFactory factory)
               "token_endpoint_auth_method": "none"
             }
             """);
+
+    private async Task<ClaimsPrincipal> ValidateTokenAsync(string token)
+    {
+        using var scope = factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<OpenIddictValidationService>()
+            .ValidateAccessTokenAsync(token);
+    }
+
+    private static string ScopePermission(string scope) => OpenIddictConstants.Permissions.Prefixes.Scope + scope;
+
+    /// <summary>Права из строки в БД — мимо менеджера, который подменяет их свежими.</summary>
+    private async Task<string[]> GetSavedPermissionsAsync(string clientId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var row = await scope.ServiceProvider.GetRequiredService<IdPortalDbContext>()
+            .Set<OpenIddictEntityFrameworkCoreApplication>().SingleAsync(a => a.ClientId == clientId);
+        return JsonSerializer.Deserialize<string[]>(row.Permissions.ShouldNotBeNull())!;
+    }
+
+    private async Task RemoveSavedScopePermissionAsync(string clientId, string scopeName)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IdPortalDbContext>();
+        var row = await db.Set<OpenIddictEntityFrameworkCoreApplication>().SingleAsync(a => a.ClientId == clientId);
+        var permissions = JsonSerializer.Deserialize<string[]>(row.Permissions.ShouldNotBeNull())!;
+        row.Permissions = JsonSerializer.Serialize(permissions.Where(p => p != ScopePermission(scopeName)));
+        _ = await db.SaveChangesAsync();
+    }
 
     private async Task<int> CountApplicationRowsAsync(string clientId)
     {
