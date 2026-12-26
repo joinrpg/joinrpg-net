@@ -17,7 +17,7 @@ namespace JoinRpg.Mcp.Test;
 public class McpPersonalDataTests
 {
     private static readonly Type[] TypesWithPersonalData =
-        [typeof(CharacterInfo), typeof(CharacterPlayerInfo), typeof(PlayerInfo), typeof(PlayerContacts)];
+        [typeof(CharacterInfo), typeof(CharacterPlayerInfo), typeof(PlayerInfo), typeof(PlayerContacts), typeof(ClaimDetails)];
 
     /// <summary>
     /// Полный состав ответа get_characters. Если тест упал из-за нового поля — убедись, что это
@@ -51,9 +51,61 @@ public class McpPersonalDataTests
                 "playerInfo.playerUserId",
                 "playerInfo.playerDisplayName",
                 "playerInfo.paidInFull",
+                "claims",
+                "claims.claimId",
+                "claims.status",
+                "claims.commentDiscussionId",
             ],
             ignoreOrder: true,
             "Состав ответа get_characters изменился: проверь, что это не персональные данные игрока, см. #6664");
+    }
+
+    /// <summary>Полный состав ответов инструментов по заявкам — правила те же, что у get_characters.</summary>
+    [Theory]
+    [InlineData(nameof(ClaimMcpTools.SearchClaims),
+        "totalCount",
+        "claims",
+        "claims.claimId",
+        "claims.characterId",
+        "claims.characterName",
+        "claims.playerUserId",
+        "claims.playerDisplayName",
+        "claims.status",
+        "claims.responsibleMasterUserId",
+        "claims.createdAt",
+        "claims.updatedAt",
+        "claims.commentDiscussionId")]
+    [InlineData(nameof(ClaimMcpTools.GetClaims),
+        "claimId",
+        "characterId",
+        "characterName",
+        "playerUserId",
+        "playerDisplayName",
+        "status",
+        "denialReason",
+        "responsibleMasterUserId",
+        "createdAt",
+        "updatedAt",
+        "masterAcceptedAt",
+        "masterDeclinedAt",
+        "playerDeclinedAt",
+        "checkedInAt",
+        "commentDiscussionId",
+        "fields",
+        "fields.projectFieldId",
+        "fields.value",
+        "fields.displayString",
+        "feePaid",
+        "feeDue",
+        "paidInFull")]
+    public void ClaimTools_ReturnOnlyAllowedFields(string methodName, params string[] allowedFields)
+    {
+        var method = typeof(ClaimMcpTools).GetMethod(methodName).ShouldNotBeNull();
+
+        Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
+            allowedFields,
+            ignoreOrder: true,
+            $"Состав ответа {methodName} изменился: проверь, что это не персональные данные игрока, см. #6664");
     }
 
     /// <summary>
@@ -117,6 +169,7 @@ public class McpPersonalDataTests
         player.PlayerUserId.ShouldBe(30);
         player.PlayerDisplayName.ShouldBe("Nick");
         player.PaidInFull.ShouldBeTrue();
+        character.Claims.ShouldHaveSingleItem().ClaimId.ShouldBe(50);
 
         var json = JsonSerializer.Serialize(result, McpJsonUtilities.DefaultOptions);
         foreach (var secret in new[]
@@ -191,9 +244,10 @@ public class McpPersonalDataTests
         PlayerInfo = new CharacterPlayerInfo(
             30, PaidInFull: true, "Nick", "SecretSurName", "SecretBornName", "SecretFatherName",
             new PlayerContacts("secret@example.com", "SecretPhone", "SecretVk", "SecretTelegram", 987654321)),
+        Claims = [new CharacterClaimHeader { ClaimId = 50, Status = ClaimStatusEnum.Approved, CommentDiscussionId = 60 }],
     };
 
-    private static McpAuthContext CreateAuthContext(string projects) =>
+    internal static McpAuthContext CreateAuthContext(string projects) =>
         new(new HttpContextAccessor
         {
             HttpContext = new DefaultHttpContext

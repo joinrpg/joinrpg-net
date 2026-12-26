@@ -53,4 +53,20 @@ public class ClaimPredicatesTest
     public void ClaimInArchivedProject_ShouldNotBeSelected()
         // Архивные игры доступны через «Архив игр», в меню их не показываем
         => IsMyActiveClaim(CreateClaim(Me, projectActive: false)).ShouldBeFalse();
+
+    /// <summary>Группы статусов, по которым ищут заявки x-game-api и MCP.</summary>
+    [Theory]
+    [InlineData(ClaimStatusSpec.Active,
+        ClaimStatus.AddedByUser, ClaimStatus.AddedByMaster, ClaimStatus.Discussed, ClaimStatus.Approved, ClaimStatus.CheckedIn)]
+    [InlineData(ClaimStatusSpec.Discussion, ClaimStatus.AddedByUser, ClaimStatus.AddedByMaster, ClaimStatus.Discussed)]
+    [InlineData(ClaimStatusSpec.Approved, ClaimStatus.Approved, ClaimStatus.CheckedIn)]
+    [InlineData(ClaimStatusSpec.OnHold, ClaimStatus.OnHold)]
+    [InlineData(ClaimStatusSpec.Declined, ClaimStatus.DeclinedByMaster, ClaimStatus.DeclinedByUser)]
+    public void StatusSpec_SelectsExactlyItsStatuses(ClaimStatusSpec spec, params ClaimStatus[] expected)
+    {
+        var predicate = ClaimPredicates.GetClaimStatusPredicate(spec).Compile();
+
+        Enum.GetValues<ClaimStatus>().Where(status => predicate(CreateClaim(Me, status)))
+            .ShouldBe(expected, ignoreOrder: true);
+    }
 }

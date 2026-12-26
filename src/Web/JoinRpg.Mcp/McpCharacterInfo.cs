@@ -9,8 +9,8 @@ namespace JoinRpg.Mcp;
 /// Отдельный тип, а не <see cref="CharacterInfo"/> из x-game-api: внешним игровым системам нужны контакты
 /// и ФИО игрока, а LLM-клиентам их отдавать нельзя (#6664). Новое поле контракта x-game-api не попадает
 /// сюда само — его надо добавить явно, убедившись, что это не персональные данные.
-/// Вложенные <see cref="GroupHeader"/> и <see cref="FieldValue"/> общие с x-game-api, их состав держит
-/// тест <c>McpPersonalDataTests</c>.
+/// Вложенные <see cref="GroupHeader"/>, <see cref="FieldValue"/> и <see cref="CharacterClaimHeader"/> общие
+/// с x-game-api, их состав держит тест <c>McpPersonalDataTests</c>.
 /// </remarks>
 public sealed class McpCharacterInfo
 {
@@ -39,6 +39,9 @@ public sealed class McpCharacterInfo
     /// <summary>Заполнено, только если у персонажа есть утверждённая заявка.</summary>
     public required McpPlayerInfo? PlayerInfo { get; init; }
 
+    /// <summary>Все заявки на персонажа, в том числе отклонённые и отозванные.</summary>
+    public required CharacterClaimHeader[] Claims { get; init; }
+
     internal static McpCharacterInfo From(CharacterInfo character) => new()
     {
         CharacterId = character.CharacterId,
@@ -59,6 +62,7 @@ public sealed class McpCharacterInfo
                 PaidInFull = player.PaidInFull,
             }
             : null,
+        Claims = character.Claims,
     };
 }
 

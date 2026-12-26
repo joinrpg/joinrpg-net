@@ -71,6 +71,11 @@ public class CharacterInfo
     /// Only set if player present (BusyStatus = HasPlayer)
     /// </summary>
     public CharacterPlayerInfo? PlayerInfo { get; set; }
+
+    /// <summary>
+    /// All claims for this character in any status, including declined and withdrawn
+    /// </summary>
+    public required CharacterClaimHeader[] Claims { get; set; }
 }
 
 /// <summary>
