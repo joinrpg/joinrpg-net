@@ -8,9 +8,11 @@
 
 <h3>@ViewData["Title"]</h3>
 
-@(await Html.RenderComponentAsync<ProjectRolesListEditForm>(RenderMode.WebAssembly, new
-{
-    Model.ProjectId,
-    Model.IsEditMode,
-    Model.Model
-}))
+<island-loading message="Настройки сетки ролей загружаются…">
+    @(await Html.RenderComponentAsync<ProjectRolesListEditForm>(RenderMode.WebAssembly, new
+    {
+        Model.ProjectId,
+        Model.IsEditMode,
+        Model.Model
+    }))
+</island-loading>

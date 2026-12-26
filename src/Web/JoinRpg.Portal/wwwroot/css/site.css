@@ -319,6 +319,12 @@ hr.list-divider {
     border-top: 3px solid #b37400;
 }
 
+/* Сообщение о загрузке на месте острова (IslandLoadingTagHelper): остров до запуска WebAssembly —
+   HTML-комментарий, и как только он отрисует первый элемент, сообщение больше не нужно. */
+.island-loading > .island-loading__message:not(:only-child) {
+  display: none;
+}
+
 /* Used by Blazor validation */
 .validation-message {
   color: #a94442;

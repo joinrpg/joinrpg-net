@@ -11,8 +11,10 @@
 <component type="typeof(UserProfilePanel)" render-mode="Static" param-Model="@Model.UserDetails" />
 <hr />
 
-<component type="typeof(AddMasterPanel)" render-mode="WebAssembly"
-           param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
-           param-UserId="@(new UserIdentification(Model.UserId))"
-           param-MastersUrl="@Url.Action("Manage", new { Model.ProjectId })"
-           param-UserProfileUrl="@Url.Action("Details", "User", new { userId = Model.UserId })" />
+<island-loading message="Форма загружается…">
+    <component type="typeof(AddMasterPanel)" render-mode="WebAssembly"
+               param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
+               param-UserId="@(new UserIdentification(Model.UserId))"
+               param-MastersUrl="@Url.Action("Manage", new { Model.ProjectId })"
+               param-UserProfileUrl="@Url.Action("Details", "User", new { userId = Model.UserId })" />
+</island-loading>

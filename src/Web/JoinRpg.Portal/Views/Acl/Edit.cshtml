@@ -24,16 +24,20 @@
 else
 {
     @* Профиль (роль, описание, публичность) — остров: свой мастер правит сам, чужой — с правом выдавать доступ. *@
-    <component type="typeof(MasterProfilePanel)" render-mode="WebAssembly"
-               param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
-               param-UserId="@(new UserIdentification(Model.UserId))" />
+    <island-loading message="Профиль мастера загружается…">
+        <component type="typeof(MasterProfilePanel)" render-mode="WebAssembly"
+                   param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
+                   param-UserId="@(new UserIdentification(Model.UserId))" />
+    </island-loading>
 }
 
 @if (Model.CanEditPermissions)
 {
-    <component type="typeof(MasterPermissionsPanel)" render-mode="WebAssembly"
-               param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
-               param-UserId="@(new UserIdentification(Model.UserId))" />
+    <island-loading message="Права доступа загружаются…">
+        <component type="typeof(MasterPermissionsPanel)" render-mode="WebAssembly"
+                   param-ProjectId="@(new ProjectIdentification(Model.ProjectId))"
+                   param-UserId="@(new UserIdentification(Model.UserId))" />
+    </island-loading>
 }
 
 @Html.ActionLink("Назад к списку", "Manage", new { Model.ProjectId })

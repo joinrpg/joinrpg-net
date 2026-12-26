@@ -102,7 +102,9 @@ public async Task<FeatureViewModel> Get(FeatureIdentification id)
 
 ```razor
 @page "/{projectId:int}/<feature>/{id:int}"
-@(await Html.RenderComponentAsync<FeatureComponent>(RenderMode.WebAssembly, new { Model.FeatureId }))
+<island-loading message="<Что именно> загружается…">
+    @(await Html.RenderComponentAsync<FeatureComponent>(RenderMode.WebAssembly, new { Model.FeatureId }))
+</island-loading>
 ```
 
 ## 8. Тест Builder

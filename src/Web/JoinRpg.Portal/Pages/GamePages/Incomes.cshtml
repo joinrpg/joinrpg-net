@@ -8,4 +8,6 @@
 
 <h3>@ViewData["Title"]</h3>
 
-@(await Html.RenderComponentAsync<IncomesPage>(RenderMode.WebAssembly, new { Model.ProjectId }))
+<island-loading message="Доходы загружаются…">
+    @(await Html.RenderComponentAsync<IncomesPage>(RenderMode.WebAssembly, new { Model.ProjectId }))
+</island-loading>

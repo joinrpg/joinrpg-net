@@ -9,4 +9,6 @@
 
 <h3>@ViewData["Title"]</h3>
 
-@(await Html.RenderComponentAsync<InvitePlayer>(RenderMode.WebAssembly, new { Model.ProjectId, PreselectedCharacterId = CharacterIdentification.FromOptional(Model.ProjectId, Model.CharacterId), PreselectedUserLink = Model.UserId?.ToString() }))
+<island-loading message="Форма приглашения загружается…">
+    @(await Html.RenderComponentAsync<InvitePlayer>(RenderMode.WebAssembly, new { Model.ProjectId, PreselectedCharacterId = CharacterIdentification.FromOptional(Model.ProjectId, Model.CharacterId), PreselectedUserLink = Model.UserId?.ToString() }))
+</island-loading>

@@ -22,9 +22,11 @@
     </p>
 }
 
-@(await Html.RenderComponentAsync<BadgeTemplateEditForm>(RenderMode.WebAssembly, new
-{
-    Model.ProjectId,
-    BadgeTemplateId = Model.TemplateId,
-    Model.Model,
-}))
+<island-loading message="Редактор бейджа загружается…">
+    @(await Html.RenderComponentAsync<BadgeTemplateEditForm>(RenderMode.WebAssembly, new
+    {
+        Model.ProjectId,
+        BadgeTemplateId = Model.TemplateId,
+        Model.Model,
+    }))
+</island-loading>

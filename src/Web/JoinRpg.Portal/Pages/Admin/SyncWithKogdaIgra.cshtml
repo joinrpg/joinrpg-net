@@ -9,4 +9,6 @@
 
 <h2>Синхронизация с КогдаИгрой</h2>
 
-@(await Html.RenderComponentAsync<KogdaIgraSyncList>(RenderMode.WebAssembly, new { Model.KogdaIgraSyncStatus }))
+<island-loading message="Синхронизация загружается…">
+    @(await Html.RenderComponentAsync<KogdaIgraSyncList>(RenderMode.WebAssembly, new { Model.KogdaIgraSyncStatus }))
+</island-loading>

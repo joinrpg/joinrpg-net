@@ -5,4 +5,6 @@
     ViewBag.Title = "Платежи ПСКБ";
 }
 
-@(await Html.RenderComponentAsync<PscbPaymentsPanel>(RenderMode.WebAssembly))
+<island-loading message="Платежи загружаются…">
+    @(await Html.RenderComponentAsync<PscbPaymentsPanel>(RenderMode.WebAssembly))
+</island-loading>

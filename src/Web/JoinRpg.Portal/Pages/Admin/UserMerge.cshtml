@@ -5,4 +5,6 @@
     ViewBag.Title = "Объединение аккаунтов";
 }
 
-@(await Html.RenderComponentAsync<UserMergePanel>(RenderMode.WebAssembly))
+<island-loading message="Объединение аккаунтов загружается…">
+    @(await Html.RenderComponentAsync<UserMergePanel>(RenderMode.WebAssembly))
+</island-loading>
