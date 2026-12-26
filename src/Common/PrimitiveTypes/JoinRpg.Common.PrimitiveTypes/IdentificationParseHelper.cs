@@ -3,7 +3,11 @@ namespace JoinRpg.Common.PrimitiveTypes;
 /// <summary>Разбор составных идентификаторов вида «123-45» или «1,2,3» с необязательными префиксами.</summary>
 public static class IdentificationParseHelper
 {
-    /// <summary>Разбирает три целых числа, разделённых «-» или «,»; возвращает <c>null</c>, если чисел не ровно три или любое не парсится.</summary>
+    /// <summary>
+    /// Разбирает три целых числа, разделённых «-» или «,» (после <see cref="RemovePrefixes"/>). Возвращает <c>null</c>, если частей меньше трёх
+    /// или какая-либо часть не парсится как <c>int</c>. Лишние разделители не отсекаются: весь хвост уходит в третью часть и парсится целиком
+    /// (например, «1-2--3» даёт (1, 2, -3), а «1-2-3-4» — <c>null</c>).
+    /// </summary>
     public static (int i1, int i2, int i3)? TryParse3(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -21,7 +25,11 @@ public static class IdentificationParseHelper
         return null;
     }
 
-    /// <summary>Разбирает два целых числа, разделённых «-» или «,»; возвращает <c>null</c>, если чисел не ровно два или любое не парсится.</summary>
+    /// <summary>
+    /// Разбирает два целых числа, разделённых «-» или «,» (после <see cref="RemovePrefixes"/>). Возвращает <c>null</c>, если частей меньше двух
+    /// или какая-либо часть не парсится как <c>int</c>. Лишние разделители не отсекаются: хвост уходит во вторую часть и парсится целиком
+    /// (например, «1-2-3» — <c>null</c>, а «1-2--3» — <c>null</c>, так как «2--3» не число).
+    /// </summary>
     public static (int i1, int i2)? TryParse2(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -96,7 +104,11 @@ public static class IdentificationParseHelper
         return val;
     }
 
-    /// <summary>Разбирает четыре целых числа, разделённых «-» или «,»; возвращает <c>null</c>, если чисел не ровно четыре или любое не парсится.</summary>
+    /// <summary>
+    /// Разбирает четыре целых числа, разделённых «-» или «,» (после <see cref="RemovePrefixes"/>). Возвращает <c>null</c>, если частей меньше четырёх
+    /// или какая-либо часть не парсится как <c>int</c>. Лишние разделители не отсекаются: хвост уходит в четвёртую часть и парсится целиком
+    /// (например, «1-2-3-4-5» — <c>null</c>, так как «4-5» не число).
+    /// </summary>
     public static (int i1, int i2, int i3, int i4)? TryParse4(ReadOnlySpan<char> value, IFormatProvider? provider, params ReadOnlySpan<string> prefixes)
     {
         ReadOnlySpan<char> val = RemovePrefixes(value, prefixes);
@@ -117,8 +129,8 @@ public static class IdentificationParseHelper
 
     /// <summary>
     /// Делит строку по «-» и «,» с обрезкой пробелов; записывает диапазоны в <paramref name="ranges"/> и возвращает их число.
-    /// Если разделителей больше, чем помещается в буфер, весь хвост попадает в последний диапазон (например, «1-2--3» даст «2--3»),
-    /// поэтому число частей при лишних разделителях может не совпасть с ожидаемым.
+    /// При переполнении буфера весь хвост попадает в последний диапазон, а возвращаемое число равно длине буфера
+    /// (например, при буфере из трёх элементов «1-2--3» даёт «1», «2» и «-3»).
     /// </summary>
     public static int SplitIdentifier(ReadOnlySpan<char> val, Span<Range> ranges) => val.SplitAny(ranges, "-,", StringSplitOptions.TrimEntries);
 }
