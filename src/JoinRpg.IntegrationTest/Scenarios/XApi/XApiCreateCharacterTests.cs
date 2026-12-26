@@ -45,6 +45,27 @@ public class XApiCreateCharacterTests(XApiMasterFixture fixture)
         header.IsActive.ShouldBeTrue();
     }
 
+    /// <summary>
+    /// В пустом проекте нет поля имени, поэтому имя шаблона берётся только из SlotName:
+    /// его отсутствие — ошибка запроса.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    public async Task CreateSlotWithoutName_ProjectWithoutNameField_Returns400(string? slotName)
+    {
+        var projectId = await fixture.CreateNewProject(fixture.MasterUserId, ProjectTypeDto.EmptyProject);
+
+        var error = await Should.ThrowAsync<HttpRequestException>(
+            () => fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest
+            {
+                CharacterType = CharacterTypeApi.Slot,
+                SlotName = slotName,
+            }));
+
+        error.StatusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
+    }
+
     [Fact]
     public async Task CreateNonPlayerHot_ThrowsException()
     {

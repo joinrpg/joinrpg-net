@@ -126,6 +126,8 @@ internal class CharacterApiViewService(
 
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
 
+        EnsureSlotNamePresent(characterTypeInfo, projectInfo);
+
         var fieldsToSet = BuildFieldsFromRequest(projectInfo, request.FieldValues);
 
         // Группы клиент API не задаёт (ADR012 §6). Пустой список передать нельзя: в проекте
@@ -147,6 +149,22 @@ internal class CharacterApiViewService(
         var fieldsToSet = BuildFieldsFromRequest(projectInfo, fieldValues);
 
         await characterService.SetFields(characterId, fieldsToSet);
+    }
+
+    /// <summary>
+    /// Шаблон без имени в проекте без поля имени — ошибка запроса (400). Само правило живёт
+    /// в <see cref="CharacterTypeInfo.GetSlotCharacterName"/>, здесь только понятный клиенту текст.
+    /// </summary>
+    private static void EnsureSlotNamePresent(CharacterTypeInfo characterTypeInfo, ProjectInfo projectInfo)
+    {
+        try
+        {
+            _ = characterTypeInfo.GetSlotCharacterName(projectInfo);
+        }
+        catch (FieldRequiredException ex)
+        {
+            throw new ArgumentException("Для шаблона нужно указать slotName: в проекте нет поля с именем персонажа", ex);
+        }
     }
 
     /// <summary>

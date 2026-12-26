@@ -28,7 +28,8 @@ public class CreateCharacterRequest
     public int? SlotLimit { get; set; }
 
     /// <summary>
-    /// Название шаблона (только для типа Slot)
+    /// Название шаблона (только для типа Slot). Обязательно, если в проекте нет поля с именем персонажа;
+    /// если такое поле есть — не используется, имя нужно передать в FieldValues
     /// </summary>
     public string? SlotName { get; set; }
 
