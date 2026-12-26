@@ -190,3 +190,19 @@ fieldset:disabled summary.join-button:focus {
     line-height: 1.5;
     border-radius: 3px;
 }
+
+/*
+ * Кнопки подряд в строке формы (JoinFormRow) или прямо в интерактивной JoinEditForm. Пробел между ними Blazor
+ * вырезает, если рядом блок @if, и кнопки слипались бы. Отступ справа, а не слева: кнопка,
+ * перенесённая на новую строку, встаёт вровень с левым краем. Между кнопками может стоять dialog: его выводит кнопка с AutoConfirm.
+ * Кнопку с подсказкой (Title) оборачивает JoinTooltip — на неё правило не действует.
+ */
+:is(.join-form-row__field, .join-edit-form__fieldset) > .join-button:has(+ .join-button, + dialog + .join-button) {
+    margin-right: 0.5em;
+}
+
+/* Плашка (например, ошибка сохранения) сразу под кнопками. */
+:is(.join-form-row__field, .join-edit-form__fieldset) > .join-button + .join-alert,
+:is(.join-form-row__field, .join-edit-form__fieldset) > .join-button + dialog + .join-alert {
+    margin-top: 10px;
+}
