@@ -150,8 +150,7 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
 
         plotElement.Texts.Add(new PlotElementTexts()
         {
-            // У вводной-сетки текста нет — содержимое играет сама сетка ролей (ADR029).
-            Content = new MarkdownDbValue(elementType == PlotElementType.RoleGrid ? "" : Required(content.Trim())),
+            Content = new MarkdownDbValue(NormalizeElementText(content, elementType)),
             TodoField = todoField,
             Version = 0,
             ModifiedDateTime = now,
@@ -317,17 +316,23 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         return rolesListId.ProjectRolesListId;
     }
 
-    private void UpdateElementText(string contents, string todoField, PlotElement plotElement)
-    {
-        // Форма вводной-сетки не постит Content: текст здесь всегда пустой, иначе первое же
-        // редактирование создало бы лишнюю версию и сбросило IsCompleted (ADR029).
-        if (plotElement.ElementType == PlotElementType.RoleGrid)
-        {
-            contents = "";
-        }
+    /// <summary>
+    /// Текст вводной обязателен и хранится без пробелов по краям. У вводной-сетки текста нет: содержимое —
+    /// сама сетка ролей (ADR029), поэтому он всегда пустой, что бы ни пришло из формы.
+    /// </summary>
+    private static string NormalizeElementText(string? contents, PlotElementType elementType)
+        //TODO[Localize]
+        => elementType == PlotElementType.RoleGrid ? "" : Required(contents, "Текст");
 
-        if (plotElement.LastVersion().Content.Contents == contents &&
-            plotElement.LastVersion().TodoField == todoField)
+    private void UpdateElementText(string? contents, string todoField, PlotElement plotElement)
+    {
+        contents = NormalizeElementText(contents, plotElement.ElementType);
+
+        // Старые версии могли сохраниться с пробелами по краям: разница только в них — не правка,
+        // иначе сохранение без изменений создало бы лишнюю версию и сбросило IsCompleted.
+        // То же с TODO: пустое поле приходит из формы как null, а в базе может лежать "".
+        if ((plotElement.LastVersion().Content.Contents ?? "").Trim() == contents &&
+            (plotElement.LastVersion().TodoField ?? "") == (todoField ?? ""))
         {
             return;
         }

@@ -49,7 +49,7 @@ public abstract class JoinMvcControllerBase : Controller
                 ModelState.AddModelError("", exception.ToString());
                 return;
             case JoinValidationException:
-                ModelState.AddModelError("", exception.ToString());
+                ModelState.AddModelError("", exception.Message);
                 return;
             case CharacterFieldRequiredException required:
                 var errorMessage = GetErrorMessage(required);

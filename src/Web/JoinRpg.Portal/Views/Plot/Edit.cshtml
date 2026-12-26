@@ -16,9 +16,6 @@
     }
 }
 
-@* Сюда попадают ошибки сохранения вводной (EditElement); свои ошибки форма сюжета показывает сама *@
-@Html.ValidationSummary(false, "", new { @class = "text-danger" })
-
 @if (Model.Form is not null)
 {
     <component type="typeof(PlotFolderEditForm)"

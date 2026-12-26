@@ -106,6 +106,33 @@ public class JoinMvcControllerBaseTest
         logger.ErrorCount.ShouldBe(0);
     }
 
+    // Регрессия: вместо сообщения показывался ToString() — тип исключения и стек вызовов (#6786).
+    // Стек есть только у брошенного исключения, поэтому здесь его именно бросаем.
+    [Fact]
+    public void AddModelException_JoinValidationException_ShouldShowOnlyMessage()
+    {
+        var logger = new RecordingLogger();
+        var controller = new TestController
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = CreateHttpContext(logger),
+            },
+        };
+
+        try
+        {
+            throw new JoinValidationException("Для вводной-сетки выберите сетку ролей.");
+        }
+        catch (JoinValidationException exception)
+        {
+            controller.CallAddModelException(exception);
+        }
+
+        controller.ModelState[""]!.Errors.ShouldHaveSingleItem().ErrorMessage.ShouldBe("Для вводной-сетки выберите сетку ролей.");
+        logger.ErrorCount.ShouldBe(0);
+    }
+
     private static DefaultHttpContext CreateHttpContext(ILogger<JoinMvcControllerBase> logger)
     {
         var httpContext = new DefaultHttpContext

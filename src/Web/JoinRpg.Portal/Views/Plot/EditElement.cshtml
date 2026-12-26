@@ -28,6 +28,8 @@
     @Html.AntiForgeryToken()
     
     <div class="form-horizontal">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
         <component type="typeof(JoinRpg.Web.Plots.Elements.PlotElementEditPanel)"
                    param-Model="@Model"
                    render-mode="WebAssemblyPrerendered" />

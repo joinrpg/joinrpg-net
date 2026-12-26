@@ -91,6 +91,7 @@ public class PlotController(
         if (plotFolderId is null)
         {
             ModelState.AddModelError("", "Выберите сюжет");
+            ShowBindingErrorsInSummary();
             return await ShowFormAgain();
         }
 
@@ -99,6 +100,7 @@ public class PlotController(
         // нельзя: показываем форму с ошибкой привязки.
         if (!ModelState.IsValid)
         {
+            ShowBindingErrorsInSummary();
             return await ShowFormAgain();
         }
 
@@ -135,8 +137,8 @@ public class PlotController(
                 ElementType = elementType,
                 IsMasterOnly = isMasterOnly,
                 ProjectRolesListId = projectRolesListId,
-                Content = content,
-                TodoField = todoField,
+                Content = content ?? "",
+                TodoField = todoField ?? "",
                 TargetCharacters = [.. targetCharacters],
                 TargetGroups = [.. targetGroups],
                 HasPlotEditAccess = projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots),
@@ -186,28 +188,7 @@ public class PlotController(
         {
             return NotFound();
         }
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-
-        var viewModel = new PlotElementEditViewModel()
-        {
-            ProjectId = elementId.ProjectId.Value,
-            PlotFolderId = elementId.PlotFolderId,
-            PlotElementId = elementId.PlotElementId,
-            PlotFolderName = element.PlotFolderMasterTitle,
-            ElementType = (PlotElementTypeView)element.ElementType,
-            ProjectRolesListId = element.RolesListId,
-            IsMasterOnly = element.IsMasterOnly,
-            Status = element.GetStatus(),
-            HasManageAccess = projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots),
-            HasPublishedVersion = element.PublishedVersion != null,
-            Target = element.Target,
-            Content = element.CurrentVersion.Content?.Value ?? "",
-            // TODO показывается от последней версии, даже когда открыта старая — так было и раньше.
-            TodoField = element.LastVersionTodoField,
-            TargetCharacters = [.. element.Target.CharacterTargets.Select(c => c.CharacterId)],
-            TargetGroups = [.. element.Target.GroupTargets.Select(g => g.CharacterGroupId)],
-        };
-        return View(viewModel);
+        return View(await CreateEditElementViewModel(element));
     }
 
     [HttpPost, MasterAuthorize()]
@@ -219,10 +200,11 @@ public class PlotController(
 
         // Биндер мог отвергнуть идентификатор цели (чужой проект, нераспознанная строка) — тогда
         // элемент просто не попал в коллекцию. Сохранять вводную с молча урезанным списком целей
-        // нельзя: возвращаем на страницу сюжета с ошибкой привязки.
+        // нельзя: показываем форму с ошибкой привязки.
         if (!ModelState.IsValid)
         {
-            return await Edit(projectId, plotFolderId);
+            ShowBindingErrorsInSummary();
+            return await ShowFormAgain();
         }
 
         try
@@ -242,7 +224,68 @@ public class PlotController(
         {
             logger.LogWarning(ex, "Ошибка при изменении вводной {plotElementId}", plotelementid);
             AddModelException(ex);
-            return await Edit(projectId, plotFolderId);
+            return await ShowFormAgain();
+        }
+
+        async Task<ActionResult> ShowFormAgain()
+        {
+            var element = await plotRepository.GetPlotElementDetails(id);
+            if (element == null)
+            {
+                return NotFound();
+            }
+            var viewModel = await CreateEditElementViewModel(element);
+            // Возвращаем то, что ввёл мастер, а не то, что лежит в базе. Пустые поля формы приходят как null.
+            viewModel.Content = content ?? "";
+            viewModel.TodoField = todoField ?? "";
+            viewModel.IsMasterOnly = isMasterOnly;
+            viewModel.ProjectRolesListId = projectRolesListId;
+            viewModel.TargetCharacters = [.. targetCharacters];
+            viewModel.TargetGroups = [.. targetGroups];
+            return View(viewModel);
+        }
+    }
+
+    private async Task<PlotElementEditViewModel> CreateEditElementViewModel(PlotElementDetailsDto element)
+    {
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(element.Id.ProjectId);
+
+        return new PlotElementEditViewModel()
+        {
+            ProjectId = element.Id.ProjectId.Value,
+            PlotFolderId = element.Id.PlotFolderId,
+            PlotElementId = element.Id.PlotElementId,
+            PlotFolderName = element.PlotFolderMasterTitle,
+            ElementType = (PlotElementTypeView)element.ElementType,
+            ProjectRolesListId = element.RolesListId,
+            IsMasterOnly = element.IsMasterOnly,
+            Status = element.GetStatus(),
+            HasManageAccess = projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots),
+            HasPublishedVersion = element.PublishedVersion != null,
+            Target = element.Target,
+            Content = element.CurrentVersion.Content?.Value ?? "",
+            // TODO показывается от последней версии, даже когда открыта старая — так было и раньше.
+            TodoField = element.LastVersionTodoField,
+            TargetCharacters = [.. element.Target.CharacterTargets.Select(c => c.CharacterId)],
+            TargetGroups = [.. element.Target.GroupTargets.Select(g => g.CharacterGroupId)],
+        };
+    }
+
+    /// <summary>
+    /// Биндер вешает ошибки на имена полей, а формы вводной показывают только общие ошибки:
+    /// без переноса мастер не узнал бы, почему ничего не сохранилось.
+    /// </summary>
+    private void ShowBindingErrorsInSummary()
+    {
+        var messages = ModelState
+            .Where(entry => entry.Key != "")
+            .SelectMany(entry => entry.Value?.Errors ?? [])
+            .Select(error => error.ErrorMessage)
+            .Distinct()
+            .ToList();
+        foreach (var message in messages)
+        {
+            ModelState.AddModelError("", message);
         }
     }
 

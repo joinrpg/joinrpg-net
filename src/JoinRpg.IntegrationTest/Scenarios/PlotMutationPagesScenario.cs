@@ -156,6 +156,99 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         restoredPage.ShouldNotContain("#другойтег");
     }
 
+    /// <summary>
+    /// Вводную сохранить не удалось: мастер видит форму вводной с причиной и своим вводом, а в базе всё по-прежнему.
+    /// </summary>
+    [Theory]
+    [InlineData("Новый текст", "не группа", "Не удалось распознать идентификатор")]
+    [InlineData("Новый текст", "CharacterGroupId(999999-1)", "относится к другому проекту")]
+    [InlineData("Новый текст", "999999999", "Группы не найдены в проекте")]
+    [InlineData("", null, "Текст — обязательное поле")]
+    [InlineData("  \n ", null, "Текст — обязательное поле")]
+    public async Task EditElement_Failed_ShowsFormWithReasonAndInput(string content, string? targetGroup, string expectedError)
+    {
+        const string todo = "не потерять этот TODO";
+        var (masterId, email) = await CreateMasterAsync();
+        var (projectId, seed) = await CreateProjectWithPlotAsync(masterId);
+        var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email);
+        var elementId = seed.ElementIds[0];
+        var formUrl = $"{projectId.Value}/plots/EditElement?elementId={Uri.EscapeDataString(elementId.ToString())}";
+
+        List<(string, string)> fields =
+        [
+            ("projectId", projectId.Value.ToString()),
+            ("plotFolderId", seed.PlotFolderId.PlotFolderId.ToString()),
+            ("plotelementid", elementId.PlotElementId.ToString()),
+            ("content", content),
+            ("todoField", todo),
+            ("isMasterOnly", "false"),
+            ("targetCharacters", seed.TargetCharacterId.ToString()),
+        ];
+        if (targetGroup is not null)
+        {
+            fields.Add(("targetGroups", targetGroup));
+        }
+
+        var response = await client.PostFormAsync(
+            $"{projectId.Value}/plots/EditElement", await client.GetAntiforgeryTokenAsync(formUrl), [.. fields]);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.DescribeValidationErrorsAsync()).ShouldContain(expectedError);
+        var page = await response.AsHtmlDocument();
+        PageText(page).ShouldContain("Редактирование вводной");
+        PageText(page).ShouldContain(todo);
+        // Для пустого текста содержательна вторая проверка: старый текст из базы вместо ввода не подставился.
+        PageText(page).ShouldContain(content.Trim());
+        PageText(page).ShouldNotContain(seed.ElementContents[0]);
+        // Привязку к группе мастер в этой отправке снял, к персонажу — оставил.
+        var model = IslandParameters(page).ShouldHaveSingleItem();
+        model.ShouldContain($"\"TargetCharacters\":[\"{seed.TargetCharacterId}\"]", Case.Insensitive);
+        model.ShouldNotContain($"\"TargetGroups\":[\"{seed.TargetGroupId}\"]", Case.Insensitive);
+
+        using var scope = factory.Services.CreateScope();
+        var element = (await scope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlotElementDetails(elementId)).ShouldNotBeNull();
+        element.CurrentVersion.Content.ShouldNotBeNull().Value.ShouldBe(seed.ElementContents[0]);
+        element.IsLastVersionPublished.ShouldBeTrue();
+    }
+
+    /// <summary>При создании отказ устроен так же: форма с причиной и вводом, вводная не появилась.</summary>
+    [Theory]
+    [InlineData("", null, "Текст — обязательное поле")]
+    [InlineData("Новый текст", "не группа", "Не удалось распознать идентификатор")]
+    public async Task CreateElement_Failed_ShowsFormWithReasonAndInput(string content, string? targetGroup, string expectedError)
+    {
+        const string todo = "не потерять этот TODO";
+        var (masterId, email) = await CreateMasterAsync();
+        var (projectId, seed) = await CreateProjectWithPlotAsync(masterId);
+        var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email);
+        var url = $"{projectId.Value}/plots/CreateElement";
+
+        List<(string, string)> fields =
+        [
+            ("projectId", projectId.Value.ToString()),
+            ("plotFolderId", seed.PlotFolderId.PlotFolderId.ToString()),
+            ("content", content),
+            ("todoField", todo),
+            ("elementType", "RegularPlot"),
+            ("publishNow", "false"),
+            ("isMasterOnly", "false"),
+        ];
+        if (targetGroup is not null)
+        {
+            fields.Add(("targetGroups", targetGroup));
+        }
+
+        var response = await client.PostFormAsync(url, await client.GetAntiforgeryTokenAsync(url), [.. fields]);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.DescribeValidationErrorsAsync()).ShouldContain(expectedError);
+        PageText(await response.AsHtmlDocument()).ShouldContain(todo);
+
+        using var scope = factory.Services.CreateScope();
+        var folder = (await scope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlotFolderDetails(seed.PlotFolderId)).ShouldNotBeNull();
+        folder.Elements.Count.ShouldBe(seed.ElementIds.Count);
+    }
+
     /// <summary>Пустое название и название из одних тегов — отказ с текстом для формы, а не 500.</summary>
     [Theory]
     [InlineData(null)]
