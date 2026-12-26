@@ -80,7 +80,8 @@
 
             <JoinFormRow Label="Scope: доступ к данным проектов (MCP)">
                 <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
-                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label>
+                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label><br />
+                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCommentsWrite" /> joinrpg.comments.write — комментарии от имени мастера</label>
             </JoinFormRow>
 
             <JoinFormRow Label="Refresh token">
@@ -166,6 +167,7 @@
             IncludeProfile = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + OpenIddictConstants.Scopes.Profile),
             IncludeJoinRpgRead = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.Read),
             IncludeJoinRpgCharactersWrite = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.CharactersWrite),
+            IncludeJoinRpgCommentsWrite = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.CommentsWrite),
             AllowRefreshToken = permissions.Contains(OpenIddictConstants.Permissions.GrantTypes.RefreshToken),
         };
     }
@@ -203,6 +205,7 @@
         var joinRpgScopes = new List<string>();
         if (Input.IncludeJoinRpgRead) { joinRpgScopes.Add(JoinRpgScopes.Read); }
         if (Input.IncludeJoinRpgCharactersWrite) { joinRpgScopes.Add(JoinRpgScopes.CharactersWrite); }
+        if (Input.IncludeJoinRpgCommentsWrite) { joinRpgScopes.Add(JoinRpgScopes.CommentsWrite); }
 
         if (oidcScopes.Count == 0 && joinRpgScopes.Count == 0)
         {
@@ -261,6 +264,7 @@
 
         public bool IncludeJoinRpgRead { get; set; }
         public bool IncludeJoinRpgCharactersWrite { get; set; }
+        public bool IncludeJoinRpgCommentsWrite { get; set; }
 
         public bool AllowRefreshToken { get; set; } = true;
     }
