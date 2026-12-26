@@ -8,9 +8,9 @@
 @inject SignInManager<JoinIdentityUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Confirm email change</PageTitle>
+<PageTitle>Подтверждение смены email</PageTitle>
 
-<h1>Confirm email change</h1>
+<h1>Подтверждение смены email</h1>
 
 <StatusMessage Message="@message" />
 
@@ -34,13 +34,13 @@
         if (UserId is null || Email is null || Code is null)
         {
             RedirectManager.RedirectToWithStatus(
-                "Account/Login", "Error: Invalid email change confirmation link.", HttpContext);
+                "Account/Login", "Ошибка: неверная ссылка для подтверждения смены email.", HttpContext);
         }
 
         var user = await UserManager.FindByIdAsync(UserId);
         if (user is null)
         {
-            message = "Unable to find user with Id '{userId}'";
+            message = $"Ошибка: не найден пользователь с ID «{UserId}»";
             return;
         }
 
@@ -48,7 +48,7 @@
         var result = await UserManager.ChangeEmailAsync(user, Email, code);
         if (!result.Succeeded)
         {
-            message = "Error changing email.";
+            message = "Ошибка: не удалось сменить email.";
             return;
         }
 
@@ -57,11 +57,11 @@
         var setUserNameResult = await UserManager.SetUserNameAsync(user, Email);
         if (!setUserNameResult.Succeeded)
         {
-            message = "Error changing user name.";
+            message = "Ошибка: не удалось сменить имя пользователя.";
             return;
         }
 
         await SignInManager.RefreshSignInAsync(user);
-        message = "Thank you for confirming your email change.";
+        message = "Спасибо, смена email подтверждена.";
     }
 }

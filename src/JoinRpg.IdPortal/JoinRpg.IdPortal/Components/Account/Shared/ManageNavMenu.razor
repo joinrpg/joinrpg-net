@@ -2,20 +2,19 @@
 
 @inject SignInManager<JoinIdentityUser> SignInManager
 
-<ul class="nav nav-pills flex-column">
-    <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">Profile</NavLink>
-    </li>
-    <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/ChangePassword">Password</NavLink>
-    </li>
-    @if (hasExternalLogins)
-    {
-        <li class="nav-item">
-            <NavLink class="nav-link" href="Account/Manage/ExternalLogins">External logins</NavLink>
+<nav>
+    <ul class="manage-nav">
+        <li>
+            <NavLink class="manage-nav__link" href="Account/Manage/ChangePassword">Пароль</NavLink>
         </li>
-    }
-</ul>
+        @if (hasExternalLogins)
+        {
+            <li>
+                <NavLink class="manage-nav__link" href="Account/Manage/ExternalLogins">Внешние входы</NavLink>
+            </li>
+        }
+    </ul>
+</nav>
 
 @code {
     private bool hasExternalLogins;

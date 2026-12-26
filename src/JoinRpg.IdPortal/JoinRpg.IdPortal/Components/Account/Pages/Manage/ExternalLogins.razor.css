@@ -1,0 +1,6 @@
+/* Кнопки провайдеров в ряд с зазором: Blazor вырезает пробелы между элементами, и без него кнопки слиплись бы. */
+.external-logins__providers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}

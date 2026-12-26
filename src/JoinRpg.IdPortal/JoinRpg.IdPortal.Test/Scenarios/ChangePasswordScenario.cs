@@ -7,7 +7,7 @@ namespace JoinRpg.IdPortal.Test.Scenarios;
 public class ChangePasswordScenario(IdPortalApplicationFactory factory)
 {
     /// <summary>
-    /// Поля пароля под обычным EditForm привязываются к модели по явному Name: форма проходит валидацию
+    /// Поля пароля в JoinEditForm Static привязываются к модели по полному пути (Input.OldPassword): форма проходит валидацию
     /// и доходит до проверки текущего пароля. Неверный текущий пароль — состояние пользователя не меняется.
     /// </summary>
     [Fact]
@@ -37,8 +37,9 @@ public class ChangePasswordScenario(IdPortalApplicationFactory factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
-        html.ShouldNotContain("field is required");
-        html.ShouldContain("alert-danger");
+        // Нет сообщений валидации (ни в ValidationSummary, ни под полями) — поля привязались к модели
+        html.ShouldNotContain("validation-message");
+        html.ShouldContain("join-alert--danger");
         html.ShouldNotContain(wrongOldPassword);
         html.ShouldNotContain(newPassword);
     }

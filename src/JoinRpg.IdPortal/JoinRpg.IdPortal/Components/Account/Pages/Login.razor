@@ -13,10 +13,10 @@
 @inject IdentityRedirectManager RedirectManager
 @inject IOptions<JoinRpgHostNamesOptions> Options
 
-<PageTitle>Log in</PageTitle>
+<PageTitle>Вход</PageTitle>
 
-<div class="row">
-    <div class="col-md-8">
+<AccountColumns>
+    <ChildContent>
         <section>
             @* Сообщения из cookie после редиректа (например, ошибка входа через соцсеть) *@
             <StatusMessage />
@@ -28,33 +28,26 @@
                 <DataAnnotationsValidator />
                 <h4>Войти по email и паролю</h4>
                 <hr />
-                <ValidationSummary class="text-danger" role="alert" />
-                <div class="form-floating mb-3">
-                    <label for="Input.Email" class="form-label">Email</label>
-                    <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" Placeholder="name@example.com" />
-                    
-                    <ValidationMessage For="() => Input.Email" class="text-danger" />
-                </div>
-                <div class="form-floating mb-3">
-                    <label for="Input.Password" class="form-label">Пароль</label>
-                    <JoinPasswordInput @bind-Value="Input.Password" id="Input.Password" class="form-control" Purpose="PasswordPurpose.Current" Placeholder="password" />
-                    
-                    <ValidationMessage For="() => Input.Password" class="text-danger" />
-                </div>
-                <div>
-                  <br />
-                  <JoinButton Submit="true" Preset="ButtonPreset.Login" />
+                <ValidationSummary role="alert" />
+                <JoinFormRowFor For="() => Input.Email">
+                    <JoinTextInput Type="TextInputType.Email" @bind-Value="Input.Email" autocomplete="username" Placeholder="name@example.com" />
+                </JoinFormRowFor>
+                <JoinFormRowFor For="() => Input.Password">
+                    <JoinPasswordInput @bind-Value="Input.Password" Purpose="PasswordPurpose.Current" />
+                </JoinFormRowFor>
+                <JoinFormRow>
+                    <JoinButton Submit="true" Preset="ButtonPreset.Login" />
                     | <a href="Account/ForgotPassword">Забыли пароль?</a>
                     | <a href="https://@(Options.Value.MainHost)/Account/Register">Регистрация</a>
                     | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
-                </div>
+                </JoinFormRow>
             </JoinEditForm>
         </section>
-    </div>
-    <div class="col-md-4">
-            <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
-    </div>
-</div>
+    </ChildContent>
+    <Aside>
+        <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
+    </Aside>
+</AccountColumns>
 
 @code {
     private const string InvalidLoginMessage = "Не найден логин или пароль";
@@ -118,13 +111,14 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Поле Email обязательно для заполнения")]
+        [EmailAddress(ErrorMessage = "Некорректный email")]
+        [Display(Name = "Email")]
         public string Email { get; set; } = "";
 
-        [Required]
+        [Required(ErrorMessage = "Поле Пароль обязательно для заполнения")]
         [DataType(DataType.Password)]
-        [Display(Name ="Пароль")]
+        [Display(Name = "Пароль")]
         public string Password { get; set; } = "";
     }
 }

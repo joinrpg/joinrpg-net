@@ -1,0 +1,4 @@
+/* Заголовок и текст ошибки красным — цвет .text-danger Bootstrap 3 из палитры пакета. */
+.access-denied {
+    color: var(--join-variation-danger-text);
+}

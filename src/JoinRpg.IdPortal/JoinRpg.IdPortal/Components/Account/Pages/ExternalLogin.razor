@@ -1,5 +1,6 @@
 @page "/Account/ExternalLogin"
 
+@using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
 
@@ -35,7 +36,7 @@ else if (state == PageState.Confirmation)
 
     <JoinEditForm Static Model="Input" OnValidSubmit="ConfirmExternalLogin" FormName="external-login-confirmation">
         <DataAnnotationsValidator />
-        <ValidationSummary class="text-danger" role="alert" />
+        <ValidationSummary role="alert" />
         <RegistrationRules />
         <JoinAlert Variation="VariationStyleEnum.Info">
             Вы успешно вошли через <strong>@providerName</strong>.
@@ -45,18 +46,12 @@ else if (state == PageState.Confirmation)
         {
             <JoinAlert Variation="VariationStyleEnum.Danger">@formError</JoinAlert>
         }
-        <div class="form-group">
-            <label>
-                <JoinCheckbox @bind-Value="Input!.RulesApproved" />
-                Согласен с правилами
-            </label>
-            <ValidationMessage For="() => Input!.RulesApproved" class="text-danger" />
-        </div>
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Variation="VariationStyleEnum.Success" />
-            </div>
-        </div>
+        <JoinFormRowFor For="() => Input!.RulesApproved">
+            <JoinCheckbox @bind-Value="Input!.RulesApproved" />
+        </JoinFormRowFor>
+        <JoinFormRow>
+            <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Variation="VariationStyleEnum.Success" />
+        </JoinFormRow>
         <JoinTextInput Type="TextInputType.Hidden" Name="Input.ProviderName" Value="@(Input!.ProviderName ?? providerName ?? "")" />
     </JoinEditForm>
 }
@@ -148,7 +143,7 @@ else if (state == PageState.Confirmation)
                 RedirectManager.RedirectTo("Account/Lockout");
                 break;
             case ExternalLoginFlowResult.Failed:
-                RedirectManager.RedirectToWithStatus("Account/Login", "Вход через соцсеть не удался, попробуйте ещё раз", HttpContext);
+                RedirectManager.RedirectToWithStatus("Account/Login", "Ошибка: вход через соцсеть не удался, попробуйте ещё раз", HttpContext);
                 break;
             case ExternalLoginFlowResult.AccountConflict conflict:
                 conflictProvider = conflict.LoginProviderDisplayName;
@@ -179,7 +174,7 @@ else if (state == PageState.Confirmation)
                 RedirectManager.RedirectTo(ReturnUrl);
                 break;
             case ExternalLoginConfirmationResult.ExternalLoginMissing:
-                RedirectManager.RedirectToWithStatus("Account/Login", "Сессия входа истекла, попробуйте войти ещё раз", HttpContext);
+                RedirectManager.RedirectToWithStatus("Account/Login", "Ошибка: сессия входа истекла, попробуйте войти ещё раз", HttpContext);
                 break;
             case ExternalLoginConfirmationResult.EmailMissing:
                 formError = "Невозможно создать аккаунт, если в соцсети не указан ваш email. Создайте аккаунт обычным способом, а потом привяжите к нему соцсеть";
@@ -213,6 +208,7 @@ else if (state == PageState.Confirmation)
         public string? ProviderName { get; set; }
 
         [BooleanRequired(ErrorMessage = "Согласитесь с правилами, чтобы продолжить")]
+        [Display(Name = "Согласен с правилами")]
         public bool RulesApproved { get; set; }
     }
 }

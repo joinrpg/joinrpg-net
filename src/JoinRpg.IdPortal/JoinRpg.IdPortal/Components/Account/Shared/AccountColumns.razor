@@ -1,0 +1,27 @@
+@*
+    Раскладка страницы аккаунта: основная колонка и необязательная боковая справа (например, вход
+    через соцсети). На широком экране (от 992px, как col-md-* в Bootstrap 3) основная колонка занимает
+    MainColumns двенадцатых ширины, боковая — остаток; на узком обе идут друг под другом на всю ширину.
+*@
+<div class="account-columns">
+    <div class="account-columns__main account-columns__main--@MainColumns">
+        @ChildContent
+    </div>
+    @if (Aside is not null)
+    {
+        <div class="account-columns__aside account-columns__aside--@(12 - MainColumns)">
+            @Aside
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Содержимое основной колонки.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Содержимое боковой колонки справа; без него выводится только основная.</summary>
+    [Parameter] public RenderFragment? Aside { get; set; }
+
+    /// <summary>Ширина основной колонки на широком экране в двенадцатых: 4, 6 или 8.</summary>
+    [Parameter] public int MainColumns { get; set; } = 8;
+}

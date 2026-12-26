@@ -1,9 +1,8 @@
-﻿@if (!string.IsNullOrEmpty(DisplayMessage))
+@if (!string.IsNullOrEmpty(DisplayMessage))
 {
-    var statusMessageClass = DisplayMessage.StartsWith("Error") ? "danger" : "success";
-    <div class="alert alert-@statusMessageClass" role="alert">
+    <JoinAlert Variation="@(IsError ? VariationStyleEnum.Danger : VariationStyleEnum.Success)" role="alert">
         @DisplayMessage
-    </div>
+    </JoinAlert>
 }
 
 @code {
@@ -16,6 +15,9 @@
     private HttpContext HttpContext { get; set; } = default!;
 
     private string? DisplayMessage => Message ?? messageFromCookie;
+
+    // Сообщение об ошибке отличают по префиксу «Ошибка» (см. вызовы RedirectToWithStatus и параметр Message).
+    private bool IsError => DisplayMessage?.StartsWith("Ошибка", StringComparison.Ordinal) == true;
 
     protected override void OnInitialized()
     {

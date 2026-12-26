@@ -16,8 +16,8 @@
 
 <h2>Регистрация</h2>
 
-<div class="row">
-    <div class="col-md-8">
+<AccountColumns>
+    <ChildContent>
         <section>
             @if (alreadyRegisteredEmail is not null)
             {
@@ -64,11 +64,11 @@
                 </JoinFormRow>
             </JoinEditForm>
         </section>
-    </div>
-    <div class="col-md-4">
+    </ChildContent>
+    <Aside>
         <ExternalLoginPicker Providers="providers" ReturnUrl="@IdPortalReturnUrl" />
-    </div>
-</div>
+    </Aside>
+</AccountColumns>
 
 @if (isRecaptchaConfigured)
 {

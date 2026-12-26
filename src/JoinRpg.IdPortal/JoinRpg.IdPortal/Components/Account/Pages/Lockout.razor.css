@@ -1,0 +1,4 @@
+/* Заголовок и текст ошибки красным — цвет .text-danger Bootstrap 3 из палитры пакета. */
+.lockout {
+    color: var(--join-variation-danger-text);
+}

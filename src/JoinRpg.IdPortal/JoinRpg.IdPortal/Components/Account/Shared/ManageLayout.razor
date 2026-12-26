@@ -1,16 +1,16 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @layout JoinRpg.IdPortal.Components.Layout.MainLayout
 
-<h1>Manage your account</h1>
+<h1>Управление аккаунтом</h1>
 
 <div>
-    <h2>Change your account settings</h2>
+    <h2>Настройки аккаунта</h2>
     <hr />
-    <div class="row">
-        <div class="col-lg-3">
+    <div class="manage-layout">
+        <div class="manage-layout__menu">
             <ManageNavMenu />
         </div>
-        <div class="col-lg-9">
+        <div class="manage-layout__body">
             @Body
         </div>
     </div>

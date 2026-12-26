@@ -1,0 +1,33 @@
+/*
+ * Вертикальное меню-«таблетки» вместо .nav.nav-pills Bootstrap 3 (отступы 10px 15px, скругление 4px,
+ * фон наведения и активного пункта — значения Bootstrap 3 из палитры пакета). Активный пункт
+ * подсвечивается по классу active, который NavLink ставит на саму ссылку; ссылку рендерит
+ * дочерний NavLink, поэтому селекторы ссылки — через ::deep.
+ */
+.manage-nav {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.manage-nav ::deep .manage-nav__link {
+    display: block;
+    margin-bottom: 2px;
+    padding: 10px 15px;
+    border-radius: 4px;
+    color: var(--join-link-color);
+    text-decoration: none;
+}
+
+.manage-nav ::deep .manage-nav__link:hover,
+.manage-nav ::deep .manage-nav__link:focus {
+    background-color: var(--join-hover-bg);
+    color: var(--join-link-hover-color);
+}
+
+.manage-nav ::deep .manage-nav__link.active,
+.manage-nav ::deep .manage-nav__link.active:hover,
+.manage-nav ::deep .manage-nav__link.active:focus {
+    background-color: var(--join-variation-primary-bg);
+    color: var(--join-variation-primary-color);
+}

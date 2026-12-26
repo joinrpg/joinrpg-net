@@ -1,0 +1,39 @@
+/*
+ * Сетка в две колонки вместо .row/.col-md-* Bootstrap 3: те же поля (отрицательный margin
+ * строки ±15px и padding колонок 15px), тот же порог 992px. Поля нужны, чтобы содержимое
+ * колонки стояло вровень с остальной страницей, а между колонками был зазор 30px.
+ */
+.account-columns {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px;
+}
+
+.account-columns__main,
+.account-columns__aside {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 15px;
+}
+
+@media (min-width: 992px) {
+    .account-columns__main--4,
+    .account-columns__aside--4 {
+        flex-basis: 33.33333333%;
+        max-width: 33.33333333%;
+    }
+
+    .account-columns__main--6,
+    .account-columns__aside--6 {
+        flex-basis: 50%;
+        max-width: 50%;
+    }
+
+    .account-columns__main--8,
+    .account-columns__aside--8 {
+        flex-basis: 66.66666667%;
+        max-width: 66.66666667%;
+    }
+}
