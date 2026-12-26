@@ -16,43 +16,60 @@ public class PlotFolderListViewModelBuilderTest
 {
     private readonly MockedProject mock = new();
 
+    private void PublishGamePlot()
+    {
+        mock.Project.Details.PublishPlot = true;
+        mock.ReInitProjectInfo();
+    }
+
     [Fact]
     public void NonMaster_DoesNotGetTodo()
     {
-        var item = BuildFor(mock.Player.UserId, Folder(todo: "Секрет", active: 2, published: 1)).Folders.ShouldHaveSingleItem();
+        PublishGamePlot();
+
+        var item = BuildFor(mock.Player.UserId, Folder(todo: "Секрет", active: 2, visibleToAll: 1)).Folders.ShouldHaveSingleItem();
 
         item.TodoField.ShouldBeEmpty();
     }
 
     [Fact]
-    public void NonMaster_DoesNotGetFoldersWithoutPublishedElements()
+    public void GamePlotPublished_NonMasterGetsAllFoldersExceptDeleted()
     {
+        PublishGamePlot();
+
         var model = BuildFor(
             mock.Player.UserId,
-            Folder(id: 1, active: 1, published: 0),
-            Folder(id: 2, active: 1, published: 1),
-            Folder(id: 3, active: 0, published: 0));
+            Folder(id: 1, active: 1, visibleToAll: 0),
+            Folder(id: 2, active: 1, visibleToAll: 1),
+            Folder(id: 3, active: 0, visibleToAll: 0),
+            Folder(id: 4, active: 1, visibleToAll: 1, isActive: false));
 
-        model.Folders.Select(f => f.PlotFolderId.PlotFolderId).ShouldBe([2]);
+        model.Folders.Select(f => f.PlotFolderId.PlotFolderId).ShouldBe([1, 2, 3]);
     }
+
+    /// <summary>Публикация вводной игрокам не открывает сюжет посторонним: это другое понятие.</summary>
+    [Fact]
+    public void GamePlotNotPublished_NonMasterGetsNoFolders()
+        => BuildFor(mock.Player.UserId, Folder(active: 1, visibleToAll: 1)).Folders.ShouldBeEmpty();
 
     [Fact]
     public void Master_GetsTodoAndAllFoldersInGivenOrder()
     {
         var model = BuildFor(
             mock.Master.UserId,
-            Folder(id: 3, todo: "Секрет", active: 1, published: 0),
-            Folder(id: 1, active: 0, published: 0),
-            Folder(id: 2, active: 1, published: 1));
+            Folder(id: 3, todo: "Секрет", active: 1, visibleToAll: 0),
+            Folder(id: 1, active: 0, visibleToAll: 0),
+            Folder(id: 2, active: 1, visibleToAll: 1));
 
         model.Folders.Select(f => f.PlotFolderId.PlotFolderId).ShouldBe([3, 1, 2]);
         model.Folders.First().TodoField.ShouldBe("Секрет");
     }
 
     [Fact]
-    public void ElementsCount_MasterSeesActive_NonMasterSeesPublished()
+    public void ElementsCount_MasterSeesActive_NonMasterSeesVisibleToAll()
     {
-        var folder = Folder(active: 5, published: 2);
+        PublishGamePlot();
+        var folder = Folder(active: 5, visibleToAll: 2);
 
         BuildFor(mock.Master.UserId, folder).Folders.Single().ElementsCount.ShouldBe(5);
         BuildFor(mock.Player.UserId, folder).Folders.Single().ElementsCount.ShouldBe(2);
@@ -82,6 +99,6 @@ public class PlotFolderListViewModelBuilderTest
             folders, new FakeCurrentUserAccessor(userId), mock.ProjectInfo, "Сюжеты");
 
     private PlotFolderListItemDto Folder(
-        int id = 1, string todo = "", int active = 1, int published = 0, bool isActive = true, bool hasIncomplete = false)
-        => new(new PlotFolderIdentification(mock.ProjectInfo.ProjectId, id), $"Сюжет {id}", todo, isActive, [], active, published, hasIncomplete);
+        int id = 1, string todo = "", int active = 1, int visibleToAll = 0, bool isActive = true, bool hasIncomplete = false)
+        => new(new PlotFolderIdentification(mock.ProjectInfo.ProjectId, id), $"Сюжет {id}", todo, isActive, [], active, visibleToAll, hasIncomplete);
 }

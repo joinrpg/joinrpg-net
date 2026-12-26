@@ -37,7 +37,8 @@ public class PlotElementControlsTest : BunitContext
             PlotStatus.InWork,
             ElementId,
             CurrentVersion: new PlotVersionIdentification(ElementId, 1),
-            CouldBePublished: false)));
+            CouldBePublished: false,
+            IsMasterOnly: false)));
         var click = cut.FindAll("button")
             .Single(b => b.TextContent.Trim() == "Удалить" && b.Closest("dialog") is null)
             .ClickAsync(new MouseEventArgs());
@@ -47,6 +48,26 @@ public class PlotElementControlsTest : BunitContext
             .TriggerEventAsync("onclose", EventArgs.Empty);
         await click;
         return cut;
+    }
+
+    /// <summary>У мастерского текста нет адресатов: его отмечают готовым, без диалога и уведомления игроков.</summary>
+    [Fact]
+    public async Task MasterText_IsMarkedReadyWithoutNotifyingPlayers()
+    {
+        var cut = Render<PlotElementControls>(p => p.Add(c => c.Model, new PlotElementControlsViewModel(
+            PublishedVersion: null,
+            HasEditAccess: true,
+            PlotStatus.InWork,
+            ElementId,
+            CurrentVersion: new PlotVersionIdentification(ElementId, 1),
+            CouldBePublished: false,
+            IsMasterOnly: true)));
+
+        await cut.FindAll("button").Single(b => b.TextContent.Trim() == "Отметить готовым").ClickAsync(new MouseEventArgs());
+
+        var published = client.PublishedVersions.ShouldHaveSingleItem();
+        published.PlotVersionId.ShouldBe(new PlotVersionIdentification(ElementId, 1));
+        published.SendNotification.ShouldBeFalse();
     }
 
     [Fact]
@@ -87,7 +108,13 @@ public class PlotElementControlsTest : BunitContext
         public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task UpdatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task UnPublishVersion(PlotVersionIdentification version) => throw new NotSupportedException();
-        public Task PublishVersion(PublishPlotElementViewModel model) => throw new NotSupportedException();
+        public List<PublishPlotElementViewModel> PublishedVersions { get; } = [];
+
+        public Task PublishVersion(PublishPlotElementViewModel model)
+        {
+            PublishedVersions.Add(model);
+            return Task.CompletedTask;
+        }
         public Task UnDeleteElement(PlotElementIdentification elementId) => throw new NotSupportedException();
     }
 }

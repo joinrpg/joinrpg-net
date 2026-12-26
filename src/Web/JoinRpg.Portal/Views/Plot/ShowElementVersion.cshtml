@@ -11,7 +11,7 @@
 
   @Html.ActionLink("Назад к сюжету", "Edit", new {Model.ProjectId, Model.PlotFolderId}, null)
 }
-@if (!Model.HasMasterAccess && Model.Status != PlotStatus.Completed)
+@if (!Model.Visible)
 {
     return;
 }

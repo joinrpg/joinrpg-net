@@ -10,7 +10,7 @@ public static class PlotFolderListViewModelBuilder
 {
     /// <remarks>
     /// Модель — параметр WebAssembly-острова, то есть целиком попадает в исходник страницы. Поэтому
-    /// не-мастеру в неё не кладутся TODO и сюжеты без опубликованных вводных. Статус остаётся: он и так
+    /// не-мастеру в неё не кладутся TODO и удалённые сюжеты. Статус остаётся: он и так
     /// виден не-мастеру по страницам «в работе» и «готовые».
     /// </remarks>
     public static PlotFolderListViewModel ToPlotFolderListViewModel(IEnumerable<PlotFolderListItemDto> folders, ICurrentUserAccessor currentUser, ProjectInfo projectInfo, string title)
@@ -18,7 +18,7 @@ public static class PlotFolderListViewModelBuilder
         var plotAccessArguments = AccessArgumentsFactory.CreatePlot(projectInfo, currentUser);
 
         var items = folders
-            .Where(f => plotAccessArguments.HasMasterAccess || f.PublishedElementsCount > 0)
+            .Where(f => plotAccessArguments.CanViewFolder(f.IsActive))
             .Select(f => CreateItem(f, plotAccessArguments))
             .ToList();
 
@@ -30,8 +30,8 @@ public static class PlotFolderListViewModelBuilder
         return new PlotFolderListItemViewModel(
             folder.Id,
             folder.MasterTitle,
-            // Если нет мастерского доступа, показываем только опубликованные вводные
-            plotAccessArguments.HasMasterAccess ? folder.ActiveElementsCount : folder.PublishedElementsCount,
+            // Не-мастер попадает сюда, только когда сюжет игры опубликован для всех.
+            plotAccessArguments.HasMasterAccess ? folder.ActiveElementsCount : folder.ElementsVisibleToAllCount,
             plotAccessArguments.HasMasterAccess ? folder.TodoField : "",
             folder.Tags,
             folder.GetStatus(),

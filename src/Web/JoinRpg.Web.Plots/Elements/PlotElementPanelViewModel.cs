@@ -4,6 +4,7 @@ namespace JoinRpg.Web.Plots.Elements;
 
 /// <summary>Вводная в списке сюжета: заголовок и текст версии, которую показываем.</summary>
 /// <param name="Content">Готовый HTML текста вводной.</param>
+/// <param name="Visible">Можно ли показать вводную пользователю; решает сервер (<see cref="PlotAccessArguments.CanViewElement"/>).</param>
 /// <param name="RolesListId">Сетка ролей вводной-сетки (ADR029); null у остальных типов.</param>
 /// <param name="RolesListName">Имя сетки; null, если сетка удалена.</param>
 public record PlotElementPanelViewModel(
@@ -23,13 +24,11 @@ public record PlotElementPanelViewModel(
     PlotVersionIdentification? PublishedVersion,
     bool HasMasterAccess,
     bool HasEditAccess,
+    bool Visible,
     ProjectRolesListIdentification? RolesListId = null,
     string? RolesListName = null) : IMoveableListItem
 {
     public bool ThisPublished => PublishedVersion?.Version == CurrentVersion.Version;
-
-    /// <summary>Игрокам видны только готовые вводные.</summary>
-    public bool Visible => HasMasterAccess || Status == PlotStatus.Completed;
 
     public PlotVersionIdentification Version(int version) => CurrentVersion with { Version = version };
 

@@ -16,24 +16,37 @@ public class PlotElementListAccessTest
     private readonly MockedProject mock = new();
 
     [Fact]
-    public void NonMaster_GetsOnlyVisibleElementsWithoutMasterData()
+    public void GamePlotPublished_NonMasterGetsMasterTextsAndPublishedElementsWithoutMasterData()
     {
-        var element = ElementsFor(mock.Player.UserId).ShouldHaveSingleItem();
+        PublishGamePlot();
 
-        element.Status.ShouldBe(PlotStatus.Completed);
-        element.TodoField.ShouldBeEmpty();
-        element.Author.ShouldBeNull();
-        // Вводная «только для мастеров»: кому она адресована, панель не показывает.
-        element.Target.CharacterTargets.ShouldBeEmpty();
+        var elements = ElementsFor(mock.Player.UserId);
+
+        // 1 — опубликованная вводная, 5 — мастерский текст, который игрокам не публиковали.
+        elements.Select(e => e.PlotElementId).ShouldBe([1, 5]);
+        elements.ShouldAllBe(e => e.Visible && e.TodoField == "" && e.Author == null);
+        // Кому адресован мастерский текст, панель не показывает.
+        elements[1].Target.CharacterTargets.ShouldBeEmpty();
     }
+
+    /// <summary>Публикация вводной игрокам не открывает посторонним страницу сюжета: это другое понятие.</summary>
+    [Fact]
+    public void GamePlotNotPublished_NonMasterGetsNothing_EvenIfElementIsPublishedToPlayers()
+        => ElementsFor(mock.Player.UserId).ShouldBeEmpty();
 
     [Fact]
     public void Master_GetsAllElements()
     {
         var elements = ElementsFor(mock.Master.UserId);
 
-        elements.Select(e => e.Status).ShouldBe([PlotStatus.Completed, PlotStatus.InWork, PlotStatus.HasNewVersion, PlotStatus.Deleted]);
+        elements.Select(e => e.Status).ShouldBe([PlotStatus.Completed, PlotStatus.InWork, PlotStatus.HasNewVersion, PlotStatus.Deleted, PlotStatus.InWork]);
         elements.ShouldAllBe(e => e.TodoField == "Доделать" && e.Author != null && e.Target.CharacterTargets.Count == 1);
+    }
+
+    private void PublishGamePlot()
+    {
+        mock.Project.Details.PublishPlot = true;
+        mock.ReInitProjectInfo();
     }
 
     private IReadOnlyList<PlotElementListItemViewModel> ElementsFor(int userId)
@@ -42,10 +55,11 @@ public class PlotElementListAccessTest
         var folder = new PlotFolderDetailsDto(folderId, "Сюжет", TodoField: "", MasterSummary: null, IsActive: true, Tags: [],
             Elements:
             [
-                Element(1, publishedVersion: 1, isMasterOnly: true),
+                Element(1, publishedVersion: 1),
                 Element(2, publishedVersion: null),
                 Element(3, publishedVersion: 0),
                 Element(4, publishedVersion: 1, isActive: false),
+                Element(5, publishedVersion: null, isMasterOnly: true),
             ]);
         return PlotElementListItemViewModel.FromFolder(
             folder, new FakeCurrentUserAccessor(userId), mock.ProjectInfo, JoinrpgMarkdownLinkRendererFactory.NoDirectives);

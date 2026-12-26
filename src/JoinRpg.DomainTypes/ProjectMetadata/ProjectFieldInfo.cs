@@ -142,7 +142,7 @@ public record class ProjectFieldInfo(
             PlayerAccessToCharacter: claimStatus.IsApproved(),
             PlayerAccesToClaim: true,
             EditAllowed: true,
-            Published: false,
+            GamePlotPublishedToAll: false,
             CharacterPublic: false,
             IsCapitan: false);
         return HasViewAccess(claimPlayer) || HasEditAccess(claimPlayer);

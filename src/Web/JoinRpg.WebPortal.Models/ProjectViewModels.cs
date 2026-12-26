@@ -62,9 +62,9 @@ public class CloseProjectViewModel
 {
     public int ProjectId { get; set; }
 
-    [Display(Name = "Опубликовать сюжет всем",
+    [Display(Name = "Опубликовать сюжет игры для всех",
         Description =
-            "Cюжет игры будет раскрыт всем для всеобщего просмотра и послужит обмену опытом среди мастеров.")]
+            "После игры открыть всем сюжет игры: сюжеты, вводные и мастерские тексты, а также скрытых персонажей, группы и их игроков. Послужит обмену опытом среди мастеров.")]
     public bool PublishPlot { get; set; }
 
     public bool IsMaster { get; set; }
