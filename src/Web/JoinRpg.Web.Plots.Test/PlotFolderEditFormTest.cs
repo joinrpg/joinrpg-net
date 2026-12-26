@@ -43,6 +43,7 @@ public class PlotFolderEditFormTest : BunitContext
         ProjectId = ProjectId,
         PlotFolderId = FolderId,
         PlotFolderTitleAndTags = "Интриги #мордор",
+        Summary = "Заговор",
         TodoField = "дописать",
         IsActive = isActive,
     };
@@ -62,12 +63,14 @@ public class PlotFolderEditFormTest : BunitContext
         SubmitLabel(cut).ShouldEndWith("Создать сюжет");
 
         cut.Find("input").Change("Новый сюжет #тег");
-        cut.Find("textarea").Change("придумать финал");
+        cut.Find("textarea[name$=Summary]").Change("Заговор **эльфов**");
+        cut.Find("textarea[name$=TodoField]").Change("придумать финал");
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => Navigation.Uri.ShouldBe(ListUri));
         var created = client.Created.ShouldHaveSingleItem();
         created.PlotFolderTitleAndTags.ShouldBe("Новый сюжет #тег");
+        created.Summary.ShouldBe("Заговор **эльфов**");
         created.TodoField.ShouldBe("придумать финал");
         client.Updated.ShouldBeEmpty();
     }

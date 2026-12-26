@@ -308,6 +308,45 @@ public class CloneProjectScenario(JoinApplicationFactory factory) : IClassFixtur
         });
     }
 
+    [Fact]
+    public async Task CloneProject_CopiesPlotSummary()
+    {
+        UserIdentification masterId;
+        ProjectIdentification originalProjectId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            masterId = await TestUserProjectHelpers.CreateTestUserAsync(scope.ServiceProvider);
+            originalProjectId = await TestUserProjectHelpers.CreateProjectAsync(
+                scope.ServiceProvider, masterId, "Исходный проект с сюжетами");
+        }
+
+        await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var plotService = sp.GetRequiredService<IPlotService>();
+            _ = await plotService.CreatePlotFolder(originalProjectId, "Интриги", todo: "", summary: "Заговор **эльфов**");
+            _ = await plotService.CreatePlotFolder(originalProjectId, "Без описания", todo: "", summary: null);
+        });
+
+        var cloneProjectId = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var result = await sp.GetRequiredService<ICreateProjectService>().CreateProject(
+                new CloneProjectRequest(
+                    new ProjectName("Клон проекта с сюжетами"),
+                    originalProjectId,
+                    ProjectCopySettingsDto.SettingsFieldsGroupsCharactersAndPlot,
+                    KogdaIgraLinkChoiceDto.ShouldNotBeOnKogdaIgra,
+                    null,
+                    null));
+
+            return result.ShouldBeOfType<SuccessCreateProjectResult>().ProjectId;
+        });
+
+        using var checkScope = factory.Services.CreateScope();
+        var folders = await checkScope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlots(cloneProjectId);
+        folders.Select(f => (f.MasterTitle, f.MasterSummary?.Value))
+            .ShouldBe([("Интриги", "Заговор **эльфов**"), ("Без описания", null)], ignoreOrder: true);
+    }
+
     private static Task<ProjectFieldIdentification> AddStringField(IFieldSetupService fieldSetupService, ProjectIdentification projectId, string name)
         => fieldSetupService.AddField(new CreateFieldRequest(
             projectId,

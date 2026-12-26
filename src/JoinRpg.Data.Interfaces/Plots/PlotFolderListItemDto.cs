@@ -9,6 +9,7 @@ namespace JoinRpg.Data.Interfaces.Plots;
 /// <param name="Id">Идентификатор папки.</param>
 /// <param name="MasterTitle">Мастерское название сюжета.</param>
 /// <param name="TodoField">Мастерское TODO по папке. Только для мастеров.</param>
+/// <param name="MasterSummary">Краткое содержание сюжета (markdown), <c>null</c>, если не заполнено. Мастерский материал: кому показывать, решает <see cref="PlotAccessArguments.CanViewFolder"/>.</param>
 /// <param name="IsActive">Папка не удалена.</param>
 /// <param name="Tags">Теги сюжета, упорядоченные по алфавиту.</param>
 /// <param name="ActiveElementsCount">Сколько в папке неудалённых вводных.</param>
@@ -21,6 +22,7 @@ public record PlotFolderListItemDto(
     PlotFolderIdentification Id,
     string MasterTitle,
     string TodoField,
+    MarkdownString? MasterSummary,
     bool IsActive,
     IReadOnlyList<string> Tags,
     int ActiveElementsCount,

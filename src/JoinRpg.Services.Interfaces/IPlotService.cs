@@ -4,8 +4,17 @@ namespace JoinRpg.Services.Interfaces;
 
 public interface IPlotService
 {
-    Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo);
-    Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField);
+    /// <param name="projectId">Проект, в котором создаётся сюжет.</param>
+    /// <param name="masterTitle">Название сюжета вместе с тегами.</param>
+    /// <param name="todo">Мастерское TODO.</param>
+    /// <param name="summary">Краткое содержание сюжета (markdown); <c>null</c> и пробелы — пусто.</param>
+    Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo, string? summary);
+
+    /// <param name="plotFolderId">Сюжет; удалённый при сохранении восстанавливается.</param>
+    /// <param name="plotFolderMasterTitle">Название сюжета вместе с тегами.</param>
+    /// <param name="todoField">Мастерское TODO.</param>
+    /// <param name="summary">Краткое содержание сюжета (markdown); <c>null</c> и пробелы стирают прежнее.</param>
+    Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField, string? summary);
 
     Task<PlotVersionIdentification> CreatePlotElement(PlotFolderIdentification plotFolderId, string content, string todoField,
       IReadOnlyCollection<CharacterGroupIdentification> targetGroups, IReadOnlyCollection<CharacterIdentification> targetChars, PlotElementType elementType, bool isMasterOnly,

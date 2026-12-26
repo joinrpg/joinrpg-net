@@ -3,6 +3,7 @@ using JoinRpg.DataModel.Mocks;
 using JoinRpg.DataModel.Mocks.Fakes;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
+using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.Models.Plot;
 
 namespace JoinRpg.WebPortal.Models.Test;
@@ -16,23 +17,49 @@ public class EditPlotFolderViewModelTest
     private readonly MockedProject mock = new();
 
     private EditPlotFolderViewModel Create(int userId, bool isActive = true, params string[] tags)
+        => new(Folder(isActive, tags, elements: []), JoinrpgMarkdownLinkRendererFactory.NoDirectives, new FakeCurrentUserAccessor(userId), uriService: null!, mock.ProjectInfo);
+
+    private PlotFolderDetailsDto Folder(bool isActive, string[] tags, IReadOnlyList<PlotElementDetailsDto> elements)
     {
-        var folder = new PlotFolderDetailsDto(
+        return new PlotFolderDetailsDto(
             new PlotFolderIdentification(new ProjectIdentification(mock.Project.ProjectId), 7),
             "Интриги",
             TodoField: "дописать",
-            MasterSummary: null,
+            MasterSummary: new MarkdownString("Заговор **эльфов**"),
             isActive,
             tags,
-            Elements: []);
-        // Вводных и текста в папке нет — рендерить ссылки нечего.
-        return new EditPlotFolderViewModel(folder, linkRenderer: null!, new FakeCurrentUserAccessor(userId), uriService: null!, mock.ProjectInfo);
+            elements);
+    }
+
+    private PlotElementDetailsDto Element(int? publishedVersion)
+    {
+        var folderId = new PlotFolderIdentification(new ProjectIdentification(mock.Project.ProjectId), 7);
+        return new PlotElementDetailsDto(
+            new PlotElementIdentification(folderId, 1),
+            PlotElementType.RegularPlot,
+            IsMasterOnly: false,
+            IsActive: true,
+            IsCompleted: false,
+            publishedVersion,
+            new TargetsInfo([], []),
+            "Интриги",
+            new PlotElementVersionDto(0, new MarkdownString("Текст"), TodoField: "", DateTime.UtcNow, Author: null),
+            LastVersionNumber: 0,
+            LastVersionTodoField: "",
+            PrevVersionModifiedAt: null,
+            NextVersionModifiedAt: null,
+            RolesListId: null);
     }
 
     [Fact]
     public void PlotEditor_GetsFilledForm()
     {
-        var form = Create(mock.Master.UserId, tags: ["мордор", "гондор"]).Form.ShouldNotBeNull();
+        var model = Create(mock.Master.UserId, tags: ["мордор", "гондор"]);
+        var form = model.Form.ShouldNotBeNull();
+
+        // В форме — исходный markdown; рядом с формой то же самое второй раз не показываем.
+        form.Summary.ShouldBe("Заговор **эльфов**");
+        model.Summary.ShouldBeNull();
 
         form.PlotFolderId.ShouldBe(new PlotFolderIdentification(new ProjectIdentification(mock.Project.ProjectId), 7));
         form.PlotFolderTitleAndTags.ShouldBe("Интриги #мордор #гондор");
@@ -56,6 +83,7 @@ public class EditPlotFolderViewModelTest
         model.Form.ShouldBeNull();
         model.HasMasterAccess.ShouldBeTrue();
         model.TodoField.ShouldBe("дописать");
+        model.Summary.ShouldNotBeNull().Html.ShouldContain("<strong>эльфов</strong>");
     }
 
     [Fact]
@@ -68,5 +96,31 @@ public class EditPlotFolderViewModelTest
 
         model.Form.ShouldBeNull();
         model.TodoField.ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Посторонний видит краткое содержание, только когда опубликован сюжет всей игры и сам сюжет не удалён.
+    /// Опубликована ли вводная игрокам, значения не имеет. Одинаково на странице сюжета и в плоском списке.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, 0, true)]
+    [InlineData(true, true, null, true)]
+    [InlineData(false, true, 0, false)]
+    [InlineData(false, true, null, false)]
+    [InlineData(true, false, 0, false)]
+    [InlineData(true, false, null, false)]
+    public void Player_SeesSummaryOnlyWhenGamePlotPublished(bool gamePlotPublished, bool folderActive, int? publishedVersion, bool visible)
+    {
+        mock.Project.Details.PublishPlot = gamePlotPublished;
+        mock.ReInitProjectInfo();
+        var folder = Folder(folderActive, tags: [], [Element(publishedVersion)]);
+        var player = new FakeCurrentUserAccessor(mock.Player.UserId);
+        var renderer = JoinrpgMarkdownLinkRendererFactory.NoDirectives;
+
+        var page = new EditPlotFolderViewModel(folder, renderer, player, uriService: null!, mock.ProjectInfo);
+        var flatItem = new PlotFolderListFullItemViewModel(folder, player, mock.ProjectInfo, renderer);
+
+        (page.Summary is not null).ShouldBe(visible);
+        (flatItem.Summary is not null).ShouldBe(visible);
     }
 }

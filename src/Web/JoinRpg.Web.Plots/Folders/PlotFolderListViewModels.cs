@@ -1,10 +1,19 @@
 namespace JoinRpg.Web.Plots.Folders;
 
+/// <param name="PlotFolderId">Идентификатор сюжета.</param>
+/// <param name="Name">Название сюжета.</param>
+/// <param name="ElementsCount">Сколько вводных видит пользователь.</param>
+/// <param name="TodoField">Мастерское TODO; у не-мастера пустое.</param>
+/// <param name="Summary">Краткое содержание; <c>null</c>, если не заполнено или пользователю его видеть нельзя.</param>
+/// <param name="TagNames">Теги сюжета.</param>
+/// <param name="Status">Статус сюжета.</param>
+/// <param name="PlotAccessArguments">Права пользователя на сюжеты проекта.</param>
 public record class PlotFolderListItemViewModel(
     PlotFolderIdentification PlotFolderId,
     string Name,
     int ElementsCount,
     string TodoField,
+    PlotFolderSummaryViewModel? Summary,
     IReadOnlyCollection<string> TagNames,
     PlotStatus Status,
     PlotAccessArguments PlotAccessArguments

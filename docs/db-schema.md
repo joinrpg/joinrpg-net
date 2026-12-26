@@ -447,7 +447,7 @@ erDiagram
         int PlotFolderId PK
         int ProjectId FK
         string MasterTitle
-        string MasterSummary_Contents "markdown"
+        string MasterSummary_Contents "краткое содержание сюжета, markdown; только мастерам, всем — вместе с сюжетом игры (PublishPlot)"
         string TodoField "пока не пусто — папка не завершена"
         string ElementsOrdering "TODO, не используется"
         bool IsActive "soft-delete"

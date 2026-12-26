@@ -37,13 +37,16 @@ public class PlotFolderListPanelTest : BunitContext
             "Интриги",
             ElementsCount: 0,
             TodoField: "",
+            Summary: new("<p>Заговор</p>", IsLong: false),
             TagNames: [],
             Status: PlotStatus.InWork,
             PlotAccessArguments: access);
 
         var cut = Render<PlotFolderListPanel>(p => p.Add(x => x.Model, new PlotFolderListViewModel(projectId, [item], access, "Сюжеты")));
 
-        cut.FindAll("tbody tr").ShouldHaveSingleItem().TextContent.ShouldContain("Интриги");
+        var row = cut.FindAll("tbody tr").ShouldHaveSingleItem();
+        row.TextContent.ShouldContain("Интриги");
+        row.TextContent.ShouldContain("Заговор");
     }
 
     private sealed class FakeFolderLocator : IUriLocator<PlotFolderIdentification>

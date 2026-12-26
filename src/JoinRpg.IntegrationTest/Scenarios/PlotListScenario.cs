@@ -153,6 +153,94 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         source.ShouldNotContain(seed.SecondTodo);
         source.ShouldNotContain(seed.HiddenTodo);
         source.ShouldNotContain(seed.Deleted);
+        source.ShouldNotContain(seed.DeletedSummary);
+    }
+
+    [Fact]
+    public async Task Repository_ReturnsSummary()
+    {
+        var seed = await GetSeedAsync();
+
+        var folders = await QueryAsync(repository => repository.GetPlots(seed.ProjectId));
+
+        folders.Single(f => f.MasterTitle == seed.Hidden).MasterSummary.ShouldNotBeNull().Value.ShouldBe(seed.HiddenSummary);
+        folders.Single(f => f.MasterTitle == seed.Late).MasterSummary.ShouldBeNull();
+    }
+
+    /// <summary>
+    /// Когда опубликован сюжет всей игры, краткое содержание видно постороннему в списке, на странице сюжета и в плоском
+    /// списке: markdown отрендерен, директива развёрнута, скрипт вырезан.
+    /// </summary>
+    [Fact]
+    public async Task NonMaster_GamePlotPublished_SeesRenderedSummary()
+    {
+        var seed = await GetSeedAsync();
+        var client = factory.CreateClient();
+        var firstId = await GetFolderIdAsync(seed, seed.First);
+
+        var list = await OpenPageAsync(client, $"{seed.ProjectId.Value}/plots");
+        var page = await OpenPageAsync(client, FolderUrl(firstId));
+        var flatList = await OpenPageAsync(client, $"{seed.ProjectId.Value}/plots/FlatList");
+
+        foreach (var document in new[] { list, page, flatList })
+        {
+            _ = document.DocumentNode.SelectSingleNode($"//strong[text()='{seed.FirstSummary}']").ShouldNotBeNull();
+            // На страницу сюжета и в плоский список ссылку на персонажа ставит ещё и адресат вводной, но другую — /details.
+            _ = document.DocumentNode
+                .SelectSingleNode($"//a[contains(@href, '/character/{seed.CharacterId.CharacterId}') and not(contains(@href, 'details'))]")
+                .ShouldNotBeNull("Директива %персонаж в кратком содержании не развернулась в ссылку");
+            document.DocumentNode.OuterHtml.ShouldNotContain(seed.Script);
+        }
+
+        var islands = DecodeIslandParameters(list);
+        islands.ShouldContain(seed.FirstSummary);
+        islands.ShouldNotContain(seed.Script);
+        // Пустое поле разметки не оставляет: у Late содержания нет, у First, Second и Hidden есть.
+        list.DocumentNode.SelectNodes("//div[contains(concat(' ', @class, ' '), ' plot-folder-summary ')]").Count.ShouldBe(3);
+        // Второй сюжет описан длинно — у него и только у него есть кнопка.
+        list.DocumentNode.SelectNodes("//button[@aria-controls and @aria-expanded='false']").ShouldHaveSingleItem();
+    }
+
+    /// <summary>
+    /// В сюжете игрокам не опубликовано ничего, но опубликован сюжет всей игры: содержание видно всем.
+    /// </summary>
+    [Fact]
+    public async Task NonMaster_SeesSummaryOfFolderWithoutPublishedElements()
+    {
+        var seed = await GetSeedAsync();
+        var client = factory.CreateClient();
+
+        foreach (var url in new[] { $"{seed.ProjectId.Value}/plots", $"{seed.ProjectId.Value}/plots/FlatList", FolderUrl(seed.HiddenId!) })
+        {
+            (await OpenPageAsync(client, url)).DocumentNode.OuterHtml.ShouldContain(seed.HiddenSummary);
+        }
+    }
+
+    [Fact]
+    public async Task DeletedFolder_SummaryOnlyForMaster()
+    {
+        var seed = await GetSeedAsync();
+        var client = factory.CreateClient();
+
+        var list = await OpenPageAsync(client, $"{seed.ProjectId.Value}/plots");
+        (list.DocumentNode.OuterHtml + DecodeIslandParameters(list)).ShouldNotContain(seed.DeletedSummary);
+        // Островов в плоском списке у постороннего нет, проверять в нём нечего, кроме разметки.
+        (await OpenPageAsync(client, $"{seed.ProjectId.Value}/plots/FlatList")).DocumentNode.OuterHtml.ShouldNotContain(seed.DeletedSummary);
+        // По прямой ссылке постороннему — 404, см. DeletedFolder_IsNotFoundForStranger.
+        (await OpenPageAsync(seed.MasterClient, FolderUrl(seed.DeletedId!))).DocumentNode.OuterHtml.ShouldContain(seed.DeletedSummary);
+    }
+
+    private static string FolderUrl(PlotFolderIdentification folderId)
+        => $"{folderId.ProjectId.Value}/plots/edit?plotFolderId={folderId.PlotFolderId}";
+
+    private async Task<PlotFolderIdentification> GetFolderIdAsync(Seed seed, string title)
+        => (await QueryAsync(repository => repository.GetPlotFolderHeaders(seed.ProjectId))).Single(f => f.MasterTitle == title).Id;
+
+    private static async Task<HtmlDocument> OpenPageAsync(HttpClient client, string url)
+    {
+        var response = await client.GetAsync(url);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, $"Страница {url} не открылась");
+        return await response.AsHtmlDocument();
     }
 
     /// <summary>
@@ -243,7 +331,7 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         var folderId = await factory.Services.RunAsAsync(masterId, async sp =>
         {
             var plotService = sp.GetRequiredService<IPlotService>();
-            var folderId = await plotService.CreatePlotFolder(projectId, title, todo: "");
+            var folderId = await plotService.CreatePlotFolder(projectId, title, todo: "", summary: title);
             _ = await AddElement(plotService, folderId, publish: true);
             return folderId;
         });
@@ -364,6 +452,11 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         public string HiddenTodo => $"TodoOfUnpublished{Suffix}";
         public string Deleted => $"Deleted{Suffix}";
         public string Late => $"Late{Suffix}";
+        public string FirstSummary => $"PlotOne{Suffix}";
+        public string SecondSummary => $"PlotTwo{Suffix}";
+        public string HiddenSummary => $"SummaryOfUnpublished{Suffix}";
+        public string DeletedSummary => $"SummaryOfRemoved{Suffix}";
+        public string Script => $"evil{Suffix}";
         public string Tag => $"tag{Suffix}";
         public string ExtraTag => $"extra{Suffix}";
     }
@@ -415,7 +508,7 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
             async sp =>
             {
                 var plotService = sp.GetRequiredService<IPlotService>();
-                var late = await plotService.CreatePlotFolder(projectId, seed.Late, todo: "");
+                var late = await plotService.CreatePlotFolder(projectId, seed.Late, todo: "", summary: null);
                 _ = await AddElement(plotService, late, publish: true);
             });
 
@@ -449,18 +542,20 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
             GroupId = groupId,
         };
 
-        var first = await plotService.CreatePlotFolder(projectId, $"{seed.First} #{seed.Tag}", todo: "");
+        var first = await plotService.CreatePlotFolder(projectId, $"{seed.First} #{seed.Tag}", todo: "",
+            summary: $"**{seed.FirstSummary}** %персонаж{characterId.CharacterId}\n\n<script>{seed.Script}</script>");
         _ = await AddElement(plotService, first, publish: true, groups: [groupId]);
         // Удалённый недоделанный черновик не мешает сюжету считаться готовым.
         await plotService.DeleteElement(await AddElement(plotService, first, publish: false));
 
-        var second = await plotService.CreatePlotFolder(projectId, $"{seed.Second} #{seed.Tag} #{seed.ExtraTag}", seed.SecondTodo);
+        var second = await plotService.CreatePlotFolder(projectId, $"{seed.Second} #{seed.Tag} #{seed.ExtraTag}", seed.SecondTodo,
+            summary: string.Join("\n\n", Enumerable.Repeat(seed.SecondSummary, 5)));
         _ = await AddElement(plotService, second, publish: true, characters: [characterId]);
         _ = await plotService.CreatePlotElement(
             second, seed.Draft, seed.DraftTodo, targetGroups: [], targetChars: [], PlotElementType.RegularPlot, isMasterOnly: false);
         await plotService.DeleteElement(await AddElement(plotService, second, publish: true));
 
-        var hidden = await plotService.CreatePlotFolder(projectId, $"{seed.Hidden} #{seed.Tag}", seed.HiddenTodo);
+        var hidden = await plotService.CreatePlotFolder(projectId, $"{seed.Hidden} #{seed.Tag}", seed.HiddenTodo, seed.HiddenSummary);
         _ = await AddElement(plotService, hidden, publish: false);
         // Опубликована старая версия, есть новее: посторонним такая вводная не видна и в счётчик не входит.
         await plotService.EditPlotElement(
@@ -469,7 +564,7 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         _ = await plotService.CreatePlotElement(
             hidden, seed.MasterText, todoField: "", targetGroups: [], targetChars: [], PlotElementType.RegularPlot, isMasterOnly: true);
 
-        var deleted = await plotService.CreatePlotFolder(projectId, seed.Deleted, todo: "");
+        var deleted = await plotService.CreatePlotFolder(projectId, seed.Deleted, todo: "", seed.DeletedSummary);
         _ = await AddElement(plotService, deleted, publish: true);
         await plotService.DeleteFolder(projectId.Value, deleted.PlotFolderId);
 

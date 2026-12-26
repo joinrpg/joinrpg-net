@@ -28,7 +28,10 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
             .RequestMasterAccess(currentUserAccessor, permission)
             .EnsureProjectActive();
 
-    public async Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo)
+    private static MarkdownDbValue NormalizeSummary(string? summary)
+        => new(string.IsNullOrWhiteSpace(summary) ? null : summary.Trim());
+
+    public async Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo, string? summary)
     {
         if (masterTitle == null)
         {
@@ -45,6 +48,7 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
             ProjectId = projectId,
             MasterTitle = Required(masterTitle.RemoveTagNames()),
             TodoField = todo,
+            MasterSummary = NormalizeSummary(summary),
             IsActive = true,
         };
 
@@ -97,13 +101,14 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         presentTags.AssignLinksList(tagObjects);
     }
 
-    public async Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField)
+    public async Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField, string? summary)
     {
         await RequestMasterAccessAsync(plotFolderId.ProjectId);
 
         var folder = await LoadFolderAsync(plotFolderId, f => f.PlotTags);
 
         folder.TodoField = todoField;
+        folder.MasterSummary = NormalizeSummary(summary);
         folder.IsActive = true; //Restore if deleted
         folder.ModifiedDateTime = DateTime.UtcNow;
 

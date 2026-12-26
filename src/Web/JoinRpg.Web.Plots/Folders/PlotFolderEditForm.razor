@@ -14,7 +14,7 @@
     <p>
         Начните работу с того, что создайте сюжет. Сюжет — это история, она состоит из вводных, которые вы даете персонажам или группам персонажей.
         Все поля на этой странице — только для мастеров, игроки их не увидят.
-        Название и теги откроются всем, только если после игры опубликовать сюжет игры для всех.
+        Название, теги и краткое содержание откроются всем, только если после игры опубликовать сюжет игры для всех.
     </p>
     <hr />
 }
@@ -24,6 +24,10 @@
 
     <JoinFormRowFor For="@(() => Model.PlotFolderTitleAndTags)">
         <JoinTextInput @bind-Value="Model.PlotFolderTitleAndTags" />
+    </JoinFormRowFor>
+
+    <JoinFormRowFor For="@(() => Model.Summary)">
+        <JoinMarkdownTextArea @bind-Value="Model.Summary" />
     </JoinFormRowFor>
 
     <JoinFormRowFor For="@(() => Model.TodoField)">

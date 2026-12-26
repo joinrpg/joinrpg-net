@@ -6,6 +6,7 @@ using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Web.Models.CharacterGroups;
 using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.Models.Plot;
+using JoinRpg.Web.Plots.Folders;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JoinRpg.Portal.Controllers;
@@ -39,7 +40,7 @@ public class PlotListController(
     {
         var allFolders = await plotRepository.GetPlotsByTag(new(projectid), tagname);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectid));
-        return View("Index", PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(allFolders, currentUser, projectInfo, "Сюжеты по тегу «" + tagname + "»"));
+        return View("Index", await BuildListAsync(allFolders, projectInfo, "Сюжеты по тегу «" + tagname + "»"));
     }
 
 
@@ -73,7 +74,7 @@ public class PlotListController(
         var groupNavigation = new CharacterGroupDetailsViewModel(charGroupFullInfo, projectInfo, currentUser.UserIdentificationOrDefault, GroupNavigationPage.Plots);
 
 
-        var list = PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(folders, currentUser, projectInfo, "Сюжеты группы «" + characterGroup.CharacterGroupName + "»");
+        var list = await BuildListAsync(folders, projectInfo, "Сюжеты группы «" + characterGroup.CharacterGroupName + "»");
 
         return View("ForGroup", new PlotFolderListViewModelForGroup(list, groupNavigation));
     }
@@ -110,6 +111,13 @@ public class PlotListController(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
 
         var folders = allFolders.Where(predicate).ToList(); // TODO перенести эту фильтрацию на фронт
-        return View("Index", PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(folders, currentUser, projectInfo, "Сюжеты"));
+        return View("Index", await BuildListAsync(folders, projectInfo, "Сюжеты"));
+    }
+
+    private async Task<PlotFolderListViewModel> BuildListAsync(IReadOnlyList<PlotFolderListItemDto> folders, ProjectInfo projectInfo, string title)
+    {
+        // Один рендерер на весь список: персонажи из директив всех сюжетов грузятся одним запросом.
+        var linkRenderer = await linkRendererFactory.Load(projectInfo.ProjectId, folders);
+        return PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(folders, linkRenderer, currentUser, projectInfo, title);
     }
 }

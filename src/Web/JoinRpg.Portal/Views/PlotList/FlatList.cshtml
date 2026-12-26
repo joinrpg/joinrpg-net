@@ -21,7 +21,10 @@
             <p><b>Доделать</b>: @item.TodoField</p>
         }
 
-        <p>@Html.DisplayFor(modelItem => item.Summary)</p>
+        @if (item.Summary is not null)
+        {
+            <div>@Html.Raw(item.Summary.Html)</div>
+        }
         @foreach (var e in elements)
         {
             <component type="typeof(JoinRpg.Web.Plots.Elements.PlotElementPanel)"

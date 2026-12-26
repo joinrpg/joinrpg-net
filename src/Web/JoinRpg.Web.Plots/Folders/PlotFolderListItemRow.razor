@@ -14,6 +14,10 @@
                         <a href="@("/" + Item.PlotFolderId.ProjectId.Value.ToString() + "/plots/bytag?tagName=" + tagName)">#@tagName</a>@Space
                     }
                 }
+                @if (Item.Summary is not null)
+                {
+                    <PlotFolderSummary PlotFolderId="Item.PlotFolderId" Model="Item.Summary" />
+                }
             </td>
             @if (List.HasMasterAccess)
             {

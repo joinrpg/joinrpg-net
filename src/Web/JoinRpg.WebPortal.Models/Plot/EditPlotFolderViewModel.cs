@@ -30,6 +30,12 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
     /// </summary>
     public PlotFolderFormViewModel? Form { get; }
 
+    /// <summary>
+    /// Краткое содержание для тех, у кого нет <see cref="Form"/>; <c>null</c>, если есть форма, поле не
+    /// заполнено или пользователю его видеть нельзя.
+    /// </summary>
+    public PlotFolderSummaryViewModel? Summary { get; }
+
     public EditPlotFolderViewModel(PlotFolderDetailsDto folder, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, IUriService uriService, ProjectInfo projectInfo)
     {
         ArgumentNullException.ThrowIfNull(folder);
@@ -54,9 +60,14 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
                 ProjectId = folder.Id.ProjectId,
                 PlotFolderId = folder.Id,
                 PlotFolderTitleAndTags = string.Join(" ", [folder.MasterTitle, .. folder.Tags.Select(tag => "#" + tag)]),
+                Summary = folder.MasterSummary?.Value ?? "",
                 TodoField = folder.TodoField,
                 IsActive = folder.IsActive,
             };
+        }
+        else
+        {
+            Summary = PlotFolderSummaryBuilder.Build(folder, AccessArgumentsFactory.CreatePlot(projectInfo, currentUser), linkRenderer);
         }
     }
 }

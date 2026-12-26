@@ -2,6 +2,7 @@ using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DataModel.Mocks.Fakes;
 using JoinRpg.DomainTypes.Plots;
+using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.Models.Plot;
 using JoinRpg.Web.Plots;
 using JoinRpg.Web.Plots.Folders;
@@ -94,11 +95,58 @@ public class PlotFolderListViewModelBuilderTest
         BuildFor(mock.Master.UserId, folder).Folders.Single().Status.ShouldBe(expected);
     }
 
+    /// <summary>Игрокам в сюжете не опубликовано ничего — на краткое содержание это не влияет.</summary>
+    [Fact]
+    public void GamePlotPublished_SummaryRenderedToHtmlForEveryone()
+    {
+        PublishGamePlot();
+        var folder = Folder(visibleToAll: 0, summary: "Заговор **эльфов**");
+
+        foreach (var userId in new[] { mock.Master.UserId, mock.Player.UserId })
+        {
+            var summary = BuildFor(userId, folder).Folders.Single().Summary.ShouldNotBeNull();
+            summary.Html.Trim().ShouldBe("<p>Заговор <strong>эльфов</strong></p>");
+            summary.IsLong.ShouldBeFalse();
+        }
+    }
+
+    [Fact]
+    public void DeletedFolder_SummaryOnlyForMaster()
+    {
+        PublishGamePlot();
+        var folder = Folder(visibleToAll: 1, isActive: false, summary: "Секрет");
+
+        BuildFor(mock.Master.UserId, folder).Folders.Single().Summary.ShouldNotBeNull();
+        BuildFor(mock.Player.UserId, folder).Folders.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" \n ")]
+    [InlineData("<script>alert(1)</script>")]
+    public void Summary_NothingToShow_IsNull(string? text)
+        => BuildFor(mock.Master.UserId, Folder(summary: text)).Folders.Single().Summary.ShouldBeNull();
+
+    [Theory]
+    [InlineData("Одна строка", false)]
+    [InlineData("Раз\n\nДва\n\nТри", false)]
+    [InlineData("Раз\n\nДва\n\nТри\n\nЧетыре", true)]
+    [InlineData("- раз\n- два\n- три\n- четыре", true)]
+    [InlineData("![карта](https://example.com/map.png)", true)]
+    public void Summary_IsLong(string text, bool expected)
+        => BuildFor(mock.Master.UserId, Folder(summary: text)).Folders.Single().Summary.ShouldNotBeNull().IsLong.ShouldBe(expected);
+
+    [Fact]
+    public void Summary_LongParagraph_IsLong()
+        => BuildFor(mock.Master.UserId, Folder(summary: string.Join(' ', Enumerable.Repeat("слово", 50))))
+            .Folders.Single().Summary.ShouldNotBeNull().IsLong.ShouldBeTrue();
+
     private PlotFolderListViewModel BuildFor(int userId, params PlotFolderListItemDto[] folders)
         => PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(
-            folders, new FakeCurrentUserAccessor(userId), mock.ProjectInfo, "Сюжеты");
+            folders, JoinrpgMarkdownLinkRendererFactory.NoDirectives, new FakeCurrentUserAccessor(userId), mock.ProjectInfo, "Сюжеты");
 
     private PlotFolderListItemDto Folder(
-        int id = 1, string todo = "", int active = 1, int visibleToAll = 0, bool isActive = true, bool hasIncomplete = false)
-        => new(new PlotFolderIdentification(mock.ProjectInfo.ProjectId, id), $"Сюжет {id}", todo, isActive, [], active, visibleToAll, hasIncomplete);
+        int id = 1, string todo = "", int active = 1, int visibleToAll = 0, bool isActive = true, bool hasIncomplete = false, string? summary = null)
+        => new(new PlotFolderIdentification(mock.ProjectInfo.ProjectId, id), $"Сюжет {id}", todo, summary is null ? null : new MarkdownString(summary), isActive, [], active, visibleToAll, hasIncomplete);
 }

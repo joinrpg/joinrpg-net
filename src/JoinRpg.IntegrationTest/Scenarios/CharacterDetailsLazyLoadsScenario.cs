@@ -102,7 +102,7 @@ public class CharacterDetailsLazyLoadsScenario(JoinApplicationFactory factory) :
                             new Dictionary<int, string?> { [nameFieldId] = name }))));
             }
 
-            var plotFolderId = await plotService.CreatePlotFolder(projectId, "Сюжет с директивой", todo: "");
+            var plotFolderId = await plotService.CreatePlotFolder(projectId, "Сюжет с директивой", todo: "", summary: null);
 
             // Директива %список разворачивается в перечисление всех персонажей группы с их игроками —
             // ровно тот путь, который на проде грузил заявки по одной.
