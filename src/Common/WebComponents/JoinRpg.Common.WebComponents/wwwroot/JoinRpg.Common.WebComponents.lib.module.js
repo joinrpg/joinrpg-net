@@ -2,7 +2,7 @@
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
 // JoinTypedSelector.razor по клику мимо и по Esc, поиск в статических JoinTypedSelector, открытие и закрытие
 // окон JoinDialog.razor без интерактивности, крестик JoinSiteBanner.razor, клик по JoinButton.razor, уехавшей
-// из-под курсора, измерение текста в JoinCollapsibleText.razor.
+// из-под курсора, измерение текста в JoinCollapsibleText.razor, вкладки JoinTabs.razor.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
 // лежать в её wwwroot. Blazor импортирует такой модуль сам — и в Blazor Web App (Portal, IdPortal),
@@ -723,4 +723,133 @@ class JoinCollapsibleText extends HTMLElement {
 // Модуль может выполниться дважды: тегом в layout и инициализатором Blazor по другому адресу.
 if (!customElements.get('join-collapsible-text')) {
     customElements.define('join-collapsible-text', JoinCollapsibleText);
+}
+
+// Вкладки JoinTabs.razor. Стрелки и якорь в адресе — в обоих режимах; само переключение здесь только на
+// статической странице (data-join-tabs-static), в интерактивном острове переключает Blazor.
+// Содержимое неоткрытой вкладки лежит в <template>: браузер его не грузит и не выполняет. При первом
+// открытии переносим его в панель, дальше панель только скрываем — введённое в ней не теряется.
+
+const TAB_SELECTOR = '.join-tabs__tab';
+
+function tabsOf(tab) {
+    return [...tab.closest('.join-tabs__list').querySelectorAll(TAB_SELECTOR)];
+}
+
+function selectStaticTab(selected) {
+    for (const tab of tabsOf(selected)) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+        if (panel === null) {
+            continue;
+        }
+        const template = active ? panel.querySelector(':scope > template[data-join-tab-content]') : null;
+        if (template) {
+            panel.replaceChildren(template.content);
+        }
+        panel.hidden = !active;
+    }
+}
+
+document.addEventListener('click', event => {
+    const tab = event.target instanceof Element ? event.target.closest(TAB_SELECTOR) : null;
+    if (!tab) {
+        return;
+    }
+    // Вкладку выбрали — якорь, с которым открыли страницу, больше не ждём.
+    pendingTabObserver?.disconnect();
+    pendingTabObserver = null;
+    if (tab.closest('.join-tabs').hasAttribute('data-join-tabs-static')) {
+        selectStaticTab(tab);
+    }
+    // replaceState, а не location.hash: переключение не прокручивает страницу и не копит записи в истории.
+    // Адрес полный: относительный '#…' разрешился бы от <base href>. Состояние истории принадлежит Blazor — сохраняем.
+    const url = new URL(location.href);
+    url.hash = tab.getAttribute('aria-controls');
+    history.replaceState(history.state, '', url);
+});
+
+// Стрелки только переносят фокус, открывают Enter и пробел: иначе проход по вкладкам загрузил бы их все.
+document.addEventListener('keydown', event => {
+    const tab = event.target instanceof Element ? event.target.closest(TAB_SELECTOR) : null;
+    if (!tab || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
+        return;
+    }
+    const tabs = tabsOf(tab).filter(x => !x.matches(':disabled'));
+    const index = tabs.indexOf(tab);
+    const next = {
+        ArrowLeft: tabs.at(index - 1),
+        ArrowRight: tabs[(index + 1) % tabs.length],
+        Home: tabs[0],
+        End: tabs.at(-1),
+    }[event.key];
+    if (next) {
+        event.preventDefault();
+        next.focus();
+    }
+});
+
+// Остров до загрузки WebAssembly неактивен или ещё не появился: вкладку по якорю он откроет сам, когда оживёт,
+// а здесь дожидаемся этого, чтобы прокрутить к ней.
+let pendingTabObserver = null;
+
+function openTabFromHash() {
+    pendingTabObserver?.disconnect();
+    pendingTabObserver = null;
+    if (tryOpenTabFromHash(false)) {
+        return;
+    }
+    pendingTabObserver = new MutationObserver(() => {
+        if (tryOpenTabFromHash(true)) {
+            pendingTabObserver?.disconnect();
+            pendingTabObserver = null;
+        }
+    });
+    pendingTabObserver.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+// Возвращает true, когда ждать больше нечего: вкладка открыта или якорь ведёт не на вкладку.
+function tryOpenTabFromHash(waited) {
+    const id = decodeHash(location.hash.slice(1));
+    if (id === '') {
+        return true;
+    }
+    const tab = [...document.querySelectorAll(TAB_SELECTOR)].find(x => x.getAttribute('aria-controls') === id);
+    if (!tab) {
+        return document.getElementById(id) !== null;
+    }
+    if (tab.matches(':disabled')) {
+        return false;
+    }
+    const wasSelected = tab.getAttribute('aria-selected') === 'true';
+    if (!wasSelected) {
+        tab.click();
+    }
+    // Пока панель была скрыта, браузеру некуда было прокручивать. Уже открытую вкладку не трогаем.
+    if (!wasSelected || waited) {
+        tab.closest('.join-tabs').scrollIntoView({ block: 'nearest' });
+    }
+    return true;
+}
+
+openTabFromHash();
+window.addEventListener('hashchange', openTabFromHash);
+// Ссылку на якорь той же страницы Blazor перехватывает и меняет адрес через pushState, а hashchange при этом
+// не приходит. Ждём, пока отработают остальные обработчики клика, и проверяем, что переход состоялся.
+document.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest('a[href*="#"]') : null;
+    if (link) {
+        setTimeout(() => {
+            if (link.href === location.href) {
+                openTabFromHash();
+            }
+        });
+    }
+});
+
+// Переход по статическим страницам без перезагрузки (enhanced navigation): модуль второй раз не выполняется.
+export function afterWebStarted(blazor) {
+    blazor.addEventListener('enhancedload', openTabFromHash);
 }

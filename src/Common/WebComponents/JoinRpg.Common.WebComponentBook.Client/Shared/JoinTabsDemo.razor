@@ -1,0 +1,18 @@
+@inject NavigationManager Navigation
+<h3>JoinTabs</h3>
+<p>
+    Содержимое вкладки создаётся при первом открытии, а потом только скрывается: введите текст,
+    переключитесь и вернитесь. Открытая вкладка — в якоре адреса.
+</p>
+<JoinTabs Label="Пример вкладок">
+    <JoinTab Id="demo-tab-first" Label="Первая">Эта вкладка открыта сразу.</JoinTab>
+    <JoinTab Id="demo-tab-input" Label="С полем ввода">
+        <JoinTextInput @bind-Value="text" />
+    </JoinTab>
+    <JoinTab Id="demo-tab-disabled" Label="Недоступная" Disabled="true">Сюда не попасть.</JoinTab>
+    <JoinTab Id="demo-tab-last" Label="Последняя"><a href="@($"{new Uri(Navigation.Uri).AbsolutePath}#demo-tab-input")">Ссылка на вкладку с полем ввода</a></JoinTab>
+</JoinTabs>
+
+@code {
+    private string text = "";
+}

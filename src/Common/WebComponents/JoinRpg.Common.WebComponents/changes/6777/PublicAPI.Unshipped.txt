@@ -1,0 +1,29 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinTab
+JoinRpg.Common.WebComponents.JoinTab.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTab.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTab.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinTab.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinTab.Disabled.get -> bool
+JoinRpg.Common.WebComponents.JoinTab.Disabled.set -> void
+JoinRpg.Common.WebComponents.JoinTab.Dispose() -> void
+JoinRpg.Common.WebComponents.JoinTab.Id.get -> string!
+JoinRpg.Common.WebComponents.JoinTab.Id.set -> void
+JoinRpg.Common.WebComponents.JoinTab.JoinTab() -> void
+JoinRpg.Common.WebComponents.JoinTab.Label.get -> string!
+JoinRpg.Common.WebComponents.JoinTab.Label.set -> void
+JoinRpg.Common.WebComponents.JoinTabs
+JoinRpg.Common.WebComponents.JoinTabs.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinTabs.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinTabs.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinTabs.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinTabs.DefaultTabId.get -> string?
+JoinRpg.Common.WebComponents.JoinTabs.DefaultTabId.set -> void
+JoinRpg.Common.WebComponents.JoinTabs.JoinTabs() -> void
+JoinRpg.Common.WebComponents.JoinTabs.Label.get -> string!
+JoinRpg.Common.WebComponents.JoinTabs.Label.set -> void
+override JoinRpg.Common.WebComponents.JoinTab.OnInitialized() -> void
+override JoinRpg.Common.WebComponents.JoinTab.OnParametersSet() -> void
+override JoinRpg.Common.WebComponents.JoinTabs.OnInitialized() -> void
+~override JoinRpg.Common.WebComponents.JoinTab.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override JoinRpg.Common.WebComponents.JoinTabs.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

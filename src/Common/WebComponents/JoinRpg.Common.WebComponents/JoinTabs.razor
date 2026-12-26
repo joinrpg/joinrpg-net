@@ -1,0 +1,23 @@
+@attribute [RenderCategory(RenderCategory.Hybrid)]
+@{ ResolveActiveTab(); }
+<div @attributes="AdditionalAttributes" class="@AttributeClass.Merge("join-tabs", AdditionalAttributes)" data-join-tabs-static="@(IsStaticPage ? "" : null)">
+    <div class="join-tabs__list" role="tablist" aria-label="@Label">
+        @foreach (var tab in tabs)
+        {
+            var isActive = tab.Id == ActiveTabId;
+            <button @key="tab"
+                    type="button"
+                    class="join-tabs__tab"
+                    role="tab"
+                    id="@tab.ButtonId"
+                    aria-controls="@tab.Id"
+                    aria-selected="@(isActive ? "true" : "false")"
+                    tabindex="@(isActive ? 0 : -1)"
+                    disabled="@(tab.Disabled || IsPrerenderedIsland)"
+                    @onclick="() => Activate(tab)">@tab.Label</button>
+        }
+    </div>
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>

@@ -90,6 +90,7 @@ public class ComponentApiFollowsStandardsTest
     private static readonly (string Parameter, string Reason)[] ExternalIdParameters =
     [
         ("JoinCollapsePanel.Id", "якорь в адресе и ссылки на панель снаружи (стандарт 21)"),
+        ("JoinTab.Id", "якорь в адресе и ссылки на вкладку снаружи (стандарт 21)"),
     ];
 
     /// <summary>Долг по стандарту 9.</summary>

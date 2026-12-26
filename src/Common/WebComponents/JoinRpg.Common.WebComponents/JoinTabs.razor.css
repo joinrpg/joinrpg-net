@@ -1,0 +1,48 @@
+/*
+ * Вид вкладок — значения .nav-tabs из Bootstrap 3.4.0 на своих классах, цвета — из палитры пакета
+ * (css/variations.css).
+ */
+.join-tabs {
+    /* По якорю вкладка прокручивается под фиксированную шапку портала (~60px). */
+    scroll-margin-top: 80px;
+}
+
+.join-tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--join-border-subtle);
+}
+
+.join-tabs__tab {
+    padding: 10px 15px;
+    /* Нижняя рамка вкладки ложится на линию под списком: у открытой она цвета фона. */
+    margin: 0 2px -1px 0;
+    font: inherit;
+    line-height: 1.42857143;
+    color: var(--join-link-color);
+    cursor: pointer;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px 4px 0 0;
+}
+
+.join-tabs__tab:hover {
+    background-color: var(--join-hover-bg);
+    border-color: var(--join-hover-bg) var(--join-hover-bg) var(--join-border-subtle);
+}
+
+.join-tabs__tab:disabled {
+    color: var(--join-text-muted);
+    cursor: not-allowed;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.join-tabs__tab[aria-selected="true"] {
+    color: var(--join-input-color);
+    cursor: default;
+    background-color: var(--join-surface-bg);
+    border-color: var(--join-border-subtle);
+    border-bottom-color: transparent;
+}

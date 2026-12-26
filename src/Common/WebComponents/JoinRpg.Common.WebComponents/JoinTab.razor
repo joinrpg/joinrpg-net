@@ -1,0 +1,83 @@
+@*
+    Одна вкладка набора JoinTabs: подпись на кнопке и содержимое. Кнопку рисует JoinTabs, здесь — панель.
+    Содержимое создаётся при первом открытии и дальше только скрывается.
+
+    Режим: гибридный, подробности — в JoinTabs.
+*@
+@attribute [RenderCategory(RenderCategory.Hybrid)]
+@implements IDisposable
+@{ wasOpened |= IsActive; }
+<div @attributes="AdditionalAttributes"
+     class="@AttributeClass.Merge("join-tab", AdditionalAttributes)"
+     id="@Id"
+     role="tabpanel"
+     aria-labelledby="@ButtonId"
+     tabindex="0"
+     hidden="@(!IsActive)">
+    @if (wasOpened)
+    {
+        @ChildContent
+    }
+    else if (Tabs.IsStaticPage && Tabs.ActiveTabId is not null && !Disabled)
+    {
+        @* data-permanent со своим значением: иначе enhanced navigation сочтёт <template> прежней страницы тем же
+           самым и оставит его, а в содержимое <template> она не заглядывает — вкладка показала бы старые данные. *@
+        <template data-join-tab-content data-permanent="@templateKey">@ChildContent</template>
+    }
+</div>
+
+@code {
+    private readonly string templateKey = Guid.NewGuid().ToString("N");
+    private bool wasOpened;
+    private (string Id, string Label, bool Disabled) shown;
+
+    /// <summary>
+    /// Id вкладки: якорь в адресе и ссылки на вкладку снаружи (стандарт 21), выводится на панель с
+    /// содержимым. Уникален на странице.
+    /// </summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = null!;
+
+    /// <summary>Подпись на вкладке.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = null!;
+
+    /// <summary>Содержимое вкладки: создаётся при первом открытии.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    /// <summary>Вкладку нельзя открыть, её содержимое не создаётся.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Атрибуты, выводимые на панель с содержимым; <c>class</c> дописывается к собственному.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    [CascadingParameter] private JoinTabs? ParentTabs { get; set; }
+
+    private JoinTabs Tabs => ParentTabs ?? throw new InvalidOperationException("JoinTab работает только внутри JoinTabs.");
+
+    private bool IsActive => Tabs.ActiveTabId == Id;
+
+    internal string ButtonId => $"{Id}-tab";
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        shown = (Id, Label, Disabled);
+        Tabs.Register(this);
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // Кнопку рисует JoinTabs, и к этому моменту он уже отрисовался со старой подписью.
+        if (shown != (Id, Label, Disabled))
+        {
+            shown = (Id, Label, Disabled);
+            Tabs.TabChanged();
+        }
+    }
+
+    internal void Refresh() => StateHasChanged();
+
+    /// <inheritdoc />
+    public void Dispose() => ParentTabs?.Unregister(this);
+}
