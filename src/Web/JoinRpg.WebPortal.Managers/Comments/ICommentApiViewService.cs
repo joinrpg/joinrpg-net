@@ -31,4 +31,31 @@ public interface ICommentApiViewService
         CommentDiscussionId discussionId,
         int limit = MaxComments,
         CommentId? beforeCommentId = null);
+
+    /// <summary>
+    /// Отправить комментарий от имени текущего пользователя. К тексту дописывается пометка об источнике
+    /// (<see cref="CommentApiMarks"/>); отключить её вызывающий не может.
+    /// </summary>
+    /// <remarks>
+    /// Только для мастеров: на сайте игрок тоже комментирует свою заявку, а здесь — нет.
+    /// Правила родителя, блокировку и архив проверяет <c>ICommentDiscussionService.AddComment</c>, его отказы
+    /// проходят наружу как есть.
+    /// </remarks>
+    /// <param name="projectId">Проект, которому должно принадлежать обсуждение.</param>
+    /// <param name="discussionId">Обсуждение заявки или темы форума.</param>
+    /// <param name="text">Текст, markdown.</param>
+    /// <param name="isVisibleToPlayer">Виден ли комментарий игроку.</param>
+    /// <param name="parentCommentId">Комментарий, на который это ответ; <c>null</c> — не ответ.</param>
+    /// <param name="source">Откуда отправлен комментарий.</param>
+    /// <returns>
+    /// <c>null</c>, если обсуждения нет или оно из другого проекта, — как и у <see cref="GetCommentsOrDefault"/>.
+    /// </returns>
+    /// <exception cref="FieldRequiredException">Текст пустой или из одних пробелов.</exception>
+    Task<AddedComment?> AddCommentOrDefault(
+        ProjectIdentification projectId,
+        CommentDiscussionId discussionId,
+        string text,
+        bool isVisibleToPlayer,
+        CommentId? parentCommentId,
+        CommentApiSource source);
 }

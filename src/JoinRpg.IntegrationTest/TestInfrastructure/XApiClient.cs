@@ -146,6 +146,21 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<DiscussionComments>())!;
     }
 
+    /// <summary>POST /x-game-api/{projectId}/discussions/{discussionId}/comments — add a comment</summary>
+    public async Task<AddedComment> AddCommentAsync(int projectId, int discussionId, AddCommentRequest request)
+    {
+        var response = await AddCommentMessageAsync(projectId, discussionId, request);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<AddedComment>())!;
+    }
+
+    /// <summary>
+    /// Like AddCommentAsync but returns the raw response without throwing on error statuses.
+    /// Body is an arbitrary object, so it can be invalid.
+    /// </summary>
+    public async Task<HttpResponseMessage> AddCommentMessageAsync(int projectId, int discussionId, object body)
+        => await httpClient.PostAsJsonAsync($"/x-game-api/{projectId}/discussions/{discussionId}/comments", body);
+
     /// <summary>GET /x-api/users/{userId}/ — player info by user id (site admin only)</summary>
     public async Task<PlayerInfo> GetUserInfoAsync(int userId)
     {

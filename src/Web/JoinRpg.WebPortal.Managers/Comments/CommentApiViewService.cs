@@ -6,6 +6,8 @@ using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.DomainTypes.Comments;
 using JoinRpg.Interfaces;
+using JoinRpg.Markdown;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.WebPortal.Managers.Comments;
@@ -18,7 +20,8 @@ internal class CommentApiViewService(
     ICommentDiscussionRepository discussionRepository,
     IUserRepository userRepository,
     IProjectMetadataRepository projectMetadataRepository,
-    ICurrentUserAccessor currentUserAccessor
+    ICurrentUserAccessor currentUserAccessor,
+    ICommentDiscussionService commentDiscussionService
         ) : ICommentApiViewService
 {
     public async Task<DiscussionComments?> GetCommentsOrDefault(
@@ -60,6 +63,49 @@ internal class CommentApiViewService(
             Comments = [.. page.Select(comment => ToApiComment(comment, authors[comment.Author], ownerIsVisibleToPlayer))],
         };
     }
+
+    public async Task<AddedComment?> AddCommentOrDefault(
+        ProjectIdentification projectId,
+        CommentDiscussionId discussionId,
+        string text,
+        bool isVisibleToPlayer,
+        CommentId? parentCommentId,
+        CommentApiSource source)
+    {
+        // Доменный сервис пустил бы и игрока на его заявке, поэтому мастера проверяем здесь.
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
+        _ = projectInfo.RequestMasterAccess(currentUserAccessor);
+
+        var owner = await discussionRepository.GetOwnerOrDefault(discussionId);
+        if (owner is null || owner.ProjectId != projectId)
+        {
+            return null;
+        }
+
+        // До пометки: с ней текст пустым уже не будет.
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new FieldRequiredException(nameof(text));
+        }
+
+        var markedText = text.AppendItalicParagraph(GetMark(source));
+        await commentDiscussionService.AddComment(discussionId, parentCommentId, isVisibleToPlayer, markedText);
+
+        return new AddedComment
+        {
+            DiscussionId = discussionId.Value,
+            ClaimId = (owner as ClaimDiscussionOwner)?.ClaimId.ClaimId,
+            ForumThreadId = (owner as ForumDiscussionOwner)?.ThreadId.ThreadId,
+            Text = markedText,
+        };
+    }
+
+    private static string GetMark(CommentApiSource source) => source switch
+    {
+        CommentApiSource.Mcp => CommentApiMarks.Mcp,
+        CommentApiSource.XGameApi => CommentApiMarks.XGameApi,
+        _ => throw new ArgumentOutOfRangeException(nameof(source), source, null),
+    };
 
     private static int IndexOf(CommentDiscussionInfo discussion, CommentId commentId)
         => discussion.Comments.Index().Where(x => x.Item.Id == commentId).Select(x => (int?)x.Index).SingleOrDefault()

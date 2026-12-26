@@ -150,7 +150,7 @@ public static class McpRegistration
     {
         if (app.Services.GetService<McpEnabledMarker>() is not null)
         {
-            app.MapMcp("/mcp").RequireAuthorization(AuthorizationPolicy);
+            app.MapMcp("/mcp").RequireAuthorization(AuthorizationPolicy).ChallengeInsufficientScope();
             app.Logger.LogInformation("MCP включён: эндпоинт /mcp зарегистрирован (ADR012)");
         }
         else

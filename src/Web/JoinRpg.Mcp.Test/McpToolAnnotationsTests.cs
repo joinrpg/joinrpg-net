@@ -42,6 +42,28 @@ public class McpToolAnnotationsTests
         annotations.OpenWorldHint.ShouldNotBeNull("задай OpenWorld в [McpServerTool]");
     }
 
+    /// <summary>
+    /// Пишущий инструмент без scope был бы доступен по согласию на чтение, а читающий с ним потребовал бы
+    /// согласия заново. Объявлять scope надо, иначе клиент не узнает, что его можно запросить.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Tools))]
+    public void Tool_RequiresAdvertisedScope_ExactlyWhenItWrites(string typeName, string methodName)
+    {
+        var method = ToolMethods().Single(m => m.DeclaringType!.Name == typeName && m.Name == methodName);
+        var isReadOnly = method.GetCustomAttribute<McpServerToolAttribute>()!.ReadOnly;
+        var scope = method.GetCustomAttribute<McpRequiredScopeAttribute>()?.Scope;
+
+        if (isReadOnly)
+        {
+            scope.ShouldBeNull();
+        }
+        else
+        {
+            McpScopes.Advertised.ShouldContain(scope.ShouldNotBeNull());
+        }
+    }
+
     internal static IEnumerable<MethodInfo> ToolMethods() =>
         typeof(CharacterMcpTools).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(

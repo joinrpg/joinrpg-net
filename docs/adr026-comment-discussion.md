@@ -131,10 +131,13 @@ id (`ClaimCommentIdentification`, `ForumCommentIdentification`), которым�
       3 с), а после выбора аватарки `AvatarController` делает `RefreshSignInAsync`. Дыры две:
       - access-токены MCP (`OAuthServerRegistration.AuthorizeMethod`, ADR012) несут только `sub`,
         scopes и `projects` — нет ни аватарки, ни `joinrpg.DisplayName`, так что
-        `ICurrentUserAccessor.DisplayName`, а с ним и `ToUserInfoHeader()`, под MCP падает (сейчас не
-        стреляет: MCP только читает). Claims `joinrpg.*` (аватарка, имя) кладутся в эти токены;
+        `ICurrentUserAccessor.DisplayName`, а с ним и `ToUserInfoHeader()`, под MCP падает (на момент
+        решения не стреляло: MCP только читал). Claims `joinrpg.*` (аватарка, имя) кладутся в эти токены;
         устаревают они до повторной авторизации клиента — refresh переиспользует principal, а живёт
-        90 дней;
+        90 дней. **Сделано в #5919**: их кладёт `OAuthServerRegistration.AddUserHeaderClaims`. Теперь это
+        обязательно: MCP пишет комментарии (ADR012 §6), а уведомлению о них нужна шапка автора. Токены,
+        выданные до #5919, имени не получат, но и права `joinrpg.comments.write` в них нет — за ним клиент
+        проходит авторизацию заново;
       - `ImpersonatedUser` отдаёт жёсткий `null`. `StartImpersonate` получает аватарку вместе с
         именем; вызывающие передают её, где знают пользователя (джобы под роботом,
         `ClaimServiceImpl`), инструменты с синтетическим именем — `null`.

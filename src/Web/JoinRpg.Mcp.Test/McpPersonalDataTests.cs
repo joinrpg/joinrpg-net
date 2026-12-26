@@ -8,6 +8,7 @@ using JoinRpg.XGameApi.Contract;
 using Microsoft.AspNetCore.Http;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
+using OpenIddict.Abstractions;
 
 namespace JoinRpg.Mcp.Test;
 
@@ -140,6 +141,17 @@ public class McpPersonalDataTests
             ],
             ignoreOrder: true,
             "Состав ответа get_comments изменился: проверь, что это не персональные данные автора, см. #6664");
+    }
+
+    [Fact]
+    public void AddComment_ReturnsOnlyAllowedFields()
+    {
+        var method = typeof(CommentMcpTools).GetMethod(nameof(CommentMcpTools.AddComment)).ShouldNotBeNull();
+
+        Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
+            ["discussionId", "claimId", "forumThreadId", "text"],
+            ignoreOrder: true,
+            "Состав ответа add_comment изменился: проверь, что это не персональные данные, см. #6664");
     }
 
     /// <summary>
@@ -281,12 +293,15 @@ public class McpPersonalDataTests
         Claims = [new CharacterClaimHeader { ClaimId = 50, Status = ClaimStatusEnum.Approved, CommentDiscussionId = 60 }],
     };
 
-    internal static McpAuthContext CreateAuthContext(string projects) =>
+    /// <param name="projects">Проекты из согласия, через запятую.</param>
+    /// <param name="scopes">Scope токена, через пробел.</param>
+    internal static McpAuthContext CreateAuthContext(string projects, string scopes = "joinrpg.read") =>
         new(new HttpContextAccessor
         {
             HttpContext = new DefaultHttpContext
             {
-                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("projects", projects)])),
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("projects", projects)]))
+                    .SetScopes(scopes.Split(' ', StringSplitOptions.RemoveEmptyEntries)),
             },
         }, McpAuthContextTests.HostNames);
 

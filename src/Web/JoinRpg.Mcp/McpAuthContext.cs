@@ -2,14 +2,15 @@ using JoinRpg.Common.WebInfrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol;
+using OpenIddict.Abstractions;
 
 namespace JoinRpg.Mcp;
 
 /// <summary>
 /// Проекты, выбранные пользователем на экране согласия OAuth (ADR012 §4), читаются из токена
 /// по claim <c>projects</c>. Managers-слой сам проверяет <c>HasMasterAccess</c> — этот класс
-/// добавляет единственную MCP-специфичную проверку поверх: доступ только к тем проектам,
-/// которые явно выбраны в согласии, даже если пользователь мастер и в других.
+/// добавляет MCP-специфичные проверки поверх: доступ только к тем проектам, которые явно выбраны
+/// в согласии, даже если пользователь мастер и в других, и scope на запись.
 /// </summary>
 public class McpAuthContext(IHttpContextAccessor httpContextAccessor, IOptions<JoinRpgHostNamesOptions> hostNames)
 {
@@ -31,6 +32,21 @@ public class McpAuthContext(IHttpContextAccessor httpContextAccessor, IOptions<J
                 $"Доступ к проекту {projectId} не предоставлен: он не был выбран при подключении. "
                 + $"Отзовите доступ этого приложения на https://{hostNames.Value.IdHost}/oauth/applications "
                 + "и подключитесь заново, отметив проект в списке.");
+        }
+    }
+
+    /// <summary>
+    /// Запасной рубеж: обычно вызов без нужного scope отклоняет ещё <see cref="McpScopeChallenge"/>, с HTTP 403.
+    /// </summary>
+    /// <remarks>
+    /// Интроспекция возвращает scope одной строкой через пробел (claim <c>scope</c>), а OpenIddict раскладывает
+    /// её по одному в claim'ы <c>oi_scp</c> — их и читает <c>HasScope</c>.
+    /// </remarks>
+    public void EnsureScopeGranted(string scope)
+    {
+        if (httpContextAccessor.HttpContext?.User.HasScope(scope) != true)
+        {
+            throw new McpException(McpScopes.GetMissingScopeMessage(scope));
         }
     }
 

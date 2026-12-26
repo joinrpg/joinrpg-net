@@ -1,5 +1,8 @@
 using System.Text.Json;
+using JoinRpg.DataModel.Mocks;
+using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.WebPortal.Managers.Comments;
 using JoinRpg.XGameApi.Contract;
 using ModelContextProtocol;
@@ -63,6 +66,76 @@ public class CommentMcpToolsTests
         service.LastCall.ShouldBeNull();
     }
 
+    private Task<AddedComment> Add(
+        int projectId = 1,
+        int discussionId = FakeCommentApiViewService.KnownDiscussionId,
+        int? parentCommentId = null,
+        string scopes = "joinrpg.read joinrpg.comments.write")
+        => new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes))
+            .AddComment(projectId, discussionId, "Текст", isVisibleToPlayer: false, parentCommentId);
+
+    [Fact]
+    public async Task AddComment_PassesParameters()
+    {
+        (await Add(parentCommentId: 5)).ShouldBeSameAs(FakeCommentApiViewService.Added);
+
+        service.LastAdd.ShouldBe((
+            new ProjectIdentification(1),
+            new CommentDiscussionId(FakeCommentApiViewService.KnownDiscussionId),
+            "Текст",
+            false,
+            new CommentId(5),
+            CommentApiSource.Mcp));
+    }
+
+    /// <summary>
+    /// Запасной рубеж на случай, если проверка на уровне HTTP не сработала. Чтению то же согласие не мешает.
+    /// </summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("joinrpg.read")]
+    [InlineData("joinrpg.read joinrpg.characters.write")]
+    public async Task AddComment_WithoutScope_Throws(string scopes)
+    {
+        (await Should.ThrowAsync<McpException>(() => Add(scopes: scopes))).Message.ShouldContain("joinrpg.comments.write");
+        service.LastAdd.ShouldBeNull();
+
+        _ = await new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes))
+            .GetComments(1, FakeCommentApiViewService.KnownDiscussionId);
+    }
+
+    [Fact]
+    public async Task AddComment_ProjectNotGranted_Throws()
+    {
+        (await Should.ThrowAsync<McpException>(() => Add(projectId: 2))).Message.ShouldContain("не предоставлен");
+        service.LastAdd.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task AddComment_UnknownDiscussion_ThrowsClearError()
+        => (await Should.ThrowAsync<McpException>(() => Add(discussionId: 404))).Message.ShouldContain("нет обсуждения 404");
+
+    public static TheoryData<Exception, string> Refusals => new()
+    {
+        { new FieldRequiredException("text"), "текст пустой" },
+        { new ParentCommentNotFoundException(5), "нет комментария 5" },
+        { new VisibleReplyToHiddenCommentException(5), "isVisibleToPlayer = false" },
+        // Заблокированный проект — частный случай неактивного, а объяснение у него своё.
+        { new ProjectBlockedException(new ProjectIdentification(1)), "заблокирован" },
+        { new ProjectDeactivatedException(new ProjectIdentification(1)), "в архиве" },
+        { new NoAccessToProjectException(new MockedProject().ProjectInfo, userId: 1), "не мастер" },
+    };
+
+    /// <summary>Любое другое исключение SDK показал бы модели как «An error occurred», без причины.</summary>
+    [Theory]
+    [MemberData(nameof(Refusals))]
+    public async Task AddComment_DomainRefusal_ThrowsClearError(Exception refusal, string expected)
+    {
+        service.Refusal = refusal;
+
+        (await Should.ThrowAsync<McpException>(() => Add(parentCommentId: 5))).Message.ShouldContain(expected);
+    }
+
     private sealed class FakeCommentApiViewService : ICommentApiViewService
     {
         public const int KnownDiscussionId = 700;
@@ -109,6 +182,30 @@ public class CommentMcpToolsTests
             return beforeCommentId?.Value == UnknownCommentId
                 ? throw new JoinRpgEntityNotFoundException(UnknownCommentId, "Comment")
                 : Task.FromResult(discussionId.Value == KnownDiscussionId ? Discussion : null);
+        }
+
+        public static readonly AddedComment Added = new()
+        {
+            DiscussionId = KnownDiscussionId,
+            ClaimId = 10,
+            ForumThreadId = null,
+            Text = "Текст",
+        };
+
+        public Exception? Refusal { get; set; }
+
+        public (ProjectIdentification ProjectId, CommentDiscussionId DiscussionId, string Text, bool IsVisibleToPlayer,
+            CommentId? Parent, CommentApiSource Source)? LastAdd
+        { get; private set; }
+
+        public Task<AddedComment?> AddCommentOrDefault(
+            ProjectIdentification projectId, CommentDiscussionId discussionId, string text, bool isVisibleToPlayer,
+            CommentId? parentCommentId, CommentApiSource source)
+        {
+            LastAdd = (projectId, discussionId, text, isVisibleToPlayer, parentCommentId, source);
+            return Refusal is not null
+                ? Task.FromException<AddedComment?>(Refusal)
+                : Task.FromResult(discussionId.Value == KnownDiscussionId ? Added : null);
         }
     }
 }

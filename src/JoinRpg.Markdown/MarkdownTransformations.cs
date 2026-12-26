@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using JoinRpg.Common.PrimitiveTypes;
+using Markdig.Syntax;
 
 namespace JoinRpg.Markdown;
 
@@ -73,4 +74,35 @@ public static class MarkdownTransformations
 
         return (value is null || string.IsNullOrEmpty(value.Value)) ? new MarkdownString(defaultValue) : value;
     }
+
+    /// <summary>
+    /// Дописывает последним отдельным абзацем строку курсивом — так, чтобы её было видно, каким бы ни был
+    /// текст перед ней.
+    /// </summary>
+    /// <remarks>
+    /// Список, цитату и таблицу завершает пустая строка. А незакрытый блок кода поглотил бы абзац, поэтому
+    /// он сначала закрывается. Незакрытый HTML (<c>&lt;!--</c>, <c>&lt;pre&gt;</c>, <c>&lt;iframe&gt;</c>) прячет
+    /// всё после себя или вбирает в себя, и закрыть его надёжно нельзя — тогда каждая <c>&lt;</c> в тексте
+    /// заменяется на <c>&amp;lt;</c>. Вне кода теги после этого видны как обычные символы, а внутри блоков и
+    /// строк кода читатель увидит саму запись <c>&amp;lt;</c>: код markdown не раскодирует.
+    /// </remarks>
+    /// <param name="markdown">Исходный текст.</param>
+    /// <param name="line">Строка простого текста, без разметки.</param>
+    public static string AppendItalicParagraph(this string markdown, string line)
+    {
+        var result = Append(markdown);
+        return IsLastTopLevelParagraph(result) ? result : Append(markdown.Replace("<", "&lt;"));
+
+        string Append(string text) => $"{CloseCodeBlock(text.TrimEnd())}\n\n*{line}*";
+
+        // Именно конец, а не вхождение: такую же строку можно подложить в атрибут, а незакрытый элемент
+        // закроется уже после абзаца.
+        bool IsLastTopLevelParagraph(string text)
+            => new MarkdownString(text).ToHtmlString().Value.TrimEnd().EndsWith($"<p><em>{line}</em></p>", StringComparison.Ordinal);
+    }
+
+    private static string CloseCodeBlock(string markdown)
+        => MarkDownRendererFacade.Parse(markdown).LastChild is FencedCodeBlock { ClosingFencedCharCount: 0 } block
+            ? $"{markdown}\n{new string(block.FencedChar, block.OpeningFencedCharCount)}"
+            : markdown;
 }

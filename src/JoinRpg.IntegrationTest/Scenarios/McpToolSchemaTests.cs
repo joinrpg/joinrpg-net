@@ -44,6 +44,11 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData("get_claims", "claimIds", "array")]
     [InlineData("get_comments", "projectId", "integer")]
     [InlineData("get_comments", "discussionId", "integer")]
+    [InlineData("add_comment", "projectId", "integer")]
+    [InlineData("add_comment", "discussionId", "integer")]
+    [InlineData("add_comment", "text", "string")]
+    // Без обязательности забытая видимость молча стала бы false или true.
+    [InlineData("add_comment", "isVisibleToPlayer", "boolean")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
         var schema = SchemaOf(toolName);
@@ -77,6 +82,7 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData("search_claims", "responsibleMasterUserId")]
     [InlineData("get_comments", "limit")]
     [InlineData("get_comments", "beforeCommentId")]
+    [InlineData("add_comment", "parentCommentId")]
     public void OptionalParameters_ArePublishedAndNotRequired(string toolName, string parameter)
     {
         var schema = SchemaOf(toolName);

@@ -13,7 +13,7 @@ public class McpToolListTests
         names.ShouldBe(
             [
                 "list_projects", "get_project_overview", "list_characters", "search_characters", "get_characters",
-                "search_claims", "get_claims", "get_comments",
+                "search_claims", "get_claims", "get_comments", "add_comment",
             ],
             ignoreOrder: true,
             "Список инструментов изменился. Обнови его в этом тесте и в документации: "

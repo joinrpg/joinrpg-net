@@ -1,6 +1,7 @@
 using JoinRpg.Common.PrimitiveTypes;
 using Markdig;
 using Markdig.Renderers;
+using Markdig.Syntax;
 using Microsoft.AspNetCore.Components;
 
 namespace JoinRpg.Markdown;
@@ -27,6 +28,9 @@ public static class MarkDownRendererFacade
             .UseEntityLinker(entityLinkPrefixes)
             .Build();
     }
+
+    /// <summary>Разбор тем же пайплайном, что и рендер, — чтобы правила совпадали.</summary>
+    internal static MarkdownDocument Parse(string contents) => Markdig.Markdown.Parse(contents, markdownPipeline);
 
     /// <summary>
     /// Converts markdown to HtmlString with all sanitization

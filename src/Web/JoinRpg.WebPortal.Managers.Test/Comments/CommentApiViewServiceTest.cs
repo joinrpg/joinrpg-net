@@ -5,6 +5,7 @@ using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.DomainTypes.Comments;
 using JoinRpg.DomainTypes.Forums;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.WebPortal.Managers.Comments;
 using JoinRpg.XGameApi.Contract;
 
@@ -14,8 +15,8 @@ namespace JoinRpg.WebPortal.Managers.Test.Comments;
 /// <see cref="CommentApiViewService"/> — общий слой комментариев для x-game-api и MCP (ADR012).
 /// </summary>
 /// <remarks>
-/// Что чтение не сдвигает отметку прочтения, проверяет интеграционный <c>XApiCommentsTests</c>: здесь у
-/// сервиса просто нет зависимости, которой это можно сделать.
+/// Что чтение не сдвигает отметку прочтения, проверяет и интеграционный <c>XApiCommentsTests</c>; здесь на
+/// такую попытку упадёт фейк <see cref="ICommentDiscussionService"/>.
 /// </remarks>
 public class CommentApiViewServiceTest
 {
@@ -25,6 +26,7 @@ public class CommentApiViewServiceTest
     private readonly MockedProject mock = new();
     private readonly FakeCommentDiscussionRepository discussions = new();
     private readonly FakeUserRepository users;
+    private readonly RecordingCommentService commentService = new();
 
     public CommentApiViewServiceTest() => users = new FakeUserRepository(mock);
 
@@ -33,7 +35,12 @@ public class CommentApiViewServiceTest
     private UserIdentification Player => new(mock.Player.UserId);
 
     private CommentApiViewService CreateService(UserIdentification? currentUser = null)
-        => new(discussions, users, new FakeProjectMetadataRepository(mock), new FakeCurrentUserAccessor(currentUser ?? Master));
+        => new(
+            discussions,
+            users,
+            new FakeProjectMetadataRepository(mock),
+            new FakeCurrentUserAccessor(currentUser ?? Master),
+            commentService);
 
     private CommentInfo Comment(int id, DateTime? createdAt = null)
         => new(
@@ -96,6 +103,77 @@ public class CommentApiViewServiceTest
             // С границей — тоже: иначе ошибка про комментарий выдала бы, что обсуждение существует.
             (await CreateService().GetCommentsOrDefault(ProjectId, id, beforeCommentId: new CommentId(777))).ShouldBeNull();
         }
+    }
+
+    [Theory]
+    [InlineData(CommentApiSource.Mcp, true, null, "*Написано с помощью ИИ*")]
+    [InlineData(CommentApiSource.XGameApi, false, 5, "*Отправлено через API*")]
+    public async Task AddComment_AppendsMark_AndPassesTheRest(
+        CommentApiSource source, bool isVisibleToPlayer, int? parentCommentId, string mark)
+    {
+        var claimId = AddClaimDiscussion(Comment(5));
+        var parent = CommentId.FromOptional(parentCommentId);
+
+        var result = (await CreateService().AddCommentOrDefault(
+            ProjectId, DiscussionId, "**Привет**", isVisibleToPlayer, parent, source)).ShouldNotBeNull();
+
+        var expectedText = $"**Привет**\n\n{mark}";
+        commentService.Added.ShouldHaveSingleItem().ShouldBe((DiscussionId, parent, isVisibleToPlayer, expectedText));
+        result.Text.ShouldBe(expectedText);
+        result.DiscussionId.ShouldBe(DiscussionId.Value);
+        result.ClaimId.ShouldBe(claimId.ClaimId);
+        result.ForumThreadId.ShouldBeNull();
+    }
+
+    /// <summary>
+    /// Доменный сервис игрока на его заявке пустил бы, поэтому отказ обязан прийти отсюда. И он важнее
+    /// остальных отказов: посторонний не должен узнать даже, есть ли обсуждение.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AddComment_NonMaster_IsRefusedFirst(bool isClaimPlayer)
+    {
+        _ = AddClaimDiscussion(Comment(1));
+        var service = CreateService(isClaimPlayer ? Player : new UserIdentification(999));
+
+        foreach (var (discussionId, text) in new[] { (DiscussionId, "Текст"), (DiscussionId, ""), (new CommentDiscussionId(1), "Текст") })
+        {
+            _ = await Should.ThrowAsync<NoAccessToProjectException>(
+                () => service.AddCommentOrDefault(ProjectId, discussionId, text, true, null, CommentApiSource.XGameApi));
+        }
+        commentService.Added.ShouldBeEmpty();
+    }
+
+    /// <summary>Чужое обсуждение неотличимо от несуществующего — и с пустым текстом тоже.</summary>
+    [Theory]
+    [InlineData("Текст")]
+    [InlineData("")]
+    public async Task AddComment_MissingAndForeignDiscussions_AreTheSame(string text)
+    {
+        var foreign = new CommentDiscussionId(701);
+        _ = discussions.Add(new CommentDiscussionInfo(
+            foreign, new ClaimDiscussionOwner(new ClaimIdentification(new ProjectIdentification(ProjectId.Value + 1), 1)), []));
+
+        foreach (var id in new[] { new CommentDiscussionId(1), foreign })
+        {
+            (await CreateService().AddCommentOrDefault(ProjectId, id, text, true, null, CommentApiSource.Mcp)).ShouldBeNull();
+        }
+        commentService.Added.ShouldBeEmpty();
+    }
+
+    /// <summary>С дописанной пометкой пустой текст пустым уже не был бы, и комментарий бы ушёл.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" \r\n\t ")]
+    public async Task AddComment_EmptyText_IsRefused(string? text)
+    {
+        _ = AddClaimDiscussion();
+
+        _ = await Should.ThrowAsync<FieldRequiredException>(
+            () => CreateService().AddCommentOrDefault(ProjectId, DiscussionId, text!, true, null, CommentApiSource.Mcp));
+        commentService.Added.ShouldBeEmpty();
     }
 
     [Fact]
@@ -287,5 +365,21 @@ public class CommentApiViewServiceTest
 
         CommentApiViewService.ToApiExtraAction(CommentExtraAction.TransferTo).ShouldBe(CommentExtraActionEnum.TransferReceived);
         CommentApiViewService.ToApiOperationType(FinanceOperationType.TransferFrom).ShouldBe(FinanceOperationTypeEnum.TransferReceived);
+    }
+
+    private sealed class RecordingCommentService : ICommentDiscussionService
+    {
+        public List<(CommentDiscussionId DiscussionId, CommentId? ParentCommentId, bool IsVisibleToPlayer, string Text)> Added { get; } = [];
+
+        public Task AddComment(CommentDiscussionId discussionId, CommentId? parentCommentId, bool isVisibleToPlayer, string commentText)
+        {
+            Added.Add((discussionId, parentCommentId, isVisibleToPlayer, commentText));
+            return Task.CompletedTask;
+        }
+
+        public Task ConcealComment(CommentId commentId) => throw new NotSupportedException();
+
+        public Task UpdateReadCommentWatermark(CommentDiscussionId discussionId, CommentId maxCommentId)
+            => throw new NotSupportedException();
     }
 }
