@@ -14,8 +14,10 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       actions: read
+      contents: read # compare API
     outputs:
       version: ${{ steps.read.outputs.version }}
+      should_deploy: ${{ steps.order.outputs.should_deploy }}
     steps:
       - name: Download image version
         uses: actions/download-artifact@v8
@@ -35,8 +37,61 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
+      # workflow_run срабатывает в порядке окончания сборок, а не коммитов: медленная сборка старого коммита
+      # откатила бы dev или упала на миграциях, если база уже новее. Порядок берём из истории master, а не из
+      # номеров прогонов. Ошибка API роняет джобу: не деплоим вслепую и не пропускаем молча, прогон можно перезапустить.
+      # Шаг последний, чтобы между проверкой и стартом deploy прошло как можно меньше времени.
+      # Упавший deploy перезапускать через «Re-run all jobs»: «Re-run failed jobs» возьмёт прежний ответ этой проверки.
+      # Намеренно выкатить старую версию можно через deploy_dev.yml.
+      - name: Skip if newer commit is already built
+        id: order
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+          VERSION: ${{ steps.read.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          api() {
+            local attempt out
+            for attempt in 1 2 3; do
+              if out=$(gh api "$@"); then
+                printf '%s\n' "${out}"
+                return 0
+              fi
+              echo "GitHub API не ответил, попытка ${attempt}" >&2
+              sleep $((5 * attempt))
+            done
+            echo "::error::Не удалось проверить, есть ли сборка новее. Деплой не выполнен, перезапустите прогон." >&2
+            return 1
+          }
+
+          # Коммиты master, которых нет в нашей сборке.
+          newer_commits=$(api --paginate "repos/${REPO}/compare/${BUILT_SHA}...master?per_page=100" --jq '.commits[].sha')
+          # Условия те же, что в if этой джобы: по таким сборкам автодеплой запускается.
+          builds=$(api "repos/${REPO}/actions/workflows/${WORKFLOW_ID}/runs?branch=master&event=push&per_page=100" \
+            --jq '.workflow_runs[] | select(.conclusion == "success") | "\(.head_sha) \(.html_url)"')
+          if [ -z "${builds}" ]; then
+            echo "::error::API не вернул ни одной успешной сборки master, хотя наша уже завершилась." >&2
+            exit 1
+          fi
+
+          newer_build=$(awk 'NR == FNR { newer[$1]; next } $1 in newer { print; exit }' \
+            <(printf '%s\n' "${newer_commits}") <(printf '%s\n' "${builds}"))
+
+          if [ -n "${newer_build}" ]; then
+            read -r newer_sha newer_url <<< "${newer_build}"
+            echo "::notice title=Деплой пропущен::Версия ${VERSION} (${BUILT_SHA:0:9}) устарела: уже собран более новый коммит ${newer_sha:0:9}, ${newer_url}"
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
     needs: version
+    if: ${{ needs.version.outputs.should_deploy == 'true' }}
     # concurrency на джобе, а не на workflow: иначе прогон по сборке, у которой очередь отменила publish,
     # оборвал бы идущий деплой и сам ничего не задеплоил (#5906).
     concurrency:
