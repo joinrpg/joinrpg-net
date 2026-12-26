@@ -10,15 +10,26 @@ namespace JoinRpg.Common.PrimitiveTypes;
 /// </summary>
 public enum MacroRegion
 {
+    /// <summary>Северо-Запад.</summary>
     NorthWest = 2,
+    /// <summary>Москва и Центральный регион.</summary>
     MoscowAndCenter = 3,
+    /// <summary>Урал.</summary>
     Ural = 5,
+    /// <summary>Сибирь.</summary>
     Siberia = 6,
+    /// <summary>Юг России.</summary>
     South = 7,
+    /// <summary>Дальний Восток.</summary>
     FarEast = 8,
+    /// <summary>Поволжье.</summary>
     Volga = 9,
+    /// <summary>Украина.</summary>
     Ukraine = 10,
+    /// <summary>Беларусь.</summary>
     Belarus = 11,
+    /// <summary>Казахстан.</summary>
     Kazakhstan = 12,
+    /// <summary>Зарубежье.</summary>
     Foreign = 13,
 }
