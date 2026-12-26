@@ -11,7 +11,10 @@ public class McpToolListTests
             .Select(m => McpServerTool.Create(m, _ => throw new NotSupportedException("Инструмент не вызывается")).ProtocolTool.Name);
 
         names.ShouldBe(
-            ["list_projects", "get_project_overview", "list_characters", "search_characters", "get_characters"],
+            [
+                "list_projects", "get_project_overview", "list_characters", "search_characters", "get_characters",
+                "search_claims", "get_claims",
+            ],
             ignoreOrder: true,
             "Список инструментов изменился. Обнови его в этом тесте и в документации: "
             + "https://docs.joinrpg.ru/ai_assistants/features.html "

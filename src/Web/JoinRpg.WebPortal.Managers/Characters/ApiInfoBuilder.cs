@@ -1,7 +1,9 @@
+using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.DomainTypes.Users;
+using JoinRpg.Interfaces;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.XGameApi.Contract;
 
@@ -63,6 +65,61 @@ public class ApiInfoBuilder
         ClaimStatus.CheckedIn => ClaimStatusEnum.CheckedIn,
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
     };
+
+    /// <summary>Причина отказа во внешнем контракте. Отображение явное — см. <see cref="ToApiStatus"/>.</summary>
+    public static ClaimDenialReasonEnum ToApiDenialReason(ClaimDenialReason reason) => reason switch
+    {
+        ClaimDenialReason.Unavailable => ClaimDenialReasonEnum.Unavailable,
+        ClaimDenialReason.Refused => ClaimDenialReasonEnum.Refused,
+        ClaimDenialReason.NotRespond => ClaimDenialReasonEnum.NotRespond,
+        ClaimDenialReason.Removed => ClaimDenialReasonEnum.Removed,
+        ClaimDenialReason.NotSuitable => ClaimDenialReasonEnum.NotSuitable,
+        ClaimDenialReason.NotImplementable => ClaimDenialReasonEnum.NotImplementable,
+        _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null),
+    };
+
+    /// <summary>Все заявки персонажа, в том числе отклонённые и отозванные.</summary>
+    public static CharacterClaimHeader[] ToClaimHeaders(IReadOnlyCollection<CharacterClaimInfo> claims)
+        => [.. claims
+            .OrderBy(claim => claim.ClaimId.ClaimId)
+            .Select(claim => new CharacterClaimHeader
+            {
+                ClaimId = claim.ClaimId.ClaimId,
+                Status = ToApiStatus(claim.Status),
+                CommentDiscussionId = claim.CommentDiscussionId.Value,
+            })];
+
+    /// <summary>Подробности заявки глазами пользователя: поля и причина отказа — по его правам.</summary>
+    public static ClaimDetails ToClaimDetails(ClaimInfo claimInfo, ICurrentUserAccessor currentUserAccessor)
+    {
+        var claim = claimInfo.Claim;
+        var access = AccessArgumentsFactory.Create(claimInfo, currentUserAccessor.UserIdentificationOrDefault);
+        var balance = claimInfo.ClaimInCharacter.CalculateBalance();
+
+        return new ClaimDetails(
+            claimInfo.ClaimId.ClaimId,
+            claimInfo.Character.Id.CharacterId,
+            ToPlayerContacts(claimInfo.Player),
+            ToApiStatus(claim.Status))
+        {
+            CharacterName = claimInfo.Character.CharacterName,
+            PlayerUserId = claim.PlayerId.Value,
+            PlayerDisplayName = claimInfo.Player.DisplayName.DisplayName,
+            ResponsibleMasterUserId = claim.ResponsibleMasterId.Value,
+            CreatedAt = claim.CreateDate,
+            UpdatedAt = claim.LastUpdateDateTime,
+            CommentDiscussionId = claim.CommentDiscussionId.Value,
+            DenialReason = access.CanViewDenialStatus && claim.DenialStatus is { } reason ? ToApiDenialReason(reason) : null,
+            MasterAcceptedAt = claim.MasterAcceptedDate,
+            MasterDeclinedAt = claim.MasterDeclinedDate,
+            PlayerDeclinedAt = claim.PlayerDeclinedDate,
+            CheckedInAt = claim.CheckInDate,
+            Fields = [.. claimInfo.ClaimInCharacter.GetFieldLayers(access).GetSortedFieldsForView().Select(ToFieldValue)],
+            FeePaid = balance.FeePaid,
+            FeeDue = balance.FeeDue,
+            PaidInFull = balance.IsPaid,
+        };
+    }
 
     /// <summary>
     /// Во внешнем контракте нет шаблонов и горячих вакансий. Шаблон и горячая вакансия

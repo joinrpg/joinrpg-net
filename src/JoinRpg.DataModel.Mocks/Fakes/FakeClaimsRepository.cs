@@ -95,6 +95,41 @@ public sealed class FakeClaimsRepository(MockedProject? mock = null) : IClaimsRe
         => commentClaims.Add(new CommentClaimId(commentId, new ClaimIdentification(projectId, claimId)));
 
     /// <summary>
+    /// Строки поиска из мока. Статусы отбираются доменными правилами: что им соответствует SQL,
+    /// проверяют тесты <c>ClaimPredicates</c>.
+    /// </summary>
+    public Task<IReadOnlyCollection<ClaimSearchEntry>> GetClaimsForSearch(
+        ProjectIdentification projectId, ClaimStatusSpec claimStatusSpec, UserIdentification? responsibleMasterId)
+        => Task.FromResult<IReadOnlyCollection<ClaimSearchEntry>>(
+            [.. Mock.Project.Claims
+                .Where(claim => MatchesSearchSpec(claim.ClaimStatus, claimStatusSpec))
+                .Where(claim => responsibleMasterId is null || claim.ResponsibleMasterUserId == responsibleMasterId.Value)
+                .Select(claim => new ClaimSearchEntry(
+                    claim.GetId(),
+                    new CharacterIdentification(claim.ProjectId, claim.CharacterId),
+                    claim.Character.CharacterName,
+                    claim.GetPlayerId(),
+                    claim.Player.ExtractDisplayName().DisplayName,
+                    claim.Player.Extra?.Nicknames,
+                    claim.ClaimStatus,
+                    new UserIdentification(claim.ResponsibleMasterUserId),
+                    claim.CreateDate,
+                    claim.LastUpdateDateTime,
+                    new CommentDiscussionId(claim.CommentDiscussionId),
+                    [.. claim.Character.ParentCharacterGroupIds.Select(id => new CharacterGroupIdentification(projectId, id))]))]);
+
+    private static bool MatchesSearchSpec(ClaimStatus status, ClaimStatusSpec spec) => spec switch
+    {
+        ClaimStatusSpec.Any => true,
+        ClaimStatusSpec.Active => status.IsActive(),
+        ClaimStatusSpec.Discussion => status.IsActive() && !status.IsApproved(),
+        ClaimStatusSpec.Approved => status.IsApproved(),
+        ClaimStatusSpec.OnHold => status == ClaimStatus.OnHold,
+        ClaimStatusSpec.Declined => status is ClaimStatus.DeclinedByMaster or ClaimStatus.DeclinedByUser,
+        _ => throw new NotSupportedException(),
+    };
+
+    /// <summary>
     /// Запросы к заявкам игроков: проект и номера игроков, которых спрашивали одним вызовом, —
     /// чтобы тест видел пачкование.
     /// </summary>

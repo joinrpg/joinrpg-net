@@ -58,6 +58,13 @@ public sealed class FakeClaimInfoRepository(MockedProject mock) : IClaimInfoRepo
         return result;
     }
 
+    /// <summary>Персонажи не перечитываются, как и у настоящего. Игрок — только <c>mock.Player</c>.</summary>
     public Task<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>> GetApprovedClaimInfos(IReadOnlyCollection<CharacterInfo> characters)
-        => throw new NotSupportedException();
+        => Task.FromResult<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>>(characters
+            .Where(character => character.ApprovedClaim is not null)
+            .ToDictionary(
+                character => character.Id,
+                character => character.ApprovedClaim!.PlayerId == mock.Player.UserId
+                    ? new ClaimInfo(new ClaimInCharacter(character, character.ApprovedClaim), mock.PlayerInfo)
+                    : throw new NotSupportedException()));
 }

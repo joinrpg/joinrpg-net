@@ -31,20 +31,28 @@ public record class ClaimInCharacter
     public ClaimIdentification ClaimId => Claim.ClaimId;
 
     /// <summary>
-    /// Поля глазами самой заявки, без фильтрации по правам зрителя — для расчётов (взносы).
+    /// Слои полей глазами самой заявки — для показа зрителю с правами <paramref name="access"/>.
     /// </summary>
     /// <remarks>
     /// Утверждённая заявка видит персонажа целиком. Неутверждённая — только его публичные поля
     /// (<see cref="CharacterFieldLayers.ForUnapprovedClaim"/>): её игрок к персонажу доступа не
-    /// имеет, и платить за скрытые от него поля персонажа не должен. Так считала и EF-версия
-    /// (<c>Claim.GetFields</c>).
+    /// имеет. Так же поля показывает страница заявки (<c>Claim.GetFields</c>).
+    /// </remarks>
+    public CharacterFieldLayers GetFieldLayers(AccessArguments access)
+        => Claim.IsApproved
+            ? Character.GetFieldLayers(access, Claim)
+            : CharacterFieldLayers.ForUnapprovedClaim(Claim.Fields, Character.CharacterFields, access);
+
+    /// <summary>
+    /// Поля глазами самой заявки, без фильтрации по правам зрителя — для расчётов (взносы).
+    /// </summary>
+    /// <remarks>
+    /// Какие поля персонажа видит заявка — см. <see cref="GetFieldLayers"/>: платить за скрытые от
+    /// него поля персонажа игрок неутверждённой заявки не должен.
     /// </remarks>
     public IReadOnlyCollection<FieldWithValue> GetAllFields()
-        => Claim.IsApproved
-            ? Character.GetAllFields(ClaimId)
-            // AccessArguments.None здесь безвреден: GetAllFieldsForEdit прав не смотрит.
-            : CharacterFieldLayers.ForUnapprovedClaim(Claim.Fields, Character.CharacterFields, AccessArguments.None)
-                .GetAllFieldsForEdit();
+        // AccessArguments.None здесь безвреден: GetAllFieldsForEdit прав не смотрит.
+        => GetFieldLayers(AccessArguments.None).GetAllFieldsForEdit();
 
     /// <exception cref="KeyNotFoundException">У персонажа нет такой заявки.</exception>
     public ClaimInCharacter(CharacterInfo character, ClaimIdentification claimId)

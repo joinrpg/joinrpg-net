@@ -118,6 +118,10 @@ burndown-метрикой) и удаляются, когда у них не ос
 без вызывающих не заводим. Старая сигнатура баланса не помечена `[Obsolete]`, а удалена: после
 перевода вызывающих у неё не осталось ни одного.
 
+Позже вызывающий появился: `ClaimInCharacter.GetFieldLayers(access)` заведён для показа полей заявки
+в x-game-api и MCP (ADR012 §6). У непринятой заявки он, как и `GetAllFields()`, берёт из персонажа
+только публичные поля.
+
 На `ClaimInfo` переезжает то, чему нужен профиль: проблемы (`IClaimProblemValidator`,
 `IClaimProblemFilter`), `ClaimCheckInValidator`, `ApiInfoBuilder.CreatePlayerInfo`.
 

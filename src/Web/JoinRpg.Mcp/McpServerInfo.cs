@@ -21,7 +21,7 @@ internal static class McpServerInfo
         Name = "ru.joinrpg/mcp",
         Title = "JoinRpg",
         Version = AppVersionInfo.Current.Version,
-        Description = "Персонажи, группы и поля ваших ролевых игр на joinrpg.ru",
+        Description = "Персонажи, группы, поля и заявки ваших ролевых игр на joinrpg.ru",
         WebsiteUrl = $"https://{hostNames.MainHost}/",
     };
 }

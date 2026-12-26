@@ -60,4 +60,6 @@ public enum ClaimStatusSpec
     ReadyForCheckIn,
     CheckedIn,
     ActiveOrOnHold,
+    /// <summary>Отклонённые мастером и отозванные игроком — в отличие от <see cref="InActive"/>, без листа ожидания.</summary>
+    Declined,
 }

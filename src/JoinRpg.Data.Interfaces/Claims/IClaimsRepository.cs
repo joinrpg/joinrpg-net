@@ -45,6 +45,19 @@ public interface IClaimsRepository : IDisposable
     Task<IReadOnlyCollection<Claim>> GetClaimsForRoomType(int projectId, ClaimStatusSpec claimStatusSpec, int? roomTypeId);
 
     /// <summary>
+    /// Лёгкие строки заявок проекта для поиска — одним запросом, без агрегатов персонажей.
+    /// </summary>
+    /// <param name="projectId">Проект.</param>
+    /// <param name="claimStatusSpec">Группа статусов.</param>
+    /// <param name="responsibleMasterId">Ответственный мастер; <c>null</c> — любой.</param>
+    /// <remarks>
+    /// По группам репозиторий не отбирает, а отдаёт прямые группы персонажа: группы лежат в БД одной
+    /// строкой, и точно сравнить их можно только в памяти. Порядок строк не определён.
+    /// </remarks>
+    Task<IReadOnlyCollection<ClaimSearchEntry>> GetClaimsForSearch(
+        ProjectIdentification projectId, ClaimStatusSpec claimStatusSpec, UserIdentification? responsibleMasterId);
+
+    /// <summary>
     /// Заявки проекта ровно в статусе <see cref="ClaimStatus.Approved"/>, не состоящие ни в одной
     /// группе проживающих, — кандидаты «ещё не выбрал тип проживания» для виджета приглашений.
     /// </summary>

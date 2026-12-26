@@ -39,6 +39,9 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData("search_characters", "projectId", "integer")]
     [InlineData("search_characters", "query", "string")]
     [InlineData("get_project_overview", "projectId", "integer")]
+    [InlineData("search_claims", "projectId", "integer")]
+    [InlineData("get_claims", "projectId", "integer")]
+    [InlineData("get_claims", "claimIds", "array")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
         var schema = SchemaOf(toolName);
@@ -52,15 +55,43 @@ public class McpToolSchemaTests : IAsyncLifetime
             .ShouldContain(parameter, $"параметр '{parameter}' у {toolName} должен быть обязательным");
     }
 
-    [Fact]
-    public void GetCharacters_CharacterIds_IsArrayOfIntegers()
+    [Theory]
+    [InlineData("get_characters", "characterIds")]
+    [InlineData("get_claims", "claimIds")]
+    public void Ids_AreArrayOfIntegers(string toolName, string parameter)
     {
-        // Массив id — единственный способ забрать нескольких персонажей одним вызовом, поэтому
+        // Массив id — единственный способ забрать несколько объектов одним вызовом, поэтому
         // проверяется и тип элементов.
-        var items = SchemaOf("get_characters")
-            .GetProperty("properties").GetProperty("characterIds").GetProperty("items");
+        var items = SchemaOf(toolName)
+            .GetProperty("properties").GetProperty(parameter).GetProperty("items");
 
         items.GetProperty("type").GetString().ShouldBe("integer");
+    }
+
+    [Theory]
+    [InlineData("query")]
+    [InlineData("status")]
+    [InlineData("characterGroupId")]
+    [InlineData("responsibleMasterUserId")]
+    public void SearchClaims_FiltersArePublishedAndOptional(string parameter)
+    {
+        var schema = SchemaOf("search_claims");
+
+        schema.GetProperty("properties").TryGetProperty(parameter, out _)
+            .ShouldBeTrue($"параметра '{parameter}' нет в схеме — клиент не сможет его передать");
+        schema.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldNotContain(parameter);
+    }
+
+    /// <summary>Модель должна видеть имена групп статусов, а не числа.</summary>
+    [Fact]
+    public void SearchClaims_StatusIsStringEnum()
+    {
+        var status = SchemaOf("search_claims").GetProperty("properties").GetProperty("status");
+
+        status.GetProperty("enum").EnumerateArray()
+            .Where(x => x.ValueKind == JsonValueKind.String)
+            .Select(x => x.GetString())
+            .ShouldBe(["Any", "Active", "Discussion", "Approved", "OnHold", "Declined"]);
     }
 
     /// <summary>
@@ -75,6 +106,7 @@ public class McpToolSchemaTests : IAsyncLifetime
     /// </remarks>
     [Theory]
     [InlineData(typeof(CharacterMcpTools))]
+    [InlineData(typeof(ClaimMcpTools))]
     [InlineData(typeof(ProjectMcpTools))]
     public void ToolParameterTypes_AreNotResolvableByLiveContainer(Type toolType)
     {

@@ -39,5 +39,13 @@ public class XApiClaimsTests(XApiMasterFixture fixture)
         result.CharacterId.ShouldBe(character.CharacterId);
         result.PlayerContacts.Email.ShouldBe(playerEmail);
         result.Status.ShouldBe(ClaimStatusEnum.Approved);
+        result.PlayerUserId.ShouldBe(playerId.Value);
+        result.ResponsibleMasterUserId.ShouldBe(fixture.MasterUserId.Value);
+        result.MasterAcceptedAt.ShouldNotBeNull();
+        result.MasterDeclinedAt.ShouldBeNull();
+        result.DenialReason.ShouldBeNull();
+        result.CommentDiscussionId.ShouldBeGreaterThan(0);
+        result.FeeDue.ShouldBe(0);
+        result.PaidInFull.ShouldBeTrue();
     }
 }
