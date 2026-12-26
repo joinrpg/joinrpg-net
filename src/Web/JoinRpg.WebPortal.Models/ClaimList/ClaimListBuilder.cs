@@ -105,28 +105,18 @@ public static class ClaimListBuilder
     public static (DateTime At, UserInfoHeader? By) GetLastComment(
         CharacterClaimInfo claim, ProjectInfo projectInfo, AccessArguments accessArguments)
     {
-        var (at, by) = GetLastCommentCore(
+        var (at, by) = GetLastCommentCore<UserInfoHeader?>(
             claim.CreateDate, claim.LastPlayerCommentAt, claim.LastVisibleMasterCommentAt,
-            claim.LastMasterCommentAt, accessArguments);
+            claim.LastMasterCommentAt, accessArguments,
+            player: claim.Player,
+            visibleMaster: MasterById(projectInfo, claim.LastVisibleMasterCommentBy),
+            anyMaster: MasterById(projectInfo, claim.LastMasterCommentBy));
 
-        UserInfoHeader? user = by switch
-        {
-            LastCommentBy.Player => claim.Player,
-            LastCommentBy.VisibleMaster => MasterById(projectInfo, claim.LastVisibleMasterCommentBy),
-            LastCommentBy.AnyMaster => MasterById(projectInfo, claim.LastMasterCommentBy),
-        };
-        return (at.UtcDateTime, user);
+        return (at.UtcDateTime, by);
     }
 
     private static UserInfoHeader? MasterById(ProjectInfo projectInfo, UserIdentification? masterId)
         => masterId is { } id ? projectInfo.GetMasterByIdOrDefault(id)?.UserInfo : null;
-
-    private enum LastCommentBy
-    {
-        Player,
-        VisibleMaster,
-        AnyMaster,
-    }
 
     /// <summary>
     /// Время последней активности по заявке: подача, последний комментарий игрока, последний
@@ -139,28 +129,31 @@ public static class ClaimListBuilder
     /// приведение <see cref="DateTime"/> к <see cref="DateTimeOffset"/> приклеило бы к дате
     /// локальное смещение сервера и сдвинуло выбор победителя.
     /// </remarks>
-    private static (DateTimeOffset At, LastCommentBy By) GetLastCommentCore(
+    private static (DateTimeOffset At, TAuthor By) GetLastCommentCore<TAuthor>(
         DateTime createDate,
         DateTimeOffset? lastPlayerCommentAt,
         DateTimeOffset? lastVisibleMasterCommentAt,
         DateTimeOffset? lastMasterCommentAt,
-        AccessArguments accessArguments)
+        AccessArguments accessArguments,
+        TAuthor player,
+        TAuthor visibleMaster,
+        TAuthor anyMaster)
     {
-        var lastComment = (At: new DateTimeOffset(DateTime.SpecifyKind(createDate, DateTimeKind.Utc)), By: LastCommentBy.Player);
+        var lastComment = (At: new DateTimeOffset(DateTime.SpecifyKind(createDate, DateTimeKind.Utc)), By: player);
 
         if (lastPlayerCommentAt is not null && lastPlayerCommentAt > lastComment.At)
         {
-            lastComment = (At: lastPlayerCommentAt.Value, By: LastCommentBy.Player);
+            lastComment = (At: lastPlayerCommentAt.Value, By: player);
         }
 
         if (lastVisibleMasterCommentAt is not null && lastVisibleMasterCommentAt > lastComment.At)
         {
-            lastComment = (At: lastVisibleMasterCommentAt.Value, By: LastCommentBy.VisibleMaster);
+            lastComment = (At: lastVisibleMasterCommentAt.Value, By: visibleMaster);
         }
 
         if (accessArguments.MasterAccess && lastMasterCommentAt is not null && lastMasterCommentAt > lastComment.At)
         {
-            lastComment = (At: lastMasterCommentAt.Value, By: LastCommentBy.AnyMaster);
+            lastComment = (At: lastMasterCommentAt.Value, By: anyMaster);
         }
 
         return lastComment;
