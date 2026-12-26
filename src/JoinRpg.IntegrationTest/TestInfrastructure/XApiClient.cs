@@ -128,6 +128,16 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<ClaimDetails>())!;
     }
 
+    /// <summary>GET /x-game-api/{projectId}/claims?... — search claims</summary>
+    /// <param name="projectId">Project id</param>
+    /// <param name="queryString">Filters, for example <c>status=Declined&amp;characterGroupId=1</c></param>
+    public async Task<ClaimSearchResult> SearchClaimsAsync(int projectId, string queryString = "")
+    {
+        var response = await httpClient.GetAsync($"/x-game-api/{projectId}/claims?{queryString}");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ClaimSearchResult>())!;
+    }
+
     /// <summary>GET /x-api/users/{userId}/ — player info by user id (site admin only)</summary>
     public async Task<PlayerInfo> GetUserInfoAsync(int userId)
     {

@@ -201,6 +201,57 @@ internal class ClaimsRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ct
             )];
     }
 
+    public async Task<IReadOnlyCollection<ClaimSearchEntry>> GetClaimsForSearch(
+        ProjectIdentification projectId, ClaimStatusSpec claimStatusSpec, UserIdentification? responsibleMasterId)
+    {
+        var predicate = PredicateBuilder.New<Claim>()
+            .And(ClaimPredicates.GetForProject(projectId))
+            .And(ClaimPredicates.GetClaimStatusPredicate(claimStatusSpec));
+
+        if (responsibleMasterId is not null)
+        {
+            predicate = predicate.And(ClaimPredicates.GetResponsible(responsibleMasterId.Value));
+        }
+
+        var result = await Ctx.ClaimSet
+            .AsExpandable()
+            .Where(predicate)
+            .Select(claim => new
+            {
+                claim.ClaimId,
+                claim.CharacterId,
+                claim.Character.CharacterName,
+                ParentGroups = claim.Character.ParentGroupsImpl,
+                claim.PlayerUserId,
+                claim.Player.PrefferedName,
+                claim.Player.Email,
+                claim.Player.Extra!.Nicknames,
+                claim.ClaimStatus,
+                claim.ResponsibleMasterUserId,
+                claim.CreateDate,
+                claim.LastUpdateDateTime,
+                claim.CommentDiscussionId,
+            })
+            .ToListAsync();
+
+        return [.. result.Select(c => new ClaimSearchEntry(
+            new ClaimIdentification(projectId, c.ClaimId),
+            new CharacterIdentification(projectId, c.CharacterId),
+            c.CharacterName,
+            new UserIdentification(c.PlayerUserId),
+            // ФИО в отображаемом имени не участвует, поэтому из БД его и не берём.
+            new UserDisplayName(
+                new UserFullName(PrefferedName.FromOptional(c.PrefferedName), null, null, null),
+                new Email(c.Email)).DisplayName,
+            c.Nicknames,
+            c.ClaimStatus,
+            new UserIdentification(c.ResponsibleMasterUserId),
+            c.CreateDate,
+            c.LastUpdateDateTime,
+            new CommentDiscussionId(c.CommentDiscussionId),
+            [.. c.ParentGroups._parentCharacterGroupIds.Select(id => new CharacterGroupIdentification(projectId, id))]))];
+    }
+
     /// <summary>
     /// Непрочитанное по конкретным заявкам (ADR027 §4): тот же запрос, что по статусу проекта,
     /// но выборка ограничена переданными id — тяжёлый подзапрос обсуждения идёт ровно по ним.

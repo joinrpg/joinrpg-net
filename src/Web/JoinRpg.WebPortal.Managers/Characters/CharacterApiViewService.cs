@@ -116,6 +116,7 @@ internal class CharacterApiViewService(
                 PlayerInfo = approvedClaims.GetValueOrDefault(character.Id) is { } approvedClaim
                     ? ApiInfoBuilder.CreatePlayerInfo(approvedClaim)
                     : null,
+                Claims = ApiInfoBuilder.ToClaimHeaders(character.Claims),
             };
     }
 

@@ -10,6 +10,7 @@ using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Services.Interfaces.Characters;
 using JoinRpg.WebPortal.Managers.Characters;
 using CharacterInfo = JoinRpg.DomainTypes.Characters.CharacterInfo;
+using ClaimStatusEnum = JoinRpg.XGameApi.Contract.ClaimStatusEnum;
 
 namespace JoinRpg.WebPortal.Managers.Test.Characters;
 
@@ -78,6 +79,36 @@ public class CharacterApiViewServiceTests
         var groupId = new CharacterGroupIdentification(Mock.ProjectInfo.ProjectId, Mock.Group.CharacterGroupId);
 
         await Should.ThrowAsync<NoAccessToProjectException>(() => service.ListCharactersByGroup(groupId));
+    }
+
+    [Fact]
+    public async Task GetCharactersByIds_ReturnsClaimsInAllStatuses()
+    {
+        var approved = Mock.CreateApprovedClaim(Mock.Character, Mock.Player);
+        approved.CommentDiscussionId = 501;
+        var declined = Mock.CreateClaim(Mock.Character, Mock.Player);
+        declined.ClaimStatus = ClaimStatus.DeclinedByMaster;
+        declined.CommentDiscussionId = 502;
+        var withdrawn = Mock.CreateClaim(Mock.Character, Mock.Player);
+        withdrawn.ClaimStatus = ClaimStatus.DeclinedByUser;
+        withdrawn.CommentDiscussionId = 503;
+        var service = new CharacterApiViewService(
+            new FakeCharacterRepository(Mock),
+            new FakeCharacterInfoRepository(Mock),
+            new FakeClaimInfoRepository(Mock),
+            new ThrowingCharacterService(),
+            new FakeProjectMetadataRepository(Mock),
+            new FakeCurrentUserAccessor(Mock.Master.UserId));
+
+        var character = (await service.GetCharactersByIds(Mock.ProjectInfo.ProjectId, [Mock.Character.CharacterId]))
+            .ShouldHaveSingleItem();
+
+        character.Claims.Select(claim => (claim.ClaimId, claim.Status, claim.CommentDiscussionId)).ShouldBe(
+        [
+            (approved.ClaimId, ClaimStatusEnum.Approved, 501),
+            (declined.ClaimId, ClaimStatusEnum.DeclinedByMaster, 502),
+            (withdrawn.ClaimId, ClaimStatusEnum.DeclinedByUser, 503),
+        ]);
     }
 
     // Поле, которого нет в проекте, — ошибка тела запроса (400), а не «не найдено» (404, #6504).

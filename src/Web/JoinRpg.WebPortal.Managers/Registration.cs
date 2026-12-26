@@ -107,6 +107,7 @@ public static class Registration
         .AddScoped<JoinRpg.Web.AdminTools.PscbPayments.IPscbPaymentsClient>(sp => sp.GetRequiredService<AdminTools.PscbPaymentsViewService>())
         .AddScoped<JoinRpg.Web.AdminTools.PscbPayments.IPscbPaymentsRestoreClient, AdminTools.PscbPaymentsRestoreViewService>()
         .AddScoped<ICharacterApiViewService, CharacterApiViewService>()
+        .AddScoped<IClaimApiViewService, ClaimApiViewService>()
         .AddScoped<IProjectApiViewService, ProjectApiViewService>()
         .AddScoped<ISearchApiViewService, SearchApiViewService>()
         .AddScoped<Finances.FinanceReportViewService>()

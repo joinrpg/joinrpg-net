@@ -29,6 +29,8 @@ internal static class ClaimPredicates
             ClaimStatusSpec.CheckedIn => c => c.ClaimStatus == ClaimStatus.CheckedIn,
             ClaimStatusSpec.ActiveOrOnHold => c => c.ClaimStatus != ClaimStatus.DeclinedByMaster &&
                                         c.ClaimStatus != ClaimStatus.DeclinedByUser,
+            ClaimStatusSpec.Declined => c => c.ClaimStatus == ClaimStatus.DeclinedByMaster ||
+                                        c.ClaimStatus == ClaimStatus.DeclinedByUser,
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
         };
     }
