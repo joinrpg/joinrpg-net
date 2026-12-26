@@ -200,7 +200,7 @@ public class McpPersonalDataTests
             {
                 User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("projects", projects)])),
             },
-        });
+        }, McpAuthContextTests.HostNames);
 
     private sealed class FakeCharacterApiViewService(CharacterInfo character) : ICharacterApiViewService
     {

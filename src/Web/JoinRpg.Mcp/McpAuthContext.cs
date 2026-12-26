@@ -1,4 +1,6 @@
+using JoinRpg.Common.WebInfrastructure;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
 using ModelContextProtocol;
 
 namespace JoinRpg.Mcp;
@@ -9,7 +11,7 @@ namespace JoinRpg.Mcp;
 /// добавляет единственную MCP-специфичную проверку поверх: доступ только к тем проектам,
 /// которые явно выбраны в согласии, даже если пользователь мастер и в других.
 /// </summary>
-public class McpAuthContext(IHttpContextAccessor httpContextAccessor)
+public class McpAuthContext(IHttpContextAccessor httpContextAccessor, IOptions<JoinRpgHostNamesOptions> hostNames)
 {
     // Должно совпадать с OAuthConsent.ProjectsClaimType в JoinRpg.IdPortal.OAuthServer —
     // общего кода между Portal и IdPortal здесь нет, это контракт токена.
@@ -24,7 +26,11 @@ public class McpAuthContext(IHttpContextAccessor httpContextAccessor)
     {
         if (!IsProjectGranted(projectId))
         {
-            throw new McpException($"Доступ к проекту {projectId} не предоставлен в согласии OAuth — переподключитесь с этим проектом в списке.");
+            // Просто переподключиться мало: пока согласие действует, экран выбора проектов не показывается.
+            throw new McpException(
+                $"Доступ к проекту {projectId} не предоставлен: он не был выбран при подключении. "
+                + $"Отзовите доступ этого приложения на https://{hostNames.Value.IdHost}/oauth/applications "
+                + "и подключитесь заново, отметив проект в списке.");
         }
     }
 

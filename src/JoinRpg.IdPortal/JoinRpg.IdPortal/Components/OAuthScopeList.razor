@@ -1,0 +1,47 @@
+@using JoinRpg.IdPortal.OAuthServer
+@using OpenIddict.Abstractions
+
+@* Что получает приложение — одними словами на экране согласия и в «Подключённых приложениях».
+   Список должен совпадать с тем, что отдаёт connect/user_info
+   (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
+<ul>
+    <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
+    @if (Scopes.Contains(OpenIddictConstants.Scopes.Email))
+    {
+        @if (Email is null)
+        {
+            <li>Адрес электронной почты</li>
+        }
+        else
+        {
+            <li>Адрес электронной почты: <strong>@Email</strong></li>
+        }
+    }
+    @if (Scopes.Contains(OpenIddictConstants.Scopes.Phone))
+    {
+        <li>Номер телефона</li>
+    }
+    @if (Scopes.Contains(OpenIddictConstants.Scopes.Profile))
+    {
+        <li>Данные профиля: фамилия, имя и отчество, дата рождения, аватарка, Telegram</li>
+    }
+    @if (Scopes.Contains(JoinRpgScopes.Read))
+    {
+        <li>Чтение данных ваших проектов (список проектов, персонажи, группы, поля)</li>
+    }
+    @if (Scopes.Contains(JoinRpgScopes.CharactersWrite))
+    {
+        <li>Создание и правка персонажей в выбранных проектах</li>
+    }
+    @if (Scopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
+    {
+        <li>Доступ к этим данным, даже если вы офлайн</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> Scopes { get; set; } = null!;
+
+    /// <summary>Адрес, который получит приложение. Показывается, только если среди scope есть email.</summary>
+    [Parameter] public string? Email { get; set; }
+}

@@ -167,6 +167,7 @@ public static class OAuthServerRegistration
 
         builder.Services.AddScoped<IOAuthClientService, OAuthClientService>();
         builder.Services.AddScoped<IOAuthConsentService, OAuthConsentService>();
+        builder.Services.AddScoped<IConnectedAppsService, ConnectedAppsService>();
 
         builder.Services.AddAuthorization(options =>
         {
