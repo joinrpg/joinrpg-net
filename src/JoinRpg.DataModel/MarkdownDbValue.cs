@@ -19,6 +19,12 @@ public class MarkdownDbValue : IEquatable<MarkdownDbValue>
     {
     }
 
+    /// <summary>
+    /// Текст из необязательного поля формы: пробелы по краям обрезаны, пустой — <c>null</c>, то есть «не заполнено».
+    /// </summary>
+    public static MarkdownDbValue FromOptional(string? contents)
+        => new(string.IsNullOrWhiteSpace(contents) ? null : contents.Trim());
+
     public string? Contents { get; private set; }
 
     public static implicit operator MarkdownString?(MarkdownDbValue? value)

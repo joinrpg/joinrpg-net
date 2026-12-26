@@ -130,6 +130,7 @@ internal sealed class PlotFolderListRow : IOrderableEntity
     public int PlotFolderId { get; set; }
     public string MasterTitle { get; set; } = "";
     public string? TodoField { get; set; }
+    public string? MasterSummary { get; set; }
     public bool IsActive { get; set; }
 
     public IEnumerable<string> Tags { get; set; } = [];
@@ -148,6 +149,7 @@ internal sealed class PlotFolderListRow : IOrderableEntity
             new PlotFolderIdentification(ProjectId, PlotFolderId),
             MasterTitle,
             TodoField ?? "",
+            MasterSummary is null ? null : new MarkdownString(MasterSummary),
             IsActive,
             [.. Tags.Order()],
             ActiveElementsCount,

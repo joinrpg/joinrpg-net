@@ -27,6 +27,7 @@ public class PlotFolderListItemRowTest : BunitContext
             "Сюжет",
             ElementsCount: 1,
             TodoField: "",
+            SummaryHtml: null,
             TagNames: ["лор", "бой"],
             Status: PlotStatus.Completed,
             PlotAccessArguments: access);

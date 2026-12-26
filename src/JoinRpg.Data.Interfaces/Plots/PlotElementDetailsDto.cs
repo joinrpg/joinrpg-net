@@ -79,7 +79,7 @@ public record PlotElementVersionDto(
 /// <param name="Id">Идентификатор папки.</param>
 /// <param name="MasterTitle">Мастерское название сюжета.</param>
 /// <param name="TodoField">Мастерское TODO по папке.</param>
-/// <param name="MasterSummary">Мастерское описание сюжета (markdown) — его показывает плоский список.</param>
+/// <param name="MasterSummary">Краткое содержание сюжета (markdown), <c>null</c>, если не заполнено. Мастерский материал: кому показывать, решает <see cref="PlotAccessArguments.CanViewFolder"/>.</param>
 /// <param name="IsActive">Папка не удалена.</param>
 /// <param name="Tags">Теги сюжета, упорядоченные по алфавиту.</param>
 /// <param name="Elements">Вводные папки в порядке, заданном мастерами.</param>

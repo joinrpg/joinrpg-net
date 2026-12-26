@@ -29,9 +29,15 @@ public class JoinrpgMarkdownLinkRendererFactory(
     public Task<ILinkRenderer> Load(ProjectIdentification projectId, IEnumerable<PlotTextDto> plots)
         => Load(projectId, plots.Select(plot => (MarkdownString?)plot.Content));
 
-    /// <summary>Рендерер для текстов вводных из папок сюжетов.</summary>
+    /// <summary>Рендерер для папок сюжетов: их кратких содержаний и текстов вводных.</summary>
     public Task<ILinkRenderer> Load(ProjectIdentification projectId, IEnumerable<PlotFolderDetailsDto> folders)
-        => Load(projectId, folders.SelectMany(folder => folder.Elements).Select(element => element.CurrentVersion.Content));
+        => Load(projectId, folders.SelectMany(folder => folder.Elements
+            .Select(element => element.CurrentVersion.Content)
+            .Prepend(folder.MasterSummary)));
+
+    /// <summary>Рендерер для кратких содержаний в списке сюжетов.</summary>
+    public Task<ILinkRenderer> Load(ProjectIdentification projectId, IEnumerable<PlotFolderListItemDto> folders)
+        => Load(projectId, folders.Select(folder => folder.MasterSummary));
 
     /// <summary>Рендерер для текста одной вводной.</summary>
     public Task<ILinkRenderer> Load(PlotElementDetailsDto element)

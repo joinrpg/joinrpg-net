@@ -25,6 +25,12 @@ public class PlotFolderFormViewModel
     [Required(ErrorMessage = "Необходимо указать название сюжета")]
     public string PlotFolderTitleAndTags { get; set; } = "";
 
+    /// <summary>Краткое содержание сюжета, markdown. Необязательное.</summary>
+    [Display(
+        Name = "Краткое содержание",
+        Description = "О чём сюжет, кто участвует, чем может закончиться. Чтобы понять сюжет, не читая вводные. Видно только мастерам; всем откроется, если после игры опубликовать сюжет игры для всех. Полезно ИИ-помощникам мастеров для поиска.")]
+    public string Summary { get; set; } = "";
+
     [Display(Name = "TODO", Description = "Что сделать по сюжету")]
     public string TodoField { get; set; } = "";
 

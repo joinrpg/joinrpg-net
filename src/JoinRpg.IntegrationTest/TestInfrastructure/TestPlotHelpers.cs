@@ -80,7 +80,8 @@ public static class TestPlotHelpers
         var plotFolderId = await plotService.CreatePlotFolder(
             projectId,
             $"Тестовый сюжет {suffix}",
-            todo: "");
+            todo: "",
+            summary: null);
 
         var elementIds = new List<PlotElementIdentification>(elementCount);
         var elementContents = new List<string>(elementCount);

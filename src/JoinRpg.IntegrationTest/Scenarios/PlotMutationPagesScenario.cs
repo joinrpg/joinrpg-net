@@ -4,6 +4,7 @@ using System.Text.Json;
 using HtmlAgilityPack;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
+using JoinRpg.Data.Interfaces;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.IntegrationTest.TestInfrastructure;
@@ -186,6 +187,50 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         }
     }
 
+    /// <summary>Краткое содержание сохраняется при создании и правке; пустое, из пробелов и null — это «не заполнено».</summary>
+    [Fact]
+    public async Task FolderSummary_SavedAndNormalized()
+    {
+        var (masterId, email) = await CreateMasterAsync();
+        ProjectIdentification projectId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            projectId = await TestUserProjectHelpers.CreateProjectAsync(scope.ServiceProvider, masterId, "Проект с кратким содержанием");
+        }
+        var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email);
+
+        PlotFolderFormViewModel Form(PlotFolderIdentification? folderId, string? summary) => new()
+        {
+            ProjectId = projectId,
+            PlotFolderId = folderId,
+            PlotFolderTitleAndTags = "Сюжет",
+            Summary = summary!,
+        };
+
+        async Task<string?> ReadSummaryAsync(PlotFolderIdentification folderId)
+        {
+            using var scope = factory.Services.CreateScope();
+            var folder = await scope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlotFolderDetails(folderId);
+            return folder.ShouldNotBeNull().MasterSummary?.Value;
+        }
+
+        var folderId = await CreateFolderAsync(client, Form(null, "  Заговор **эльфов**\n"));
+        (await ReadSummaryAsync(folderId)).ShouldBe("Заговор **эльфов**");
+        // Мастеру с формой страница отдаёт исходный markdown.
+        (await GetPageTextAsync(client, FolderPage(folderId))).ShouldContain("Заговор **эльфов**");
+
+        foreach (var empty in new[] { null, "", " \n " })
+        {
+            await UpdateFolderAsync(client, Form(folderId, "Заговор гномов"));
+            (await ReadSummaryAsync(folderId)).ShouldBe("Заговор гномов");
+
+            await UpdateFolderAsync(client, Form(folderId, empty));
+            (await ReadSummaryAsync(folderId)).ShouldBeNull();
+
+            (await ReadSummaryAsync(await CreateFolderAsync(client, Form(null, empty)))).ShouldBeNull();
+        }
+    }
+
     /// <summary>
     /// Опубликованные сюжеты видят все, но TODO сюжета — только мастера: у остальных его нет ни на экране,
     /// ни в параметрах островов (они лежат в разметке в base64).
@@ -202,6 +247,7 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
             ProjectId = projectId,
             PlotFolderId = seed.PlotFolderId,
             PlotFolderTitleAndTags = "Опубликованный сюжет",
+            Summary = "Заговор **эльфов**",
             TodoField = todo,
         });
 
@@ -223,6 +269,7 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         // Проект в архиве: мастер TODO видит, но формы правки у него уже нет.
         var archivedPage = await GetPageAsync(masterClient, FolderPage(seed.PlotFolderId));
         PageText(archivedPage).ShouldContain(todo);
+        PageText(archivedPage).ShouldContain("Заговор эльфов");
         PageText(archivedPage).ShouldNotContain("Сохранить");
         IslandParameters(archivedPage).ShouldAllBe(parameters => !parameters.Contains(todo));
     }

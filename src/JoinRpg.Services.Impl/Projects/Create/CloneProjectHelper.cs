@@ -476,7 +476,8 @@ internal class CloneProjectHelper(
             var originalPlotId = new PlotFolderIdentification(original.ProjectId, originalFolder.PlotFolderId);
             try
             {
-                var plotFolderId = await plotService.CreatePlotFolder(projectId, originalFolder.MasterTitle, originalFolder.TodoField);
+                var plotFolderId = await plotService.CreatePlotFolder(
+                    projectId, originalFolder.MasterTitle, originalFolder.TodoField, originalFolder.MasterSummary.Contents);
 
                 foreach (var originalElement in originalFolder.Elements.Where(e => e.IsActive))
                 {

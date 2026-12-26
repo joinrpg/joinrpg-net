@@ -142,6 +142,7 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
               PlotFolderId = pf.PlotFolderId,
               MasterTitle = pf.MasterTitle,
               TodoField = pf.TodoField,
+              MasterSummary = pf.MasterSummary.Contents,
               IsActive = pf.IsActive,
               Tags = pf.PlotTags.Select(tag => tag.TagName),
               ActiveElementsCount = pf.Elements.Count(e => e.IsActive),

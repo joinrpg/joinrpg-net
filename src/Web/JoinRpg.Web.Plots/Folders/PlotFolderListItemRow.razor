@@ -14,6 +14,10 @@
                         <a href="@("/" + Item.PlotFolderId.ProjectId.Value.ToString() + "/plots/bytag?tagName=" + tagName)">#@tagName</a>@Space
                     }
                 }
+                @if (Item.SummaryHtml is not null)
+                {
+                    <JoinCollapsibleText>@((MarkupString)Item.SummaryHtml)</JoinCollapsibleText>
+                }
             </td>
             @if (List.HasMasterAccess)
             {
