@@ -10,6 +10,7 @@ using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.Models.Plot;
 using JoinRpg.Web.Plots.Elements;
+using JoinRpg.Web.Plots.Folders;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JoinRpg.Portal.Controllers;
@@ -27,36 +28,7 @@ public class PlotController(
 {
     [MasterAuthorize(Permission.CanManagePlots)]
     [HttpGet]
-    public async Task<ActionResult> Create(int projectId)
-    {
-        var project1 = await projectMetadataRepository.GetProjectMetadata(new(projectId));
-        return View(new AddPlotFolderViewModel
-        {
-            ProjectId = project1.ProjectId.Value,
-            ProjectName = project1.ProjectName.Value,
-        });
-    }
-
-    [HttpPost, ValidateAntiForgeryToken, MasterAuthorize(Permission.CanManagePlots)]
-    public async Task<ActionResult> Create(AddPlotFolderViewModel viewModel)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(viewModel);
-        }
-
-        try
-        {
-            await plotService.CreatePlotFolder(new(viewModel.ProjectId),
-                viewModel.PlotFolderTitleAndTags, viewModel.TodoField);
-            return RedirectToAction("Index", "PlotList", new { viewModel.ProjectId });
-        }
-        catch (Exception exception)
-        {
-            AddModelException(exception);
-            return View(viewModel);
-        }
-    }
+    public ActionResult Create(int projectId) => View(new PlotFolderFormViewModel { ProjectId = new(projectId) });
 
     [HttpGet, RequireMasterOrPublish]
     public async Task<ActionResult> Edit(int projectId, int plotFolderId)
@@ -69,30 +41,6 @@ public class PlotController(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectId));
         var linkRenderer = await linkRendererFactory.Load(new(projectId), [folder]);
         return View(new EditPlotFolderViewModel(folder, linkRenderer, currentUserAccessor, uriService, projectInfo));
-    }
-
-    [HttpPost, ValidateAntiForgeryToken, MasterAuthorize(Permission.CanManagePlots)]
-    public async Task<ActionResult> Edit(EditPlotFolderViewModel viewModel)
-    {
-        try
-        {
-            await
-              plotService.EditPlotFolder(viewModel.ProjectId, viewModel.PlotFolderId, viewModel.PlotFolderTitleAndTags, viewModel.TodoField);
-            return ReturnToPlot(viewModel.ProjectId, viewModel.PlotFolderId);
-        }
-        catch (Exception exception)
-        {
-            AddModelException(exception);
-            var folder = await plotRepository.GetPlotFolderDetails(new(viewModel.ProjectId, viewModel.PlotFolderId));
-            if (folder is null)
-            {
-                return NotFound();
-            }
-            var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(viewModel.ProjectId));
-            var linkRenderer = await linkRendererFactory.Load(new(viewModel.ProjectId), [folder]);
-            viewModel.Fill(folder, linkRenderer, currentUserAccessor, uriService, projectInfo);
-            return View(viewModel);
-        }
     }
 
     #region Create elements
@@ -220,8 +168,6 @@ public class PlotController(
             return await Delete(projectId, plotFolderId);
         }
     }
-    private RedirectToActionResult ReturnToPlot(int projectId, int plotFolderId) => RedirectToAction("Edit", new { projectId, plotFolderId });
-
     private RedirectToActionResult ReturnToPlot(PlotFolderIdentification plotFolderId) => RedirectToAction("Edit", new { projectId = plotFolderId.ProjectId.Value, plotFolderId = plotFolderId.PlotFolderId });
 
     [HttpGet, MasterAuthorize()]

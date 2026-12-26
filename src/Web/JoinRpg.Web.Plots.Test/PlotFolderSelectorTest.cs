@@ -34,6 +34,8 @@ public class PlotFolderSelectorTest
         public Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId)
             => Task.FromResult<PlotFolderDto[]>(projectId == ProjectId ? [FirstFolder, SecondFolder] : []);
 
+        public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
+        public Task UpdatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task UnPublishVersion(PlotVersionIdentification version) => throw new NotSupportedException();
         public Task PublishVersion(PublishPlotElementViewModel model) => throw new NotSupportedException();
         public Task DeleteElement(PlotElementIdentification elementId) => throw new NotSupportedException();

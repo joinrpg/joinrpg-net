@@ -5,7 +5,7 @@ namespace JoinRpg.Services.Interfaces;
 public interface IPlotService
 {
     Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo);
-    Task EditPlotFolder(int projectId, int plotFolderId, string plotFolderMasterTitle, string todoField);
+    Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField);
 
     Task<PlotVersionIdentification> CreatePlotElement(PlotFolderIdentification plotFolderId, string content, string todoField,
       IReadOnlyCollection<CharacterGroupIdentification> targetGroups, IReadOnlyCollection<CharacterIdentification> targetChars, PlotElementType elementType, bool isMasterOnly,
