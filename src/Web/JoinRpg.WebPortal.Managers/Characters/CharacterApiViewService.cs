@@ -162,5 +162,11 @@ internal class CharacterApiViewService(
             // Без paramName: текст уходит телом 400 клиенту внешнего API.
             throw new ArgumentException(ex.Message, ex);
         }
+        catch (Exception ex) when (ex is FormatException or OverflowException)
+        {
+            // Ловим здесь, а не в контроллере: нечисловое значение из запроса — ошибка клиента (400),
+            // а такое же значение из базы — порча данных, и там нужен 500.
+            throw new ArgumentException("Значение поля со списком вариантов должно состоять из числовых идентификаторов вариантов", ex);
+        }
     }
 }

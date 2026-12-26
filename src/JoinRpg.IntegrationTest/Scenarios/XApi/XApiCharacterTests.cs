@@ -1,3 +1,4 @@
+using System.Text.Json;
 using JoinRpg.IntegrationTest.TestInfrastructure;
 using JoinRpg.XGameApi.Contract;
 
@@ -203,6 +204,37 @@ public class XApiCharacterTests(XApiMasterFixture fixture)
             new Dictionary<int, object?> { [999999] = "some value" });
 
         statusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
+    }
+
+    /// <summary>
+    /// Недопустимое значение поля — ошибка запроса и при создании персонажа, и при записи полей.
+    /// </summary>
+    [Theory]
+    [InlineData(ProjectFieldType.Header, "some value")]
+    [InlineData(ProjectFieldType.Dropdown, "99999")]
+    [InlineData(ProjectFieldType.Dropdown, "название варианта")]
+    [InlineData(ProjectFieldType.Dropdown, "99999999999")]
+    [InlineData(ProjectFieldType.MultiSelect, "1,abc")]
+    [InlineData(ProjectFieldType.UserLink, "не пользователь")]
+    [InlineData(ProjectFieldType.UserLink, "999999")]
+    [InlineData(ProjectFieldType.String, "", MandatoryStatus.Required)]
+    public async Task InvalidFieldValue_Returns400(
+        ProjectFieldType fieldType, string value, MandatoryStatus mandatoryStatus = MandatoryStatus.Optional)
+    {
+        var projectId = await fixture.CreateNewProject(fixture.MasterUserId);
+        var character = await fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest());
+        var fieldId = await fixture.CreateField(fixture.MasterUserId, projectId, fieldType, "Поле", mandatoryStatus);
+
+        var setStatusCode = await fixture.MasterClient.SetCharacterFieldsRawAsync(projectId, character.CharacterId,
+            new Dictionary<int, object?> { [fieldId.ProjectFieldId] = value });
+        var createError = await Should.ThrowAsync<HttpRequestException>(
+            () => fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest
+            {
+                FieldValues = new() { [fieldId.ProjectFieldId] = JsonSerializer.SerializeToElement(value) },
+            }));
+
+        (setStatusCode, createError.StatusCode).ShouldBe(
+            (System.Net.HttpStatusCode.BadRequest, System.Net.HttpStatusCode.BadRequest));
     }
 
     [Fact]

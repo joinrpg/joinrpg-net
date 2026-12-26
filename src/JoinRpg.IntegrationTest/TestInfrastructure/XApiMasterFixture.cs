@@ -89,7 +89,8 @@ public class XApiMasterFixture : IAsyncLifetime
         UserIdentification userId,
         ProjectIdentification projectId,
         ProjectFieldType fieldType,
-        string name)
+        string name,
+        MandatoryStatus mandatoryStatus = MandatoryStatus.Optional)
         => Factory.Services.RunAsAsync(
             userId,
             async sp =>
@@ -103,7 +104,7 @@ public class XApiMasterFixture : IAsyncLifetime
                     canPlayerEdit: false,
                     visibility: ProjectFieldVisibility.MasterOnly,
                     FieldBoundTo.Character,
-                    MandatoryStatus.Optional,
+                    mandatoryStatus,
                     showForGroups: [],
                     validForNpc: false,
                     includeInPrint: false,

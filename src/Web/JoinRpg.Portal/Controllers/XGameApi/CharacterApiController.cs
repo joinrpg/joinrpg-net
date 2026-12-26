@@ -101,9 +101,9 @@ public class CharacterApiController(
         {
             character = await characterApiViewService.CreateCharacter(new ProjectIdentification(projectId), request);
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (GetBadRequestText(ex) is { } text)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(text);
         }
 
         return CreatedAtAction(nameof(GetOne), new { projectId, characterId = character.CharacterId }, character);
@@ -128,19 +128,26 @@ public class CharacterApiController(
         {
             await characterApiViewService.SetCharacterFields(new CharacterIdentification(projectId, characterId), fieldValues);
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (GetBadRequestText(ex) is { } text)
         {
-            return BadRequest(ex.Message);
-        }
-        catch (FieldCannotHaveValueException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (FieldValueInvalidException ex)
-        {
-            return BadRequest(ex.Message);
+            return BadRequest(text);
         }
         return "ok";
     }
+
+    /// <summary>
+    /// Текст ответа 400, если клиент прислал неверные данные; <c>null</c> — ошибка не в запросе.
+    /// </summary>
+    private static string? GetBadRequestText(Exception exception) => exception switch
+    {
+        // Свой текст: в сообщении исключения есть номер персонажа, а у создаваемого его ещё нет.
+        CharacterFieldRequiredException required => $"Поле «{required.FieldName}» ({required.FieldId}) обязательно, но не заполнено",
+        ArgumentException
+            or FieldCannotHaveValueException
+            or FieldValueInvalidException
+            or FieldUserValueInvalidException
+            or FieldUserNotFoundException => exception.Message,
+        _ => null,
+    };
 
 }
