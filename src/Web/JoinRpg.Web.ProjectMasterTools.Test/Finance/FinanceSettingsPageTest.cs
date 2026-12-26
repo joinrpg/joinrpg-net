@@ -54,6 +54,21 @@ public class FinanceSettingsPageTest : BunitContext
         cut.FindAll("details.join-collapse-panel__toggle").Count.ShouldBe(4);
     }
 
+    /// <summary>
+    /// При пререндере панелей быть не должно: скрипт якоря открыл бы пререндеренную панель,
+    /// а WebAssembly при старте заменил бы её закрытой.
+    /// </summary>
+    [Fact]
+    public void PrerenderShowsLoadingMessageInsteadOfPanels()
+    {
+        SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<FinanceSettingsPage>(p => p.Add(x => x.ProjectId, new ProjectIdentification(1)));
+
+        cut.Find("[role=status]").TextContent.ShouldContain("Настройки загружаются");
+        cut.FindAll("details").ShouldBeEmpty();
+    }
+
     private sealed class FakeUriLocator : IFinanceSettingsUriLocator
     {
         public Uri GetMasterSummaryExportUri(ProjectIdentification projectId, string token) => new($"https://joinrpg.ru/{projectId.Value}/money/SummaryByMaster?token={token}");

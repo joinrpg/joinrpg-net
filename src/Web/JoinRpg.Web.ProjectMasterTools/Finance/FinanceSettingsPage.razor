@@ -1,6 +1,15 @@
 @* Остров на всю страницу «Настройка финансов»: панели собираются в один аккордеон
    JoinCollapsePanelGroup — имя группы уходит панелям каскадом, без атрибута у каждой.
    Панели независимы в загрузке: сбой у одной не роняет остальные (try/catch в каждой). *@
+
+@* До загрузки WebAssembly вместо панелей — только сообщение. Сами панели не пререндерим: остров при
+   старте перерисовывается целиком, и панель, открытая якорем или руками, схлопнулась бы. *@
+@if (!RendererInfo.IsInteractive)
+{
+    <JoinLoadingMessage Message="Настройки загружаются…" />
+    return;
+}
+
 <JoinCollapsePanelGroup Name="@FinanceSettingsPanels.Group">
     <FinanceFeeSettingsPanel ProjectId="ProjectId" />
     <FinancePaymentTypesPanel ProjectId="ProjectId" />
