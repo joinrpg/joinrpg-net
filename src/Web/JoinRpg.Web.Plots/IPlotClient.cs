@@ -13,6 +13,14 @@ public interface IPlotClient
     /// <summary>Сохраняет сюжет; удалённый при этом восстанавливается.</summary>
     Task UpdatePlotFolder(PlotFolderFormViewModel model);
 
+    /// <summary>Создаёт вводную и, если просили, сразу публикует.</summary>
+    Task CreatePlotElement(PlotElementCreateViewModel model);
+
+    /// <summary>
+    /// Сохраняет вводную; удалённая при этом восстанавливается. Без права управлять сюжетами меняются только текст и TODO.
+    /// </summary>
+    Task UpdatePlotElement(PlotElementEditViewModel model);
+
     Task UnPublishVersion(PlotVersionIdentification version);
 
     Task PublishVersion(PublishPlotElementViewModel model);

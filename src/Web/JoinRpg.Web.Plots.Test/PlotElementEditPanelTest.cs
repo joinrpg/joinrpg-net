@@ -1,12 +1,16 @@
+using JoinRpg.DomainTypes;
 using JoinRpg.Web.Plots.Elements;
 using JoinRpg.Web.Plots.Folders;
 using JoinRpg.Web.ProjectCommon;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JoinRpg.Web.Plots.Test;
 
 public class PlotElementEditPanelTest
 {
+    private static readonly ProjectIdentification ProjectId = new(1);
+
     private static BunitContext CreateContext()
     {
         var ctx = new BunitContext();
@@ -18,20 +22,25 @@ public class PlotElementEditPanelTest
         return ctx;
     }
 
+    // Панель живёт внутри PlotElementEditForm: сообщениям об ошибках нужен контекст формы.
+    private static IRenderedComponent<PlotElementEditPanel> RenderPanel(BunitContext ctx, PlotElementViewModelBase model)
+        => ctx.Render<PlotElementEditPanel>(p => p
+            .Add(x => x.Model, model)
+            .AddCascadingValue(new EditContext(model)));
+
     [Fact]
     public void SwitchToHandout_ShouldShowHandoutContent()
     {
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.RegularPlot,
             HasPlotEditAccess = true,
             Content = PlotElementCreateViewModel.GetDefaultContent(),
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldContain("Текст вводной");
         cut.Markup.ShouldNotContain("Что выдать");
@@ -49,14 +58,13 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.Handout,
             HasPlotEditAccess = true,
             Content = "test",
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldContain("Что выдать");
 
@@ -73,14 +81,13 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.RegularPlot,
             HasPlotEditAccess = true,
             Content = PlotElementCreateViewModel.GetDefaultContent(),
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldContain("Мастерский текст");
     }
@@ -91,14 +98,13 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.Handout,
             HasPlotEditAccess = true,
             Content = "test",
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldNotContain("Мастерский текст");
     }
@@ -109,15 +115,14 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.RegularPlot,
             HasPlotEditAccess = true,
             IsMasterOnly = true,
             Content = PlotElementCreateViewModel.GetDefaultContent(),
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldNotContain("Привязка к персонажам");
         cut.Markup.ShouldNotContain("Привязка к группам");
@@ -129,15 +134,14 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.RegularPlot,
             HasPlotEditAccess = true,
             IsMasterOnly = false,
             Content = PlotElementCreateViewModel.GetDefaultContent(),
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldContain("Привязка к персонажам");
         cut.Markup.ShouldContain("Привязка к группам");
@@ -149,14 +153,13 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementCreateViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
             ElementType = PlotElementTypeView.RegularPlot,
             HasPlotEditAccess = true,
             Content = PlotElementCreateViewModel.GetDefaultContent(),
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         // Радио создания снова показывает все три типа (фильтр PR 1 снят).
         cut.Find($"input[type=radio][value='{PlotElementTypeView.RoleGrid}']")
@@ -177,13 +180,13 @@ public class PlotElementEditPanelTest
         using var ctx = CreateContext();
         var model = new PlotElementEditViewModel
         {
-            ProjectId = 1,
+            ProjectId = ProjectId,
+            ElementId = new(ProjectId, 2, 3),
             ElementType = PlotElementTypeView.RoleGrid,
             Content = "",
         };
 
-        var cut = ctx.Render<PlotElementEditPanel>(p =>
-            p.Add(x => x.Model, model));
+        var cut = RenderPanel(ctx, model);
 
         cut.Markup.ShouldContain("Сетка ролей");
         cut.Markup.ShouldNotContain("Текст вводной");

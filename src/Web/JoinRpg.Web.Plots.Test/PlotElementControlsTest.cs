@@ -107,6 +107,8 @@ public class PlotElementControlsTest : BunitContext
         public Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId) => throw new NotSupportedException();
         public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task UpdatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
+        public Task CreatePlotElement(PlotElementCreateViewModel model) => throw new NotSupportedException();
+        public Task UpdatePlotElement(PlotElementEditViewModel model) => throw new NotSupportedException();
         public Task UnPublishVersion(PlotVersionIdentification version) => throw new NotSupportedException();
         public List<PublishPlotElementViewModel> PublishedVersions { get; } = [];
 

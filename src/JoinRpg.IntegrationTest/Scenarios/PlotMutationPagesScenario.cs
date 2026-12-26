@@ -5,18 +5,20 @@ using HtmlAgilityPack;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
+using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.IntegrationTest.TestInfrastructure;
 using JoinRpg.Services.Interfaces.Projects;
+using JoinRpg.Web.Plots.Elements;
 using JoinRpg.Web.Plots.Folders;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace JoinRpg.IntegrationTest.Scenarios;
 
 /// <summary>
-/// POST-ручки сюжетов под мастером: создание, правка и восстановление папки, удаление и восстановление
-/// вводной через webapi, создание и правка вводной, удаление папки.
+/// POST-ручки сюжетов под мастером: создание, правка и восстановление папки, создание, правка, удаление
+/// и восстановление вводной через webapi, удаление папки.
 /// </summary>
 /// <remarks>
 /// Смоук по страницам (<see cref="AllGetPagesSmokeScenario"/>) ходит только по GET, поэтому
@@ -70,7 +72,6 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
 
         var project = projectId.Value;
         var folderId = seed.PlotFolderId.PlotFolderId;
-        var elementId = seed.ElementIds[0].PlotElementId;
 
         // Папку создаёт и правит остров PlotFolderEditForm через webapi.
         (await GetPageTextAsync(client, $"{project}/plots/Create")).ShouldContain("Создать сюжет");
@@ -97,29 +98,23 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         renamedPage.ShouldContain("Сюжет «Переименованный сюжет»");
         renamedPage.ShouldContain("#другойтег");
 
-        await PostAsync(
-            client,
-            formUrl: $"{project}/plots/CreateElement?plotFolderId={folderId}",
-            postUrl: $"{project}/plots/CreateElement",
-            ["projectId", project.ToString()],
-            ["plotFolderId", folderId.ToString()],
-            ["content", "Текст новой вводной"],
-            ["todoField", ""],
-            ["elementType", "RegularPlot"],
-            ["publishNow", "false"],
-            ["isMasterOnly", "false"]);
-
-        await PostAsync(
-            client,
-            // У страницы вводной в query лежит составной типизированный id, а не число.
-            formUrl: $"{project}/plots/EditElement?elementId={Uri.EscapeDataString(seed.ElementIds[0].ToString())}",
-            postUrl: $"{project}/plots/EditElement",
-            ["projectId", project.ToString()],
-            ["plotFolderId", folderId.ToString()],
-            ["plotelementid", elementId.ToString()],
-            ["content", "Исправленный текст вводной"],
-            ["todoField", ""],
-            ["isMasterOnly", "false"]);
+        // Вводную создаёт и правит остров PlotElementEditForm через webapi.
+        (await GetPageTextAsync(client, $"{project}/plots/CreateElement?plotFolderId={folderId}")).ShouldContain("Добавить вводную");
+        await SaveElementAsync(client, new PlotElementCreateViewModel
+        {
+            ProjectId = projectId,
+            PlotFolderId = seed.PlotFolderId,
+            HasPlotEditAccess = true,
+            Content = "Текст новой вводной",
+            TargetCharacters = [seed.TargetCharacterId],
+            PublishNow = true,
+        });
+        await SaveElementAsync(client, EditForm(seed, "Исправленный текст вводной"));
+        var elements = (await ReadFolderAsync(seed.PlotFolderId)).Elements;
+        var created = elements.Single(e => e.CurrentVersion.Content?.Value == "Текст новой вводной");
+        created.IsLastVersionPublished.ShouldBeTrue();
+        created.Target.CharacterTargets.ShouldHaveSingleItem().CharacterId.ShouldBe(seed.TargetCharacterId);
+        elements.Single(e => e.Id == seed.ElementIds[0]).CurrentVersion.Content?.Value.ShouldBe("Исправленный текст вводной");
 
         // Удаление и восстановление вводной — ajax-ручки острова, без antiforgery и с типизированными
         // id в query, как их шлёт клиент острова (PlotClient).
@@ -156,97 +151,152 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         restoredPage.ShouldNotContain("#другойтег");
     }
 
-    /// <summary>
-    /// Вводную сохранить не удалось: мастер видит форму вводной с причиной и своим вводом, а в базе всё по-прежнему.
-    /// </summary>
+    public enum BadInput { NoText, BlankText, UnknownGroup, ForeignGroup, ForeignCharacter, GridWithoutList, UnknownType }
+
+    /// <summary>Вводную сохранить нельзя: форма получает причину, а в базе всё по-прежнему.</summary>
     [Theory]
-    [InlineData("Новый текст", "не группа", "Не удалось распознать идентификатор")]
-    [InlineData("Новый текст", "CharacterGroupId(999999-1)", "относится к другому проекту")]
-    [InlineData("Новый текст", "999999999", "Группы не найдены в проекте")]
-    [InlineData("", null, "Текст — обязательное поле")]
-    [InlineData("  \n ", null, "Текст — обязательное поле")]
-    public async Task EditElement_Failed_ShowsFormWithReasonAndInput(string content, string? targetGroup, string expectedError)
+    [InlineData(BadInput.NoText, HttpStatusCode.BadRequest, "Заполните текст вводной")]
+    [InlineData(BadInput.BlankText, HttpStatusCode.BadRequest, "Заполните текст вводной")]
+    [InlineData(BadInput.GridWithoutList, HttpStatusCode.BadRequest, "Выберите сетку ролей")]
+    [InlineData(BadInput.UnknownType, HttpStatusCode.BadRequest, "Неизвестный тип вводной")]
+    [InlineData(BadInput.UnknownGroup, HttpStatusCode.NotFound, "Группы не найдены в проекте")]
+    [InlineData(BadInput.ForeignGroup, HttpStatusCode.NotFound, "Группы не найдены в проекте")]
+    [InlineData(BadInput.ForeignCharacter, HttpStatusCode.NotFound, "Запрошенный объект не найден")]
+    public async Task ElementForm_RefusedWithReason(BadInput input, HttpStatusCode expectedStatus, string expectedError)
     {
-        const string todo = "не потерять этот TODO";
         var (masterId, email) = await CreateMasterAsync();
         var (projectId, seed) = await CreateProjectWithPlotAsync(masterId);
+        var (_, foreignSeed) = await CreateProjectWithPlotAsync(masterId);
         var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email);
-        var elementId = seed.ElementIds[0];
-        var formUrl = $"{projectId.Value}/plots/EditElement?elementId={Uri.EscapeDataString(elementId.ToString())}";
 
-        List<(string, string)> fields =
-        [
-            ("projectId", projectId.Value.ToString()),
-            ("plotFolderId", seed.PlotFolderId.PlotFolderId.ToString()),
-            ("plotelementid", elementId.PlotElementId.ToString()),
-            ("content", content),
-            ("todoField", todo),
-            ("isMasterOnly", "false"),
-            ("targetCharacters", seed.TargetCharacterId.ToString()),
-        ];
-        if (targetGroup is not null)
+        void Spoil(PlotElementViewModelBase form)
         {
-            fields.Add(("targetGroups", targetGroup));
+            switch (input)
+            {
+                case BadInput.NoText:
+                    form.Content = null!;
+                    break;
+                case BadInput.BlankText:
+                    form.Content = "  \n ";
+                    break;
+                case BadInput.GridWithoutList:
+                    form.ElementType = PlotElementTypeView.RoleGrid;
+                    break;
+                case BadInput.UnknownType:
+                    form.ElementType = (PlotElementTypeView)99;
+                    break;
+                case BadInput.UnknownGroup:
+                    form.TargetGroups = [new CharacterGroupIdentification(projectId, 999999999)];
+                    break;
+                case BadInput.ForeignGroup:
+                    form.TargetGroups = [foreignSeed.TargetGroupId];
+                    break;
+                case BadInput.ForeignCharacter:
+                    form.TargetCharacters = [foreignSeed.TargetCharacterId];
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(input));
+            }
         }
 
-        var response = await client.PostFormAsync(
-            $"{projectId.Value}/plots/EditElement", await client.GetAntiforgeryTokenAsync(formUrl), [.. fields]);
+        var editForm = EditForm(seed, "Новый текст");
+        Spoil(editForm);
+        var createForm = new PlotElementCreateViewModel
+        {
+            ProjectId = projectId,
+            PlotFolderId = seed.PlotFolderId,
+            HasPlotEditAccess = true,
+            Content = "Новый текст",
+        };
+        Spoil(createForm);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await response.DescribeValidationErrorsAsync()).ShouldContain(expectedError);
-        var page = await response.AsHtmlDocument();
-        PageText(page).ShouldContain("Редактирование вводной");
-        PageText(page).ShouldContain(todo);
-        // Для пустого текста содержательна вторая проверка: старый текст из базы вместо ввода не подставился.
-        PageText(page).ShouldContain(content.Trim());
-        PageText(page).ShouldNotContain(seed.ElementContents[0]);
-        // Привязку к группе мастер в этой отправке снял, к персонажу — оставил.
-        var model = IslandParameters(page).ShouldHaveSingleItem();
-        model.ShouldContain($"\"TargetCharacters\":[\"{seed.TargetCharacterId}\"]", Case.Insensitive);
-        model.ShouldNotContain($"\"TargetGroups\":[\"{seed.TargetGroupId}\"]", Case.Insensitive);
+        foreach (var response in new[] { await PostElementAsync(client, editForm), await PostElementAsync(client, createForm) })
+        {
+            response.StatusCode.ShouldBe(expectedStatus);
+            (await Should.ThrowAsync<ServerProblemException>(response.EnsureSuccessOrThrowProblem))
+                .Message.ShouldStartWith(expectedError);
+        }
 
-        using var scope = factory.Services.CreateScope();
-        var element = (await scope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlotElementDetails(elementId)).ShouldNotBeNull();
+        var element = (await ReadFolderAsync(seed.PlotFolderId)).Elements.ShouldHaveSingleItem();
         element.CurrentVersion.Content.ShouldNotBeNull().Value.ShouldBe(seed.ElementContents[0]);
         element.IsLastVersionPublished.ShouldBeTrue();
+        element.Target.GroupTargets.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(seed.TargetGroupId);
     }
 
-    /// <summary>При создании отказ устроен так же: форма с причиной и вводом, вводная не появилась.</summary>
+    /// <summary>
+    /// Удалённая группа остаётся в привязке вводной, но в форме её не видно — значит, и отправлять её форма не должна.
+    /// </summary>
     [Theory]
-    [InlineData("", null, "Текст — обязательное поле")]
-    [InlineData("Новый текст", "не группа", "Не удалось распознать идентификатор")]
-    public async Task CreateElement_Failed_ShowsFormWithReasonAndInput(string content, string? targetGroup, string expectedError)
+    [InlineData("editElement?elementId=")]
+    [InlineData("createElement?copyFrom=")]
+    public async Task DeletedTargetGroup_NotPassedToForm(string page)
     {
-        const string todo = "не потерять этот TODO";
         var (masterId, email) = await CreateMasterAsync();
         var (projectId, seed) = await CreateProjectWithPlotAsync(masterId);
         var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(factory.CreateClient(), email);
-        var url = $"{projectId.Value}/plots/CreateElement";
+        var url = $"{projectId.Value}/plots/{page}{Uri.EscapeDataString(seed.ElementIds[0].ToString())}";
+        (await ReadFormGroupsAsync(client, url)).ShouldBe([seed.TargetGroupId]);
 
-        List<(string, string)> fields =
-        [
-            ("projectId", projectId.Value.ToString()),
-            ("plotFolderId", seed.PlotFolderId.PlotFolderId.ToString()),
-            ("content", content),
-            ("todoField", todo),
-            ("elementType", "RegularPlot"),
-            ("publishNow", "false"),
-            ("isMasterOnly", "false"),
-        ];
-        if (targetGroup is not null)
+        _ = await factory.Services.RunAsAsync(masterId, async sp =>
         {
-            fields.Add(("targetGroups", targetGroup));
+            await sp.GetRequiredService<ICharacterGroupService>().DeleteCharacterGroup(seed.TargetGroupId);
+            return true;
+        });
+
+        (await ReadFolderAsync(seed.PlotFolderId)).Elements.ShouldHaveSingleItem().Target.GroupTargets
+            .ShouldHaveSingleItem().CharacterGroupId.ShouldBe(seed.TargetGroupId);
+        (await ReadFormGroupsAsync(client, url)).ShouldBeEmpty();
+    }
+
+    // Модель формы лежит в маркере острова: JSON в base64.
+    private static async Task<CharacterGroupIdentification[]> ReadFormGroupsAsync(HttpClient client, string url)
+    {
+        const string Marker = "\"parameterValues\":\"";
+        var html = await client.GetStringAsync(url);
+        foreach (var part in html.Split(Marker).Skip(1))
+        {
+            var base64 = JsonSerializer.Deserialize<string>($"\"{part[..part.IndexOf('"')]}\"")!;
+            using var values = JsonDocument.Parse(Convert.FromBase64String(base64));
+            foreach (var value in values.RootElement.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Object))
+            {
+                var groups = value.EnumerateObject()
+                    .FirstOrDefault(p => p.Name.Equals("TargetGroups", StringComparison.OrdinalIgnoreCase)).Value;
+                if (groups.ValueKind == JsonValueKind.Array)
+                {
+                    return groups.Deserialize<CharacterGroupIdentification[]>()!;
+                }
+            }
         }
+        throw new InvalidOperationException($"На странице {url} нет формы вводной");
+    }
 
-        var response = await client.PostFormAsync(url, await client.GetAntiforgeryTokenAsync(url), [.. fields]);
+    private static PlotElementEditViewModel EditForm(PlotSeedResult seed, string content) => new()
+    {
+        ProjectId = seed.PlotFolderId.ProjectId,
+        ElementId = seed.ElementIds[0],
+        Content = content,
+        TargetCharacters = [seed.TargetCharacterId],
+        TargetGroups = [seed.TargetGroupId],
+    };
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await response.DescribeValidationErrorsAsync()).ShouldContain(expectedError);
-        PageText(await response.AsHtmlDocument()).ShouldContain(todo);
+    // Сериализуем конкретный тип — так же, как клиент острова.
+    private static Task<HttpResponseMessage> PostElementAsync(HttpClient client, PlotElementViewModelBase form) => form switch
+    {
+        PlotElementCreateViewModel create => client.PostAsJsonAsync($"webapi/plots/CreatePlotElement?projectId={form.ProjectId.Value}", create),
+        PlotElementEditViewModel edit => client.PostAsJsonAsync($"webapi/plots/UpdatePlotElement?projectId={form.ProjectId.Value}", edit),
+        _ => throw new ArgumentOutOfRangeException(nameof(form)),
+    };
 
+    private static async Task SaveElementAsync(HttpClient client, PlotElementViewModelBase form)
+    {
+        var response = await PostElementAsync(client, form);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+    }
+
+    private async Task<PlotFolderDetailsDto> ReadFolderAsync(PlotFolderIdentification folderId)
+    {
         using var scope = factory.Services.CreateScope();
-        var folder = (await scope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlotFolderDetails(seed.PlotFolderId)).ShouldNotBeNull();
-        folder.Elements.Count.ShouldBe(seed.ElementIds.Count);
+        return (await scope.ServiceProvider.GetRequiredService<IPlotRepository>().GetPlotFolderDetails(folderId)).ShouldNotBeNull();
     }
 
     /// <summary>Пустое название и название из одних тегов — отказ с текстом для формы, а не 500.</summary>

@@ -15,6 +15,14 @@ public class PlotClient(HttpClient httpClient) : IPlotClient
         => await (await httpClient.PostAsJsonAsync($"/webapi/plots/UpdatePlotFolder?projectId={model.ProjectId.Value}", model))
             .EnsureSuccessOrThrowProblem();
 
+    public async Task CreatePlotElement(PlotElementCreateViewModel model)
+        => await (await httpClient.PostAsJsonAsync($"/webapi/plots/CreatePlotElement?projectId={model.ProjectId.Value}", model))
+            .EnsureSuccessOrThrowProblem();
+
+    public async Task UpdatePlotElement(PlotElementEditViewModel model)
+        => await (await httpClient.PostAsJsonAsync($"/webapi/plots/UpdatePlotElement?projectId={model.ProjectId.Value}", model))
+            .EnsureSuccessOrThrowProblem();
+
     public async Task DeleteElement(PlotElementIdentification elementId)
         => await (await httpClient.PostAsync($"/webapi/plots/DeleteElement?projectId={elementId.ProjectId}&elementId={elementId}", new StringContent("")))
             .EnsureSuccessOrThrowProblem();

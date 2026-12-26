@@ -1,5 +1,3 @@
-@using JoinRpg.Web.Models.Plot
-@using JoinRpg.Web.Plots
 @using JoinRpg.Web.Plots.Elements
 @model PlotElementEditViewModel
 
@@ -23,23 +21,7 @@
 }
 
 <h2>@ViewBag.Title</h2>
-@using (Html.BeginForm("EditElement", "Plot", new {Model.PlotElementId, Model.PlotFolderId, Model.ProjectId}, FormMethod.Post))
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
-        <component type="typeof(JoinRpg.Web.Plots.Elements.PlotElementEditPanel)"
-                   param-Model="@Model"
-                   render-mode="WebAssemblyPrerendered" />
-
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="@(Model.Status == PlotStatus.Deleted ? "Восстановить" : "Сохранить")" class="btn btn-default btn-success"/>
-                |
-                <a href="@Url.Action("Edit", "Plot", new {Model.PlotFolderId, Model.ProjectId}, null)">назад к списку</a>
-            </div>
-        </div>
-    </div>
-}
+<component type="typeof(PlotElementEditForm)"
+           render-mode="WebAssemblyPrerendered"
+           param-Model="Model" />

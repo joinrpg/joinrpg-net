@@ -142,7 +142,7 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
             ProjectId = plotFolderId.ProjectId,
             PlotFolderId = plotFolderId,
             TargetGroups = characterGroups,
-            TargetCharacters = await ValidateCharactersList(targetChars),
+            TargetCharacters = await LoadTargetCharacters(plotFolderId.ProjectId, targetChars),
             ElementType = elementType,
             IsMasterOnly = isMasterOnly,
             ProjectRolesListId = rolesListId,
@@ -265,6 +265,13 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
     /// </summary>
     private async Task<IList<CharacterGroup>> LoadTargetGroups(ProjectIdentification projectId, IReadOnlyCollection<CharacterGroupIdentification> targetGroups)
     {
+        // Репозиторий ищет группы в том проекте, который указан в их id, — чужие отсекаем сами.
+        var foreign = targetGroups.Where(g => g.ProjectId != projectId).ToArray();
+        if (foreign.Length != 0)
+        {
+            throw new CharacterGroupsNotFoundException(projectId, foreign);
+        }
+
         var characterGroups = await ProjectRepository.LoadGroups(targetGroups);
 
         var loadedIds = characterGroups.Select(cg => cg.CharacterGroupId).ToHashSet();
@@ -276,11 +283,24 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         return characterGroups;
     }
 
+    /// <summary>
+    /// Загружает персонажей, на которых нацелен сюжет, и убеждается, что все они есть в проекте.
+    /// </summary>
+    private async Task<ICollection<Character>> LoadTargetCharacters(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> targetChars)
+    {
+        var foreign = targetChars.Where(c => c.ProjectId != projectId).Select(c => c.CharacterId).ToArray();
+        if (foreign.Length != 0)
+        {
+            throw new JoinRpgEntityNotFoundException(foreign, nameof(Character));
+        }
+        return await ValidateCharactersList(targetChars);
+    }
+
     private async Task UpdateElementTarget(IReadOnlyCollection<CharacterGroupIdentification> targetGroups, IReadOnlyCollection<CharacterIdentification> targetChars, PlotElement plotElement)
     {
         var characterGroups = await LoadTargetGroups(new ProjectIdentification(plotElement.ProjectId), targetGroups);
         plotElement.TargetGroups.AssignLinksList(characterGroups);
-        plotElement.TargetCharacters.AssignLinksList(await ValidateCharactersList(targetChars));
+        plotElement.TargetCharacters.AssignLinksList(await LoadTargetCharacters(new ProjectIdentification(plotElement.ProjectId), targetChars));
     }
 
     /// <summary>

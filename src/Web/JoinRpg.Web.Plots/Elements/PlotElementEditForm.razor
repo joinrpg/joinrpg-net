@@ -1,0 +1,87 @@
+@inject IPlotClient Client
+@inject IPlotUriLocator PlotUriLocator
+@inject IUriLocator<PlotFolderIdentification> FolderUriLocator
+@inject NavigationManager NavigationManager
+@inject ILogger<PlotElementEditForm> Logger
+@*
+    Форма создания и правки вводной. Режим — по типу модели: PlotElementCreateViewModel или PlotElementEditViewModel.
+    После сохранения открывается страница сюжета.
+    Режим: интерактивный — до загрузки WASM форма видна, но заблокирована (JoinEditForm).
+*@
+
+<JoinEditForm FormName="PlotElementEdit" Model="Model" OnValidSubmit="OnSave">
+    <DataAnnotationsValidator />
+
+    <PlotElementEditPanel Model="Model" />
+
+    <JoinFormRow>
+        @if (Model is PlotElementEditViewModel { Status: PlotStatus.Deleted })
+        {
+            <JoinButton Preset="ButtonPreset.Restore" Submit="true" />
+        }
+        else if (Model is PlotElementEditViewModel)
+        {
+            <JoinButton Preset="ButtonPreset.Save" Submit="true" />
+        }
+        else
+        {
+            <JoinButton Preset="ButtonPreset.Create" Label="Добавить вводную" Submit="true" />
+        }
+        <JoinButton Preset="ButtonPreset.Cancel" Label="@(FolderId is null ? "Назад к списку сюжетов" : "Назад к сюжету")" Href="@BackUri" Disabled="@saving" />
+        @if (error is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+        }
+    </JoinFormRow>
+</JoinEditForm>
+
+@code {
+    /// <summary>Форма вводной; приходит со страницы, заполненная на сервере.</summary>
+    [Parameter, EditorRequired]
+    public PlotElementViewModelBase Model { get; set; } = null!;
+
+    private bool saving;
+    private string? error;
+
+    private PlotFolderIdentification? FolderId => Model switch
+    {
+        PlotElementCreateViewModel create => create.PlotFolderId,
+        PlotElementEditViewModel edit => edit.ElementId.PlotFolderId,
+        _ => null,
+    };
+
+    private string BackUri => (FolderId is null ? PlotUriLocator.GetListUri(Model.ProjectId) : FolderUriLocator.GetUri(FolderId)).ToString();
+
+    private async Task OnSave(EditContext editContext)
+    {
+        // saving блокирует «Назад»; снимаем его только при ошибке: после успеха браузер уходит со страницы
+        // не сразу. Повторную отправку блокирует сама JoinEditForm (KeepSubmitProgress).
+        saving = true;
+        error = null;
+        try
+        {
+            if (Model is PlotElementCreateViewModel create)
+            {
+                await Client.CreatePlotElement(create);
+            }
+            else if (Model is PlotElementEditViewModel edit)
+            {
+                await Client.UpdatePlotElement(edit);
+            }
+            NavigationManager.NavigateTo(BackUri, forceLoad: true);
+            editContext.KeepSubmitProgress();
+        }
+        catch (ServerProblemException ex)
+        {
+            // Отказ сервера (нет прав, удалённая группа) — причину показываем как есть.
+            error = ex.Message;
+            saving = false;
+        }
+        catch (Exception ex)
+        {
+            error = "Не удалось сохранить вводную";
+            Logger.LogError(ex, "Ошибка сохранения вводной");
+            saving = false;
+        }
+    }
+}

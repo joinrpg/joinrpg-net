@@ -1,6 +1,7 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes.Plots;
+using JoinRpg.DomainTypes.ProjectMetadata;
 
 namespace JoinRpg.Services.Impl.Test;
 
@@ -32,10 +33,10 @@ public class PlotServiceImplTest
     {
         var element = CreateElement(PlotElementType.RegularPlot, OldText);
 
-        (await Should.ThrowAsync<FieldRequiredException>(() => service.EditPlotElementText(GetId(element), text!, "")))
+        (await Should.ThrowAsync<FieldRequiredException>(() => service.EditPlotElementText(element.GetId(), text!, "")))
             .FieldName.ShouldBe("Текст");
         _ = await Should.ThrowAsync<FieldRequiredException>(
-            () => service.EditPlotElement(GetId(element), text!, "", targetGroups: [], targetChars: [], isMasterOnly: false));
+            () => service.EditPlotElement(element.GetId(), text!, "", targetGroups: [], targetChars: [], isMasterOnly: false));
 
         element.Texts.ShouldHaveSingleItem().Content.Contents.ShouldBe(OldText);
         element.IsCompleted.ShouldBeTrue();
@@ -49,7 +50,7 @@ public class PlotServiceImplTest
     {
         var element = CreateElement(PlotElementType.RoleGrid, "");
 
-        await service.EditPlotElementText(GetId(element), text!, "");
+        await service.EditPlotElementText(element.GetId(), text!, "");
 
         element.Texts.ShouldHaveSingleItem().Content.Contents.ShouldBe("");
         element.IsCompleted.ShouldBeTrue();
@@ -61,7 +62,7 @@ public class PlotServiceImplTest
     {
         var element = CreateElement(PlotElementType.RegularPlot, OldText);
 
-        await service.EditPlotElementText(GetId(element), "  Новый текст\r\n", "");
+        await service.EditPlotElementText(element.GetId(), "  Новый текст\r\n", "");
 
         element.Texts.Count.ShouldBe(2);
         element.Texts.Single(t => t.Version == 1).Content.Contents.ShouldBe("Новый текст");
@@ -74,7 +75,7 @@ public class PlotServiceImplTest
     {
         var element = CreateElement(PlotElementType.RegularPlot, OldText + "\r\n");
 
-        await service.EditPlotElementText(GetId(element), OldText + "\r\n", "");
+        await service.EditPlotElementText(element.GetId(), OldText + "\r\n", "");
 
         _ = element.Texts.ShouldHaveSingleItem();
         element.IsCompleted.ShouldBeTrue();
@@ -86,10 +87,24 @@ public class PlotServiceImplTest
     {
         var element = CreateElement(PlotElementType.RegularPlot, OldText);
 
-        await service.EditPlotElementText(GetId(element), OldText, null!);
+        await service.EditPlotElementText(element.GetId(), OldText, null!);
 
         _ = element.Texts.ShouldHaveSingleItem();
         element.IsCompleted.ShouldBeTrue();
+    }
+
+    /// <summary>Группа другого проекта: её id пришёл с клиента, а репозиторий ищет группу в проекте из самого id.</summary>
+    [Fact]
+    public async Task GroupOfOtherProject_Refused()
+    {
+        var element = CreateElement(PlotElementType.RegularPlot, OldText);
+        var foreignGroup = new CharacterGroupIdentification(new ProjectIdentification(element.ProjectId + 1), 5);
+
+        (await Should.ThrowAsync<CharacterGroupsNotFoundException>(
+            () => service.EditPlotElement(element.GetId(), OldText, "", targetGroups: [foreignGroup], targetChars: [], isMasterOnly: false)))
+            .GroupIds.ShouldBe([foreignGroup]);
+
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
     }
 
     private PlotElement CreateElement(PlotElementType elementType, string text)
@@ -104,7 +119,4 @@ public class PlotServiceImplTest
         element.Texts.Add(new PlotElementTexts { Content = new MarkdownDbValue(text), TodoField = "", Version = 0 });
         return element;
     }
-
-    private static PlotElementIdentification GetId(PlotElement element)
-        => new(new ProjectIdentification(element.ProjectId), element.PlotFolderId, element.PlotElementId);
 }

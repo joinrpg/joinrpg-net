@@ -268,8 +268,7 @@ public class ProjectEntityIdModelBinderTest
     public Task ArrayOfIds_BindsFromFullIds()
         => CollectionOfIdsBinds(typeof(CharacterGroupIdentification[]), new ArrayModelBinderProvider(), id => id.ToString());
 
-    // Экшены сюжетов (PlotController.CreateElement/EditElement) принимают группы как
-    // IReadOnlyCollection<>, а не как массив — это другой провайдер биндеров.
+    // Параметр экшена может быть и IReadOnlyCollection<>, а не массивом — это другой провайдер биндеров.
     [Fact]
     public Task ReadOnlyCollectionOfIds_BindsFromFullIds()
         => CollectionOfIdsBinds(typeof(IReadOnlyCollection<CharacterGroupIdentification>), new CollectionModelBinderProvider(), id => id.ToString());
@@ -286,8 +285,7 @@ public class ProjectEntityIdModelBinderTest
     public Task ReadOnlyCollectionOfIds_BindsFromPlainNumbers()
         => CollectionOfIdsBinds(typeof(IReadOnlyCollection<CharacterGroupIdentification>), new CollectionModelBinderProvider(), id => id.CharacterGroupId.ToString(CultureInfo.InvariantCulture));
 
-    // Экшены сюжетов объявляют коллекции целей nullable и подставляют `?? []`. Проверяем, нужно ли
-    // это: если в форме нет ни одного значения, штатный биндер коллекций отдаёт пустую коллекцию,
+    // Нужно ли экшену подставлять `?? []`: если в форме нет ни одного значения, штатный биндер коллекций отдаёт пустую коллекцию,
     // а не Failed (из которого параметр метода получил бы null).
     [Fact]
     public async Task CollectionOfIds_WithoutAnyValues_BindsToEmptyCollection()

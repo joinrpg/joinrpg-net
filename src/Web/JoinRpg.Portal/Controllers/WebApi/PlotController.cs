@@ -119,6 +119,58 @@ public class PlotController(IPlotClient client) : ControllerBase
         }
     }
 
+    // Вводные создаёт и правит любой мастер; что именно ему можно менять, решает сервис.
+    [HttpPost]
+    public async Task<ActionResult> CreatePlotElement([FromQuery] ProjectIdentification projectId, [FromBody] PlotElementCreateViewModel? model)
+    {
+        if (model is null)
+        {
+            return BadRequest();
+        }
+        if (projectId != model.ProjectId || (model.PlotFolderId is not null && projectId != model.PlotFolderId.ProjectId))
+        {
+            return Unauthorized();
+        }
+        return await SaveElement(() => client.CreatePlotElement(model));
+    }
+
+    [HttpPost]
+    public async Task<ActionResult> UpdatePlotElement([FromQuery] ProjectIdentification projectId, [FromBody] PlotElementEditViewModel? model)
+    {
+        if (model is null || model.ElementId is null)
+        {
+            return BadRequest();
+        }
+        if (projectId != model.ProjectId || projectId != model.ElementId.ProjectId)
+        {
+            return Unauthorized();
+        }
+        return await SaveElement(() => client.UpdatePlotElement(model));
+    }
+
+    private async Task<ActionResult> SaveElement(Func<Task> save)
+    {
+        if (!ModelState.IsValid)
+        {
+            return ValidationErrors();
+        }
+
+        try
+        {
+            await save();
+            return Ok();
+        }
+        catch (FieldRequiredException required)
+        {
+            return BadRequest($"{required.FieldName} — обязательное поле");
+        }
+        catch (JoinValidationException refusal)
+        {
+            // Тексты отказов вводной пишутся для мастера: сетка не выбрана или удалена.
+            return BadRequest(refusal.Message);
+        }
+    }
+
     // Единственное обязательное поле сюжета — название: сервис отказывает, если в нём одни теги.
     private BadRequestObjectResult TitleRequired() => BadRequest("Необходимо указать название сюжета, а не только теги");
 

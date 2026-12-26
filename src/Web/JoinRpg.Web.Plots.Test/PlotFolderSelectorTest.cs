@@ -36,6 +36,8 @@ public class PlotFolderSelectorTest
 
         public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task UpdatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
+        public Task CreatePlotElement(PlotElementCreateViewModel model) => throw new NotSupportedException();
+        public Task UpdatePlotElement(PlotElementEditViewModel model) => throw new NotSupportedException();
         public Task UnPublishVersion(PlotVersionIdentification version) => throw new NotSupportedException();
         public Task PublishVersion(PublishPlotElementViewModel model) => throw new NotSupportedException();
         public Task DeleteElement(PlotElementIdentification elementId) => throw new NotSupportedException();

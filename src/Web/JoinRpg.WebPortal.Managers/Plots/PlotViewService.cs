@@ -1,5 +1,7 @@
 using JoinRpg.Data.Interfaces;
+using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Plots;
+using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Plots;
 using JoinRpg.Web.Plots.Elements;
@@ -7,7 +9,11 @@ using JoinRpg.Web.Plots.Folders;
 
 namespace JoinRpg.WebPortal.Managers.Plots;
 
-internal class PlotViewService(IPlotRepository plotRepository, IPlotService plotService) : IPlotClient
+internal class PlotViewService(
+    IPlotRepository plotRepository,
+    IPlotService plotService,
+    IProjectMetadataRepository projectMetadataRepository,
+    ICurrentUserAccessor currentUserAccessor) : IPlotClient
 {
     public Task DeleteElement(PlotElementIdentification elementId) => plotService.DeleteElement(elementId);
 
@@ -28,6 +34,41 @@ internal class PlotViewService(IPlotRepository plotRepository, IPlotService plot
     {
         ArgumentNullException.ThrowIfNull(model.PlotFolderId);
         return plotService.EditPlotFolder(model.PlotFolderId, model.PlotFolderTitleAndTags, model.TodoField ?? "", model.Summary);
+    }
+
+    public async Task CreatePlotElement(PlotElementCreateViewModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model.PlotFolderId);
+        if (model.PublishNowForType)
+        {
+            // До создания: иначе отказ в публикации оставил бы созданную вводную, а повторная отправка — дубль.
+            _ = (await projectMetadataRepository.GetProjectMetadata(model.PlotFolderId.ProjectId))
+                .RequestMasterAccess(currentUserAccessor, Permission.CanManagePlots);
+        }
+
+        var versionId = await plotService.CreatePlotElement(
+            model.PlotFolderId, model.Content, model.TodoField ?? "", model.TargetGroups ?? [], model.TargetCharacters ?? [],
+            (PlotElementType)model.ElementType, model.IsMasterOnlyText, model.RolesListForType);
+
+        if (model.PublishNowForType)
+        {
+            await plotService.PublishElementVersion(versionId, sendNotification: false, commentText: null);
+        }
+    }
+
+    public async Task UpdatePlotElement(PlotElementEditViewModel model)
+    {
+        var project = await projectMetadataRepository.GetProjectMetadata(model.ElementId.ProjectId);
+        if (project.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots))
+        {
+            await plotService.EditPlotElement(
+                model.ElementId, model.Content, model.TodoField ?? "", model.TargetGroups ?? [], model.TargetCharacters ?? [],
+                model.IsMasterOnlyText, model.RolesListForType);
+        }
+        else
+        {
+            await plotService.EditPlotElementText(model.ElementId, model.Content, model.TodoField ?? "");
+        }
     }
 
     public Task PublishVersion(PublishPlotElementViewModel model) => plotService.PublishElementVersion(model.PlotVersionId, model.SendNotification, model.CommentText);

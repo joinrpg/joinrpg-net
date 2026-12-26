@@ -22,7 +22,6 @@ public class PlotController(
     IUriService uriService,
     IProjectMetadataRepository projectMetadataRepository,
     ICurrentUserAccessor currentUserAccessor,
-    ILogger<PlotController> logger,
     JoinrpgMarkdownLinkRendererFactory linkRendererFactory
     ) : JoinControllerGameBase
 {
@@ -78,73 +77,8 @@ public class PlotController(
             Content = originalElement?.CurrentVersion.Content?.Value ?? PlotElementCreateViewModel.GetDefaultContent(),
             TodoField = originalElement?.LastVersionTodoField ?? "",
             TargetCharacters = [.. originalElement?.Target.CharacterTargets.Select(c => c.CharacterId) ?? []],
-            TargetGroups = [.. originalElement?.Target.GroupTargets.Select(g => g.CharacterGroupId) ?? []],
+            TargetGroups = originalElement is null ? [] : GetActiveTargetGroups(originalElement, projectInfo),
         });
-    }
-
-    [HttpPost, MasterAuthorize(), ValidateAntiForgeryToken]
-    public async Task<ActionResult> CreateElement(ProjectIdentification projectId, PlotFolderIdentification? plotFolderId, string content,
-      string todoField, IReadOnlyCollection<CharacterIdentification> targetCharacters, IReadOnlyCollection<CharacterGroupIdentification> targetGroups, PlotElementTypeView elementType, bool publishNow, bool isMasterOnly,
-      ProjectRolesListIdentification? projectRolesListId)
-    {
-        // Сюжет могли не выбрать: биндер на пустое значение молча даёт null, ошибки в ModelState нет.
-        if (plotFolderId is null)
-        {
-            ModelState.AddModelError("", "Выберите сюжет");
-            ShowBindingErrorsInSummary();
-            return await ShowFormAgain();
-        }
-
-        // Биндер мог отвергнуть идентификатор цели (чужой проект, нераспознанная строка) — тогда
-        // элемент просто не попал в коллекцию. Создавать вводную с молча урезанным списком целей
-        // нельзя: показываем форму с ошибкой привязки.
-        if (!ModelState.IsValid)
-        {
-            ShowBindingErrorsInSummary();
-            return await ShowFormAgain();
-        }
-
-        try
-        {
-            var versionId =
-                await plotService.CreatePlotElement(plotFolderId, content, todoField, targetGroups, targetCharacters, (PlotElementType)elementType, isMasterOnly, projectRolesListId);
-
-            if (publishNow && string.IsNullOrWhiteSpace(todoField) && (isMasterOnly || targetGroups.Count != 0 || targetCharacters.Count != 0))
-            {
-                await plotService.PublishElementVersion(versionId, sendNotification: false, commentText: null);
-            }
-            return ReturnToPlot(plotFolderId);
-        }
-        catch (Exception exception)
-        {
-            AddModelException(exception);
-            return await ShowFormAgain();
-        }
-
-        async Task<ActionResult> ShowFormAgain()
-        {
-            // Папка запрашивается только чтобы отличить «нет такой папки» от ошибки создания:
-            // так было и раньше, до перехода на DTO.
-            if (plotFolderId is not null && await plotRepository.GetPlotFolderDetails(plotFolderId) == null)
-            {
-                return NotFound();
-            }
-            var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-            return View(new PlotElementCreateViewModel()
-            {
-                ProjectId = projectId,
-                PlotFolderId = plotFolderId,
-                ElementType = elementType,
-                IsMasterOnly = isMasterOnly,
-                ProjectRolesListId = projectRolesListId,
-                Content = content ?? "",
-                TodoField = todoField ?? "",
-                TargetCharacters = [.. targetCharacters],
-                TargetGroups = [.. targetGroups],
-                HasPlotEditAccess = projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots),
-                PublishNow = publishNow,
-            });
-        }
     }
     #endregion
 
@@ -174,7 +108,6 @@ public class PlotController(
             return await Delete(projectId, plotFolderId);
         }
     }
-    private RedirectToActionResult ReturnToPlot(PlotFolderIdentification plotFolderId) => RedirectToAction("Edit", new { projectId = plotFolderId.ProjectId.Value, plotFolderId = plotFolderId.PlotFolderId });
 
     [HttpGet, MasterAuthorize()]
     public async Task<ActionResult> EditElement(ProjectIdentification projectId, PlotElementIdentification elementId, int? version)
@@ -188,73 +121,12 @@ public class PlotController(
         {
             return NotFound();
         }
-        return View(await CreateEditElementViewModel(element));
-    }
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
 
-    [HttpPost, MasterAuthorize()]
-    public async Task<ActionResult> EditElement(int plotelementid, int plotFolderId, ProjectIdentification projectId, string content, string todoField,
-      IReadOnlyCollection<CharacterIdentification> targetCharacters, IReadOnlyCollection<CharacterGroupIdentification> targetGroups, bool isMasterOnly,
-      ProjectRolesListIdentification? projectRolesListId)
-    {
-        var id = new PlotElementIdentification(projectId, plotFolderId, plotelementid);
-
-        // Биндер мог отвергнуть идентификатор цели (чужой проект, нераспознанная строка) — тогда
-        // элемент просто не попал в коллекцию. Сохранять вводную с молча урезанным списком целей
-        // нельзя: показываем форму с ошибкой привязки.
-        if (!ModelState.IsValid)
+        var viewModel = new PlotElementEditViewModel()
         {
-            ShowBindingErrorsInSummary();
-            return await ShowFormAgain();
-        }
-
-        try
-        {
-            var project = await projectMetadataRepository.GetProjectMetadata(projectId);
-            if (project.HasMasterAccess(currentUserAccessor, Permission.CanManagePlots))
-            {
-                await plotService.EditPlotElement(id, content, todoField, targetGroups, targetCharacters, isMasterOnly, projectRolesListId);
-            }
-            else
-            {
-                await plotService.EditPlotElementText(id, content, todoField);
-            }
-            return ReturnToPlot(id.PlotFolderId);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Ошибка при изменении вводной {plotElementId}", plotelementid);
-            AddModelException(ex);
-            return await ShowFormAgain();
-        }
-
-        async Task<ActionResult> ShowFormAgain()
-        {
-            var element = await plotRepository.GetPlotElementDetails(id);
-            if (element == null)
-            {
-                return NotFound();
-            }
-            var viewModel = await CreateEditElementViewModel(element);
-            // Возвращаем то, что ввёл мастер, а не то, что лежит в базе. Пустые поля формы приходят как null.
-            viewModel.Content = content ?? "";
-            viewModel.TodoField = todoField ?? "";
-            viewModel.IsMasterOnly = isMasterOnly;
-            viewModel.ProjectRolesListId = projectRolesListId;
-            viewModel.TargetCharacters = [.. targetCharacters];
-            viewModel.TargetGroups = [.. targetGroups];
-            return View(viewModel);
-        }
-    }
-
-    private async Task<PlotElementEditViewModel> CreateEditElementViewModel(PlotElementDetailsDto element)
-    {
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(element.Id.ProjectId);
-
-        return new PlotElementEditViewModel()
-        {
-            ProjectId = element.Id.ProjectId.Value,
-            PlotFolderId = element.Id.PlotFolderId,
-            PlotElementId = element.Id.PlotElementId,
+            ProjectId = element.Id.ProjectId,
+            ElementId = element.Id,
             PlotFolderName = element.PlotFolderMasterTitle,
             ElementType = (PlotElementTypeView)element.ElementType,
             ProjectRolesListId = element.RolesListId,
@@ -267,27 +139,19 @@ public class PlotController(
             // TODO показывается от последней версии, даже когда открыта старая — так было и раньше.
             TodoField = element.LastVersionTodoField,
             TargetCharacters = [.. element.Target.CharacterTargets.Select(c => c.CharacterId)],
-            TargetGroups = [.. element.Target.GroupTargets.Select(g => g.CharacterGroupId)],
+            TargetGroups = GetActiveTargetGroups(element, projectInfo),
         };
+        return View(viewModel);
     }
 
     /// <summary>
-    /// Биндер вешает ошибки на имена полей, а формы вводной показывают только общие ошибки:
-    /// без переноса мастер не узнал бы, почему ничего не сохранилось.
+    /// Удалённые группы остаются в привязке вводной, но выбор групп в форме их не показывает.
+    /// Форма отправляет модель целиком, поэтому без фильтра она сохраняла бы привязку, которой мастер не видит.
     /// </summary>
-    private void ShowBindingErrorsInSummary()
-    {
-        var messages = ModelState
-            .Where(entry => entry.Key != "")
-            .SelectMany(entry => entry.Value?.Errors ?? [])
-            .Select(error => error.ErrorMessage)
-            .Distinct()
-            .ToList();
-        foreach (var message in messages)
-        {
-            ModelState.AddModelError("", message);
-        }
-    }
+    private static CharacterGroupIdentification[] GetActiveTargetGroups(PlotElementDetailsDto element, ProjectInfo projectInfo)
+        => [.. element.Target.GroupTargets
+            .Select(g => g.CharacterGroupId)
+            .Where(id => projectInfo.GroupTree.GetGroupByIdOrDefault(id) is { IsActive: true })];
 
     [HttpGet, MasterAuthorize()]
     public async Task<ActionResult> ShowElementVersion(ProjectIdentification projectId, int plotFolderId, int plotElementId, int version, bool printMode)
