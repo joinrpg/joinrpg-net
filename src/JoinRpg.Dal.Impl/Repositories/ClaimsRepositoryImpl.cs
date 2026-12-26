@@ -388,7 +388,8 @@ internal class ClaimsRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ct
             // Вторая половина условия — про автоприём: заявка со шаблона в том же запросе
             // переезжает на созданного из него персонажа, и по CharacterId она бы не нашлась.
             .And(claim => claim.CharacterId == characterId.CharacterId
-                || claim.Character.OriginalCharacterSlot.CharacterId == characterId.CharacterId);
+                || (claim.Character.OriginalCharacterSlot != null
+                    && claim.Character.OriginalCharacterSlot.CharacterId == characterId.CharacterId));
 
         return Ctx.ClaimSet.AsExpandable().AnyAsync(predicate);
     }

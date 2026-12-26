@@ -84,14 +84,14 @@ internal static class HtmlSanitizers
         protected override bool AttributeUrlCheck(HtmlAttribute attribute)
         {
             var baseResult = base.AttributeUrlCheck(attribute);
-            if (!baseResult)
+            if (!baseResult || attribute.Value is not { } url)
             {
                 return false;
             }
 
-            if (attribute.Value.StartsWith("https://music.yandex.ru/iframe/")
-                || attribute.Value.StartsWith("https://www.youtube.com/embed/")
-                || attribute.Value.StartsWith("https://ok.ru/videoembed/")
+            if (url.StartsWith("https://music.yandex.ru/iframe/")
+                || url.StartsWith("https://www.youtube.com/embed/")
+                || url.StartsWith("https://ok.ru/videoembed/")
                 )
             {
                 return true;

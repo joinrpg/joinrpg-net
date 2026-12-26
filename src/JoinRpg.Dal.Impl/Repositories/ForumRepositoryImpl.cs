@@ -48,10 +48,10 @@ internal class ForumRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx
                 result.IsVisibleToPlayer);
     }
 
-    public Task<CommentDiscussion?> GetDiscussionByComment(int projectId, int commentId)
+    public async Task<CommentDiscussion?> GetDiscussionByComment(int projectId, int commentId)
     {
         return
-          Ctx.Set<CommentDiscussion>()
+          await Ctx.Set<CommentDiscussion>()
             .Include(thread => thread.Comments.Select(comment => comment.CommentText))
             .Include(thread => thread.Comments.Select(comment => comment.Author))
             .Include(thread => thread.Project)

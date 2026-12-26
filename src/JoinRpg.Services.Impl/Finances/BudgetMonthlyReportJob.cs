@@ -34,7 +34,8 @@ internal class BudgetMonthlyReportJob(
         cancellationToken.ThrowIfCancellationRequested();
 
         var report = await budgetWidgetService.LoadBudgetReport(budgetOptions.Value.Project, today);
-        var month = report.Periods.Where(period => period.Kind == BudgetPeriodKind.Month).MaxBy(period => period.Start);
+        var month = report.Periods.Where(period => period.Kind == BudgetPeriodKind.Month).MaxBy(period => period.Start)
+            ?? throw new InvalidOperationException("В финансовом отчёте нет ни одного завершённого месяца");
         var yearToDate = report.Periods.Single(period => period.Kind == BudgetPeriodKind.YearToDate);
 
         logger.LogInformation("Отправляем ежемесячный финансовый отчёт ({month:yyyy-MM}) в Telegram-канал {chatId}",

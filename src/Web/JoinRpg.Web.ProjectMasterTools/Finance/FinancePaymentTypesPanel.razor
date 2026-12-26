@@ -187,8 +187,8 @@
         {
             Name = item.Name,
             IsDefault = item.IsDefault,
-            PaymentLink = item.PaymentLink,
-            Description = item.Description,
+            PaymentLink = item.PaymentLink ?? "",
+            Description = item.Description ?? "",
         };
         StateHasChanged();
         if (await editDialog.ShowModalAsync() is { } result && item.PaymentTypeId is { } paymentTypeId)

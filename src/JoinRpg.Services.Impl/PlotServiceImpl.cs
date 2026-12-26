@@ -372,7 +372,7 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         var text = new PlotElementTexts()
         {
             Content = new MarkdownDbValue(contents),
-            TodoField = todoField,
+            TodoField = todoField ?? "",
             Version = plotElement.Texts.Select(t => t.Version).Max() + 1,
             PlotElementId = plotElement.PlotElementId,
             ModifiedDateTime = Now,
