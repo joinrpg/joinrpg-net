@@ -1,0 +1,14 @@
+<Project>
+    <!--
+    Импортируется после тела .csproj, но до Microsoft.Common.CurrentVersion.targets (подключает
+    CustomBeforeMicrosoftCommonTargets из Directory.Build.props). Directory.Build.targets для DebugType
+    не годится: к нему MSBuild уже решил по DebugType, появится ли отдельный .pdb.
+    -->
+    <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+        <!--
+        В пакет отдельный .pdb не попадает, поэтому символы и исходники вшиваем. Обратная сторона: символы
+        пакетов, на которые ссылается WASM-клиент (WebComponents, PrimitiveTypes), едут в браузер — около 0,4 МБ.
+        -->
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+</Project>

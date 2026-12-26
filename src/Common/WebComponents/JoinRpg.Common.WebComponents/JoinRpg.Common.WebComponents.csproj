@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <DebugType>embedded</DebugType>
     <Description>Reusable Blazor components of Joinrpg.ru: buttons, dialogs, inputs, icons.</Description>
   </PropertyGroup>
   <ItemGroup>

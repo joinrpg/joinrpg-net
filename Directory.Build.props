@@ -5,16 +5,15 @@
         <Company>Joinrpg.ru</Company>
 
         <!--
-        .pdb с исходниками — отдельным файлом рядом со сборкой. Не embedded: сборки, которые грузит браузер
+        .pdb с исходниками — отдельным файлом рядом со сборкой, а не embedded: сборки, которые грузит браузер
         (JoinRpg.Blazor.Client и всё, на что он ссылается), уезжали к пользователю вместе с исходниками, и
         это была треть загрузки WebAssembly. Отдельные .pdb публикация WASM отбрасывает, а на сервер они
-        попадают, и номера строк в стектрейсах остаются. NuGet-пакеты задают embedded сами в .csproj:
-        IsPackable здесь ещё не известен (проверка — JoinRequireEmbeddedSymbols в Directory.Build.targets).
-        Поэтому символы пакетов, на которые ссылается клиент (WebComponents, PrimitiveTypes), в браузер
-        всё ещё попадают — около 0,4 МБ.
+        попадают, и номера строк в стектрейсах остаются. NuGet-пакетам embedded возвращает
+        Directory.Build.BeforeCommon.targets: IsPackable здесь ещё не известен.
         -->
         <EmbedAllSources>true</EmbedAllSources>
         <DebugType>portable</DebugType>
+        <CustomBeforeMicrosoftCommonTargets>$(MSBuildThisFileDirectory)Directory.Build.BeforeCommon.targets</CustomBeforeMicrosoftCommonTargets>
         <DebugSymbols>true</DebugSymbols>
 
         <UseArtifactsOutput>true</UseArtifactsOutput>
