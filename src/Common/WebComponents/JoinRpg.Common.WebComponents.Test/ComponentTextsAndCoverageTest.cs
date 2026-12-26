@@ -16,33 +16,6 @@ public class ComponentTextsAndCoverageTest
     private const string BookFolder = "src/Common/WebComponents/JoinRpg.Common.WebComponentBook.Client";
     private const string ThisTestFile = "ComponentTextsAndCoverageTest.cs";
 
-    /// <summary>Публичные компоненты без bUnit-теста (стандарт 25).</summary>
-    private static readonly string[] ComponentsWithoutTest =
-    [
-    ];
-
-    /// <summary>Публичные компоненты без демо в ComponentBook (стандарт 25).</summary>
-    private static readonly string[] ComponentsWithoutDemo =
-    [
-    ];
-
-    /// <summary>
-    /// Литеральные <c>aria-label</c>, <c>title</c>, <c>placeholder</c>, <c>alt</c> с латиницей
-    /// (стандарт 23). Формат: <c>файл: атрибут="значение"</c>.
-    /// </summary>
-    private static readonly string[] LatinAttributeExceptions =
-    [
-    ];
-
-    /// <summary>
-    /// Нарушения типографики в кириллических текстах (стандарт 23): «...» вместо «…», прямые
-    /// кавычки вместо «ёлочек», «ее» без ё (там, где без ё возможно неверное прочтение).
-    /// Формат: <c>файл: нарушение</c>.
-    /// </summary>
-    private static readonly string[] TypographyExceptions =
-    [
-    ];
-
     /// <summary>
     /// Латинский текст прямо в разметке (стандарт 23). Формат: <c>файл: текст</c>. Постоянные
     /// исключения помечены комментарием с причиной.
@@ -104,8 +77,7 @@ public class ComponentTextsAndCoverageTest
     {
         foreach (var list in new[]
                  {
-                     ComponentsWithoutTest, ComponentsWithoutDemo, LatinAttributeExceptions,
-                     TypographyExceptions, LatinMarkupTextExceptions, HardcodedMarkupTextFiles, FixedMarkupTextFiles,
+                     LatinMarkupTextExceptions, HardcodedMarkupTextFiles, FixedMarkupTextFiles,
                  })
         {
             list.ShouldBe(list.Order(StringComparer.Ordinal).Distinct(), "Списки исключений — по алфавиту и без повторов.");
@@ -121,7 +93,7 @@ public class ComponentTextsAndCoverageTest
             .Where(source => source.Path != $"{TestFolder}/{nameof(ComponentRootClassTest)}.cs")
             .ToList();
 
-        CheckCoverage(tests, ComponentsWithoutTest, "bUnit-теста",
+        CheckCoverage(tests, "bUnit-теста",
             "Добавьте тест контракта и поведения компонента в JoinRpg.Common.WebComponents.Test");
     }
 
@@ -130,24 +102,22 @@ public class ComponentTextsAndCoverageTest
     {
         var demos = ReadSources(BookFolder, ".razor");
 
-        CheckCoverage(demos, ComponentsWithoutDemo, "демо в ComponentBook",
+        CheckCoverage(demos, "демо в ComponentBook",
             "Покажите компонент в JoinRpg.Common.WebComponentBook.Client/Shared/*Demo.razor");
     }
 
     [Fact]
     public void AttributeTextsAreNotLatin() =>
-        CheckRatchet(
+        CheckNoOffenders(
             PackageSources
                 .Where(source => source.Path.EndsWith(".razor", StringComparison.Ordinal))
                 .SelectMany(source => FindLatinAttributes(source.Text).Select(found => $"{source.Name}: {found}")),
-            LatinAttributeExceptions,
             "Литеральные aria-label/title/placeholder/alt пишутся по-русски (стандарт 23)");
 
     [Fact]
     public void CyrillicTextsFollowTypography() =>
-        CheckRatchet(
+        CheckNoOffenders(
             PackageSources.SelectMany(source => FindTypographyViolations(source.Text).Select(found => $"{source.Name}: {found}")),
-            TypographyExceptions,
             "В русских текстах — «…», а не «...»; кавычки-«ёлочки», а не прямые; ё в «её» — без неё возможно неверное прочтение (стандарт 23)");
 
     [Fact]
@@ -175,27 +145,28 @@ public class ComponentTextsAndCoverageTest
             + "Вынесите его в параметр со значением по умолчанию, а если текст и не должен заменяться — "
             + "добавьте файл в FixedMarkupTextFiles с причиной");
 
-    private static void CheckCoverage(IReadOnlyList<SourceFile> sources, string[] exceptions, string what, string advice)
+    private static void CheckCoverage(IReadOnlyList<SourceFile> sources, string what, string advice)
     {
         var uncovered = PublicComponents
-            .Where(component => !sources.Any(source => MentionsComponent(source.Text, component)))
-            .ToList();
+            .Where(component => !sources.Any(source => MentionsComponent(source.Text, component)));
 
-        CheckRatchet(uncovered, exceptions, $"Публичные компоненты без {what} (стандарт 25). {advice}");
-
-        var unknown = exceptions.Where(name => !PublicComponents.Contains(name)).ToList();
-        unknown.ShouldBeEmpty($"Этих публичных компонентов больше нет — уберите их из исключений:{Environment.NewLine}{string.Join(Environment.NewLine, unknown)}");
+        CheckNoOffenders(uncovered, $"Публичные компоненты без {what} (стандарт 25). {advice}");
     }
 
     private static void CheckRatchet(IEnumerable<string> found, string[] exceptions, string rule)
     {
-        var actual = found.Distinct().Order(StringComparer.Ordinal).ToList();
+        var actual = found.ToList();
 
-        var offenders = actual.Except(exceptions).ToList();
-        offenders.ShouldBeEmpty($"{rule}. Нарушители:{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
+        CheckNoOffenders(actual.Except(exceptions), rule);
 
         var stale = exceptions.Except(actual).ToList();
         stale.ShouldBeEmpty($"Эти нарушения уже исправлены — уберите их из исключений:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
+    }
+
+    private static void CheckNoOffenders(IEnumerable<string> found, string rule)
+    {
+        var offenders = found.Distinct().Order(StringComparer.Ordinal).ToList();
+        offenders.ShouldBeEmpty($"{rule}. Нарушители:{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
     }
 
     /// <summary>Тег <c>&lt;X</c>, параметр типа <c>&lt;X&gt;</c> или <c>typeof(X)</c> — целым словом.</summary>

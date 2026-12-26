@@ -8,14 +8,6 @@ public class RenderCategoryTest
 {
     private const string TestProjectPath = "src/Common/WebComponents/JoinRpg.Common.WebComponents.Test";
 
-    /// <summary>
-    /// Интерактивные компоненты, у которых ещё нет теста с неинтерактивным <c>RendererInfo</c>.
-    /// Список только сокращается: тест появился — компонент убрать отсюда, иначе тест упадёт.
-    /// </summary>
-    private static readonly string[] InteractiveWithoutPreWasmTest =
-    [
-    ];
-
     [Fact]
     public void EveryPublicComponentDeclaresRenderCategory()
     {
@@ -44,7 +36,6 @@ public class RenderCategoryTest
         var preWasmTests = ReadPreWasmTestSources();
 
         var untested = InteractiveComponentNames()
-            .Except(InteractiveWithoutPreWasmTest)
             .Where(name => !preWasmTests.Any(source => MentionsIdentifier(source, name)))
             .ToList();
 
@@ -52,22 +43,6 @@ public class RenderCategoryTest
             "Интерактивный компонент покрывается тестом, который рендерит его с неинтерактивным RendererInfo"
             + " (SetRendererInfo(new RendererInfo(\"Static\", isInteractive: false))) — стандарт 19. Без теста:"
             + Environment.NewLine + string.Join(Environment.NewLine, untested));
-    }
-
-    [Fact]
-    public void InteractiveWithoutPreWasmTestExceptionsAreStillNeeded()
-    {
-        var preWasmTests = ReadPreWasmTestSources();
-        var interactive = InteractiveComponentNames().ToHashSet();
-
-        var stale = InteractiveWithoutPreWasmTest
-            .Where(name => !interactive.Contains(name)
-                || preWasmTests.Any(source => MentionsIdentifier(source, name)))
-            .ToList();
-
-        stale.ShouldBeEmpty(
-            "Эти компоненты уже покрыты тестом до загрузки WebAssembly или больше не интерактивные — уберите их из исключений:"
-            + Environment.NewLine + string.Join(Environment.NewLine, stale));
     }
 
     private static IEnumerable<string> InteractiveComponentNames()

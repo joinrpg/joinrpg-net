@@ -10,8 +10,8 @@ namespace JoinRpg.Common.WebComponents.Test;
 /// <summary>
 /// Храповик второй половины стандарта 3: у корня компонента есть класс <c>join-*</c>, а у поля ввода —
 /// на самом нативном контроле (<c>input</c>, <c>select</c>, <c>textarea</c>). Разметку текстом не проверить —
-/// каждый публичный компонент рендерится с минимальными параметрами. Списки исключений только
-/// сокращаются: когда компонент исправлен, его строку надо убрать — иначе тест тоже упадёт.
+/// каждый публичный компонент рендерится с минимальными параметрами. Список исключений (только для
+/// корня) лишь сокращается: когда компонент исправлен, его строку надо убрать — иначе тест тоже упадёт.
 /// Селекторы без класса в scoped CSS (первая половина стандарта) — <see cref="ComponentMarkupFollowsStandardsTest"/>.
 /// Ограничения: проверяется только префикс <c>join-</c> (не что это блок, а не BEM-элемент), только первый
 /// верхний элемент и только интерактивный рендер с минимальными параметрами — остальное остаётся ревьюеру.
@@ -60,12 +60,6 @@ public class ComponentRootClassTest
         ("JoinEditForm", 6569),
     ];
 
-    /// <summary>
-    /// Долг: у нативного контрола поля ввода нет класса <c>join-*</c>. Номер — issue, который его снимает;
-    /// у обёрток это issue вложенного поля.
-    /// </summary>
-    private static readonly (string Component, int Issue)[] ControlClassDebt = [];
-
     /// <summary>Компоненты без своего корня — те же, что не перехватывают прочие атрибуты.</summary>
     private static IEnumerable<string> NotApplicable
         => ComponentApiFollowsStandardsTest.AdditionalAttributesNotApplicable.Select(x => x.Component);
@@ -82,15 +76,12 @@ public class ComponentRootClassTest
     }
 
     [Fact]
-    public void ExceptionListsAreSorted()
+    public void RootClassDebtIsSorted()
     {
-        foreach (var list in new[] { RootClassDebt, ControlClassDebt })
-        {
-            var names = list.Select(x => x.Component).ToList();
-            names.ShouldBe(
-                names.Order(StringComparer.Ordinal).Distinct(),
-                "Список исключений должен быть отсортирован и без повторов — так параллельные PR не конфликтуют.");
-        }
+        var names = RootClassDebt.Select(x => x.Component).ToList();
+        names.ShouldBe(
+            names.Order(StringComparer.Ordinal).Distinct(),
+            "Список исключений должен быть отсортирован и без повторов — так параллельные PR не конфликтуют.");
     }
 
     [Fact]
@@ -100,7 +91,7 @@ public class ComponentRootClassTest
 
         Recipes.Keys.Where(name => !components.Contains(name)).Order(StringComparer.Ordinal).ShouldBeEmpty(
             "Этих компонентов больше нет — уберите их рецепты.");
-        RootClassDebt.Concat(ControlClassDebt).Select(x => x.Component).Where(name => !components.Contains(name)).ShouldBeEmpty(
+        RootClassDebt.Select(x => x.Component).Where(name => !components.Contains(name)).ShouldBeEmpty(
             "Этих компонентов больше нет — уберите их из исключений.");
     }
 
@@ -113,12 +104,15 @@ public class ComponentRootClassTest
         var root = cut.Nodes.OfType<IElement>().FirstOrDefault();
         var ok = root is not null && HasJoinClass(root);
 
-        AssertRatchet(
-            component,
-            ok,
-            RootClassDebt,
-            nameof(RootClassDebt),
-            $"{component}: у корня компонента должен быть класс join-* (стандарт 3). Разметка:{Environment.NewLine}{cut.Markup}");
+        if (RootClassDebt.Any(x => x.Component == component))
+        {
+            ok.ShouldBeFalse($"{component} уже соответствует стандарту 3 — уберите его из {nameof(RootClassDebt)}.");
+        }
+        else
+        {
+            ok.ShouldBeTrue(
+                $"{component}: у корня компонента должен быть класс join-* (стандарт 3). Разметка:{Environment.NewLine}{cut.Markup}");
+        }
     }
 
     [Theory]
@@ -129,24 +123,8 @@ public class ComponentRootClassTest
         var cut = ctx.Render(Fragment(component));
         var bare = cut.FindAll("input:not([type=hidden]), select, textarea").Where(element => !HasJoinClass(element)).ToList();
 
-        AssertRatchet(
-            component,
-            bare.Count == 0,
-            ControlClassDebt,
-            nameof(ControlClassDebt),
+        bare.ShouldBeEmpty(
             $"{component}: у нативного контрола поля ввода должен быть класс join-* (стандарт 3). Без класса:{Environment.NewLine}{string.Join(Environment.NewLine, bare.Select(e => e.OuterHtml))}");
-    }
-
-    private static void AssertRatchet(string component, bool ok, (string Component, int Issue)[] debt, string debtName, string message)
-    {
-        if (debt.Any(x => x.Component == component))
-        {
-            ok.ShouldBeFalse($"{component} уже соответствует стандарту 3 — уберите его из {debtName}.");
-        }
-        else
-        {
-            ok.ShouldBeTrue(message);
-        }
     }
 
     private static bool HasJoinClass(IElement element)

@@ -21,17 +21,8 @@ dotnet add package JoinRpg.Common.WebComponents
    `<component type="typeof(JoinIcon)" render-mode="Static" ... />`.
 
 2. Статический CSS пакета — в layout, одной ссылкой (scoped-бандл подключается отдельно,
-   как обычно). Включает общую палитру вариаций (`--join-variation-*`, без неё `JoinBadge`,
-   `JoinButton`, `JoinCollapsePanel`, `JoinDropdownButton`, `JoinPanel`, иконка `JoinMessageDialog`
-   теряют фон, `JoinIcon`, ошибки `JoinUserLinkEditor` и список ошибок `JoinValidationSummary` — цвет, а `JoinAvatar` — рамку), подсветку скрытых от игроков
-   объектов (`--join-hidden-object-bg`, без неё `JoinUserLink` в режиме `ShowAsPrivate` без фона), цвета
-   таблицы (`--join-table-*`, без них `JoinTable` и `JoinItemsTable` теряют рамки и подсветку строки),
-   вид панелей `JoinPanel` и `JoinCollapsePanel` (`css/join-panel.css`, без него у панелей нет рамки
-   и отступов), оформление кнопки (`css/join-button.css`: без него `JoinButton` и кнопка
-   `JoinDropdownButton` не похожи на кнопки), оформление полей ввода (`css/join-input.css`: без него
-   `JoinTextInput`, `JoinPasswordInput`, `JoinInputNumber`, `JoinTextArea`, `JoinMarkdownTextArea`,
-   `JoinDatePicker`, `JoinTimePicker` — голые поля браузера, а сообщения об ошибках под полями — без
-   цвета ошибки) и иконки:
+   как обычно). В нём палитра (переменные `--join-*`), иконки и общий вид кнопок, панелей и полей
+   ввода; без него компоненты теряют цвета, рамки и отступы:
 
    ```html
    <link rel="stylesheet" href="_content/JoinRpg.Common.WebComponents/css/join-components.css" />
@@ -41,15 +32,11 @@ dotnet add package JoinRpg.Common.WebComponents
    шрифт. `css/variations.css` и `css/join-icons.css` остаются отдельными файлами, если нужна
    только палитра; `join-icons.css` берёт цвета иконок из палитры и без `variations.css` не работает.
 
-3. Скрипт (подсказки `JoinTooltip`, меню `JoinDropdownButton` и его обёртки `JoinDotsMenu`,
-   `JoinTypedDropdownButton`, `JoinTypedSelector` и `JoinEnumTypedSelector`, раскрытие `JoinCollapsePanel`, открытие и
-   закрытие окон `JoinDialog` без интерактивности, крестик `JoinSiteBanner` без перезагрузки,
-   клик по `JoinButton`, сдвинувшейся из-под курсора,
-   скрытие лишнего «Показать полностью» у короткого `JoinCollapsibleText`). Blazor загружает его
-   сам при старте интерактивного рантайма; на
-   странице из одних статических компонентов добавьте тег. Адрес — тот же, что у Blazor: с
-   MapStaticAssets `~/` в `.cshtml` и `@Assets[...]` в `App.razor`, иначе на странице с островом
-   модуль выполнится дважды.
+3. Скрипт — поведение, которое не зависит от рантайма Blazor: подсказки, меню, поиск в списках,
+   панели, окна, закрытие баннера и т. п. Blazor загружает его сам при старте интерактивного
+   рантайма; на странице из одних статических компонентов добавьте тег. Адрес — тот же, что у
+   Blazor: с MapStaticAssets `~/` в `.cshtml` и `@Assets[...]` в `App.razor`, иначе на странице с
+   островом модуль выполнится дважды.
 
    ```html
    <script src="~/_content/JoinRpg.Common.WebComponents/JoinRpg.Common.WebComponents.lib.module.js" type="module"></script>
@@ -60,13 +47,8 @@ dotnet add package JoinRpg.Common.WebComponents
 
 ## Стили
 
-Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) обходятся
-`JoinPanel`, `JoinItemListPanel`, `JoinButton`, `JoinBadge`, `JoinRegionBadge`, `JoinCollapsePanel`, `JoinCollapsibleText`, `JoinAlert` (и рендерящие его `JoinLoadingMessage` и `JoinErrorMessage`),
-`JoinInputNumber`, `JoinTextInput`, `JoinPasswordInput`, `JoinTextArea`, `JoinMarkdownTextArea`, `JoinDatePicker`, `JoinTimePicker`, `JoinDescription`, `JoinFormRow` и `JoinFormRowFor`, `JoinTooltip`, `JoinTypedSelector` и `JoinEnumTypedSelector`, `JoinDropdownButton` и его обёртки `JoinDotsMenu` и
-`JoinTypedDropdownButton`, `JoinDialog` и `JoinMessageDialog`, `JoinIcon` и тег-хелпер `<join-icon />`, `JoinUserLinkEditor`, `JoinMoveControl`, `JoinEnumRadioGroup`, `JoinTable` и `JoinItemsTable<TItem>`, `JoinPager`, `JoinCheckbox`, `JoinAvatar`,
-`JoinEditForm`, `JoinValidationSummary`, `JoinAdminAuthorizeView`, `JoinSiteBanner`, `JoinSupportInfoPanel`, `JoinEmailLink`.
-Строка формы (`JoinFormRow`, `JoinFormRowFor`) самодостаточна — обёртка вокруг формы не нужна, и за
-родителя она не выходит: отступ ±15px контейнера Bootstrap ей не нужен.
+Bootstrap (и его JS) не нужен ни одному компоненту, пакет его не приносит. Строкам формы
+(`JoinFormRow`, `JoinFormRowFor`) не нужна и обёртка вроде `.form-horizontal`.
 
 ### Базовый слой для сайта без Bootstrap
 
@@ -74,14 +56,11 @@ Bootstrap 3 пакет не приносит. Без Bootstrap (и его JS) о
 задавал глобально:
 
 - `css/join-reset.css` — сброс браузерных стилей, [modern-normalize](https://github.com/sindresorhus/modern-normalize)
-  3.0.1 без изменений (MIT): `box-sizing: border-box` для всех элементов, `body` без отступа, единый
-  шрифт полей ввода. Отступы заголовков, абзацев и списков не обнуляет.
-- `css/join-base.css` — метрики страницы как в Bootstrap 3.4.0: `body` 14px / 1.42857 цветом #333 на
-  белом, ссылки без подчёркивания (подчёркивание при наведении), размеры и отступы `h1`–`h6`, отступы
-  `p`, `ul`, `ol`, `hr`, жирный `label`, `code`, таблица без зазоров между ячейками, картинки не шире
-  родителя, видимая рамка `:focus-visible`, без анимаций при `prefers-reduced-motion`. Шрифт —
-  переменная `--join-font-family` (Roboto, дальше стек Bootstrap); сам Roboto подключает
-  `css/roboto.css`. Цвета ссылок и разделителя берутся из палитры `join-components.css`.
+  3.0.1 без изменений (MIT). Отступы заголовков, абзацев и списков не обнуляет.
+- `css/join-base.css` — шрифт, цвета и отступы текста, заголовков, списков, ссылок и таблиц как в
+  Bootstrap 3.4.0, плюс видимая рамка `:focus-visible` и отключение анимаций при
+  `prefers-reduced-motion`. Шрифт — переменная `--join-font-family` (Roboto, дальше стек Bootstrap);
+  сам Roboto подключает `css/roboto.css`. Цвета ссылок и разделителя берутся из палитры `join-components.css`.
 
 Подключать в таком порядке, до стилей сайта:
 
@@ -103,39 +82,56 @@ scoped CSS компонентов, CSS сайта — перебивает их 
 Где работает компонент, объявляет атрибут `[RenderCategory]` на его классе (стандарт 19 в
 [STANDARDS.md](STANDARDS.md)): `Static` и `Hybrid` можно использовать на статических страницах (без
 `@rendermode`, формы постятся нативно или enhanced, биндинг через `[SupplyParameterFromForm]`),
-`Interactive` — нет. Исключения внутри статических и гибридных компонентов: у `JoinButton` без
-интерактивности работают ссылка `Href` и `Submit`, а кнопка с `OnClick` или `AutoConfirm` неактивна;
-выбор пункта `JoinTypedDropdownButton` без `ToLink` срабатывает только в интерактивном режиме; у `JoinPager`
-`PageChanged` срабатывает только в интерактивном режиме, без него — переход по `PageHref`;
-`JoinEditForm` работает без интерактивности только с `Static="true"` (не блокируется до загрузки
-WebAssembly, `method="post"` принудительно). Внутри
-такой формы поле с `@bind-Value="Input.Email"` получает имя `Input.Email` — полный путь привязки,
-как у штатного `InputText`: только так `[SupplyParameterFromForm] Input` его свяжет. Явный `Name`
-(например, у `JoinTextInput`) должен содержать этот путь сам. Путь выводится только из цепочки
-свойств: привязка через индексатор (`Input.Items[0].Name`) не поддерживается. Внутри обычного
-`EditForm` (не `JoinEditForm Static`) области имён нет и поле получает голое имя свойства (`Email`) —
-там путь задаётся явно: `<JoinPasswordInput @bind-Value="Input.Password" Name="Input.Password" />`.
-Остальные поля ввода на статических страницах не проверялись.
+`Interactive` — нет.
 
-`JoinDialog` на статической странице открывается разметкой: окну — атрибут `id`, кнопке открытия —
-`data-join-dialog-open="<id окна>"`; закрывают крестик, кнопка отмены из `Buttons`, элемент с
-`data-join-dialog-close`, Esc и `<form method="dialog">` (нужен скрипт из пункта 3). Форму кладут в
-содержимое окна, её кнопки — в `FooterContent`. У кнопки отправки (`JoinButton Submit="true"`) в таком окне
-ставьте `AutoProgress="false"`, иначе в интерактивном острове она останется в прогрессе. Прогресс кнопки
-`Submit` снимает форма, внутри которой лежит кнопка: `JoinEditForm` держит его до конца обработчика отправки,
-голый `EditForm` снимает на валидации. Кнопка в `FooterContent` лежит вне формы, и до неё не доходит ни то,
-ни другое, поэтому её прогресс снимет только переход на другую страницу. `ShowModal`/`ShowModalAsync`
-и остальные кнопки `Buttons` требуют интерактивности. В пререндеренном острове окно, открытое до загрузки
-WebAssembly, закроется, когда рантайм перерисует остров.
+Что у статических и гибридных компонентов не работает без интерактивности:
 
-Для пароля — `JoinPasswordInput`: введённое значение не выводится в атрибут `value`, поэтому после
-ошибки валидации пароль не попадает в HTML страницы, а пробелы по краям не обрезаются.
-Обязательный `Purpose` задаёт `autocomplete`: `PasswordPurpose.Current` для входа и старого пароля,
-`PasswordPurpose.New` для нового пароля и его повтора.
-`JoinEditForm` без `Static` требует интерактивности: форма рендерится сразу, но внутри
-`<fieldset disabled>`, пока рендерер не интерактивен, — на статической странице она так и останется
-заблокированной. Пока форма заблокирована, поверх неё видна плашка «Форма загружается, подождите…»
+- `JoinButton` — кнопка с `OnClick` или `AutoConfirm` неактивна; ссылка `Href` и `Submit` работают.
+- `JoinMenuItem` с `OnClick` и `JoinTypedDropdownButton` без `ToLink` — пункт меню неактивен.
+- `JoinPrintableBadge` — подгонка размера шрифта, если не подключить тегом `printable-badge.js`.
+- `JoinPager` — `PageChanged`; вместо него переход по `PageHref`.
+- `JoinEditForm` без `Static="true"` и часть возможностей `JoinDialog` — см. ниже.
+
+### Формы
+
+`JoinEditForm` работает без интерактивности только с `Static="true"`: форма не блокируется до загрузки
+WebAssembly, `method="post"` принудительно. Без `Static` она рендерится сразу, но внутри
+`<fieldset disabled>`, пока рендерер не интерактивен, — на статической странице так и останется
+заблокированной. Поверх заблокированной формы видна плашка «Форма загружается, подождите…»
 (текст — `LoadingMessage`).
+
+Имя поля должно содержать полный путь привязки, иначе `[SupplyParameterFromForm] Input` его не свяжет:
+
+- В `JoinEditForm Static` поле с `@bind-Value="Input.Email"` само получает имя `Input.Email`, как у
+  штатного `InputText`. Явный `Name` должен содержать этот путь сам.
+- Путь выводится только из цепочки свойств: привязка через индексатор (`Input.Items[0].Name`) не
+  поддерживается.
+- В обычном `EditForm` поле получает голое имя свойства (`Email`), путь задаётся явно:
+  `<JoinPasswordInput @bind-Value="Input.Password" Name="Input.Password" />`.
+
+### Пароль
+
+`JoinPasswordInput` не выводит введённое значение в атрибут `value`, поэтому после ошибки валидации
+пароль не попадает в HTML страницы, а пробелы по краям не обрезаются. Обязательный `Purpose` задаёт
+`autocomplete`: `PasswordPurpose.Current` для входа и старого пароля, `PasswordPurpose.New` для нового
+пароля и его повтора.
+
+### Диалоги
+
+`JoinDialog` на статической странице открывается разметкой (нужен скрипт из раздела
+[Подключение](#подключение)): окну — атрибут `id`, кнопке открытия — `data-join-dialog-open="<id окна>"`.
+Закрывают крестик, кнопка отмены из `Buttons`, элемент с `data-join-dialog-close`, Esc и
+`<form method="dialog">`. `ShowModal`/`ShowModalAsync` и остальные кнопки `Buttons` требуют
+интерактивности.
+
+Форму кладут в содержимое окна, её кнопки — в `FooterContent`. Кнопке отправки
+(`JoinButton Submit="true"`) в `FooterContent` ставьте `AutoProgress="false"`: прогресс снимает форма,
+внутри которой лежит кнопка (`JoinEditForm` — после обработчика отправки, голый `EditForm` — на
+валидации), а эта кнопка лежит вне формы, и в интерактивном острове прогресс останется до перехода на
+другую страницу.
+
+В пререндеренном острове окно, открытое до загрузки WebAssembly, закроется, когда рантайм перерисует
+остров.
 
 ## Что зарегистрировать у себя
 

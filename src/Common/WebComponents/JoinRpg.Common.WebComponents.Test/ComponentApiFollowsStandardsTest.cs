@@ -68,11 +68,6 @@ public class ComponentApiFollowsStandardsTest
 
     // ---------- 8. Обязательные параметры — [EditorRequired], не C# required ----------
 
-    /// <summary>Долг по стандарту 8: параметры с C#-модификатором <c>required</c>.</summary>
-    private static readonly string[] CsharpRequiredDebt =
-    [
-    ];
-
     [Fact]
     public void RequiredParametersUseEditorRequired()
     {
@@ -83,7 +78,7 @@ public class ComponentApiFollowsStandardsTest
                 PackageComponents.KeyOf,
                 _ => "C#-модификатор required — используйте [Parameter, EditorRequired] и = null!/default!");
 
-        AssertRatchet("8", violations, CsharpRequiredDebt);
+        AssertRatchet("8", violations);
     }
 
     // ---------- 9. Единый словарь параметров ----------
@@ -163,11 +158,6 @@ public class ComponentApiFollowsStandardsTest
 
     // ---------- 27. Префикс Join ----------
 
-    /// <summary>Долг по стандарту 27: компоненты, ждущие переименования.</summary>
-    private static readonly string[] JoinPrefixDebt =
-    [
-    ];
-
     [Fact]
     public void ComponentNamesStartWithJoin()
     {
@@ -179,7 +169,7 @@ public class ComponentApiFollowsStandardsTest
                            || name.StartsWith("JoinRpg", StringComparison.Ordinal))
             .ToDictionary(name => name, _ => "имя компонента начинается с Join (не JoinRpg)");
 
-        AssertRatchet("27", violations, JoinPrefixDebt);
+        AssertRatchet("27", violations);
     }
 
     // ---------- 29. Без тестового и мёртвого кода ----------

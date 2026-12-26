@@ -3,10 +3,8 @@ using System.Text;
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// Храповик стандартов оформления компонентов (STANDARDS.md, пункты 1, 3, 4, 5): текстовый разбор
-/// <c>*.razor</c> и <c>*.razor.css</c> пакета. Новые нарушения запрещены, а список исключений
-/// только сокращается: когда компонент приведён к стандарту, его файл надо убрать из исключений —
-/// иначе тест тоже упадёт. Исключение снимается в PR по issue компонента.
+/// Стандарты оформления компонентов (STANDARDS.md, пункты 1, 3, 4, 5): текстовый разбор
+/// <c>*.razor</c> и <c>*.razor.css</c> пакета. Исключений нет — нарушения запрещены.
 /// </summary>
 /// <remarks>
 /// Разбор грубый, это не парсер CSS и Razor. Комментарии (<c>/* */</c>, <c>@* *@</c>, <c>&lt;!-- --&gt;</c>)
@@ -16,47 +14,28 @@ public class ComponentMarkupFollowsStandardsTest
 {
     private const string PackageFolder = "src/Common/WebComponents/JoinRpg.Common.WebComponents";
 
-    /// <summary>Файл пакета (путь от папки пакета), которому пока разрешено нарушать стандарт.</summary>
-    /// <param name="File">Путь от папки пакета, через <c>/</c>.</param>
-    /// <param name="Issue">Issue компонента, в котором нарушение будет исправлено.</param>
-    private sealed record Exemption(string File, string Issue);
-
-    // Списки исключений — по одному файлу на строку и по алфавиту: PR компонентов вычёркивают
-    // свои строки параллельно и не должны конфликтовать.
-
-    private static readonly Exemption[] NoBootstrapClassesExemptions = [];
-
-    private static readonly Exemption[] NoBareElementSelectorsExemptions = [];
-
-    private static readonly Exemption[] NoLiteralColorsExemptions = [];
-
-    private static readonly Exemption[] NoStaticInlineStylesExemptions =
-    [
-    ];
-
     private sealed record Violation(string File, int Line, string Detail);
 
     private sealed record Rule(
         int Standard,
         string Title,
         string Advice,
-        Func<SourceFile, IEnumerable<Violation>> Find,
-        Exemption[] Exemptions);
+        Func<SourceFile, IEnumerable<Violation>> Find);
 
     private static readonly Rule[] Rules =
     [
         new(1, "Без Bootstrap 3",
             "Не выводите и не стилизуйте классы Bootstrap 3 — заведите свой класс join-* и scoped CSS.",
-            FindBootstrapClasses, NoBootstrapClassesExemptions),
+            FindBootstrapClasses),
         new(3, "Стабильный класс вместо селектора по тегу",
             "Не пишите голых селекторов элементов в scoped CSS — повесьте на элемент класс join-* и стилизуйте его.",
-            FindBareElementSelectors, NoBareElementSelectorsExemptions),
+            FindBareElementSelectors),
         new(4, "Цвета — только из палитры",
             "Берите цвет из переменной --join-* (css/variations.css), без литерального фолбэка; нужного цвета нет — добавьте переменную.",
-            FindLiteralColors, NoLiteralColorsExemptions),
+            FindLiteralColors),
         new(5, "Без inline-стилей для статического оформления",
             "Постоянное оформление — в scoped CSS; style=\"…\" только для значений, вычисляемых из параметров.",
-            FindStaticInlineStyles, NoStaticInlineStylesExemptions),
+            FindStaticInlineStyles),
     ];
 
     private static readonly IReadOnlyList<SourceFile> Sources = ReadSources();
@@ -65,12 +44,11 @@ public class ComponentMarkupFollowsStandardsTest
 
     [Theory]
     [MemberData(nameof(Standards))]
-    public void NoNewViolations(int standard)
+    public void NoViolations(int standard)
     {
         var rule = Rules.Single(r => r.Standard == standard);
 
         var offenders = Sources
-            .Where(source => !rule.Exemptions.Any(e => e.File == source.Path))
             .SelectMany(rule.Find)
             .Select(v => $"{PackageFolder}/{v.File}:{v.Line}: {v.Detail}")
             .ToList();
@@ -78,33 +56,6 @@ public class ComponentMarkupFollowsStandardsTest
         offenders.ShouldBeEmpty(
             $"Нарушен стандарт {rule.Standard} «{rule.Title}» (STANDARDS.md). {rule.Advice}{Environment.NewLine}"
             + $"Нарушители:{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
-    }
-
-    [Theory]
-    [MemberData(nameof(Standards))]
-    public void ExemptFilesStillViolate(int standard)
-    {
-        var rule = Rules.Single(r => r.Standard == standard);
-
-        var stale = rule.Exemptions
-            .Where(e => !Sources.Any(source => source.Path == e.File && rule.Find(source).Any()))
-            .Select(e => $"{e.File} ({e.Issue})")
-            .ToList();
-
-        stale.ShouldBeEmpty(
-            $"Эти файлы уже соответствуют стандарту {rule.Standard} «{rule.Title}» (или удалены) — "
-            + $"уберите их из исключений:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
-    }
-
-    [Fact]
-    public void ExemptionListsAreSortedAndUnique()
-    {
-        foreach (var rule in Rules)
-        {
-            var files = rule.Exemptions.Select(e => e.File).ToList();
-            files.ShouldBe(files.Distinct().Order(StringComparer.Ordinal).ToList(),
-                $"Исключения стандарта {rule.Standard} держите по одному файлу и по алфавиту — так параллельные PR не конфликтуют.");
-        }
     }
 
     // ---------- Стандарт 1 ----------
