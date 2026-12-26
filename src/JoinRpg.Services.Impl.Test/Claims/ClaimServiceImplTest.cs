@@ -1486,6 +1486,75 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
     }
 
     /// <summary>
+    /// Мастер в собственной заявке — и мастер, и игрок. Видимость выбирает он сам: раньше скрытый
+    /// комментарий молча сохранялся видимым.
+    /// </summary>
+    [Theory]
+    [InlineData(true, ClaimOperationType.PlayerChange, ClaimStatus.Discussed)]
+    [InlineData(false, ClaimOperationType.MasterSecretChange, ClaimStatus.AddedByMaster)]
+    public async Task AddComment_ByMasterToOwnClaim_RespectsVisibility(
+        bool isVisibleToPlayer, ClaimOperationType expectedOperation, ClaimStatus expectedStatus)
+    {
+        var claim = CreateMastersOwnClaim(ClaimStatus.AddedByMaster);
+
+        await CreateService().AddComment(claim.GetId(), parentCommentId: null, isVisibleToPlayer, "заметка");
+
+        claim.CommentDiscussion.Comments.ShouldHaveSingleItem().IsVisibleToPlayer.ShouldBe(isVisibleToPlayer);
+        claim.ClaimStatus.ShouldBe(expectedStatus);
+
+        // Скрытая заметка — не ответ игрока: по этим отметкам списки решают, чей комментарий последний.
+        (claim.LastPlayerCommentAt is not null).ShouldBe(isVisibleToPlayer);
+        (claim.LastMasterCommentAt is not null).ShouldBe(!isVisibleToPlayer);
+        claim.LastVisibleMasterCommentAt.ShouldBeNull();
+
+        SentNotifications.ShouldHaveSingleItem()
+            .ShouldBeOfType<ClaimSimpleChangedNotification>()
+            .ClaimOperationType.ShouldBe(expectedOperation);
+    }
+
+    /// <summary>
+    /// Раньше такой ответ считался видимым и потому отклонялся.
+    /// </summary>
+    [Fact]
+    public async Task AddComment_SecretReplyToHiddenComment_InMastersOwnClaim_Works()
+    {
+        var claim = CreateMastersOwnClaim(ClaimStatus.Discussed);
+        var hidden = mock.CreateComment(claim, "только для мастеров", isVisibleToPlayer: false);
+
+        await CreateService().AddComment(
+            claim.GetId(), hidden.CommentId, isVisibleToPlayer: false, "отвечаю");
+
+        var reply = claim.CommentDiscussion.Comments.Last();
+        reply.Parent.ShouldBe(hidden);
+        reply.IsVisibleToPlayer.ShouldBeFalse();
+        SaveChangesCallCount.ShouldBe(1);
+    }
+
+    /// <summary>
+    /// Скрыть комментарий может только мастер: операция отказывает, а не делает его видимым.
+    /// </summary>
+    [Fact]
+    public async Task AddComment_HiddenByPlayer_Throws_AndDoesNotSave()
+    {
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+
+        _ = await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(mock.Player.UserId).AddComment(
+                claim.GetId(), parentCommentId: null, isVisibleToPlayer: false, "спрячьте от меня"));
+
+        SaveChangesCallCount.ShouldBe(0);
+        SentNotifications.ShouldBeEmpty();
+    }
+
+    private Claim CreateMastersOwnClaim(ClaimStatus status)
+    {
+        var claim = mock.CreateClaim(mock.CreateCharacter("Мастерский"), mock.Master);
+        claim.ClaimStatus = status;
+        mock.ReInitProjectInfo();
+        return claim;
+    }
+
+    /// <summary>
     /// Единственная claim-операция, разрешённая в архивном проекте (ADR014): обсуждение игры
     /// продолжается после её конца, и форма комментария в UI намеренно не спрятана. Тест держит
     /// это решение — иначе <c>MustBeActive</c> уедет сюда вместе со следующей правкой.

@@ -62,8 +62,8 @@ public static class ClaimStatusExtensions
 
     /// <summary>
     /// Статус после того, как по заявке ответила противоположная сторона: из «приглашена» заявку
-    /// выводит ответ игрока, из «подана» — видимый игроку ответ мастера. Остальные статусы ответ не
-    /// меняет.
+    /// выводит ответ игрока, из «подана» — ответ мастера. Остальные статусы ответ не меняет, а скрытый
+    /// от игрока комментарий ответом не считается, даже если игрок — сам мастер.
     /// </summary>
     /// <param name="status">Текущий статус.</param>
     /// <param name="byPlayer">Отвечает сам игрок заявки.</param>
@@ -72,7 +72,7 @@ public static class ClaimStatusExtensions
     public static ClaimStatus AfterReply(this ClaimStatus status, bool byPlayer, bool isVisibleToPlayer)
         => status switch
         {
-            ClaimStatus.AddedByMaster when byPlayer => ClaimStatus.Discussed,
+            ClaimStatus.AddedByMaster when byPlayer && isVisibleToPlayer => ClaimStatus.Discussed,
             ClaimStatus.AddedByUser when !byPlayer && isVisibleToPlayer => ClaimStatus.Discussed,
             _ => status,
         };

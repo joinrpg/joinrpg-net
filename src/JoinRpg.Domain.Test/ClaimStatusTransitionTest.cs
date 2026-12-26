@@ -141,7 +141,7 @@ public class ClaimStatusTransitionTest
     {
         var claim = CreateClaim(ClaimStatus.AddedByMaster);
 
-        claim.MarkDiscussed(mock.Player.UserId, isVisibleToPlayer: false, Now);
+        claim.MarkDiscussed(mock.Player.UserId, isVisibleToPlayer: true, Now);
 
         claim.ClaimStatus.ShouldBe(ClaimStatus.Discussed);
     }

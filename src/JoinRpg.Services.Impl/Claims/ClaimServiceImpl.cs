@@ -300,11 +300,13 @@ internal class ClaimServiceImpl(
             {
                 // Комментарий может писать и игрок, и мастер; видимость выбирает автор — от этих
                 // двух вещей зависит и тип операции, и перевод заявки в обсуждение.
-                var claimOperationType = ctx.Claim.PlayerUserId == ctx.CurrentUser.UserId
-                    ? ClaimOperationType.PlayerChange
-                    : ctx.Request.IsVisibleToPlayer
-                        ? ClaimOperationType.MasterVisibleChange
-                        : ClaimOperationType.MasterSecretChange;
+                // Видимость — первой: скрытый комментарий всегда мастерский, даже если мастер пишет
+                // в собственной заявке. У не-мастера такую операцию отклонит CommentHelper.
+                var claimOperationType = !ctx.Request.IsVisibleToPlayer
+                    ? ClaimOperationType.MasterSecretChange
+                    : ctx.Claim.PlayerUserId == ctx.CurrentUser.UserId
+                        ? ClaimOperationType.PlayerChange
+                        : ClaimOperationType.MasterVisibleChange;
 
                 ctx.MarkDiscussed(ctx.Request.IsVisibleToPlayer);
 

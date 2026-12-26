@@ -291,8 +291,9 @@ render-mode="Static" />`. Формы добавления и ответа — о
 - `LastUpdateDateTime`, `LastPlayerCommentAt` или `LastMasterCommentAt` / `LastMasterCommentBy`, а
   для видимого игроку — `LastVisibleMasterCommentAt` / `By` (`CommentHelper.SetClaimTimes`). На них
   стоят списки заявок, фильтры «ждёт ответа» и проблемы заявки;
-- статус: `AddedByMaster` → `Discussed`, если пишет игрок; `AddedByUser` → `Discussed`, если мастер
-  пишет видимое игроку (`ClaimStatusTransition.MarkDiscussed`);
+- статус: `AddedByMaster` → `Discussed`, если пишет игрок; `AddedByUser` → `Discussed`, если пишет
+  мастер; скрытый от игрока комментарий статус не меняет, в том числе комментарий мастера в
+  собственной заявке (`ClaimStatusTransition.MarkDiscussed`);
 - уведомление по заявке, а не форумное.
 
 Поэтому операция над заявкой остаётся операцией агрегата персонажа: `ChangeClaim` с доступом
@@ -333,7 +334,7 @@ render-mode="Static" />`. Формы добавления и ответа — о
 | ответ видимо на скрытый | отказ (`PendingComment.SetParent`) | молча делается скрытым | **отказ везде** — для форума изменение поведения |
 | архивный проект | можно (ADR014) | нельзя (`EnsureProjectActive`) | **разницу оставляем** |
 | `CreatedAt` | полное время | только дата (`createdAt.Date` в `CreateCommentForForumThread`, попадает и в `LastEditTime`) | **везде полное время** — PR 2c (#5908) |
-| кто «игрок» для типа операции | `Claim.PlayerUserId == CurrentUser`: мастер на своей заявке — игрок | `HasMasterAccess`; а `IsCommentByPlayer` на обеих сторонах — по `HasMasterAccess` | **разницу оставляем** |
+| кто «игрок» для типа операции | `Claim.PlayerUserId == CurrentUser`: мастер на своей заявке — игрок | `HasMasterAccess`; а `IsCommentByPlayer` на обеих сторонах — по `HasMasterAccess` | **разницу оставляем**, но только для видимых комментариев: скрытый комментарий мастера на своей заявке — мастерский (`MasterSecretChange`) и остаётся скрытым (раньше молча становился видимым) |
 | игрок просит скрыть | молча видимо (`PlayerChange`) | молча видимо (`PlayerChange`); отказ — только в вызывающих | **отказ в сервисе везде**; проверки `RequestMasterAccess` из `ForumController.CreateComment` и `ClaimCommentViewService.AddComment` переезжают в сервис |
 
 Решения реализуются в PR шага 4a; каждое изменение поведения — с отдельной пометкой в описании.

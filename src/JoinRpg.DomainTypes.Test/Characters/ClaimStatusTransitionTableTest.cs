@@ -104,9 +104,8 @@ public class ClaimStatusTransitionTableTest
     /// </summary>
     private static readonly (ClaimStatus Status, bool ByPlayer, bool IsVisibleToPlayer)[] RepliesThatStartDiscussion =
     [
-        // Мастер пригласил — ответ игрока, видимость тут не при чём.
+        // Мастер пригласил — ответ игрока. Скрытый от игрока пишет мастер в собственной заявке, это не ответ.
         (ClaimStatus.AddedByMaster, true, true),
-        (ClaimStatus.AddedByMaster, true, false),
         // Игрок подал — ответ мастера, но только видимый игроку.
         (ClaimStatus.AddedByUser, false, true),
     ];
