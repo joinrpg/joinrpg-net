@@ -31,7 +31,7 @@ public class RoomCategoryPlanMapperTest
         return type;
     }
 
-    private static RoomCategoryPlanRow MakeRow(
+    private RoomCategoryPlanRow MakeRow(
         ProjectAccommodationType category,
         IEnumerable<ProjectAccommodation> rooms,
         IEnumerable<AccommodationRequest> groups)
@@ -48,7 +48,9 @@ public class RoomCategoryPlanMapperTest
                 GroupId = request.Id,
                 AccommodationTypeId = request.AccommodationTypeId,
                 RoomId = request.AccommodationId,
-                SubjectClaimIds = [.. request.Subjects.Select(claim => claim.ClaimId)],
+                SubjectClaimIds = [.. mock.Project.Claims
+                    .Where(claim => claim.AccommodationRequest_Id == request.Id)
+                    .Select(claim => claim.ClaimId)],
             })],
         };
 
