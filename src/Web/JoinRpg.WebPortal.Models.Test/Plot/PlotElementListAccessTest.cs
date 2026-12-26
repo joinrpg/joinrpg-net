@@ -73,6 +73,7 @@ public class PlotElementListAccessTest
             publishedVersion,
             new TargetsInfo([new CharacterTarget(new CharacterIdentification(folderId.ProjectId, 1), "Персонаж")], []),
             "Сюжет",
+            PlotFolderIsActive: true,
             new PlotElementVersionDto(1, new MarkdownString("Текст"), "Доделать", DateTime.UtcNow,
                 new UserInfoHeader(new UserIdentification(mock.Master.UserId), new UserDisplayName("Мастер", null), Avatar: null)),
             LastVersionNumber: 1,

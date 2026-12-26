@@ -43,6 +43,7 @@ public class EditPlotFolderViewModelTest
             publishedVersion,
             new TargetsInfo([], []),
             "Интриги",
+            PlotFolderIsActive: true,
             new PlotElementVersionDto(0, new MarkdownString("Текст"), TodoField: "", DateTime.UtcNow, Author: null),
             LastVersionNumber: 0,
             LastVersionTodoField: "",

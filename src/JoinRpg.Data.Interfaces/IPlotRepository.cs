@@ -44,6 +44,21 @@ public interface IPlotRepository : IDisposable
     /// <param name="version">Версия для показа; <c>null</c> — последняя.</param>
     /// <exception cref="ArgumentOutOfRangeException">Такой версии у вводной нет.</exception>
     Task<PlotElementDetailsDto?> GetPlotElementDetails(PlotElementIdentification elementId, int? version = null);
+
+    /// <summary>
+    /// Последние версии нескольких вводных разом, в порядке <paramref name="elementIds"/> и без повторов.
+    /// Каких вводных нет, те в результат не попадают.
+    /// </summary>
+    /// <exception cref="ArgumentException">Вводные из разных проектов.</exception>
+    Task<IReadOnlyList<PlotElementDetailsDto>> GetPlotElementDetails(IReadOnlyCollection<PlotElementIdentification> elementIds);
+
+    /// <summary>
+    /// Конкретные версии вводных разом, в порядке <paramref name="versionIds"/> и без повторов.
+    /// Каких версий нет, те в результат не попадают.
+    /// </summary>
+    /// <exception cref="ArgumentException">Вводные из разных проектов.</exception>
+    Task<IReadOnlyList<PlotElementDetailsDto>> GetPlotElementDetails(IReadOnlyCollection<PlotVersionIdentification> versionIds);
+
     Task<IReadOnlyCollection<PlotElement>> GetDirectPlotsForCharacter(CharacterIdentification characterId);
     /// <summary>
     /// Все неудалённые папки сюжета проекта со вводными — для плоского списка сюжетов.
@@ -101,6 +116,9 @@ public class PlotTextDto : IOrderableEntity
 
     /// <summary>Адресатам опубликована хотя бы какая-то версия.</summary>
     public required bool HasPublished { get; set; }
+
+    /// <summary>Номер версии, опубликованной адресатам; <c>null</c>, если не опубликована ни одна.</summary>
+    public required int? PublishedVersion { get; set; }
 
     public required bool Completed { get; set; }
 

@@ -1,6 +1,7 @@
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Plots;
 
 namespace JoinRpg.DataModel.Mocks.Fakes;
@@ -16,6 +17,12 @@ namespace JoinRpg.DataModel.Mocks.Fakes;
 /// </remarks>
 public sealed class FakePlotRepository : IPlotRepository
 {
+    /// <summary>Сюжеты для списков, в порядке мастеров.</summary>
+    public List<PlotFolderListItemDto> Folders { get; } = [];
+
+    /// <summary>Сюжеты со вводными.</summary>
+    public List<PlotFolderDetailsDto> FolderDetails { get; } = [];
+
     /// <summary>Вводные с версиями текста — по одной записи на версию.</summary>
     public List<PlotElementDetailsDto> Elements { get; } = [];
 
@@ -31,6 +38,27 @@ public sealed class FakePlotRepository : IPlotRepository
     public Task<PlotElementDetailsDto?> GetPlotElementDetails(PlotElementIdentification elementId, int? version = null)
         => Task.FromResult(Elements.SingleOrDefault(element =>
             element.Id == elementId && element.CurrentVersion.Version == (version ?? element.LastVersionNumber)));
+
+    public Task<IReadOnlyList<PlotElementDetailsDto>> GetPlotElementDetails(IReadOnlyCollection<PlotElementIdentification> elementIds)
+        => Task.FromResult<IReadOnlyList<PlotElementDetailsDto>>([.. elementIds.EnsureSameProject().Distinct().SelectMany(id => Elements
+            .Where(element => element.Id == id && element.CurrentVersion.Version == element.LastVersionNumber))]);
+
+    public Task<IReadOnlyList<PlotElementDetailsDto>> GetPlotElementDetails(IReadOnlyCollection<PlotVersionIdentification> versionIds)
+        => Task.FromResult<IReadOnlyList<PlotElementDetailsDto>>([.. versionIds.EnsureSameProject().Distinct().SelectMany(id => Elements
+            .Where(element => element.Id == id.PlotElementId && element.CurrentVersion.Version == id.Version))]);
+
+    public Task<IReadOnlyList<PlotFolderDetailsDto>> GetPlotFolderDetails(IReadOnlyCollection<PlotFolderIdentification> plotFolderIds)
+        => Task.FromResult<IReadOnlyList<PlotFolderDetailsDto>>(
+            [.. plotFolderIds.EnsureSameProject().Distinct().SelectMany(id => FolderDetails.Where(folder => folder.Id == id))]);
+
+    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId)
+        => Task.FromResult<IReadOnlyList<PlotFolderListItemDto>>([.. Folders.Where(folder => folder.Id.ProjectId == projectId)]);
+
+    /// <remarks>Как и настоящий, отдаёт и удалённые сюжеты.</remarks>
+    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, TargetsInfo targets)
+        => Task.FromResult<IReadOnlyList<PlotFolderListItemDto>>([.. Folders.Where(folder =>
+            folder.Id.ProjectId == projectId
+            && Texts.Any(text => text.Id.PlotElementId.PlotFolderId == folder.Id && IsTargeted(text.Target, targets)))]);
 
     public Task<IReadOnlyCollection<PlotTextDto>> GetPlotsBySpecification(PlotSpecification plotSpecification)
     {
@@ -56,12 +84,9 @@ public sealed class FakePlotRepository : IPlotRepository
 
     public void Dispose() { }
 
-    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId) => throw new NotSupportedException();
     public Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId) => throw new NotSupportedException();
     public Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId) => throw new NotSupportedException();
-    public Task<IReadOnlyList<PlotFolderDetailsDto>> GetPlotFolderDetails(IReadOnlyCollection<PlotFolderIdentification> plotFolderIds) => throw new NotSupportedException();
     public Task<IReadOnlyCollection<PlotElement>> GetDirectPlotsForCharacter(CharacterIdentification characterId) => throw new NotSupportedException();
     public Task<IReadOnlyList<PlotFolderDetailsDto>> GetActivePlotFolders(ProjectIdentification projectId) => throw new NotSupportedException();
-    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, TargetsInfo targets) => throw new NotSupportedException();
     public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName) => throw new NotSupportedException();
 }

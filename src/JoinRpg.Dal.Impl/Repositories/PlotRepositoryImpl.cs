@@ -40,6 +40,55 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
         => (await FolderRows(pf => pf.PlotFolderId == plotFolderId.PlotFolderId && pf.ProjectId == plotFolderId.ProjectId.Value)
             .SingleOrDefaultAsync())?.ToDto();
 
+    public async Task<IReadOnlyList<PlotElementDetailsDto>> GetPlotElementDetails(IReadOnlyCollection<PlotElementIdentification> elementIds)
+    {
+        if (elementIds.Count == 0)
+        {
+            return [];
+        }
+
+        var (projectId, ids) = elementIds.ToIntListSameProject();
+
+        var elements = (await Ctx.Set<PlotElement>()
+                .Where(e => ids.Contains(e.PlotElementId) && e.ProjectId == projectId.Value)
+                .ToRows()
+                .ToListAsync())
+            .Select(row => row.ToDto())
+            .ToDictionary(element => element.Id);
+
+        // Заодно отсекает вводную, которую запросили с чужим сюжетом.
+        return [.. elementIds.Distinct().Where(elements.ContainsKey).Select(id => elements[id])];
+    }
+
+    public async Task<IReadOnlyList<PlotElementDetailsDto>> GetPlotElementDetails(IReadOnlyCollection<PlotVersionIdentification> versionIds)
+    {
+        if (versionIds.Count == 0)
+        {
+            return [];
+        }
+
+        var projectId = versionIds.EnsureSameProject().First().ProjectId.Value;
+        var predicate = PredicateBuilder.New<PlotElementTexts>(false);
+        foreach (var versionId in versionIds)
+        {
+            var (elementId, version) = (versionId.PlotElementId.PlotElementId, versionId.Version);
+            predicate = predicate.Or(text => text.PlotElementId == elementId && text.Version == version);
+        }
+        Expression<Func<PlotElementTexts, bool>> filter = predicate;
+
+        var elements = (await Ctx.Set<PlotElementTexts>()
+                .AsExpandable()
+                .Where(text => text.PlotElement.ProjectId == projectId)
+                .Where(filter)
+                .ToRows()
+                .ToListAsync())
+            .Select(row => row.ToDto())
+            .ToDictionary(element => new PlotVersionIdentification(element.Id, element.CurrentVersion.Version));
+
+        // Заодно отсекает вводную, которую запросили с чужим сюжетом.
+        return [.. versionIds.Distinct().Where(elements.ContainsKey).Select(id => elements[id])];
+    }
+
     public async Task<IReadOnlyList<PlotFolderDetailsDto>> GetPlotFolderDetails(IReadOnlyCollection<PlotFolderIdentification> plotFolderIds)
     {
         if (plotFolderIds.Count == 0)
@@ -191,6 +240,7 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
                         Latest = text.Version == maxVersion,
                         Published = element.Published == text.Version,
                         HasPublished = element.Published != null,
+                        PublishedVersion = element.Published,
                         Completed = element.Published == maxVersion,
                         element.ProjectId,
                         element.PlotFolderId,
@@ -220,6 +270,7 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
             {
                 Completed = r.Completed,
                 HasPublished = r.HasPublished,
+                PublishedVersion = r.PublishedVersion,
                 Id = new PlotVersionIdentification(r.ProjectId, r.PlotFolderId, r.PlotElementId, r.Version),
                 Latest = r.Latest,
                 Published = r.Published,

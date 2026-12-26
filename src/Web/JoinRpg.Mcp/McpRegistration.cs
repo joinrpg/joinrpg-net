@@ -141,6 +141,7 @@ public static class McpRegistration
             .WithTools<CharacterMcpTools>()
             .WithTools<ClaimMcpTools>()
             .WithTools<CommentMcpTools>()
+            .WithTools<PlotMcpTools>(PlotMcpTools.SerializerOptions)
             .WithTools<ProjectMcpTools>();
 
         return services;

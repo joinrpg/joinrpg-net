@@ -20,6 +20,9 @@ namespace JoinRpg.Data.Interfaces.Plots;
 /// <param name="PublishedVersion">Номер версии, опубликованной адресатам вводной, <c>null</c> если не опубликована ни одна.</param>
 /// <param name="Target">Персонажи и группы, которым адресована вводная.</param>
 /// <param name="PlotFolderMasterTitle">Название папки сюжета — страницы показывают его в заголовке.</param>
+/// <param name="PlotFolderIsActive">
+/// Папка не удалена. Из <paramref name="IsActive"/> это не следует: вводную удалённой папки можно восстановить отдельно.
+/// </param>
 /// <param name="CurrentVersion">Отображаемая версия.</param>
 /// <param name="LastVersionNumber">
 /// Номер последней версии вводной. Нужен отдельно от <paramref name="CurrentVersion"/>:
@@ -44,6 +47,7 @@ public record PlotElementDetailsDto(
     int? PublishedVersion,
     TargetsInfo Target,
     string PlotFolderMasterTitle,
+    bool PlotFolderIsActive,
     PlotElementVersionDto CurrentVersion,
     int LastVersionNumber,
     string LastVersionTodoField,

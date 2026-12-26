@@ -70,6 +70,7 @@ public static class Registration
         .AddScoped<IKogdaIgraSyncClient, AdminTools.KogdaIgraSyncManager>()
         .AddScoped<IKogdaIgraBindClient, AdminTools.KogdaIgraSyncManager>()
         .AddScoped<Plots.CharacterPlotViewService>()
+        .AddScoped<Plots.IPlotApiViewService, Plots.PlotApiViewService>()
         .AddScoped<Print.PrintViewService>()
         .AddScoped<Print.BadgePrintService>()
         .AddScoped<IAccommodationInviteClient, Accommodation.AccommodationInviteViewService>()

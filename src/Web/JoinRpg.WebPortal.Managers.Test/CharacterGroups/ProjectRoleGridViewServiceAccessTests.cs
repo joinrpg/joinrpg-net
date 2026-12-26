@@ -206,6 +206,7 @@ public class ProjectRoleGridViewServiceAccessTests
             PublishedVersion: published ? 0 : null,
             target,
             "Сюжет",
+            PlotFolderIsActive: true,
             new PlotElementVersionDto(0, null, "", DateTime.UtcNow, null),
             LastVersionNumber: 0,
             LastVersionTodoField: "",

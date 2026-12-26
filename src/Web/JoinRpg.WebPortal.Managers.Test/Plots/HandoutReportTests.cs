@@ -53,6 +53,7 @@ public class HandoutReportTests
             Latest = true,
             Published = true,
             HasPublished = true,
+            PublishedVersion = 1,
             Completed = true,
             IsActive = true,
             ElementType = PlotElementType.Handout,

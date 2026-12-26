@@ -22,6 +22,7 @@ internal sealed class PlotElementRow : IOrderableEntity
     public int PlotFolderId { get; set; }
     public int PlotElementId { get; set; }
     public string PlotFolderMasterTitle { get; set; } = "";
+    public bool PlotFolderIsActive { get; set; }
 
     public PlotElementType ElementType { get; set; }
     public bool IsMasterOnly { get; set; }
@@ -72,6 +73,7 @@ internal sealed class PlotElementRow : IOrderableEntity
                 [.. Characters.Select(c => new CharacterTarget(new CharacterIdentification(projectId, c.Id), c.Name))],
                 [.. Groups.Select(g => new GroupTarget(new CharacterGroupIdentification(projectId, g.Id), g.Name))]),
             PlotFolderMasterTitle,
+            PlotFolderIsActive,
             new PlotElementVersionDto(
                 CurrentVersionNumber,
                 CurrentContent is null ? null : new MarkdownString(CurrentContent),

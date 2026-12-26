@@ -1,0 +1,163 @@
+using JoinRpg.XGameApi.Contract;
+
+namespace JoinRpg.Mcp;
+
+/// <summary>
+/// Сюжет в ответе <c>get_plots</c>.
+/// </summary>
+/// <remarks>
+/// Отдельный тип, а не <see cref="PlotInfo"/>: ответ ограничен по объёму (ADR035 §4), и часть вводных
+/// приходит без текста или одним id.
+/// </remarks>
+public sealed class McpPlotInfo
+{
+    public required int PlotFolderId { get; init; }
+
+    public required string Title { get; init; }
+
+    public required string? Summary { get; init; }
+
+    public required string? Todo { get; init; }
+
+    public required string[] Tags { get; init; }
+
+    public required PlotStatusEnum Status { get; init; }
+
+    public required PlotMentions? Mentions { get; init; }
+
+    public required McpPlotElementInfo[] Elements { get; init; }
+
+    /// <summary>Вводные, которые не поместились в ответ: их запрашивают через <c>get_plot_elements</c>.</summary>
+    public required int[]? MoreElementIds { get; init; }
+
+    /// <summary>
+    /// Шапки сюжетов отдаются всегда и целиком, остаток бюджета достаётся вводным по порядку.
+    /// </summary>
+    internal static McpPlotInfo[] FromAll(IReadOnlyCollection<PlotInfo> plots)
+    {
+        var budget = new McpTextBudget();
+        foreach (var plot in plots)
+        {
+            budget.Spend(plot.Summary, plot.Todo);
+        }
+
+        var elementsLeft = PlotMcpTools.MaxElementsInPlots;
+        List<McpPlotInfo> result = [];
+
+        foreach (var plot in plots)
+        {
+            var shown = plot.Elements.Take(elementsLeft).ToArray();
+            elementsLeft -= shown.Length;
+            int[] more = [.. plot.Elements.Skip(shown.Length).Select(element => element.PlotElementId)];
+
+            result.Add(new McpPlotInfo
+            {
+                PlotFolderId = plot.PlotFolderId,
+                Title = plot.Title,
+                Summary = plot.Summary,
+                Todo = plot.Todo,
+                Tags = plot.Tags,
+                Status = plot.Status,
+                Mentions = plot.Mentions,
+                Elements = [.. shown.Select(element => McpPlotElementInfo.InsidePlot(element, budget))],
+                MoreElementIds = more.Length == 0 ? null : more,
+            });
+        }
+
+        return [.. result];
+    }
+}
+
+/// <summary>
+/// Вводная в ответах <c>get_plots</c> и <c>get_plot_elements</c>.
+/// </summary>
+public sealed class McpPlotElementInfo
+{
+    public required int PlotElementId { get; init; }
+
+    /// <summary>Не заполнено в <c>get_plots</c>: там вводная уже лежит внутри сюжета.</summary>
+    public required int? PlotFolderId { get; init; }
+
+    /// <inheritdoc cref="PlotFolderId"/>
+    public required string? PlotTitle { get; init; }
+
+    public required PlotElementTypeEnum ElementType { get; init; }
+
+    public required CharacterReference[] TargetCharacters { get; init; }
+
+    public required GroupHeader[] TargetGroups { get; init; }
+
+    public required bool IsMasterOnly { get; init; }
+
+    public required bool IsCompleted { get; init; }
+
+    public required int LastVersion { get; init; }
+
+    public required int? PublishedVersion { get; init; }
+
+    public required int Version { get; init; }
+
+    public required string? Text { get; init; }
+
+    /// <summary><c>true</c>, если текст есть, но не поместился в ответ.</summary>
+    public required bool? TextOmitted { get; init; }
+
+    /// <summary>Длина непоместившегося текста.</summary>
+    public required int? TextLength { get; init; }
+
+    public required string? Todo { get; init; }
+
+    public required DateTime ModifiedAt { get; init; }
+
+    public required PlotVersionAuthor? ModifiedBy { get; init; }
+
+    public required PlotMentions? Mentions { get; init; }
+
+    public required int? RoleGridId { get; init; }
+
+    public required string? RoleGridName { get; init; }
+
+    /// <summary>
+    /// Первая вводная отдаётся целиком, даже если она длиннее бюджета: иначе длинный текст нельзя
+    /// было бы прочитать совсем.
+    /// </summary>
+    internal static McpPlotElementInfo[] FromAll(IReadOnlyCollection<PlotElementInfo> elements)
+    {
+        var budget = new McpTextBudget();
+        return [.. elements.Select((element, index) => From(element, budget, force: index == 0, insidePlot: false))];
+    }
+
+    internal static McpPlotElementInfo InsidePlot(PlotElementInfo element, McpTextBudget budget)
+        => From(element, budget, force: false, insidePlot: true);
+
+    private static McpPlotElementInfo From(PlotElementInfo element, McpTextBudget budget, bool force, bool insidePlot)
+    {
+        budget.Spend(element.Todo);
+
+        var omitted = element.Text is not null && !budget.TrySpend(element.Text, force);
+
+        return new McpPlotElementInfo
+        {
+            PlotElementId = element.PlotElementId,
+            PlotFolderId = insidePlot ? null : element.PlotFolderId,
+            PlotTitle = insidePlot ? null : element.PlotTitle,
+            ElementType = element.ElementType,
+            TargetCharacters = element.TargetCharacters,
+            TargetGroups = element.TargetGroups,
+            IsMasterOnly = element.IsMasterOnly,
+            IsCompleted = element.IsCompleted,
+            LastVersion = element.LastVersion,
+            PublishedVersion = element.PublishedVersion,
+            Version = element.Version,
+            Text = omitted ? null : element.Text,
+            TextOmitted = omitted ? true : null,
+            TextLength = omitted ? element.Text!.Length : null,
+            Todo = element.Todo,
+            ModifiedAt = element.ModifiedAt,
+            ModifiedBy = element.ModifiedBy,
+            Mentions = element.Mentions,
+            RoleGridId = element.RoleGridId,
+            RoleGridName = element.RoleGridName,
+        };
+    }
+}

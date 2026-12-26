@@ -23,14 +23,8 @@ namespace JoinRpg.IntegrationTest.Scenarios;
 /// параметр, разрешимый там, но не в пустом контейнере, снова прошёл бы незамеченным. Поэтому
 /// схема берётся из того же <see cref="McpServerOptions"/>, который отдаёт живой хост.
 /// </remarks>
-public class McpToolSchemaTests : IAsyncLifetime
+public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFixture<McpEnabledApplicationFactory>
 {
-    private readonly McpEnabledApplicationFactory factory = new();
-
-    public Task InitializeAsync() => ((IAsyncLifetime)factory).InitializeAsync();
-
-    public Task DisposeAsync() => ((IAsyncLifetime)factory).DisposeAsync();
-
     [Theory]
     [InlineData("list_characters", "projectId", "integer")]
     [InlineData("list_characters", "groupId", "integer")]
@@ -49,6 +43,12 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData("add_comment", "text", "string")]
     // Без обязательности забытая видимость молча стала бы false или true.
     [InlineData("add_comment", "isVisibleToPlayer", "boolean")]
+    [InlineData("search_plots", "projectId", "integer")]
+    [InlineData("get_plots_for_target", "projectId", "integer")]
+    [InlineData("get_plots", "projectId", "integer")]
+    [InlineData("get_plots", "plotFolderIds", "array")]
+    [InlineData("get_plot_elements", "projectId", "integer")]
+    [InlineData("get_plot_elements", "elements", "array")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
         var schema = SchemaOf(toolName);
@@ -65,6 +65,7 @@ public class McpToolSchemaTests : IAsyncLifetime
     [Theory]
     [InlineData("get_characters", "characterIds")]
     [InlineData("get_claims", "claimIds")]
+    [InlineData("get_plots", "plotFolderIds")]
     public void Ids_AreArrayOfIntegers(string toolName, string parameter)
     {
         // Массив id — единственный способ забрать несколько объектов одним вызовом, поэтому
@@ -83,6 +84,12 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData("get_comments", "limit")]
     [InlineData("get_comments", "beforeCommentId")]
     [InlineData("add_comment", "parentCommentId")]
+    [InlineData("search_plots", "query")]
+    [InlineData("search_plots", "status")]
+    [InlineData("search_plots", "afterPlotFolderId")]
+    [InlineData("get_plots_for_target", "characterId")]
+    [InlineData("get_plots_for_target", "characterGroupId")]
+    [InlineData("get_plots_for_target", "afterPlotFolderId")]
     public void OptionalParameters_ArePublishedAndNotRequired(string toolName, string parameter)
     {
         var schema = SchemaOf(toolName);
@@ -104,6 +111,17 @@ public class McpToolSchemaTests : IAsyncLifetime
             .ShouldBe(["Any", "Active", "Discussion", "Approved", "OnHold", "Declined"]);
     }
 
+    /// <summary>Номер версии у каждой вводной свой, поэтому элементы списка — объекты.</summary>
+    [Fact]
+    public void GetPlotElements_ItemsAreObjectsWithOptionalVersion()
+    {
+        var items = SchemaOf("get_plot_elements").GetProperty("properties").GetProperty("elements").GetProperty("items");
+
+        items.GetProperty("properties").TryGetProperty("plotElementId", out _).ShouldBeTrue();
+        items.GetProperty("properties").TryGetProperty("version", out _).ShouldBeTrue();
+        items.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldBe(["plotFolderId", "plotElementId"], ignoreOrder: true);
+    }
+
     /// <summary>
     /// Страж на саму причину, через <b>живой</b> контейнер Portal: если контейнер способен выдать
     /// тип параметра, SDK молча уберёт этот параметр из схемы, и клиент не сможет его передать.
@@ -118,6 +136,7 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData(typeof(CharacterMcpTools))]
     [InlineData(typeof(ClaimMcpTools))]
     [InlineData(typeof(CommentMcpTools))]
+    [InlineData(typeof(PlotMcpTools))]
     [InlineData(typeof(ProjectMcpTools))]
     public void ToolParameterTypes_AreNotResolvableByLiveContainer(Type toolType)
     {
