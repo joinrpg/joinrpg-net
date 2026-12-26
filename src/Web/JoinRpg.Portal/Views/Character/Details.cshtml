@@ -33,20 +33,19 @@
                 }
             </dl>
         </div>
-    </div>
 
-  @if (Model.Fields.AnythingAccessible)
-  {
-    <div class="form-horizontal">
-      @await Html.PartialAsync("_EditFieldsPartial", Model.Fields)
-    </div>
+        @if (Model.Fields.AnythingAccessible)
+        {
+            <div class="form-horizontal">
+                @await Html.PartialAsync("_EditFieldsPartial", Model.Fields)
 
-    if (Model.Fields.ShowFieldsSubtotal)
-    {
-        @await Html.PartialAsync("_CharacterFieldsSubtotal", Model.Fields);
-    }
-  }
- 
+                @if (Model.Fields.ShowFieldsSubtotal)
+                {
+                    @await Html.PartialAsync("_CharacterFieldsSubtotal", Model.Fields)
+                }
+            </div>
+        }
+    </div>
 </div>
 
 <component type="typeof(PlotElementsView)"

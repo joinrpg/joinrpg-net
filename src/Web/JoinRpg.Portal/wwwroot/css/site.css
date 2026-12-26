@@ -215,6 +215,15 @@ input[type=number] {
   background-color: var(--join-hidden-object-bg);
 }
 
+/* Строка .form-horizontal .form-group шире содержимого панели на 15px с каждой стороны
+   (отрицательные margin Bootstrap), поэтому фон во всю строку доходит до рамки панели.
+   Заливаем только сам прямоугольник поля; сетку не трогаем, чтобы колонки
+   скрытых и открытых полей не разъехались.
+   Вычитаем 20px, а не 30px: по 5px с каждой стороны — отступ заливки от текста. */
+.form-horizontal .form-group.world-object-hidden {
+  background: linear-gradient(var(--join-hidden-object-bg), var(--join-hidden-object-bg)) center / calc(100% - 20px) 100% no-repeat;
+}
+
 .price-table {
     text-align: right;
 }
