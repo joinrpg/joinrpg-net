@@ -67,9 +67,9 @@ public static class UserProfileMerger
             primary.Gender = secondary.Gender;
             taken.Add("Пол");
         }
-        primary.PhoneNumber = Pick(taken, "Телефон", primary.PhoneNumber, secondary.PhoneNumber)!;
-        primary.Nicknames = Pick(taken, "Ники", primary.Nicknames, secondary.Nicknames)!;
-        primary.GroupNames = Pick(taken, "Команды", primary.GroupNames, secondary.GroupNames)!;
+        primary.PhoneNumber = Pick(taken, "Телефон", primary.PhoneNumber, secondary.PhoneNumber);
+        primary.Nicknames = Pick(taken, "Ники", primary.Nicknames, secondary.Nicknames);
+        primary.GroupNames = Pick(taken, "Команды", primary.GroupNames, secondary.GroupNames);
 
         var takenBeforeContacts = taken.Count;
         if (string.IsNullOrWhiteSpace(primary.Vk) && !string.IsNullOrWhiteSpace(secondary.Vk))

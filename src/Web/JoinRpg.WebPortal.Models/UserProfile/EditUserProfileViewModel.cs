@@ -7,13 +7,13 @@ public class EditUserProfileViewModel
     public int UserId { get; set; }
 
     [Display(Name = "Имя")]
-    public string BornName { get; set; }
+    public string? BornName { get; set; }
 
     [Display(Name = "Отчество", Description = "Если у вас есть отчество, скорее всего оно понадобится при поселении.")]
-    public string FatherName { get; set; }
+    public string? FatherName { get; set; }
 
     [Display(Name = "Фамилия")]
-    public string SurName { get; set; }
+    public string? SurName { get; set; }
 
     [Display(Name = "Как называть",
         Description =
@@ -24,20 +24,20 @@ public class EditUserProfileViewModel
     public Gender Gender { get; set; }
 
     [Display(Name = "Номер телефона"), DataType(DataType.PhoneNumber)]
-    public string PhoneNumber { get; set; }
+    public string? PhoneNumber { get; set; }
 
     [Display(Name = "ЖЖ")]
-    public string Livejournal { get; set; }
+    public string? Livejournal { get; set; }
 
     [Display(Name = "Все ник(и)",
         Description =
             "Все ники, через запятую, под которыми вас могут знать. Это позволит находить вас поиском даже тем, кто использует ваш старый или по другому написанный ник")]
-    public string Nicknames { get; set; }
+    public string? Nicknames { get; set; }
 
     [Display(Name = "МГ/Клубы",
         Description =
             "Все мастерские группы/клубы, через запятую, к которым вы себя относите. ")]
-    public string GroupNames { get; set; }
+    public string? GroupNames { get; set; }
 
     public int? LastClaimId { get; set; }
     public int? LastClaimProjectId { get; set; }
@@ -58,12 +58,12 @@ public class EditUserProfileViewModel
     [ReadOnly(true)]
     public string? AgeMarker { get; set; }
 
-    public IList<UserLoginInfoViewModel> SocialLoginStatus { get; set; }
+    public IList<UserLoginInfoViewModel>? SocialLoginStatus { get; set; }
 
-    public string Email { get; set; }
+    public string? Email { get; set; }
     public bool HasPassword { get; set; }
 
-    public UserAvatarListViewModel Avatars { get; set; }
+    public UserAvatarListViewModel? Avatars { get; set; }
     public ManageMessageId? Message { get; set; }
     public string? ConflictingAccountUrl { get; set; }
 

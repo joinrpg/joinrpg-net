@@ -22,10 +22,10 @@ public class UserServiceImpl(
     public async Task UpdateProfile(int userId,
         UserFullName userFullName,
         Gender gender,
-        string phoneNumber,
-        string nicknames,
-        string groupNames,
-        string livejournal,
+        string? phoneNumber,
+        string? nicknames,
+        string? groupNames,
+        string? livejournal,
         ContactsAccessType socialAccessType,
         string passportData, string registrationAddress, DateOnly? birthDate)
     {
