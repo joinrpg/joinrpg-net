@@ -3,10 +3,6 @@
    слой пакета (страница «/no-bootstrap», css/join-base.css), а правила вне слоёв перебили бы базу.
    Размеры — в px, не в rem: Bootstrap 3 меняет корневой шрифт на 10px, без него он 16px. */
 
-.validation-message {
-    color: red;
-}
-
 #blazor-error-ui {
     background: lightyellow;
     bottom: 0;

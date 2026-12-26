@@ -35,10 +35,12 @@
   max-width: 300px;
   padding: 3px 8px;
   /*
-    Шрифт и сброс текстовых свойств — из .tooltip Bootstrap 3.4.0: подсказка не наследует
-    оформление текста цели (жирный заголовок, курсив, uppercase).
+    Сброс текстовых свойств — из .tooltip Bootstrap 3.4.0: подсказка не наследует оформление
+    текста цели (жирный заголовок, курсив, uppercase, моноширинный code). Шрифт — страницы, а не
+    стек Bootstrap: --join-font-family из css/join-base.css, а без базового слоя (сайт на
+    Bootstrap) — тот же стек с Roboto.
   */
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--join-font-family, 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif);
   font-size: 12px;
   font-style: normal;
   font-weight: 400;

@@ -18,29 +18,13 @@
     background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
 }
 
-.top-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    height: 56px;
-    padding: 0 24px;
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-}
-
-    .top-row a {
-        margin-left: 24px;
-        white-space: nowrap;
-    }
-
 .content {
     padding: 18px 24px 0;
 }
 
-@media (max-width: 640.98px) {
-    .top-row {
-        display: none;
-    }
+/* Имя компонента в заголовке демо — одно длинное слово: на узком экране переносится, а не растягивает страницу. */
+.content ::deep h3 {
+    overflow-wrap: break-word;
 }
 
 @media (min-width: 641px) {
@@ -55,13 +39,7 @@
         top: 0;
     }
 
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row, .content {
+    .content {
         padding-left: 32px;
         padding-right: 24px;
     }

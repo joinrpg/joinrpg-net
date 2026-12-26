@@ -53,28 +53,31 @@
 <p>
     Таблица шириной 600px, группе места в ячейке хватает. Группа не должна вылезать из ячейки:
     у прокручиваемой обёртки <code>JoinTable</code> не должно появляться горизонтальной прокрутки.
+    На экране уже 600px прокручивается внешняя рамка демо, а не страница.
 </p>
-<div style="box-sizing: border-box; width: 600px; border: 1px solid silver">
-    <JoinTable style="margin-bottom: 0">
-        <TableHeader>
-            <th>Название</th>
-            <th>Действия</th>
-        </TableHeader>
-        <TableBody>
-            <tr>
-                <td>Сюжет</td>
-                <td>
-                    <JoinButtonGroup Size="SizeStyleEnum.Small">
-                        <JoinButton Href="#" Preset="ButtonPreset.Add" Label="Добавить вводную" />
-                        <JoinButton Href="#" Preset="ButtonPreset.Delete" Label="Удалить" />
-                        <JoinButton Preset="ButtonPreset.Restore" OnClick="DoNothing" />
-                        <JoinButton Preset="ButtonPreset.Up" Title="Переместить выше" OnClick="DoNothing" />
-                        <JoinButton Preset="ButtonPreset.Down" Title="Переместить ниже" OnClick="DoNothing" />
-                    </JoinButtonGroup>
-                </td>
-            </tr>
-        </TableBody>
-    </JoinTable>
+<div style="overflow-x: auto">
+    <div style="box-sizing: border-box; width: 600px; border: 1px solid silver">
+        <JoinTable style="margin-bottom: 0">
+            <TableHeader>
+                <th>Название</th>
+                <th>Действия</th>
+            </TableHeader>
+            <TableBody>
+                <tr>
+                    <td>Сюжет</td>
+                    <td>
+                        <JoinButtonGroup Size="SizeStyleEnum.Small">
+                            <JoinButton Href="#" Preset="ButtonPreset.Add" Label="Добавить вводную" />
+                            <JoinButton Href="#" Preset="ButtonPreset.Delete" Label="Удалить" />
+                            <JoinButton Preset="ButtonPreset.Restore" OnClick="DoNothing" />
+                            <JoinButton Preset="ButtonPreset.Up" Title="Переместить выше" OnClick="DoNothing" />
+                            <JoinButton Preset="ButtonPreset.Down" Title="Переместить ниже" OnClick="DoNothing" />
+                        </JoinButtonGroup>
+                    </td>
+                </tr>
+            </TableBody>
+        </JoinTable>
+    </div>
 </div>
 
 @code {
