@@ -1,4 +1,3 @@
-using System.Data.Entity.SqlServer;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Interfaces;
 using LinqKit;
@@ -56,8 +55,9 @@ internal static class ClaimPredicates
         return claim => claim.ProjectId == id;
     }
 
-    public static Expression<Func<Claim, bool>> GetInGroupPredicate(IReadOnlyCollection<int> characterGroupsIds) =>
-        claim => characterGroupsIds.Any(id => SqlFunctions.CharIndex(id.ToString(), claim.Character.ParentGroupsImpl.ListIds) > 0);
+    // Id групп лежат строкой через запятую: ищем вместе с разделителями, иначе группа 12 найдётся в 123.
+    private static Expression<Func<Claim, bool>> GetInGroupPredicate(IReadOnlyCollection<int> characterGroupsIds) =>
+        claim => characterGroupsIds.Any(id => ("," + claim.Character.ParentGroupsImpl.ListIds + ",").Contains("," + id.ToString() + ","));
 
     public static Expression<Func<Claim, bool>> GetInGroupPredicate(IReadOnlyCollection<CharacterGroupIdentification> characterGroupsIds)
     {
