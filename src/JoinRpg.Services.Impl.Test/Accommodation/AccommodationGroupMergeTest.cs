@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters.Claims.Accommodation;
 using JoinRpg.DomainTypes.ProjectMetadata;
@@ -15,12 +16,12 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
     {
         var host = CreateClaimWithAccommodation("Хозяин");
         var target = CreateClaimWithAccommodation("Гость");
-        var targetGroup = target.AccommodationRequest!;
+        var targetGroup = mock.GetAccommodationGroup(target);
 
         await CreateMasterService().MergeAccommodationGroups(host.GetId(), AccommodationGroupIdentification.From(target.GetId()));
 
-        MembersOf(host.AccommodationRequest!).ShouldBe([host.ClaimId, target.ClaimId], ignoreOrder: true);
-        target.AccommodationRequest.ShouldBe(host.AccommodationRequest);
+        MembersOf(mock.GetAccommodationGroup(host)).ShouldBe([host.ClaimId, target.ClaimId], ignoreOrder: true);
+        target.AccommodationRequest_Id.ShouldBe(host.AccommodationRequest_Id);
         mock.AccommodationRequests.ShouldNotContain(targetGroup);
         SaveChangesCallCount.ShouldBe(1);
     }
@@ -39,7 +40,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
 
         await CreateMasterService().MergeAccommodationGroups(host.GetId(), AccommodationGroupIdentification.From(target.GetId()));
 
-        target.AccommodationRequest.ShouldBe(host.AccommodationRequest);
+        target.AccommodationRequest_Id.ShouldBe(host.AccommodationRequest_Id);
         SaveChangesCallCount.ShouldBe(1);
     }
 
@@ -53,7 +54,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
 
         await CreateMasterService().MergeAccommodationGroups(host.GetId(), AccommodationGroupIdentification.From(RequestId(targetGroup)));
 
-        MembersOf(host.AccommodationRequest!)
+        MembersOf(mock.GetAccommodationGroup(host))
             .ShouldBe([host.ClaimId, first.ClaimId, second.ClaimId], ignoreOrder: true);
         mock.AccommodationRequests.ShouldNotContain(targetGroup);
     }
@@ -72,7 +73,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
 
         await CreateMasterService().MergeAccommodationGroups(host.GetId(), AccommodationGroupIdentification.From(target.GetId()));
 
-        MembersOf(host.AccommodationRequest!)
+        MembersOf(mock.GetAccommodationGroup(host))
             .ShouldBe([host.ClaimId, target.ClaimId, neighbour.ClaimId], ignoreOrder: true);
     }
 
@@ -84,7 +85,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
 
         await CreateMasterService().MergeAccommodationGroups(host.GetId(), AccommodationGroupIdentification.From(target.GetId()));
 
-        MembersOf(host.AccommodationRequest!).ShouldBe([host.ClaimId, target.ClaimId], ignoreOrder: true);
+        MembersOf(mock.GetAccommodationGroup(host)).ShouldBe([host.ClaimId, target.ClaimId], ignoreOrder: true);
     }
 
     /// <summary>Объединение не создаёт приглашений — в этом и смысл.</summary>
@@ -150,7 +151,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
             () => CreateService(mock.Player.UserId).MergeAccommodationGroups(
                 host.GetId(), AccommodationGroupIdentification.From(target.GetId())));
 
-        MembersOf(target.AccommodationRequest!).ShouldHaveSingleItem().ShouldBe(target.ClaimId);
+        MembersOf(mock.GetAccommodationGroup(target)).ShouldHaveSingleItem().ShouldBe(target.ClaimId);
         SaveChangesCallCount.ShouldBe(0);
     }
 
@@ -284,7 +285,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
     {
         var host = CreateClaimWithAccommodation("Хозяин");
         var target = CreateClaimWithAccommodation("Гость");
-        _ = mock.CreateRoom(target.AccommodationRequest!, "Домик №1");
+        _ = mock.CreateRoom(mock.GetAccommodationGroup(target), "Домик №1");
 
         var exception = await Should.ThrowAsync<AccommodationInviteNotAllowedException>(
             () => CreateMasterService().MergeAccommodationGroups(
@@ -292,7 +293,7 @@ public class AccommodationGroupMergeTest : AccommodationInviteTestBase
 
         exception.Message.ShouldContain("расселён");
         NoInviteWording(exception);
-        MembersOf(target.AccommodationRequest!).ShouldHaveSingleItem().ShouldBe(target.ClaimId);
+        MembersOf(mock.GetAccommodationGroup(target)).ShouldHaveSingleItem().ShouldBe(target.ClaimId);
         SaveChangesCallCount.ShouldBe(0);
     }
 

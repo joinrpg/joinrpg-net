@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes.Characters.Claims.Accommodation;
 using JoinRpg.Services.Impl.Accommodation;
 using JoinRpg.Services.Impl.Test.Claims;
@@ -70,7 +71,7 @@ public abstract class AccommodationInviteTestBase : ClaimServiceTestBase
         => mock.CreateApprovedClaim(mock.CreateCharacter(characterName), mock.Player);
 
     private protected AccommodationRequestIdentification RequestId(Claim claim)
-        => new(mock.ProjectInfo.ProjectId, claim.AccommodationRequest!.Id);
+        => new(mock.ProjectInfo.ProjectId, mock.GetAccommodationGroup(claim).Id);
 
     private protected AccommodationRequestIdentification RequestId(AccommodationRequest request)
         => new(mock.ProjectInfo.ProjectId, request.Id);
