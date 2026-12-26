@@ -1,0 +1,4 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinInputNumber<TValue>.HasParsingError.get -> bool
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Field.get -> Microsoft.AspNetCore.Components.Forms.FieldIdentifier?
+JoinRpg.Common.WebComponents.JoinTypedSelector<TKey, TItem>.Field.set -> void

@@ -183,6 +183,45 @@ public class JoinInputNumberTest
         editContext.GetValidationMessages().ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Дробь в целом nullable-поле: значение пустое, но форма получает ошибку, а набранное остаётся в поле —
+    /// иначе «2.5» молча сохранилось бы как «не указано». Число, пришедшее снаружи, ошибку снимает.
+    /// </summary>
+    [Fact]
+    public void Change_Garbage_AddsValidationMessage_ForNullableIntInForm_UntilValueSetOutside()
+    {
+        using var ctx = new BunitContext();
+        var model = new NullableFormModel { Number = 7 };
+        var editContext = new EditContext(model);
+        void Parameters(ComponentParameterCollectionBuilder<JoinInputNumber<int?>> p) => p
+            .Add(x => x.Value, model.Number)
+            .Add(x => x.ValueChanged, v => model.Number = v)
+            .Add(x => x.ValueExpression, () => model.Number);
+        var cut = ctx.Render<JoinInputNumber<int?>>(p =>
+        {
+            _ = p.AddCascadingValue(editContext);
+            Parameters(p);
+        });
+
+        cut.Find("input").Change("2.5");
+        cut.Render(Parameters);
+
+        model.Number.ShouldBeNull();
+        editContext.GetValidationMessages().ShouldBe(["Укажите число"]);
+        cut.Find("input").GetAttribute("value").ShouldBe("2.5");
+
+        model.Number = 3;
+        cut.Render(Parameters);
+
+        editContext.GetValidationMessages().ShouldBeEmpty();
+        cut.Find("input").GetAttribute("value").ShouldBe("3");
+    }
+
+    private sealed class NullableFormModel
+    {
+        public int? Number { get; set; }
+    }
+
     private static RenderFragment FormFragment(FormModel model, Action<int> onValueChanged) => builder =>
     {
         builder.OpenComponent<EditForm>(0);

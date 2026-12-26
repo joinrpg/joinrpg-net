@@ -172,13 +172,96 @@ public class BudgetItemEditDialogTest : BunitContext
     }
 
     [Fact]
-    public void InvalidFormDisablesSubmit()
+    public async Task SubmittingEmptyFormHighlightsRequiredFields()
     {
         var cut = RenderDialog();
-        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
+        var task = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel(), state: null));
+        cut.FindAll(".validation-message").ShouldBeEmpty();
 
-        // Ничего не заполняли: кнопка сабмита выключена
-        FooterButtons(cut)[0].HasAttribute("disabled").ShouldBeTrue();
+        await FooterButtons(cut)[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+        // Количества среди ошибок нет: у новой статьи пустое — это единица
+        cut.FindAll(".validation-message").Select(message => message.TextContent).ShouldBe(
+            ["Укажите название", "Укажите категорию", "Выберите мастера", "Укажите плановую цену"]);
+        cut.FindAll("input[type=text][aria-invalid=true]").Count.ShouldBe(2);
+        cut.Find("details.join-typed-selector").ClassList.ShouldContain("join-typed-selector--invalid");
+        cut.FindAll("input[type=number]")[1].GetAttribute("aria-invalid").ShouldBe("true");
+        task.IsCompleted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task FirstActualPriceOfExistingItemTakesPlannedQuantity_ErasedQuantityIsError()
+    {
+        var cut = RenderDialog();
+        var model = new BudgetItemEditViewModel
+        {
+            BudgetItemId = new BudgetItemIdentification(ProjectId, 42),
+            Name = "Аренда зала",
+            CategoryPath = "Аренда базы",
+            MasterId = new UserIdentification(1),
+            PlannedQuantity = 5,
+            PlannedPrice = 100,
+        };
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, BudgetItemStateView.Approved));
+
+        cut.FindAll("input[type=number]")[3].Change("480");
+        cut.FindAll("input[type=number]")[2].GetAttribute("value").ShouldBe("5");
+
+        cut.FindAll("input[type=number]")[2].Change("");
+        cut.FindAll("input[type=number]")[3].Change("490");
+        await FooterButtons(cut)[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+        model.ActualQuantity.ShouldBeNull();
+        cut.FindAll(".validation-message").Select(message => message.TextContent).ShouldBe(["Укажите фактическое количество"]);
+
+        // Стёрли и цену — факта нет, ошибка у количества уходит вместе с ней
+        cut.FindAll("input[type=number]")[3].Change("");
+        cut.FindAll(".validation-message").ShouldBeEmpty();
+    }
+
+    /// <summary>Подстановка заполняет только пустое количество: ошибочный ввод остаётся ошибкой.</summary>
+    [Theory]
+    [InlineData(2, 3, "480")] // ошибка в количестве факта, затем цена факта
+    [InlineData(0, 2, "3")] // ошибка в плановом количестве, затем количество факта
+    public void FillingDoesNotReplaceInvalidQuantity(int invalidInput, int nextInput, string nextValue)
+    {
+        var cut = RenderDialog();
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(new BudgetItemEditViewModel { PlannedQuantity = 5 }, state: null));
+
+        cut.FindAll("input[type=number]")[invalidInput].Change("2.5");
+        cut.FindAll("input[type=number]")[nextInput].Change(nextValue);
+
+        cut.FindAll("input[type=number]")[invalidInput].GetAttribute("value").ShouldBe("2.5");
+        cut.FindAll(".validation-message").Select(message => message.TextContent).ShouldContain("Укажите количество целым числом");
+    }
+
+    [Fact]
+    public void ErasedFactLeavesNoErrorBeforeSubmit()
+    {
+        var cut = RenderDialog();
+        var model = new BudgetItemEditViewModel { Name = "Аренда", CategoryPath = "База", MasterId = new UserIdentification(1), PlannedQuantity = 1, PlannedPrice = 100 };
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, state: null));
+
+        cut.FindAll("input[type=number]")[2].Change("3");
+        cut.FindAll("input[type=number]")[3].Change("100");
+        cut.FindAll("input[type=number]")[3].Change("");
+        cut.FindAll(".validation-message").Select(message => message.TextContent).ShouldBe(["Укажите фактическую цену"]);
+
+        cut.FindAll("input[type=number]")[2].Change("");
+        cut.FindAll(".validation-message").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task FractionalQuantityOfNewItemIsErrorNotOne()
+    {
+        var cut = RenderDialog();
+        var model = new BudgetItemEditViewModel { Name = "Аренда", CategoryPath = "База", MasterId = new UserIdentification(1), PlannedPrice = 100 };
+        _ = cut.InvokeAsync(() => cut.Instance.ShowAsync(model, state: null));
+
+        cut.FindAll("input[type=number]")[0].Change("2.5");
+        await FooterButtons(cut)[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+
+        cut.FindAll(".validation-message").Select(message => message.TextContent).ShouldBe(["Укажите количество целым числом"]);
     }
 
     [Fact]

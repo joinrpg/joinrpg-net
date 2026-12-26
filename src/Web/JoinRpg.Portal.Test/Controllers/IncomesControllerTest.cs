@@ -112,7 +112,12 @@ public class IncomesControllerTest
         var controller = CreateController(service: service);
         var incomeId = new BudgetItemIdentification(ProjectId, 7);
 
-        var result = await controller.Edit(ProjectId, incomeId, Form());
+        (await controller.Edit(ProjectId, incomeId, Form())).ShouldBeOfType<BadRequestObjectResult>();
+        service.Edited.ShouldBeNull();
+
+        var form = Form();
+        form.BudgetItemId = incomeId;
+        var result = await controller.Edit(ProjectId, incomeId, form);
 
         _ = result.ShouldBeOfType<OkResult>();
         var (id, request) = service.Edited.ShouldNotBeNull();

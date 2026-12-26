@@ -11,8 +11,8 @@ namespace JoinRpg.Common.WebComponents;
 internal static class DialogWrapperAttributes
 {
     // Словарь передаётся в компонент JoinDialog, а не в элемент: Razor сопоставил бы ключ с параметром
-    // JoinDialog (без учёта регистра) — и DisableSubmit="false" молча снял бы блокировку отправки у
-    // JoinFormDialog, а FooterContent заменил бы кнопки обёртки. Такие ключи не пропускаем.
+    // JoinDialog (без учёта регистра) — и Buttons или FooterContent молча заменили бы кнопки обёртки
+    // (у JoinFormDialog — вместе с проверкой формы при отправке). Такие ключи не пропускаем.
     private static readonly HashSet<string> JoinDialogParameters =
         new(typeof(JoinDialog)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)

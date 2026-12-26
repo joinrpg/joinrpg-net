@@ -152,6 +152,7 @@ public partial class JoinDialog
     private DialogButton? _cancelButton;
 
     private DialogButton? _closingButton;
+    private bool _focusInvalidPending;
     private TaskCompletionSource<string>? _resultTaskSource;
 
 #pragma warning disable CS0618 // Устаревший синоним параметра учитывается, пока жив
@@ -276,6 +277,24 @@ public partial class JoinDialog
         }
     }
 
+    /// <summary>
+    /// Есть ли в окне поле, ввод которого не понял сам браузер («20 шт» в числовом поле). Значение такого поля
+    /// для кода — пустая строка, и модель считает его незаполненным; об ошибке сообщает браузер.
+    /// </summary>
+    private async Task<bool> ReportBadInputAsync()
+    {
+        try
+        {
+            var module = await GetModuleAsync();
+            return module is not null && await module.InvokeAsync<bool>("reportBadInput", _dialogRef);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error while calling dialog JS function {Identifier}", "reportBadInput");
+            return false;
+        }
+    }
+
     private void CloseButtonClickHandler() => Close();
 
     private EventCallback<ButtonClickEventArgs> ButtonClickCallback(DialogButton db)
@@ -289,8 +308,21 @@ public partial class JoinDialog
         return EventCallback.Factory.Create<ButtonClickEventArgs>(this, () => DialogButtonClickHandler(db));
     }
 
-    private void DialogButtonClickHandler(DialogButton db)
+    private async Task DialogButtonClickHandler(DialogButton db)
     {
+        if (db.CanClose is { } canClose)
+        {
+            if (!canClose())
+            {
+                // Фокус ставим после рендера: aria-invalid у полей появится только в нём
+                _focusInvalidPending = true;
+                return;
+            }
+            if (await ReportBadInputAsync())
+            {
+                return;
+            }
+        }
         _closingButton = db;
         Close();
     }
@@ -480,6 +512,11 @@ public partial class JoinDialog
         if (firstRender)
         {
             _ = await GetModuleAsync();
+        }
+        if (_focusInvalidPending)
+        {
+            _focusInvalidPending = false;
+            await InvokeModuleAsync("focusFirstInvalid");
         }
     }
 

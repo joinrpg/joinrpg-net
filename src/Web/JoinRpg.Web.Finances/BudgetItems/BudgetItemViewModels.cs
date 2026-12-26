@@ -47,10 +47,12 @@ public record BudgetSummaryRowViewModel(
 
 /// <summary>
 /// Модель формы создания/редактирования статьи бюджета (расхода или дохода). Description — сырой markdown-текст.
-/// Подписи, зависящие от вида статьи, ставит диалог. Границы цен — в <see cref="Validate"/>:
-/// RangeAttribute с decimal парсит границы в текущей культуре и падает под не-инвариантной локалью.
+/// Подписи, зависящие от вида статьи, ставит диалог.
+/// Проверки — атрибутами на свойствах, а не через <see cref="IValidatableObject"/>: его вызывают, только когда
+/// прошли все атрибуты, и пользователь увидел бы ошибки в два приёма. Границы цен — не RangeAttribute:
+/// с decimal он парсит границы в текущей культуре и падает под не-инвариантной локалью.
 /// </summary>
-public class BudgetItemEditViewModel : IValidatableObject
+public class BudgetItemEditViewModel
 {
     /// <summary>Редактируемая статья; <c>null</c> — создание новой.</summary>
     public BudgetItemIdentification? BudgetItemId { get; set; }
@@ -69,16 +71,21 @@ public class BudgetItemEditViewModel : IValidatableObject
 
     [Display(Name = "Количество (план)")]
     [Range(1, int.MaxValue, ErrorMessage = "Плановое количество должно быть больше нуля")]
+    [CustomValidation(typeof(BudgetItemEditViewModel), nameof(ValidatePlannedQuantity))]
     public int? PlannedQuantity { get; set; }
 
     [Display(Name = "Цена (план)")]
+    [Required(ErrorMessage = "Укажите плановую цену")]
+    [CustomValidation(typeof(BudgetItemEditViewModel), nameof(ValidatePlannedPrice))]
     public decimal? PlannedPrice { get; set; }
 
     [Display(Name = "Количество (факт)")]
     [Range(1, int.MaxValue, ErrorMessage = "Фактическое количество должно быть больше нуля")]
+    [CustomValidation(typeof(BudgetItemEditViewModel), nameof(ValidateActualQuantity))]
     public int? ActualQuantity { get; set; }
 
     [Display(Name = "Цена (факт)")]
+    [CustomValidation(typeof(BudgetItemEditViewModel), nameof(ValidateActualPrice))]
     public decimal? ActualPrice { get; set; }
 
     [Display(Name = "Дата")]
@@ -87,33 +94,53 @@ public class BudgetItemEditViewModel : IValidatableObject
     [Display(Name = "Описание")]
     public string? Description { get; set; }
 
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    /// <summary>
+    /// Подставить пропущенные количества новой статьи: план — из факта, иначе единица; факт (если указана
+    /// его цена) — из плана. При правке пустое количество — ошибка валидации, подставлять нечего.
+    /// </summary>
+    public void FillMissingQuantities()
     {
-        if (PlannedQuantity is null or < 1)
+        if (BudgetItemId is not null)
         {
-            yield return new ValidationResult("Укажите плановое количество", [nameof(PlannedQuantity)]);
+            return;
         }
-        if (PlannedPrice is null or <= 0)
+        PlannedQuantity ??= ActualQuantity ?? 1;
+        if (ActualPrice is not null)
         {
-            yield return new ValidationResult("Плановая цена должна быть больше нуля", [nameof(PlannedPrice)]);
-        }
-        if (PlannedPrice is { } plannedPrice && !BudgetItemMoney.FitsMoneyColumn(plannedPrice))
-        {
-            yield return new ValidationResult("Плановая цена — не больше двух знаков после запятой", [nameof(PlannedPrice)]);
-        }
-        if (ActualPrice is <= 0)
-        {
-            yield return new ValidationResult("Фактическая цена должна быть больше нуля", [nameof(ActualPrice)]);
-        }
-        if (ActualPrice is { } actualPrice && !BudgetItemMoney.FitsMoneyColumn(actualPrice))
-        {
-            yield return new ValidationResult("Фактическая цена — не больше двух знаков после запятой", [nameof(ActualPrice)]);
+            ActualQuantity ??= PlannedQuantity;
         }
     }
+
+    public static ValidationResult? ValidatePlannedQuantity(int? quantity, ValidationContext context)
+        => quantity is null && ((BudgetItemEditViewModel)context.ObjectInstance).BudgetItemId is not null
+            ? new ValidationResult("Укажите плановое количество", [nameof(PlannedQuantity)])
+            : ValidationResult.Success;
+
+    public static ValidationResult? ValidatePlannedPrice(decimal? price, ValidationContext context)
+        => BudgetItemMoney.ValidatePrice(price, "Плановая цена", nameof(PlannedPrice));
+
+    public static ValidationResult? ValidateActualQuantity(int? quantity, ValidationContext context)
+        => quantity is null && (BudgetItemEditViewModel)context.ObjectInstance is { BudgetItemId: not null, ActualPrice: not null }
+            ? new ValidationResult("Укажите фактическое количество", [nameof(ActualQuantity)])
+            : ValidationResult.Success;
+
+    public static ValidationResult? ValidateActualPrice(decimal? price, ValidationContext context)
+        => price is null && ((BudgetItemEditViewModel)context.ObjectInstance).ActualQuantity is not null
+            ? new ValidationResult("Укажите фактическую цену", [nameof(ActualPrice)])
+            : BudgetItemMoney.ValidatePrice(price, "Фактическая цена", nameof(ActualPrice));
 }
 
 internal static class BudgetItemMoney
 {
+    /// <summary>Границы введённой цены; пустую цену не проверяет.</summary>
+    public static ValidationResult? ValidatePrice(decimal? price, string label, string memberName)
+        => price switch
+        {
+            <= 0 => new ValidationResult($"{label} должна быть больше нуля", [memberName]),
+            { } value when !FitsMoneyColumn(value) => new ValidationResult($"{label} — не больше двух знаков после запятой", [memberName]),
+            _ => ValidationResult.Success,
+        };
+
     /// <summary>Цена должна влезать в decimal(18,2) без округления: иначе SQL Server молча
     /// округлит лишние знаки или убьёт запрос arithmetic overflow.</summary>
     public static bool FitsMoneyColumn(decimal price)

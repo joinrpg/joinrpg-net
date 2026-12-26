@@ -51,6 +51,12 @@ public class DialogButton
     public VariationStyleEnum? Variation { get; set; }
 
     /// <summary>
+    /// Проверка перед закрытием окна: <c>false</c> — окно остаётся открытым, а фокус переходит на первое
+    /// невалидное поле. Так <see cref="JoinFormDialog{TViewModel}"/> не отправляет невалидную форму.
+    /// </summary>
+    internal Func<bool>? CanClose { get; init; }
+
+    /// <summary>
     /// Создаёт кнопку со своими именем и подписью.
     /// </summary>
     /// <param name="name">Имя кнопки (<see cref="Name"/>), непустое.</param>
