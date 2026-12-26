@@ -36,7 +36,7 @@ public class AddClaimViewModelTest
     /// </summary>
     [Fact]
     public void ClaimApplyRulesAreShown()
-        => CreateViewModel(Mock.Character).ClaimApplyRules.ToString().ShouldContain("правила подачи");
+        => CreateViewModel(Mock.Character).ClaimApplyRules.ShouldNotBeNull().ToString().ShouldContain("правила подачи");
 
     [Fact]
     public void CantSendClaimToInactiveCharacter()
@@ -162,7 +162,7 @@ public class AddClaimViewModelTest
         Mock.Character.JsonData = new[] { value }.SerializeFields();
 
         var vm = CreateViewModel(Mock.Character);
-        var fieldView = vm.Fields.Field(Mock.PublicFieldInfo);
+        var fieldView = vm.Fields.ShouldNotBeNull().Field(Mock.PublicFieldInfo);
         _ = fieldView.ShouldNotBeNull();
         fieldView.ShouldBeVisible();
         fieldView.ShouldBeReadonly();

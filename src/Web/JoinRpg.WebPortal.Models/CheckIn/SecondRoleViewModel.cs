@@ -29,10 +29,10 @@ public class SecondRoleViewModel
 
     public SecondRoleViewModel() { } //For submit
 
-    public CharacterNavigationViewModel Navigation { get; }
-    public UserProfileDetailsViewModel PlayerDetails { get; }
+    public CharacterNavigationViewModel? Navigation { get; }
+    public UserProfileDetailsViewModel? PlayerDetails { get; }
     [Display(Name = "Ответственный мастер")]
-    public UserLinkViewModel Master { get; }
+    public UserLinkViewModel? Master { get; }
 
     public int ClaimId { get; set; }
     public int ProjectId { get; set; }

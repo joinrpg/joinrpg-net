@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
@@ -16,18 +17,19 @@ public class AddClaimViewModel : IProjectIdAware
     public ProjectIdentification ProjectIdentification => new ProjectIdentification(ProjectId);
     public ProjectLifecycleStatus ProjectLifecycleStatus { get; private set; }
 
-    public string ProjectName { get; set; }
+    // Всё, что заполняет Fill, до его вызова пусто: при POST модель сначала создаёт биндер.
+    public string? ProjectName { get; set; }
 
-    public JoinHtmlString ClaimApplyRules { get; set; }
+    public JoinHtmlString? ClaimApplyRules { get; set; }
 
     public int CharacterId { get; set; }
 
     [DisplayName("Заявка")]
-    public string TargetName { get; set; }
+    public string? TargetName { get; set; }
 
     public bool IsSlot { get; set; }
 
-    public IReadOnlyCollection<ClaimForbiddenReason> ValidationStatus
+    public IReadOnlyCollection<ClaimForbiddenReason>? ValidationStatus
     {
         get;
         private set;
@@ -36,10 +38,10 @@ public class AddClaimViewModel : IProjectIdAware
     [Display(Name = "Комментарий к заявке",
          Description = "Все, что вы хотите сообщить мастерам дополнительно"),
      UIHint("MarkdownString")]
-    public string ClaimText { get; set; }
+    public string? ClaimText { get; set; }
 
     [ReadOnly(true)]
-    public CustomFieldsViewModel Fields { get; private set; }
+    public CustomFieldsViewModel? Fields { get; private set; }
 
     public bool WarnForAnotherClaim { get; private set; }
 
@@ -97,7 +99,7 @@ public class AddClaimViewModel : IProjectIdAware
         return this;
     }
 
-    public bool CanSendClaim() => ValidationStatus.Count == 0;
+    public bool CanSendClaim() => ValidationStatus is { Count: 0 };
 
     /// <summary>
     /// Показывать ли поля формы. Мастеру форма показывается всегда — это его способ посмотреть,
@@ -105,7 +107,8 @@ public class AddClaimViewModel : IProjectIdAware
     /// полей). Отправить заявку он от этого не сможет: см. <see cref="CanSendClaim"/>, а на
     /// сервере — проверку в <c>ClaimValidator.EnsureCanAddClaim</c>.
     /// </summary>
-    public bool ShowFields => CanSendClaim() || HasMasterAccess;
+    [MemberNotNullWhen(true, nameof(Fields))]
+    public bool ShowFields => Fields is not null && (CanSendClaim() || HasMasterAccess);
 
     public bool IsProjectRelatedReason { get; private set; }
 
