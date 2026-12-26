@@ -138,6 +138,19 @@ public class ExpensesControllerTest
     }
 
     [Fact]
+    public async Task CreateWithoutQuantityTakesOne()
+    {
+        var service = new FakeExpenseService();
+        var form = CreateForm();
+        form.PlannedQuantity = null;
+
+        _ = await CreateController(service: service).Create(ProjectId, form);
+
+        var request = service.Created.ShouldBeOfType<(ProjectIdentification, BudgetItemFields)>();
+        request.Item2.PlannedQuantity.ShouldBe(1);
+    }
+
+    [Fact]
     public async Task CreateWithMoneyRightsApprovesExpenseAfterCreation()
     {
         // Финансовый администратор: отдельный вызов ApproveExpense сразу после создания
@@ -177,15 +190,31 @@ public class ExpensesControllerTest
         service.Approved.ShouldBeNull();
     }
 
-    private static BudgetItemEditViewModel CreateForm()
+    private static BudgetItemEditViewModel CreateForm(int? expenseId = null)
         => new()
         {
+            BudgetItemId = expenseId is { } id ? new BudgetItemIdentification(ProjectId, id) : null,
             MasterId = MasterId,
             Name = "Аренда столов",
             CategoryPath = "Аренда базы\\Инвентарь",
             PlannedQuantity = 10,
             PlannedPrice = 300,
         };
+
+    /// <summary>Без id в форме пустое количество прошло бы проверку как у новой статьи и стало бы единицей.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(8)]
+    public async Task EditRejectsFormOfOtherItem(int? formExpenseId)
+    {
+        var service = new FakeExpenseService();
+
+        var result = await CreateController(service: service)
+            .Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm(formExpenseId));
+
+        _ = result.ShouldBeOfType<BadRequestObjectResult>();
+        service.Edited.ShouldBeNull();
+    }
 
     [Fact]
     public async Task EditPassesTypedIdAndMapsForm()
@@ -234,7 +263,7 @@ public class ExpensesControllerTest
             metadataRepository: new FakeProjectMetadataRepository(mock.ProjectInfo),
             currentUserId: new UserIdentification(mock.Master.UserId));
 
-        var result = await controller.Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm());
+        var result = await controller.Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm(expenseId: 7));
 
         _ = result.ShouldBeOfType<OkResult>();
         var approved = service.Approved.ShouldBeOfType<(BudgetItemIdentification, MarkdownString?)>();
@@ -255,7 +284,7 @@ public class ExpensesControllerTest
             metadataRepository: new FakeProjectMetadataRepository(mock.ProjectInfo),
             currentUserId: new UserIdentification(masterWithoutMoney.UserId));
 
-        _ = await controller.Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm());
+        _ = await controller.Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm(expenseId: 7));
 
         service.Approved.ShouldBeNull();
     }
@@ -271,7 +300,7 @@ public class ExpensesControllerTest
             metadataRepository: new FakeProjectMetadataRepository(mock.ProjectInfo),
             currentUserId: new UserIdentification(mock.Master.UserId));
 
-        _ = await controller.Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm());
+        _ = await controller.Edit(ProjectId, new BudgetItemIdentification(ProjectId, 7), CreateForm(expenseId: 7));
 
         service.Approved.ShouldBeNull();
     }

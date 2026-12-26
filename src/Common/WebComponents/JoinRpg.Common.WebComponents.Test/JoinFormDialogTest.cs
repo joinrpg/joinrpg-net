@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Components.Web;
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// Контракт <see cref="JoinFormDialog{TViewModel}"/>: кнопка отправки следует валидности модели, результат
+/// Контракт <see cref="JoinFormDialog{TViewModel}"/>: отправка невалидной формы показывает ошибки, результат
 /// <see cref="JoinFormDialog{TViewModel}.ShowModalAsync"/>, отписка от <see cref="EditContext"/>, прочие атрибуты
 /// и поведение до загрузки WebAssembly.
 /// </summary>
@@ -38,26 +38,42 @@ public class JoinFormDialogTest
         => cut.FindAll(".join-dialog__footer button")[0].HasAttribute("disabled");
 
     /// <summary>
-    /// Кнопка отправки следует атрибутам валидации модели и пересчитывается при каждой перерисовке
-    /// родителя: поле без ValueExpression и правка модели кодом не сообщают EditContext об изменениях.
+    /// Незаполненное обязательное поле, которого не касались: до отправки ошибки нет, клик по кнопке отправки
+    /// показывает её, ставит фокус на поле и окно не закрывает; после исправления форма отправляется.
     /// </summary>
     [Fact]
-    public void SubmitButton_FollowsModelValidity()
+    public async Task SubmitInvalid_ShowsErrorsAndStaysOpen_ThenSubmitsAfterFix()
     {
         using var ctx = NewContext();
+        var module = ctx.JSInterop.SetupModule("./_content/JoinRpg.Common.WebComponents/component-interop.js");
+        module.Mode = JSRuntimeMode.Loose;
         var model = new FormModel();
-
-        var cut = RenderDialog(ctx, model);
-        SubmitDisabled(cut).ShouldBeTrue();
-
-        model.Value = "заполнено";
-        cut.Render(p => p
+        var cut = ctx.Render<JoinFormDialog<FormModel>>(p => p
             .Add(x => x.Model, model)
             .Add(x => x.FormName, "Test")
             .Add(x => x.SubmitButtonPreset, ButtonPreset.Save)
-            .Add(x => x.ChildContent, builder => builder.AddMarkupContent(0, "<span>поле</span>")));
-
+            .AddChildContent<JoinTextInput>(f => f
+                .Add(x => x.Value, model.Value)
+                .Add(x => x.ValueChanged, v => model.Value = v ?? "")
+                .Add(x => x.ValueExpression, () => model.Value)));
+        var shown = cut.InvokeAsync(() => cut.Instance.ShowModalAsync());
         SubmitDisabled(cut).ShouldBeFalse();
+        cut.Find("input").HasAttribute("aria-invalid").ShouldBeFalse();
+
+        await cut.FindAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
+
+        cut.Find("input").GetAttribute("aria-invalid").ShouldBe("true");
+        module.VerifyNotInvoke("closeModal");
+        _ = module.VerifyInvoke("focusFirstInvalid");
+        shown.IsCompleted.ShouldBeFalse();
+
+        cut.Find("input").Change("заполнено");
+        cut.Find("input").HasAttribute("aria-invalid").ShouldBeFalse();
+        await cut.FindAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
+
+        _ = module.VerifyInvoke("closeModal");
+        await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
+        (await shown).ShouldBeSameAs(model);
     }
 
     private class EditContextProbe : ComponentBase
@@ -205,7 +221,7 @@ public class JoinFormDialogTest
 
     /// <summary>
     /// Атрибуты передаются в компонент JoinDialog, и Razor сопоставил бы ключ с его параметром:
-    /// <c>DisableSubmit="false"</c> молча снял бы блокировку отправки невалидной формы.
+    /// <c>DisableSubmit</c> или <c>Buttons</c> молча изменили бы кнопки, которые задаёт сам компонент.
     /// </summary>
     [Fact]
     public void AdditionalAttributes_JoinDialogParameter_Throws()

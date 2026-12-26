@@ -163,7 +163,6 @@ else
             {
                 return;
             }
-            FillPlannedFromActual(result);
             var saved = await Save(result);
             // Продолжение выполняется не из события страницы (диалог закрылся по onclose) —
             // публикуем результат сохранения сами: и actionError, и обновлённый грид
@@ -181,20 +180,6 @@ else
             }
             // Ошибку сохранения диалог не переоткрывает: бэкдроп модалки перекрыл бы алерт (#6270)
             return;
-        }
-    }
-
-    // Факт ввели, а план пустой — подставляем план из факта. Страховка от потерянного
-    // change-события; в живом диалоге то же делает ValueChanged полей факта.
-    private static void FillPlannedFromActual(BudgetItemEditViewModel model)
-    {
-        if (model.PlannedQuantity is null && model.ActualQuantity is > 0)
-        {
-            model.PlannedQuantity = model.ActualQuantity;
-        }
-        if (model.PlannedPrice is null && model.ActualPrice is > 0)
-        {
-            model.PlannedPrice = model.ActualPrice;
         }
     }
 

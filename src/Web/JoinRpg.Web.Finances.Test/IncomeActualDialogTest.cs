@@ -43,12 +43,16 @@ public class IncomeActualDialogTest : BunitContext
     }
 
     [Fact]
-    public void EmptyFactIsInvalid()
+    public async Task SubmittingEmptyFactHighlightsAllFields()
     {
         var cut = Render<IncomeActualDialog>();
         _ = cut.InvokeAsync(() => cut.Instance.ShowAsync("Грант", new IncomeActualEditViewModel()));
 
-        cut.FindAll(".join-dialog__footer button")[0].HasAttribute("disabled").ShouldBeTrue();
+        await cut.FindAll(".join-dialog__footer button")[0].ClickAsync(new MouseEventArgs());
+
+        cut.FindAll(".validation-message").Select(message => message.TextContent).ShouldBe(
+            ["Укажите фактическое количество", "Укажите фактическую цену", "Укажите дату получения"]);
+        cut.FindAll("input[aria-invalid=true]").Count.ShouldBe(3);
     }
 
     [Theory]
@@ -67,8 +71,6 @@ public class IncomeActualDialogTest : BunitContext
 
         var results = new List<ValidationResult>();
         Validator.TryValidateObject(model, new ValidationContext(model), results, validateAllProperties: true);
-        // IValidatableObject Validator вызывает, только если атрибуты прошли — дополняем явно
-        results.AddRange(model.Validate(new ValidationContext(model)));
 
         results.SelectMany(result => result.MemberNames).ShouldContain(invalidMember);
     }

@@ -6,12 +6,19 @@ namespace JoinRpg.Portal.Controllers.WebApi;
 /// <summary>Общее для webapi расходов и доходов (ADR033): статьи бюджета → DTO грида.</summary>
 internal static class BudgetItemWebMapping
 {
+    /// <summary>Отказ в правке, если в форме нет id статьи или он чужой: без id модель проверяется по правилам
+    /// новой статьи, и пустое количество стало бы единицей у существующей.</summary>
+    public const string OtherItemInBody = "Форма относится к другой статье бюджета";
+
     public static MarkdownString? ToMarkdown(string? markdown)
         => string.IsNullOrWhiteSpace(markdown) ? null : new MarkdownString(markdown);
 
-    /// <summary>Форма статьи → доменные поля; обязательность полей уже проверила валидация модели.</summary>
+    /// <summary>Форма статьи → доменные поля; обязательность полей уже проверила валидация модели,
+    /// пустые количества новой статьи подставляются здесь.</summary>
     public static BudgetItemFields ToFields(BudgetItemEditViewModel model)
-        => new(
+    {
+        model.FillMissingQuantities();
+        return new(
             model.MasterId!,
             model.Name,
             model.CategoryPath,
@@ -21,6 +28,7 @@ internal static class BudgetItemWebMapping
             ToMarkdown(model.Description),
             model.ActualQuantity,
             model.ActualPrice);
+    }
 
     public static string CategoryPathText(BudgetItemInfo item)
         => string.Join("\\", item.CategoryPath.Select(segment => segment.Name));

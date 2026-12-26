@@ -9,8 +9,8 @@ namespace JoinRpg.Common.WebComponents;
 /// <para>
 /// Поле ввода числа (<c>input type="number"</c>) для <c>int</c>, <c>long</c>, <c>short</c>, <c>float</c>,
 /// <c>double</c>, <c>decimal</c> и их nullable-вариантов. В отличие от <see cref="JoinTextInput"/> разбирает ввод
-/// в число (точка — разделитель дробной части, независимо от языка): непонятный ввод у nullable-поля — <c>null</c>,
-/// у остальных значение не меняется, а в <c>EditContext</c> уходит ошибка <see cref="ParsingErrorMessage"/>.
+/// в число (точка — разделитель дробной части, независимо от языка): при непонятном вводе значение nullable-поля —
+/// <c>null</c>, у остальных не меняется, а в <c>EditContext</c> уходит ошибка <see cref="ParsingErrorMessage"/>.
 /// </para>
 /// <para>
 /// Режим: гибридный. Без Blazor-рантайма поле постится нативно (имя — <see cref="Name"/> или из
@@ -133,9 +133,18 @@ public partial class JoinInputNumber<TValue> : IDisposable
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    /// <summary>
+    /// В поле набрано то, что не разобралось в число. У nullable-поля <see cref="Value"/> при этом <c>null</c>, как у
+    /// пустого: по этому свойству форма отличает их, прежде чем подставлять значение по умолчанию.
+    /// </summary>
+    public bool HasParsingError { get; private set; }
+
     private string displayValue = "";
     private string? inputId;
     private object? previousValue;
+
+    /// <summary>Число, которое ошибка разбора заменила на <c>null</c>, пока родитель не прислал новое значение.</summary>
+    private object? replacedValue;
 
     private FieldIdentifier fieldIdentifier;
     private ValidationMessageStore? messages;
@@ -151,10 +160,20 @@ public partial class JoinInputNumber<TValue> : IDisposable
     {
         // Перезаписываем отображаемое значение только если значение поменяли снаружи —
         // иначе не ввести число посимвольно и не оставить сырое значение после ошибки парсинга.
-        if (!Equals(Value, previousValue))
+        // Перерисовка каскада формы приносит сначала прежнее значение параметра и лишь затем null от ошибки
+        // разбора: прежнее — не правка снаружи, ошибку и сырой ввод оно не сбрасывает.
+        var isStaleValue = replacedValue is not null && Equals(Value, replacedValue);
+        if (!isStaleValue)
+        {
+            replacedValue = null;
+        }
+        if (!isStaleValue && !Equals(Value, previousValue))
         {
             displayValue = Format(Value) ?? "";
             previousValue = Value;
+            // Число поменяли снаружи — ошибка разбора прежнего ввода больше не про него
+            HasParsingError = false;
+            messages?.Clear(fieldIdentifier);
         }
         inputId = LabelTarget?.Claim(this, FormRowLabelTarget.ExplicitId(AdditionalAttributes))
             ?? FormRowLabelTarget.ExplicitId(AdditionalAttributes);
@@ -182,8 +201,19 @@ public partial class JoinInputNumber<TValue> : IDisposable
 
         if (TryParseValue(raw, out var parsed) || IsNullable)
         {
-            // Непарсабельный ввод у nullable-поля считаем пустым значением
+            // Непарсабельный ввод у nullable-поля считаем пустым значением, но не молча: «2.5» в целом поле
+            // иначе сохранилось бы как «не указано». Сырое остаётся в поле, как и у остальных типов.
             displayValue = raw ?? "";
+            HasParsingError = parsed is null && !string.IsNullOrWhiteSpace(raw);
+            replacedValue = HasParsingError ? Value : null;
+            if (HasParsingError)
+            {
+                previousValue = null;
+                if (ValueExpression is not null)
+                {
+                    messages?.Add(fieldIdentifier, ParsingErrorMessage);
+                }
+            }
             await ValueChanged.InvokeAsync(parsed!);
             NotifyFieldChanged();
         }
@@ -191,6 +221,7 @@ public partial class JoinInputNumber<TValue> : IDisposable
         {
             // Значение не меняем, сырое остаётся в поле, ошибка уходит в EditContext
             displayValue = raw ?? "";
+            HasParsingError = true;
             if (ValueExpression is not null)
             {
                 messages?.Add(fieldIdentifier, ParsingErrorMessage);

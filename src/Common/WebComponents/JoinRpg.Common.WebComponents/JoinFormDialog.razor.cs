@@ -7,8 +7,10 @@ namespace JoinRpg.Common.WebComponents;
 /// <summary>
 /// Модальное окно с формой: <see cref="JoinEditForm"/> над моделью <typeparamref name="TViewModel"/> с валидацией
 /// по атрибутам DataAnnotations и кнопками «отправить» (<see cref="SubmitButtonPreset"/>) и «Отменить».
-/// Кнопка отправки неактивна, пока модель не проходит валидацию. Отличие от <see cref="JoinDialog"/> с формой,
-/// собранной вручную: <c>EditContext</c>, валидатор, блокировка отправки и сброс сообщений между показами
+/// Отправка невалидной формы окно не закрывает: ошибки показываются у всех полей сразу, фокус переходит на
+/// первое из них. Ошибку показывает строка поля (<see cref="JoinFormRowFor{T}"/>) — поле, которое может
+/// не пройти валидацию, должно быть в форме. Отличие от <see cref="JoinDialog"/> с формой,
+/// собранной вручную: <c>EditContext</c>, валидатор, проверка при отправке и сброс сообщений между показами
 /// уже настроены, а <see cref="ShowModalAsync"/> возвращает заполненную модель.
 /// </summary>
 /// <remarks>
@@ -88,7 +90,7 @@ public partial class JoinFormDialog<TViewModel> : IDisposable
     private JoinDialog dialogRef = default!;
     private EditContext? editContext;
     private bool contextIsStale;
-    private bool formInvalid;
+    private bool submitRejected;
 
     private IReadOnlyCollection<DialogButton> buttons = null!;
     private Dictionary<string, object> attributes = null!;
@@ -115,40 +117,39 @@ public partial class JoinFormDialog<TViewModel> : IDisposable
         return null;
     }
 
+    // До первой отправки ошибки показываются только у изменённых полей — их выводит DataAnnotationsValidator.
+    // Правка одного поля может исправить другое, а он проверяет только изменённое. Поэтому перепроверяем всю форму:
+    // после отклонённой отправки — всегда, до неё — когда модель уже валидна (новых ошибок это не покажет).
     private void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
     {
-        formInvalid = !IsModelValid();
-        StateHasChanged();
+        if (submitRejected || Validator.TryValidateObject(Model, new ValidationContext(Model), validationResults: null, validateAllProperties: true))
+        {
+            _ = editContext!.Validate();
+        }
     }
 
-    // Валидность считаем по самой модели, а не через editContext.Validate(): тот показал бы
-    // ошибки сразу у всех полей, включая ещё не тронутые. Сообщения у полей выводит
-    // DataAnnotationsValidator по мере их изменения.
-    private bool IsModelValid()
-        => Validator.TryValidateObject(
-            Model,
-            new ValidationContext(Model),
-            validationResults: null,
-            validateAllProperties: true);
+    private bool ValidateBeforeSubmit()
+    {
+        var valid = editContext!.Validate();
+        submitRejected = !valid;
+        return valid;
+    }
 
     /// <inheritdoc />
     protected override Task OnParametersSetAsync()
     {
-        buttons = [new DialogButton(SubmitButtonPreset), new DialogButton(ButtonPreset.Cancel, cancel: true)];
+        buttons = [new DialogButton(SubmitButtonPreset) { CanClose = ValidateBeforeSubmit }, new DialogButton(ButtonPreset.Cancel, cancel: true)];
         attributes = DialogWrapperAttributes.Build(AdditionalAttributes, "join-form-dialog", "JoinFormDialog");
         // Новый EditContext заставляет EditForm пересоздать всё содержимое: поле, в которое
         // сейчас вводят, теряет фокус. Поэтому пересоздаём только при смене модели.
         if (editContext is null || contextIsStale || !ReferenceEquals(editContext.Model, Model))
         {
             contextIsStale = false;
+            submitRejected = false;
             Unsubscribe();
             editContext = new(Model);
             editContext.OnFieldChanged += HandleFieldChanged;
         }
-        // Пересчитываем на каждую перерисовку родителя: EditContext узнаёт не обо всех изменениях
-        // модели — поле без ValueExpression (Value + ValueChanged) и правка модели кодом родителя
-        // NotifyFieldChanged не вызывают, а перерисовку родителя @bind и обработчики вызывают всегда
-        formInvalid = !IsModelValid();
         return base.OnParametersSetAsync();
     }
 

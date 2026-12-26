@@ -63,4 +63,23 @@ public class MasterSelectorTest
         model.MasterId.ShouldBe(SecondMaster.UserId);
         changedFields.ShouldBe([nameof(FormModel.MasterId)]);
     }
+
+    /// <summary>Мастера не выбрали — свёрнутый список выделен как ошибочный, пока ошибка есть у поля формы.</summary>
+    [Fact]
+    public void InvalidField_HighlightsSelector()
+    {
+        using var ctx = CreateContext();
+        var model = new FormModel();
+        var editContext = new EditContext(model);
+        var cut = ctx.Render<MasterSelector>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.ProjectId, new ProjectIdentification(1))
+            .Add(x => x.MasterIdExpression, () => model.MasterId));
+        cut.Find("details").ClassList.ShouldNotContain("join-typed-selector--invalid");
+
+        new ValidationMessageStore(editContext).Add(() => model.MasterId!, "Выберите мастера");
+        cut.InvokeAsync(editContext.NotifyValidationStateChanged);
+
+        cut.Find("details").ClassList.ShouldContain("join-typed-selector--invalid");
+    }
 }

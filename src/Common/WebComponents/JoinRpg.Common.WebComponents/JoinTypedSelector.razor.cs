@@ -79,6 +79,14 @@ public partial class JoinTypedSelector<TKey, TItem> : IDisposable
     [Parameter]
     public Expression<Func<TKey[]>>? ValuesExpression { get; set; }
 
+    /// <summary>
+    /// Поле модели, если <see cref="ValuesExpression"/> к нему не подходит: обёртка с одиночным значением хранит в
+    /// модели <c>TKey?</c>, а не массив. По нему список показывает ошибку валидации. Об изменении поля
+    /// (<c>NotifyFieldChanged</c>) сообщает сама обёртка.
+    /// </summary>
+    [Parameter]
+    public FieldIdentifier? Field { get; set; }
+
     /// <summary>Вызывается с выбранными объектами (в порядке <see cref="Items"/>) после каждого изменения выбора.</summary>
     [Parameter]
     public EventCallback<TItem[]> SelectedItemsChanged { get; set; }
@@ -255,10 +263,10 @@ public partial class JoinTypedSelector<TKey, TItem> : IDisposable
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        fieldIdentifier = ValuesExpression is not null ? FieldIdentifier.Create(ValuesExpression) : Binding?.Field ?? default;
+        fieldIdentifier = ValuesExpression is not null ? FieldIdentifier.Create(ValuesExpression) : Binding?.Field ?? Field ?? default;
         requirement = FieldRequirement.Resolve(Required, requiredMessage: null, ValuesExpression);
         validation ??= new FieldValidation(this, StateHasChanged);
-        validation.Update(EditContext, RowValidation, InputName, claimRow: ValuesExpression is not null || Binding is not null);
+        validation.Update(EditContext, RowValidation, InputName, claimRow: ValuesExpression is not null || Binding is not null || Field is not null);
 
         // Пока список грузится, <summary> нет — подпись не должна ссылаться на несуществующий id.
         // Вторым полем строки id не достанется: тогда и подпись строки не наша, имя берётся из содержимого.

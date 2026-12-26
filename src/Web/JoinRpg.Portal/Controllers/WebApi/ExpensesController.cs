@@ -97,6 +97,10 @@ public class ExpensesController(
     [HttpPost]
     public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification expenseId, BudgetItemEditViewModel model)
     {
+        if (model.BudgetItemId != expenseId)
+        {
+            return BadRequest(OtherItemInBody);
+        }
         var approvalReset = await expenseService.EditExpense(expenseId, ToFields(model));
         // Одобрение сброшено правкой, а редактирующий — финансовый администратор:
         // восстанавливаем одобрение отдельным вызовом (отдельная транзакция), как при создании

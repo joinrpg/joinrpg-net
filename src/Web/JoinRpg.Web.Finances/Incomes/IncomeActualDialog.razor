@@ -7,7 +7,7 @@
                 SubmitButtonPreset="ButtonPreset.Save"
                 Model="Model">
     <JoinFormRowFor For="@(() => Model.ActualQuantity)">
-        <JoinInputNumber @bind-Value="Model.ActualQuantity" Min="0" />
+        <JoinInputNumber @bind-Value="Model.ActualQuantity" Min="0" ParsingErrorMessage="Укажите количество целым числом" />
     </JoinFormRowFor>
     <JoinFormRowFor For="@(() => Model.ActualPrice)">
         <JoinInputNumber @bind-Value="Model.ActualPrice" Min="0" step="0.01" />

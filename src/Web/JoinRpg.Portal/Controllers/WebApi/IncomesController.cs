@@ -89,6 +89,10 @@ public class IncomesController(
     [HttpPost]
     public async Task<ActionResult> Edit(ProjectIdentification projectId, [FromQuery] BudgetItemIdentification incomeId, BudgetItemEditViewModel model)
     {
+        if (model.BudgetItemId != incomeId)
+        {
+            return BadRequest(OtherItemInBody);
+        }
         await budgetItemService.EditIncome(incomeId, ToFields(model));
         return Ok();
     }
