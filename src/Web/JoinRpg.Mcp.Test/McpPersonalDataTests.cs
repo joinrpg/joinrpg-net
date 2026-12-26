@@ -108,6 +108,40 @@ public class McpPersonalDataTests
             $"Состав ответа {methodName} изменился: проверь, что это не персональные данные игрока, см. #6664");
     }
 
+    /// <summary>Автор комментария — только id и отображаемое имя: правила те же, что у get_characters.</summary>
+    [Fact]
+    public void GetComments_ReturnsOnlyAllowedFields()
+    {
+        var method = typeof(CommentMcpTools).GetMethod(nameof(CommentMcpTools.GetComments)).ShouldNotBeNull();
+
+        Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
+            [
+                "discussionId",
+                "claimId",
+                "forumThreadId",
+                "totalCount",
+                "hasOlderComments",
+                "comments",
+                "comments.commentId",
+                "comments.parentCommentId",
+                "comments.authorUserId",
+                "comments.authorDisplayName",
+                "comments.isCommentByPlayer",
+                "comments.isVisibleToPlayer",
+                "comments.createdAt",
+                "comments.text",
+                "comments.extraAction",
+                "comments.finance",
+                "comments.finance.moneyAmount",
+                "comments.finance.operationType",
+                "comments.finance.state",
+                "comments.finance.operationDate",
+                "comments.finance.linkedClaimId",
+            ],
+            ignoreOrder: true,
+            "Состав ответа get_comments изменился: проверь, что это не персональные данные автора, см. #6664");
+    }
+
     /// <summary>
     /// Эти инструменты отдают контракты x-game-api напрямую, поэтому их состав тоже закреплён.
     /// </summary>

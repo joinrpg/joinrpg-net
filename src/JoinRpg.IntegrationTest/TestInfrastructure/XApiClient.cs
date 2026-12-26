@@ -138,6 +138,14 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<ClaimSearchResult>())!;
     }
 
+    /// <summary>GET /x-game-api/{projectId}/discussions/{discussionId}/comments?... — comments of a claim or forum discussion</summary>
+    public async Task<DiscussionComments> GetCommentsAsync(int projectId, int discussionId, string queryString = "")
+    {
+        var response = await httpClient.GetAsync($"/x-game-api/{projectId}/discussions/{discussionId}/comments?{queryString}");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<DiscussionComments>())!;
+    }
+
     /// <summary>GET /x-api/users/{userId}/ — player info by user id (site admin only)</summary>
     public async Task<PlayerInfo> GetUserInfoAsync(int userId)
     {

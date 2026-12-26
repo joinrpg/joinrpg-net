@@ -42,6 +42,8 @@ public class McpToolSchemaTests : IAsyncLifetime
     [InlineData("search_claims", "projectId", "integer")]
     [InlineData("get_claims", "projectId", "integer")]
     [InlineData("get_claims", "claimIds", "array")]
+    [InlineData("get_comments", "projectId", "integer")]
+    [InlineData("get_comments", "discussionId", "integer")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
         var schema = SchemaOf(toolName);
@@ -69,13 +71,15 @@ public class McpToolSchemaTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("query")]
-    [InlineData("status")]
-    [InlineData("characterGroupId")]
-    [InlineData("responsibleMasterUserId")]
-    public void SearchClaims_FiltersArePublishedAndOptional(string parameter)
+    [InlineData("search_claims", "query")]
+    [InlineData("search_claims", "status")]
+    [InlineData("search_claims", "characterGroupId")]
+    [InlineData("search_claims", "responsibleMasterUserId")]
+    [InlineData("get_comments", "limit")]
+    [InlineData("get_comments", "beforeCommentId")]
+    public void OptionalParameters_ArePublishedAndNotRequired(string toolName, string parameter)
     {
-        var schema = SchemaOf("search_claims");
+        var schema = SchemaOf(toolName);
 
         schema.GetProperty("properties").TryGetProperty(parameter, out _)
             .ShouldBeTrue($"параметра '{parameter}' нет в схеме — клиент не сможет его передать");
@@ -107,6 +111,7 @@ public class McpToolSchemaTests : IAsyncLifetime
     [Theory]
     [InlineData(typeof(CharacterMcpTools))]
     [InlineData(typeof(ClaimMcpTools))]
+    [InlineData(typeof(CommentMcpTools))]
     [InlineData(typeof(ProjectMcpTools))]
     public void ToolParameterTypes_AreNotResolvableByLiveContainer(Type toolType)
     {

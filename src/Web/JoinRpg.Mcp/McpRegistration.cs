@@ -140,6 +140,7 @@ public static class McpRegistration
             .WithHttpTransport()
             .WithTools<CharacterMcpTools>()
             .WithTools<ClaimMcpTools>()
+            .WithTools<CommentMcpTools>()
             .WithTools<ProjectMcpTools>();
 
         return services;

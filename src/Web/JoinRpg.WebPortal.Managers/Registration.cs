@@ -92,6 +92,7 @@ public static class Registration
         .AddScoped<JoinRpg.Web.Claims.Comments.IClaimCommentClient, ClaimCommentViewService>()
         .AddScoped<Comments.CommentDiscussionOwnerLoader>()
         .AddScoped<Comments.DiscussionViewService>()
+        .AddScoped<Comments.ICommentApiViewService, Comments.CommentApiViewService>()
         .AddScoped<IUserLinkResolver, UserLinkResolver>()
         .AddScoped<IUserLinkResolveClient, UserLinkResolveViewService>()
         .AddScoped<IMoveClient, MoveViewService>()
