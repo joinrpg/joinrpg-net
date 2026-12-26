@@ -153,7 +153,7 @@ public class ForumController(
                 discussionId,
                 viewModel.ParentCommentId,
                 !viewModel.HideFromUser,
-                viewModel.CommentText);
+                viewModel.CommentText ?? "");
 
             return CommentRedirectHelper.RedirectToDiscussion(Url, access.Owner);
         }

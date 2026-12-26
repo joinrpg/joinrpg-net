@@ -11,7 +11,7 @@ public class StartOnlinePaymentViewModel : PaymentViewModelBase
     public new string? CommentText
     {
         get => base.CommentText;
-        set => base.CommentText = value!;
+        set => base.CommentText = value;
     }
 
     [Range(1, 100000, ErrorMessage = "Сумма оплаты должна быть от 1 до 100000")]

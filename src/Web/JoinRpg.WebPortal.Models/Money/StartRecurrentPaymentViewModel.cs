@@ -11,7 +11,7 @@ public class StartRecurrentPaymentViewModel : PaymentViewModelBase
     public new string? CommentText
     {
         get => base.CommentText;
-        set => base.CommentText = value!;
+        set => base.CommentText = value;
     }
 
     [Range(100, 10000, ErrorMessage = "Сумма ежемесячного платежа должна быть от 100 до 10000")]

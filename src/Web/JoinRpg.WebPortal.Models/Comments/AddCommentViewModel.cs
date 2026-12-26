@@ -21,7 +21,7 @@ public class AddCommentViewModel : CommentTextViewModel, IValidatableObject
 
     public bool EnableHideFromUser { get; set; }
 
-    public string ActionName { get; set; }
+    public string? ActionName { get; set; }
 
     public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

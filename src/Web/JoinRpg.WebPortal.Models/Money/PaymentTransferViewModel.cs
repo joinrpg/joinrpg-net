@@ -48,7 +48,7 @@ public class PaymentTransferViewModel : AddCommentViewModel
     [DisplayName("Причина перевода")]
     [Description("Опишите вкратце причину перевода — например, оплата была сделана за несколько людей, или перезачет взноса")]
     [UIHint("MarkdownString")]
-    public new string CommentText
+    public new string? CommentText
     {
         get => base.CommentText;
         set => base.CommentText = value;

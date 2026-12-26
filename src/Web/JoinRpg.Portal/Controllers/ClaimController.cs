@@ -267,7 +267,7 @@ public class ClaimController(
         try
         {
             await
-              claimService.ApproveByMaster(claim.GetId(), viewModel.CommentText);
+              claimService.ApproveByMaster(claim.GetId(), viewModel.CommentText ?? "");
 
             return ReturnToClaim(projectId, claimId);
         }
@@ -290,7 +290,7 @@ public class ClaimController(
         try
         {
             await
-              claimService.OnHoldByMaster(claim.GetId(), viewModel.CommentText);
+              claimService.OnHoldByMaster(claim.GetId(), viewModel.CommentText ?? "");
 
             return ReturnToClaim(projectId, claimId);
         }
@@ -323,7 +323,7 @@ public class ClaimController(
                 claimService.DeclineByMaster(
                     claim.GetId(),
                     (ClaimDenialReason)viewModel.DenialStatus,
-                    viewModel.CommentText,
+                    viewModel.CommentText ?? "",
                     viewModel.DeleteCharacter == MasterDenialExtraActionViewModel.DeleteCharacter);
 
             return ReturnToClaim(projectId, claimId);
@@ -357,7 +357,7 @@ public class ClaimController(
                 return await ShowClaim(claim);
             }
             await
-              claimService.RestoreByMaster(claimId, viewModel.CommentText, characterId);
+              claimService.RestoreByMaster(claimId, viewModel.CommentText ?? "", characterId);
 
             return ReturnToClaim(claimId);
         }
@@ -390,7 +390,7 @@ public class ClaimController(
                 return await ShowClaim(claim);
             }
             await
-              claimService.DeclineByPlayer(claim.GetId(), viewModel.CommentText);
+              claimService.DeclineByPlayer(claim.GetId(), viewModel.CommentText ?? "");
 
             return ReturnToClaim(projectId, claimId);
         }
@@ -455,7 +455,7 @@ public class ClaimController(
                 return await ShowClaim(claim);
             }
 
-            await claimService.MoveByMaster(claimId, viewModel.CommentText, characterId);
+            await claimService.MoveByMaster(claimId, viewModel.CommentText ?? "", characterId);
 
             if (viewModel.AcceptAfterMove)
             {
@@ -515,7 +515,7 @@ public class ClaimController(
                 financeService.FeeAcceptedOperation(new FeeAcceptedOperationRequest()
                 {
                     ClaimId = claim.ClaimId,
-                    Contents = viewModel.CommentText,
+                    Contents = viewModel.CommentText ?? "",
                     Money = viewModel.Money,
                     OperationDate = viewModel.OperationDate.ToDateTime(TimeOnly.MinValue),
                     PaymentTypeId = new DomainTypes.ProjectMetadata.Payments.PaymentTypeIdentification(viewModel.ProjectId, viewModel.PaymentTypeId),
@@ -640,7 +640,7 @@ public class ClaimController(
                 {
                     ProjectId = claim.ProjectId,
                     ClaimId = claim.ClaimId,
-                    Contents = viewModel.CommentText,
+                    Contents = viewModel.CommentText ?? "",
                     OperationDate = viewModel.OperationDate.ToDateTime(TimeOnly.MinValue),
                 })
                     .ConfigureAwait(false);

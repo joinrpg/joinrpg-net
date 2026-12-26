@@ -5,8 +5,8 @@ public class ClaimOperationViewModel
     [Required(ErrorMessage = "Заполните текст комментария")]
     [DisplayName("Текст комментария")]
     [UIHint("MarkdownString")]
-    public string CommentText { get; set; }
+    public string? CommentText { get; set; }
 
-    public string ActionName { get; set; }
+    public string? ActionName { get; set; }
 }
 

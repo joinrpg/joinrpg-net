@@ -10,7 +10,7 @@ public class CommentTextViewModel
     [Required(ErrorMessage = "Заполните текст комментария")]
     [DisplayName("Текст комментария")]
     [UIHint("MarkdownString")]
-    public string CommentText { get; set; }
+    public string? CommentText { get; set; }
 
     public bool ShowLabel { get; set; } = true;
 
