@@ -20,7 +20,7 @@
 
     <div class="form-horizontal">
 
-        @foreach (var validation in Model.ValidationStatus)
+        @foreach (var validation in Model.ValidationStatus ?? [])
         {
             <component type="typeof(AddClaimForbideReasonMessage)"
                        render-mode="Static"

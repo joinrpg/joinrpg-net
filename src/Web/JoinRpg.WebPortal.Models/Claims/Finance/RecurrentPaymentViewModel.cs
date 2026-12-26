@@ -22,7 +22,7 @@ public class RecurrentPaymentViewModel
 
     public DateTimeOffset? ClosedAt { get; set; }
 
-    public string StatusText { get; set; }
+    public string? StatusText { get; set; }
 
     public RecurrentPaymentViewModel() { }
 
