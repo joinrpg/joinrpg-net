@@ -57,10 +57,7 @@ public interface IPlotRepository : IDisposable
     /// персонажей или групп.
     /// </summary>
     /// <remarks>Папки приходят в порядке, заданном мастерами.</remarks>
-    Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(
-        ProjectIdentification projectId,
-        IReadOnlyCollection<CharacterIdentification> characterIds,
-        IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds);
+    Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, TargetsInfo targets);
 
     /// <summary>
     /// Папки сюжета с указанным тегом, включая удалённые.

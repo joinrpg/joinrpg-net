@@ -95,14 +95,9 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
     public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId)
         => LoadFolderList(pf => pf.ProjectId == projectId.Value);
 
-    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(
-        ProjectIdentification projectId,
-        IReadOnlyCollection<CharacterIdentification> characterIds,
-        IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds)
+    public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, TargetsInfo targets)
     {
-        var targetPredicate = GetTargetPredicate(
-            [.. characterIds.Select(x => x.CharacterId)],
-            [.. characterGroupIds.Select(x => x.CharacterGroupId)]);
+        var targetPredicate = GetTargetPredicate(targets);
 
         return LoadFolderList(
             pf => pf.ProjectId == projectId.Value && pf.Elements.Any(e => targetPredicate.Invoke(e)));
@@ -243,11 +238,11 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
     }
 
     private static Expression<Func<PlotElement, bool>> GetTargetPredicate(TargetsInfo targets)
-        => GetTargetPredicate(
-            [.. targets.CharacterTargets.Select(x => x.CharacterId.CharacterId)],
-            [.. targets.GroupTargets.Select(x => x.CharacterGroupId.CharacterGroupId)]);
+    {
+        List<int> charIds = [.. targets.CharacterTargets.Select(x => x.CharacterId.CharacterId)];
+        List<int> groupIds = [.. targets.GroupTargets.Select(x => x.CharacterGroupId.CharacterGroupId)];
 
-    private static Expression<Func<PlotElement, bool>> GetTargetPredicate(List<int> charIds, List<int> groupIds)
-        => element => element.TargetCharacters.Any(ch => charIds.Contains(ch.CharacterId)) ||
-                      element.TargetGroups.Any(g => groupIds.Contains(g.CharacterGroupId));
+        return element => element.TargetCharacters.Any(ch => charIds.Contains(ch.CharacterId)) ||
+                          element.TargetGroups.Any(g => groupIds.Contains(g.CharacterGroupId));
+    }
 }

@@ -63,7 +63,10 @@ public class PlotListController(
         //TODO slow 
         var characters = await projectRepository.GetCharacterByGroups(characterGroupIds);
 
-        var folders = await plotRepository.GetPlotsForTargets(projectId, [.. characters.Select(x => x.GetId())], characterGroupIds);
+        var targets = new TargetsInfo(
+            [.. characters.Select(x => new CharacterTarget(x.GetId(), x.CharacterName))],
+            [.. projectInfo.GroupTree.GetGroupsById(characterGroupIds).Select(x => new GroupTarget(x.Id, x.Name))]);
+        var folders = await plotRepository.GetPlotsForTargets(projectId, targets);
 
         var charGroupFullInfo = await charGroupRepository.GetCharacterGroupFullInfo(characterGroupId2);
         if (charGroupFullInfo is null)

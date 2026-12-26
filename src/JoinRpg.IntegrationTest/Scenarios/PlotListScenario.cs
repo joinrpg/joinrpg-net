@@ -64,15 +64,19 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         (await QueryAsync(repository => repository.GetPlotsByTag(seed.ProjectId, seed.Tag)))
             .Select(f => f.MasterTitle).ShouldBe([seed.Second, seed.First, seed.Hidden]);
 
-        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [seed.CharacterId], [seed.GroupId])))
+        // Отбор идёт по id, имена адресатов на него не влияют.
+        var character = new CharacterTarget(seed.CharacterId, "");
+        var group = new GroupTarget(seed.GroupId, "");
+
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, new TargetsInfo([character], [group]))))
             .Select(f => f.MasterTitle).ShouldBe([seed.Second, seed.First]);
 
         // Пустой набор персонажей или групп не должен ни ронять запрос, ни отбирать всё подряд.
-        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [], [seed.GroupId])))
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, new TargetsInfo([], [group]))))
             .Select(f => f.MasterTitle).ShouldBe([seed.First]);
-        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [seed.CharacterId], [])))
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, new TargetsInfo([character], []))))
             .Select(f => f.MasterTitle).ShouldBe([seed.Second]);
-        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, [], [])))
+        (await QueryAsync(repository => repository.GetPlotsForTargets(seed.ProjectId, new TargetsInfo([], []))))
             .ShouldBeEmpty();
     }
 
