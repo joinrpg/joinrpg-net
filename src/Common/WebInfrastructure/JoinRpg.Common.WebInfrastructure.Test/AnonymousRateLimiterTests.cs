@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Shouldly;
 using Xunit;
 
@@ -55,7 +56,7 @@ public class AnonymousRateLimiterTests
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var server = CreateServer(
+        using var host = CreateHost(
             permitLimit: 1,
             block: async context =>
             {
@@ -63,7 +64,7 @@ public class AnonymousRateLimiterTests
                 await gate.Task;
                 await context.Response.WriteAsync("ok");
             });
-        var client = server.CreateClient();
+        var client = host.GetTestClient();
 
         var blocked = client.GetAsync("/block");
         await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
@@ -102,7 +103,7 @@ public class AnonymousRateLimiterTests
     [InlineData("/health/live")]
     public void HealthEndpoints_AreExcludedFromRateLimiting(string route)
     {
-        using var server = new TestServer(new WebHostBuilder()
+        using var host = StartTestHost(webHost => webHost
             .ConfigureServices(services =>
             {
                 _ = services.AddRouting();
@@ -114,18 +115,18 @@ public class AnonymousRateLimiterTests
                 _ = app.UseEndpoints(endpoints => endpoints.MapJoinHealthChecks());
             }));
 
-        var endpoint = server.Services.GetRequiredService<EndpointDataSource>().Endpoints
+        var endpoint = host.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
             .Single(ep => ep.RoutePattern.RawText == route);
 
         endpoint.Metadata.GetMetadata<DisableRateLimitingAttribute>().ShouldNotBeNull();
     }
 
-    private static TestServer CreateServer(int permitLimit, RequestDelegate block)
+    private static IHost CreateHost(int permitLimit, RequestDelegate block)
     {
         var authenticatedUser = new ClaimsPrincipal(
             new ClaimsIdentity([new Claim(ClaimTypes.Name, "user")], authenticationType: "test"));
-        var builder = new WebHostBuilder()
+        return StartTestHost(webHost => webHost
             .ConfigureServices(services =>
             {
                 _ = services.AddRouting();
@@ -194,7 +195,11 @@ public class AnonymousRateLimiterTests
                         .DisableRateLimiting();
                     endpoints.MapJoinHealthChecks();
                 });
-            });
-        return new TestServer(builder);
+            }));
     }
+
+    private static IHost StartTestHost(Action<IWebHostBuilder> configure) =>
+        new HostBuilder()
+            .ConfigureWebHost(webHost => configure(webHost.UseTestServer()))
+            .Start();
 }
