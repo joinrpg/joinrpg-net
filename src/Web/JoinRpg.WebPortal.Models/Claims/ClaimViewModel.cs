@@ -158,9 +158,8 @@ public class ClaimViewModel
         AllowToSetGroups = projectInfo.GroupTree.AllowToSetGroups;
         Discussion = discussion;
         HasMasterAccess = projectInfo.HasMasterAccess(currentUser);
-        CanManageThisClaim = claim.HasAccess(currentUser.UserId,
-            Permission.CanManageClaims,
-            ExtraAccessReason.ResponsibleMaster);
+        CanManageThisClaim = claimData.ResponsibleMasterId == currentUser.UserIdentification
+            || projectInfo.HasMasterAccess(currentUser, Permission.CanManageClaims);
         CanChangeRooms = claimInfo.ClaimInCharacter.CanChangeAccommodation(currentUser.UserIdentificationOrDefault);
         IsMyClaim = claimData.PlayerId == currentUser.UserIdentificationOrDefault;
         Player = new UserLinkViewModel(playerInfo.ToUserInfoHeader());
