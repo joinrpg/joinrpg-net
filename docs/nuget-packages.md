@@ -26,9 +26,12 @@
 ## Как проект становится пакетом
 
 Пакетом проект делает `<IsPackable>true</IsPackable>` в `.csproj` (по умолчанию `false`, см.
-`Directory.Build.props`). Остальное добавляет `Directory.Build.targets`:
+`Directory.Build.props`). Остальное добавляют `Directory.Build.targets` и `Directory.Build.BeforeCommon.targets`:
 
 - адрес репозитория, лицензия MIT;
+- символы и исходники вшиваются в сборку (`DebugType=embedded`, задаёт `Directory.Build.BeforeCommon.targets`, в `.csproj` не переопределяется).
+  У остальных проектов `.pdb` отдельный, чтобы исходники не загружались в браузер вместе с WebAssembly
+  (символы самих пакетов, на которые ссылается `JoinRpg.Blazor.Client`, туда попадают);
 - `README.md` и `CHANGELOG.md` из каталога проекта кладутся в пакет, без README
   `dotnet pack` падает. README показывается на nuget.org, а после восстановления лежит в
   `~/.nuget/packages/<id в нижнем регистре>/<версия>/`. Перед публикацией в CHANGELOG собирается

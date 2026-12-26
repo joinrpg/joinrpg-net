@@ -6,3 +6,29 @@
   padding: 0;
   border: 0;
 }
+
+.join-edit-form__fieldset:disabled {
+  cursor: progress;
+}
+
+/* Плашка «форма загружается»: прилипает к верху окна, чтобы её было видно в любом месте длинной формы.
+   Высота нулевая — форма не сдвигается, когда плашка исчезает. */
+.join-edit-form__loading {
+  position: sticky;
+  top: 10px;
+  z-index: 1;
+  height: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Появляется с задержкой: если WebAssembly уже в кеше, форма оживает раньше и плашка не мигает. */
+.join-edit-form__loading-message {
+  display: inline-block;
+  animation: join-edit-form-loading-appear 0s linear 0.5s both;
+}
+
+@keyframes join-edit-form-loading-appear {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
