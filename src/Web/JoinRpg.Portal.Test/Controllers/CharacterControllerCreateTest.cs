@@ -68,6 +68,41 @@ public class CharacterControllerCreateTest
         characterService.AddCharacterCalls.ShouldBe(1);
     }
 
+    [Fact]
+    public async Task AfterCreate_RedirectsToCreatedCharacter()
+    {
+        var mock = new MockedProject();
+        var controller = CreateController(mock, new RecordingCharacterService());
+
+        var result = await controller.Create(CreateViewModel(mock));
+
+        var redirect = result.ShouldBeOfType<RedirectToActionResult>();
+        redirect.ActionName.ShouldBe(nameof(CharacterController.Details));
+        // Контроллер не указан — значит, текущий, то есть карточка персонажа.
+        redirect.ControllerName.ShouldBeNull();
+        var routeValues = redirect.RouteValues.ShouldNotBeNull();
+        routeValues["ProjectId"].ShouldBe(mock.Project.ProjectId);
+        routeValues["CharacterId"].ShouldBe(RecordingCharacterService.CreatedCharacterId);
+    }
+
+    [Fact]
+    public async Task AfterCreate_WhenContinueCreating_RedirectsToCreateForm()
+    {
+        var mock = new MockedProject();
+        var controller = CreateController(mock, new RecordingCharacterService());
+        var viewModel = CreateViewModel(mock);
+        viewModel.ContinueCreating = true;
+
+        var result = await controller.Create(viewModel);
+
+        var redirect = result.ShouldBeOfType<RedirectToActionResult>();
+        redirect.ActionName.ShouldBe(nameof(CharacterController.Create));
+        var routeValues = redirect.RouteValues.ShouldNotBeNull();
+        // Именно число: типизированный id GET Create не разберёт и молча подставит корневую группу.
+        routeValues["characterGroupId"].ShouldBe(mock.Group.CharacterGroupId);
+        routeValues["ContinueCreating"].ShouldBe(true);
+    }
+
     /// <summary>
     /// Регрессия #5323 (симметрично Edit): пустой список групп в проекте, где группы обязательны,
     /// должен давать дружелюбную ошибку на форме, а не доезжать до сервиса, который падает
@@ -128,12 +163,14 @@ public class CharacterControllerCreateTest
 
     private sealed class RecordingCharacterService : ICharacterService
     {
+        public const int CreatedCharacterId = 100;
+
         public int AddCharacterCalls { get; private set; }
 
         public Task<CharacterIdentification> AddCharacter(AddCharacterRequest addCharacterRequest)
         {
             AddCharacterCalls++;
-            return Task.FromResult(new CharacterIdentification(addCharacterRequest.ProjectId, 100));
+            return Task.FromResult(new CharacterIdentification(addCharacterRequest.ProjectId, CreatedCharacterId));
         }
 
         public Task DeleteCharacter(DeleteCharacterRequest deleteCharacterRequest) => throw new NotSupportedException();

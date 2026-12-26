@@ -18,10 +18,6 @@ public abstract class JoinControllerGameBase : JoinMvcControllerBase
 
     protected ActionResult RedirectToIndex(int projectId, int characterGroupId, string action = "Index") => RedirectToAction(action, "GameGroups", new { projectId, characterGroupId, area = "" });
 
-    // ProjectId в route values кладётся числом: типизированный id попал бы в путь как "project(5)".
-    protected ActionResult RedirectToIndex(CharacterGroupIdentification characterGroupId, string action = "Index") => RedirectToAction(action, "GameGroups", new { ProjectId = characterGroupId.ProjectId.Value, characterGroupId.CharacterGroupId, area = "" });
-
-
     [DoesNotReturn]
     protected ActionResult NoAccesToProjectView(ProjectInfo project, ICurrentUserAccessor currentUserAccessor)
         => throw new NoAccessToProjectException(project, currentUserAccessor.UserIdOrDefault);

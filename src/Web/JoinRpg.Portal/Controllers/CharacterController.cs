@@ -212,7 +212,7 @@ public class CharacterController(
 
         try
         {
-            await characterService.AddCharacter(new AddCharacterRequest(
+            var characterId = await characterService.AddCharacter(new AddCharacterRequest(
                 ProjectId: new(viewModel.ProjectId),
                 CharacterTypeInfo: viewModel.CharacterTypeInfo,
                 ParentCharacterGroupIds: [.. viewModel.ParentCharacterGroupIds],
@@ -233,12 +233,9 @@ public class CharacterController(
                     return RedirectToAction("Create", new { viewModel.ProjectId, viewModel.ContinueCreating });
                 }
             }
-            else if (characterGroupId == null)
-            {
-                return RedirectToAction("Active", "CharacterList", new { viewModel.ProjectId });
-            }
 
-            return RedirectToIndex(characterGroupId);
+            return RedirectToAction("Details",
+                new { viewModel.ProjectId, characterId.CharacterId });
         }
         catch (Exception exception)
         {
