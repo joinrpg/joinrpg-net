@@ -27,7 +27,6 @@
             <JoinMoveControl TItem="ProjectRoleGridGroupHeaderRowViewModel"
                              Items="groupSiblings"
                              Self="Node.Header"
-                             SkipGroup="true"
                              Size="SizeStyleEnum.ExtraSmall"
                              ItemsChanged="ApplyGroupOrderAsync" />
         }
@@ -67,7 +66,6 @@
                         <JoinMoveControl TItem="ProjectRoleGridCharacterRowViewModel"
                                          Items="charBlock"
                                          Self="charRow"
-                                         SkipGroup="true"
                                          Size="SizeStyleEnum.ExtraSmall"
                                          ItemsChanged="@(order => { charBlock.Clear(); charBlock.AddRange(order); })" />
                     }

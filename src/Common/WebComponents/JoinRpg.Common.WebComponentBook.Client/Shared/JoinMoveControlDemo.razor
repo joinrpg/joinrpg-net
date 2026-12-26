@@ -19,6 +19,18 @@
     }
 </ul>
 
+<h4>Рядом с другой кнопкой</h4>
+<p>
+    Без <code>SkipGroup</code> контрол выводит свою группу: внутри неё кнопки склеены, а от соседней кнопки
+    группа отделена отступом. <code>SkipGroup</code> — только внутри чужой <code>JoinButtonGroup</code>.
+</p>
+<p>
+    <JoinButton Preset="ButtonPreset.Edit" Size="SizeStyleEnum.Small" Href="#" />@if (items.Count > 1)
+    {
+        <JoinMoveControl TItem="DemoMoveItem" Items="items" Self="items[1]" Size="SizeStyleEnum.Small" ItemsChanged="order => items = order" />
+    }
+</p>
+
 @code {
     private const string ParentId = "demo-plot-folder";
 

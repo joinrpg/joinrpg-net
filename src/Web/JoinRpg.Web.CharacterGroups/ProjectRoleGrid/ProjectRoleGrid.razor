@@ -156,7 +156,6 @@ else
                                     <JoinMoveControl TItem="ProjectRoleGridCharacterRowViewModel"
                                                       Items="charBlock"
                                                       Self="charRow"
-                                                      SkipGroup="true"
                                                       Size="SizeStyleEnum.ExtraSmall"
                                                       ItemsChanged="@(order => { charBlock.Clear(); charBlock.AddRange(order); })" />
                                 }

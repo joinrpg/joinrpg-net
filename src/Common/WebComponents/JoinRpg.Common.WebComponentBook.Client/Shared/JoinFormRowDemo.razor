@@ -12,6 +12,7 @@
     До загрузки WebAssembly форма видна, но заблокирована.
     Сохранение длится пару секунд: кнопка «Сохранить» остаётся в прогрессе, пока <code>OnValidSubmit</code>
     не завершится, а повторная отправка формы до этого игнорируется.
+    Между кнопками подряд и над плашкой под ними строка сама оставляет отступ.
 </p>
 
 <JoinEditForm FormName="JoinFormRowDemo"
@@ -45,7 +46,19 @@
     </JoinFormRow>
 
     <JoinFormRow>
-        <JoinButton Preset="ButtonPreset.Save" Submit="true" />
+        @if (!saved)
+        {
+            <JoinButton Preset="ButtonPreset.Save" Submit="true" />
+        }
+        else
+        {
+            <JoinButton Preset="ButtonPreset.Save" Label="Сохранить ещё раз" Submit="true" />
+        }
+        <JoinButton Preset="ButtonPreset.Cancel" Label="К началу страницы" Href="#" />
+        @if (saved)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Success">Сохранено</JoinAlert>
+        }
     </JoinFormRow>
 </JoinEditForm>
 
@@ -59,12 +72,14 @@
 
     private string freeText = "";
     private string? status;
+    private bool saved;
 
     private async Task SaveAsync()
     {
         status = null;
         // Имитация запроса к серверу: кнопка в прогрессе до конца обработчика.
         await Task.Delay(TimeSpan.FromSeconds(2));
+        saved = true;
         status = $"Форма прошла валидацию: «{model.Name}», {model.Kind}, {model.Size}.";
     }
 

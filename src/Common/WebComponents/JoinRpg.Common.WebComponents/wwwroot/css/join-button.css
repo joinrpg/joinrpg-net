@@ -190,3 +190,33 @@ fieldset:disabled summary.join-button:focus {
     line-height: 1.5;
     border-radius: 3px;
 }
+
+/*
+ * Кнопки подряд в любом контейнере, кроме JoinButtonGroup. Пробел между ними Blazor вырезает,
+ * если рядом блок @if, и кнопки слипались бы. Отступ справа, а не слева: кнопка, перенесённая
+ * на новую строку, встаёт вровень с левым краем. Если пробел в разметке есть, зазор — пробел плюс отступ.
+ *
+ * «Кнопка» здесь — элемент, который стоит в разметке соседом:
+ *  - .join-button — сама кнопка JoinButton;
+ *  - .join-button__tooltip — обёртка подсказки JoinTooltip вокруг JoinButton с Title. Отличить её от
+ *    подсказки на тексте или иконке через .join-tooltip:has(.join-button) нельзя: :has внутри :has
+ *    не допускается, и браузер отбросил бы правило целиком;
+ *  - .join-dropdown-button — JoinDropdownButton (на нём же JoinDotsMenu и JoinTypedDropdownButton);
+ *  - .join-button-group — группа целиком, например JoinMoveControl рядом с кнопкой.
+ * Между кнопками может стоять dialog: его выводит кнопка с AutoConfirm.
+ *
+ * Внутри JoinButtonGroup кнопки склеены (JoinButtonGroup.razor.css), поэтому её прямые потомки
+ * исключены явно, а не перебиты специфичностью. В режиме SkipGroup (JoinMoveControl в чужой группе)
+ * кнопки — прямые потомки внешней группы и тоже склеены.
+ */
+:not(.join-button-group) > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group):has(
+    + :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group),
+    + dialog + :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group)) {
+    margin-right: 0.5em;
+}
+
+/* Плашка (например, ошибка сохранения) сразу под кнопками формы. Вне формы плашка под кнопками — редкость. */
+:is(.join-form-row__field, .join-edit-form__fieldset) > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + .join-alert,
+:is(.join-form-row__field, .join-edit-form__fieldset) > :is(.join-button, .join-button__tooltip, .join-dropdown-button, .join-button-group) + dialog + .join-alert {
+    margin-top: 10px;
+}

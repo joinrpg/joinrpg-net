@@ -9,15 +9,16 @@
     такая кнопка выводится неактивной, чтобы нажатие не пропадало молча.
 *@
 @attribute [RenderCategory(RenderCategory.Hybrid)]
+@* Класс join-button__tooltip на обёртке подсказки — для правила отступа между кнопками подряд (css/join-button.css). *@
 @if (ActualHref is not null)
 {
-  <JoinTooltip Title="@ActualTitle" TitleContent="@TitleContent">
+  <JoinTooltip Title="@ActualTitle" TitleContent="@TitleContent" class="join-button__tooltip">
     <a href="@(IsDisabled ? null : ActualHref)" class="@CssClass" role="@(IsDisabled ? "link" : null)" aria-disabled="@(IsDisabled ? "true" : null)" tabindex="@(IsDisabled ? "-1" : null)" aria-label="@AriaLabel" @attributes="OtherAttributes">@LabelContent</a>
   </JoinTooltip>
 }
 else
 {
-  <JoinTooltip Title="@ActualTitle" TitleContent="@TitleContent">
+  <JoinTooltip Title="@ActualTitle" TitleContent="@TitleContent" class="join-button__tooltip">
     <button class="@CssClass" type="@ButtonType" disabled="@IsButtonDisabled" aria-label="@AriaLabel" @onclick="OnClickHappened" @attributes="OtherAttributes">@LabelContent</button>
   </JoinTooltip>
 }

@@ -1,7 +1,7 @@
 @* Перестановка мастера (ADR019, §5) — JoinMoveControl через общий API перестановки.
    Таблица мастеров — MVC-страница, поэтому после перестановки она перезагружается (AutoRefresh). *@
 
-<JoinMoveControl TItem="MasterMoveItemViewModel" Items="items" Self="self" SkipGroup="true" AutoRefresh="true" />
+<JoinMoveControl TItem="MasterMoveItemViewModel" Items="items" Self="self" AutoRefresh="true" />
 
 @code {
     private IReadOnlyList<MasterMoveItemViewModel> items = [];
