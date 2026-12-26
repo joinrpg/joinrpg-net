@@ -130,7 +130,7 @@ public class CharacterController(
 
         try
         {
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid || viewModel.CharacterTypeInfo is null)
             {
                 return View(await FillEditModel(viewModel, field, await characterInfoRepository.GetCharacterInfo(field.GetId()), projectInfo));
             }
@@ -202,7 +202,7 @@ public class CharacterController(
         // Биндер мог отвергнуть идентификатор группы (чужой проект, нераспознанная строка) — тогда
         // элемент просто не попал в ParentCharacterGroupIds. Создавать роль в молча урезанном
         // наборе групп нельзя: показываем форму с ошибкой привязки.
-        if (!ModelState.IsValid)
+        if (!ModelState.IsValid || viewModel.CharacterTypeInfo is null)
         {
             return await ShowFormAgain();
         }

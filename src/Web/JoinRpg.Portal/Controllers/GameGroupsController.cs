@@ -143,7 +143,8 @@ public class GameGroupsController(
             return Content("Can't edit special group");
         }
 
-        if (!ModelState.IsValid)
+        // Пустое название уже отклонено [Required], проверка на null — для компилятора.
+        if (!ModelState.IsValid || viewModel.Name is null)
         {
             return View(await BuildEditViewModel(viewModel, charGroupFullInfo, charGroupId));
         }
@@ -231,7 +232,7 @@ public class GameGroupsController(
         }
 
         viewModel.ProjectName = projectInfo.ProjectName.Value;
-        if (!ModelState.IsValid)
+        if (!ModelState.IsValid || viewModel.Name is null)
         {
             return View(viewModel);
         }

@@ -11,7 +11,7 @@ internal class CharacterGroupService(IProjectPropsService projectPropsService) :
         string name,
         bool isPublic,
         IReadOnlyCollection<CharacterGroupIdentification> parentCharacterGroupIds,
-        string description)
+        string? description)
     {
         var group = await projectPropsService.ChangeProjectProperties(
             projectId,
@@ -50,7 +50,7 @@ internal class CharacterGroupService(IProjectPropsService projectPropsService) :
         string name,
         bool isPublic,
         IReadOnlyCollection<CharacterGroupIdentification> parentCharacterGroupIds,
-        string description)
+        string? description)
     {
         await projectPropsService.ChangeProjectProperties(
             characterGroupId.ProjectId,

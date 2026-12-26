@@ -6,13 +6,13 @@ public interface ICharacterGroupService
         string name,
         bool isPublic,
         IReadOnlyCollection<CharacterGroupIdentification> parentCharacterGroupIds,
-        string description);
+        string? description);
 
     Task EditCharacterGroup(CharacterGroupIdentification characterGroupId,
         string name,
         bool isPublic,
         IReadOnlyCollection<CharacterGroupIdentification> parentCharacterGroupIds,
-        string description);
+        string? description);
 
     Task DeleteCharacterGroup(CharacterGroupIdentification characterGroupId);
 

@@ -3,6 +3,7 @@
 
 @{
   ViewBag.Title = "Добавление персонажа";
+  var fields = Model.Fields ?? throw new InvalidOperationException("Поля формы заполняет Fill");
 }
 
 <h2>@ViewBag.Title</h2>
@@ -38,11 +39,11 @@
     </div>
      }
 
-    @await Html.PartialAsync("_EditFieldsPartial", Model.Fields)
+    @await Html.PartialAsync("_EditFieldsPartial", fields)
 
-    @if (Model.Fields.Fields.Any(f => f.HasPrice))
+    @if (fields.Fields.Any(f => f.HasPrice))
     {
-      @await Html.PartialAsync("_CharacterFieldsSubtotal", Model.Fields)
+      @await Html.PartialAsync("_CharacterFieldsSubtotal", fields)
     }
 
     <div class="form-group">

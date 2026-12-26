@@ -5,7 +5,7 @@ public abstract class CharacterGroupViewModelBase : IProjectIdAware
     public int ProjectId { get; set; }
 
     [ReadOnly(true)]
-    public string ProjectName { get; set; }
+    public string? ProjectName { get; set; }
 
     [Display(Name = "Публично?",
         Description =
@@ -13,10 +13,10 @@ public abstract class CharacterGroupViewModelBase : IProjectIdAware
     public bool IsPublic { get; set; } = true;
 
     [DisplayName("Название группы"), Required]
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     [Display(Name = "Описание", Description = "Для публичных сущностей будет доступно всем."),
 
      UIHint("MarkdownString")]
-    public string Description { get; set; }
+    public string? Description { get; set; }
 }

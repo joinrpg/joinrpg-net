@@ -12,7 +12,7 @@ public class CharacterViewModelTest
     {
         var field = _mock.CreateField("Char1");
         var vm = new AddCharacterViewModel().Fill(_mock.Group, _mock.Master.UserId, _mock.ProjectInfo);
-        var fieldView = vm.Fields.Field(field);
+        var fieldView = vm.Fields.ShouldNotBeNull().Field(field);
 
         _ = fieldView.ShouldNotBeNull();
         fieldView.Value.ShouldBeNull();
@@ -26,7 +26,7 @@ public class CharacterViewModelTest
     {
         var field = _mock.CreateConditionalField(_mock.Group);
         var vm = new AddCharacterViewModel().Fill(_mock.Group, _mock.Master.UserId, _mock.ProjectInfo);
-        var fieldView = vm.Fields.Field(field);
+        var fieldView = vm.Fields.ShouldNotBeNull().Field(field);
 
         _ = fieldView.ShouldNotBeNull();
         fieldView.Value.ShouldBeNull();
@@ -42,7 +42,7 @@ public class CharacterViewModelTest
 
         var groupForClaim = _mock.CreateCharacterGroup();
         var vm = new AddCharacterViewModel().Fill(groupForClaim, _mock.Master.UserId, _mock.ProjectInfo);
-        var fieldView = vm.Fields.Field(field);
+        var fieldView = vm.Fields.ShouldNotBeNull().Field(field);
 
         _ = fieldView.ShouldNotBeNull();
         fieldView.Value.ShouldBeNull();

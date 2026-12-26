@@ -22,18 +22,18 @@ public abstract class CharacterViewModelBase : IProjectIdAware
     public int ProjectId { get; set; }
 
     [ReadOnly(true)]
-    public string ProjectName { get; set; }
+    public string? ProjectName { get; set; }
 
     [Required]
-    public CharacterTypeInfo CharacterTypeInfo { get; set; }
+    public CharacterTypeInfo? CharacterTypeInfo { get; set; }
 
     [ReadOnly(true)]
     public bool CharactersHaveNameField { get; set; }
 
     [DisplayName("Имя персонажа")]
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
-    public CustomFieldsViewModel Fields { get; set; }
+    public CustomFieldsViewModel? Fields { get; set; }
 
     [DisplayName("Является частью групп")]
     public CharacterGroupIdentification[] ParentCharacterGroupIds { get; set; } = [];
