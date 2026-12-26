@@ -1,5 +1,6 @@
 using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.Domain;
+using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Interfaces;
 using JoinRpg.Markdown;
@@ -43,7 +44,8 @@ public class PlotFolderFullListViewModel
 
 public class PlotFolderListFullItemViewModel : PlotFolderViewModelBase, IPlotFolderListItemViewModel
 {
-    public JoinHtmlString Summary { get; }
+    /// <summary>Краткое содержание; <c>null</c>, если не заполнено или пользователю его видеть нельзя.</summary>
+    public PlotFolderSummaryViewModel? Summary { get; }
     public IReadOnlyCollection<PlotElementListItemViewModel> Elements { get; }
 
     public bool HasWorkTodo => !string.IsNullOrWhiteSpace(TodoField) || Elements.Any(e => e.Status != PlotStatus.Completed);
@@ -61,10 +63,11 @@ public class PlotFolderListFullItemViewModel : PlotFolderViewModelBase, IPlotFol
         TagNames = folder.Tags;
         ProjectId = folder.Id.ProjectId.Value;
         Status = folder.GetStatus();
-        ElementsCount = folder.Elements.Count(x => x.IsActive);
         TodoField = folder.TodoField;
         HasEditAccess = projectInfo.HasMasterAccess(currentUser, Permission.CanManagePlots) && projectInfo.IsActive;
         Elements = PlotElementListItemViewModel.FromFolder(folder, currentUser, projectInfo, linkRenderer);
-        Summary = folder.MasterSummary.ToHtmlString();
+        // Удалённые вводные мастер видит, но в количество они не входят.
+        ElementsCount = Elements.Count(e => e.Status != PlotStatus.Deleted);
+        Summary = PlotFolderSummaryBuilder.Build(folder, AccessArgumentsFactory.CreatePlot(projectInfo, currentUser), linkRenderer);
     }
 }

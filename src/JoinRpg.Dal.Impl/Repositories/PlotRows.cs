@@ -130,12 +130,13 @@ internal sealed class PlotFolderListRow : IOrderableEntity
     public int PlotFolderId { get; set; }
     public string MasterTitle { get; set; } = "";
     public string? TodoField { get; set; }
+    public string? MasterSummary { get; set; }
     public bool IsActive { get; set; }
 
     public IEnumerable<string> Tags { get; set; } = [];
 
     public int ActiveElementsCount { get; set; }
-    public int PublishedElementsCount { get; set; }
+    public int ElementsVisibleToAllCount { get; set; }
     public bool HasIncompleteElements { get; set; }
 
     /// <summary>Порядок папок проекта: приезжает с каждой строкой, чтобы не делать второй запрос.</summary>
@@ -148,9 +149,10 @@ internal sealed class PlotFolderListRow : IOrderableEntity
             new PlotFolderIdentification(ProjectId, PlotFolderId),
             MasterTitle,
             TodoField ?? "",
+            MasterSummary is null ? null : new MarkdownString(MasterSummary),
             IsActive,
             [.. Tags.Order()],
             ActiveElementsCount,
-            PublishedElementsCount,
+            ElementsVisibleToAllCount,
             HasIncompleteElements);
 }

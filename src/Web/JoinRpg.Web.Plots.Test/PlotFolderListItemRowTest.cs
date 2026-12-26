@@ -21,12 +21,13 @@ public class PlotFolderListItemRowTest : BunitContext
         Services.AddSingleton<IUriLocator<PlotFolderIdentification>>(new FakeFolderLocator());
         // Без прав мастера: колонка кнопок и бейдж «сделать» не рисуются, и строка с тегами
         // остаётся единственным содержимым первой ячейки.
-        var access = new PlotAccessArguments([], Published: true, ProjectLifecycleStatus.Archived);
+        var access = new PlotAccessArguments([], GamePlotPublishedToAll: true, ProjectLifecycleStatus.Archived);
         var item = new PlotFolderListItemViewModel(
             new PlotFolderIdentification(ProjectId, 5),
             "Сюжет",
             ElementsCount: 1,
             TodoField: "",
+            Summary: null,
             TagNames: ["лор", "бой"],
             Status: PlotStatus.Completed,
             PlotAccessArguments: access);

@@ -227,7 +227,7 @@ internal static class ProjectInfoFixture
         PlayerAccessToCharacter: true,
         PlayerAccesToClaim: false,
         EditAllowed: false,
-        Published: false,
+        GamePlotPublishedToAll: false,
         CharacterPublic: false,
         IsCapitan: false);
 
@@ -236,7 +236,7 @@ internal static class ProjectInfoFixture
         PlayerAccessToCharacter: false,
         PlayerAccesToClaim: false,
         EditAllowed: false,
-        Published: false,
+        GamePlotPublishedToAll: false,
         CharacterPublic: false,
         IsCapitan: false);
 }

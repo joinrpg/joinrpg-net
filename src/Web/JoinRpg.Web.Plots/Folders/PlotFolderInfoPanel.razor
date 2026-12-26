@@ -1,16 +1,31 @@
 @*
-    Сведения о сюжете для мастера, которому форма правки недоступна: нет права или проект в архиве.
+    Сведения о сюжете для тех, кому форма правки недоступна: нет права, проект в архиве или это
+    посторонний, когда опубликован сюжет всей игры. Пустое не показывается; что кому можно видеть, решает сервер.
     Режим: статический.
 *@
-<JoinPanel>
-    <Header>TODO</Header>
-    <ChildContent>
-        <div style="white-space: pre-line">@Todo</div>
-    </ChildContent>
-</JoinPanel>
+@if (Summary is not null)
+{
+    <JoinPanel>
+        <Header>Краткое содержание</Header>
+        <ChildContent>@((MarkupString)Summary.Html)</ChildContent>
+    </JoinPanel>
+}
+@if (!string.IsNullOrWhiteSpace(Todo))
+{
+    <JoinPanel>
+        <Header>TODO</Header>
+        <ChildContent>
+            <div style="white-space: pre-line">@Todo</div>
+        </ChildContent>
+    </JoinPanel>
+}
 
 @code {
-    /// <summary>Что сделать по сюжету.</summary>
+    /// <summary>Краткое содержание; <c>null</c> — его нет или его нельзя показывать.</summary>
     [Parameter, EditorRequired]
-    public string Todo { get; set; } = "";
+    public PlotFolderSummaryViewModel? Summary { get; set; }
+
+    /// <summary>Что сделать по сюжету; не-мастеру приходит пустым.</summary>
+    [Parameter, EditorRequired]
+    public string? Todo { get; set; }
 }

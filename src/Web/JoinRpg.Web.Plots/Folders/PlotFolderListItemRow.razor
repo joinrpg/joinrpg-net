@@ -1,7 +1,4 @@
-@if (!List.HasMasterAccess && (Item.ElementsCount == 0 || Item.Status == PlotStatus.Deleted))
-{
-    @* Пропускать удаленные сюжеты или те сюжеты, где нет ничего опубликованного*@
-}
+@* Недоступные пользователю сюжеты сюда не приходят: их отсеивает сервер (PlotFolderListViewModelBuilder). *@
 <tr>
             <td>
                 <PlotFolderLink Model="Item" />
@@ -16,6 +13,10 @@
                     {
                         <a href="@("/" + Item.PlotFolderId.ProjectId.Value.ToString() + "/plots/bytag?tagName=" + tagName)">#@tagName</a>@Space
                     }
+                }
+                @if (Item.Summary is not null)
+                {
+                    <PlotFolderSummary PlotFolderId="Item.PlotFolderId" Model="Item.Summary" />
                 }
             </td>
             @if (List.HasMasterAccess)

@@ -9,19 +9,24 @@ namespace JoinRpg.Data.Interfaces.Plots;
 /// <param name="Id">Идентификатор папки.</param>
 /// <param name="MasterTitle">Мастерское название сюжета.</param>
 /// <param name="TodoField">Мастерское TODO по папке. Только для мастеров.</param>
+/// <param name="MasterSummary">Краткое содержание сюжета (markdown), <c>null</c>, если не заполнено. Мастерский материал: кому показывать, решает <see cref="PlotAccessArguments.CanViewFolder"/>.</param>
 /// <param name="IsActive">Папка не удалена.</param>
 /// <param name="Tags">Теги сюжета, упорядоченные по алфавиту.</param>
 /// <param name="ActiveElementsCount">Сколько в папке неудалённых вводных.</param>
-/// <param name="PublishedElementsCount">Сколько неудалённых вводных опубликовано (любой версией).</param>
+/// <param name="ElementsVisibleToAllCount">
+/// Сколько вводных увидит посторонний, когда опубликован сюжет всей игры: то же правило, что в
+/// <see cref="PlotAccessArguments.CanViewElement"/>, но посчитанное базой.
+/// </param>
 /// <param name="HasIncompleteElements">Есть неудалённые вводные, которые мастера ещё не отметили доделанными.</param>
 public record PlotFolderListItemDto(
     PlotFolderIdentification Id,
     string MasterTitle,
     string TodoField,
+    MarkdownString? MasterSummary,
     bool IsActive,
     IReadOnlyList<string> Tags,
     int ActiveElementsCount,
-    int PublishedElementsCount,
+    int ElementsVisibleToAllCount,
     bool HasIncompleteElements)
 {
     /// <summary>По папке нечего доделывать: нет TODO и все живые вводные завершены.</summary>

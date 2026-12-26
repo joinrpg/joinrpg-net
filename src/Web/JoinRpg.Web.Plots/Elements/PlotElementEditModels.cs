@@ -35,7 +35,7 @@ public abstract class PlotElementViewModelBase
     [Display(Name = "Сетка ролей", Description = "Сетка, которая отображается у персонажа вместо текста вводной.")]
     public ProjectRolesListIdentification? ProjectRolesListId { get; set; }
 
-    [Display(Name = "Мастерский текст", Description = "Ни к чему не привязывать.")]
+    [Display(Name = "Мастерский текст", Description = "Ни к чему не привязывать. Игроки не увидят; откроется всем, только если после игры опубликовать сюжет игры для всех.")]
     public bool IsMasterOnly { get; set; }
 }
 
@@ -47,7 +47,7 @@ public class PlotElementCreateViewModel : PlotElementViewModelBase
     [Display(Name = "Тип", Description = "Тип элемента можно выбрать только при создании.")]
     public new PlotElementTypeView ElementType { get; set; }
 
-    [Display(Name = "Сразу опубликовать", Description = "Публиковать можно только законченную вводную (с пустым TODO) и заполненной привязкой.")]
+    [Display(Name = "Сразу опубликовать", Description = "Показать игрокам, к которым вводная привязана. Публиковать можно только законченную вводную (с пустым TODO) и заполненной привязкой.")]
     public bool PublishNow { get; set; }
 
     public static string GetDefaultContent() => "# Заголовок вводной\n\n---\n";

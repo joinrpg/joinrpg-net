@@ -28,19 +28,14 @@
     </tr>
     </thead>
     <tbody>
+    @* Недоступные пользователю сюжеты отсеивает сервер; сюжет без видимых вводных — не повод его прятать. *@
     @foreach (var item in folders.Where(f => f.Status != PlotStatus.Deleted))
     {
-        if (Model.HasMasterAccess || item.ElementsCount > 0)
-        {
-            <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
-        }
+        <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
     }
     @foreach (var item in folders.Where(f => f.Status == PlotStatus.Deleted))
     {
-       if (Model.HasMasterAccess || item.ElementsCount > 0)
-        {
-            <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
-        }
+        <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
     }
     </tbody>
 </table>

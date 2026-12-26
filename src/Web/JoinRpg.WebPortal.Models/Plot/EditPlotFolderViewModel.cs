@@ -30,6 +30,12 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
     /// </summary>
     public PlotFolderFormViewModel? Form { get; }
 
+    /// <summary>
+    /// Краткое содержание для тех, у кого нет <see cref="Form"/>; <c>null</c>, если есть форма, поле не
+    /// заполнено или пользователю его видеть нельзя.
+    /// </summary>
+    public PlotFolderSummaryViewModel? Summary { get; }
+
     public EditPlotFolderViewModel(PlotFolderDetailsDto folder, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, IUriService uriService, ProjectInfo projectInfo)
     {
         ArgumentNullException.ThrowIfNull(folder);
@@ -54,9 +60,14 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
                 ProjectId = folder.Id.ProjectId,
                 PlotFolderId = folder.Id,
                 PlotFolderTitleAndTags = string.Join(" ", [folder.MasterTitle, .. folder.Tags.Select(tag => "#" + tag)]),
+                Summary = folder.MasterSummary?.Value ?? "",
                 TodoField = folder.TodoField,
                 IsActive = folder.IsActive,
             };
+        }
+        else
+        {
+            Summary = PlotFolderSummaryBuilder.Build(folder, AccessArgumentsFactory.CreatePlot(projectInfo, currentUser), linkRenderer);
         }
     }
 }
@@ -69,12 +80,15 @@ public class PlotElementListItemViewModel : IProjectIdAware
         var accessArguments = AccessArgumentsFactory.CreatePlot(projectInfo, currentUserAccessor);
 
         // Модель уходит в параметры WebAssembly-острова, то есть в исходник страницы, поэтому скрывать
-        // вводные при отрисовке мало. Правило — то же, что в PlotElementPanelViewModel.Visible.
+        // вводные при отрисовке мало.
         return [.. folder.Elements
-            .Where(e => accessArguments.HasMasterAccess || e.GetStatus() == PlotStatus.Completed)
+            .Where(e => CanView(e, accessArguments))
             .Select(e => new PlotElementListItemViewModel(
                 e, accessArguments, linkRenderer, projectInfo: projectInfo))];
     }
+
+    private static bool CanView(PlotElementDetailsDto element, PlotAccessArguments accessArguments)
+        => accessArguments.CanViewElement(element.IsActive, element.IsMasterOnly, element.IsLastVersionPublished);
 
     public PlotElementListItemViewModel(
         PlotElementDetailsDto element,
@@ -108,6 +122,7 @@ public class PlotElementListItemViewModel : IProjectIdAware
 
         HasMasterAccess = accessArguments.HasMasterAccess;
         HasEditAccess = accessArguments.HasEditAccess;
+        Visible = CanView(element, accessArguments);
 
         ModifiedDateTime = currentVersionText.ModifiedAt;
         Author = currentVersionText.Author is null || !accessArguments.HasMasterAccess ? null : new UserLinkViewModel(currentVersionText.Author);
@@ -166,6 +181,10 @@ public class PlotElementListItemViewModel : IProjectIdAware
 
     public bool HasMasterAccess { get; }
     public bool HasEditAccess { get; }
+
+    /// <summary>Пользователю можно показать эту вводную.</summary>
+    public bool Visible { get; }
+
     public int CurrentVersion { get; }
 
     public PlotVersionIdentification CurrentVersion2 { get; }
@@ -194,6 +213,7 @@ public class PlotElementListItemViewModel : IProjectIdAware
         PubishedVersion2,
         HasMasterAccess,
         HasEditAccess,
+        Visible,
         RolesListId,
         RolesListName);
 

@@ -99,10 +99,20 @@
         && (createModel2.ElementType == PlotElementTypeView.RegularPlot || createModel2.ElementType == PlotElementTypeView.RoleGrid)
         && createModel2.HasPlotEditAccess)
     {
-        <JoinFormRowFor For="@(() => createModel2.PublishNow)">
-            <JoinCheckbox Value="@createModel2.PublishNow"
-                          ValueExpression="@(() => createModel2.PublishNow)" />
-        </JoinFormRowFor>
+        @if (Model.IsMasterOnly)
+        {
+            <JoinFormRow Label="Сразу отметить готовым" Description="Игроки текст не увидят. Готовым можно отметить только текст с пустым TODO.">
+                <JoinCheckbox Value="@createModel2.PublishNow"
+                              ValueExpression="@(() => createModel2.PublishNow)" />
+            </JoinFormRow>
+        }
+        else
+        {
+            <JoinFormRowFor For="@(() => createModel2.PublishNow)">
+                <JoinCheckbox Value="@createModel2.PublishNow"
+                              ValueExpression="@(() => createModel2.PublishNow)" />
+            </JoinFormRowFor>
+        }
     }
 </JoinPanel>
 

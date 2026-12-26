@@ -101,6 +101,15 @@ public class ProjectRoleGridViewServiceAccessTests
         result.HasAccess.ShouldBeFalse();
     }
 
+    /// <summary>Мастерская вводная игрокам не публикуется, но открывается вместе со всем сюжетом игры.</summary>
+    [Fact]
+    public async Task MasterOnlyPlot_PublishPlotEnabled_AnonymousHasAccess()
+    {
+        var service = CreateService(publicMode: false, isMasterOnly: true, published: false, publishPlot: true, userId: null);
+
+        (await service.GetRoleGridForPlot(ElementId)).HasAccess.ShouldBeTrue();
+    }
+
     [Fact]
     public async Task PrivateGrid_PublishPlotEnabled_AnonymousHasAccess()
     {

@@ -13,11 +13,11 @@ namespace JoinRpg.Data.Interfaces.Plots;
 /// </remarks>
 /// <param name="Id">Идентификатор вводной.</param>
 /// <param name="ElementType">Тип вводной (обычная, входящая в группу и т.п.).</param>
-/// <param name="IsMasterOnly">Вводная видна только мастерам.</param>
+/// <param name="IsMasterOnly">Мастерский текст: игрокам не показывается, но виден всем, если опубликован сюжет всей игры.</param>
 /// <param name="IsActive">Вводная не удалена.</param>
 /// <param name="IsCompleted">Мастера отметили вводную как доделанную. Отдельный флаг в БД,
 /// не то же самое, что «опубликована последняя версия»: от него зависит статус всей папки.</param>
-/// <param name="PublishedVersion">Номер опубликованной версии, <c>null</c> если не опубликована ни одна.</param>
+/// <param name="PublishedVersion">Номер версии, опубликованной адресатам вводной, <c>null</c> если не опубликована ни одна.</param>
 /// <param name="Target">Персонажи и группы, которым адресована вводная.</param>
 /// <param name="PlotFolderMasterTitle">Название папки сюжета — страницы показывают его в заголовке.</param>
 /// <param name="CurrentVersion">Отображаемая версия.</param>
@@ -79,7 +79,7 @@ public record PlotElementVersionDto(
 /// <param name="Id">Идентификатор папки.</param>
 /// <param name="MasterTitle">Мастерское название сюжета.</param>
 /// <param name="TodoField">Мастерское TODO по папке.</param>
-/// <param name="MasterSummary">Мастерское описание сюжета (markdown) — его показывает плоский список.</param>
+/// <param name="MasterSummary">Краткое содержание сюжета (markdown), <c>null</c>, если не заполнено. Мастерский материал: кому показывать, решает <see cref="PlotAccessArguments.CanViewFolder"/>.</param>
 /// <param name="IsActive">Папка не удалена.</param>
 /// <param name="Tags">Теги сюжета, упорядоченные по алфавиту.</param>
 /// <param name="Elements">Вводные папки в порядке, заданном мастерами.</param>

@@ -142,10 +142,12 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
               PlotFolderId = pf.PlotFolderId,
               MasterTitle = pf.MasterTitle,
               TodoField = pf.TodoField,
+              MasterSummary = pf.MasterSummary.Contents,
               IsActive = pf.IsActive,
               Tags = pf.PlotTags.Select(tag => tag.TagName),
               ActiveElementsCount = pf.Elements.Count(e => e.IsActive),
-              PublishedElementsCount = pf.Elements.Count(e => e.IsActive && e.Published != null),
+              ElementsVisibleToAllCount = pf.Elements.Count(
+                  e => e.IsActive && (e.IsMasterOnly || e.Published == e.Texts.Max(t => (int?)t.Version))),
               HasIncompleteElements = pf.Elements.Any(e => e.IsActive && !e.IsCompleted),
               FoldersOrdering = pf.Project.Details.PlotFoldersOrdering,
           })

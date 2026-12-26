@@ -1,0 +1,33 @@
+@*
+    Краткое содержание сюжета в строке списка. Длинный текст (решает сервер) обрезан до трёх строк,
+    кнопка раскрывает его целиком; короткий показан полностью и без кнопки.
+    Режим: интерактивный — до загрузки WASM кнопка видна, но неактивна (JoinButton).
+*@
+<div class="plot-folder-summary">
+    <div id="@TextId" class="plot-folder-summary__text @(Collapsed ? "plot-folder-summary__text--collapsed" : "")">
+        @((MarkupString)Model.Html)
+    </div>
+    @if (Model.IsLong)
+    {
+        <JoinButton Label="@(expanded ? "Свернуть" : "Показать полностью")"
+                    Size="SizeStyleEnum.Small"
+                    OnClick="() => expanded = !expanded"
+                    aria-expanded="@(expanded ? "true" : "false")"
+                    aria-controls="@TextId" />
+    }
+</div>
+
+@code {
+    /// <summary>Сюжет, чьё содержание показано: из него собирается id текста, на который ссылается кнопка.</summary>
+    [Parameter, EditorRequired]
+    public PlotFolderIdentification PlotFolderId { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public PlotFolderSummaryViewModel Model { get; set; } = null!;
+
+    private bool expanded;
+
+    private bool Collapsed => Model.IsLong && !expanded;
+
+    private string TextId => $"plotFolderSummary{PlotFolderId.PlotFolderId}";
+}

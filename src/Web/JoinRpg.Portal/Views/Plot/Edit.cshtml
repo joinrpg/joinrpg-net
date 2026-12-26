@@ -25,10 +25,11 @@
                render-mode="WebAssemblyPrerendered"
                param-Model="Model.Form" />
 }
-else if (Model.HasMasterAccess && !string.IsNullOrWhiteSpace(Model.TodoField))
+else
 {
     <component type="typeof(PlotFolderInfoPanel)"
                render-mode="Static"
+               param-Summary="Model.Summary"
                param-Todo="Model.TodoField" />
 }
 <hr />

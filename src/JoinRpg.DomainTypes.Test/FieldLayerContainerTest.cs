@@ -144,7 +144,7 @@ public class FieldLayerContainerTest
             PlayerAccessToCharacter: false,
             PlayerAccesToClaim: true,
             EditAllowed: true,
-            Published: false,
+            GamePlotPublishedToAll: false,
             CharacterPublic: false,
             IsCapitan: false);
 
