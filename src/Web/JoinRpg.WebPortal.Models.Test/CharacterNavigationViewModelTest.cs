@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
@@ -73,5 +74,16 @@ public class CharacterNavigationViewModelTest
 
         vm.CanAddClaim.ShouldBeFalse();
         vm.CanInvitePlayer.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void DiscussedClaim_LinksToClaimByPlayerName()
+    {
+        var claim = Mock.CreateClaim(Mock.Character, Mock.Player);
+
+        var link = Create(Mock.Character).DiscussedClaims.ShouldHaveSingleItem();
+
+        link.ClaimId.ClaimId.ShouldBe(claim.ClaimId);
+        link.PlayerName.DisplayName.ShouldBe(Mock.Player.ExtractDisplayName().DisplayName);
     }
 }

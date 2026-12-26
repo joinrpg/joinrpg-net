@@ -1,8 +1,7 @@
-using JoinRpg.Common.WebComponents;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
-using JoinRpg.Web.Models.ClaimList;
+using JoinRpg.Web.ProjectCommon.Claims;
 
 namespace JoinRpg.Web.Models.Characters;
 
@@ -53,8 +52,8 @@ public class CharacterNavigationViewModel
 
     public bool IsActive { get; }
 
-    public IEnumerable<ClaimShortListItemViewModel> DiscussedClaims { get; }
-    public IEnumerable<ClaimShortListItemViewModel> RejectedClaims { get; }
+    public IEnumerable<ClaimLinkViewModel> DiscussedClaims { get; }
+    public IEnumerable<ClaimLinkViewModel> RejectedClaims { get; }
 
     public static CharacterNavigationViewModel FromCharacter(
         CharacterInfo character,
@@ -93,7 +92,7 @@ public class CharacterNavigationViewModel
             Page = characterNavigationPage,
         };
 
-        if (vm.RejectedClaims.Any(c => c.ClaimId == claimId.ClaimId))
+        if (vm.RejectedClaims.Any(c => c.ClaimId.ClaimId == claimId.ClaimId))
         {
             vm.Page = CharacterNavigationPage.RejectedClaim;
             vm.ClaimId = null;
@@ -129,11 +128,11 @@ public class CharacterNavigationViewModel
     private static bool HasAccessToClaim(CharacterClaimInfo claim, CharacterInfo character, UserIdentification currentUserId)
         => claim.PlayerId == currentUserId || character.ProjectInfo.HasMasterAccess(currentUserId);
 
-    private IEnumerable<ClaimShortListItemViewModel> SelectClaims(
+    private IEnumerable<ClaimLinkViewModel> SelectClaims(
         Func<CharacterClaimInfo, bool> predicate,
         UserIdentification? currentUserId)
         => character.ProjectInfo.HasMasterAccess(currentUserId)
             ? [.. character.Claims.Where(predicate).Select(claim =>
-                new ClaimShortListItemViewModel(character.CharacterName, claim.ClaimId, new UserLinkViewModel(claim.Player)))]
+                new ClaimLinkViewModel(claim.ClaimId, claim.Player.DisplayName, character.CharacterName, OtherPlayerNicks: "", claim.Player.UserId))]
             : [];
 }

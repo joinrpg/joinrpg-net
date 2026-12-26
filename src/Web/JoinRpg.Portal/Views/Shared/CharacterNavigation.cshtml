@@ -72,8 +72,8 @@
                             asp-action="Edit"
                             asp-controller="Claim"
                             asp-route-projectid="@Model.ProjectId"
-                            asp-route-claimId="@claim.ClaimId">
-                            @claim.PlayerLink.DisplayName
+                            asp-route-claimId="@claim.ClaimId.ClaimId">
+                            @claim.PlayerName.DisplayName
                         </nav-link>
                     }
                 </ul>
@@ -94,8 +94,8 @@
                             asp-action="Edit"
                             asp-controller="Claim"
                             asp-route-projectid="@Model.ProjectId"
-                            asp-route-claimId="@claim.ClaimId">
-                            @claim.PlayerLink.DisplayName
+                            asp-route-claimId="@claim.ClaimId.ClaimId">
+                            @claim.PlayerName.DisplayName
                         </nav-link>
                     }
                 </ul>
