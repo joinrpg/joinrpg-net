@@ -78,8 +78,6 @@ public static class WebInfrastructureRegistration
 
         _ = services.AddJoinRobotsTxt();
 
-        services.AddOptions<SiteBannerOptions>().BindConfiguration(SiteBannerOptions.SectionName);
-
         // Хосты джоб подключаем всегда: прикладные модули регистрируют джобы через AddJob/AddContinuousJob,
         // и забытый в composition root вызов молча выключал бы их. Без зарегистрированных джоб хосты сразу завершаются.
         _ = services.AddMidnightJobs();
