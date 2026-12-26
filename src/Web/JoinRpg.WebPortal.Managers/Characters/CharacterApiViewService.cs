@@ -175,7 +175,7 @@ internal class CharacterApiViewService(
     {
         try
         {
-            return new FieldLayerContainer(projectInfo, FieldValueConverter.ConvertToStringValues(fieldValues));
+            return new FieldLayerContainer(projectInfo, FieldValueConverter.ConvertToStringValues(projectInfo, fieldValues));
         }
         catch (JoinRpgEntityNotFoundException ex)
         {

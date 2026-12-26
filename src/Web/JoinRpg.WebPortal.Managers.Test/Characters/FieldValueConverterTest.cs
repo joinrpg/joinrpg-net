@@ -1,4 +1,5 @@
 using System.Text.Json;
+using JoinRpg.DataModel.Mocks;
 using JoinRpg.WebPortal.Managers.Characters;
 
 namespace JoinRpg.WebPortal.Managers.Test.Characters;
@@ -124,5 +125,35 @@ public class FieldValueConverterTest
         var input = new Dictionary<int, JsonElement>();
         var result = FieldValueConverter.ConvertToStringValues(input);
         result.ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// Домен считает чекбокс включённым только при «on»: <c>true</c> молча сохранялся как «выключено» (#6517).
+    /// </summary>
+    [Theory]
+    [InlineData("true", "on")]
+    [InlineData("\"true\"", "on")]
+    [InlineData("\"on\"", "on")]
+    [InlineData("false", "false")]
+    [InlineData("null", null)]
+    public void Checkbox_TrueBecomesOn(string json, string? expected)
+    {
+        var mock = new MockedProject();
+        var fieldId = mock.CreateField("Чекбокс", fieldType: ProjectFieldType.Checkbox).Id.ProjectFieldId;
+
+        var result = FieldValueConverter.ConvertToStringValues(mock.ProjectInfo, new() { [fieldId] = Parse(json) });
+
+        result[fieldId].ShouldBe(expected);
+    }
+
+    [Fact]
+    public void StringField_TrueStaysAsIs()
+    {
+        var mock = new MockedProject();
+        var fieldId = mock.CreateField("Строка").Id.ProjectFieldId;
+
+        var result = FieldValueConverter.ConvertToStringValues(mock.ProjectInfo, new() { [fieldId] = Parse("true") });
+
+        result[fieldId].ShouldBe("true");
     }
 }

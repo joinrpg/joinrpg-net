@@ -1,9 +1,30 @@
 using System.Text.Json;
+using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.WebPortal.Managers.Characters;
 
 public static class FieldValueConverter
 {
+    /// <summary>
+    /// То же, что <see cref="ConvertToStringValues(Dictionary{int, JsonElement})"/>, но с учётом типа поля: домен
+    /// считает чекбокс включённым только при значении <see cref="FieldWithValue.CheckboxValueOn"/>, и без замены
+    /// переданное клиентом <c>true</c> молча сохранялось бы как «выключено».
+    /// </summary>
+    /// <exception cref="JoinRpgEntityNotFoundException">Поля нет в проекте.</exception>
+    public static Dictionary<int, string?> ConvertToStringValues(ProjectInfo projectInfo, Dictionary<int, JsonElement> fieldValues)
+    {
+        var result = ConvertToStringValues(fieldValues);
+        foreach (var (key, value) in result)
+        {
+            if (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase)
+                && projectInfo.GetFieldById(new ProjectFieldIdentification(projectInfo.ProjectId, key)).Type == ProjectFieldType.Checkbox)
+            {
+                result[key] = FieldWithValue.CheckboxValueOn;
+            }
+        }
+        return result;
+    }
+
     public static Dictionary<int, string?> ConvertToStringValues(Dictionary<int, JsonElement> fieldValues)
     {
         var result = new Dictionary<int, string?>(fieldValues.Count);

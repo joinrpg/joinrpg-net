@@ -33,6 +33,8 @@ internal static class Swagger
             })
             .AddDocumentTransformer(new JwtSecuritySchemeTransformer())
             .AddSchemaTransformer(new StrictNumberSchemaTransformer())
+            .AddSchemaTransformer(new EnumValuesSchemaTransformer())
+            .AddSchemaTransformer(new FieldValuesSchemaTransformer())
             .AddDocumentTransformer(new NullLastInOneOfTransformer());
         });
     }

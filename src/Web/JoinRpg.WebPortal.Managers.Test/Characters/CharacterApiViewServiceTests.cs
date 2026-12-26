@@ -128,14 +128,17 @@ public class CharacterApiViewServiceTests
         ex.InnerException.ShouldBeOfType<JoinRpgEntityNotFoundException>();
     }
 
-    [Fact]
-    public async Task SetCharacterFields_UnknownField_ThrowsArgumentException()
+    // true — отдельный случай: для него тип поля узнаётся ещё при разборе значений.
+    [Theory]
+    [InlineData("ghost")]
+    [InlineData(true)]
+    public async Task SetCharacterFields_UnknownField_ThrowsArgumentException(object value)
     {
         var service = CreateService(Mock.Master.UserId);
         var characterId = new CharacterIdentification(Mock.ProjectInfo.ProjectId, Mock.Character.CharacterId);
 
         var ex = await Should.ThrowAsync<ArgumentException>(
-            () => service.SetCharacterFields(characterId, new() { [9999] = JsonSerializer.SerializeToElement("ghost") }));
+            () => service.SetCharacterFields(characterId, new() { [9999] = JsonSerializer.SerializeToElement(value) }));
 
         ex.InnerException.ShouldBeOfType<JoinRpgEntityNotFoundException>();
     }

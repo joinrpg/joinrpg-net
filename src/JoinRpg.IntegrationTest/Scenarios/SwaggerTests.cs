@@ -105,4 +105,54 @@ public class SwaggerTests(JoinApplicationFactory factory) : IClassFixture<JoinAp
         variants[0].GetProperty("$ref").GetString().ShouldBe("#/components/schemas/CharacterPlayerInfo");
         variants[1].GetProperty("type").GetString().ShouldBe("null");
     }
+
+    /// <summary>
+    /// Enum'ы передаются числами: без перечисления значений клиент не знает, какое число что значит (#6517).
+    /// </summary>
+    [Fact]
+    public async Task EnumSchemaShouldListNumbersWithNames()
+    {
+        var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var schema = document.RootElement
+            .GetProperty("components").GetProperty("schemas").GetProperty("CharacterTypeApi");
+
+        schema.GetProperty("type").GetString().ShouldBe("integer");
+        schema.GetProperty("enum").EnumerateArray().Select(x => x.GetInt32()).ShouldBe([0, 1, 2]);
+        schema.GetProperty("x-enum-varnames").EnumerateArray().Select(x => x.GetString())
+            .ShouldBe(["Player", "NonPlayer", "Slot"]);
+        schema.GetProperty("description").GetString().ShouldNotBeNull().ShouldContain("1 = NonPlayer");
+    }
+
+    /// <summary>
+    /// Правила значений нужны в обоих методах, которые пишут поля персонажа (#6517).
+    /// </summary>
+    [Fact]
+    public async Task FieldValuesSchemaShouldDescribeValuesByFieldType()
+    {
+        var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var root = document.RootElement;
+
+        var onCreate = root
+            .GetProperty("components").GetProperty("schemas").GetProperty("CreateCharacterRequest")
+            .GetProperty("properties").GetProperty("fieldValues");
+        var onUpdate = root
+            .GetProperty("paths").GetProperty("/x-game-api/{projectId}/characters/{characterId}/fields").GetProperty("post")
+            .GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty("schema");
+
+        foreach (var schema in new[] { onCreate, onUpdate })
+        {
+            var description = schema.GetProperty("description").GetString().ShouldNotBeNull();
+            // Новый тип поля без правила в описании: допиши его в FieldValuesSchemaTransformer.
+            foreach (var fieldType in Enum.GetNames<ProjectFieldType>())
+            {
+                description.ShouldContain($"`{fieldType}`");
+            }
+            schema.GetProperty("additionalProperties").GetProperty("anyOf").GetArrayLength().ShouldBeGreaterThan(1);
+        }
+    }
 }

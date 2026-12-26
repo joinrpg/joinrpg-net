@@ -72,11 +72,19 @@ public class XApiCharacterTests(XApiMasterFixture fixture)
         var character = await fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest());
         var fieldId = await fixture.CreateField(fixture.MasterUserId, projectId, ProjectFieldType.Checkbox, "Чекбокс");
 
-        await fixture.MasterClient.SetCharacterFieldsAsync(projectId, character.CharacterId,
-            new Dictionary<int, object?> { [fieldId.ProjectFieldId] = "on" });
+        await SetAndCheck("on", isOn: true);
+        await SetAndCheck(false, isOn: false);
+        await SetAndCheck(true, isOn: true);
 
-        var result = await fixture.MasterClient.GetCharacterAsync(projectId, character.CharacterId);
-        result.Fields.ShouldContain(f => f.ProjectFieldId == fieldId.ProjectFieldId && f.Value == "on");
+        async Task SetAndCheck(object value, bool isOn)
+        {
+            await fixture.MasterClient.SetCharacterFieldsAsync(projectId, character.CharacterId,
+                new Dictionary<int, object?> { [fieldId.ProjectFieldId] = value });
+
+            var result = await fixture.MasterClient.GetCharacterAsync(projectId, character.CharacterId);
+            result.Fields.Any(f => f.ProjectFieldId == fieldId.ProjectFieldId && f.Value == "on")
+                .ShouldBe(isOn, $"передано {value}");
+        }
     }
 
     [Fact]
