@@ -1,4 +1,5 @@
 using JoinRpg.Data.Interfaces.Plots;
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Helpers;
 using LinqKit;
@@ -31,18 +32,28 @@ internal class PlotRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx)
         return row.ToDto();
     }
 
+    /// <remarks>
+    /// Не через вариант с несколькими id: план запроса с <c>Contains</c> EF6 не кеширует, и каждая
+    /// страница сюжета заново транслировала бы большую проекцию.
+    /// </remarks>
     public async Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId)
-    {
-        var folder = await FolderRows(
-            pf => pf.PlotFolderId == plotFolderId.PlotFolderId && pf.ProjectId == plotFolderId.ProjectId.Value)
-          .SingleOrDefaultAsync();
+        => (await FolderRows(pf => pf.PlotFolderId == plotFolderId.PlotFolderId && pf.ProjectId == plotFolderId.ProjectId.Value)
+            .SingleOrDefaultAsync())?.ToDto();
 
-        if (folder is null)
+    public async Task<IReadOnlyList<PlotFolderDetailsDto>> GetPlotFolderDetails(IReadOnlyCollection<PlotFolderIdentification> plotFolderIds)
+    {
+        if (plotFolderIds.Count == 0)
         {
-            return null;
+            return [];
         }
 
-        return folder.ToDto();
+        var (projectId, folderIds) = plotFolderIds.ToIntListSameProject();
+
+        var folders = (await FolderRows(pf => folderIds.Contains(pf.PlotFolderId) && pf.ProjectId == projectId.Value).ToListAsync())
+            .Select(row => row.ToDto())
+            .ToDictionary(folder => folder.Id);
+
+        return [.. plotFolderIds.Distinct().Where(folders.ContainsKey).Select(id => folders[id])];
     }
 
     /// <summary>

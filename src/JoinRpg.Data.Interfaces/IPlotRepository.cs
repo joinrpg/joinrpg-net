@@ -20,8 +20,10 @@ public interface IPlotRepository : IDisposable
     Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId);
 
     /// <summary>
-    /// Папка сюжета со вводными для страниц просмотра и редактирования: <c>null</c>, если её нет.
+    /// Папки сюжета со вводными для страниц просмотра и редактирования — одним запросом, в порядке
+    /// <paramref name="plotFolderIds"/> и без повторов. Каких папок нет, те в результат не попадают.
     /// </summary>
+    /// <exception cref="ArgumentException">Папки из разных проектов.</exception>
     /// <remarks>
     /// Вводные приходят упорядоченными, каждая — с последней версией текста и датами соседних версий.
     /// Тексты остальных версий не выбираются: страницам они не нужны, а у больших папок история
@@ -30,6 +32,9 @@ public interface IPlotRepository : IDisposable
     /// Если нужен ещё и рендеринг markdown, рендерер собирает <c>JoinrpgMarkdownLinkRendererFactory</c>
     /// по текстам этой папки.
     /// </remarks>
+    Task<IReadOnlyList<PlotFolderDetailsDto>> GetPlotFolderDetails(IReadOnlyCollection<PlotFolderIdentification> plotFolderIds);
+
+    /// <summary>Одна папка сюжета со вводными: <c>null</c>, если её нет.</summary>
     Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId);
 
     /// <summary>
@@ -48,7 +53,7 @@ public interface IPlotRepository : IDisposable
     /// живой папки — возвращаются, их отфильтровывает уже вызывающий.
     ///
     /// Вводные внутри каждой папки приходят упорядоченными, как и в
-    /// <see cref="GetPlotFolderDetails"/>. Порядок самих папок вызывающий задаёт сам.
+    /// <see cref="GetPlotFolderDetails(IReadOnlyCollection{PlotFolderIdentification})"/>. Порядок самих папок вызывающий задаёт сам.
     /// </remarks>
     Task<IReadOnlyList<PlotFolderDetailsDto>> GetActivePlotFolders(ProjectIdentification projectId);
 

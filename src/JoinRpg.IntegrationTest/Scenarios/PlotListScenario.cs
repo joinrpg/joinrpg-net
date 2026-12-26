@@ -81,6 +81,24 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
     }
 
     [Fact]
+    public async Task Repository_DetailsBatch_KeepsRequestedOrder_AndRejectsMixedProjects()
+    {
+        var seed = await GetSeedAsync();
+        var ids = (await QueryAsync(repository => repository.GetPlots(seed.ProjectId))).ToDictionary(f => f.MasterTitle, f => f.Id);
+        var (first, second, deleted) = (ids[seed.First], ids[seed.Second], ids[seed.Deleted]);
+        // Папка настоящая, а проект чужой.
+        var foreign = new PlotFolderIdentification(new ProjectIdentification(seed.ProjectId.Value + 100_000), first.PlotFolderId);
+
+        (await QueryAsync(repository => repository.GetPlotFolderDetails([first, deleted, second, first])))
+            .Select(f => f.Id).ShouldBe([first, deleted, second]);
+        (await QueryAsync(repository => repository.GetPlotFolderDetails([second])))
+            .ShouldHaveSingleItem().Elements.Count(e => e.IsActive).ShouldBe(2);
+        (await QueryAsync(repository => repository.GetPlotFolderDetails([foreign]))).ShouldBeEmpty();
+        (await QueryAsync(repository => repository.GetPlotFolderDetails([]))).ShouldBeEmpty();
+        _ = await Should.ThrowAsync<ArgumentException>(() => QueryAsync(repository => repository.GetPlotFolderDetails([foreign, second])));
+    }
+
+    [Fact]
     public async Task Repository_HeadersIncludeDeletedFolders()
     {
         var seed = await GetSeedAsync();

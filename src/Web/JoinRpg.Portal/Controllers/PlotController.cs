@@ -30,19 +30,23 @@ public class PlotController(
     public ActionResult Create(int projectId) => View(new PlotFolderFormViewModel { ProjectId = new(projectId) });
 
     [HttpGet, RequireMasterOrPublish]
-    public async Task<ActionResult> Edit(int projectId, int plotFolderId)
+    public async Task<ActionResult> Edit(PlotFolderIdentification? plotFolderId)
     {
-        var folder = await plotRepository.GetPlotFolderDetails(new PlotFolderIdentification(projectId, plotFolderId));
+        if (plotFolderId is null)
+        {
+            return NotFound();
+        }
+        var folder = await plotRepository.GetPlotFolderDetails(plotFolderId);
         if (folder == null)
         {
             return NotFound();
         }
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectId));
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(plotFolderId.ProjectId);
         if (!AccessArgumentsFactory.CreatePlot(projectInfo, currentUserAccessor).CanViewFolder(folder.IsActive))
         {
             return NotFound();
         }
-        var linkRenderer = await linkRendererFactory.Load(new(projectId), [folder]);
+        var linkRenderer = await linkRendererFactory.Load(plotFolderId.ProjectId, [folder]);
         return View(new EditPlotFolderViewModel(folder, linkRenderer, currentUserAccessor, uriService, projectInfo));
     }
 
@@ -83,29 +87,37 @@ public class PlotController(
     #endregion
 
     [HttpGet, MasterAuthorize(Permission.CanManagePlots)]
-    public async Task<ActionResult> Delete(int projectId, int plotFolderId)
+    public async Task<ActionResult> Delete(PlotFolderIdentification? plotFolderId)
     {
-        var folder = await plotRepository.GetPlotFolderDetails(new(projectId, plotFolderId));
+        if (plotFolderId is null)
+        {
+            return NotFound();
+        }
+        var folder = await plotRepository.GetPlotFolderDetails(plotFolderId);
         if (folder == null)
         {
             return NotFound();
         }
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectId));
-        var linkRenderer = await linkRendererFactory.Load(new(projectId), [folder]);
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(plotFolderId.ProjectId);
+        var linkRenderer = await linkRendererFactory.Load(plotFolderId.ProjectId, [folder]);
         return View(new EditPlotFolderViewModel(folder, linkRenderer, currentUserAccessor, uriService, projectInfo));
     }
 
     [HttpPost, MasterAuthorize(Permission.CanManagePlots), ValidateAntiForgeryToken]
-    public async Task<ActionResult> Delete(int projectId, int plotFolderId, IFormCollection collection)
+    public async Task<ActionResult> Delete(PlotFolderIdentification? plotFolderId, IFormCollection collection)
     {
+        if (plotFolderId is null)
+        {
+            return NotFound();
+        }
         try
         {
-            await plotService.DeleteFolder(projectId, plotFolderId);
-            return RedirectToAction("Index", "PlotList", new { projectId });
+            await plotService.DeleteFolder(plotFolderId.ProjectId.Value, plotFolderId.PlotFolderId);
+            return RedirectToAction("Index", "PlotList", new { projectId = plotFolderId.ProjectId.Value });
         }
         catch (Exception)
         {
-            return await Delete(projectId, plotFolderId);
+            return await Delete(plotFolderId);
         }
     }
 

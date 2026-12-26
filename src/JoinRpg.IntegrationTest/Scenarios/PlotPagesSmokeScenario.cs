@@ -23,6 +23,8 @@ public class PlotPagesSmokeScenario(JoinApplicationFactory factory) : IClassFixt
     {
         /// <summary>Просмотр/редактирование папки сюжета со списком вводных.</summary>
         Edit,
+        /// <summary>Та же страница, но в ссылке полный идентификатор папки, а не число.</summary>
+        EditByFullId,
         /// <summary>Подтверждение удаления папки сюжета (тоже показывает список вводных).</summary>
         Delete,
         /// <summary>Редактирование одной вводной.</summary>
@@ -39,6 +41,7 @@ public class PlotPagesSmokeScenario(JoinApplicationFactory factory) : IClassFixt
     [InlineData(PlotPage.EditElement)]
     [InlineData(PlotPage.ShowElementVersion)]
     [InlineData(PlotPage.CreateElementCopy)]
+    [InlineData(PlotPage.EditByFullId)]
     public async Task PlotPage_OpensAndShowsElementWithTarget(PlotPage page)
     {
         var context = await GetSeedAsync();
@@ -51,6 +54,9 @@ public class PlotPagesSmokeScenario(JoinApplicationFactory factory) : IClassFixt
         {
             PlotPage.Edit =>
                 $"{projectId}/plots/edit?plotFolderId={seed.PlotFolderId.PlotFolderId}",
+            // Так ведёт «назад к списку» со страницы вводной.
+            PlotPage.EditByFullId =>
+                $"{projectId}/plots/edit?plotFolderId={Uri.EscapeDataString(seed.PlotFolderId.ToString())}",
             PlotPage.Delete =>
                 $"{projectId}/plots/delete?plotFolderId={seed.PlotFolderId.PlotFolderId}",
             PlotPage.EditElement =>
@@ -83,7 +89,7 @@ public class PlotPagesSmokeScenario(JoinApplicationFactory factory) : IClassFixt
         // а имя попало в общий список персонажей проекта.
         switch (page)
         {
-            case PlotPage.Edit or PlotPage.Delete or PlotPage.ShowElementVersion:
+            case PlotPage.Edit or PlotPage.EditByFullId or PlotPage.Delete or PlotPage.ShowElementVersion:
                 // PlotTargetDisplay рисует таргет ссылкой на персонажа.
                 body.SelectSingleNode(
                         $"//a[contains(@href, '/character/{seed.TargetCharacterId.CharacterId}/details')]")
