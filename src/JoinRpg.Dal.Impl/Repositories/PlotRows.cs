@@ -135,7 +135,7 @@ internal sealed class PlotFolderListRow : IOrderableEntity
     public IEnumerable<string> Tags { get; set; } = [];
 
     public int ActiveElementsCount { get; set; }
-    public int PublishedElementsCount { get; set; }
+    public int ElementsVisibleToAllCount { get; set; }
     public bool HasIncompleteElements { get; set; }
 
     /// <summary>Порядок папок проекта: приезжает с каждой строкой, чтобы не делать второй запрос.</summary>
@@ -151,6 +151,6 @@ internal sealed class PlotFolderListRow : IOrderableEntity
             IsActive,
             [.. Tags.Order()],
             ActiveElementsCount,
-            PublishedElementsCount,
+            ElementsVisibleToAllCount,
             HasIncompleteElements);
 }

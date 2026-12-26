@@ -93,8 +93,11 @@ public class PlotTextDto : IOrderableEntity
     public required MarkdownDbValue Content { get; set; }
     public required string TodoField { get; set; }
     public required bool Latest { get; set; }
+
+    /// <summary>Эта версия опубликована адресатам вводной. Публикация сюжета всей игры — другое, см. docs/plot-visibility.md.</summary>
     public required bool Published { get; set; }
 
+    /// <summary>Адресатам опубликована хотя бы какая-то версия.</summary>
     public required bool HasPublished { get; set; }
 
     public required bool Completed { get; set; }

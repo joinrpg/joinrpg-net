@@ -6,7 +6,7 @@ namespace JoinRpg.DomainTypes.Characters;
 /// <param name="PlayerAccessToCharacter">true if a user is logged in and he is assigned with the character</param>
 /// <param name="PlayerAccesToClaim"> true if a user is logged in and he is the owner of the claim</param>
 /// <param name="EditAllowed"></param>
-/// <param name="Published"></param>
+/// <param name="GamePlotPublishedToAll">Весь сюжет игры опубликован для всех (<c>ProjectInfo.PublishPlot</c>); не публикация отдельной вводной</param>
 /// <param name="CharacterPublic">Персонаж сам по себе публичный</param>
 /// <param name="IsCapitan"></param>
 public record class AccessArguments(
@@ -14,7 +14,7 @@ public record class AccessArguments(
     bool PlayerAccessToCharacter,
     bool PlayerAccesToClaim,
     bool EditAllowed,
-    bool Published,
+    bool GamePlotPublishedToAll,
     bool CharacterPublic,
     bool IsCapitan)
 {
@@ -32,16 +32,16 @@ public record class AccessArguments(
     /// - персонаж публичный (<see cref="CharacterPublic"/>), ИЛИ
     /// - пользователь является мастером проекта (<see cref="MasterAccess"/>), ИЛИ
     /// - пользователь является утверждённым игроком этого персонажа (<see cref="PlayerAccessToCharacter"/>), ИЛИ
-    /// - в проекте опубликованы вводные, что открывает всех персонажей читателям (<see cref="Published"/>).
+    /// - опубликован сюжет всей игры, что открывает всех персонажей читателям (<see cref="GamePlotPublishedToAll"/>).
     /// </summary>
-    public bool CanViewCharacterAtAll => CharacterPublic || MasterAccess || PlayerAccessToCharacter || Published;
+    public bool CanViewCharacterAtAll => CharacterPublic || MasterAccess || PlayerAccessToCharacter || GamePlotPublishedToAll;
 
     /// <summary>
     /// true, if there is master or player access to the claim
     /// </summary>
     public bool AnyAccessToClaim => PlayerAccesToClaim || MasterAccess;
 
-    public bool CharacterPlotAccess => Published || PlayerAccessToCharacter || MasterAccess;
+    public bool CharacterPlotAccess => GamePlotPublishedToAll || PlayerAccessToCharacter || MasterAccess;
     public static AccessArguments None { get; } = new AccessArguments(false, false, false, false, false, false, false);
     public bool CanViewDenialStatus => MasterAccess;
 

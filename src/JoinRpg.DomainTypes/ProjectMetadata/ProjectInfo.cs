@@ -64,6 +64,10 @@ public record class ProjectInfo
 
     public string FieldsOrdering { get; }
 
+    /// <summary>
+    /// Весь сюжет игры опубликован для всех, вместе с мастерскими материалами. Публикация отдельной вводной
+    /// игрокам — другое понятие, см. docs/plot-visibility.md.
+    /// </summary>
     public bool PublishPlot { get; }
     public ProjectCloneSettings CloneSettings { get; }
     public ProjectCheckInSettings ProjectCheckInSettings { get; }

@@ -39,6 +39,10 @@ public class PlotController(
             return NotFound();
         }
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectId));
+        if (!AccessArgumentsFactory.CreatePlot(projectInfo, currentUserAccessor).CanViewFolder(folder.IsActive))
+        {
+            return NotFound();
+        }
         var linkRenderer = await linkRendererFactory.Load(new(projectId), [folder]);
         return View(new EditPlotFolderViewModel(folder, linkRenderer, currentUserAccessor, uriService, projectInfo));
     }

@@ -232,6 +232,13 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
             targetChars = [];
         }
 
+        if (plotElement.IsMasterOnly && !isMasterOnly)
+        {
+            // У мастерского текста Published значит «готов», а не «показан игрокам» (docs/plot-visibility.md).
+            // Стал обычной вводной — игроки увидят его только после явной публикации.
+            plotElement.IsCompleted = false;
+            plotElement.Published = null;
+        }
         plotElement.IsMasterOnly = isMasterOnly;
         // Ссылка на сетку не версифицируется: смена сетки у опубликованной вводной видна
         // игроку сразу, без перепубликации (ADR029).

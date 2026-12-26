@@ -8,7 +8,9 @@
 @if (Model.PublishedVersion != null && Model.PlotStatus != PlotStatus.Deleted)
 {
     <JoinButton Size="SizeStyleEnum.Small" Preset="ButtonPreset.Hide"
-    Label="Скрыть" Title="Скрыть опубликованную версию от игроков"
+    Label="@(Model.IsMasterOnly ? "Вернуть в работу" : "Скрыть")"
+    ProgressLabel="@(Model.IsMasterOnly ? "Возвращаем…" : null)"
+    Title="@(Model.IsMasterOnly ? "Мастерский текст снова не готов" : "Скрыть опубликованную версию от игроков")"
     Disabled="!Model.HasEditAccess"
     DisabledTitle="Нужны права редактора сюжетов"
     OnClick="UnpublishExecuted"
@@ -48,10 +50,12 @@ else
         (disabled, disabledReason) = (true, "Невозможно опубликовать вводную. Убедитесь что: Все TODO закрыты и поле очищено; вводная привязана к чему-то.");
     }
     <JoinButton Size="SizeStyleEnum.Small" Preset="ButtonPreset.Publish"
-    Title="Опубликовать вводную"
+    Label="@(Model.IsMasterOnly ? "Отметить готовым" : null)"
+    ProgressLabel="@(Model.IsMasterOnly ? "Отмечаем…" : null)"
+    Title="@(Model.IsMasterOnly ? "Игроки мастерский текст не увидят" : "Показать вводную игрокам, к которым она привязана")"
     Disabled="disabled"
     DisabledTitle="@disabledReason"
-    OnClick="OpenPublishDialog"
+    OnClick="PublishExecuted"
     />
 }
 
@@ -72,7 +76,7 @@ else
 
     //TODO: Удалить рефреши отсюда, вместо них перерисовывать элемент.
     private Task UnpublishExecuted(ButtonClickEventArgs args)
-        => ExecuteAndRefresh(args, () => plotClient.UnPublishVersion(Model.CurrentVersion), "Не удалось скрыть вводную");
+        => ExecuteAndRefresh(args, () => plotClient.UnPublishVersion(Model.CurrentVersion), Model.IsMasterOnly ? "Не удалось вернуть текст в работу" : "Не удалось скрыть вводную");
 
     private Task RestoreExecuted(ButtonClickEventArgs args)
         => ExecuteAndRefresh(args, () => plotClient.UnDeleteElement(Model.PlotElementId), "Не удалось восстановить вводную");
@@ -80,8 +84,21 @@ else
     private Task DeleteExecuted(ButtonClickEventArgs args)
         => ExecuteAndRefresh(args, () => plotClient.DeleteElement(Model.PlotElementId), "Не удалось удалить вводную");
 
-    private async Task OpenPublishDialog(ButtonClickEventArgs args)
+    private async Task PublishExecuted(ButtonClickEventArgs args)
     {
+        if (Model.IsMasterOnly)
+        {
+            // Адресатов у мастерского текста нет: уведомлять некого, диалог не нужен.
+            var masterText = new PublishPlotElementViewModel
+            {
+                PlotVersionId = Model.CurrentVersion,
+                ProjectId = Model.CurrentVersion.ProjectId,
+                SendNotification = false,
+            };
+            await ExecuteAndRefresh(args, () => plotClient.PublishVersion(masterText), "Не удалось отметить текст готовым");
+            return;
+        }
+
         var model = await publishDialogRef!.ShowModalAsync();
         if (model is null)
         {

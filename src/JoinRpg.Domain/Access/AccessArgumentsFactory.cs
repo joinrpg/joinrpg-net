@@ -34,7 +34,7 @@ public static class AccessArgumentsFactory
             PlayerAccessToCharacter: playerIsApprovedClaim,
             PlayerAccesToClaim: playerIsApprovedClaim,
             EditAllowed: projectInfo.IsActive,
-            Published: projectInfo.PublishPlot,
+            GamePlotPublishedToAll: projectInfo.PublishPlot,
             CharacterPublic: character.IsPublic,
             IsCapitan: false);
     }
@@ -54,7 +54,7 @@ public static class AccessArgumentsFactory
             PlayerAccessToCharacter: playerIsApprovedClaim,
             PlayerAccesToClaim: playerIsApprovedClaim,
             EditAllowed: character.ProjectInfo.IsActive,
-            Published: character.ProjectInfo.PublishPlot,
+            GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
             CharacterPublic: character.IsPublic,
             IsCapitan: false);
     }
@@ -92,7 +92,7 @@ public static class AccessArgumentsFactory
               PlayerAccessToCharacter: playerIsApprovedClaim || masterAccess,
               PlayerAccesToClaim: character.ApprovedClaim is not null && (playerIsApprovedClaim || masterAccess),
               EditAllowed: projectInfo.IsActive,
-              Published: projectInfo.PublishPlot,
+              GamePlotPublishedToAll: projectInfo.PublishPlot,
               CharacterPublic: character.IsPublic,
               IsCapitan: false);
     }
@@ -123,7 +123,7 @@ public static class AccessArgumentsFactory
             // Доступ к заявке есть у её игрока независимо от того, утверждена ли она.
             PlayerAccesToClaim: claim is null ? playerOfApprovedClaim : SamePlayerId(user, claim.PlayerId),
             EditAllowed: character.ProjectInfo.IsActive,
-            Published: character.ProjectInfo.PublishPlot,
+            GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
             CharacterPublic: character.IsPublic,
             IsCapitan: false);
     }
@@ -154,7 +154,7 @@ public static class AccessArgumentsFactory
           PlayerAccessToCharacter: false,
           PlayerAccesToClaim: true,
           EditAllowed: true,
-          Published: false,
+          GamePlotPublishedToAll: false,
           CharacterPublic: character.IsPublic, IsCapitan: false);
     }
 
@@ -167,7 +167,7 @@ public static class AccessArgumentsFactory
             PlayerAccessToCharacter: claim.Character.HasPlayerAccess(userId),
             PlayerAccesToClaim: claim.HasPlayerAccesToClaim(userId),
             EditAllowed: projectInfo.IsActive,
-            Published: projectInfo.PublishPlot,
+            GamePlotPublishedToAll: projectInfo.PublishPlot,
             CharacterPublic: claim.Character.IsPublic, IsCapitan: false);
     }
 
