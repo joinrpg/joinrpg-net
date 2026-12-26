@@ -71,7 +71,7 @@ public class TransferController(
             Receiver = viewModel.Receiver,
             Amount = viewModel.Money,
             OperationDate = viewModel.OperationDate.ToDateTime(TimeOnly.MinValue),
-            Comment = viewModel.CommentText,
+            Comment = viewModel.CommentText ?? "",
         };
 
         try

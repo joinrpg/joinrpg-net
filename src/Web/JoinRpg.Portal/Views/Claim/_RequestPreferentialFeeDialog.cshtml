@@ -13,7 +13,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-horizontal">
-                        @if (!Model.PreferentialFeeConditions.IsNullOrWhiteSpace())
+                        @if (Model.PreferentialFeeConditions is { } conditions && !conditions.IsNullOrWhiteSpace())
                         {
                             <h4>Условия льготного взноса</h4>
                             @(Model.PreferentialFeeConditions)

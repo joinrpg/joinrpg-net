@@ -5,7 +5,7 @@ namespace JoinRpg.Web.Models;
 /// </summary>
 public class MarkMeAsPreferentialViewModel : FinanceViewModelBase
 {
-    public JoinHtmlString PreferentialFeeConditions { get; set; }
+    public JoinHtmlString? PreferentialFeeConditions { get; set; }
 
     public MarkMeAsPreferentialViewModel() => ShowLabel = false;
 

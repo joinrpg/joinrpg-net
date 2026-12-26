@@ -3,7 +3,7 @@ namespace JoinRpg.Web.Models;
 public class SubmitPaymentViewModel : PaymentViewModelBase
 {
     [ReadOnly(true)]
-    public IEnumerable<PaymentTypeViewModel> PaymentTypes { get; set; }
+    public IEnumerable<PaymentTypeViewModel> PaymentTypes { get; set; } = [];
 
     public SubmitPaymentViewModel() { }
 
