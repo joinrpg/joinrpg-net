@@ -23,6 +23,7 @@ public record AppVersionInfo(string Version, string? CommitSha, Uri? CommitUrl)
             assembly?.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value);
     });
 
+    /// <summary>Версия входной сборки приложения; вычисляется один раз при первом обращении.</summary>
     public static AppVersionInfo Current => current.Value;
 
     /// <summary>

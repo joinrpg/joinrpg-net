@@ -7,8 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JoinRpg.Common.WebInfrastructure;
 
+/// <summary>Регистрация ASP.NET Core Data Protection с хранением ключей в БД.</summary>
 public static class DataProtectionRegistration
 {
+    /// <summary>
+    /// Ключи — в отдельной базе <c>DataProtectionDbContext</c> по строке подключения
+    /// <paramref name="connectionStringName"/>. Если такой строки подключения нет,
+    /// ключи хранятся способом по умолчанию.
+    /// </summary>
     public static void AddJoinDataProtection(this IServiceCollection services,
         IConfiguration configuration, IWebHostEnvironment environment, string appName, string connectionStringName)
     {
