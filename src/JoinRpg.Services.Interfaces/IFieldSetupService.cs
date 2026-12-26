@@ -206,9 +206,9 @@ public class UpdateFieldValueVariantRequest : FieldValueVariantRequestBase
     public UpdateFieldValueVariantRequest(ProjectFieldIdentification projectFieldId,
         int projectFieldDropdownValueId,
         string label,
-        string description,
-        string masterDescription,
-        string programmaticValue,
+        string? description,
+        string? masterDescription,
+        string? programmaticValue,
         int price,
         bool playerSelectable,
         TimeSlotOptions? timeSlotOptions)

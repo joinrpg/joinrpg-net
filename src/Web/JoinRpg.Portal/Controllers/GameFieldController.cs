@@ -82,7 +82,7 @@ public class GameFieldController(
                 fieldSetupService.CreateFieldValueVariant(
                     new CreateFieldValueVariantRequest(
                         id,
-                        viewModel.Label,
+                        viewModel.Label ?? "",
                         viewModel.Description,
                         viewModel.MasterDescription,
                         viewModel.ProgrammaticValue,
@@ -134,7 +134,7 @@ public class GameFieldController(
             await fieldSetupService.UpdateFieldValueVariant(new UpdateFieldValueVariantRequest(
                 id,
                 viewModel.ProjectFieldDropdownValueId,
-                viewModel.Label,
+                viewModel.Label ?? "",
                 viewModel.Description,
                 viewModel.MasterDescription,
                 viewModel.ProgrammaticValue,
