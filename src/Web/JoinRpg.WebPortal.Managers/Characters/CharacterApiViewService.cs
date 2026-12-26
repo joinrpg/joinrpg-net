@@ -148,6 +148,19 @@ internal class CharacterApiViewService(
         return BuildCharacterHeader(projectId, character.Id.CharacterId, character.UpdatedAt, character.IsActive);
     }
 
+    public async Task<CharacterInfo> SetCharacterSettings(CharacterIdentification characterId, CharacterSettingsRequest request)
+    {
+        var characterTypeInfo = CreateCharacterRequestMapper.ToCharacterTypeInfo(request);
+
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(characterId.ProjectId);
+
+        EnsureSlotNamePresent(characterTypeInfo, projectInfo);
+
+        await characterService.SetTypeSettings(characterId, characterTypeInfo);
+
+        return await GetCharacterInfo(characterId);
+    }
+
     public async Task SetCharacterFields(CharacterIdentification characterId, Dictionary<int, JsonElement> fieldValues)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(characterId.ProjectId);

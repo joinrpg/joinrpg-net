@@ -18,6 +18,15 @@ public static class CreateCharacterRequestMapper
             request.IsAcceptingClaims);
     }
 
+    public static CharacterTypeInfo ToCharacterTypeInfo(CharacterSettingsRequest request)
+        => new(
+            MapCharacterType(request.CharacterType),
+            request.IsHot,
+            request.SlotLimit,
+            request.SlotName,
+            MapCharacterVisibility(request.CharacterVisibility),
+            request.IsAcceptingClaims);
+
     public static CharacterType MapCharacterType(CharacterTypeApi type) => type switch
     {
         CharacterTypeApi.Player => CharacterType.Player,

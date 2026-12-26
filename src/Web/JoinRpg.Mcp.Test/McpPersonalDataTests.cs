@@ -306,6 +306,9 @@ public class McpPersonalDataTests
         public Task<CharacterHeader> CreateCharacter(ProjectIdentification projectId, CreateCharacterRequest request)
             => throw new NotSupportedException();
 
+        public Task<CharacterInfo> SetCharacterSettings(CharacterIdentification characterId, CharacterSettingsRequest request)
+            => throw new NotSupportedException();
+
         public Task SetCharacterFields(CharacterIdentification characterId, Dictionary<int, JsonElement> fieldValues)
             => throw new NotSupportedException();
     }

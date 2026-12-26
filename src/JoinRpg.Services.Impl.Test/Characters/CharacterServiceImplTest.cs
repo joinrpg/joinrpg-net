@@ -320,6 +320,121 @@ public class CharacterServiceImplTest : Claims.ClaimServiceTestBase
         SaveChangesCallCount.ShouldBe(0);
     }
 
+    private static CharacterTypeInfo Npc(CharacterVisibility visibility = CharacterVisibility.Private)
+        => new(CharacterType.NonPlayer, IsHot: false, SlotLimit: null, SlotName: null, visibility);
+
+    [Fact]
+    public async Task SetTypeSettings_ChangesOnlySettings()
+    {
+        var (character, specialGroup, _) = SetupCharacterInVariantSpecialGroup();
+        var groups = character.ParentCharacterGroupIds.ToList();
+        var fields = character.JsonData;
+
+        await CreateService().SetTypeSettings(character.GetId(), Npc());
+
+        character.CharacterType.ShouldBe(CharacterType.NonPlayer);
+        character.IsPublic.ShouldBeFalse();
+        character.IsAcceptingClaims.ShouldBeFalse();
+        groups.ShouldContain(specialGroup.CharacterGroupId);
+        character.ParentCharacterGroupIds.ShouldBe(groups, ignoreOrder: true);
+        character.JsonData.ShouldBe(fields);
+        character.UpdatedById.ShouldBe(mock.Master.UserId);
+        SaveChangesCallCount.ShouldBe(1);
+    }
+
+    /// <summary>Как и форма правки на сайте.</summary>
+    [Fact]
+    public async Task SetTypeSettings_RestoresDeletedCharacter()
+    {
+        var character = mock.CreateCharacter("Вася");
+        character.IsActive = false;
+        mock.ReInitProjectInfo();
+
+        await CreateService().SetTypeSettings(character.GetId(), Npc());
+
+        character.IsActive.ShouldBeTrue();
+        character.CharacterType.ShouldBe(CharacterType.NonPlayer);
+    }
+
+    /// <summary>В одной лишь удалённой группе восстановленного персонажа не было бы видно в сетке ролей.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SetTypeSettings_RestoredCharacter_LeavesDeletedGroups(bool hasActiveGroup)
+    {
+        var deletedGroup = mock.CreateCharacterGroup();
+        deletedGroup.IsActive = false;
+        var activeGroup = mock.CreateCharacterGroup();
+        var rootGroup = mock.Project.CharacterGroups.Single(g => g.IsRoot);
+        deletedGroup.ParentCharacterGroupIds = [rootGroup.CharacterGroupId];
+        activeGroup.ParentCharacterGroupIds = [rootGroup.CharacterGroupId];
+
+        var character = mock.CreateCharacter("Вася");
+        character.IsActive = false;
+        character.ParentCharacterGroupIds = hasActiveGroup
+            ? [deletedGroup.CharacterGroupId, activeGroup.CharacterGroupId]
+            : [deletedGroup.CharacterGroupId];
+        mock.ReInitProjectInfo();
+
+        await CreateService().SetTypeSettings(character.GetId(), Npc());
+
+        character.ParentCharacterGroupIds.ShouldBe([hasActiveGroup ? activeGroup.CharacterGroupId : rootGroup.CharacterGroupId]);
+    }
+
+    [Fact]
+    public async Task SetTypeSettings_ChangingTypeWithActiveClaims_Throws()
+    {
+        var character = mock.CreateCharacter("Вася");
+        mock.CreateClaim(character, mock.Player);
+        mock.ReInitProjectInfo();
+
+        await Should.ThrowAsync<CharacterTypeChangeWithActiveClaimsException>(
+            () => CreateService().SetTypeSettings(character.GetId(), Npc()));
+
+        SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task SetTypeSettings_WithApprovedClaim_ChangesVisibility()
+    {
+        var character = mock.CreateCharacter("Вася");
+        var claim = mock.CreateApprovedClaim(character, mock.Player);
+        mock.ReInitProjectInfo();
+
+        await CreateService().SetTypeSettings(
+            character.GetId(),
+            new CharacterTypeInfo(CharacterType.Player, IsHot: false, SlotLimit: null, SlotName: null, CharacterVisibility.PlayerHidden));
+
+        character.HidePlayerForCharacter.ShouldBeTrue();
+        character.IsPublic.ShouldBeTrue();
+        character.ApprovedClaim.ShouldBeSameAs(claim);
+    }
+
+    [Fact]
+    public async Task SetTypeSettings_ClosingDefaultTemplate_Throws()
+    {
+        var character = mock.CreateCharacter("Шаблон");
+        mock.Project.Details.DefaultTemplateCharacterId = character.CharacterId;
+        mock.ReInitProjectInfo();
+
+        await Should.ThrowAsync<DefaultTemplateMustAcceptClaimsException>(
+            () => CreateService().SetTypeSettings(character.GetId(), Npc()));
+
+        SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task SetTypeSettings_WithoutRights_Throws_AndDoesNotSave()
+    {
+        var character = mock.CreateCharacter("Вася");
+        mock.ReInitProjectInfo();
+
+        await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(mock.Player.UserId).SetTypeSettings(character.GetId(), Npc()));
+
+        SaveChangesCallCount.ShouldBe(0);
+    }
+
     [Fact]
     public async Task SetFields_SavesOnce_AndMarksChanged()
     {

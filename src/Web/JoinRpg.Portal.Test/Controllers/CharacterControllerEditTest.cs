@@ -114,6 +114,8 @@ public class CharacterControllerEditTest
 
         public Task DeleteCharacter(DeleteCharacterRequest deleteCharacterRequest) => throw new NotSupportedException();
 
+        public Task SetTypeSettings(CharacterIdentification characterId, CharacterTypeInfo characterTypeInfo) => throw new NotSupportedException();
+
         public Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet) => throw new NotSupportedException();
     }
 

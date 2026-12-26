@@ -58,7 +58,7 @@ public record CharacterTypeInfo
 
         if (SlotName is not null && CharacterType != CharacterType.Slot)
         {
-            throw new ArgumentException("Not-slots could not have slot names", nameof(SlotLimit));
+            throw new ArgumentException("Not-slots could not have slot names", nameof(SlotName));
         }
 
         // NPC заявок не принимает по определению, флаг для него не имеет смысла.

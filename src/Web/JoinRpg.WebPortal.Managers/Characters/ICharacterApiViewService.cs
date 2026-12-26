@@ -21,5 +21,8 @@ public interface ICharacterApiViewService
 
     Task<CharacterHeader> CreateCharacter(ProjectIdentification projectId, CreateCharacterRequest request);
 
+    /// <summary>Меняет тип, видимость и приём заявок; заполненные поля и обычные группы остаются как были.</summary>
+    Task<CharacterInfo> SetCharacterSettings(CharacterIdentification characterId, CharacterSettingsRequest request);
+
     Task SetCharacterFields(CharacterIdentification characterId, Dictionary<int, JsonElement> fieldValues);
 }

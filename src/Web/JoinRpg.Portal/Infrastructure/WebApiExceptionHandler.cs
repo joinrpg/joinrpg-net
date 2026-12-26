@@ -57,6 +57,7 @@ internal class WebApiExceptionHandler(IProblemDetailsService problemDetailsServi
         PlayerOnlyException => (StatusCodes.Status403Forbidden, "Недоступно: заявку подал другой игрок"),
         ProjectNotFoundException => (StatusCodes.Status404NotFound, "Проект не найден"),
         DefaultTemplateMustAcceptClaimsException => (StatusCodes.Status409Conflict, "Шаблон по умолчанию должен принимать заявки игроков — выберите другой шаблон или откройте этот для заявок"),
+        CharacterTypeChangeWithActiveClaimsException => (StatusCodes.Status409Conflict, "Нельзя сменить тип персонажа, пока на него есть активные заявки"),
         ParentCommentNotFoundException => (StatusCodes.Status404NotFound, "Комментарий, на который вы отвечаете, не найден. Обновите страницу и попробуйте ещё раз."),
         CharacterGroupsNotFoundException notFound => (StatusCodes.Status404NotFound,
             $"Группы не найдены в проекте (возможно, удалены): {string.Join(", ", notFound.GroupIds.Select(g => g.CharacterGroupId))}"),

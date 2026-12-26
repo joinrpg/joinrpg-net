@@ -197,6 +197,7 @@ public class CharacterApiViewServiceTests
         public Task<CharacterIdentification> AddCharacter(AddCharacterRequest addCharacterRequest) => throw new NotImplementedException();
         public Task DeleteCharacter(DeleteCharacterRequest deleteCharacterRequest) => throw new NotImplementedException();
         public Task EditCharacter(EditCharacterRequest editCharacterRequest) => throw new NotImplementedException();
+        public Task SetTypeSettings(CharacterIdentification characterId, CharacterTypeInfo characterTypeInfo) => throw new NotImplementedException();
         public Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet) => throw new NotImplementedException();
     }
 }

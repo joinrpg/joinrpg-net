@@ -196,6 +196,10 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<CharacterHeader>())!;
     }
 
+    /// <summary>POST /x-game-api/{projectId}/characters/{characterId}/settings — change character type and visibility</summary>
+    public Task<HttpResponseMessage> SetCharacterSettingsRawAsync(int projectId, int characterId, object request)
+        => httpClient.PostAsJsonAsync($"/x-game-api/{projectId}/characters/{characterId}/settings", request);
+
     /// <summary>POST /x-game-api/{projectId}/characters/{characterId}/fields — set character field values</summary>
     public async Task SetCharacterFieldsAsync(int projectId, int characterId, Dictionary<int, object?> fieldValues)
     {

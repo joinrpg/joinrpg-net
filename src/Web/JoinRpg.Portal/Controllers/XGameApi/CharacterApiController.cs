@@ -110,6 +110,33 @@ public class CharacterApiController(
     }
 
     /// <summary>
+    /// Change type, visibility and claim settings of an existing character.
+    /// Filled fields and regular groups stay unchanged; empty fields may get default values (e.g. PIN code).
+    /// A deleted character is restored, same as when it is saved on the site; if all its groups were deleted,
+    /// it is moved to the root group.
+    /// Send the full set of settings: current values are returned by GET.
+    /// 409 — character type can't be changed while there are active claims, the default template of the project
+    /// is being closed for claims, or the project is archived or temporarily blocked.
+    /// </summary>
+    [HttpPost]
+    [Route("{characterId}/settings")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesDefaultResponseType]
+    public async Task<ActionResult<CharacterInfo>> SetCharacterSettings(int projectId, int characterId, [FromBody] CharacterSettingsRequest request)
+    {
+        try
+        {
+            return await characterApiViewService.SetCharacterSettings(new CharacterIdentification(projectId, characterId), request);
+        }
+        catch (Exception ex) when (GetBadRequestText(ex) is { } text)
+        {
+            return BadRequest(text);
+        }
+    }
+
+    /// <summary>
     /// Allows to set character fields as master
     /// </summary>
     /// <param name="projectId">Project ID</param>

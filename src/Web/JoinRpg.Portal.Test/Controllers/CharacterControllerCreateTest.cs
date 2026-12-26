@@ -177,6 +177,8 @@ public class CharacterControllerCreateTest
 
         public Task EditCharacter(EditCharacterRequest editCharacterRequest) => throw new NotSupportedException();
 
+        public Task SetTypeSettings(CharacterIdentification characterId, CharacterTypeInfo characterTypeInfo) => throw new NotSupportedException();
+
         public Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet) => throw new NotSupportedException();
     }
 

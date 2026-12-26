@@ -103,6 +103,34 @@ internal class CharacterServiceImpl(
                 ctx.Character.IsActive = false;
             });
 
+    public Task SetTypeSettings(CharacterIdentification characterId, CharacterTypeInfo characterTypeInfo)
+        => characterPropsService.ChangeCharacter(
+            characterId,
+            Permission.CanEditRoles,
+            ProjectActiveRequirement.MustBeActive,
+            characterTypeInfo,
+            ctx =>
+            {
+                ctx.SetCharacterSettings(ctx.Request);
+
+                // Пустой слой: заполненные поля не меняются, но пустые получают значения по умолчанию, как и при
+                // правке через форму. Новому типу могут стать доступны поля, которых у прежнего не было.
+                _ = ctx.SaveFields(
+                    FieldLayerContainer.Empty(ctx.ProjectInfo),
+                    ctx.CharacterInfo.IsActive ? null : GetGroupsForRestore(ctx.CharacterInfo));
+            });
+
+    /// <summary>
+    /// Группу могли удалить, пока персонаж был удалён: такие персонажи к родителю не переезжают. Оставшись только в
+    /// удалённой группе, восстановленный персонаж не был бы виден в сетке ролей. Форма просит выбрать другую группу,
+    /// а здесь спросить некого — берём корневую.
+    /// </summary>
+    private static CharacterGroupIdentification[] GetGroupsForRestore(CharacterInfo character)
+    {
+        CharacterGroupIdentification[] active = [.. character.DirectGroups.Where(g => g.IsActive && !g.IsSpecial).Select(g => g.Id)];
+        return active.Length > 0 ? active : [character.ProjectInfo.GroupTree.RootGroupId];
+    }
+
     public async Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet)
     {
         await userFieldValidator.ValidateUserFields(fieldsToSet);

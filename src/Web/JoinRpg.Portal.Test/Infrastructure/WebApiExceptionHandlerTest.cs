@@ -95,6 +95,20 @@ public class WebApiExceptionHandlerTest
     }
 
     [Fact]
+    public async Task CharacterTypeChangeWithActiveClaims_InXGameApi_ReturnsConflictWithReason()
+    {
+        var httpContext = CreateHttpContext("/x-game-api/1611/characters/5/settings");
+        var exception = new CharacterTypeChangeWithActiveClaimsException(new CharacterIdentification(ProjectId, 5));
+
+        var (handled, problem) = await Handle(httpContext, exception);
+
+        handled.ShouldBeTrue();
+        WebApiExceptionHandler.IsExpectedRefusal(exception).ShouldBeTrue();
+        httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
+        problem.GetProperty("title").GetString().ShouldNotBeNull().ShouldContain("активные заявки");
+    }
+
+    [Fact]
     public async Task ParentCommentNotFound_InWebApi_ReturnsNotFoundWithReason()
     {
         var httpContext = CreateHttpContext("/webapi/claim-comment/AddComment");
