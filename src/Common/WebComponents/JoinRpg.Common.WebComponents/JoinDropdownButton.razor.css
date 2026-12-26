@@ -76,3 +76,69 @@
     .join-dropdown-button--split > .join-dropdown-button__menu {
         min-width: max(160px, 100%);
     }
+
+/*
+ * Переворот меню у края окна (anchor positioning; Chrome/Edge 131+, Firefox 147+, Safari 26+). Где
+ * поддержки нет, @supports не срабатывает и меню выпадает как выше. Меню у кнопки возле правого края
+ * окна раскрывается влево (прижатое к правому краю кнопки), а с AlignRight у левого края — вправо.
+ * Поддержка — по MDN browser-compat-data: anchor-scope с Chrome 131, остальное раньше.
+ *
+ * position-try сравнивает меню с его containing block, а маленький <details> (или группа кнопок
+ * JoinButtonGroup — она позиционирована ради Split) меню перерастает всегда. Поэтому меню здесь
+ * position: fixed — containing block у него окно, — а к кнопке его привязывает якорь: anchor-name на
+ * <details>, anchor-scope не даёт меню взять чужую кнопку с тем же именем. Прокручиваемая обёртка
+ * JoinTable fixed-меню не обрезает. Но fixed-меню и не удлиняет страницу, поэтому у нижнего края окна,
+ * где снизу меню не помещается, оно раскрывается вверх (flip-block), — иначе у кнопки внизу страницы
+ * нижние пункты было бы не прокрутить. Split не трогаем: его меню выпадает от группы кнопок.
+ *
+ * Высокое меню, которое не помещается ни снизу, ни сверху, прокручивается внутри себя: варианты
+ * --join-dropdown-button-scroll-* ограничивают высоту местом между кнопкой и краем окна (100% —
+ * размер области position-area; 14px — запас на padding, рамку и отступ меню: max-height ограничивает
+ * content-box). Они идут последними, поэтому обычное меню выпадает как прежде. Сначала прокрутка снизу,
+ * но только если там не меньше примерно половины окна (min-height; иначе вариант «переполняется» и
+ * отбрасывается), то есть снизу места больше, чем сверху; иначе — сверху. По горизонтали эти варианты
+ * занимают всю ширину окна (span-all) и центрируются по кнопке, а у края окна браузер сдвигает меню
+ * внутрь: свои flip-inline-копии им не нужны. Это важно: Chrome (проверено в 159) перебирает не больше
+ * пяти вариантов из списка, остальные молча пропускает.
+ * position-try-order: most-height не взят: он раскрывал бы вверх любое меню в нижней половине окна,
+ * даже помещающееся снизу.
+ *
+ * position-visibility: anchors-visible — меню прячется, когда кнопка уходит за край прокручиваемой
+ * обёртки (JoinTable): fixed-меню её обрезка не касается. Задано явно: начальное значение у браузеров
+ * разное (в спецификации — anchor-visible, в Chrome 125+ — anchors-visible).
+ */
+@position-try --join-dropdown-button-scroll-below {
+    position-area: bottom span-all;
+    max-height: calc(100% - 14px);
+    min-height: calc(50dvh - 20px);
+}
+
+@position-try --join-dropdown-button-scroll-above {
+    position-area: top span-all;
+    max-height: calc(100% - 14px);
+    margin: 0 0 2px;
+}
+
+@supports (anchor-scope: all) and (position-try-fallbacks: flip-inline) {
+    .join-dropdown-button:not(.join-dropdown-button--split) {
+        anchor-name: --join-dropdown-button;
+        anchor-scope: --join-dropdown-button;
+    }
+
+        .join-dropdown-button:not(.join-dropdown-button--split) > .join-dropdown-button__menu {
+            position: fixed;
+            top: auto;
+            right: auto;
+            left: auto;
+            position-anchor: --join-dropdown-button;
+            position-area: bottom span-right;
+            position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline,
+                --join-dropdown-button-scroll-below, --join-dropdown-button-scroll-above;
+            position-visibility: anchors-visible;
+            overflow-y: auto;
+        }
+
+        .join-dropdown-button:not(.join-dropdown-button--split) > .join-dropdown-button__menu--right {
+            position-area: bottom span-left;
+        }
+}

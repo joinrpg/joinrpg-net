@@ -433,10 +433,24 @@ document.addEventListener('click', event => {
 // его не перезапишет. toggle не всплывает — ловим на погружении.
 const SELECT_PANEL_SELECTOR = ':scope > .join-typed-selector__panel';
 const SELECT_PANEL_UP_CLASS = 'join-typed-selector__panel--up';
+const SELECT_PANEL_SHIFT_VAR = '--join-typed-selector-panel-shift';
+const SELECT_PANEL_EDGE_GAP = 4;
 
 document.addEventListener('toggle', event => {
-    const select = event.target instanceof HTMLDetailsElement && event.target.matches(SELECT_SELECTOR) ? event.target : null;
-    const panel = select?.open ? select.querySelector(SELECT_PANEL_SELECTOR) : null;
+    if (event.target instanceof HTMLDetailsElement && event.target.matches(SELECT_SELECTOR)) {
+        placeSelectPanel(event.target);
+    }
+}, true);
+
+// Открытую панель пересчитываем и при смене размера окна (поворот телефона) — раз за кадр.
+let selectResizeFrame = 0;
+window.addEventListener('resize', () => {
+    cancelAnimationFrame(selectResizeFrame);
+    selectResizeFrame = requestAnimationFrame(() => document.querySelectorAll(`${SELECT_SELECTOR}[open]`).forEach(placeSelectPanel));
+});
+
+function placeSelectPanel(select) {
+    const panel = select.open ? select.querySelector(SELECT_PANEL_SELECTOR) : null;
     if (!panel) {
         return;
     }
@@ -446,7 +460,20 @@ document.addEventListener('toggle', event => {
     // margin-top панели (2px) не входит в offsetHeight — без него панель впритык считалась бы влезающей.
     const needed = panel.offsetHeight + 2;
     panel.classList.toggle(SELECT_PANEL_UP_CLASS, needed > spaceBelow && spaceAbove > spaceBelow);
-}, true);
+
+    // Панель открывается от левого края поля и бывает шире него, а ограничение ширины в CSS (90vw) не знает,
+    // где поле: у правого края окна она уходила за край и давала горизонтальную прокрутку. Сдвигаем влево
+    // ровно настолько, чтобы влезла, но не дальше левого края окна. Чистым CSS это не сделать: отступ поля
+    // от края окна знает только anchor positioning, а без него старые браузеры остались бы с прокруткой.
+    // Сдвиг — переменной в style: в разметке панели style нет, перерисовка острова его не сотрёт.
+    panel.style.removeProperty(SELECT_PANEL_SHIFT_VAR);
+    const panelRect = panel.getBoundingClientRect();
+    const overflow = panelRect.right - (document.documentElement.clientWidth - SELECT_PANEL_EDGE_GAP);
+    const shift = Math.min(overflow, panelRect.left - SELECT_PANEL_EDGE_GAP);
+    if (shift > 0) {
+        panel.style.setProperty(SELECT_PANEL_SHIFT_VAR, `${shift}px`);
+    }
+}
 
 const STATIC_SELECT_SELECTOR = 'details.join-typed-selector[data-join-typed-selector-static]';
 
