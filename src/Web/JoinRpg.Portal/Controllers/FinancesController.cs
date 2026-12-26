@@ -7,7 +7,6 @@ using JoinRpg.Portal.Controllers.Common;
 using JoinRpg.Portal.Helpers;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Services.Interfaces;
-using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Web.Models;
 using JoinRpg.Web.Models.Exporters;
 using JoinRpg.Web.Models.Money;
@@ -23,7 +22,6 @@ namespace JoinRpg.Portal.Controllers;
 public class FinancesController(
     IProjectRepository projectRepository,
     IExportDataService exportDataService,
-    IProjectFinanceSettingsService financeSettingsService,
     IUriService uriService,
     IFinanceReportRepository financeReportRepository,
     IUserRepository userRepository,

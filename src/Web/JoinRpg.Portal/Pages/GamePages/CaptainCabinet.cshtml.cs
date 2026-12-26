@@ -15,8 +15,8 @@ public class CaptainCabinetModel : PageModel
     public UgStatusFilterView? Status { get; set; }
 
     /// <summary>Номер страницы из query string; вне диапазона сервер прижмёт к существующему.</summary>
-    [BindProperty(SupportsGet = true)]
-    public int? Page { get; set; }
+    [BindProperty(Name = "page", SupportsGet = true)]
+    public int? PageNumber { get; set; }
 
     public void OnGet()
     {
