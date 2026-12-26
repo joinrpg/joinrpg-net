@@ -1,5 +1,4 @@
 using JoinRpg.Data.Interfaces;
-using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
@@ -39,7 +38,11 @@ public class HandoutReportTests
     }
 
     private CharacterPlotViewService CreateService(IReadOnlyCollection<PlotTextDto> handouts)
-        => new(new FakeCharacterInfoRepository(mock), new FakePlotRepository(handouts), new FakeCurrentUserAccessor(mock.Master.UserId));
+    {
+        var repository = new FakePlotRepository();
+        repository.Texts.AddRange(handouts);
+        return new(new FakeCharacterInfoRepository(mock), repository, new FakeCurrentUserAccessor(mock.Master.UserId));
+    }
 
     private PlotTextDto Handout(int folderId, int elementId, string text, params Character[] targets)
         => new()
@@ -56,25 +59,4 @@ public class HandoutReportTests
             RolesListId = null,
             Target = new TargetsInfo([.. targets.Select(c => new CharacterTarget(c.GetId(), c.CharacterName))], []),
         };
-
-    /// <summary>
-    /// Отдаёт заранее заданный список раздаток — ровно так же упорядоченный, как его отдаёт
-    /// настоящий репозиторий (см. <c>PlotRepositoryImpl.GetPlotsBySpecification</c>).
-    /// </summary>
-    private sealed class FakePlotRepository(IReadOnlyCollection<PlotTextDto> handouts) : IPlotRepository
-    {
-        public Task<IReadOnlyCollection<PlotTextDto>> GetPlotsBySpecification(PlotSpecification plotSpecification)
-            => Task.FromResult(handouts);
-
-        public void Dispose() { }
-
-        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId) => throw new NotSupportedException();
-        public Task<PlotElementDetailsDto?> GetPlotElementDetails(PlotElementIdentification elementId, int? version = null) => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<PlotElement>> GetDirectPlotsForCharacter(CharacterIdentification characterId) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderDetailsDto>> GetActivePlotFolders(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds, IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName) => throw new NotSupportedException();
-    }
 }

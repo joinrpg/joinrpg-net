@@ -1,7 +1,5 @@
-using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Data.Interfaces.Plots;
-using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
@@ -190,7 +188,7 @@ public class ProjectRoleGridViewServiceAccessTests
             characterGroupRepository: null!, // GroupsViewMode.None — описания групп не загружаются.
             currentUser,
             new FakeAvatarUriResolver(),
-            new StubPlotRepository(element));
+            new FakePlotRepository { Elements = { element } });
     }
 
     private PlotElementDetailsDto CreateElement(PlotElementType elementType, bool published, bool groupTarget, bool includeRolesList, bool isMasterOnly)
@@ -214,22 +212,6 @@ public class ProjectRoleGridViewServiceAccessTests
             PrevVersionModifiedAt: null,
             NextVersionModifiedAt: null,
             includeRolesList ? new ProjectRolesListIdentification(mock.ProjectInfo.ProjectId, 30) : null);
-    }
-
-    private sealed class StubPlotRepository(PlotElementDetailsDto element) : IPlotRepository
-    {
-        public Task<PlotElementDetailsDto?> GetPlotElementDetails(PlotElementIdentification elementId, int? version = null)
-            => Task.FromResult<PlotElementDetailsDto?>(element);
-
-        public void Dispose() { }
-        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlots(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderHeaderDto>> GetPlotFolderHeaders(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Task<PlotFolderDetailsDto?> GetPlotFolderDetails(PlotFolderIdentification plotFolderId) => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<PlotElement>> GetDirectPlotsForCharacter(CharacterIdentification characterId) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderDetailsDto>> GetActivePlotFolders(ProjectIdentification projectId) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsForTargets(ProjectIdentification projectId, IReadOnlyCollection<CharacterIdentification> characterIds, IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds) => throw new NotSupportedException();
-        public Task<IReadOnlyList<PlotFolderListItemDto>> GetPlotsByTag(ProjectIdentification projectId, string tagName) => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<PlotTextDto>> GetPlotsBySpecification(PlotSpecification plotSpecification) => throw new NotSupportedException();
     }
 
     /// <summary>Контакты в тестовой сетке не показываются, поэтому заявки для ячеек не нужны.</summary>
