@@ -1,0 +1,99 @@
+@inject IPlotClient Client
+@inject IPlotUriLocator PlotUriLocator
+@inject IUriLocator<PlotFolderIdentification> FolderUriLocator
+@inject NavigationManager NavigationManager
+@inject ILogger<PlotFolderEditForm> Logger
+@*
+    Форма создания и правки сюжета. Режим — по Model.PlotFolderId: null — создание.
+    Заголовок страницы и теги рисует сервер, поэтому после правки страница сюжета открывается заново.
+    Режим: интерактивный — до загрузки WASM форма видна, но заблокирована (JoinEditForm).
+*@
+
+@if (Model.IsCreating)
+{
+    <p>
+        Начните работу с того, что создайте сюжет. Сюжет — это история, она состоит из вводных, которые вы даете персонажам или группам персонажей.
+        Все поля на этой странице — только для мастеров, игроки их не увидят.
+    </p>
+    <hr />
+}
+
+<JoinEditForm FormName="PlotFolderEdit" Model="Model" OnValidSubmit="OnSave">
+    <DataAnnotationsValidator />
+
+    <JoinFormRowFor For="@(() => Model.PlotFolderTitleAndTags)">
+        <JoinTextInput @bind-Value="Model.PlotFolderTitleAndTags" />
+    </JoinFormRowFor>
+
+    <JoinFormRowFor For="@(() => Model.TodoField)">
+        <JoinTextArea @bind-Value="Model.TodoField" />
+    </JoinFormRowFor>
+
+    <JoinFormRow>
+        @if (Model.IsCreating)
+        {
+            <JoinButton Preset="ButtonPreset.Create" Label="Создать сюжет" Submit="true" />
+        }
+        else if (Model.IsActive)
+        {
+            <JoinButton Preset="ButtonPreset.Save" Submit="true" />
+        }
+        else
+        {
+            <JoinButton Preset="ButtonPreset.Restore" Submit="true" />
+        }
+        <JoinButton Preset="ButtonPreset.Cancel" Label="Назад к списку сюжетов" Href="@ListUri" Disabled="@saving" />
+        @if (error is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+        }
+    </JoinFormRow>
+</JoinEditForm>
+
+@code {
+    /// <summary>Форма сюжета; приходит со страницы, заполненная на сервере. <see cref="PlotFolderFormViewModel.PlotFolderId"/> == null — создание.</summary>
+    [Parameter, EditorRequired]
+    public PlotFolderFormViewModel Model { get; set; } = null!;
+
+    private bool saving;
+    private string? error;
+
+    private string ListUri => PlotUriLocator.GetListUri(Model.ProjectId).ToString();
+
+    private async Task OnSave(EditContext editContext)
+    {
+        // saving блокирует «Назад к списку сюжетов»; снимаем его только при ошибке: после успеха браузер
+        // уходит со страницы не сразу. Повторную отправку блокирует сама JoinEditForm (KeepSubmitProgress).
+        saving = true;
+        error = null;
+        try
+        {
+            string nextUri;
+            if (Model.PlotFolderId is null)
+            {
+                _ = await Client.CreatePlotFolder(Model);
+                nextUri = ListUri;
+            }
+            else
+            {
+                await Client.UpdatePlotFolder(Model);
+                nextUri = FolderUriLocator.GetUri(Model.PlotFolderId).ToString();
+            }
+            // Полная загрузка обязательна: после правки адрес может не измениться, а страницу надо обновить.
+            NavigationManager.NavigateTo(nextUri, forceLoad: true);
+            editContext.KeepSubmitProgress();
+        }
+        catch (ServerProblemException ex)
+        {
+            // Отказ сервера (нет прав, название из одних тегов) — причину показываем как есть.
+            error = ex.Message;
+            saving = false;
+        }
+        catch (Exception ex)
+        {
+            error = "Не удалось сохранить сюжет";
+            Logger.LogError(ex, "Ошибка сохранения сюжета");
+            saving = false;
+        }
+    }
+}

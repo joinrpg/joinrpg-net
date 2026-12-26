@@ -1,10 +1,8 @@
-using System.Diagnostics.CodeAnalysis;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.Domain;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Plots;
-using JoinRpg.Helpers;
 using JoinRpg.Interfaces;
 using JoinRpg.Markdown;
 using JoinRpg.Services.Interfaces;
@@ -16,64 +14,51 @@ namespace JoinRpg.Web.Models.Plot;
 
 public class EditPlotFolderViewModel : PlotFolderViewModelBase
 {
-    public int PlotFolderId { get; set; }
+    public PlotFolderIdentification PlotFolderId { get; }
 
-    [ReadOnly(true)]
-    public IReadOnlyList<PlotElementListItemViewModel> Elements { get; private set; }
+    public IReadOnlyList<PlotElementListItemViewModel> Elements { get; }
 
-    [ReadOnly(true)]
-    public bool HasEditAccess { get; private set; }
+    public bool HasEditAccess { get; }
 
-    [ReadOnly(true)]
-    public bool HasPlotEditorAccess { get; private set; }
+    public bool HasMasterAccess { get; }
 
-    [ReadOnly(true)]
-    public IEnumerable<string> TagNames { get; private set; } = [];
+    public IReadOnlyList<string> TagNames { get; }
 
-
-    [Required, Display(Name = "Название сюжета", Description = "Вы можете указать теги прямо в названии. Пример: «Интриги Гэндальфа #мордор #гондор #костромская_область»")]
-    public string PlotFolderTitleAndTags { get; set; } = "";
+    /// <summary>
+    /// Форма правки сюжета; <c>null</c>, если у пользователя нет права править сюжеты или проект в архиве.
+    /// Уходит в разметку страницы параметром острова, поэтому без права её нельзя даже заполнять.
+    /// </summary>
+    public PlotFolderFormViewModel? Form { get; }
 
     public EditPlotFolderViewModel(PlotFolderDetailsDto folder, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, IUriService uriService, ProjectInfo projectInfo)
     {
-        if (folder == null)
-        {
-            throw new ArgumentNullException(nameof(folder));
-        }
+        ArgumentNullException.ThrowIfNull(folder);
 
-        PlotFolderId = folder.Id.PlotFolderId;
-        TodoField = folder.TodoField;
+        PlotFolderId = folder.Id;
         ProjectId = folder.Id.ProjectId.Value;
-        Fill(folder, linkRenderer, currentUser, uriService, projectInfo);
-        if (TagNames.Any())
-        {
-            PlotFolderTitleAndTags = folder.MasterTitle + " " + folder.Tags.Select(t => "#" + t).JoinStrings(" ");
-        }
-        else
-        {
-            PlotFolderTitleAndTags = folder.MasterTitle;
-        }
-    }
-
-    [MemberNotNull(nameof(TagNames))]
-    [MemberNotNull(nameof(Elements))]
-    public void Fill(PlotFolderDetailsDto folder, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, IUriService uriService, ProjectInfo projectInfo)
-    {
         PlotFolderMasterTitle = folder.MasterTitle;
         Status = folder.GetStatus();
-
-        Elements = PlotElementListItemViewModel.FromFolder(folder, currentUser, projectInfo, linkRenderer);
         TagNames = folder.Tags;
+        Elements = PlotElementListItemViewModel.FromFolder(folder, currentUser, projectInfo, linkRenderer);
 
-        HasEditAccess = projectInfo.HasMasterAccess(currentUser) && projectInfo.IsActive;
-        HasPlotEditorAccess = projectInfo.HasMasterAccess(currentUser, Permission.CanManagePlots) && projectInfo.IsActive;
         HasMasterAccess = projectInfo.HasMasterAccess(currentUser);
+        HasEditAccess = HasMasterAccess && projectInfo.IsActive;
+
+        // Страницу опубликованных сюжетов видят и игроки, TODO — только для мастеров.
+        TodoField = HasMasterAccess ? folder.TodoField : "";
+
+        if (projectInfo.HasMasterAccess(currentUser, Permission.CanManagePlots) && projectInfo.IsActive)
+        {
+            Form = new PlotFolderFormViewModel
+            {
+                ProjectId = folder.Id.ProjectId,
+                PlotFolderId = folder.Id,
+                PlotFolderTitleAndTags = string.Join(" ", [folder.MasterTitle, .. folder.Tags.Select(tag => "#" + tag)]),
+                TodoField = folder.TodoField,
+                IsActive = folder.IsActive,
+            };
+        }
     }
-
-    public EditPlotFolderViewModel() { } //For binding
-
-    [ReadOnly(true)]
-    public bool HasMasterAccess { get; private set; }
 }
 
 

@@ -97,11 +97,11 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         presentTags.AssignLinksList(tagObjects);
     }
 
-    public async Task EditPlotFolder(int projectId, int plotFolderId, string plotFolderMasterTitle, string todoField)
+    public async Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField)
     {
-        await RequestMasterAccessAsync(new ProjectIdentification(projectId));
+        await RequestMasterAccessAsync(plotFolderId.ProjectId);
 
-        var folder = await LoadFolderAsync(new PlotFolderIdentification(projectId, plotFolderId), f => f.PlotTags);
+        var folder = await LoadFolderAsync(plotFolderId, f => f.PlotTags);
 
         folder.TodoField = todoField;
         folder.IsActive = true; //Restore if deleted

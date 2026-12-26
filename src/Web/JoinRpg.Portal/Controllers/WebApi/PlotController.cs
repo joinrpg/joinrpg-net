@@ -63,4 +63,68 @@ public class PlotController(IPlotClient client) : ControllerBase
         await client.PublishVersion(viewModel);
         return Ok();
     }
+
+    [HttpPost]
+    [RequireMaster(Permission.CanManagePlots)]
+    public async Task<ActionResult<PlotFolderIdentification>> CreatePlotFolder([FromQuery] ProjectIdentification projectId, [FromBody] PlotFolderFormViewModel? model)
+    {
+        if (model is null || !model.IsCreating)
+        {
+            return BadRequest();
+        }
+        if (projectId != model.ProjectId)
+        {
+            return Unauthorized();
+        }
+        if (!ModelState.IsValid)
+        {
+            return ValidationErrors();
+        }
+
+        try
+        {
+            return Ok(await client.CreatePlotFolder(model));
+        }
+        catch (FieldRequiredException)
+        {
+            return TitleRequired();
+        }
+    }
+
+    [HttpPost]
+    [RequireMaster(Permission.CanManagePlots)]
+    public async Task<ActionResult> UpdatePlotFolder([FromQuery] ProjectIdentification projectId, [FromBody] PlotFolderFormViewModel? model)
+    {
+        if (model is null || model.PlotFolderId is null)
+        {
+            return BadRequest();
+        }
+        if (projectId != model.ProjectId || projectId != model.PlotFolderId.ProjectId)
+        {
+            return Unauthorized();
+        }
+        if (!ModelState.IsValid)
+        {
+            return ValidationErrors();
+        }
+
+        try
+        {
+            await client.UpdatePlotFolder(model);
+            return Ok();
+        }
+        catch (FieldRequiredException)
+        {
+            return TitleRequired();
+        }
+    }
+
+    // Единственное обязательное поле сюжета — название: сервис отказывает, если в нём одни теги.
+    private BadRequestObjectResult TitleRequired() => BadRequest("Необходимо указать название сюжета, а не только теги");
+
+    // Без [ApiController] невалидная форма доходит до сервиса — отказываем текстом, который форма покажет мастеру.
+    private BadRequestObjectResult ValidationErrors()
+        => BadRequest(string.Join(" ", ModelState.Values
+            .SelectMany(entry => entry.Errors)
+            .Select(error => error.ErrorMessage)));
 }

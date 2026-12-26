@@ -1,0 +1,16 @@
+@*
+    Сведения о сюжете для мастера, которому форма правки недоступна: нет права или проект в архиве.
+    Режим: статический.
+*@
+<JoinPanel>
+    <Header>TODO</Header>
+    <ChildContent>
+        <div style="white-space: pre-line">@Todo</div>
+    </ChildContent>
+</JoinPanel>
+
+@code {
+    /// <summary>Что сделать по сюжету.</summary>
+    [Parameter, EditorRequired]
+    public string Todo { get; set; } = "";
+}

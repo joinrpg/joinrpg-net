@@ -66,7 +66,7 @@ public class PlotControllerCreateElementTest
         }
 
         public Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo) => throw new NotSupportedException();
-        public Task EditPlotFolder(int projectId, int plotFolderId, string plotFolderMasterTitle, string todoField) => throw new NotSupportedException();
+        public Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField) => throw new NotSupportedException();
         public Task DeleteFolder(int projectId, int plotFolderId) => throw new NotSupportedException();
         public Task DeleteElement(PlotElementIdentification plotElementId) => throw new NotSupportedException();
         public Task EditPlotElement(PlotElementIdentification plotelementid, string contents, string todoField,

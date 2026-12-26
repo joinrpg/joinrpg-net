@@ -20,6 +20,16 @@ internal class PlotViewService(IPlotRepository plotRepository, IPlotService plot
             ];
     }
 
+    // TODO из формы может прийти null (webapi, пустое поле) — это то же, что пустой TODO.
+    public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model)
+        => plotService.CreatePlotFolder(model.ProjectId, model.PlotFolderTitleAndTags, model.TodoField ?? "");
+
+    public Task UpdatePlotFolder(PlotFolderFormViewModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model.PlotFolderId);
+        return plotService.EditPlotFolder(model.PlotFolderId, model.PlotFolderTitleAndTags, model.TodoField ?? "");
+    }
+
     public Task PublishVersion(PublishPlotElementViewModel model) => plotService.PublishElementVersion(model.PlotVersionId, model.SendNotification, model.CommentText);
     public Task UnDeleteElement(PlotElementIdentification elementId) => plotService.UnPublishElement(elementId);
 
