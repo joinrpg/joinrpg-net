@@ -51,16 +51,13 @@
                 </JoinFormRowFor>
                 @if (isRecaptchaConfigured)
                 {
-                    @* data-callback вызывается, когда капча пройдена; data-expired-callback — когда она устарела *@
+                    @* Веб-компонент из wwwroot/js/join-recaptcha.js: рисует капчу и блокирует кнопку, пока она не пройдена *@
                     <JoinFormRow>
-                        <div class="g-recaptcha"
-                             data-sitekey="@RecaptchaOptions.Value.PublicKey"
-                             data-callback="joinReCaptchaPassed"
-                             data-expired-callback="joinReCaptchaExpired"></div>
+                        <join-recaptcha data-sitekey="@RecaptchaOptions.Value.PublicKey"></join-recaptcha>
                     </JoinFormRow>
                 }
                 <JoinFormRow>
-                    <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Variation="VariationStyleEnum.Success" id="btnRegister" />
+                    <JoinButton Submit="true" Label="Зарегистрироваться" Icon="JoinIconType.Ok" Variation="VariationStyleEnum.Success" />
                 </JoinFormRow>
             </JoinEditForm>
         </section>
@@ -69,17 +66,6 @@
         <ExternalLoginPicker Providers="providers" ReturnUrl="@IdPortalReturnUrl" />
     </Aside>
 </AccountColumns>
-
-@if (isRecaptchaConfigured)
-{
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    @* Кнопка заблокирована, пока капча не пройдена: иначе сервер ответит ошибкой капчи, а не попросит её пройти *@
-    <script>
-        function joinReCaptchaPassed() { document.getElementById('btnRegister').disabled = false; }
-        function joinReCaptchaExpired() { document.getElementById('btnRegister').disabled = true; }
-        joinReCaptchaExpired();
-    </script>
-}
 
 @code {
     private const string CaptchaFailedMessage =
