@@ -81,7 +81,20 @@ internal sealed class PendingComment(Comment comment, ClaimSimpleChangedNotifica
     /// Отмечает комментарий ответом на <paramref name="parentComment"/>. Переносит проверку
     /// «нельзя ответить на скрытый от игрока комментарий так, чтобы игрок ответ увидел».
     /// </summary>
-    public PendingComment SetParent(Comment parentComment, ClaimOperationType claimOperationType)
+    /// <param name="parentComment">Комментарий, на который отвечают.</param>
+    /// <param name="claimOperationType">Тип операции, от него зависит видимость ответа.</param>
+    /// <param name="parentAuthor">
+    /// Автор <paramref name="parentComment"/>. Передаётся отдельно: write-хэндл заявки авторов комментариев
+    /// не грузит, и навигация <see cref="Comment.Author"/> догружала бы его лениво (#6792).
+    /// </param>
+    /// <param name="paymentOwner">
+    /// Владелец способа оплаты, если <paramref name="parentComment"/> — финансовая операция.
+    /// </param>
+    public PendingComment SetParent(
+        Comment parentComment,
+        ClaimOperationType claimOperationType,
+        UserInfoHeader parentAuthor,
+        UserInfoHeader? paymentOwner)
     {
         if (claimOperationType != ClaimOperationType.MasterSecretChange && !parentComment.IsVisibleToPlayer)
         {
@@ -92,8 +105,8 @@ internal sealed class PendingComment(Comment comment, ClaimSimpleChangedNotifica
 
         return Decorate(notification => notification with
         {
-            ParentCommentAuthor = parentComment.Author.ToUserInfoHeader(),
-            PaymentOwner = parentComment.Finance?.PaymentType?.User?.ToUserInfoHeader(),
+            ParentCommentAuthor = parentAuthor,
+            PaymentOwner = paymentOwner,
         });
     }
 }

@@ -289,14 +289,14 @@ internal class ClaimServiceImpl(
     /// чтобы они шли после проверки доступа.
     /// </remarks>
     public Task AddComment(ClaimIdentification claimId, int? parentCommentId, bool isVisibleToPlayer, string commentText)
-        => characterPropsService.ChangeClaim(
+        => characterPropsService.ChangeClaimAsync(
             claimId,
             ClaimAccessRequirement.MasterOrPlayer,
             ProjectActiveRequirement.AllowArchived,
             (ParentCommentId: parentCommentId,
                 IsVisibleToPlayer: isVisibleToPlayer,
                 CommentText: commentText),
-            ctx =>
+            async ctx =>
             {
                 // Комментарий может писать и игрок, и мастер; видимость выбирает автор — от этих
                 // двух вещей зависит и тип операции, и перевод заявки в обсуждение.
@@ -314,7 +314,7 @@ internal class ClaimServiceImpl(
                     ? FindParentComment(ctx, parentCommentId)
                     : null;
 
-                AddCommentCore(ctx, parentComment, ctx.Request.CommentText, extraAction: null, claimOperationType);
+                await AddCommentCore(ctx, parentComment, ctx.Request.CommentText, extraAction: null, claimOperationType);
             });
 
     /// <summary>
@@ -337,14 +337,14 @@ internal class ClaimServiceImpl(
     /// возможно только у мастера, отсюда <see cref="ClaimAccessRequirement.AnyMaster"/> снаружи.
     /// </remarks>
     public Task ModerateFinanceOperation(FinanceOperationIdentification operationId, string commentText, FinanceOperationAction financeAction)
-        => characterPropsService.ChangeClaim(
+        => characterPropsService.ChangeClaimAsync(
             operationId.ClaimId,
             ClaimAccessRequirement.AnyMaster,
             ProjectActiveRequirement.AllowArchived,
             (ParentCommentId: operationId.FinanceOperationId,
                 CommentText: commentText,
                 FinanceAction: financeAction),
-            ctx =>
+            async ctx =>
             {
                 var parentComment = FindParentComment(ctx, ctx.Request.ParentCommentId);
 
@@ -383,7 +383,7 @@ internal class ClaimServiceImpl(
                         throw new ArgumentOutOfRangeException(nameof(financeAction), financeAction, null);
                 }
 
-                AddCommentCore(ctx, parentComment, ctx.Request.CommentText, extraAction, ClaimOperationType.MasterVisibleChange);
+                await AddCommentCore(ctx, parentComment, ctx.Request.CommentText, extraAction, ClaimOperationType.MasterVisibleChange);
             });
 
     /// <summary>
@@ -401,7 +401,11 @@ internal class ClaimServiceImpl(
     /// <summary>
     /// Общая часть обеих операций комментирования: сам комментарий и привязка к родителю.
     /// </summary>
-    private static void AddCommentCore(
+    /// <remarks>
+    /// Автор родителя и владелец способа оплаты берутся по id, а не навигациями: write-хэндл заявки их не
+    /// грузит, и навигации догружали бы их лениво (#6792). Финансовые операции заявки хэндл грузит.
+    /// </remarks>
+    private async Task AddCommentCore(
         ClaimMutationContext ctx,
         Comment? parentComment,
         string commentText,
@@ -414,9 +418,19 @@ internal class ClaimServiceImpl(
         {
             // Внутри — проверка «нельзя ответить на скрытый комментарий так, чтобы игрок
             // ответ увидел».
-            _ = pending.SetParent(parentComment, claimOperationType);
+            _ = pending.SetParent(
+                parentComment,
+                claimOperationType,
+                await UserRepository.GetRequiredUserInfoHeader(new UserIdentification(parentComment.AuthorUserId)),
+                FindPaymentOwner(ctx, parentComment));
         }
     }
+
+    /// <summary>Владелец способа оплаты, если в комментарии заведена финансовая операция.</summary>
+    private static UserInfoHeader? FindPaymentOwner(ClaimMutationContext ctx, Comment comment)
+        => ctx.Claim.FinanceOperations.SingleOrDefault(fo => fo.CommentId == comment.CommentId)?.GetPaymentTypeId() is { } paymentTypeId
+            ? ctx.ProjectInfo.ProjectFinanceSettings.GetPaymentByIdOrDefault(paymentTypeId)?.User
+            : null;
 
     /// <summary>
     /// Утверждение заявки мастером. Тело вынесено в <see cref="ApproveCore"/>: его же использует

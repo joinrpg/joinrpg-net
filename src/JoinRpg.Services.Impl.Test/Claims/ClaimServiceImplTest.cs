@@ -1661,6 +1661,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         {
             Claim = claim,
             Comment = comment,
+            CommentId = comment.CommentId,
             ProjectId = mock.Project.ProjectId,
             // Только скалярный id: владельца способа оплаты сервис берёт из метаданных проекта, а не из навигации
             PaymentTypeId = paymentType?.PaymentTypeId,
@@ -1672,6 +1673,43 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         comment.Finance = finance;
         claim.FinanceOperations.Add(finance);
         return comment;
+    }
+
+    /// <summary>
+    /// Автора и владельца способа оплаты сервис берёт по id (#6792). Навигация на автора здесь пуста, как
+    /// у незагруженной сущности; владелец способа оплаты — не автор, чтобы их нельзя было перепутать.
+    /// </summary>
+    [Fact]
+    public async Task AddComment_ReplyToFinanceComment_NotifiesAuthorAndPaymentOwner()
+    {
+        var cashier = mock.CreateMaster("Кассир");
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+        var parent = CreateCommentWithProposedPayment(claim, paymentType: mock.CreateCashPaymentType(cashier));
+        parent.Author = null!;
+        mock.ReInitProjectInfo();
+
+        await CreateService(mock.Player.UserId).AddComment(
+            claim.GetId(), parent.CommentId, isVisibleToPlayer: true, "отвечаю");
+
+        var notification = SentNotifications.ShouldHaveSingleItem().ShouldBeOfType<ClaimSimpleChangedNotification>();
+        notification.ParentCommentAuthor.ShouldNotBeNull().UserId.ShouldBe(new UserIdentification(mock.Master.UserId));
+        notification.PaymentOwner.ShouldNotBeNull().UserId.ShouldBe(new UserIdentification(cashier.UserId));
+    }
+
+    [Fact]
+    public async Task AddComment_ReplyToOrdinaryComment_HasNoPaymentOwner()
+    {
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+        CreateCommentWithProposedPayment(claim, paymentType: mock.CreateCashPaymentType(mock.Master));
+        var parent = mock.CreateComment(claim, "просто вопрос");
+        mock.ReInitProjectInfo();
+
+        await CreateService(mock.Player.UserId).AddComment(
+            claim.GetId(), parent.CommentId, isVisibleToPlayer: true, "отвечаю");
+
+        SentNotifications.ShouldHaveSingleItem()
+            .ShouldBeOfType<ClaimSimpleChangedNotification>()
+            .PaymentOwner.ShouldBeNull();
     }
 
     /// <summary>

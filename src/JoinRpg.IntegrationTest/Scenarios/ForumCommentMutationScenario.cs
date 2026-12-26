@@ -9,6 +9,7 @@ using JoinRpg.DomainTypes.Forums;
 using JoinRpg.IntegrationTest.TestInfrastructure;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Services.Interfaces.Characters;
+using JoinRpg.Services.Interfaces.ProjectAccess;
 using JoinRpg.Services.Interfaces.Projects;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -93,6 +94,10 @@ public class ForumCommentMutationScenario(JoinApplicationFactory factory) : ICla
     /// в операцию заявки (через <see cref="ICommentDiscussionService.AddComment"/>), и на проде этот путь догружал свой набор таблиц
     /// (<c>Claims</c>, <c>FinanceOperations</c>, #4986).
     /// </summary>
+    /// <remarks>
+    /// Отвечаем и игроку, и другому мастеру: игрока write-хэндл заявки грузит сам, а автора-мастера — нет,
+    /// и ответ ему догружал <c>Users</c> лениво (#6792).
+    /// </remarks>
     [Fact]
     public async Task CreateComment_InClaimDiscussion_WorksUnderMaster()
     {
@@ -100,16 +105,26 @@ public class ForumCommentMutationScenario(JoinApplicationFactory factory) : ICla
         string email;
         ProjectIdentification projectId;
         UserIdentification playerId;
+        UserIdentification otherMasterId;
         using (var scope = factory.Services.CreateScope())
         {
             (masterId, email) = await TestUserProjectHelpers.CreateTestUserWithEmailAsync(scope.ServiceProvider);
             projectId = await TestUserProjectHelpers.CreateProjectAsync(
                 scope.ServiceProvider, masterId, "Проект для комментариев в заявке");
             playerId = await TestUserProjectHelpers.CreateTestUserAsync(scope.ServiceProvider);
+            otherMasterId = await TestUserProjectHelpers.CreateTestUserAsync(scope.ServiceProvider);
         }
 
         var (threadId, characterId) = await factory.Services.RunAsAsync(masterId, async sp =>
         {
+            await sp.GetRequiredService<IProjectAccessService>().GrantAccess(new GrantAccessRequest
+            {
+                ProjectId = projectId,
+                UserId = otherMasterId,
+                Role = new("Второй мастер"),
+                Permissions = [Permission.CanManageClaims],
+            });
+
             var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(projectId);
             await sp.GetRequiredService<IProjectService>().SetClaimSettings(
                 projectId,
@@ -138,7 +153,12 @@ public class ForumCommentMutationScenario(JoinApplicationFactory factory) : ICla
                 characterId, "Хочу эту роль", FieldLayerContainer.Empty(projectInfo), sensitiveDataAllowed: false);
         });
 
+        await factory.Services.RunAsAsync(otherMasterId, sp =>
+            sp.AddClaimComment(claimId, parentCommentId: null, isVisibleToPlayer: true, "Комментарий второго мастера"));
+
         var discussionId = GetClaimDiscussionId(claimId);
+        var playerCommentId = GetCommentId(discussionId, "Хочу эту роль").ShouldNotBeNull();
+        var otherMasterCommentId = GetCommentId(discussionId, "Комментарий второго мастера").ShouldNotBeNull();
 
         var client = await TestUserProjectHelpers.CreateAuthenticatedClientAsync(
             factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }),
@@ -147,17 +167,27 @@ public class ForumCommentMutationScenario(JoinApplicationFactory factory) : ICla
 
         var project = projectId.Value;
         var token = await client.GetAntiforgeryTokenAsync($"{project}/forums/{threadId.ThreadId}/ViewThread");
-        var created = await client.PostFormAsync(
-            $"{project}/forums/createcomment",
-            token,
-            ("ProjectId", project.ToString()),
-            ("CommentDiscussionId", discussionId.ToString()),
-            ("CommentText", "Комментарий в заявку через ручку"),
-            ("HideFromUser", "false"));
-        created.StatusCode.ShouldBe(HttpStatusCode.Found);
 
-        // Ручка на ошибке тоже отвечает редиректом, поэтому успех проверяем по базе.
-        GetCommentId(discussionId, "Комментарий в заявку через ручку").ShouldNotBeNull();
+        await PostComment("Комментарий в заявку через ручку", parentCommentId: null);
+        await PostComment("Ответ игроку через ручку", playerCommentId);
+        await PostComment("Ответ второму мастеру через ручку", otherMasterCommentId);
+
+        async Task PostComment(string text, int? parentCommentId)
+        {
+            var created = await client.PostFormAsync(
+                $"{project}/forums/createcomment",
+                token,
+                ("ProjectId", project.ToString()),
+                ("CommentDiscussionId", discussionId.ToString()),
+                ("ParentCommentId", parentCommentId?.ToString() ?? ""),
+                ("CommentText", text),
+                ("HideFromUser", "false"));
+            created.StatusCode.ShouldBe(HttpStatusCode.Found);
+
+            // Ручка на ошибке тоже отвечает редиректом, поэтому успех проверяем по базе.
+            var commentId = GetCommentId(discussionId, text).ShouldNotBeNull();
+            GetParentCommentId(commentId).ShouldBe(parentCommentId);
+        }
     }
 
     /// <summary>
@@ -242,6 +272,15 @@ public class ForumCommentMutationScenario(JoinApplicationFactory factory) : ICla
             .Where(c => c.CommentDiscussionId == discussionId && c.CommentText.Text.Contents == text)
             .Select(c => (int?)c.CommentId)
             .SingleOrDefault();
+    }
+
+    private int? GetParentCommentId(int commentId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return scope.ServiceProvider.GetRequiredService<MyDbContext>().Set<Comment>()
+            .Where(c => c.CommentId == commentId)
+            .Select(c => c.ParentCommentId)
+            .Single();
     }
 
     private bool IsVisibleToPlayer(int commentId)
