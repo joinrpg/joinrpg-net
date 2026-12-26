@@ -259,8 +259,8 @@ Task<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>> GetApprovedClaimIn
 Что сознательно НЕ делаем:
 ==
 
-- **Уведомления.** `ClaimEmailModel` и `FieldsChangedEmail` построены на EF-`Claim` целиком.
-  Их перевод на `ClaimInfo` — отдельная большая миграция, а не попутная замена типа.
+- **Уведомления.** `FieldsChangedEmail` построен на EF-`Claim` целиком.
+  Его перевод на `ClaimInfo` — отдельная большая миграция, а не попутная замена типа.
 - **`ClaimValidator.EnsureCanAddClaim/EnsureCanMoveClaim`.** Они работают с *целевым* персонажем
   и `UserClaimInfo`, а не с заявкой в её собственном персонаже, и под эту форму не подходят.
 - **`ClaimCreationContext`.** На момент создания заявки ещё нет.
