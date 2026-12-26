@@ -189,8 +189,8 @@ public class LeaderElectedHostedServiceTest : IAsyncLifetime
             await PollUntilAsync(() => flakyLock.Calls >= 3, "ретраев после сбоя не было");
             await Task.Delay(TimeSpan.FromMilliseconds(200));
 
-            hosted.ExecuteTask.ShouldNotBeNull();
-            hosted.ExecuteTask.IsCompleted.ShouldBeFalse("цикл захвата упал после ошибок БД");
+            var executeTask = hosted.ExecuteTask.ShouldNotBeNull();
+            executeTask.IsCompleted.ShouldBeFalse("цикл захвата упал после ошибок БД");
         }
         finally
         {

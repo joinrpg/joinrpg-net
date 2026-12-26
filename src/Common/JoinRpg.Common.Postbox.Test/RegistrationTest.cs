@@ -32,23 +32,24 @@ public class RegistrationTest
     [InlineData("Postbox:Endpoint")]
     [InlineData("Postbox:AccessKey")]
     [InlineData("Postbox:SecretKey")]
-    public void Enabled_WithoutRequiredSetting_FailsOnStart(string missingKey)
+    public async Task Enabled_WithoutRequiredSetting_FailsOnStart(string missingKey)
     {
         using var provider = BuildProvider(new(FullSettings) { [missingKey] = "" });
 
-        var exception = Should.Throw<OptionsValidationException>(
-            () => provider.GetRequiredService<IStartupValidator>().Validate());
+        var exception = await Should.ThrowAsync<OptionsValidationException>(
+            () => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(CancellationToken.None));
 
         exception.Message.ShouldContain(missingKey);
         exception.Message.ShouldNotContain("test-");
     }
 
     [Fact]
-    public void Disabled_WithoutKeys_StartsNormally()
+    public async Task Disabled_WithoutKeys_StartsNormally()
     {
         using var provider = BuildProvider(new() { ["Postbox:Enabled"] = "false" });
 
-        Should.NotThrow(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        await Should.NotThrowAsync(
+            () => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(CancellationToken.None));
     }
 
     private static ServiceProvider BuildProvider(Dictionary<string, string?> settings)
