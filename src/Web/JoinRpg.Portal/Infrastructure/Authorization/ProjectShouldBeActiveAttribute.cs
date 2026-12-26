@@ -41,6 +41,16 @@ public abstract class ProjectStatusFilterAttribute : ActionFilterAttribute, IAsy
     }
 }
 
+/// <summary>
+/// Проект в любом статусе, лишь бы существовал. Для публичных страниц, которые целиком рисует остров: его ошибку
+/// загрузки компонент показывает сам с кодом 200, а отсюда <see cref="ProjectNotFoundException"/> доходит
+/// до <see cref="PortalExceptionHandling"/> и превращается в 404 без ошибки в логе (#6756).
+/// </summary>
+public class ProjectShouldExistAttribute : ProjectStatusFilterAttribute
+{
+    protected override void EnsureAllowed(ProjectInfo projectInfo) { }
+}
+
 /// <summary>Только активный проект: не архив и не заблокирован (<c>MustBeActive</c>).</summary>
 public class ProjectShouldBeActiveAttribute : ProjectStatusFilterAttribute
 {

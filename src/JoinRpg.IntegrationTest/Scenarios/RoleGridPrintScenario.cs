@@ -9,9 +9,27 @@ using JoinRpg.Services.Interfaces.ProjectMetadata;
 
 namespace JoinRpg.IntegrationTest.Scenarios;
 
-/// <summary>Печать сохранённой и классической сетки — статический рендер того же компонента (ADR029).</summary>
+/// <summary>
+/// Печать сохранённой и классической сетки — статический рендер того же компонента (ADR029),
+/// и ответ страниц сетки на несуществующий проект.
+/// </summary>
 public class RoleGridPrintScenario(JoinApplicationFactory factory) : IClassFixture<JoinApplicationFactory>
 {
+    /// <summary>Старая ссылка на удалённый проект — 404, а не 200 с советом обновить страницу (#6756).</summary>
+    [Theory]
+    [InlineData("roleslist/123")]
+    [InlineData("roleslist/123/print")]
+    [InlineData("roles/print")]
+    public async Task GridPages_ForMissingProject_Return404(string path)
+    {
+        var response = await factory.CreateClient().GetAsync($"{int.MaxValue}/{path}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+        html.ShouldContain("Проект не найден");
+        html.ShouldNotContain("Не удалось загрузить сетку ролей");
+    }
+
     [Fact]
     public async Task SavedAndClassicGridPrint_RenderCharacters_WithoutInteractiveControls()
     {
