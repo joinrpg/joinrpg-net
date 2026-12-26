@@ -106,6 +106,31 @@ public class JoinMvcControllerBaseTest
         logger.ErrorCount.ShouldBe(0);
     }
 
+    [Theory]
+    [InlineData("Заклинания", "«Заклинания» недоступно")]
+    [InlineData(null, "Одно из заполненных полей недоступно")] // сохраняет игрок: название ему не раскрываем
+    public void AddModelException_FieldNotAvailableException_ShouldAddFriendlyErrorAtFieldWithoutLoggingError(
+        string? fieldName,
+        string expected)
+    {
+        var logger = new RecordingLogger();
+        var controller = new TestController
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = CreateHttpContext(logger),
+            },
+        };
+
+        controller.CallAddModelException(new FieldNotAvailableException(
+            new ProjectFieldIdentification(new ProjectIdentification(1), 42), fieldName));
+
+        controller.ModelState[""]!.Errors.ShouldHaveSingleItem().ErrorMessage.ShouldContain(expected);
+        controller.ModelState[Web.Models.FieldValueViewModel.HtmlIdPrefix + 42]!.Errors.ShouldHaveSingleItem()
+            .ErrorMessage.ShouldContain(expected);
+        logger.ErrorCount.ShouldBe(0);
+    }
+
     // Регрессия: вместо сообщения показывался ToString() — тип исключения и стек вызовов (#6786).
     // Стек есть только у брошенного исключения, поэтому здесь его именно бросаем.
     [Fact]

@@ -62,6 +62,13 @@ public abstract class JoinMvcControllerBase : Controller
                 ModelState.AddModelError("", invalidMessage);
                 ModelState.AddModelError(Web.Models.FieldValueViewModel.HtmlIdPrefix + invalid.FieldId.ProjectFieldId, invalidMessage);
                 return;
+            case FieldNotAvailableException notAvailable:
+                var notAvailableMessage = notAvailable.FieldName is null
+                    ? "Одно из заполненных полей недоступно — обновите страницу и заполните поля заново"
+                    : $"Поле «{notAvailable.FieldName}» недоступно этому персонажу: проверьте его тип, группы и значения полей, от которых зависят группы";
+                ModelState.AddModelError("", notAvailableMessage);
+                ModelState.AddModelError(Web.Models.FieldValueViewModel.HtmlIdPrefix + notAvailable.FieldId.ProjectFieldId, notAvailableMessage);
+                return;
             case FieldRequiredException required:
                 var errorMessage1 = GetErrorMessage(required);
                 ModelState.AddModelError("", errorMessage1);

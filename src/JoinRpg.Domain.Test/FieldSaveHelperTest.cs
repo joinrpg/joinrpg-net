@@ -299,6 +299,7 @@ public class FieldSaveHelperTest
         _original = new MockedProject();
         var mock = new MockedProject();
         var claim = mock.CreateClaim(mock.Character, mock.Player);
+        MockedProject.AddCharToGroup(mock.Character, mock.Group);
         var conditionalField = mock.CreateConditionalField();
 
         _ = InitFieldSaveHelper().SaveCharacterFields(
@@ -323,6 +324,7 @@ public class FieldSaveHelperTest
         _original = new MockedProject();
         var mock = new MockedProject();
         var claim = mock.CreateClaim(mock.Character, mock.Player);
+        MockedProject.AddCharToGroup(mock.Character, mock.Group);
         var conditionalField = mock.CreateConditionalField();
 
         _ = InitFieldSaveHelper().SaveCharacterFields(

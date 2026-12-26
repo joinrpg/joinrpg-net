@@ -20,6 +20,4 @@ internal class SaveToCharacterAndClaimStrategy(Claim claim,
         => Layer(working.LayerData.Values.Where(v => v.Field.BoundTo == FieldBoundTo.Claim));
 
     protected override string CharacterNameFromPlayer() => Claim.Player.GetDisplayName();
-
-    protected override bool FieldIsMandatory(FieldWithValue field) => field.Field.MandatoryStatus == MandatoryStatus.Required && field.Field.IsAvailableForTarget(AvailabilityTarget);
 }

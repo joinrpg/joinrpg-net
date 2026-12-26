@@ -143,7 +143,10 @@ public class CharacterApiController(
     /// <param name="characterId">Character ID</param>
     /// <param name="fieldValues">
     /// Key = FieldId, Value = field value (for Select/Multiselect - id of value)
-    /// Skipped values will be left unchanged</param>
+    /// Skipped values will be left unchanged.
+    /// 400 when setting a value to a currently empty field that is not available to the character
+    /// (deleted, not valid for its type or groups). An already filled field can still be changed or cleared.
+    /// Groups are calculated by new values, so a variant and a field it opens can be sent together.</param>
     [HttpPost]
     [Route("{characterId}/fields")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -171,6 +174,7 @@ public class CharacterApiController(
         CharacterFieldRequiredException required => $"Поле «{required.FieldName}» ({required.FieldId}) обязательно, но не заполнено",
         ArgumentException
             or FieldCannotHaveValueException
+            or FieldNotAvailableException
             or FieldValueInvalidException
             or FieldUserValueInvalidException
             or FieldUserNotFoundException => exception.Message,

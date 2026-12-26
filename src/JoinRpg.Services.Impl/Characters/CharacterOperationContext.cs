@@ -46,7 +46,7 @@ internal abstract record CharacterOperationContext(
     /// (<see cref="ProjectGroupTree.ValidateGroupListForCharacter"/>). <c>null</c> — операция группы
     /// не меняет. Спецгруппы сюда не передаются: их пересчитывает само сохранение по значениям полей.
     /// </param>
-    /// <param name="mode">Режим сохранения; задаёт его только восстановление (DRP, #5529).</param>
+    /// <param name="mode">Режим сохранения; задают его только восстановление (DRP, #5529) и копирование проекта.</param>
     /// <returns>Изменившиеся поля.</returns>
     protected IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFieldsCore(
         Character character,
@@ -141,12 +141,13 @@ internal abstract record CharacterCreationContext(
     FieldSaveHelper FieldSaveHelper)
     : CharacterOperationContext(ProjectInfo, Now, CurrentUser, FieldSaveHelper)
 {
-    /// <inheritdoc cref="CharacterOperationContext.SaveFieldsCore(Character, FieldLayerContainer, IReadOnlyCollection{CharacterGroupIdentification}, FieldSaveMode)" path="/summary|/param[@name!='mode']|/returns"/>
+    /// <inheritdoc cref="CharacterOperationContext.SaveFieldsCore(Character, FieldLayerContainer, IReadOnlyCollection{CharacterGroupIdentification}, FieldSaveMode)"/>
     public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFields(
         Character character,
         FieldLayerContainer fieldsToSet,
-        IReadOnlyCollection<CharacterGroupIdentification>? regularGroupIds = null)
-        => SaveFieldsCore(character, fieldsToSet, regularGroupIds);
+        IReadOnlyCollection<CharacterGroupIdentification>? regularGroupIds = null,
+        FieldSaveMode mode = FieldSaveMode.Normal)
+        => SaveFieldsCore(character, fieldsToSet, regularGroupIds, mode);
 }
 
 /// <summary>

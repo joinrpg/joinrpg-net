@@ -20,8 +20,7 @@ internal abstract class CharacterExistsStrategyBase(
     protected new Character Character => base.Character!; //Character should always exists
 
     /// <summary>
-    /// Доступность полей считается по обычным группам, которые персонаж получит по итогам операции,
-    /// и по спецгруппам, которые у него есть сейчас.
+    /// Доступность полей считается по группам, которые персонаж получит по итогам операции.
     /// </summary>
     /// <remarks>
     /// Спецгруппы обязаны здесь быть: полю можно ограничить доступность спецгруппой варианта
@@ -29,15 +28,13 @@ internal abstract class CharacterExistsStrategyBase(
     /// считалось бы недоступным — не сгенерировалось бы значение по умолчанию, а обязательное поле
     /// можно было бы очистить без ошибки (#4937).
     ///
-    /// Спецгруппы берутся «до» сохранения, а не по новым значениям полей: доступность полей нужна
-    /// раньше, чем известны сами значения. Поэтому выбрать вариант X и заполнить зависящее от него
-    /// поле в одном сохранении нельзя — это общее свойство всех путей сохранения.
+    /// Спецгруппы берутся по новым значениям полей, поэтому выбрать вариант X и заполнить открытое им
+    /// поле можно одним сохранением.
     /// </remarks>
-    protected override IFieldAvailabilityTarget AvailabilityTarget { get; }
-        = new CharacterItem(
-            character,
-            [.. projectInfo.GroupTree.GetParentGroupIdsIncludingThis(
-                regularGroupIds.Union(character.GetDirectSpecialGroupIds(projectInfo)))]);
+    protected override IFieldAvailabilityTarget GetAvailabilityTarget(FieldLayerContainer assigned)
+        => new CharacterItem(
+            Character,
+            [.. ProjectInfo.GroupTree.GetParentGroupIdsIncludingThis(ComputeParentGroupIds(assigned))]);
 
     /// <summary>
     /// Спецгруппы проставляются по значениям полей, обычные — те, что пришли в сохранение.

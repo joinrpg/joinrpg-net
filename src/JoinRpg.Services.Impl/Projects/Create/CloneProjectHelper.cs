@@ -3,6 +3,7 @@ using System.Data.Entity.Validation;
 using JoinRpg.Data.Interfaces.ProjectMetadata;
 using JoinRpg.DataModel;
 using JoinRpg.Domain;
+using JoinRpg.Domain.CharacterFields;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Services.Interfaces.Characters;
@@ -339,6 +340,12 @@ internal class CloneProjectHelper(
                 }
 
                 var value = MapFieldValue(originalFieldValue);
+                if (string.IsNullOrEmpty(value))
+                {
+                    // Все выбранные варианты выключены. Пустое значение передавать нельзя: для обязательного поля это ошибка.
+                    continue;
+                }
+
                 setFieldsRequest.Add(newFieldId.ProjectFieldId, value);
             }
             List<CharacterGroupIdentification> parentCharacterGroupIds = [..
@@ -349,7 +356,8 @@ internal class CloneProjectHelper(
                 projectId,
                 parentCharacterGroupIds,
                 originalChar.ToCharacterTypeInfo(),
-                new FieldLayerContainer(target, setFieldsRequest));
+                new FieldLayerContainer(target, setFieldsRequest),
+                FieldSaveMode.AllowUnavailable);
             var newId = await characterService.AddCharacter(request);
 
             CharacterMapping.Add(oldCharacterId, newId);

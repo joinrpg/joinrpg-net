@@ -233,3 +233,19 @@ public class FieldCannotHaveValueException(string fieldName) : JoinRpgBaseExcept
     public string FieldName { get; } = fieldName;
 }
 
+/// <summary>
+/// Попытка заполнить поле, недоступное персонажу: оно удалено, не для его типа или ограничено группами, в которые он не
+/// входит. Штатно бывает, если в одной форме заполнили поле и убрали персонажа из группы, которая его открывает.
+/// </summary>
+/// <param name="fieldId">Поле, которое пытались заполнить.</param>
+/// <param name="fieldName">Название поля; <c>null</c>, если сохраняет не мастер — ему название раскрывать нельзя.</param>
+public class FieldNotAvailableException(ProjectFieldIdentification fieldId, string? fieldName)
+    // TODO[Localize]
+    : JoinRpgBaseException(fieldName is null
+        ? $"Поле {fieldId} недоступно"
+        : $"Поле «{fieldName}» ({fieldId}) недоступно этому персонажу: оно удалено, не подходит по типу персонажа или по его группам")
+{
+    public ProjectFieldIdentification FieldId { get; } = fieldId;
+    public string? FieldName { get; } = fieldName;
+}
+

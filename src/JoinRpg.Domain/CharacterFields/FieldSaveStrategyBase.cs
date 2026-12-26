@@ -21,21 +21,30 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
 
     /// <summary>
     /// Режим сохранения. Задаётся инициализатором, а не параметром конструктора: от него зависят
-    /// только обязательность и значения по умолчанию — это решает сама база, наследникам он не нужен.
+    /// только обязательность, доступность и значения по умолчанию — это решает сама база, наследникам он не нужен.
     /// </summary>
     public FieldSaveMode Mode { get; init; } = FieldSaveMode.Normal;
 
     /// <summary>
-    /// Персонаж, по которому внутри сохранения считается доступность полей (обязательность и
-    /// генерация значений по умолчанию). <c>null</c> — «персонажа нет»: тогда доступны только поля
-    /// без ограничения по группам.
+    /// Персонаж, по которому внутри сохранения считаются обязательность полей и значения по умолчанию.
+    /// <c>null</c> — «персонажа нет»: тогда доступны только поля без ограничения по группам.
     /// </summary>
+    /// <param name="assigned">
+    /// Слой со значениями всех полей после присваивания: от них зависят спецгруппы персонажа.
+    /// </param>
     /// <remarks>
-    /// Именно свойство стратегии, а не EF-сущность: список групп персонажа по итогам операции
+    /// Именно метод стратегии, а не EF-сущность: список групп персонажа по итогам операции
     /// известен только здесь, а присваивать сущностям внутри сохранения нельзя (см.
     /// <see cref="BuildResult"/>).
     /// </remarks>
-    protected abstract IFieldAvailabilityTarget? AvailabilityTarget { get; }
+    protected abstract IFieldAvailabilityTarget? GetAvailabilityTarget(FieldLayerContainer assigned);
+
+    /// <summary>
+    /// Персонаж, по которому решается, можно ли заполнить поле. Обычно тот же, что и в
+    /// <see cref="GetAvailabilityTarget"/>.
+    /// </summary>
+    /// <inheritdoc cref="GetAvailabilityTarget" path="/param"/>
+    protected virtual IFieldAvailabilityTarget? GetEditTarget(FieldLayerContainer assigned) => GetAvailabilityTarget(assigned);
 
     private Dictionary<ProjectFieldIdentification, FieldWithPreviousAndNewValue> UpdatedFields { get; } = [];
 
@@ -92,12 +101,12 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         };
     }
 
-    private void GenerateDefaultValues(Dictionary<int, FieldWithValue> fields)
+    private void GenerateDefaultValues(Dictionary<int, FieldWithValue> fields, IFieldAvailabilityTarget? target)
     {
         // Снимок: присваивание заменяет элементы словаря, перебирать его самого при этом нельзя
         foreach (var field in fields.Values.Where(
             f => !f.HasEditableValue && f.Field.CanHaveValue &&
-                 f.Field.IsAvailableForTarget(AvailabilityTarget)).ToList())
+                 f.Field.IsAvailableForTarget(target)).ToList())
         {
             var newValue = GenerateDefaultValue(field);
 
@@ -125,18 +134,48 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
                 valueToSet.Value,
                 allowInactiveVariants: Mode == FieldSaveMode.Restore);
 
-            // Восстановление пишет значения как были: пустое обязательное поле там не ошибка.
-            if (normalizedValue is null && Mode != FieldSaveMode.Restore && FieldIsMandatory(field))
-            {
-                ThrowRequiredField(field);
-                return;
-            }
-
             _ = AssignFieldValue(fields, field, normalizedValue);
         }
     }
 
-    protected abstract bool FieldIsMandatory(FieldWithValue field);
+    /// <summary>
+    /// Проверяет присвоенное: обязательное поле не очищено, недоступное — не заполнено. Идёт после присваивания
+    /// всех полей: выбранный вариант меняет спецгруппы персонажа, а с ними — доступность других полей.
+    /// </summary>
+    private void EnsureAssignedValuesAllowed(
+        FieldLayerContainer fieldsToSet,
+        Dictionary<int, FieldWithValue> fields,
+        IFieldAvailabilityTarget? target,
+        IFieldAvailabilityTarget? editTarget)
+    {
+        foreach (var fieldId in fieldsToSet.LayerData.Keys)
+        {
+            var field = fields[fieldId.ProjectFieldId];
+
+            if (field.Value is null && FieldIsMandatory(field, target))
+            {
+                ThrowRequiredField(field);
+            }
+
+            // Уже заполненное недоступное поле можно менять и очищать, как в форме на сайте.
+            if (Mode != FieldSaveMode.AllowUnavailable
+                && UpdatedFields.TryGetValue(fieldId, out var updated)
+                && !updated.Previous.HasEditableValue
+                && updated.New.HasEditableValue
+                && FieldWillBeSaved(field)
+                && !field.Field.IsAvailableForTarget(editTarget))
+            {
+                // Игроку название не сообщаем: само существование такого поля может быть секретом.
+                throw new FieldNotAvailableException(field.Field.Id, AccessArguments.MasterAccess ? field.Field.Name : null);
+            }
+        }
+    }
+
+    protected virtual bool FieldIsMandatory(FieldWithValue field, IFieldAvailabilityTarget? target)
+        => field.Field.MandatoryStatus == MandatoryStatus.Required && field.Field.IsAvailableForTarget(target);
+
+    /// <summary><c>false</c> — писать значение некуда, и сохранение его отбросит.</summary>
+    protected virtual bool FieldWillBeSaved(FieldWithValue field) => true;
 
     [DoesNotReturn]
     protected abstract void ThrowRequiredField(FieldWithValue field);
@@ -152,10 +191,14 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
 
         AssignValues(fieldsToSet, fields);
 
-        // Значений по умолчанию у восстановленных данных не было — не придумываем их.
+        // Восстановление пишет значения как были: пустое обязательное или заполненное недоступное поле там не
+        // ошибка, а значений по умолчанию у восстановленных данных не было — не придумываем их.
         if (Mode != FieldSaveMode.Restore)
         {
-            GenerateDefaultValues(fields);
+            var assigned = Layer(fields.Values);
+            var target = GetAvailabilityTarget(assigned);
+            EnsureAssignedValuesAllowed(fieldsToSet, fields, target, GetEditTarget(assigned));
+            GenerateDefaultValues(fields, target);
         }
 
         var (character, claimFields) = BuildResult(Layer(fields.Values));
