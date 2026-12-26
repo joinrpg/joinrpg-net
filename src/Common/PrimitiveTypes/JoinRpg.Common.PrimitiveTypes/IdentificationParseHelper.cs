@@ -66,7 +66,7 @@ public static class IdentificationParseHelper
 
     /// <summary>
     /// Обрезает пробелы, убирает первый подходящий префикс (только если за ним идёт «(» или конец строки),
-    /// затем снимает одну пару внешних скобок «(…)».
+    /// затем снимает по одной «(» в начале и «)» в конце; парность скобок не проверяется.
     /// </summary>
     public static ReadOnlySpan<char> RemovePrefixes(ReadOnlySpan<char> value, ReadOnlySpan<string> prefixes)
     {
@@ -115,6 +115,10 @@ public static class IdentificationParseHelper
         return null;
     }
 
-    /// <summary>Делит строку по «-» и «,» с обрезкой пробелов; записывает диапазоны в <paramref name="ranges"/> и возвращает их число (может быть меньше длины буфера).</summary>
+    /// <summary>
+    /// Делит строку по «-» и «,» с обрезкой пробелов; записывает диапазоны в <paramref name="ranges"/> и возвращает их число.
+    /// Если разделителей больше, чем помещается в буфер, весь хвост попадает в последний диапазон (например, «1-2--3» даст «2--3»),
+    /// поэтому число частей при лишних разделителях может не совпасть с ожидаемым.
+    /// </summary>
     public static int SplitIdentifier(ReadOnlySpan<char> val, Span<Range> ranges) => val.SplitAny(ranges, "-,", StringSplitOptions.TrimEntries);
 }

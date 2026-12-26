@@ -1,7 +1,7 @@
 namespace JoinRpg.Common.PrimitiveTypes;
 
 /// <summary>Адрес электронной почты пользователя.</summary>
-/// <param name="Value">Адрес почты. При создании проверяется наличие «@»; строгая проверка — <see cref="IsWellFormed"/>.</param>
+/// <param name="Value">Адрес почты. Конструктор значение не проверяет и не обрезает; проверка «@» выполняется только при разборе из строки (приведение, <c>FromOptional</c>, <c>Parse</c>/<c>TryParse</c>). Строгая проверка — <see cref="IsWellFormed"/>.</param>
 [TypedStringValue]
 public partial record Email(string Value)
 {
