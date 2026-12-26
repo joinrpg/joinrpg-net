@@ -54,3 +54,32 @@
   border-radius: 50%;
   object-fit: cover;
 }
+
+/*
+ * Колонка содержимого вместо .container Bootstrap 3: поля 15px и центрирование, ширина
+ * ступенями 750/970/1170px на порогах 768/992/1200px — как в Bootstrap 3.4.0. Сетки страниц
+ * (AccountColumns, ManageLayout) выходят за поля на -15px, как .row.
+ */
+.page-content {
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+@media (min-width: 768px) {
+    .page-content {
+        width: 750px;
+    }
+}
+
+@media (min-width: 992px) {
+    .page-content {
+        width: 970px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .page-content {
+        width: 1170px;
+    }
+}

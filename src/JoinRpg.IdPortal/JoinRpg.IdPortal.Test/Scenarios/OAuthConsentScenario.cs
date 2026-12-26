@@ -189,7 +189,7 @@ public class OAuthConsentScenario(IdPortalApplicationFactory factory)
         // Маркер, которым Blazor размечает компонент с интерактивным render mode.
         // Смотрим только на тело страницы: в шапке сайта живёт своя обвязка макета.
         var doc = await page.AsHtmlDocument();
-        var body = doc.DocumentNode.SelectSingleNode("//div[contains(@class,'body-content')]");
+        var body = doc.DocumentNode.SelectSingleNode("//div[contains(@class,'page-content')]");
         body.ShouldNotBeNull();
         body.InnerHtml.ShouldNotContain("\"type\":\"server\"");
 
