@@ -3,13 +3,18 @@
  * Bootstrap 3 (.form-horizontal .form-group, .col-md-2/.col-md-10, .control-label
  * с переопределениями site.css: margin-bottom 3px, padding-top 0), чтобы строка
  * выглядела так же, но без опоры на классы Bootstrap и без обязательной обёртки.
- * Строка самодостаточна: отрицательные margin ±15px (как .form-horizontal
- * .form-group) и выравнивание подписи вправо заданы здесь, JoinDialog эти поля
- * компенсирует (см. JoinDialog.razor.css). Узкая колонка подписи — только на
- * широком экране (как col-md-*), на узком подпись стоит над полем на всю ширину.
+ * Узкая колонка подписи — только на широком экране (как col-md-*), на узком подпись
+ * стоит над полем на всю ширину.
  *
- * Bootstrap задаёт box-sizing глобально; здесь он задан явно: колонки имеют
- * padding 15px, и без border-box сумма flex-basis превысила бы 100%.
+ * Строка не выходит за родителя: в Bootstrap .form-group в .form-horizontal имеет
+ * margin 0 -15px, а колонки — padding 15px, и содержимое встаёт вровень с краями
+ * .container. Здесь отрицательных полей нет, а внешние padding колонок сняты; ширина
+ * колонок пересчитана так, чтобы подпись и поле стояли там же, где в Bootstrap:
+ * col-md-2 от ряда шириной 100% + 30px — это (100% + 30px) / 6, минус снятые 15px.
+ * Так строка не уезжает влево на странице без .container и не даёт прокрутку в окне.
+ *
+ * Bootstrap задаёт box-sizing глобально; здесь он задан явно: у колонок есть padding,
+ * и без border-box сумма flex-basis превысила бы 100%.
  *
  * Шрифт строки тоже задан явно — как у body в Bootstrap 3 (14px, line-height 1.42857143).
  * Колонка подписи — 1/6 ширины, и при базовом шрифте браузера 16px подписи в ней переносятся
@@ -18,7 +23,7 @@
 .join-form-row {
     display: flex;
     flex-wrap: wrap;
-    margin: 0 -15px 15px;
+    margin: 0 0 15px;
     font-size: 14px;
     line-height: 1.42857143;
 }
@@ -33,7 +38,6 @@
     box-sizing: border-box;
     flex: 0 0 100%;
     max-width: 100%;
-    padding: 0 15px;
     margin-bottom: 5px;
     font-weight: 700;
 }
@@ -42,7 +46,6 @@
     box-sizing: border-box;
     flex: 0 0 100%;
     max-width: 100%;
-    padding: 0 15px;
 }
 
 @media (min-width: 768px) {
@@ -54,14 +57,16 @@
 
 @media (min-width: 992px) {
     .join-form-row__label {
-        flex: 0 0 16.6667%;
-        max-width: 16.6667%;
+        flex: 0 0 calc((100% + 30px) / 6 - 15px);
+        max-width: calc((100% + 30px) / 6 - 15px);
         padding-top: 0;
+        padding-right: 15px;
         text-align: right;
     }
 
     .join-form-row__field {
-        flex: 0 0 83.3333%;
-        max-width: 83.3333%;
+        flex: 0 0 calc((100% + 30px) * 5 / 6 - 15px);
+        max-width: calc((100% + 30px) * 5 / 6 - 15px);
+        padding-left: 15px;
     }
 }
