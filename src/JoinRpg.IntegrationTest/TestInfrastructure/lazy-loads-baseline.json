@@ -1,4 +1,5 @@
 {
+  "GET /{ProjectId}/claim/{ClaimId}": 4,
   "GET /{ProjectId}/claim/{ClaimId}/Edit": 4,
   "POST /webapi/accommodation-rooms/OccupyRoom": 1,
   "POST /webapi/accommodation-rooms/UnOccupyAll": 1,

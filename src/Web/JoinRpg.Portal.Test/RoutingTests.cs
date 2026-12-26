@@ -39,7 +39,7 @@ public class RoutingTests(IntegrationTestPortalFactory factory)
     [InlineData(typeof(CharacterController), nameof(CharacterController.Details), "{projectId}/character/{characterid}", "{projectId}/character/{characterid}/details")]
     [InlineData(typeof(CharacterListController), nameof(CharacterListController.Active), "{projectId}/characters/Active")]
     [InlineData(typeof(CheckInController), nameof(CheckInController.Setup), "{projectId}/checkin/Setup")]
-    [InlineData(typeof(ClaimController), nameof(ClaimController.Edit), "{ProjectId}/claim/{ClaimId}/Edit")]
+    [InlineData(typeof(ClaimController), nameof(ClaimController.Edit), "{ProjectId}/claim/{ClaimId}", "{ProjectId}/claim/{ClaimId}/Edit")]
     [InlineData(typeof(DiscussionRedirectController), nameof(DiscussionRedirectController.ToDiscussion), "{ProjectId}/goto/discussion/{CommentDiscussionId}")]
     [InlineData(typeof(FinancesController), nameof(FinancesController.Setup), "{projectId}/money/Setup")]
     [InlineData(typeof(FinancesController), nameof(FinancesController.ByMaster), "{projectId}/money/ByMaster/{masterId:int}")]
@@ -82,6 +82,21 @@ public class RoutingTests(IntegrationTestPortalFactory factory)
             .Select(x => x.RawText!)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+    /// <summary>
+    /// У заявки два адреса, но <c>Url.Action</c> и <c>RedirectToAction</c> должны строить короткий,
+    /// как и общий <c>UriLocator</c>.
+    /// </summary>
+    [Fact]
+    public void ClaimLinkShouldBeGeneratedWithoutEdit()
+    {
+        var linkGenerator = factory.Services.GetRequiredService<LinkGenerator>();
+
+        var path = linkGenerator.GetPathByAction(
+            nameof(ClaimController.Edit), "Claim", new { projectId = 1620, claimId = 4242 });
+
+        path.ShouldBe("/1620/claim/4242");
+    }
 
     [Fact]
     public void PlotLegacyRedirectShouldCatchOldPrefix()

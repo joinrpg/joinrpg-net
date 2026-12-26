@@ -111,7 +111,11 @@ public class ClaimController(
         }
     }
 
-    [HttpGet, Authorize]
+    // Каноничный адрес заявки — короткий. Прежний …/edit работает для старых ссылок; Order = 1 нужен,
+    // чтобы Url.Action и RedirectToAction строили короткий.
+    [HttpGet("~/{ProjectId}/claim/{ClaimId}")]
+    [HttpGet(Order = 1)]
+    [Authorize]
     public async Task<ActionResult> Edit(int projectId, int claimId)
     {
         var claim = await claimsRepository.GetClaimWithDetails(new ClaimIdentification(projectId, claimId));
@@ -220,7 +224,10 @@ public class ClaimController(
         return new(claim, projectInfo, plan, neighbours);
     }
 
-    [HttpPost, Authorize, ValidateAntiForgeryToken]
+    // Форма полей отправляется на адрес открытой страницы, поэтому маршруты те же, что у GET.
+    [HttpPost("~/{ProjectId}/claim/{ClaimId}")]
+    [HttpPost(Order = 1)]
+    [Authorize, ValidateAntiForgeryToken]
     public async Task<ActionResult> Edit(int projectId, int claimId, string ignoreMe)
     {
         var claimIdentification = new ClaimIdentification(projectId, claimId);

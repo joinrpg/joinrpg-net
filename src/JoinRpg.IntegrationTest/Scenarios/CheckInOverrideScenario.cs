@@ -129,7 +129,7 @@ public class CheckInOverrideScenario(JoinApplicationFactory factory) : IClassFix
 
         response.StatusCode.ShouldBe(HttpStatusCode.Found);
         response.Headers.Location.ShouldNotBeNull().OriginalString
-            .ShouldBe($"/{project}/claim/{claim}/edit", StringCompareShould.IgnoreCase);
+            .ShouldBe($"/{project}/claim/{claim}", StringCompareShould.IgnoreCase);
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon;
@@ -23,6 +24,7 @@ public class InvitePlayerCharacterValidationTest : BunitContext
     {
         Services.AddSingleton<ICharactersClient>(new StubCharactersClient());
         Services.AddSingleton<IInvitePlayerClient>(new StubInviteClient());
+        Services.AddSingleton<IUriLocator<ClaimIdentification>>(new StubClaimUriLocator());
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         _ = Services.AddJoinRpgWebComponents();
         _ = AddBunitPersistentComponentState();
@@ -55,6 +57,11 @@ public class InvitePlayerCharacterValidationTest : BunitContext
             [
                 new CharacterDto(new CharacterIdentification(projectId, 10), "Первый", "", IsPublic: true),
             ]);
+    }
+
+    private sealed class StubClaimUriLocator : IUriLocator<ClaimIdentification>
+    {
+        public Uri GetUri(ClaimIdentification target) => new($"https://example.org/claim/{target.ClaimId}");
     }
 
     private sealed class StubInviteClient : IInvitePlayerClient

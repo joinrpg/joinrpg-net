@@ -47,7 +47,7 @@ public sealed partial class UriLocator :
     Uri IUriLocator<ProjectIdentification>.GetUri(ProjectIdentification target) => Link($"/{target.Value}/home");
 
     Uri IUriLocator<ClaimIdentification>.GetUri(ClaimIdentification target)
-        => Link($"/{target.ProjectId.Value}/claim/{target.ClaimId}/edit");
+        => Link($"/{target.ProjectId.Value}/claim/{target.ClaimId}");
 
     Uri IUriLocator<CharacterIdentification>.GetUri(CharacterIdentification target) => CharacterDetails(target);
 

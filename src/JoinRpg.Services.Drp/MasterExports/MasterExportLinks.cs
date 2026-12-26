@@ -18,7 +18,7 @@ internal record MasterExportLink(MasterExportLinkKind Kind, int ProjectId, int E
 /// <remarks>
 /// <list type="bullet">
 /// <item>персонаж — <c>/{p}/character/{id}</c>, бывает со слешем на конце или с <c>/details</c>;</item>
-/// <item>заявка — <c>/{p}/claim/{id}/edit</c>;</item>
+/// <item>заявка — <c>/{p}/claim/{id}</c>, в старых выгрузках — с <c>/edit</c>;</item>
 /// <item>группа — <c>/{p}/roles/{id}/details</c> (или без <c>/details</c>).</item>
 /// </list>
 /// </remarks>
@@ -47,7 +47,7 @@ internal static class MasterExportLinks
         return segments[1].ToLowerInvariant() switch
         {
             "character" when action is null || IsAction(action, "details") => new(MasterExportLinkKind.Character, projectId, entityId),
-            "claim" when action is not null && IsAction(action, "edit") => new(MasterExportLinkKind.Claim, projectId, entityId),
+            "claim" when action is null || IsAction(action, "edit") => new(MasterExportLinkKind.Claim, projectId, entityId),
             "roles" when action is null || IsAction(action, "details") => new(MasterExportLinkKind.CharacterGroup, projectId, entityId),
             _ => null,
         };

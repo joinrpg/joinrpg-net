@@ -32,6 +32,7 @@ public class CanonicalRoutingTests(IntegrationTestPortalFactory factory)
     [InlineData("{projectId}/rooms/{roomTypeId}/details", typeof(AccommodationTypeController), nameof(AccommodationTypeController.RoomTypeDetails))]
     [InlineData("{projectId}/characters/active", typeof(CharacterListController), nameof(CharacterListController.Active))]
     [InlineData("{projectId}/checkin/setup", typeof(CheckInController), nameof(CheckInController.Setup))]
+    [InlineData("{ProjectId}/claim/{ClaimId}", typeof(ClaimController), nameof(ClaimController.Edit))]
     [InlineData("{ProjectId}/claim/{ClaimId}/edit", typeof(ClaimController), nameof(ClaimController.Edit))]
     [InlineData("my/claims", typeof(MyClaimListController), nameof(MyClaimListController.My))]
     [InlineData("claimlist/my", typeof(MyClaimListController), nameof(MyClaimListController.LegacyMy))]

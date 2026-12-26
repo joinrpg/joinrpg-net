@@ -4,6 +4,7 @@
 @using JoinRpg.DomainTypes.ProjectMetadata
 @inject IInvitePlayerClient InvitePlayerClient
 @inject NavigationManager NavigationManager
+@inject IUriLocator<ClaimIdentification> ClaimUriLocator
 @inject ILogger<InvitePlayer> Logger
 
 <JoinPanel>
@@ -150,7 +151,7 @@
             successMessage = succeeded.Count == 1
                 ? $"Игрок успешно приглашён. Заявка создана: {lastClaimId.ClaimId}"
                 : $"Игроки успешно приглашены. Создано заявок: {succeeded.Count}";
-            NavigationManager.NavigateTo($"/{lastClaimId.ProjectId.Value}/claim/{lastClaimId.ClaimId}/edit", forceLoad: true);
+            NavigationManager.NavigateTo(ClaimUriLocator.GetUri(lastClaimId).AbsoluteUri, forceLoad: true);
             // Страница уходит на заявку — кнопка остаётся в прогрессе до перехода.
             submittedContext.KeepSubmitProgress();
         }

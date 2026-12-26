@@ -22,7 +22,7 @@ internal sealed class PortalLikeUriService : IUriService
     {
         LinkType.ResultCharacter => new($"{Base}/{link.ProjectId}/character/{link.Identification}/"),
         LinkType.ResultCharacterGroup => new($"{Base}/{link.ProjectId}/roles/{link.Identification}/details"),
-        LinkType.Claim => new($"{Base}/{link.ProjectId}/claim/{link.Identification}/edit"),
+        LinkType.Claim => new($"{Base}/{link.ProjectId}/claim/{link.Identification}"),
         _ => throw new ArgumentOutOfRangeException(nameof(link)),
     };
 }

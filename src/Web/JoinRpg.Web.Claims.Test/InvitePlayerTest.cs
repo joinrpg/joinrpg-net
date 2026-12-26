@@ -1,4 +1,5 @@
 using Bunit.TestDoubles;
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon;
@@ -25,6 +26,7 @@ public class InvitePlayerTest : BunitContext
     public InvitePlayerTest()
     {
         Services.AddSingleton<IInvitePlayerClient>(client);
+        Services.AddSingleton<IUriLocator<ClaimIdentification>>(new FakeClaimUriLocator());
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         // Выбор персонажа и игроков ходят на сервер и в JS — для отказа сервера они не важны
         _ = ComponentFactories.AddStub<SingleCharacterSelector>();
@@ -68,6 +70,7 @@ public class InvitePlayerTest : BunitContext
         await submit;
 
         cut.Find("button[type=submit]").TextContent.ShouldContain("Приглашаем...");
+        Services.GetRequiredService<NavigationManager>().Uri.ShouldBe("https://example.org/claim/1");
     }
 
     [Fact]
@@ -121,6 +124,11 @@ public class InvitePlayerTest : BunitContext
 
         cut.FindComponent<Stub<SingleCharacterSelector>>().Instance.Parameters
             .Get(s => s.SelectedCharacterId).ShouldBeNull();
+    }
+
+    private sealed class FakeClaimUriLocator : IUriLocator<ClaimIdentification>
+    {
+        public Uri GetUri(ClaimIdentification target) => new($"https://example.org/claim/{target.ClaimId}");
     }
 
     private sealed class FakeClient : IInvitePlayerClient
