@@ -5,14 +5,13 @@ namespace JoinRpg.Dal.Impl.Repositories;
 internal class SiteBannerRepository(MyDbContext ctx) : ISiteBannerRepository
 {
     public async Task<IReadOnlyCollection<SiteBannerInfo>> GetLatest(int count)
-    {
-        var banners = await ctx.Set<SiteBannerEntity>()
-            .Include(b => b.CreatedBy)
-            .OrderByDescending(b => b.SiteBannerId)
-            .Take(count)
-            .ToListAsync();
-        return [.. banners.Select(ToInfo)];
-    }
+        => [.. (await NewestFirst().Take(count).ToListAsync()).Select(ToInfo)];
+
+    public async Task<SiteBannerInfo?> GetLast()
+        => await NewestFirst().FirstOrDefaultAsync() is { } banner ? ToInfo(banner) : null;
+
+    private IQueryable<SiteBannerEntity> NewestFirst()
+        => ctx.Set<SiteBannerEntity>().Include(b => b.CreatedBy).OrderByDescending(b => b.SiteBannerId);
 
     private static SiteBannerInfo ToInfo(SiteBannerEntity banner) => new(
         new SiteBannerIdentification(banner.SiteBannerId),

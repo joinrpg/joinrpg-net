@@ -1,18 +1,19 @@
-@if (!string.IsNullOrWhiteSpace(Text))
+@if (ChildContent is not null)
 {
     <div class="@RootClass" @attributes="OtherAttributes">
         <JoinAlert Variation="VariationStyleEnum.Warning">
-            @foreach (var (text, link) in SplitLinks(Text))
-            {
-                if (link is not null)
+            <div class="join-site-banner__content">
+                <div class="join-site-banner__text">
+                    @ChildContent
+                </div>
+                @if (!string.IsNullOrWhiteSpace(DismissAction))
                 {
-                    <a href="@link">@text</a>
+                    @* data-join-site-banner-dismiss — отправка без перезагрузки страницы, её делает lib.module.js *@
+                    <form class="join-site-banner__dismiss" method="post" action="@DismissAction" data-join-site-banner-dismiss>
+                        <button type="submit" class="join-site-banner__dismiss-button" aria-label="@DismissLabel"><JoinIcon Icon="JoinIconType.Close" /></button>
+                    </form>
                 }
-                else
-                {
-                    @text
-                }
-            }
+            </div>
         </JoinAlert>
     </div>
 }

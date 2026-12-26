@@ -8,6 +8,4 @@ JoinRpg.Common.WebComponents.JoinSiteBanner
 JoinRpg.Common.WebComponents.JoinSiteBanner.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
 JoinRpg.Common.WebComponents.JoinSiteBanner.AdditionalAttributes.set -> void
 JoinRpg.Common.WebComponents.JoinSiteBanner.JoinSiteBanner() -> void
-JoinRpg.Common.WebComponents.JoinSiteBanner.Text.get -> string?
-JoinRpg.Common.WebComponents.JoinSiteBanner.Text.set -> void
 ~override JoinRpg.Common.WebComponents.JoinSiteBanner.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -1,7 +1,7 @@
 // Подсказки компонента JoinTooltip.razor, раскрытие JoinCollapsePanel.razor по якорю, закрытие меню
 // (JoinDropdownButton.razor и его обёрток JoinDotsMenu.razor и JoinTypedDropdownButton.razor) и списков
 // JoinTypedSelector.razor по клику мимо и по Esc, поиск в статических JoinTypedSelector, открытие и закрытие
-// окон JoinDialog.razor без интерактивности.
+// окон JoinDialog.razor без интерактивности, крестик JoinSiteBanner.razor.
 //
 // Это JS-инициализатор Blazor: имя файла обязано совпадать с PackageId библиотеки, а сам файл
 // лежать в её wwwroot. Blazor импортирует такой модуль сам — и в Blazor Web App (Portal, IdPortal),
@@ -602,5 +602,30 @@ document.addEventListener('click', event => {
     const dialog = target?.closest('[data-join-dialog-close]')?.closest('dialog');
     if (dialog?.open) {
         dialog.close();
+    }
+});
+
+// Крестик JoinSiteBanner.razor. Без скрипта форма отправляется как обычно, и сервер возвращает на ту же
+// страницу; здесь запрос уходит в фоне, а баннер исчезает сразу. redirect: 'manual' — переход, которым
+// сервер отвечает на обычную отправку, не нужен, cookie из такого ответа браузер всё равно сохраняет.
+document.addEventListener('submit', async event => {
+    const form = event.target instanceof Element ? event.target.closest('form[data-join-site-banner-dismiss]') : null;
+    const banner = form?.closest('.join-site-banner');
+    if (!banner) {
+        return;
+    }
+
+    event.preventDefault();
+    banner.hidden = true;
+    try {
+        // keepalive: запрос дойдёт, даже если сразу после крестика перейти по ссылке
+        const response = await fetch(form.action, { method: 'POST', redirect: 'manual', keepalive: true });
+        if (!response.ok && response.type !== 'opaqueredirect') {
+            throw new Error(`HTTP ${response.status}`);
+        }
+    } catch (error) {
+        console.error('Не удалось закрыть баннер', error);
+        banner.hidden = false; // Закрытие не сохранилось — не делаем вид, что баннера больше не будет
+        form.querySelector('button')?.focus(); // Скрытая кнопка потеряла фокус
     }
 });

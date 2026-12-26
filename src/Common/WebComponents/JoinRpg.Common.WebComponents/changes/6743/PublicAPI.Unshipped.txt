@@ -1,0 +1,7 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinSiteBanner.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+JoinRpg.Common.WebComponents.JoinSiteBanner.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinSiteBanner.DismissAction.get -> string?
+JoinRpg.Common.WebComponents.JoinSiteBanner.DismissAction.set -> void
+JoinRpg.Common.WebComponents.JoinSiteBanner.DismissLabel.get -> string!
+JoinRpg.Common.WebComponents.JoinSiteBanner.DismissLabel.set -> void

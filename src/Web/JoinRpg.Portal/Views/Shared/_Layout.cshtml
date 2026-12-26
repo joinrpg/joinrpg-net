@@ -49,7 +49,7 @@
     }
 
     <div class="container body-content">
-        <partial name="_SiteBanner" />
+        <component type="typeof(Joinrpg.Web.Identity.SiteBanners.CurrentSiteBanner)" render-mode="Static" />
         @RenderBody()
         <component type="typeof(JoinRpg.Portal.Components.Layout.Footer)" render-mode="Static" />
     </div>

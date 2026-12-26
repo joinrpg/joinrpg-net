@@ -1,3 +1,4 @@
+using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Common.WebInfrastructure.S3;
@@ -49,6 +50,7 @@ public static class Startup
 
         builder.Services
             .AddJoinIdentity()
+            .AddJoinSiteBanner()
             .AddJoinRecaptcha(builder.Configuration)
             .AddJoinAccountRegistration<IdPortalEmailConfirmationLinkBuilder>()
             .AddJoinBlobStorage()

@@ -1,0 +1,37 @@
+@*
+    Последний баннер сайта (ADR034) для layout'ов Portal и IdPortal: выводит JoinSiteBanner, если баннер не снят
+    и не закрыт в этом браузере. Только статический рендер: нужен HttpContext.
+*@
+@using JoinRpg.Markdown
+@using Microsoft.AspNetCore.Http
+@inject SiteBannerSource Source
+@inject SiteBannerDismissal Dismissal
+@inject IHttpContextAccessor HttpContextAccessor
+
+@if (html is { } content)
+{
+    <JoinSiteBanner DismissAction="@dismissAction">@content</JoinSiteBanner>
+}
+
+@code {
+    private MarkupString? html;
+    private string? dismissAction;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // До await: потом HttpContext может уже не быть под рукой
+        var request = HttpContextAccessor.HttpContext?.Request;
+        if (await Source.GetLast() is not { WithdrawnAt: null } last || request is null || Dismissal.IsDismissed(request, last.BannerId))
+        {
+            return;
+        }
+        var rendered = last.Text.ToHtmlString();
+        // Непустой markdown бывает и без видимого результата, например одно определение ссылки
+        if (string.IsNullOrWhiteSpace(rendered.Value))
+        {
+            return;
+        }
+        html = rendered;
+        dismissAction = SiteBannerEndpoints.GetDismissAction(request, last.BannerId);
+    }
+}
