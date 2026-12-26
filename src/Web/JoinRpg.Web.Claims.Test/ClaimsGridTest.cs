@@ -77,6 +77,24 @@ public class ClaimsGridTest : BunitContext
         params (UgScopeView Scope, UgFilterView Filter, int Page)[] expected)
         => cut.WaitForAssertion(() => client.Calls.ShouldBe(expected));
 
+    /// <summary>
+    /// При пререндере — только сообщение о загрузке, без запроса данных: загрузка списка
+    /// на сервере задержала бы ответ страницы.
+    /// </summary>
+    [Theory]
+    [InlineData(UgScopeView.Master)]
+    [InlineData(UgScopeView.Captain)]
+    public void PrerenderShowsLoadingMessageWithoutRequest(UgScopeView scope)
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = RenderGrid(scope);
+
+        cut.Find("[role=status]").TextContent.ShouldContain("Список загружается");
+        cut.FindAll("input, table").ShouldBeEmpty();
+        client.Calls.ShouldBeEmpty();
+    }
+
     /// <summary>Остров начинает с фильтром и страницей, которые страница прочитала из query string.</summary>
     [Fact]
     public void StartsFromStatusAndPagePassedByPage()

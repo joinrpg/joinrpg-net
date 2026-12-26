@@ -5,7 +5,8 @@
     ViewData["Title"] = "Заявки";
 }
 
-@(await Html.RenderComponentAsync<ClaimsGrid>(RenderMode.WebAssembly, new
+@* Пререндерится только сообщение о загрузке, см. ClaimsGrid. *@
+@(await Html.RenderComponentAsync<ClaimsGrid>(RenderMode.WebAssemblyPrerendered, new
 {
     Model.ProjectId,
     Scope = UgScopeView.Master,

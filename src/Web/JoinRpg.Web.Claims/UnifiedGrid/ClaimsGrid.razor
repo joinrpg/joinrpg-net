@@ -9,6 +9,14 @@
 @inject IUriLocator<ClaimIdentification> claimUriLocator
 @inject ILogger<ClaimsGrid> logger
 
+@* До загрузки WebAssembly — только сообщение: загрузка списка на сервере задержала бы
+   ответ страницы, а фильтры и пейджер до старта WebAssembly всё равно не работали бы. *@
+@if (!RendererInfo.IsInteractive)
+{
+    <JoinLoadingMessage Message="Список загружается…" />
+    return;
+}
+
 <div style="margin:0.5em">
   <GridHeader Title="@(Scope == UgScopeView.Master ? "Персонажи и заявки" : "Моя команда")"
               Counter="@CountString"
@@ -251,6 +259,10 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (!RendererInfo.IsInteractive)
+        {
+            return; // Пререндерится только сообщение о загрузке — данные на сервере не нужны.
+        }
         StatusFilter = InitialStatus;
         ProblemsFilter = InitialProblems;
         GroupFilter = InitialCharacterGroupId;
