@@ -56,7 +56,7 @@ internal sealed class FakeRoomCategoryPlanWriteRepository(MockedProject mock) : 
         // Как и в бою: корень агрегата назван через группу — трекаемые группы нужны всегда.
         return LoadPlanForUpdate(
             projectInfo,
-            new RoomCategoryIdentification(groupId.ProjectId, group.AccommodationType.RoomCategoryId),
+            new RoomCategoryIdentification(groupId.ProjectId, mock.GetGroupType(group).RoomCategoryId),
             RoomCategoryPlanTracking.WithGroups);
     }
 
@@ -86,7 +86,7 @@ internal sealed class FakeRoomCategoryPlanWriteRepository(MockedProject mock) : 
 
             // Группа покупает тип, в пул она попадает через категорию своего типа (ADR020).
             var groups = mock.AccommodationRequests
-                .Where(group => group.AccommodationType.RoomCategoryId == category.Id)
+                .Where(group => mock.GetGroupType(group).RoomCategoryId == category.Id)
                 .ToArray();
 
             // Трекаемыми группы отдаются только по запросу операции — ровно как в бою, где за
@@ -95,7 +95,7 @@ internal sealed class FakeRoomCategoryPlanWriteRepository(MockedProject mock) : 
                 ? groups.ToDictionary(group => new AccommodationRequestIdentification(projectId, group.Id))
                 : null;
 
-            Plan = BuildPlan(categoryId, ProjectInfo, Rooms.Values, groups);
+            Plan = BuildPlan(mock, categoryId, ProjectInfo, Rooms.Values, groups);
         }
 
         public ProjectInfo ProjectInfo { get; }
@@ -138,6 +138,7 @@ internal sealed class FakeRoomCategoryPlanWriteRepository(MockedProject mock) : 
         }
 
         private static RoomCategoryPlan BuildPlan(
+            MockedProject mock,
             RoomCategoryIdentification categoryId,
             ProjectInfo projectInfo,
             IEnumerable<ProjectAccommodation> rooms,
@@ -152,7 +153,7 @@ internal sealed class FakeRoomCategoryPlanWriteRepository(MockedProject mock) : 
                     group.AccommodationId is int roomId
                         ? new AccommodationRoomIdentification(projectId, roomId)
                         : null,
-                    [.. group.Subjects.Select(claim => new ClaimIdentification(projectId, claim.ClaimId))]))
+                    [.. mock.GetGroupClaims(group).Select(claim => new ClaimIdentification(projectId, claim.ClaimId))]))
                 .ToArray();
 
             var groupsByRoom = groupInfos

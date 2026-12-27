@@ -59,6 +59,12 @@ public class AccommodationInviteRulesTest
             })
             .ToArray();
 
+        // План поселения находит состав группы по внешнему ключу среди заявок проекта.
+        foreach (var subject in subjects)
+        {
+            mock.Project.Claims.Add(subject);
+        }
+
         var request = mock.CreateAccommodationRequest(type ?? defaultType, subjects);
         if (settled)
         {

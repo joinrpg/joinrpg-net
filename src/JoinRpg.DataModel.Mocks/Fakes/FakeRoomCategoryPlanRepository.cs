@@ -48,7 +48,7 @@ public sealed class FakeRoomCategoryPlanRepository(MockedProject mock) : IRoomCa
                 new AccommodationRequestIdentification(projectId, request.Id),
                 new AccommodationTypeIdentification(projectId, request.AccommodationTypeId),
                 request.AccommodationId is { } roomId ? new AccommodationRoomIdentification(projectId, roomId) : null,
-                [.. request.Subjects.Select(claim => claim.GetId())]))
+                [.. mock.GetGroupClaims(request).Select(claim => claim.GetId())]))
             .ToArray();
 
         // Комната принадлежит категории (ADR020).
