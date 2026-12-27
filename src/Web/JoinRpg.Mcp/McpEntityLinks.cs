@@ -10,7 +10,4 @@ public sealed class McpEntityLinks
 
     /// <summary>Заполнено, только если страница правки отдельная от <see cref="Url"/>.</summary>
     public string? EditUrl { get; init; }
-
-    /// <summary>Заполнено у любого поля: есть ли у него варианты, по id не узнать.</summary>
-    public string? CreateVariantUrl { get; init; }
 }

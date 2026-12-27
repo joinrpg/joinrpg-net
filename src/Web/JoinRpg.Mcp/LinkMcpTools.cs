@@ -17,9 +17,7 @@ public sealed class LinkMcpTools(
     IUriLocator<IProjectEntityId> entityLocator,
     IUriLocator<UserIdentification> userLocator,
     ICharacterUriLocator characterLocator,
-    ICharacterGroupUriLocator characterGroupLocator,
     IProjectUriLocator projectLocator,
-    IProjectFieldUriLocator fieldLocator,
     IAccommodationUriLocator accommodationLocator,
     McpAuthContext authContext)
 {
@@ -29,12 +27,7 @@ public sealed class LinkMcpTools(
         "Ссылки на страницы joinrpg.ru по id любых типов из ответов других инструментов: персонажей, групп, заявок, " +
         "полей и их вариантов, сюжетов, вводных, обсуждений, комментариев, пользователей, проектов. " +
         "Вызывай, когда пользователю нужна ссылка: адреса сайта сам не составляй и не угадывай. " +
-        "url — основная страница. editUrl — страница правки, если она отдельная (у персонажа, группы); " +
-        "у заявки, поля, варианта, сюжета и вводной правят прямо на странице url. " +
-        "Группе editUrl не давай, если в get_project_overview у неё isSpecial = true или пустой directParentGroupIds " +
-        "(корневая): править их на сайте нельзя, спецгруппа меняется вместе со своим полем или вариантом — дай ссылку на них. " +
-        "createVariantUrl — добавить вариант значения поля: она приходит у любого поля, но давай её только для полей " +
-        "с вариантами (в get_project_overview у них есть valueList). " +
+        "url — основная страница. editUrl — страница правки, если она отдельная; если её нет, используй url. " +
         "Инструмент не проверяет, что объект существует и что у пользователя есть право на страницу: это сделает сайт.")]
     public IReadOnlyCollection<McpEntityLinks> GetLinks(
         [Description("Список id, от 1 до 50, можно разных типов сразу и из разных проектов. Каждый — строкой, целиком, " +
@@ -75,14 +68,13 @@ public sealed class LinkMcpTools(
     {
         Id = id.ToString()!,
         Url = (id is UserIdentification userId ? userLocator.GetUri(userId) : entityLocator.GetUri((IProjectEntityId)id)).AbsoluteUri,
+        // Группы здесь нет намеренно: у корневой и спецгрупп страницы правки не бывает, а по id их не отличить.
         EditUrl = (id switch
         {
             CharacterIdentification characterId => characterLocator.GetEditUri(characterId),
-            CharacterGroupIdentification groupId => characterGroupLocator.GetEditUri(groupId),
             ProjectRolesListIdentification rolesListId => projectLocator.GetRoleGridEditUri(rolesListId),
             AccommodationTypeIdentification roomTypeId => accommodationLocator.GetEditRoomTypeUri(roomTypeId),
             _ => null,
         })?.AbsoluteUri,
-        CreateVariantUrl = id is ProjectFieldIdentification fieldId ? fieldLocator.GetCreateVariantUri(fieldId).AbsoluteUri : null,
     };
 }
