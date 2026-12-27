@@ -229,7 +229,8 @@ internal static class ProjectInfoFixture
         EditAllowed: false,
         GamePlotPublishedToAll: false,
         CharacterPublic: false,
-        IsCapitan: false);
+        IsCapitan: false,
+        CanManageClaim: false);
 
     public static readonly AccessArguments AccessArgumentsMaster = new(
         MasterAccess: true,
@@ -238,5 +239,6 @@ internal static class ProjectInfoFixture
         EditAllowed: false,
         GamePlotPublishedToAll: false,
         CharacterPublic: false,
-        IsCapitan: false);
+        IsCapitan: false,
+        CanManageClaim: false);
 }

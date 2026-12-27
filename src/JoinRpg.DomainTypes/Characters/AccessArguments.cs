@@ -9,6 +9,10 @@ namespace JoinRpg.DomainTypes.Characters;
 /// <param name="GamePlotPublishedToAll">Весь сюжет игры опубликован для всех (<c>ProjectInfo.PublishPlot</c>); не публикация отдельной вводной</param>
 /// <param name="CharacterPublic">Персонаж сам по себе публичный</param>
 /// <param name="IsCapitan"></param>
+/// <param name="CanManageClaim">
+/// Пользователь может управлять заявкой: он её ответственный мастер или мастер с правом <c>CanManageClaims</c>.
+/// Без конкретной заявки — всегда false.
+/// </param>
 public record class AccessArguments(
     bool MasterAccess,
     bool PlayerAccessToCharacter,
@@ -16,7 +20,8 @@ public record class AccessArguments(
     bool EditAllowed,
     bool GamePlotPublishedToAll,
     bool CharacterPublic,
-    bool IsCapitan)
+    bool IsCapitan,
+    bool CanManageClaim)
 {
 
     /// <summary>
@@ -42,10 +47,10 @@ public record class AccessArguments(
     public bool AnyAccessToClaim => PlayerAccesToClaim || MasterAccess;
 
     public bool CharacterPlotAccess => GamePlotPublishedToAll || PlayerAccessToCharacter || MasterAccess;
-    public static AccessArguments None { get; } = new AccessArguments(false, false, false, false, false, false, false);
+    public static AccessArguments None { get; } = new AccessArguments(false, false, false, false, false, false, false, false);
     public bool CanViewDenialStatus => MasterAccess;
 
-    public AccessArguments WithoutMasterAccess() => this with { MasterAccess = false };
+    public AccessArguments WithoutMasterAccess() => this with { MasterAccess = false, CanManageClaim = false };
 
     public override string ToString() => $"AccessArguments(MasterAccess:{MasterAccess}, CharacterAccess:{PlayerAccessToCharacter}, PlayerAccesToClaim:{PlayerAccesToClaim}";
 }

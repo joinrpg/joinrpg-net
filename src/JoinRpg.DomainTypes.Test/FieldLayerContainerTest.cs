@@ -146,7 +146,8 @@ public class FieldLayerContainerTest
             EditAllowed: true,
             GamePlotPublishedToAll: false,
             CharacterPublic: false,
-            IsCapitan: false);
+            IsCapitan: false,
+            CanManageClaim: false);
 
         var visible = layer.VisibleFor(accessOfPlayerWithoutCharacter);
 

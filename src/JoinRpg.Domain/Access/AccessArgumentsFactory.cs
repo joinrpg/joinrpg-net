@@ -36,7 +36,8 @@ public static class AccessArgumentsFactory
             EditAllowed: projectInfo.IsActive,
             GamePlotPublishedToAll: projectInfo.PublishPlot,
             CharacterPublic: character.IsPublic,
-            IsCapitan: false);
+            IsCapitan: false,
+            CanManageClaim: false);
     }
 
     /// <summary>
@@ -56,7 +57,8 @@ public static class AccessArgumentsFactory
             EditAllowed: character.ProjectInfo.IsActive,
             GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
             CharacterPublic: character.IsPublic,
-            IsCapitan: false);
+            IsCapitan: false,
+            CanManageClaim: false);
     }
 
     public static AccessArguments Create(CharacterInfo character, ICurrentUserAccessor user)
@@ -94,7 +96,8 @@ public static class AccessArgumentsFactory
               EditAllowed: projectInfo.IsActive,
               GamePlotPublishedToAll: projectInfo.PublishPlot,
               CharacterPublic: character.IsPublic,
-              IsCapitan: false);
+              IsCapitan: false,
+              CanManageClaim: false);
     }
 
     /// <summary>
@@ -125,7 +128,8 @@ public static class AccessArgumentsFactory
             EditAllowed: character.ProjectInfo.IsActive,
             GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
             CharacterPublic: character.IsPublic,
-            IsCapitan: false);
+            IsCapitan: false,
+            CanManageClaim: claim is not null && CanManageClaim(character.ProjectInfo, user, claim.ResponsibleMasterId));
     }
 
     /// <summary>
@@ -142,6 +146,10 @@ public static class AccessArgumentsFactory
         return left != null && right != null && left.Equals(right);
     }
 
+    // Ответственный мастер управляет своей заявкой, даже если права CanManageClaims у него нет.
+    private static bool CanManageClaim(ProjectInfo projectInfo, UserIdentification? user, UserIdentification? responsibleMasterId)
+        => SamePlayerId(user, responsibleMasterId) || projectInfo.HasMasterAccess(user, Permission.CanManageClaims);
+
     /// <summary>
     /// Для добавления заявки нужен особый режим, где у пользователя нет доступа к персонажу (точно), а вот доступ к заявке есть, несмотря на то что заявки нет
     /// </summary>
@@ -155,7 +163,8 @@ public static class AccessArgumentsFactory
           PlayerAccesToClaim: true,
           EditAllowed: true,
           GamePlotPublishedToAll: false,
-          CharacterPublic: character.IsPublic, IsCapitan: false);
+          CharacterPublic: character.IsPublic, IsCapitan: false,
+          CanManageClaim: false);
     }
 
     public static AccessArguments Create(Claim claim, int? userId, ProjectInfo projectInfo)
@@ -168,7 +177,11 @@ public static class AccessArgumentsFactory
             PlayerAccesToClaim: claim.HasPlayerAccesToClaim(userId),
             EditAllowed: projectInfo.IsActive,
             GamePlotPublishedToAll: projectInfo.PublishPlot,
-            CharacterPublic: claim.Character.IsPublic, IsCapitan: false);
+            CharacterPublic: claim.Character.IsPublic, IsCapitan: false,
+            CanManageClaim: CanManageClaim(
+                projectInfo,
+                UserIdentification.FromOptional(userId),
+                UserIdentification.FromOptional(claim.ResponsibleMasterUserId)));
     }
 
     public static PlotAccessArguments CreatePlot(ProjectInfo projectInfo, ICurrentUserAccessor currentUserAccessor)
