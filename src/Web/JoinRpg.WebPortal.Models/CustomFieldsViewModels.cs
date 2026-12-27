@@ -95,6 +95,7 @@ public class FieldValueViewModel
     public FieldValueViewModel(
         CustomFieldsViewModel model,
         FieldWithValue ch,
+        bool isAvailable,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
     {
         ArgumentNullException.ThrowIfNull(ch);
@@ -122,11 +123,11 @@ public class FieldValueViewModel
 
         CanView = ch.HasViewableValue
                   && ch.Field.HasViewAccess(model.AccessArguments)
-                  && (ch.HasEditableValue || ch.Field.IsAvailableForTarget(model.Target));
+                  && isAvailable;
 
         CanEdit = model.AccessArguments.EditAllowed
                   && ch.Field.HasEditAccess(model.AccessArguments)
-                  && (ch.HasEditableValue || ch.Field.IsAvailableForTarget(model.Target));
+                  && isAvailable;
 
 
         // Detecting if field (or its values) has a price or not
@@ -247,14 +248,21 @@ public class CustomFieldsViewModel
     public int FieldsTotalFee => FieldsFee.Sum(kv => kv.Value);
 
     /// <summary>
-    /// Поля персонажа поверх доменного агрегата (ADR013) — страница подачи заявки.
+    /// Поля персонажа поверх доменного агрегата (ADR013) — страница подачи заявки. Непубличные значения
+    /// персонажа в неё не попадают: сохранение заявки их тоже не видит, и форма обязана совпадать с ним.
     /// </summary>
     public CustomFieldsViewModel(
         CharacterInfo character,
         AccessArguments accessArguments,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users,
         Dictionary<int, string?>? overrideValues = null)
-        : this(accessArguments, character, character.GetAllFields(), overrideValues, character.ProjectInfo, users)
+        : this(
+              accessArguments,
+              character,
+              CharacterFieldLayers.ForUnapprovedClaim(claimLayer: null, character.CharacterFields, accessArguments).GetAllFieldsForEdit(),
+              overrideValues,
+              character.ProjectInfo,
+              users)
     {
     }
 
@@ -349,7 +357,9 @@ public class CustomFieldsViewModel
         Dictionary<int, string?>? overrideValues,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
     {
-        var result = new FieldValueViewModel(this, TryOverrideValue(fv), users);
+        // Доступность — по сохранённому значению, а не по присланному: иначе запрос с id скрытого поля показал бы его.
+        var isAvailable = fv.HasEditableValue || fv.Field.IsAvailableForTarget(Target);
+        var result = new FieldValueViewModel(this, TryOverrideValue(fv), isAvailable, users);
         // Here is the point to calculate total fee
         if (result.HasPrice)
         {

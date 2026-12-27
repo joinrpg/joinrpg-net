@@ -347,6 +347,178 @@ public class CloneProjectScenario(JoinApplicationFactory factory) : IClassFixtur
             .ShouldBe([("Интриги", "Заговор **эльфов**"), ("Без описания", null)], ignoreOrder: true);
     }
 
+    /// <summary>
+    /// Персонаж заполнил поле своей группы, а потом из неё вышел. Заполнить такое поле заново нельзя, но копия
+    /// проекта не должна терять из-за него персонажа.
+    /// </summary>
+    [Fact]
+    public async Task CloneProject_KeepsCharacterWithUnavailableFilledField()
+    {
+        UserIdentification masterId;
+        ProjectIdentification originalProjectId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            masterId = await TestUserProjectHelpers.CreateTestUserAsync(scope.ServiceProvider);
+            originalProjectId = await TestUserProjectHelpers.CreateProjectAsync(
+                scope.ServiceProvider, masterId, "Исходный проект с условным полем");
+        }
+
+        var typeInfo = new CharacterTypeInfo(CharacterType.NonPlayer, IsHot: false, SlotLimit: null, SlotName: null, CharacterVisibility.Public);
+
+        var (rootGroupId, groupId, fieldId) = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var root = (await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(originalProjectId)).GroupTree.RootGroupId;
+            var group = await sp.GetRequiredService<ICharacterGroupService>().AddCharacterGroup(
+                originalProjectId, "Маги", isPublic: true, parentCharacterGroupIds: [root], description: "");
+            var field = await sp.GetRequiredService<IFieldSetupService>().AddField(new CreateFieldRequest(
+                originalProjectId,
+                ProjectFieldType.String,
+                "Заклинания",
+                fieldHint: "",
+                canPlayerEdit: false,
+                visibility: ProjectFieldVisibility.Public,
+                fieldBoundTo: FieldBoundTo.Character,
+                MandatoryStatus.Optional,
+                showForGroups: [group],
+                validForNpc: true,
+                includeInPrint: false,
+                showForUnapprovedClaims: false,
+                price: 0,
+                masterFieldHint: "",
+                programmaticValue: null));
+            return (root, group, field);
+        });
+
+        await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(originalProjectId);
+            var nameFieldId = projectInfo.CharacterNameField.ShouldNotBeNull().Id.ProjectFieldId;
+            var characterService = sp.GetRequiredService<ICharacterService>();
+
+            var characterId = await characterService.AddCharacter(new AddCharacterRequest(
+                originalProjectId,
+                [groupId],
+                typeInfo,
+                new FieldLayerContainer(projectInfo, new Dictionary<int, string?>
+                {
+                    [nameFieldId] = "Бывший маг",
+                    [fieldId.ProjectFieldId] = "fireball",
+                })));
+            await characterService.EditCharacter(new EditCharacterRequest(
+                characterId, [rootGroupId], typeInfo, FieldLayerContainer.Empty(projectInfo)));
+        });
+
+        var cloneProjectId = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var result = await sp.GetRequiredService<ICreateProjectService>().CreateProject(
+                new CloneProjectRequest(
+                    new ProjectName("Клон проекта с условным полем"),
+                    originalProjectId,
+                    ProjectCopySettingsDto.SettingsFieldsGroupsCharactersAndPlot,
+                    KogdaIgraLinkChoiceDto.ShouldNotBeOnKogdaIgra,
+                    null,
+                    null));
+
+            return result.ShouldBeOfType<SuccessCreateProjectResult>().ProjectId;
+        });
+
+        using var checkScope = factory.Services.CreateScope();
+        var character = await checkScope.ServiceProvider.GetRequiredService<MyDbContext>().Set<DataModel.Character>()
+            .SingleAsync(c => c.ProjectId == cloneProjectId.Value && c.CharacterName == "Бывший маг");
+        character.JsonData.ShouldNotBeNull().ShouldContain("fireball");
+    }
+
+    /// <summary>
+    /// Единственный выбранный вариант обязательного поля выключили. В копию он не переносится, поле остаётся
+    /// пустым, но персонаж копируется.
+    /// </summary>
+    [Fact]
+    public async Task CloneProject_KeepsCharacterWithDisabledVariantInRequiredField()
+    {
+        UserIdentification masterId;
+        ProjectIdentification originalProjectId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            masterId = await TestUserProjectHelpers.CreateTestUserAsync(scope.ServiceProvider);
+            originalProjectId = await TestUserProjectHelpers.CreateProjectAsync(
+                scope.ServiceProvider, masterId, "Исходный проект с выключенным вариантом");
+        }
+
+        var (fieldId, variantId) = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var fieldSetupService = sp.GetRequiredService<IFieldSetupService>();
+            var field = await fieldSetupService.AddField(new CreateFieldRequest(
+                originalProjectId,
+                ProjectFieldType.Dropdown,
+                "Партия",
+                fieldHint: "",
+                canPlayerEdit: false,
+                visibility: ProjectFieldVisibility.Public,
+                fieldBoundTo: FieldBoundTo.Character,
+                MandatoryStatus.Required,
+                showForGroups: [],
+                validForNpc: true,
+                includeInPrint: false,
+                showForUnapprovedClaims: false,
+                price: 0,
+                masterFieldHint: "",
+                programmaticValue: null));
+            ProjectFieldVariantIdentification? first = null;
+            foreach (var label in new[] { "Синие", "Красные" })
+            {
+                var variant = await fieldSetupService.CreateFieldValueVariant(new CreateFieldValueVariantRequest(
+                    field,
+                    label,
+                    description: null,
+                    masterDescription: null,
+                    programmaticValue: null,
+                    price: 0,
+                    playerSelectable: false,
+                    timeSlotOptions: null));
+                first ??= variant;
+            }
+            return (field, first.ShouldNotBeNull());
+        });
+
+        await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(originalProjectId);
+            var nameFieldId = projectInfo.CharacterNameField.ShouldNotBeNull().Id.ProjectFieldId;
+            _ = await sp.GetRequiredService<ICharacterService>().AddCharacter(new AddCharacterRequest(
+                originalProjectId,
+                [projectInfo.GroupTree.RootGroupId],
+                new CharacterTypeInfo(CharacterType.NonPlayer, IsHot: false, SlotLimit: null, SlotName: null, CharacterVisibility.Public),
+                new FieldLayerContainer(projectInfo, new Dictionary<int, string?>
+                {
+                    [nameFieldId] = "Синий",
+                    [fieldId.ProjectFieldId] = variantId.ProjectFieldVariantId.ToString(),
+                })));
+        });
+
+        // Вариант уже выбран у персонажа — удаление мягкое.
+        await factory.Services.RunAsAsync(masterId, async sp =>
+            _ = await sp.GetRequiredService<IFieldSetupService>().DeleteFieldValueVariant(
+                originalProjectId.Value, fieldId.ProjectFieldId, variantId.ProjectFieldVariantId));
+
+        var cloneProjectId = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var result = await sp.GetRequiredService<ICreateProjectService>().CreateProject(
+                new CloneProjectRequest(
+                    new ProjectName("Клон проекта с выключенным вариантом"),
+                    originalProjectId,
+                    ProjectCopySettingsDto.SettingsFieldsGroupsCharactersAndPlot,
+                    KogdaIgraLinkChoiceDto.ShouldNotBeOnKogdaIgra,
+                    null,
+                    null));
+
+            return result.ShouldBeOfType<SuccessCreateProjectResult>().ProjectId;
+        });
+
+        using var checkScope = factory.Services.CreateScope();
+        (await checkScope.ServiceProvider.GetRequiredService<MyDbContext>().Set<DataModel.Character>()
+            .CountAsync(c => c.ProjectId == cloneProjectId.Value && c.CharacterName == "Синий")).ShouldBe(1);
+    }
+
     private static Task<ProjectFieldIdentification> AddStringField(IFieldSetupService fieldSetupService, ProjectIdentification projectId, string name)
         => fieldSetupService.AddField(new CreateFieldRequest(
             projectId,

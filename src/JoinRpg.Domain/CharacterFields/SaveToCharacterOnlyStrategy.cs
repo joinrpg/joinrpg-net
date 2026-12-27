@@ -24,8 +24,9 @@ internal class SaveToCharacterOnlyStrategy(
     /// <summary>Заявки нет — писать поля заявки некуда.</summary>
     protected override FieldLayerContainer? BuildClaimFields(FieldLayerContainer working) => null;
 
-    protected override bool FieldIsMandatory(FieldWithValue field) =>
-        field.Field.MandatoryStatus == MandatoryStatus.Required
-        && field.Field.BoundTo == FieldBoundTo.Character // Игнорируем пустые поля заявок в данном случае
-        && field.Field.IsAvailableForTarget(AvailabilityTarget);
+    protected override bool FieldWillBeSaved(FieldWithValue field) => field.Field.BoundTo == FieldBoundTo.Character;
+
+    // Игнорируем пустые поля заявок в данном случае
+    protected override bool FieldIsMandatory(FieldWithValue field, IFieldAvailabilityTarget? target)
+        => FieldWillBeSaved(field) && base.FieldIsMandatory(field, target);
 }

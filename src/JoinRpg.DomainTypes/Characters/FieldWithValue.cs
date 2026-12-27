@@ -93,6 +93,8 @@ public sealed class FieldWithValue
 
     /// <summary>
     /// Нормализует значение перед присваиванием полю. Для полей с вариантами проверяет корректность идентификаторов вариантов.
+    /// Одни пробелы, как и список без единого варианта, — это пустое значение (<c>null</c>): в JSON такие значения
+    /// не попадают, и обязательное поле стиралось бы в обход проверки.
     /// </summary>
     /// <param name="toAssign">Присваиваемое значение.</param>
     /// <param name="allowInactiveVariants">
@@ -106,7 +108,7 @@ public sealed class FieldWithValue
             ProjectFieldType.Checkbox => toAssign?.StartsWith(CheckboxValueOn) == true
                                 ? CheckboxValueOn
                                 : "",
-            _ => string.IsNullOrEmpty(toAssign) ? null : toAssign,
+            _ => string.IsNullOrWhiteSpace(toAssign) ? null : toAssign,
         };
 
         if (normalized is not null && Field.HasValueList)
@@ -114,6 +116,7 @@ public sealed class FieldWithValue
             var newIds = normalized.ParseToIntList();
             var existingIds = Value?.ParseToIntList() ?? [];
             Field.ValidateVariantList(newIds, existingIds, allowInactiveVariants);
+            normalized = newIds.Count == 0 ? null : normalized;
         }
 
         if (normalized is not null && Field.Type.IsUserLink())

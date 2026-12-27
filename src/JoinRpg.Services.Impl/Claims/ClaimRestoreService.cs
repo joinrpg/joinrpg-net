@@ -2,6 +2,7 @@ using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Data.Write.Interfaces;
 using JoinRpg.DataModel;
 using JoinRpg.Domain;
+using JoinRpg.Domain.CharacterFields;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Services.Impl.Characters;
@@ -727,7 +728,8 @@ internal class ClaimRestoreService(
                     ? FieldLayerContainer.Empty(ctx.ProjectInfo)
                     : new FieldLayerContainer(ctx.ProjectInfo, new Dictionary<int, string?> { [nameField.Id.ProjectFieldId] = ctx.Request });
 
-                _ = ctx.SaveFields(character, fields, [ctx.ProjectInfo.GroupTree.RootGroupId]);
+                // Группы персонажа неизвестны, поэтому поле-имя, ограниченное группой, здесь недоступно, но записать его надо.
+                _ = ctx.SaveFields(character, fields, [ctx.ProjectInfo.GroupTree.RootGroupId], FieldSaveMode.AllowUnavailable);
 
                 if (nameField is null)
                 {

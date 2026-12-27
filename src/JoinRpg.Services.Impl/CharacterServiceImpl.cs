@@ -39,7 +39,8 @@ internal class CharacterServiceImpl(
                 _ = ctx.SaveFields(
                     character,
                     ctx.Request.FieldValues,
-                    ctx.ProjectInfo.GroupTree.ValidateGroupListForCharacter(ctx.Request.ParentCharacterGroupIds));
+                    ctx.ProjectInfo.GroupTree.ValidateGroupListForCharacter(ctx.Request.ParentCharacterGroupIds),
+                    ctx.Request.FieldSaveMode);
 
                 return character;
             });
@@ -66,8 +67,7 @@ internal class CharacterServiceImpl(
                 // см. CharacterController.EditCharacter). Спецгруппы персонаж получает
                 // автоматически по значениям полей, поэтому итоговый список групп собирает и пишет
                 // SaveFields: обычные берёт отсюда, спецгруппы пересчитывает сам. Сущность до
-                // сохранения не трогаем — иначе внутри сохранения у персонажа не окажется
-                // спецгрупп, а по ним считается доступность полей (#4937).
+                // сохранения не трогаем.
                 _ = ctx.SaveFields(
                     ctx.Request.FieldValues,
                     ctx.ProjectInfo.GroupTree.ValidateGroupListForCharacter(ctx.Request.ParentCharacterGroupIds));

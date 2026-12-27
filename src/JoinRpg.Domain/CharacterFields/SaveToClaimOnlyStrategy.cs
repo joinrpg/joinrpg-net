@@ -23,7 +23,17 @@ internal class SaveToClaimOnlyStrategy(Claim claim,
     /// Персонажа в расчёте доступности нет: заявка не утверждена, поля пишутся только в неё.
     /// Значит поля, ограниченные группами, здесь обязательными не считаются.
     /// </summary>
-    protected override IFieldAvailabilityTarget? AvailabilityTarget => null;
+    protected override IFieldAvailabilityTarget? GetAvailabilityTarget(FieldLayerContainer assigned) => null;
+
+    /// <summary>
+    /// Заполнить можно то, что открывают нынешние группы персонажа, — по ним же считает форма заявки.
+    /// </summary>
+    /// <remarks>
+    /// Варианты, выбранные в самой заявке, спецгрупп не дают, пока её не утвердил мастер. Иначе игрок, выбрав
+    /// вариант, узнал бы о полях, которые тот открывает, а их существование может быть секретом.
+    /// </remarks>
+    protected override IFieldAvailabilityTarget GetEditTarget(FieldLayerContainer assigned)
+        => new CharacterItem(Claim.Character, [.. Claim.Character.GetParentGroupIdsToTop(ProjectInfo)]);
 
     /// <summary>
     /// Персонаж здесь не меняется: игрок правит ещё не утверждённую заявку.
@@ -43,6 +53,4 @@ internal class SaveToClaimOnlyStrategy(Claim claim,
 
     [DoesNotReturn]
     protected override void ThrowRequiredField(FieldWithValue field) => throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, new(ProjectInfo.ProjectId, Claim.CharacterId));
-
-    protected override bool FieldIsMandatory(FieldWithValue field) => field.Field.MandatoryStatus == MandatoryStatus.Required && field.Field.IsAvailableForTarget(AvailabilityTarget);
 }

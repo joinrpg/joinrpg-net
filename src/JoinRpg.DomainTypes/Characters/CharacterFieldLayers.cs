@@ -17,8 +17,11 @@ public record class CharacterFieldLayers(FieldLayerContainer? ClaimLayer, FieldL
     /// намеренно не фильтрует, потому что поверх него считаются взносы, где фильтрация была бы
     /// неверна. Значит каждый, кто строит слои для неутверждённой заявки, обязан звать это.
     /// </remarks>
+    /// <param name="claimLayer"><c>null</c> — заявки ещё нет, игрок только заполняет форму подачи.</param>
+    /// <param name="characterLayer">Слой персонажа целиком: непубличное отфильтруется здесь.</param>
+    /// <param name="accessArguments">Права того, кто смотрит или сохраняет заявку.</param>
     public static CharacterFieldLayers ForUnapprovedClaim(
-        FieldLayerContainer claimLayer,
+        FieldLayerContainer? claimLayer,
         FieldLayerContainer characterLayer,
         AccessArguments accessArguments)
         => new(claimLayer, characterLayer.PublicOnly(), accessArguments);

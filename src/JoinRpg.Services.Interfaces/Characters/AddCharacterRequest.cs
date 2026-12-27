@@ -1,3 +1,4 @@
+using JoinRpg.Domain.CharacterFields;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Services.Interfaces.Characters;
@@ -9,5 +10,6 @@ public record AddCharacterRequest(
     ProjectIdentification ProjectId,
     IReadOnlyCollection<CharacterGroupIdentification> ParentCharacterGroupIds,
     CharacterTypeInfo CharacterTypeInfo,
-    FieldLayerContainer FieldValues)
+    FieldLayerContainer FieldValues,
+    FieldSaveMode FieldSaveMode = FieldSaveMode.Normal)
 { }

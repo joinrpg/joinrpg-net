@@ -1,5 +1,6 @@
 using JoinRpg.Data.Interfaces;
 using JoinRpg.IntegrationTest.TestInfrastructure;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.XGameApi.Contract;
 
@@ -61,6 +62,47 @@ public class XApiCreateCharacterTests(XApiMasterFixture fixture)
             {
                 CharacterType = CharacterTypeApi.Slot,
                 SlotName = slotName,
+            }));
+
+        error.StatusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
+    }
+
+    /// <summary>Поле ограничено группой, в которую новый персонаж не входит.</summary>
+    [Fact]
+    public async Task CreateCharacter_WithUnavailableField_Returns400()
+    {
+        var projectId = await fixture.CreateNewProject(fixture.MasterUserId);
+        var fieldId = await fixture.Factory.Services.RunAsAsync(fixture.MasterUserId, async sp =>
+        {
+            var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(projectId);
+            var groupId = await sp.GetRequiredService<ICharacterGroupService>().AddCharacterGroup(
+                projectId,
+                "Маги",
+                isPublic: true,
+                parentCharacterGroupIds: [projectInfo.GroupTree.RootGroupId],
+                description: "");
+            return await sp.GetRequiredService<IFieldSetupService>().AddField(new CreateFieldRequest(
+                projectId,
+                ProjectFieldType.String,
+                "Заклинания",
+                fieldHint: "",
+                canPlayerEdit: false,
+                visibility: ProjectFieldVisibility.Public,
+                fieldBoundTo: FieldBoundTo.Character,
+                MandatoryStatus.Optional,
+                showForGroups: [groupId],
+                validForNpc: true,
+                includeInPrint: false,
+                showForUnapprovedClaims: false,
+                price: 0,
+                masterFieldHint: "",
+                programmaticValue: null));
+        });
+
+        var error = await Should.ThrowAsync<HttpRequestException>(
+            () => fixture.MasterClient.CreateCharacterAsync(projectId, new CreateCharacterRequest
+            {
+                FieldValues = { [fieldId.ProjectFieldId] = System.Text.Json.JsonSerializer.SerializeToElement("Огненный шар") },
             }));
 
         error.StatusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
