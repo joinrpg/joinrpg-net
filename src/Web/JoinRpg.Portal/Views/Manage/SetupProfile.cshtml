@@ -167,7 +167,7 @@
         <div class="form-group">
             @Html.LabelFor(model => model.BirthDate, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-7">
-                @if (Model.BirthDate.HasValue)
+                @if (Model.IsBirthDateSet && Model.BirthDate.HasValue)
                 {
                     <p class="form-control-static">@Model.BirthDate.Value.ToString("dd.MM.yyyy")</p>
                     <span class="help-block">

@@ -52,6 +52,13 @@ public class EditUserProfileViewModel
     public DateOnly? BirthDate { get; set; }
 
     /// <summary>
+    /// Дата рождения уже сохранена, и поменять её самостоятельно нельзя. Отдельно от <see cref="BirthDate"/>:
+    /// при ошибке сохранения там лежит введённая, но ещё не сохранённая дата.
+    /// </summary>
+    [ReadOnly(true)]
+    public bool IsBirthDateSet { get; set; }
+
+    /// <summary>
     /// То же самое, что видят мастера в профиле — «Совершеннолетний» или точный возраст.
     /// Показывается пользователю после того, как дата рождения уже установлена.
     /// </summary>

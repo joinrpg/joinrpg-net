@@ -1,6 +1,7 @@
 using Joinrpg.Web.Identity;
 using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.Data.Interfaces;
+using JoinRpg.DataModel;
 using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Interfaces;
@@ -238,7 +239,17 @@ public class ManageController(
                 new { lastClaim.ClaimId, lastClaim.ProjectId });
         }
 
-        var model = new EditUserProfileViewModel()
+        var model = BuildProfileViewModel(user, userInfo, options.Value);
+        model.LastClaimId = lastClaim?.ClaimId;
+        model.LastClaimProjectId = lastClaim?.ProjectId;
+        model.Message = message;
+        model.ConflictingAccountUrl = conflictUserId is null ? null : Url.Action("Details", "User", new { userId = conflictUserId });
+
+        return base.View(model);
+    }
+
+    private EditUserProfileViewModel BuildProfileViewModel(User user, UserInfoExtended userInfo, TelegramLoginWidgetOptions telegramOptions)
+        => new()
         {
             SurName = user.SurName ?? "",
             UserId = user.UserId,
@@ -246,33 +257,73 @@ public class ManageController(
             BornName = user.BornName ?? "",
             PrefferedName = user.PrefferedName,
             //Gender = user.Extra.Gender,
-            BirthDate = user.Extra?.BirthDate is DateTime birthDate ? DateOnly.FromDateTime(birthDate) : null,
+            // Из userInfo, а не из user: после неудачного сохранения сущность в контексте уже изменена,
+            // а здесь нужно то, что действительно лежит в базе.
+            BirthDate = userInfo.BirthDate,
+            IsBirthDateSet = userInfo.BirthDate is not null,
             AgeMarker = UserProfileDetailsViewModel.FormatAgeMarker(userInfo, DateOnly.FromDateTime(DateTime.UtcNow)),
             PhoneNumber = user.Extra?.PhoneNumber ?? "",
             Nicknames = user.Extra?.Nicknames ?? "",
             GroupNames = user.Extra?.GroupNames ?? "",
             Livejournal = user.Extra?.Livejournal ?? "",
-            LastClaimId = lastClaim?.ClaimId,
-            LastClaimProjectId = lastClaim?.ProjectId,
             IsVerifiedFlag = user.VerifiedProfileFlag,
             SocialNetworkAccess = (ContactsAccessTypeView)(user.Extra?.SocialNetworksAccess ?? ContactsAccessType.Public),
             SocialLoginStatus = userInfo.GetSocialLogins().ToList(),
             Email = user.Email,
             HasPassword = user.PasswordHash != null,
             Avatars = new UserAvatarListViewModel(user.Avatars, AvatarIdentification.FromOptional(user.SelectedAvatarId), user.Email, avatarUriResolver),
-            Message = message,
-            ConflictingAccountUrl = conflictUserId is null ? null : Url.Action("Details", "User", new { userId = conflictUserId }),
-            TelegramBotName = options.Value.BotName,
+            TelegramBotName = telegramOptions.BotName,
             PassportData = user.Extra?.PassportData ?? "",
             RegistrationAddress = user.Extra?.RegistrationAddress ?? "",
         };
 
-        return base.View(model);
+    /// <summary>
+    /// Показывает форму снова после ошибки: всё, чего нет в POST, — как в GET, введённое пользователем — сохраняется.
+    /// </summary>
+    private async Task<ActionResult> RedisplayProfileForm(EditUserProfileViewModel posted, TelegramLoginWidgetOptions telegramOptions)
+    {
+        var user = await UserRepository.WithProfile(currentUserAccessor.UserId);
+        var userInfo = await UserRepository.GetRequiredUserInfoExtended(currentUserAccessor.UserIdentification);
+        var model = BuildProfileViewModel(user, userInfo, telegramOptions);
+
+        // Присланный UserId намеренно остаётся в ModelState (и в скрытом поле): если форму открыли под другим
+        // пользователем, повторная отправка не должна записать его данные в профиль текущего.
+
+        model.LastClaimId = posted.LastClaimId;
+        model.LastClaimProjectId = posted.LastClaimProjectId;
+        model.PrefferedName = posted.PrefferedName;
+        model.SocialNetworkAccess = posted.SocialNetworkAccess;
+        model.Nicknames = posted.Nicknames;
+        model.GroupNames = posted.GroupNames;
+        model.Livejournal = posted.Livejournal;
+
+        // У подтверждённого профиля эти поля отключены и в POST не приходят.
+        if (!model.IsVerifiedFlag)
+        {
+            model.BornName = posted.BornName;
+            model.FatherName = posted.FatherName;
+            model.SurName = posted.SurName;
+            model.PhoneNumber = posted.PhoneNumber;
+            model.PassportData = posted.PassportData;
+            model.RegistrationAddress = posted.RegistrationAddress;
+        }
+
+        if (!model.IsBirthDateSet)
+        {
+            model.BirthDate = posted.BirthDate;
+        }
+
+        return View(model);
     }
 
     [HttpPost]
-    public async Task<ActionResult> SetupProfile(EditUserProfileViewModel viewModel)
+    public async Task<ActionResult> SetupProfile(EditUserProfileViewModel viewModel, [FromServices] IOptions<TelegramLoginWidgetOptions> options)
     {
+        if (!ModelState.IsValid)
+        {
+            return await RedisplayProfileForm(viewModel, options.Value);
+        }
+
         try
         {
             await
@@ -297,10 +348,10 @@ public class ManageController(
                   new { ClaimId = viewModel.LastClaimId, ProjectId = viewModel.LastClaimProjectId });
             }
         }
-        catch
+        catch (Exception exception)
         {
-            //ModelState.AddException(e);
-            return View(viewModel);
+            AddModelException(exception);
+            return await RedisplayProfileForm(viewModel, options.Value);
         }
     }
 }
