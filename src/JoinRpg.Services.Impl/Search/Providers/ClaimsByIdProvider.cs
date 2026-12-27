@@ -1,13 +1,12 @@
 using System.Data.Entity;
 using JoinRpg.Data.Write.Interfaces;
 using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Services.Interfaces.Search;
 
 namespace JoinRpg.Services.Impl.Search.Providers;
 
-internal class ClaimsByIdProvider(IUnitOfWork unitOfWork) : IProjectScopedSearchProvider
+internal class ClaimsByIdProvider(IUnitOfWork unitOfWork, IProjectMetadataRepository projectMetadataRepository) : IProjectScopedSearchProvider
 {
     //keep longer strings first to please Regexp
     private static readonly string[] keysForPerfectMath = ["%заявка", "заявка",];
@@ -32,19 +31,29 @@ internal class ClaimsByIdProvider(IUnitOfWork unitOfWork) : IProjectScopedSearch
 
         var results = await query.ToListAsync();
 
-        return results
-          .Where(claim => claim.HasMasterAccess(UserIdentification.FromOptional(currentUserId)))
-          .Select(claim => new SearchResult
-          {
-              LinkType = LinkType.Claim,
-              Name = claim.Character.CharacterName,
-              Description = SearchUtils.GetFoundByIdDescription(claim.ClaimId),
-              Identification = claim.ClaimId.ToString(),
-              ProjectId = claim.ProjectId,
-              IsPublic = false,
-              IsActive = claim.ClaimStatus.IsActive(),
-              IsPerfectMatch = claim.ClaimId == idToFind && matchByIdIsPerfect,
-          })
-          .ToList();
+        var userId = UserIdentification.FromOptional(currentUserId);
+        var searchResults = new List<SearchResult>();
+        foreach (var claim in results)
+        {
+            var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(claim.ProjectId));
+            if (!projectInfo.HasMasterAccess(userId))
+            {
+                continue;
+            }
+
+            searchResults.Add(new SearchResult
+            {
+                LinkType = LinkType.Claim,
+                Name = claim.Character.CharacterName,
+                Description = SearchUtils.GetFoundByIdDescription(claim.ClaimId),
+                Identification = claim.ClaimId.ToString(),
+                ProjectId = claim.ProjectId,
+                IsPublic = false,
+                IsActive = claim.ClaimStatus.IsActive(),
+                IsPerfectMatch = claim.ClaimId == idToFind && matchByIdIsPerfect,
+            });
+        }
+
+        return searchResults;
     }
 }

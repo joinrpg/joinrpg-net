@@ -49,7 +49,6 @@ internal class AccommodationTypeService(
                     RoomCategory = category,
                     // У новой категории Id ещё нет (0) — его проставит EF при сохранении по навигации.
                     RoomCategoryId = category.Id,
-                    Desirous = [],
                 };
                 // Коллекцию типов категории не трогаем: у существующей категории она не загружена,
                 // и обращение к ней — ленивая загрузка. Связь держат навигация и RoomCategoryId.
