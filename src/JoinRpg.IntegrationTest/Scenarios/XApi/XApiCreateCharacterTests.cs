@@ -67,9 +67,13 @@ public class XApiCreateCharacterTests(XApiMasterFixture fixture)
         error.StatusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
     }
 
-    /// <summary>Поле ограничено группой, в которую новый персонаж не входит.</summary>
-    [Fact]
-    public async Task CreateCharacter_WithUnavailableField_Returns400()
+    /// <summary>
+    /// Поле ограничено группой, в которую новый персонаж не входит, или это поле заявки, а заявки у него нет.
+    /// </summary>
+    [Theory]
+    [InlineData(FieldBoundTo.Character)]
+    [InlineData(FieldBoundTo.Claim)]
+    public async Task CreateCharacter_WithUnavailableField_Returns400(FieldBoundTo boundTo)
     {
         var projectId = await fixture.CreateNewProject(fixture.MasterUserId);
         var fieldId = await fixture.Factory.Services.RunAsAsync(fixture.MasterUserId, async sp =>
@@ -88,10 +92,10 @@ public class XApiCreateCharacterTests(XApiMasterFixture fixture)
                 fieldHint: "",
                 canPlayerEdit: false,
                 visibility: ProjectFieldVisibility.Public,
-                fieldBoundTo: FieldBoundTo.Character,
+                fieldBoundTo: boundTo,
                 MandatoryStatus.Optional,
-                showForGroups: [groupId],
-                validForNpc: true,
+                showForGroups: boundTo == FieldBoundTo.Character ? [groupId] : [],
+                validForNpc: boundTo == FieldBoundTo.Character,
                 includeInPrint: false,
                 showForUnapprovedClaims: false,
                 price: 0,

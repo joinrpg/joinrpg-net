@@ -133,8 +133,11 @@ public class FieldValueConverterTest
     [Theory]
     [InlineData("true", "on")]
     [InlineData("\"true\"", "on")]
+    [InlineData("\" True\\n\"", "on")]
     [InlineData("\"on\"", "on")]
-    [InlineData("false", "false")]
+    [InlineData("false", null)]
+    [InlineData("\"false\"", null)]
+    [InlineData("\"\"", null)]
     [InlineData("null", null)]
     public void Checkbox_TrueBecomesOn(string json, string? expected)
     {
@@ -144,6 +147,21 @@ public class FieldValueConverterTest
         var result = FieldValueConverter.ConvertToStringValues(mock.ProjectInfo, new() { [fieldId] = Parse(json) });
 
         result[fieldId].ShouldBe(expected);
+    }
+
+    /// <summary>Домен молча сохранил бы такой чекбокс выключенным.</summary>
+    [Theory]
+    [InlineData("\"да\"")]
+    [InlineData("1")]
+    [InlineData("[true, true]")]
+    public void Checkbox_UnclearValueThrows(string json)
+    {
+        var mock = new MockedProject();
+        var fieldId = mock.CreateField("Чекбокс", fieldType: ProjectFieldType.Checkbox).Id.ProjectFieldId;
+
+        Should.Throw<ArgumentException>(
+                () => FieldValueConverter.ConvertToStringValues(mock.ProjectInfo, new() { [fieldId] = Parse(json) }))
+            .Message.ShouldContain("«Чекбокс»");
     }
 
     [Fact]

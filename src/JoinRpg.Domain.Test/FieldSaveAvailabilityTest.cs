@@ -165,10 +165,43 @@ public class FieldSaveAvailabilityTest
         mock.Character.JsonData.ShouldNotContain($"\"{party.Id.ProjectFieldId}\"");
     }
 
-    /// <summary>Поле заявки у персонажа без принятой заявки просто отбрасывается, как и раньше.</summary>
+    /// <summary>Записать значение поля заявки некуда, и раньше оно молча терялось.</summary>
     [Fact]
-    public void ClaimFieldWithoutApprovedClaim_IsIgnored()
-        => Should.NotThrow(() => Save((AddField(ForeignGroup(), boundTo: FieldBoundTo.Claim), Fireball)));
+    public void ClaimFieldWithoutApprovedClaim_IsRefused()
+    {
+        var field = AddField(boundTo: FieldBoundTo.Claim);
+
+        Should.Throw<ClaimFieldWithoutApprovedClaimException>(() => Save((field, Fireball))).FieldId.ShouldBe(field.Id);
+    }
+
+    [Fact]
+    public void BlankClaimFieldWithoutApprovedClaim_IsIgnored()
+        => Should.NotThrow(() => Save((AddField(boundTo: FieldBoundTo.Claim, mandatory: MandatoryStatus.Required), "")));
+
+    /// <summary>Принять заявку тут не поможет, поэтому причина отказа другая.</summary>
+    [Fact]
+    public void UnavailableClaimFieldWithoutApprovedClaim_IsRefusedAsUnavailable()
+        => Should.Throw<FieldNotAvailableException>(
+            () => Save((AddField(ForeignGroup(), boundTo: FieldBoundTo.Claim), Fireball)));
+
+    /// <summary>Перенос и восстановление из-за такого поля срывать нельзя.</summary>
+    [Theory]
+    [InlineData(FieldSaveMode.AllowUnavailable)]
+    [InlineData(FieldSaveMode.Restore)]
+    public void ClaimFieldWithoutApprovedClaim_IsIgnoredOnDataTransfer(FieldSaveMode mode)
+        => Should.NotThrow(() => CreateHelper().SaveCharacterFields(
+            mock.Master.UserId, mock.Character, Layer([(AddField(boundTo: FieldBoundTo.Claim), Fireball)]), mock.ProjectInfo, mode: mode));
+
+    [Fact]
+    public void ClaimFieldWithApprovedClaim_IsSavedToClaim()
+    {
+        var field = AddField(boundTo: FieldBoundTo.Claim);
+        var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
+
+        SaveClaim(claim, (field, Fireball));
+
+        claim.JsonData.ShouldNotBeNull().ShouldContain(Fireball);
+    }
 
     [Fact]
     public void Restore_WritesUnavailableField()
