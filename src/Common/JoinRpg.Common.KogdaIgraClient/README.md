@@ -29,8 +29,8 @@ services.Configure<KogdaIgraOptions>(configuration.GetSection("KogdaIgra"));
   продолжительности или ссылка на сайт не http(s). Удалённая на КогдаИгре игра приходит с данными
   и `IsDeleted = true`.
 - `GetChangedGamesSince(DateTimeOffset since)` — Id и время правки игр, изменённых после `since`;
-  переадресации и записи без даты пропускаются. Перевод в московское время, которого ждёт API,
-  клиент делает сам.
+  переадресации и записи без даты пропускаются. Часовой пояс `since` не важен: в API уходит
+  обычный Unix timestamp.
 
 ## Ошибки
 

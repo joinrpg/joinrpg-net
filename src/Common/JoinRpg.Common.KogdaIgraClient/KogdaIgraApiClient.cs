@@ -2,7 +2,6 @@ namespace JoinRpg.Common.KogdaIgraClient;
 
 internal class KogdaIgraApiClient(HttpClient httpClient) : IKogdaIgraApiClient
 {
-    private static readonly TimeZoneInfo mskTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time");
     public async Task<KogdaIgraGameUpdateMarker[]> GetChangedGamesSince(DateTimeOffset since)
     {
         var sinceAsUnixTimestamp = ConvertToKogdaIgraTimeStamp(since);
@@ -22,13 +21,8 @@ internal class KogdaIgraApiClient(HttpClient httpClient) : IKogdaIgraApiClient
     }
 
     //For tests
-    internal static long ConvertToKogdaIgraTimeStamp(DateTimeOffset since)
-    {
-        // Когда будешь править этот метод, помни, что у тебя на компьютере одна таймзона, а на сервере — другая.
-        var sinceInMsk = TimeZoneInfo.ConvertTime(since, mskTimeZone);
-        // Kogda igra expects MSK unix seconds, not UTC. Need to fix them
-        return Math.Max(sinceInMsk.ToUnixTimeSeconds(), 0);
-    }
+    // API ждёт обычный Unix timestamp: он не зависит от часового пояса, сдвигать его на московское время нельзя.
+    internal static long ConvertToKogdaIgraTimeStamp(DateTimeOffset since) => Math.Max(since.ToUnixTimeSeconds(), 0);
 
     public async Task<KogdaIgraGameInfo?> GetGameInfo(int gameId)
     {
