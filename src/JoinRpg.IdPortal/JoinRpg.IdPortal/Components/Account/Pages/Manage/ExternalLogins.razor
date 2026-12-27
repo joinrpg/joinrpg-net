@@ -31,7 +31,7 @@
                             <AntiforgeryToken />
                             <input type="hidden" name="@nameof(LoginProvider)" value="@login.LoginProvider" />
                             <input type="hidden" name="@nameof(ProviderKey)" value="@login.ProviderKey" />
-                            <JoinButton Submit="true" Label="Отвязать" Variation="VariationStyleEnum.Primary" Title="@($"Отвязать {login.ProviderDisplayName} от вашего аккаунта")" />
+                            <JoinButton Submit="true" Label="Отвязать" Variation="VariationStyleEnum.Primary" Title="@($"Вы больше не сможете входить через {login.ProviderDisplayName}")" />
                         </form>
                     }
                 </td>

@@ -10,7 +10,7 @@
     <JoinButton Size="SizeStyleEnum.Small" Preset="ButtonPreset.Hide"
     Label="@(Model.IsMasterOnly ? "Вернуть в работу" : "Скрыть")"
     ProgressLabel="@(Model.IsMasterOnly ? "Возвращаем…" : null)"
-    Title="@(Model.IsMasterOnly ? "Мастерский текст снова не готов" : "Скрыть опубликованную версию от игроков")"
+    Title="@(Model.IsMasterOnly ? "Мастерский текст снова не готов" : "Опубликованная версия будет скрыта от игроков, но текст сохранится")"
     Disabled="!Model.HasEditAccess"
     DisabledTitle="Нужны права редактора сюжетов"
     OnClick="UnpublishExecuted"
