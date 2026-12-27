@@ -1,6 +1,4 @@
 using System.ComponentModel;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.WebPortal.Managers.Plots;
@@ -21,15 +19,6 @@ public sealed class PlotMcpTools(
 
     /// <summary>Сколько вводных с подробностями отдаёт get_plots на все сюжеты сразу.</summary>
     internal const int MaxElementsInPlots = 50;
-
-    /// <summary>
-    /// Пустые поля в ответ не попадают: у вводной их много, а место в контексте модели дорого.
-    /// Сам SDK пишет <c>null</c> явно, остальные инструменты пока так и отвечают.
-    /// </summary>
-    internal static JsonSerializerOptions SerializerOptions { get; } = new(McpJsonUtilities.DefaultOptions)
-    {
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
 
     [McpServerTool(Name = "search_plots", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск сюжетов по названию, тегам и краткому содержанию; без условий — все сюжеты проекта. " +

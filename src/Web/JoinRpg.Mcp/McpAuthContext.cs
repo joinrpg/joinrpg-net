@@ -1,4 +1,7 @@
+using System.Runtime.CompilerServices;
 using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol;
@@ -33,6 +36,67 @@ public class McpAuthContext(IHttpContextAccessor httpContextAccessor, IOptions<J
                 + $"Отзовите доступ этого приложения на https://{hostNames.Value.IdHost}/oauth/applications "
                 + "и подключитесь заново, отметив проект в списке.");
         }
+    }
+
+    /// <summary>
+    /// Проект, к которому относится вызов: берётся из id и проверяется по согласию (ADR036 §5). Инструмент должен
+    /// брать проект только отсюда — так проверку нельзя забыть.
+    /// </summary>
+    /// <param name="id">Обязательный id вызова.</param>
+    /// <param name="requiredIds">Id из списков вызова (например, id полей): <c>null</c> среди них — ошибка.</param>
+    /// <param name="optionalIds">Необязательные id вызова (например, курсор): <c>null</c> значит «не передан».</param>
+    /// <param name="name">Имя параметра инструмента — для текста ошибки.</param>
+    public ProjectIdentification GetGrantedProject(
+        IProjectEntityId? id,
+        IEnumerable<IProjectEntityId?>? requiredIds = null,
+        IEnumerable<IProjectEntityId?>? optionalIds = null,
+        [CallerArgumentExpression(nameof(id))] string name = "id")
+    {
+        if (id is null)
+        {
+            throw new McpException($"Не передан обязательный параметр {name}.");
+        }
+
+        return GetSingleGrantedProject([
+            id,
+            .. (requiredIds ?? []).Select(x => x ?? throw new McpException("В одном из списков вызова null вместо id.")),
+            .. (optionalIds ?? []).OfType<IProjectEntityId>(),
+        ]);
+    }
+
+    /// <summary>То же для списка id: он не может быть пустым, потому что проект больше взять неоткуда.</summary>
+    public ProjectIdentification GetGrantedProjectOfAll<TId>(
+        IReadOnlyCollection<TId?>? ids,
+        [CallerArgumentExpression(nameof(ids))] string name = "ids")
+        where TId : class, IProjectEntityId
+    {
+        if (ids is not { Count: > 0 })
+        {
+            throw new McpException($"Не передан {name} — нужен список хотя бы из одного id.");
+        }
+
+        if (ids.Any(id => id is null))
+        {
+            throw new McpException($"В списке {name} есть null вместо id.");
+        }
+
+        return GetSingleGrantedProject([.. ids.OfType<IProjectEntityId>()]);
+    }
+
+    private ProjectIdentification GetSingleGrantedProject(IReadOnlyCollection<IProjectEntityId> ids)
+    {
+        // Сначала согласие по каждому id: о проекте вне согласия отвечаем одинаково, что бы ещё ни передали.
+        foreach (var id in ids)
+        {
+            EnsureProjectGranted(id.ProjectId.Value);
+        }
+
+        ProjectIdentification[] projects = [.. ids.Select(id => id.ProjectId).Distinct()];
+        return projects is [var project]
+            ? project
+            : throw new McpException(
+                $"В одном вызове id из разных проектов: {string.Join(", ", projects.Select(p => p.ToString()))}. "
+                + "Сделай отдельный вызов для каждого проекта.");
     }
 
     /// <summary>

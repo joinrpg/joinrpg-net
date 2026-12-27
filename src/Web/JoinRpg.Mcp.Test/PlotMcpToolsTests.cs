@@ -118,7 +118,7 @@ public class PlotMcpToolsTests
     {
         var result = await CreateTools([CreatePlot(1, CreateElement(10, "Текст"))]).GetPlots(1, [1]);
 
-        var plot = JsonSerializer.SerializeToElement(result, PlotMcpTools.SerializerOptions)[0];
+        var plot = JsonSerializer.SerializeToElement(result, McpToolRegistration.WithoutNullsSerializerOptions)[0];
         plot.GetProperty("status").GetString().ShouldBe("InWork");
         plot.TryGetProperty("summary", out _).ShouldBeFalse();
         var element = plot.GetProperty("elements")[0];
