@@ -141,8 +141,7 @@ public static class McpRegistration
             .WithJoinTools<CharacterMcpTools>()
             .WithJoinTools<ClaimMcpTools>()
             .WithJoinTools<CommentMcpTools>()
-            // У вводной много пустых полей, а место в контексте модели дорого. Остальные пока отвечают null явно.
-            .WithJoinTools<PlotMcpTools>(McpToolRegistration.WithoutNullsSerializerOptions)
+            .WithJoinTools<PlotMcpTools>()
             .WithJoinTools<ProjectMcpTools>();
 
         return services;

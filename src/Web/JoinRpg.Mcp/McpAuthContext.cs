@@ -24,9 +24,9 @@ public class McpAuthContext(IHttpContextAccessor httpContextAccessor, IOptions<J
     private IReadOnlySet<int> GrantedProjectIds => field ??= Parse(
         httpContextAccessor.HttpContext?.User.FindFirst(ProjectsClaimType)?.Value);
 
-    public bool IsProjectGranted(int projectId) => GrantedProjectIds.Contains(projectId);
+    public bool IsProjectGranted(ProjectIdentification projectId) => GrantedProjectIds.Contains(projectId.Value);
 
-    public void EnsureProjectGranted(int projectId)
+    private void EnsureProjectGranted(ProjectIdentification projectId)
     {
         if (!IsProjectGranted(projectId))
         {
@@ -88,7 +88,7 @@ public class McpAuthContext(IHttpContextAccessor httpContextAccessor, IOptions<J
         // Сначала согласие по каждому id: о проекте вне согласия отвечаем одинаково, что бы ещё ни передали.
         foreach (var id in ids)
         {
-            EnsureProjectGranted(id.ProjectId.Value);
+            EnsureProjectGranted(id.ProjectId);
         }
 
         ProjectIdentification[] projects = [.. ids.Select(id => id.ProjectId).Distinct()];

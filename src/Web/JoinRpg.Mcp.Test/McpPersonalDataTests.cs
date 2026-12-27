@@ -2,11 +2,11 @@ using System.Reflection;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes;
 using JoinRpg.WebPortal.Managers.Characters;
 using JoinRpg.XGameApi.Contract;
 using Microsoft.AspNetCore.Http;
-using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using OpenIddict.Abstractions;
 
@@ -48,6 +48,8 @@ public class McpPersonalDataTests
                 "fields",
                 "fields.projectFieldId",
                 "fields.value",
+                "fields.variantIds",
+                "fields.userIds",
                 "fields.displayString",
                 "characterName",
                 "characterDescription",
@@ -106,6 +108,8 @@ public class McpPersonalDataTests
         "fields",
         "fields.projectFieldId",
         "fields.value",
+        "fields.variantIds",
+        "fields.userIds",
         "fields.displayString",
         "feePaid",
         "feeDue",
@@ -316,9 +320,6 @@ public class McpPersonalDataTests
             "Состав ответа get_masters изменился: проверь, что это не контакты мастера, см. #6668");
     }
 
-    /// <summary>
-    /// Эти инструменты отдают контракты x-game-api напрямую, поэтому их состав тоже закреплён.
-    /// </summary>
     [Theory]
     [InlineData(nameof(CharacterMcpTools.ListCharacters), "characterId", "characterName", "isActive")]
     [InlineData(nameof(CharacterMcpTools.SearchCharacters), "characterId", "characterName", "isPerfectMatch")]
@@ -354,29 +355,51 @@ public class McpPersonalDataTests
             .ShouldBeEmpty($"{typeName}.{methodName} отдаёт LLM-клиенту персональные данные игрока, см. #6664");
     }
 
+    /// <summary>Ни одного числового id в ответах: число из одного инструмента не подошло бы другому (ADR036).</summary>
+    [Theory]
+    [MemberData(nameof(AllTools))]
+    public void Tool_ReturnsOnlyTypedIds(string typeName, string methodName)
+    {
+        var method = ToolMethods().Single(m => m.DeclaringType!.Name == typeName && m.Name == methodName);
+
+        var ids = Walk(ResultType(method))
+            // С учётом регистра: feePaid — не id.
+            .Where(node => node.Path.EndsWith("Id", StringComparison.Ordinal) || node.Path.EndsWith("Ids", StringComparison.Ordinal))
+            .ToArray();
+
+        ids.ShouldNotBeEmpty();
+        ids.Where(node => !McpEntityIdFormat.IsEntityId(
+                McpToolRegistration.SerializerOptions.GetTypeInfo(node.Type).ElementType ?? node.Type))
+            .Select(node => node.Path)
+            .ShouldBeEmpty($"{typeName}.{methodName}: id в ответе должен быть типизированным, а не числом, см. ADR036");
+    }
+
     [Fact]
     public async Task GetCharacters_DropsContactsAndFullName()
     {
-        var result = await CreateTools(CreateCharacter()).GetCharacters(1, [10]);
+        var result = await CreateTools(CreateCharacter()).GetCharacters([new(1, 10)]);
 
         var character = result.ShouldHaveSingleItem();
-        character.CharacterId.ShouldBe(10);
+        character.CharacterId.ShouldBe(new CharacterIdentification(1, 10));
         character.CharacterName.ShouldBe("Character");
         character.CharacterDescription.ShouldBe("Description");
         character.BusyStatus.ShouldBe(CharacterBusyStatus.HasPlayer);
         character.IsActive.ShouldBeTrue();
         character.InGame.ShouldBeTrue();
         character.UpdatedAt.ShouldBe(new DateTime(2026, 1, 2));
-        character.Groups.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(20);
-        character.AllGroups.Select(g => g.CharacterGroupId).ShouldBe([20, 21]);
+        character.Groups.ShouldHaveSingleItem().CharacterGroupId.ShouldBe(new CharacterGroupIdentification(1, 20));
+        character.AllGroups.Select(g => g.CharacterGroupId)
+            .ShouldBe([new CharacterGroupIdentification(1, 20), new CharacterGroupIdentification(1, 21)]);
         character.Fields.ShouldHaveSingleItem().Value.ShouldBe("FieldValue");
         var player = character.PlayerInfo.ShouldNotBeNull();
-        player.PlayerUserId.ShouldBe(30);
+        player.PlayerUserId.ShouldBe(new UserIdentification(30));
         player.PlayerDisplayName.ShouldBe("Nick");
         player.PaidInFull.ShouldBeTrue();
-        character.Claims.ShouldHaveSingleItem().ClaimId.ShouldBe(50);
+        var claim = character.Claims.ShouldHaveSingleItem();
+        claim.ClaimId.ShouldBe(new ClaimIdentification(1, 50));
+        claim.CommentDiscussionId.ShouldBe(new ProjectDiscussionIdentification(1, 60));
 
-        var json = JsonSerializer.Serialize(result, McpJsonUtilities.DefaultOptions);
+        var json = JsonSerializer.Serialize(result, McpToolRegistration.SerializerOptions);
         foreach (var secret in new[]
             { "SecretSurName", "SecretBornName", "SecretFatherName", "secret@example.com", "SecretPhone", "SecretVk", "SecretTelegram", "987654321" })
         {
@@ -390,7 +413,7 @@ public class McpPersonalDataTests
         var source = CreateCharacter();
         source.PlayerInfo = null;
 
-        var result = await CreateTools(source).GetCharacters(1, [10]);
+        var result = await CreateTools(source).GetCharacters([new(1, 10)]);
 
         result.ShouldHaveSingleItem().PlayerInfo.ShouldBeNull();
     }
@@ -421,7 +444,7 @@ public class McpPersonalDataTests
     /// </summary>
     private static IEnumerable<Node> Walk(Type type, string prefix = "")
     {
-        var typeInfo = McpJsonUtilities.DefaultOptions.GetTypeInfo(type);
+        var typeInfo = McpToolRegistration.SerializerOptions.GetTypeInfo(type);
 
         if (typeInfo.Kind is JsonTypeInfoKind.Enumerable or JsonTypeInfoKind.Dictionary)
         {

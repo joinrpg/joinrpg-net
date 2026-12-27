@@ -11,46 +11,38 @@ public class PlotMcpToolsTests
 {
     private const int Budget = McpTextBudget.MaxTextLength;
 
-    [Fact]
-    public async Task ProjectOutsideConsent_IsRejectedEverywhere()
-    {
-        var tools = CreateTools([CreatePlot(1)]);
-
-        _ = await Should.ThrowAsync<McpException>(() => tools.SearchPlots(2));
-        _ = await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(2, characterId: 1));
-        _ = await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(2, "слово"));
-        _ = await Should.ThrowAsync<McpException>(() => tools.GetPlots(2, [1]));
-        _ = await Should.ThrowAsync<McpException>(() => tools.GetPlotElements(2, [Request(1)]));
-    }
+    private static readonly ProjectIdentification ProjectId = new(1);
 
     [Fact]
     public async Task Lists_EmptyOrTooLong_Throw()
     {
         var tools = CreateTools([]);
 
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlots(1, []))).Message.ShouldContain("plotFolderIds");
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlotElements(1, []))).Message.ShouldContain("elements");
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlots(1, [.. Enumerable.Range(1, PlotMcpTools.MaxPlotsPerCall + 1)])))
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlots([]))).Message.ShouldContain("plotFolderIds");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlotElements([]))).Message.ShouldContain("elements");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlotElements(null!))).Message.ShouldContain("elements");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlotElements([null!]))).Message.ShouldContain("elements");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlots(Plots([.. Enumerable.Range(1, PlotMcpTools.MaxPlotsPerCall + 1)]))))
             .Message.ShouldContain("не больше 5");
         (await Should.ThrowAsync<McpException>(
-            () => tools.GetPlotElements(1, [.. Enumerable.Range(1, PlotMcpTools.MaxElementsPerCall + 1).Select(id => Request(id))])))
+            () => tools.GetPlotElements([.. Enumerable.Range(1, PlotMcpTools.MaxElementsPerCall + 1).Select(id => Request(id))])))
             .Message.ShouldContain("не больше 20");
     }
 
     [Fact]
     public async Task GetPlots_UnknownIds_ThrowsAndListsThem()
-        => (await Should.ThrowAsync<McpException>(() => CreateTools([CreatePlot(1)]).GetPlots(1, [1, 777, 888])))
-            .Message.ShouldContain("777, 888");
+        => (await Should.ThrowAsync<McpException>(() => CreateTools([CreatePlot(1)]).GetPlots(Plots(1, 777, 888))))
+            .Message.ShouldContain("Не найдены сюжеты: PlotFolderId(1-777), PlotFolderId(1-888).");
 
     [Fact]
     public async Task GetPlotElements_TellsMissingVersionFromMissingElement()
     {
         var tools = CreateTools([CreatePlot(1, CreateElement(10, "Текст"))]);
 
-        var error = await Should.ThrowAsync<McpException>(() => tools.GetPlotElements(1, [Request(10), Request(10, version: 9), Request(777)]));
+        var error = await Should.ThrowAsync<McpException>(() => tools.GetPlotElements([Request(10), Request(10, version: 9), Request(777)]));
 
-        error.Message.ShouldContain("у вводной 10 нет версии 9, последняя — 3");
-        error.Message.ShouldContain("в сюжете 1 нет вводной 777");
+        error.Message.ShouldContain("у вводной PlotElementId(1-1-10) нет версии 9, последняя — 3");
+        error.Message.ShouldContain("вводной PlotElementId(1-1-777) нет");
     }
 
     [Fact]
@@ -61,7 +53,7 @@ public class PlotMcpToolsTests
             CreateElement(11, new string('б', 500)),
             CreateElement(12, "Короткий"));
 
-        var elements = (await CreateTools([plot]).GetPlots(1, [1])).ShouldHaveSingleItem().Elements;
+        var elements = (await CreateTools([plot]).GetPlots(Plots(1))).ShouldHaveSingleItem().Elements;
 
         elements[0].Text.ShouldNotBeNull();
         elements[0].TextOmitted.ShouldBeNull();
@@ -79,7 +71,7 @@ public class PlotMcpToolsTests
         var second = CreatePlot(2);
         second.Summary = new string('к', Budget - 100);
 
-        var plots = (await CreateTools([first, second]).GetPlots(1, [1, 2])).ToArray();
+        var plots = (await CreateTools([first, second]).GetPlots(Plots(1, 2))).ToArray();
 
         plots[1].Summary.ShouldBe(second.Summary);
         plots[0].Elements.ShouldHaveSingleItem().TextOmitted.ShouldBe(true);
@@ -89,13 +81,13 @@ public class PlotMcpToolsTests
     public async Task GetPlots_TooManyElements_LeavesOnlyIdsOfTheRest()
     {
         var first = CreatePlot(1, [.. Enumerable.Range(1, PlotMcpTools.MaxElementsInPlots - 1).Select(id => CreateElement(id, "Текст"))]);
-        var second = CreatePlot(2, CreateElement(101, "Текст"), CreateElement(102, "Текст"), CreateElement(103, "Текст"));
+        var second = CreatePlot(2, CreateElement(101, "Текст", 2), CreateElement(102, "Текст", 2), CreateElement(103, "Текст", 2));
 
-        var plots = (await CreateTools([first, second]).GetPlots(1, [1, 2])).ToArray();
+        var plots = (await CreateTools([first, second]).GetPlots(Plots(1, 2))).ToArray();
 
         plots[0].MoreElementIds.ShouldBeNull();
-        plots[1].Elements.ShouldHaveSingleItem().PlotElementId.ShouldBe(101);
-        plots[1].MoreElementIds.ShouldBe([102, 103]);
+        plots[1].Elements.ShouldHaveSingleItem().PlotElementId.ShouldBe(new PlotElementIdentification(1, 2, 101));
+        plots[1].MoreElementIds.ShouldBe([new PlotElementIdentification(1, 2, 102), new PlotElementIdentification(1, 2, 103)]);
     }
 
     /// <summary>Иначе вводную длиннее бюджета нельзя было бы прочитать ни одним инструментом.</summary>
@@ -105,24 +97,36 @@ public class PlotMcpToolsTests
         var huge = new string('а', Budget * 2);
         var tools = CreateTools([CreatePlot(1, CreateElement(10, huge), CreateElement(11, "Короткий"))]);
 
-        (await tools.GetPlots(1, [1])).Single().Elements[0].TextOmitted.ShouldBe(true);
+        (await tools.GetPlots(Plots(1))).Single().Elements[0].TextOmitted.ShouldBe(true);
 
-        var elements = (await tools.GetPlotElements(1, [Request(10), Request(11)])).ToArray();
+        var elements = (await tools.GetPlotElements([Request(10), Request(11)])).ToArray();
         elements[0].Text.ShouldBe(huge);
         elements[1].TextOmitted.ShouldBe(true);
     }
 
-    /// <summary>В MCP enum'ы уходят строками, а пустые поля не уходят вовсе: на этом построены описания инструментов.</summary>
+    /// <summary>В MCP enum'ы и id уходят строками, а пустые поля не уходят вовсе: на этом построены описания инструментов.</summary>
     [Fact]
-    public async Task Json_HasStringEnumsAndNoEmptyFields()
+    public async Task Json_HasStringsAndNoEmptyFields()
     {
-        var result = await CreateTools([CreatePlot(1, CreateElement(10, "Текст"))]).GetPlots(1, [1]);
+        var source = CreateElement(10, "Текст");
+        source.TargetCharacters = [new CharacterReference { CharacterId = 20, CharacterName = "Граф" }];
+        source.Mentions = new PlotMentions { Characters = [], Groups = [new GroupHeader { CharacterGroupId = 30, CharacterGroupName = "Двор" }] };
+        source.ModifiedBy = new PlotVersionAuthor { UserId = 40, DisplayName = "Мастер" };
+        source.RoleGridId = 50;
 
-        var plot = JsonSerializer.SerializeToElement(result, McpToolRegistration.WithoutNullsSerializerOptions)[0];
+        var result = await CreateTools([CreatePlot(1, source)]).GetPlots(Plots(1));
+
+        var plot = JsonSerializer.SerializeToElement(result, McpToolRegistration.SerializerOptions)[0];
+        plot.GetProperty("plotFolderId").GetString().ShouldBe("PlotFolderId(1-1)");
         plot.GetProperty("status").GetString().ShouldBe("InWork");
         plot.TryGetProperty("summary", out _).ShouldBeFalse();
         var element = plot.GetProperty("elements")[0];
+        element.GetProperty("plotElementId").GetString().ShouldBe("PlotElementId(1-1-10)");
         element.GetProperty("elementType").GetString().ShouldBe("RegularPlot");
+        element.GetProperty("targetCharacters")[0].GetProperty("characterId").GetString().ShouldBe("CharacterId(1-20)");
+        element.GetProperty("mentions").GetProperty("groups")[0].GetProperty("characterGroupId").GetString().ShouldBe("CharacterGroupId(1-30)");
+        element.GetProperty("modifiedBy").GetProperty("userId").GetString().ShouldBe("UserId(40)");
+        element.GetProperty("roleGridId").GetString().ShouldBe("ProjectRolesListId(1-50)");
         element.TryGetProperty("publishedVersion", out _).ShouldBeFalse();
         element.TryGetProperty("textOmitted", out _).ShouldBeFalse();
     }
@@ -132,9 +136,8 @@ public class PlotMcpToolsTests
     {
         var tools = CreateTools([]);
 
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(1))).Message.ShouldContain("что-то одно");
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(1, characterId: 1, characterGroupId: 1)))
-            .Message.ShouldContain("что-то одно");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget())).Message.ShouldContain("что-то одно");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(new(1, 1), new(1, 1)))).Message.ShouldContain("что-то одно");
     }
 
     [Fact]
@@ -142,10 +145,16 @@ public class PlotMcpToolsTests
     {
         var tools = CreateTools([]);
 
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(1, characterId: 777))).Message.ShouldContain("search_characters");
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(1, characterGroupId: 777))).Message.ShouldContain("get_project_overview");
-        (await Should.ThrowAsync<McpException>(() => tools.SearchPlots(1, afterPlotFolderId: 777))).Message.ShouldContain("нет сюжета 777");
-        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(1, characterId: 1, afterPlotFolderId: 555))).Message.ShouldContain("не привязан сюжет 555");
+        var character = (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(characterId: new(1, 777)))).Message;
+        character.ShouldContain("Персонажа CharacterId(1-777) нет");
+        character.ShouldContain("search_characters");
+        var group = (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(characterGroupId: new(1, 777)))).Message;
+        group.ShouldContain("Группы персонажей CharacterGroupId(1-777) нет");
+        group.ShouldContain("get_project_overview");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlots(ProjectId, afterPlotFolderId: new(ProjectId, 777))))
+            .Message.ShouldContain("Сюжета PlotFolderId(1-777) нет");
+        (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(characterId: new(1, 1), afterPlotFolderId: new(ProjectId, 555))))
+            .Message.ShouldContain("не привязан сюжет PlotFolderId(1-555)");
     }
 
     [Fact]
@@ -153,21 +162,22 @@ public class PlotMcpToolsTests
     {
         var tools = CreateTools([]);
 
-        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, " "))).Message.ShouldContain("mentionedCharacterId");
-        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, mentionedCharacterId: 777)))
-            .Message.ShouldContain("нет персонажа 777");
-        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, "слово", afterPlotFolderId: 5, afterPlotElementId: 555)))
-            .Message.ShouldContain("вводной 555 из сюжета 5 нет среди найденных");
-        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, "слово", afterPlotElementId: 555)))
-            .Message.ShouldContain("передавай вместе");
-        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(1, "слишком длинный")))
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(ProjectId, " "))).Message.ShouldContain("mentionedCharacterId");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(ProjectId, mentionedCharacterId: new(1, 777))))
+            .Message.ShouldContain("персонажа CharacterId(1-777) нет");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(ProjectId, "слово", afterPlotElementId: new(1, 5, 555))))
+            .Message.ShouldContain("вводной PlotElementId(1-5-555) нет среди найденных");
+        (await Should.ThrowAsync<McpException>(() => tools.SearchPlotElements(ProjectId, "слишком длинный")))
             .Message.ShouldContain("не больше 10 разных слов и 200 символов");
     }
 
     private static PlotMcpTools CreateTools(PlotInfo[] plots)
         => new(new FakePlotApiViewService(plots), McpPersonalDataTests.CreateAuthContext("1"));
 
-    private static PlotElementRequest Request(int id, int? version = null) => new() { PlotFolderId = 1, PlotElementId = id, Version = version };
+    private static List<PlotFolderIdentification> Plots(params int[] ids) => [.. PlotFolderIdentification.FromList(ids, ProjectId)];
+
+    private static McpPlotElementRequest Request(int id, int? version = null)
+        => new() { PlotElementId = new PlotElementIdentification(1, 1, id), Version = version };
 
     private static PlotInfo CreatePlot(int id, params PlotElementInfo[] elements) => new()
     {
@@ -181,10 +191,10 @@ public class PlotMcpToolsTests
         Elements = elements,
     };
 
-    private static PlotElementInfo CreateElement(int id, string text) => new()
+    private static PlotElementInfo CreateElement(int id, string text, int plotFolderId = 1) => new()
     {
         PlotElementId = id,
-        PlotFolderId = 1,
+        PlotFolderId = plotFolderId,
         PlotTitle = "Сюжет",
         ElementType = PlotElementTypeEnum.RegularPlot,
         TargetCharacters = [],
@@ -224,6 +234,8 @@ public class PlotMcpToolsTests
         public Task<IReadOnlyCollection<PlotElementInfo>> GetPlotElements(ProjectIdentification projectId, IReadOnlyCollection<PlotElementRequest> elements)
             => Task.FromResult<IReadOnlyCollection<PlotElementInfo>>([.. elements.SelectMany(request => plots
                 .SelectMany(plot => plot.Elements)
-                .Where(element => element.PlotElementId == request.PlotElementId && (request.Version ?? element.LastVersion) == element.Version))]);
+                .Where(element => element.PlotFolderId == request.PlotFolderId
+                    && element.PlotElementId == request.PlotElementId
+                    && (request.Version ?? element.LastVersion) == element.Version))]);
     }
 }

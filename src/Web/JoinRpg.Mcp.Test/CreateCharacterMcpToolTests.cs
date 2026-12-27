@@ -17,15 +17,15 @@ public class CreateCharacterMcpToolTests
 
     private readonly FakeCharacters characters = new();
 
-    private Task<McpCharacterInfo> Create(int projectId = 1, string scopes = WriteScopes)
+    private Task<McpCharacterInfo> Create(string scopes = WriteScopes)
         => new CharacterMcpTools(
                 characters, new NoSearch(), new FakeProjects(), new FakeCharacterUriLocator(),
                 McpPersonalDataTests.CreateAuthContext("1", scopes))
             .CreateCharacter(
-                projectId,
+                new(1),
                 CharacterTypeApi.Slot,
                 CharacterVisibilityApi.PlayerHidden,
-                [new McpFieldValue { FieldId = 5, Value = "Гэндальф" }],
+                [new McpFieldValue { FieldId = new(1, 5), Value = "Гэндальф" }],
                 isHot: true,
                 slotName: "Маг",
                 slotLimit: 3);
@@ -44,10 +44,10 @@ public class CreateCharacterMcpToolTests
         request.SlotLimit.ShouldBe(3);
         request.FieldValues.ShouldHaveSingleItem().Value.GetString().ShouldBe("Гэндальф");
 
-        result.CharacterId.ShouldBe(FakeCharacters.CreatedId);
+        result.CharacterId.ShouldBe(new CharacterIdentification(1, FakeCharacters.CreatedId));
         result.DetailsUrl.ShouldBe("https://example.com/1/character/10");
         result.EditUrl.ShouldBe("https://example.com/1/character/10/edit");
-        var json = JsonSerializer.SerializeToElement(result, McpJsonUtilities.DefaultOptions);
+        var json = JsonSerializer.SerializeToElement(result, McpToolRegistration.SerializerOptions);
         json.GetProperty("characterVisibility").GetString().ShouldBe("PlayerHidden");
     }
 
@@ -60,19 +60,17 @@ public class CreateCharacterMcpToolTests
         characters.Request.ShouldBeNull();
     }
 
-    [Fact]
-    public async Task ProjectNotGranted_Throws()
-    {
-        (await Should.ThrowAsync<McpException>(() => Create(projectId: 2))).Message.ShouldContain("не предоставлен");
-        characters.Request.ShouldBeNull();
-    }
-
     public static TheoryData<Exception, string> Refusals => new()
     {
         { new ProjectBlockedException(new ProjectIdentification(1)), "заблокирован" },
         { new ProjectDeactivatedException(new ProjectIdentification(1)), "в архиве" },
         { new ArgumentException("Для шаблона нужно указать slotName"), "slotName" },
-        { new FieldValueInvalidException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Раса", 404), "Раса" },
+        {
+            new FieldValueInvalidException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Раса", 404),
+            "поле «Раса» (ProjectFieldId(1-5)): значение ProjectFieldVariantId(1-5-404) не является"
+        },
+        { new FieldUserNotFoundException(new ProjectFieldIdentification(1, 5), "Друг", new UserIdentification(30)), "пользователь UserId(30) не найден" },
+        { new FieldUserValueInvalidException(new ProjectFieldIdentification(1, 5), "30,31"), "только одного пользователя" },
         { new FieldNotAvailableException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Заклинания"), "«Заклинания»" },
         { new ClaimFieldWithoutApprovedClaimException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Взнос"), "принята заявка" },
         { new FieldCannotHaveValueException("Заголовок"), "не может иметь значение" },
@@ -168,7 +166,12 @@ public class CreateCharacterMcpToolTests
             => Task.FromResult(new ProjectFieldsMetadata
             {
                 ProjectName = "Игра",
-                Fields = [new() { ProjectFieldId = 5, FieldName = "Имя", FieldType = "String", IsActive = true }],
+                Fields =
+                [
+                    new() { ProjectFieldId = 5, FieldName = "Имя", FieldType = "String", IsActive = true },
+                    new() { ProjectFieldId = 6, FieldName = "Раса", FieldType = "MultiSelect", IsActive = true },
+                    new() { ProjectFieldId = 7, FieldName = "Друзья", FieldType = "MultiUserLink", IsActive = true },
+                ],
             });
 
         public Task<ProjectOverview> GetOverview(ProjectIdentification projectId) => throw new NotSupportedException();

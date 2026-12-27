@@ -18,7 +18,7 @@ public class McpAuthContextTests
     {
         var context = CreateContext("1,2,3");
 
-        context.IsProjectGranted(2).ShouldBeTrue();
+        context.IsProjectGranted(new(2)).ShouldBeTrue();
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public class McpAuthContextTests
     {
         var context = CreateContext("1,2,3");
 
-        context.IsProjectGranted(999).ShouldBeFalse();
+        context.IsProjectGranted(new(999)).ShouldBeFalse();
     }
 
     [Fact]
@@ -34,26 +34,7 @@ public class McpAuthContextTests
     {
         var context = CreateContext(claimValue: null);
 
-        context.IsProjectGranted(1).ShouldBeFalse();
-    }
-
-    [Fact]
-    public void EnsureProjectGranted_ProjectNotInClaim_ThrowsMcpException()
-    {
-        var context = CreateContext("1,2,3");
-
-        var exception = Should.Throw<McpException>(() => context.EnsureProjectGranted(999));
-
-        // Без отзыва переподключение берёт старый список проектов — ошибка обязана вести на страницу отзыва.
-        exception.Message.ShouldContain("https://id.example.com/oauth/applications");
-    }
-
-    [Fact]
-    public void EnsureProjectGranted_ProjectInClaim_DoesNotThrow()
-    {
-        var context = CreateContext("1,2,3");
-
-        Should.NotThrow(() => context.EnsureProjectGranted(1));
+        context.IsProjectGranted(new(1)).ShouldBeFalse();
     }
 
     [Fact]
@@ -80,8 +61,13 @@ public class McpAuthContextTests
 
     [Fact]
     public void GetGrantedProject_NotGranted_IsRefused()
-        => Should.Throw<McpException>(() => CreateContext("1").GetGrantedProject(new ClaimIdentification(999, 10)))
-            .Message.ShouldContain("999");
+    {
+        var message = Should.Throw<McpException>(() => CreateContext("1").GetGrantedProject(new ClaimIdentification(999, 10))).Message;
+
+        message.ShouldContain("Project(999)");
+        // Без отзыва переподключение берёт старый список проектов — ошибка обязана вести на страницу отзыва.
+        message.ShouldContain("https://id.example.com/oauth/applications");
+    }
 
     [Fact]
     public void GetGrantedProject_NullId_NamesParameter()

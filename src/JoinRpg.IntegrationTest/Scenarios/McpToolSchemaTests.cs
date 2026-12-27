@@ -26,35 +26,26 @@ namespace JoinRpg.IntegrationTest.Scenarios;
 public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFixture<McpEnabledApplicationFactory>
 {
     [Theory]
-    [InlineData("list_characters", "projectId", "integer")]
-    [InlineData("list_characters", "groupId", "integer")]
-    [InlineData("get_characters", "projectId", "integer")]
+    [InlineData("list_characters", "groupId", "string")]
     [InlineData("get_characters", "characterIds", "array")]
-    [InlineData("search_characters", "projectId", "integer")]
+    [InlineData("search_characters", "projectId", "string")]
     [InlineData("search_characters", "query", "string")]
-    [InlineData("get_project_overview", "projectId", "integer")]
-    [InlineData("get_masters", "projectId", "integer")]
-    [InlineData("search_claims", "projectId", "integer")]
-    [InlineData("get_claims", "projectId", "integer")]
+    [InlineData("get_project_overview", "projectId", "string")]
+    [InlineData("get_masters", "projectId", "string")]
+    [InlineData("search_claims", "projectId", "string")]
     [InlineData("get_claims", "claimIds", "array")]
-    [InlineData("get_comments", "projectId", "integer")]
-    [InlineData("get_comments", "discussionId", "integer")]
-    [InlineData("add_comment", "projectId", "integer")]
-    [InlineData("add_comment", "discussionId", "integer")]
+    [InlineData("get_comments", "discussionId", "string")]
+    [InlineData("add_comment", "discussionId", "string")]
     [InlineData("add_comment", "text", "string")]
     // Без обязательности забытая видимость молча стала бы false или true.
     [InlineData("add_comment", "isVisibleToPlayer", "boolean")]
-    [InlineData("create_character", "projectId", "integer")]
+    [InlineData("create_character", "projectId", "string")]
     [InlineData("create_character", "fields", "array")]
-    [InlineData("search_plots", "projectId", "integer")]
-    [InlineData("get_plots_for_target", "projectId", "integer")]
-    [InlineData("search_plot_elements", "projectId", "integer")]
-    [InlineData("get_plots", "projectId", "integer")]
+    [InlineData("search_plots", "projectId", "string")]
+    [InlineData("search_plot_elements", "projectId", "string")]
     [InlineData("get_plots", "plotFolderIds", "array")]
-    [InlineData("get_plot_elements", "projectId", "integer")]
     [InlineData("get_plot_elements", "elements", "array")]
-    [InlineData("update_character_fields", "projectId", "integer")]
-    [InlineData("update_character_fields", "characterId", "integer")]
+    [InlineData("update_character_fields", "characterId", "string")]
     [InlineData("update_character_fields", "fields", "array")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
@@ -73,14 +64,15 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("get_characters", "characterIds")]
     [InlineData("get_claims", "claimIds")]
     [InlineData("get_plots", "plotFolderIds")]
-    public void Ids_AreArrayOfIntegers(string toolName, string parameter)
+    public void Ids_AreArrayOfTypedIds(string toolName, string parameter)
     {
         // Массив id — единственный способ забрать несколько объектов одним вызовом, поэтому
         // проверяется и тип элементов.
         var items = SchemaOf(toolName)
             .GetProperty("properties").GetProperty(parameter).GetProperty("items");
 
-        items.GetProperty("type").GetString().ShouldBe("integer");
+        items.GetProperty("type").GetString().ShouldBe("string");
+        items.TryGetProperty("pattern", out _).ShouldBeTrue();
     }
 
     [Theory]
@@ -103,7 +95,6 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("get_plots_for_target", "afterPlotFolderId")]
     [InlineData("search_plot_elements", "query")]
     [InlineData("search_plot_elements", "mentionedCharacterId")]
-    [InlineData("search_plot_elements", "afterPlotFolderId")]
     [InlineData("search_plot_elements", "afterPlotElementId")]
     public void OptionalParameters_ArePublishedAndNotRequired(string toolName, string parameter)
     {
@@ -111,7 +102,12 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
 
         schema.GetProperty("properties").TryGetProperty(parameter, out _)
             .ShouldBeTrue($"параметра '{parameter}' нет в схеме — клиент не сможет его передать");
-        schema.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldNotContain(parameter);
+
+        // Если обязательных параметров нет совсем, нет и списка.
+        if (schema.TryGetProperty("required", out var required))
+        {
+            required.EnumerateArray().Select(x => x.GetString()).ShouldNotContain(parameter);
+        }
     }
 
     /// <summary>Тип и видимость модель обязана выбрать сама, по именам: забытая видимость молча стала бы Public.</summary>
@@ -132,9 +128,10 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     {
         var items = SchemaOf("create_character").GetProperty("properties").GetProperty("fields").GetProperty("items");
 
-        items.GetProperty("properties").GetProperty("fieldId").GetProperty("type").GetString().ShouldBe("integer");
-        items.GetProperty("properties").GetProperty("value").GetProperty("type").GetString().ShouldBe("string");
-        items.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldBe(["fieldId", "value"], ignoreOrder: true);
+        items.GetProperty("properties").GetProperty("fieldId").GetProperty("type").GetString().ShouldBe("string");
+        items.GetProperty("properties").EnumerateObject().Select(x => x.Name)
+            .ShouldBe(["fieldId", "value", "variantIds", "userIds"], ignoreOrder: true);
+        items.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldBe(["fieldId"]);
     }
 
     /// <summary>Модель должна видеть имена групп статусов, а не числа.</summary>
@@ -157,7 +154,7 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
 
         items.GetProperty("properties").TryGetProperty("plotElementId", out _).ShouldBeTrue();
         items.GetProperty("properties").TryGetProperty("version", out _).ShouldBeTrue();
-        items.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldBe(["plotFolderId", "plotElementId"], ignoreOrder: true);
+        items.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldBe(["plotElementId"]);
     }
 
     /// <summary>

@@ -1,3 +1,7 @@
+using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Plots;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.Mcp;
@@ -11,7 +15,7 @@ namespace JoinRpg.Mcp;
 /// </remarks>
 public sealed class McpPlotInfo
 {
-    public required int PlotFolderId { get; init; }
+    public required PlotFolderIdentification PlotFolderId { get; init; }
 
     public required string Title { get; init; }
 
@@ -23,17 +27,17 @@ public sealed class McpPlotInfo
 
     public required PlotStatusEnum Status { get; init; }
 
-    public required PlotMentions? Mentions { get; init; }
+    public required McpPlotMentions? Mentions { get; init; }
 
     public required McpPlotElementInfo[] Elements { get; init; }
 
     /// <summary>Вводные, которые не поместились в ответ: их запрашивают через <c>get_plot_elements</c>.</summary>
-    public required int[]? MoreElementIds { get; init; }
+    public required PlotElementIdentification[]? MoreElementIds { get; init; }
 
     /// <summary>
     /// Шапки сюжетов отдаются всегда и целиком, остаток бюджета достаётся вводным по порядку.
     /// </summary>
-    internal static McpPlotInfo[] FromAll(IReadOnlyCollection<PlotInfo> plots)
+    internal static McpPlotInfo[] FromAll(ProjectIdentification projectId, IReadOnlyCollection<PlotInfo> plots)
     {
         var budget = new McpTextBudget();
         foreach (var plot in plots)
@@ -48,18 +52,19 @@ public sealed class McpPlotInfo
         {
             var shown = plot.Elements.Take(elementsLeft).ToArray();
             elementsLeft -= shown.Length;
-            int[] more = [.. plot.Elements.Skip(shown.Length).Select(element => element.PlotElementId)];
+            PlotElementIdentification[] more =
+                [.. plot.Elements.Skip(shown.Length).Select(element => McpPlotElementInfo.GetId(projectId, element))];
 
             result.Add(new McpPlotInfo
             {
-                PlotFolderId = plot.PlotFolderId,
+                PlotFolderId = new PlotFolderIdentification(projectId, plot.PlotFolderId),
                 Title = plot.Title,
                 Summary = plot.Summary,
                 Todo = plot.Todo,
                 Tags = plot.Tags,
                 Status = plot.Status,
-                Mentions = plot.Mentions,
-                Elements = [.. shown.Select(element => McpPlotElementInfo.InsidePlot(element, budget))],
+                Mentions = McpPlotMentions.From(projectId, plot.Mentions),
+                Elements = [.. shown.Select(element => McpPlotElementInfo.InsidePlot(projectId, element, budget))],
                 MoreElementIds = more.Length == 0 ? null : more,
             });
         }
@@ -73,19 +78,19 @@ public sealed class McpPlotInfo
 /// </summary>
 public sealed class McpPlotElementInfo
 {
-    public required int PlotElementId { get; init; }
+    public required PlotElementIdentification PlotElementId { get; init; }
 
     /// <summary>Не заполнено в <c>get_plots</c>: там вводная уже лежит внутри сюжета.</summary>
-    public required int? PlotFolderId { get; init; }
+    public required PlotFolderIdentification? PlotFolderId { get; init; }
 
     /// <inheritdoc cref="PlotFolderId"/>
     public required string? PlotTitle { get; init; }
 
     public required PlotElementTypeEnum ElementType { get; init; }
 
-    public required CharacterReference[] TargetCharacters { get; init; }
+    public required McpCharacterReference[] TargetCharacters { get; init; }
 
-    public required GroupHeader[] TargetGroups { get; init; }
+    public required McpGroupHeader[] TargetGroups { get; init; }
 
     public required bool IsMasterOnly { get; init; }
 
@@ -109,41 +114,46 @@ public sealed class McpPlotElementInfo
 
     public required DateTime ModifiedAt { get; init; }
 
-    public required PlotVersionAuthor? ModifiedBy { get; init; }
+    public required McpPlotVersionAuthor? ModifiedBy { get; init; }
 
-    public required PlotMentions? Mentions { get; init; }
+    public required McpPlotMentions? Mentions { get; init; }
 
-    public required int? RoleGridId { get; init; }
+    public required ProjectRolesListIdentification? RoleGridId { get; init; }
 
     public required string? RoleGridName { get; init; }
+
+    internal static PlotElementIdentification GetId(ProjectIdentification projectId, PlotElementInfo element)
+        => new(new PlotFolderIdentification(projectId, element.PlotFolderId), element.PlotElementId);
 
     /// <summary>
     /// Первая вводная отдаётся целиком, даже если она длиннее бюджета: иначе длинный текст нельзя
     /// было бы прочитать совсем.
     /// </summary>
-    internal static McpPlotElementInfo[] FromAll(IReadOnlyCollection<PlotElementInfo> elements)
+    internal static McpPlotElementInfo[] FromAll(ProjectIdentification projectId, IReadOnlyCollection<PlotElementInfo> elements)
     {
         var budget = new McpTextBudget();
-        return [.. elements.Select((element, index) => From(element, budget, force: index == 0, insidePlot: false))];
+        return [.. elements.Select((element, index) => From(projectId, element, budget, force: index == 0, insidePlot: false))];
     }
 
-    internal static McpPlotElementInfo InsidePlot(PlotElementInfo element, McpTextBudget budget)
-        => From(element, budget, force: false, insidePlot: true);
+    internal static McpPlotElementInfo InsidePlot(ProjectIdentification projectId, PlotElementInfo element, McpTextBudget budget)
+        => From(projectId, element, budget, force: false, insidePlot: true);
 
-    private static McpPlotElementInfo From(PlotElementInfo element, McpTextBudget budget, bool force, bool insidePlot)
+    private static McpPlotElementInfo From(
+        ProjectIdentification projectId, PlotElementInfo element, McpTextBudget budget, bool force, bool insidePlot)
     {
         budget.Spend(element.Todo);
 
         var omitted = element.Text is not null && !budget.TrySpend(element.Text, force);
+        var id = GetId(projectId, element);
 
         return new McpPlotElementInfo
         {
-            PlotElementId = element.PlotElementId,
-            PlotFolderId = insidePlot ? null : element.PlotFolderId,
+            PlotElementId = id,
+            PlotFolderId = insidePlot ? null : id.PlotFolderId,
             PlotTitle = insidePlot ? null : element.PlotTitle,
             ElementType = element.ElementType,
-            TargetCharacters = element.TargetCharacters,
-            TargetGroups = element.TargetGroups,
+            TargetCharacters = McpCharacterReference.FromAll(projectId, element.TargetCharacters),
+            TargetGroups = McpGroupHeader.FromAll(projectId, element.TargetGroups),
             IsMasterOnly = element.IsMasterOnly,
             IsCompleted = element.IsCompleted,
             LastVersion = element.LastVersion,
@@ -154,10 +164,36 @@ public sealed class McpPlotElementInfo
             TextLength = omitted ? element.Text!.Length : null,
             Todo = element.Todo,
             ModifiedAt = element.ModifiedAt,
-            ModifiedBy = element.ModifiedBy,
-            Mentions = element.Mentions,
-            RoleGridId = element.RoleGridId,
+            ModifiedBy = element.ModifiedBy is { } author
+                ? new McpPlotVersionAuthor { UserId = new UserIdentification(author.UserId), DisplayName = author.DisplayName }
+                : null,
+            Mentions = McpPlotMentions.From(projectId, element.Mentions),
+            RoleGridId = ProjectRolesListIdentification.FromOptional(projectId, element.RoleGridId),
             RoleGridName = element.RoleGridName,
         };
     }
+}
+
+/// <summary>Кто сохранил версию вводной.</summary>
+public sealed class McpPlotVersionAuthor
+{
+    public required UserIdentification UserId { get; init; }
+
+    public required string DisplayName { get; init; }
+}
+
+/// <summary>Персонажи и группы, упомянутые в тексте.</summary>
+public sealed class McpPlotMentions
+{
+    public required McpCharacterReference[] Characters { get; init; }
+
+    public required McpGroupHeader[] Groups { get; init; }
+
+    internal static McpPlotMentions? From(ProjectIdentification projectId, PlotMentions? mentions) => mentions is null
+        ? null
+        : new McpPlotMentions
+        {
+            Characters = McpCharacterReference.FromAll(projectId, mentions.Characters),
+            Groups = McpGroupHeader.FromAll(projectId, mentions.Groups),
+        };
 }

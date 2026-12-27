@@ -409,11 +409,12 @@ slotName?, slotLimit?)`:
   генерирует сайт), поля с ограничением по группам — тоже: групп у нового персонажа ещё нет;
 - в ответе — сохранённый персонаж целиком и ссылки на его страницы на сайте. Такой же ответ у `get_characters`.
 
-**`update_character_fields(projectId, characterId, fields)`** меняет только переданные поля существующего персонажа.
+**`update_character_fields(characterId, fields)`** меняет только переданные поля существующего персонажа.
 
 - Поля проверяются так же, как при создании, но пропущенное обязательное поле — не ошибка: оно остаётся как было.
   Поле заявки можно менять, если на персонажа принята заявка.
-- Пустое значение очищает поле. Обязательное поле, поле имени и пин-код очистить нельзя: имя сайт вернул бы прежнее,
+- Очищает поле пустое значение: пустой список у `variantIds` и `userIds`, пустая строка у `value`
+  ([ADR036](adr036-mcp-typed-ids.md) §6). Обязательное поле, поле имени и пин-код очистить нельзя: имя сайт вернул бы прежнее,
   а пин-код придумал бы новый, и вышло бы не то, что подтвердил мастер. По той же причине нельзя очистить поле
   ведущего, если на персонажа принята заявка: сайт поставил бы туда её игрока.
 - Недоступное персонажу поле заполнить нельзя, а уже заполненное можно изменить или очистить, как на сайте.
@@ -451,10 +452,9 @@ slotName?, slotLimit?)`:
 `commentDiscussionId` — id обсуждения заявки.
 
 Логика общая с `x-game-api` (`GET x-game-api/{projectId}/claims` и `claims/{claimId}`) и живёт в
-`IClaimApiViewService`; различаются только DTO подробностей и запись enum'ов: в MCP это строки,
-в x-game-api — числа.
+`IClaimApiViewService`; различаются DTO и запись id и enum'ов: в MCP это строки, в x-game-api — числа.
 
-**Чтение комментариев** — `get_comments(projectId, discussionId, limit?, beforeCommentId?)`, тоже под
+**Чтение комментариев** — `get_comments(discussionId, limit?, beforeCommentId?)`, тоже под
 `joinrpg.read`. Обсуждение задаётся своим id, а не id заявки: оно бывает и у заявки, и у темы форума
 (ADR026). В ответе заполнен ровно один владелец — `claimId` или `forumThreadId`. Id обсуждения заявки
 отдают методы заявок; id обсуждений тем форума пока узнать негде, список тем — #6755.
@@ -478,7 +478,7 @@ slotName?, slotLimit?)`:
 В x-game-api то же самое отдаёт `GET x-game-api/{projectId}/discussions/{discussionId}/comments`; общая
 логика — в `ICommentApiViewService`.
 
-**Отправка комментариев** — `add_comment(projectId, discussionId, text, isVisibleToPlayer, parentCommentId?)` под
+**Отправка комментариев** — `add_comment(discussionId, text, isVisibleToPlayer, parentCommentId?)` под
 отдельным `joinrpg.comments.write` и `POST x-game-api/{projectId}/discussions/{discussionId}/comments` с теми же
 полями в теле. Это первый инструмент, который что-то меняет.
 
@@ -550,10 +550,9 @@ slotName?, slotLimit?)`:
 
 Об авторе правки вводной `get_plots` и `get_plot_elements` сообщают только `userId` и `displayName`.
 
-У `get_characters` и `get_claims` свои DTO (`McpCharacterInfo.cs` и `McpClaimInfo.cs` в `JoinRpg.Mcp`),
-а не контракты x-game-api: внешним игровым системам контакты и ФИО нужны, и новые поля контракта не
-должны попадать в MCP сами. Остальные инструменты отдают контракт x-game-api, в котором таких данных
-нет. Состав ответов закреплён тестом `McpPersonalDataTests`. Поля персонажа и заявки и описание
+У всех инструментов свои DTO в `JoinRpg.Mcp`, а не контракты x-game-api: внешним игровым системам контакты
+и ФИО нужны, и новые поля контракта не должны попадать в MCP сами. К тому же id в MCP — типизированные строки
+вида `ClaimId(1-123)`, а не числа ([ADR036](adr036-mcp-typed-ids.md)). Состав ответов закреплён тестом `McpPersonalDataTests`. Поля персонажа и заявки и описание
 персонажа не фильтруются, даже если туда вписали персональные данные.
 
 ### 7. Инструкции для модели вместо отдельного «скилла»
@@ -572,7 +571,9 @@ slotName?, slotLimit?)`:
   (`ProjectField.CharacterGroupId`, `ProjectFieldDropdownValue.CharacterGroupId`), поэтому
   «кто относится к партии синих» — это `list_characters` по группе варианта, а не
   выгрузка всех и фильтрация в контексте;
-- внутренние ссылки в markdown — `%персонаж123`, `%группа45` (см. `MarkDownRendererFacade`);
+- id передавать целиком, как пришли в ответе; проект уже внутри них ([ADR036](adr036-mcp-typed-ids.md));
+- внутренние ссылки в markdown — `%персонаж123`, `%группа45` (см. `MarkDownRendererFacade`); число в них —
+  последнее число id;
 - id полей, вариантов значений и групп брать из `get_project_overview`, не выдумывать;
 - заявки — `search_claims`, затем `get_claims` пачкой по отобранным id;
 - комментарии — `get_comments` по `commentDiscussionId` заявки; скрытое от игрока не пересказывать в
