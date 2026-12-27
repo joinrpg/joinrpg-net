@@ -30,11 +30,12 @@
 else
 {
     <JoinButton Size="SizeStyleEnum.Small" Preset="ButtonPreset.Delete"
-    Label="Удалить" Title="Удалить вводную"
+    Label="Удалить"
     Disabled="!Model.HasEditAccess"
     DisabledTitle="Нужны права редактора сюжетов"
     OnClick="DeleteExecuted"
-    AutoConfirm="true" />
+    AutoConfirm="true"
+    AutoConfirmMessage="Удалить вводную?" />
 }
 
 @if ((Model.CurrentVersion.Version > Model.PublishedVersion?.Version || Model.PublishedVersion == null))
