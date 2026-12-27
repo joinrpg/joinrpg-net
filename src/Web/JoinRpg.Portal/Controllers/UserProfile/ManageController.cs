@@ -279,9 +279,9 @@ public class ManageController(
               userService.UpdateProfile(viewModel.UserId,
                 new UserFullName(
                     PrefferedName.FromOptional(viewModel.PrefferedName),
-                    viewModel.BornName is { } bornName ? new BornName(bornName) : null,
-                    viewModel.SurName is { } surName ? new SurName(surName) : null,
-                    viewModel.FatherName is { } fatherName ? new FatherName(fatherName) : null),
+                    BornName.FromOptional(viewModel.BornName),
+                    SurName.FromOptional(viewModel.SurName),
+                    FatherName.FromOptional(viewModel.FatherName)),
                 viewModel.Gender, viewModel.PhoneNumber, viewModel.Nicknames,
                 viewModel.GroupNames, viewModel.Livejournal, (ContactsAccessType)viewModel.SocialNetworkAccess,
                 viewModel.PassportData, viewModel.RegistrationAddress, viewModel.BirthDate);
