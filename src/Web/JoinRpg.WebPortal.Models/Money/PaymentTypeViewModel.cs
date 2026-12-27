@@ -9,14 +9,11 @@ public class PaymentTypeViewModel : PaymentTypeViewModelBase
     public PaymentTypeKindViewModel TypeKind { get; set; }
     public int UserId { get; set; }
 
-    public PaymentTypeViewModel() { }
-
-    public PaymentTypeViewModel(PaymentTypeInfo source)
+    public PaymentTypeViewModel(PaymentTypeInfo source) : base(source.GetDisplayName())
     {
         PaymentTypeId = source.PaymentTypeId.PaymentTypeId;
         IsDefault = source.IsDefault;
         TypeKind = (PaymentTypeKindViewModel)source.TypeKind;
-        Name = source.GetDisplayName();
         ProjectId = source.PaymentTypeId.ProjectId;
         UserId = source.User.UserId.Value;
     }

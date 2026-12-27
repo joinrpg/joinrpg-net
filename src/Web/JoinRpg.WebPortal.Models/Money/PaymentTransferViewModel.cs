@@ -12,7 +12,7 @@ public class PaymentTransferViewModel : AddCommentViewModel
     public int ClaimId { get; set; }
 
     [Display(Name = "Исходная заявка")]
-    public string ClaimName { get; }
+    public string? ClaimName { get; }
 
     /// <summary>
     /// Id of a claim to transfer money to
@@ -39,7 +39,7 @@ public class PaymentTransferViewModel : AddCommentViewModel
     /// Баланс заявки-источника: статус оплаты теми же формулировками, что в заявке
     /// (<c>ClaimBalanceStatus</c>) — «(переплата …)» или «(осталось оплатить …)».
     /// </summary>
-    public ClaimBalance Balance { get; }
+    public ClaimBalance? Balance { get; }
 
     /// <summary>
     /// Comment text

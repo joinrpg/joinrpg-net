@@ -30,7 +30,7 @@ public class CreateMoneyTransferViewModel : MoneyTransferViewModelBase, IValidat
          Description = "Укажите при каких обстоятельствах и когда вы передавали деньги. Например: на мастерской стрелке у такого-то дома, кинул на Тинькофф. Это нужно, чтобы противоположной стороне легче вспомнилось. "
          ),
      UIHint("MarkdownString")]
-    public string CommentText { get; set; }
+    public string? CommentText { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
