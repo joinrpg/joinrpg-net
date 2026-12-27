@@ -1,6 +1,7 @@
 /*
  * display здесь не задаём: пока панель закрыта, её прячет правило браузера [popover]:not(:popover-open),
- * и любой наш display его перебил бы.
+ * и любой наш display его перебил бы. Без Popover API (до Chrome 114, Firefox 125, Safari 17) панель видна
+ * на странице всегда: содержимое доступнее, чем если бы его скрыли, а кнопка не работала.
  */
 .join-popover {
     box-sizing: border-box;
@@ -19,10 +20,11 @@
 }
 
 /*
- * Положение — под кнопкой, у края окна панель переворачивается (anchor positioning; Chrome/Edge 129+,
- * Firefox 147+, Safari 26+). Якорь неявный: браузер берёт кнопку, чей popovertarget открыл панель, поэтому
- * anchor-name не нужен. Где поддержки нет, браузер показывает панель по центру окна — inset и margin
- * трогаем только здесь, чтобы это не сломать.
+ * Положение — под кнопкой, у края окна панель переворачивается (anchor positioning с неявным якорем;
+ * Chrome/Edge 133+, Firefox 147+, Safari 26+). Браузер сам берёт якорем кнопку, чей popovertarget
+ * открыл панель, поэтому anchor-name не нужен. Где поддержки нет, браузер показывает панель по центру окна —
+ * inset и margin трогаем только здесь, чтобы это не сломать. Chrome/Edge 129–132 условие проходят, но неявного
+ * якоря не знают: панель встаёт на своё место в разметке, без переворота.
  */
 @supports (position-anchor: auto) and (position-area: bottom) and (position-try-fallbacks: flip-inline) {
     .join-popover {
@@ -36,15 +38,18 @@
 }
 
 /* Узкий экран: ни вправо, ни влево от кнопки панель не помещается — ей доступна вся ширина окна.
-   max-width в процентах, а не в vw: 100vw включает полосу прокрутки, и с полями панель могла бы не поместиться. */
+   max-width в процентах, а не в vw: 100vw включает полосу прокрутки, и с полями панель могла бы не поместиться.
+   anchor-center — явно: сам по себе span-all до Chrome 144 и Firefox 148 выпускает панель за край окна. */
 @position-try --join-popover-below {
     position-area: bottom span-all;
+    justify-self: anchor-center;
     margin: 4px 8px;
     max-width: min(500px, 100% - 16px);
 }
 
 @position-try --join-popover-above {
     position-area: top span-all;
+    justify-self: anchor-center;
     margin: 4px 8px;
     max-width: min(500px, 100% - 16px);
 }
@@ -55,6 +60,7 @@
  */
 @position-try --join-popover-over {
     position-area: span-all;
+    place-self: anchor-center;
     margin: 4px 8px;
     max-width: min(500px, 100% - 16px);
 }
