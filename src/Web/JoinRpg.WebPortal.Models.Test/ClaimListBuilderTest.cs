@@ -87,7 +87,7 @@ public class ClaimListBuilderTest
     // Регрессия для #5166: BuildItemForExport читал имя типа поселения через навигацию
     // AccommodationRequest.AccommodationType, которой нет в Include списка заявок, — выходила
     // ленивая загрузка ProjectAccommodationTypes на каждую заявку (28 на один запрос на проде).
-    // Здесь навигация намеренно оставлена непрогруженной: имя должно приехать из метаданных
+    // Здесь у типа по навигации намеренно другое имя: имя должно приехать из метаданных
     // по идентификатору типа из агрегата (ADR021).
     [Fact]
     public void ExportTakesAccommodationTypeNameFromProjectMetadata()
@@ -95,10 +95,9 @@ public class ClaimListBuilderTest
         var accommodationType = Mock.CreateAccommodationType(name: "Домик");
         Mock.ReInitProjectInfo();
         var claim = Mock.CreateClaim(Mock.Character, Mock.Player);
-        var request = Mock.CreateAccommodationRequest(accommodationType, claim);
-        // Так выглядит заявка, пришедшая из ClaimsRepositoryImpl: сама заявка на поселение
-        // прогружена, тип комнаты — нет.
-        request.AccommodationType = null!;
+        _ = Mock.CreateAccommodationRequest(accommodationType, claim);
+        // Метаданные проекта уже сняты, так что новое имя видно только тому, кто читает навигацию.
+        accommodationType.Name = "по навигации";
         var claimInfo = new ClaimInfo(
             new ClaimInCharacter(Mock.GetCharacterInfo(Mock.Character), claim.GetId()),
             Mock.PlayerInfo);

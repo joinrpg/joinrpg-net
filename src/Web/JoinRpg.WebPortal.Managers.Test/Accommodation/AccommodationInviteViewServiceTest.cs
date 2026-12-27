@@ -212,8 +212,6 @@ public class AccommodationInviteViewServiceTest
         var own = Group(Lux, Sender);
         var room = Mock.CreateRoom(own);
         var roommates = Group(Lux, Approved("Сосед"));
-        room.Inhabitants.Add(roommates);
-        roommates.Accommodation = room;
         roommates.AccommodationId = room.Id;
 
         var result = await CreateService().GetInviteTargets(SenderId);

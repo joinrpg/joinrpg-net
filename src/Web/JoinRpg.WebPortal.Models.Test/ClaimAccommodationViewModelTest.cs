@@ -98,8 +98,6 @@ public class ClaimAccommodationViewModelTest
         var claim = mock.CreateApprovedClaim(mock.CreateCharacter("Жилец"), mock.Player);
         var room = mock.CreateRoom(mock.CreateAccommodationRequest(lux, claim), "101");
         var other = mock.CreateAccommodationRequest(lux, mock.CreateApprovedClaim(mock.CreateCharacter("Сосед"), mock.Master));
-        room.Inhabitants.Add(other);
-        other.Accommodation = room;
         other.AccommodationId = room.Id;
 
         var model = await Build(claim);
