@@ -5,6 +5,7 @@ using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.DataModel;
 using JoinRpg.Domain;
+using JoinRpg.Domain.Access;
 using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Interfaces;
@@ -571,16 +572,13 @@ public class ClaimController(
     private async Task<ActionResult?> WithClaim(Claim claim)
     {
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(claim.GetId().ProjectId);
-        if (!IsPlayerOrMaster(claim, currentUserAccessor.UserIdentification, projectInfo))
+        if (!AccessArgumentsFactory.Create(claim, currentUserAccessor.UserId, projectInfo).AnyAccessToClaim)
         {
             return NoAccesToProjectView(projectInfo, currentUserAccessor);
         }
 
         return null;
     }
-
-    internal static bool IsPlayerOrMaster(Claim claim, UserIdentification userId, ProjectInfo projectInfo)
-        => claim.PlayerUserId == userId.Value || projectInfo.HasMasterAccess(userId);
 
     [MasterAuthorize(Permission.CanManageMoney), ValidateAntiForgeryToken]
     [HttpPost]
