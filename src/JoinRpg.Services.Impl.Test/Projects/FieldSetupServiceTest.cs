@@ -829,6 +829,49 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         await Should.NotThrowAsync(() => service.MoveField(ProjectId.Value, field1.Id.ProjectFieldId, direction: 1));
     }
 
+    private static CreateFieldValueVariantRequest CreateVariantRequest(ProjectFieldIdentification fieldId)
+        => new(fieldId, "Вариант", description: null, masterDescription: null, programmaticValue: null, price: 0, playerSelectable: true, timeSlotOptions: null);
+
+    // Форма варианта открывается по прямой ссылке для любого поля (#6849)
+    [Theory]
+    [InlineData(ProjectFieldType.String)]
+    [InlineData(ProjectFieldType.Checkbox)]
+    [InlineData(ProjectFieldType.ScheduleAuthorField)]
+    public async Task CreateFieldValueVariant_FieldWithoutValueList_Throws(ProjectFieldType fieldType)
+    {
+        var field = mock.AddField(f => f.FieldType = fieldType);
+        var service = CreateService(mock.Master.UserId);
+
+        await Should.ThrowAsync<FieldHasNoValueListException>(
+            () => service.CreateFieldValueVariant(CreateVariantRequest(field.Id)));
+
+        mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId).DropdownValues.ShouldBeEmpty();
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task CreateFieldValueVariants_FieldWithoutValueList_Throws()
+    {
+        var field = mock.AddField(f => f.FieldType = ProjectFieldType.String);
+        var service = CreateService(mock.Master.UserId);
+
+        await Should.ThrowAsync<FieldHasNoValueListException>(
+            () => service.CreateFieldValueVariants(field.Id, "Первый\nВторой"));
+
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task CreateFieldValueVariant_Dropdown_AddsVariant()
+    {
+        var field = mock.AddField(f => f.FieldType = ProjectFieldType.Dropdown);
+        var service = CreateService(mock.Master.UserId);
+
+        _ = await service.CreateFieldValueVariant(CreateVariantRequest(field.Id));
+
+        Result.GetFieldById(field.Id).Variants.ShouldHaveSingleItem().Label.ShouldBe("Вариант");
+    }
+
     private static CreateTimeSlotVariantsRequest CreateTimeSlotsRequest(ProjectFieldIdentification fieldId, TimeOnly end)
         => new(fieldId, "Зал", new DateOnly(2026, 7, 10), new TimeOnly(10, 0), end, TimeSlotInMinutes: 50, BreakInMinutes: 10);
 
