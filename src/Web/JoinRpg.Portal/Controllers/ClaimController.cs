@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Joinrpg.AspNetCore.Helpers;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Accommodation;
@@ -6,6 +5,7 @@ using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.DataModel;
 using JoinRpg.Domain;
+using JoinRpg.Domain.Access;
 using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Interfaces;
@@ -25,7 +25,6 @@ namespace JoinRpg.Portal.Controllers;
 
 [Route("{ProjectId}/claim/{ClaimId}/[action]")]
 public class ClaimController(
-    IProjectRepository ProjectRepository,
     IClaimService claimService,
     IClaimsRepository claimsRepository,
     IFinanceService financeService,
@@ -75,15 +74,11 @@ public class ClaimController(
     [Authorize]
     public async Task<ActionResult> Add(AddClaimViewModel viewModel)
     {
-        var project = await ProjectRepository.GetProjectAsync(viewModel.ProjectId);
-        if (project == null)
-        {
-            return NotFound();
-        }
+        // Вне try: для несуществующего проекта ProjectNotFoundException должна дойти до PortalExceptionHandling (404).
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(viewModel.ProjectId));
 
         try
         {
-            var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(viewModel.ProjectId));
             await claimService.AddClaimFromUser(new CharacterIdentification(viewModel.ProjectId, viewModel.CharacterId),
                 viewModel.ClaimText ?? "", Request.GetFieldsToSetFromPost(projectInfo, FieldValueViewModel.HtmlIdPrefix), viewModel.SensitiveDataAllowed);
 
@@ -128,7 +123,7 @@ public class ClaimController(
 
     private async Task<ActionResult> ShowClaim(Claim claim)
     {
-        var error = WithClaim(claim);
+        var error = await WithClaim(claim);
         if (error != null)
         {
             return error;
@@ -236,7 +231,7 @@ public class ClaimController(
         {
             return NotFound();
         }
-        var error = WithClaim(claim);
+        var error = await WithClaim(claim);
         if (error != null)
         {
             return error;
@@ -380,7 +375,8 @@ public class ClaimController(
         }
         if (claim.PlayerUserId != currentUserAccessor.UserId)
         {
-            return NoAccesToProjectView(claim.Project);
+            var projectInfo = await projectMetadataRepository.GetProjectMetadata(claim.GetId().ProjectId);
+            return NoAccesToProjectView(projectInfo, currentUserAccessor);
         }
 
         try
@@ -498,7 +494,7 @@ public class ClaimController(
         {
             return NotFound();
         }
-        var error = WithClaim(claim);
+        var error = await WithClaim(claim);
         if (error != null)
         {
             return error;
@@ -573,11 +569,12 @@ public class ClaimController(
         }
     }
 
-    private ActionResult? WithClaim(Claim claim)
+    private async Task<ActionResult?> WithClaim(Claim claim)
     {
-        if (!claim.HasAccess(currentUserAccessor.UserId, Permission.None, ExtraAccessReason.Player))
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(claim.GetId().ProjectId);
+        if (!AccessArgumentsFactory.Create(claim, currentUserAccessor.UserId, projectInfo).AnyAccessToClaim)
         {
-            return NoAccesToProjectView(claim.Project);
+            return NoAccesToProjectView(projectInfo, currentUserAccessor);
         }
 
         return null;
@@ -622,7 +619,7 @@ public class ClaimController(
         {
             return NotFound();
         }
-        var error = WithClaim(claim);
+        var error = await WithClaim(claim);
         if (error != null)
         {
             return error;
@@ -663,7 +660,7 @@ public class ClaimController(
         {
             return NotFound();
         }
-        var error = WithClaim(claim);
+        var error = await WithClaim(claim);
         if (error is not null)
         {
             return error;
@@ -698,7 +695,7 @@ public class ClaimController(
         {
             return NotFound();
         }
-        var error = WithClaim(claim);
+        var error = await WithClaim(claim);
         if (error != null)
         {
             return error;
@@ -743,8 +740,4 @@ public class ClaimController(
     private RedirectToActionResult ReturnToClaim(int projectId, int claimId) => RedirectToAction("Edit", "Claim", new { claimId, projectId });
 
     private RedirectToActionResult ReturnToClaim(ClaimIdentification claimId) => RedirectToAction("Edit", "Claim", new { claimId.ClaimId, ProjectId = claimId.ProjectId.Id });
-
-    [DoesNotReturn]
-    [Obsolete]
-    protected ActionResult NoAccesToProjectView(Project project) => throw new NoAccessToProjectException(project, currentUserAccessor.UserId);
 }
