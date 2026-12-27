@@ -8,22 +8,17 @@ namespace JoinRpg.Services.Impl.Test.Projects;
 
 public class BlockedProjectsReminderJobTest
 {
-    private static readonly DateTimeOffset Tuesday = new(2026, 11, 10, 9, 0, 0, TimeSpan.Zero);
-    private static readonly DateTimeOffset Wednesday = new(2026, 11, 11, 9, 0, 0, TimeSpan.Zero);
-
     private readonly FakeNotificationService notificationService = new();
 
     private BlockedProjectsReminderJob CreateJob(
         IProjectRepository projectRepository,
-        IProjectMetadataRepository metadataRepository,
-        DateTimeOffset now)
+        IProjectMetadataRepository metadataRepository)
         => new(
             projectRepository,
             metadataRepository,
             new MasterEmailService(
                 new MastersNotificationService(notificationService, new FakeUserRepository()),
                 metadataRepository, new FakeVirtualUsersService()),
-            new FixedTimeProvider(now),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<BlockedProjectsReminderJob>.Instance);
 
     private static MockedProject CreateBlockedProject(int projectId)
@@ -36,20 +31,7 @@ public class BlockedProjectsReminderJobTest
     }
 
     [Fact]
-    public async Task RunOnce_NotTuesday_SendsNothing()
-    {
-        var job = CreateJob(
-            new FakeProjectRepository { BlockedProjects = [new() { ProjectId = 1, ProjectName = "P", LastUpdated = DateTime.UtcNow }] },
-            new StubMetadataRepository(_ => throw new NotSupportedException("Вне вторника метаданные не читаются")),
-            Wednesday);
-
-        await job.RunOnce(CancellationToken.None);
-
-        notificationService.Queued.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public async Task RunOnce_Tuesday_SendsReminderForEveryBlockedProject()
+    public async Task RunOnce_SendsReminderForEveryBlockedProject()
     {
         var mocks = new[] { CreateBlockedProject(1), CreateBlockedProject(2) };
         var job = CreateJob(
@@ -61,8 +43,7 @@ public class BlockedProjectsReminderJobTest
                     new() { ProjectId = 2, ProjectName = "P2", LastUpdated = DateTime.UtcNow },
                 ],
             },
-            new StubMetadataRepository(id => Task.FromResult(mocks.Single(m => m.Project.ProjectId == id.Value).ProjectInfo)),
-            Tuesday);
+            new StubMetadataRepository(id => Task.FromResult(mocks.Single(m => m.Project.ProjectId == id.Value).ProjectInfo)));
 
         await job.RunOnce(CancellationToken.None);
 
@@ -72,13 +53,12 @@ public class BlockedProjectsReminderJobTest
     }
 
     [Fact]
-    public async Task RunOnce_Tuesday_SkipsProjectThatIsNotBlockedAnymore()
+    public async Task RunOnce_SkipsProjectThatIsNotBlockedAnymore()
     {
         var unblocked = new MockedProject { Project = { ProjectId = 1 } }; // статус по умолчанию — ActiveClaimsOpen
         var job = CreateJob(
             new FakeProjectRepository { BlockedProjects = [new() { ProjectId = 1, ProjectName = "P", LastUpdated = DateTime.UtcNow }] },
-            new StubMetadataRepository(_ => Task.FromResult(unblocked.ProjectInfo)),
-            Tuesday);
+            new StubMetadataRepository(_ => Task.FromResult(unblocked.ProjectInfo)));
 
         await job.RunOnce(CancellationToken.None);
 
@@ -86,53 +66,7 @@ public class BlockedProjectsReminderJobTest
     }
 
     [Fact]
-    public async Task RunOnce_Tuesday_AppendsArchiveWarningOnlyForPassedGameDate()
-    {
-        var mocks = new[] { CreateBlockedProject(1), CreateBlockedProject(2), CreateBlockedProject(3) };
-        var job = CreateJob(
-            new FakeProjectRepository
-            {
-                BlockedProjects =
-                [
-                    new() { ProjectId = 1, ProjectName = "Прошедшая", LastUpdated = DateTime.UtcNow, KogdaIgraGameDate = Tuesday.AddDays(-1).DateTime },
-                    new() { ProjectId = 2, ProjectName = "Будущая", LastUpdated = DateTime.UtcNow, KogdaIgraGameDate = Tuesday.AddDays(1).DateTime },
-                    new() { ProjectId = 3, ProjectName = "БезКИ", LastUpdated = DateTime.UtcNow },
-                ],
-            },
-            new StubMetadataRepository(id => Task.FromResult(mocks.Single(m => m.Project.ProjectId == id.Value).ProjectInfo)),
-            Tuesday);
-
-        await job.RunOnce(CancellationToken.None);
-
-        notificationService.Queued.Count.ShouldBe(3);
-        notificationService.Queued.Single(n => n.EntityReference!.Equals(new ProjectIdentification(1)))
-            .TemplateText.TemplateContents.ShouldContain("уйдет в архив без возможности восстановления 15 декабря");
-        notificationService.Queued.Single(n => n.EntityReference!.Equals(new ProjectIdentification(2)))
-            .TemplateText.TemplateContents.ShouldNotContain("уйдет в архив");
-        notificationService.Queued.Single(n => n.EntityReference!.Equals(new ProjectIdentification(3)))
-            .TemplateText.TemplateContents.ShouldNotContain("уйдет в архив");
-    }
-
-    [Fact]
-    public async Task RunOnce_Tuesday_GameDateToday_NoArchiveWarning()
-    {
-        var mock = CreateBlockedProject(1);
-        var job = CreateJob(
-            new FakeProjectRepository
-            {
-                BlockedProjects = [new() { ProjectId = 1, ProjectName = "Сегодня", LastUpdated = DateTime.UtcNow, KogdaIgraGameDate = Tuesday.DateTime }],
-            },
-            new StubMetadataRepository(_ => Task.FromResult(mock.ProjectInfo)),
-            Tuesday);
-
-        await job.RunOnce(CancellationToken.None);
-
-        notificationService.Queued.ShouldHaveSingleItem()
-            .TemplateText.TemplateContents.ShouldNotContain("уйдет в архив");
-    }
-
-    [Fact]
-    public async Task RunOnce_Tuesday_FailureOnOneProject_StillSendsForOthers()
+    public async Task RunOnce_FailureOnOneProject_StillSendsForOthers()
     {
         var blocked = CreateBlockedProject(2);
         var job = CreateJob(
@@ -146,8 +80,7 @@ public class BlockedProjectsReminderJobTest
             },
             new StubMetadataRepository(id => id.Value == 1
                 ? throw new NotSupportedException("База недоступна")
-                : Task.FromResult(blocked.ProjectInfo)),
-            Tuesday);
+                : Task.FromResult(blocked.ProjectInfo)));
 
         await job.RunOnce(CancellationToken.None);
 
@@ -160,10 +93,5 @@ public class BlockedProjectsReminderJobTest
         public Task<ProjectInfo> GetProjectMetadata(ProjectIdentification projectId, bool ignoreCache = false) => getMetadata(projectId);
         public Task<DomainTypes.ProjectMetadata.ProjectDetails> GetProjectDetails(ProjectInfo projectInfo) => throw new NotSupportedException();
         public void PrimeCache(ProjectInfo projectInfo) => throw new NotSupportedException();
-    }
-
-    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
     }
 }
