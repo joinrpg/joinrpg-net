@@ -34,10 +34,22 @@ JSON-конвертер к ней генерирует `TypedEntityIdGenerator`.
 | сюжет, вводная | `PlotFolderId(1-2)`, `PlotElementId(1-2-3)` |
 | сетка ролей | `ProjectRolesListId(1-2)` |
 | тема форума | `ForumThreadId(1-2)` |
-| обсуждение, комментарий | `CommentDiscussionId(7)`, `CommentId(8)` |
+| обсуждение, комментарий | `ProjectDiscussionId(1-7)`, `ProjectCommentId(1-8)` |
 | пользователь | `UserId(5)` |
 
 Имена параметров и полей не меняются, кроме случаев из §4 и §6, — меняется только тип.
+
+**Обсуждения и комментарии.** `CommentDiscussionId` и `CommentId` проекта не содержат: в БД они уникальны сами по себе, и
+внутри домена этого хватает ([ADR026](adr026-comment-discussion.md)). Но адрес на сайте включает проект
+(`/{projectId}/goto/comment/{id}`), поэтому `IUriLocator<T>` для них невозможен. Для внешнего мира в `JoinRpg.DomainTypes`
+заводятся адресуемые id с проектом — `ProjectDiscussionIdentification` и `ProjectCommentIdentification`
+(`IProjectEntityId`). `UriLocator` реализует для них `IUriLocator<T>`, а `GetCommentUri` и `GetDiscussionUri` из
+`ICommentUriLocator` уходят: там остаются только адреса форм. Домен и снимок обсуждения продолжают работать с
+`CommentDiscussionId` и `CommentId`.
+
+Уже существующие `ClaimCommentIdentification` и `ForumCommentIdentification` остаются: они нужны, когда владелец известен, и
+дают прямой адрес с якорем. Новые — когда известен только проект: они ведут на редирект `goto`, а владельца находит сервер.
+Это дополняет ADR026, где адресными считались только id от владельца.
 
 **x-game-api остаётся с числами.** Это контракт с внешними программами, менять его нельзя.
 
@@ -68,7 +80,7 @@ JSON-конвертер к ней генерирует `TypedEntityIdGenerator`.
 
 `null` до конвертера не доходит: типы id ссылочные, и `System.Text.Json` подставляет `null` сам. Поэтому `null` в обязательном
 параметре или в элементе списка отклоняется отдельно, тоже с `McpException`: у id с проектом — в проверке доступа (§5), у
-остальных (`CommentDiscussionId`, `UserId`) — общей вспомогательной проверкой в инструменте.
+`UserId` — общей вспомогательной проверкой в инструменте.
 
 ### 3. Формат виден в схеме
 
@@ -84,9 +96,9 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
 ### 4. `projectId` — только там, где проект больше неоткуда взять
 
 - Остаётся в `search_characters`, `search_claims`, `search_plots`, `search_plot_elements`, `get_project_overview`,
-  `get_masters` (#6804), `create_character` (#6796) и в инструментах комментариев: `CommentDiscussionId` проекта не содержит.
+  `get_masters` (#6804) и `create_character` (#6796).
 - Убирается из `list_characters`, `get_characters`, `get_claims`, `get_plots`, `get_plots_for_target`,
-  `get_plot_elements` и `update_character_fields` (#6800).
+  `get_plot_elements`, `get_comments`, `add_comment` и `update_character_fields` (#6800).
 - `plotFolderId` входит в `plotElementId`, поэтому отдельный параметр не нужен. В `get_plot_elements` элемент списка
   остаётся объектом `{ plotElementId, version? }`, а курсор `search_plot_elements` — один `afterPlotElementId`. В ответах
   `plotFolderId` рядом с `plotElementId` остаётся: по нему вызывают `get_plots`.
@@ -103,7 +115,8 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
 - проверка — один метод `McpAuthContext`: принимает id, убеждается, что проект один и на него дано согласие,
   возвращает `ProjectIdentification`. Инструменты берут проект только из его результата. `null` он отклоняет, как и
   пустой список, если проект больше неоткуда взять. Пустой `variantIds` при записи допустим (§6);
-- принадлежность обсуждения и комментария проекту по-прежнему проверяет `ICommentApiViewService`: в самих id проекта нет;
+- проект в id обсуждения и комментария прислал клиент, поэтому, что они действительно из этого проекта, по-прежнему
+  проверяет `ICommentApiViewService`;
 - согласие проверяется до обращения к данным, поэтому об объектах чужого проекта ответ не говорит, есть ли они;
 - тест вызывает каждый инструмент, принимающий id, с проектом вне согласия и ждёт отказа. Новый инструмент без такого
   случая тест не пропускает.
@@ -143,11 +156,9 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
   таблицы §1.
   `ProjectEntityIdParser` не подходит: он мягкий, не знает `UserId` и принимает лишние типы. Одна неверная строка
   отклоняет весь вызов.
-- Адреса строит `IUriLocator<T>` ([ADR032](adr032-single-uri-locator.md)), а для обсуждений и комментариев —
-  `ICommentUriLocator`. Ему нужен проект, поэтому для этих двух типов обязателен параметр `projectId`; для остальных
-  он не нужен.
-- Согласие проверяется для проекта каждого id и для `projectId`. Правило «один проект на вызов» здесь не действует:
-  данных инструмент не читает. У `UserId` проекта нет, ссылка на профиль отдаётся без этой проверки.
+- Адреса строит `IUriLocator<T>` ([ADR032](adr032-single-uri-locator.md)), он есть для всех типов таблицы.
+- Согласие проверяется для проекта каждого id. Правило «один проект на вызов» здесь не действует: данных инструмент
+  не читает. У `UserId` проекта нет, ссылка на профиль отдаётся без этой проверки.
 - Что объект существует, инструмент не проверяет, и об этом сказано в его описании.
 
 ### 8. Директивы в текстах не меняются
@@ -191,6 +202,14 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
 - Все открытые сессии MCP после выкатки шага 2 должны перечитать список инструментов.
 
 ## План
+
+Отдельный PR, ни от чего не зависит, нужен до шага 2: `ProjectDiscussionIdentification` и `ProjectCommentIdentification`.
+
+- Второй параметр у них — `int`, а не `CommentId`: без числового параметра генератор молча ничего не создаёт.
+- Оба типа — в `ProjectEntityIdParser`; `IUriLocator<T>` для них вместо методов `ICommentUriLocator`; перевод
+  `CommentItem.razor` и `UriServiceImpl`; случаи в `UriLocatorRouteTests`.
+- Поправить комментарии в коде у `CommentId`, `CommentDiscussionId` и `ICommentUriLocator`, а в ADR026 и ADR032 сослаться
+  на этот документ.
 
 1. **Основа, снаружи ничего не меняется.** Генератор подключён как NuGet-пакет, поэтому шаг состоит из двух PR с публикацией
    между ними ([source-generator.md](source-generator.md)):
