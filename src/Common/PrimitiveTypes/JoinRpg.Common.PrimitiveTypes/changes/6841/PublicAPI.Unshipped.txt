@@ -1,0 +1,11 @@
+#nullable enable
+static JoinRpg.Common.PrimitiveTypes.AvatarIdentification.ExactPattern.get -> string!
+static JoinRpg.Common.PrimitiveTypes.AvatarIdentification.TryParseExact(System.ReadOnlySpan<char> value, out JoinRpg.Common.PrimitiveTypes.AvatarIdentification! result) -> bool
+static JoinRpg.Common.PrimitiveTypes.KogdaIgraIdentification.ExactPattern.get -> string!
+static JoinRpg.Common.PrimitiveTypes.KogdaIgraIdentification.TryParseExact(System.ReadOnlySpan<char> value, out JoinRpg.Common.PrimitiveTypes.KogdaIgraIdentification! result) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramChatId.ExactPattern.get -> string!
+static JoinRpg.Common.PrimitiveTypes.TelegramChatId.TryParseExact(System.ReadOnlySpan<char> value, out JoinRpg.Common.PrimitiveTypes.TelegramChatId! result) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.ExactPattern.get -> string!
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TryParseExact(System.ReadOnlySpan<char> value, out JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! result) -> bool
+static JoinRpg.Common.PrimitiveTypes.UserIdentification.ExactPattern.get -> string!
+static JoinRpg.Common.PrimitiveTypes.UserIdentification.TryParseExact(System.ReadOnlySpan<char> value, out JoinRpg.Common.PrimitiveTypes.UserIdentification! result) -> bool

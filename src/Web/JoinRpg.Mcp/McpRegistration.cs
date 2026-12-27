@@ -138,11 +138,12 @@ public static class McpRegistration
                 options.ServerInstructions = McpInstructions.Text;
             })
             .WithHttpTransport()
-            .WithTools<CharacterMcpTools>()
-            .WithTools<ClaimMcpTools>()
-            .WithTools<CommentMcpTools>()
-            .WithTools<PlotMcpTools>(PlotMcpTools.SerializerOptions)
-            .WithTools<ProjectMcpTools>();
+            .WithJoinTools<CharacterMcpTools>()
+            .WithJoinTools<ClaimMcpTools>()
+            .WithJoinTools<CommentMcpTools>()
+            // У вводной много пустых полей, а место в контексте модели дорого. Остальные пока отвечают null явно.
+            .WithJoinTools<PlotMcpTools>(McpToolRegistration.WithoutNullsSerializerOptions)
+            .WithJoinTools<ProjectMcpTools>();
 
         return services;
     }

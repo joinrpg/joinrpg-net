@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.DomainTypes;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol;
@@ -53,6 +54,76 @@ public class McpAuthContextTests
         var context = CreateContext("1,2,3");
 
         Should.NotThrow(() => context.EnsureProjectGranted(1));
+    }
+
+    [Fact]
+    public void GetGrantedProject_ReturnsProjectOfId()
+        => CreateContext("1,2").GetGrantedProject(new ClaimIdentification(2, 10)).ShouldBe(new ProjectIdentification(2));
+
+    [Fact]
+    public void GetGrantedProject_OptionalIdsMayBeNull()
+        => CreateContext("1,2")
+            .GetGrantedProject(new ProjectIdentification(2), optionalIds: [null, new CharacterIdentification(2, 3)])
+            .ShouldBe(new ProjectIdentification(2));
+
+    [Fact]
+    public void GetGrantedProject_NullInRequiredList_IsRefused()
+        => Should.Throw<McpException>(() => CreateContext("1")
+                .GetGrantedProject(new CharacterIdentification(1, 3), requiredIds: [new ProjectFieldIdentification(1, 4), null]))
+            .Message.ShouldContain("null");
+
+    [Fact]
+    public void GetGrantedProject_RequiredIdFromOtherProject_IsRefused()
+        => Should.Throw<McpException>(() => CreateContext("1,2")
+                .GetGrantedProject(new CharacterIdentification(1, 3), requiredIds: [new ProjectFieldIdentification(2, 4)]))
+            .Message.ShouldContain("из разных проектов");
+
+    [Fact]
+    public void GetGrantedProject_NotGranted_IsRefused()
+        => Should.Throw<McpException>(() => CreateContext("1").GetGrantedProject(new ClaimIdentification(999, 10)))
+            .Message.ShouldContain("999");
+
+    [Fact]
+    public void GetGrantedProject_NullId_NamesParameter()
+    {
+        ClaimIdentification? claimId = null;
+
+        Should.Throw<McpException>(() => CreateContext("1").GetGrantedProject(claimId)).Message.ShouldContain("claimId");
+    }
+
+    /// <summary>Необязательный id (например, курсор страницы) тоже не должен вести в чужой проект.</summary>
+    [Theory]
+    [InlineData("1", "не предоставлен")]
+    [InlineData("1,2", "из разных проектов")]
+    public void GetGrantedProject_OptionalIdFromOtherProject_IsRefused(string granted, string expected)
+        => Should.Throw<McpException>(() => CreateContext(granted)
+                .GetGrantedProject(new ProjectIdentification(1), optionalIds: [new CharacterIdentification(2, 3)]))
+            .Message.ShouldContain(expected);
+
+    [Fact]
+    public void GetGrantedProjectOfAll_ReturnsCommonProject()
+        => CreateContext("1,2")
+            .GetGrantedProjectOfAll([new ClaimIdentification(2, 10), new ClaimIdentification(2, 11)])
+            .ShouldBe(new ProjectIdentification(2));
+
+    [Theory]
+    [InlineData("1", "не предоставлен")]
+    [InlineData("1,2", "из разных проектов")]
+    public void GetGrantedProjectOfAll_LastIdFromOtherProject_IsRefused(string granted, string expected)
+        => Should.Throw<McpException>(() => CreateContext(granted)
+                .GetGrantedProjectOfAll([new ClaimIdentification(1, 10), new ClaimIdentification(2, 10)]))
+            .Message.ShouldContain(expected);
+
+    [Fact]
+    public void GetGrantedProjectOfAll_EmptyOrNull_IsRefused()
+    {
+        var context = CreateContext("1");
+        List<ClaimIdentification?>? missing = null;
+        List<ClaimIdentification?> withNull = [new ClaimIdentification(1, 10), null];
+
+        Should.Throw<McpException>(() => context.GetGrantedProjectOfAll(missing)).Message.ShouldContain("missing");
+        Should.Throw<McpException>(() => context.GetGrantedProjectOfAll<ClaimIdentification>([]));
+        Should.Throw<McpException>(() => context.GetGrantedProjectOfAll(withNull)).Message.ShouldContain("withNull");
     }
 
     internal static readonly IOptions<JoinRpgHostNamesOptions> HostNames = Options.Create(new JoinRpgHostNamesOptions
