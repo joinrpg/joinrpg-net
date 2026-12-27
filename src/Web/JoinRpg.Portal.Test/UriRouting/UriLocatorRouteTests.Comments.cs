@@ -34,10 +34,10 @@ public partial class UriLocatorRouteTests
             ExpectedEndpoint.ActionOf<ForumController>(nameof(ForumController.ConcealComment)),
             new { projectId = 1620 },
             method: HttpMethod.Post),
-        Case<ICommentUriLocator>(l => l.GetCommentUri(ProjectId, new CommentId(271828)),
+        Case<IUriLocator<ProjectCommentIdentification>>(l => l.GetUri(new ProjectCommentIdentification(ProjectId, 271828)),
             ExpectedEndpoint.ActionOf<DiscussionRedirectController>(nameof(DiscussionRedirectController.ToComment)),
             new { projectId = 1620, commentId = 271828 }),
-        Case<ICommentUriLocator>(l => l.GetDiscussionUri(ProjectId, new CommentDiscussionId(5150)),
+        Case<IUriLocator<ProjectDiscussionIdentification>>(l => l.GetUri(new ProjectDiscussionIdentification(ProjectId, 5150)),
             ExpectedEndpoint.ActionOf<DiscussionRedirectController>(nameof(DiscussionRedirectController.ToDiscussion)),
             new { projectId = 1620, commentDiscussionId = 5150 }),
     ];

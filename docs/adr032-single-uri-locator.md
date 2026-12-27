@@ -103,6 +103,9 @@ ProjectMasterTools, Finances, Comments), — это первый `Web.*`, кот
 `LinkGenerator` и `IHttpContextAccessor` уходят из построения ссылок; последний остаётся только в
 серверном `IBaseUriProvider`.
 
+Позже (ADR036) `GetCommentUri` и `GetDiscussionUri` из `ICommentUriLocator` заменены на
+`IUriLocator<ProjectCommentIdentification>` и `IUriLocator<ProjectDiscussionIdentification>`.
+
 ### `ICommentUriLocator` и в WASM
 
 Remarks `ICommentUriLocator` говорили, что раз обсуждение рендерится статически (ADR026 §3),

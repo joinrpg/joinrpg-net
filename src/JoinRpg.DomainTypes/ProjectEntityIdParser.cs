@@ -64,6 +64,18 @@ public static class ProjectEntityIdParser
             return true;
         }
 
+        if (ProjectCommentIdentification.TryParse(value, null, out var projectComment))
+        {
+            id = projectComment;
+            return true;
+        }
+
+        if (ProjectDiscussionIdentification.TryParse(value, null, out var projectDiscussion))
+        {
+            id = projectDiscussion;
+            return true;
+        }
+
         if (ForumCommentIdentification.TryParse(value, null, out var fci))
         {
             id = fci;

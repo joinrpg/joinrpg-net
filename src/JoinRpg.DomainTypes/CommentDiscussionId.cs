@@ -6,8 +6,8 @@ namespace JoinRpg.DomainTypes;
 /// Обсуждение — лента комментариев заявки или темы форума.
 /// </summary>
 /// <remarks>
-/// Не <c>IProjectEntityId</c>: своей страницы у обсуждения нет, это часть заявки или темы, поэтому и
-/// адреса (<c>IUriLocator</c>) у него быть не может. Id обсуждения уникален в БД сам по себе.
+/// Не <c>IProjectEntityId</c>: id обсуждения уникален в БД сам по себе, проекта в нём нет, поэтому нет и
+/// адреса (<c>IUriLocator</c>). Адресный id — <see cref="ProjectDiscussionIdentification"/>.
 /// </remarks>
 [method: JsonConstructor]
 [TypedEntityId]
