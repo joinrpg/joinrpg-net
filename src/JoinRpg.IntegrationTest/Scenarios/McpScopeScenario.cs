@@ -28,7 +28,7 @@ public class McpScopeScenario : IAsyncLifetime
     private readonly FakeIdPortalApplicationFactory factory = new();
     private UserIdentification masterId = null!;
     private ProjectIdentification projectId = null!;
-    private int discussionId;
+    private ProjectDiscussionIdentification discussionId = null!;
 
     public async Task InitializeAsync()
     {
@@ -43,10 +43,10 @@ public class McpScopeScenario : IAsyncLifetime
             return await sp.GetRequiredService<IForumService>().CreateThread(
                 projectInfo.GroupTree.RootGroupId, "Тема", "Первый в теме", hideFromUser: false, emailEverybody: false);
         });
-        discussionId = scope.ServiceProvider.GetRequiredService<MyDbContext>().Set<ForumThread>()
+        discussionId = new ProjectDiscussionIdentification(projectId, scope.ServiceProvider.GetRequiredService<MyDbContext>().Set<ForumThread>()
             .Where(thread => thread.ForumThreadId == threadId.ThreadId)
             .Select(thread => thread.CommentDiscussionId)
-            .Single();
+            .Single());
     }
 
     public Task DisposeAsync() => ((IAsyncLifetime)factory).DisposeAsync();
@@ -90,11 +90,12 @@ public class McpScopeScenario : IAsyncLifetime
         await using var client = await Connect(factory.Tokens.Issue(masterId, WriteScope, projectId));
 
         var arguments = AddCommentArguments();
-        arguments["parentCommentId"] = int.MaxValue;
+        var unknownComment = new ProjectCommentIdentification(projectId, int.MaxValue).ToString();
+        arguments["parentCommentId"] = unknownComment;
         var result = await client.CallToolAsync("add_comment", arguments);
 
         result.IsError.ShouldBe(true);
-        GetText(result).ShouldContain($"нет комментария {int.MaxValue}");
+        GetText(result).ShouldContain($"нет комментария {unknownComment}");
     }
 
     /// <summary>Право на комментарии создавать персонажей не даёт, а со своим правом персонаж создаётся и читается.</summary>
@@ -111,7 +112,7 @@ public class McpScopeScenario : IAsyncLifetime
 
         var arguments = new Dictionary<string, object?>
         {
-            ["projectId"] = projectId.Value,
+            ["projectId"] = projectId.ToString(),
             ["characterType"] = "Slot",
             ["characterVisibility"] = "Private",
             ["fields"] = Array.Empty<object>(),
@@ -122,11 +123,11 @@ public class McpScopeScenario : IAsyncLifetime
         GetText(withoutName).ShouldContain("не заполнены обязательные поля: поле «Имя персонажа»");
 
         var overview = await client.CallToolAsync(
-            "get_project_overview", new Dictionary<string, object?> { ["projectId"] = projectId.Value });
+            "get_project_overview", new Dictionary<string, object?> { ["projectId"] = projectId.ToString() });
         using var overviewJson = JsonDocument.Parse(GetText(overview));
         var nameFieldId = overviewJson.RootElement.GetProperty("fields").EnumerateArray()
             .Single(field => field.GetProperty("isNameField").GetBoolean())
-            .GetProperty("projectFieldId").GetInt32();
+            .GetProperty("projectFieldId").GetString();
         arguments["fields"] = new[] { new { fieldId = nameFieldId, value = "Маг" } };
 
         var result = await client.CallToolAsync("create_character", arguments);
@@ -138,14 +139,14 @@ public class McpScopeScenario : IAsyncLifetime
         character.GetProperty("characterVisibility").GetString().ShouldBe("Private");
         character.GetProperty("characterName").GetString().ShouldBe("Маг");
         character.GetProperty("slotLimit").GetInt32().ShouldBe(3);
+        var characterId = CharacterIdentification.Parse(character.GetProperty("characterId").GetString()!, null);
         character.GetProperty("detailsUrl").GetString().ShouldNotBeNull()
-            .ShouldEndWith($"/{projectId.Value}/character/{character.GetProperty("characterId").GetInt32()}/details");
+            .ShouldEndWith($"/{projectId.Value}/character/{characterId.CharacterId}/details");
 
         // Тем же правом персонажа и правят.
         var updateArguments = new Dictionary<string, object?>
         {
-            ["projectId"] = projectId.Value,
-            ["characterId"] = character.GetProperty("characterId").GetInt32(),
+            ["characterId"] = characterId.ToString(),
             ["fields"] = new[] { new { fieldId = nameFieldId, value = "Чародей" } },
         };
         var updated = await client.CallToolAsync("update_character_fields", updateArguments);
@@ -158,10 +159,11 @@ public class McpScopeScenario : IAsyncLifetime
         cleared.IsError.ShouldBe(true);
         GetText(cleared).ShouldContain("это поле очистить нельзя");
 
-        updateArguments["characterId"] = int.MaxValue;
+        var unknownCharacter = new CharacterIdentification(projectId, int.MaxValue).ToString();
+        updateArguments["characterId"] = unknownCharacter;
         var unknown = await client.CallToolAsync("update_character_fields", updateArguments);
         unknown.IsError.ShouldBe(true);
-        GetText(unknown).ShouldContain($"нет персонажа {int.MaxValue}");
+        GetText(unknown).ShouldContain($"персонажа {unknownCharacter} нет");
     }
 
     /// <summary>Проверка scope не должна мешать SDK самому ответить на негодное тело.</summary>
@@ -184,8 +186,7 @@ public class McpScopeScenario : IAsyncLifetime
 
     private Dictionary<string, object?> AddCommentArguments() => new()
     {
-        ["projectId"] = projectId.Value,
-        ["discussionId"] = discussionId,
+        ["discussionId"] = discussionId.ToString(),
         ["text"] = "Второй",
         ["isVisibleToPlayer"] = false,
     };
@@ -220,7 +221,7 @@ public class McpScopeScenario : IAsyncLifetime
     private async Task<string?[]> GetTexts(McpClient client)
     {
         var result = await client.CallToolAsync(
-            "get_comments", new Dictionary<string, object?> { ["projectId"] = projectId.Value, ["discussionId"] = discussionId });
+            "get_comments", new Dictionary<string, object?> { ["discussionId"] = discussionId.ToString() });
         result.IsError.ShouldNotBe(true, GetText(result));
         using var json = JsonDocument.Parse(GetText(result));
         return [.. json.RootElement.GetProperty("comments").EnumerateArray().Select(comment => comment.GetProperty("text").GetString())];

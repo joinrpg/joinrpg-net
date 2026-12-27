@@ -1,4 +1,5 @@
 using System.Text.Json;
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
@@ -11,6 +12,8 @@ namespace JoinRpg.Mcp.Test;
 
 public class CommentMcpToolsTests
 {
+    private static readonly ProjectDiscussionIdentification KnownDiscussion = new(1, FakeCommentApiViewService.KnownDiscussionId);
+
     private readonly FakeCommentApiViewService service = new();
 
     private CommentMcpTools Tools => new(service, McpPersonalDataTests.CreateAuthContext("1"));
@@ -18,20 +21,37 @@ public class CommentMcpToolsTests
     [Fact]
     public async Task PassesParameters()
     {
-        (await Tools.GetComments(1, FakeCommentApiViewService.KnownDiscussionId)).ShouldBeSameAs(FakeCommentApiViewService.Discussion);
+        _ = await Tools.GetComments(KnownDiscussion);
         service.LastCall.ShouldBe((new ProjectIdentification(1), 50, null));
 
-        _ = await Tools.GetComments(1, FakeCommentApiViewService.KnownDiscussionId, limit: 10, beforeCommentId: 5);
+        _ = await Tools.GetComments(KnownDiscussion, limit: 10, beforeCommentId: new(1, 5));
         service.LastCall.ShouldBe((new ProjectIdentification(1), 10, new CommentId(5)));
+    }
+
+    [Fact]
+    public async Task GetComments_IdsAreTyped()
+    {
+        var result = await Tools.GetComments(KnownDiscussion);
+
+        result.DiscussionId.ShouldBe(KnownDiscussion);
+        result.ClaimId.ShouldBe(new ClaimIdentification(1, 10));
+        result.ForumThreadId.ShouldBeNull();
+        result.TotalCount.ShouldBe(1);
+        var comment = result.Comments.ShouldHaveSingleItem();
+        comment.CommentId.ShouldBe(new ProjectCommentIdentification(1, 1));
+        comment.ParentCommentId.ShouldBeNull();
+        comment.AuthorUserId.ShouldBe(new UserIdentification(30));
+        comment.Text.ShouldBe("Оплатил");
+        comment.Finance.ShouldNotBeNull().LinkedClaimId.ShouldBe(new ClaimIdentification(1, 11));
     }
 
     /// <summary>В MCP enum'ы уходят строками: число модели ничего не говорит.</summary>
     [Fact]
     public async Task EnumsAreStrings_AndOperationDateHasNoTime()
     {
-        var result = await Tools.GetComments(1, FakeCommentApiViewService.KnownDiscussionId);
+        var result = await Tools.GetComments(KnownDiscussion);
 
-        var comment = JsonSerializer.SerializeToElement(result, McpJsonUtilities.DefaultOptions).GetProperty("comments")[0];
+        var comment = JsonSerializer.SerializeToElement(result, McpToolRegistration.SerializerOptions).GetProperty("comments")[0];
         comment.GetProperty("extraAction").GetString().ShouldBe("PaidFee");
         var finance = comment.GetProperty("finance");
         finance.GetProperty("operationType").GetString().ShouldBe("Online");
@@ -41,20 +61,20 @@ public class CommentMcpToolsTests
 
     [Fact]
     public async Task UnknownDiscussion_ThrowsClearError()
-        => (await Should.ThrowAsync<McpException>(() => Tools.GetComments(1, 404))).Message.ShouldContain("нет обсуждения 404");
+        => (await Should.ThrowAsync<McpException>(() => Tools.GetComments(new(1, 404))))
+            .Message.ShouldContain("Обсуждения ProjectDiscussionId(1-404) нет");
 
     [Fact]
     public async Task UnknownBeforeComment_ThrowsClearError()
         => (await Should.ThrowAsync<McpException>(() => Tools.GetComments(
-                1, FakeCommentApiViewService.KnownDiscussionId, beforeCommentId: FakeCommentApiViewService.UnknownCommentId)))
-            .Message.ShouldContain($"нет комментария {FakeCommentApiViewService.UnknownCommentId}");
+                KnownDiscussion, beforeCommentId: new(1, FakeCommentApiViewService.UnknownCommentId))))
+            .Message.ShouldContain($"нет комментария ProjectCommentId(1-{FakeCommentApiViewService.UnknownCommentId})");
 
     [Theory]
     [InlineData(0)]
     [InlineData(51)]
     public async Task LimitOutOfRange_ThrowsClearError(int limit)
-        => (await Should.ThrowAsync<McpException>(
-                () => Tools.GetComments(1, FakeCommentApiViewService.KnownDiscussionId, limit)))
+        => (await Should.ThrowAsync<McpException>(() => Tools.GetComments(KnownDiscussion, limit)))
             .Message.ShouldContain("от 1 до 50");
 
     /// <summary>Согласие проверяется раньше всего остального, в том числе раньше параметров.</summary>
@@ -62,22 +82,29 @@ public class CommentMcpToolsTests
     public async Task ProjectNotGranted_Throws()
     {
         (await Should.ThrowAsync<McpException>(
-            () => Tools.GetComments(2, FakeCommentApiViewService.KnownDiscussionId, limit: 0))).Message.ShouldContain("не предоставлен");
+            () => Tools.GetComments(new(2, FakeCommentApiViewService.KnownDiscussionId), limit: 0))).Message.ShouldContain("не предоставлен");
         service.LastCall.ShouldBeNull();
     }
 
-    private Task<AddedComment> Add(
-        int projectId = 1,
+    private Task<McpAddedComment> Add(
         int discussionId = FakeCommentApiViewService.KnownDiscussionId,
         int? parentCommentId = null,
         string scopes = "joinrpg.read joinrpg.comments.write")
-        => new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes))
-            .AddComment(projectId, discussionId, "Текст", isVisibleToPlayer: false, parentCommentId);
+        => new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes)).AddComment(
+            new(1, discussionId),
+            "Текст",
+            isVisibleToPlayer: false,
+            ProjectCommentIdentification.FromOptional(new ProjectIdentification(1), parentCommentId));
 
     [Fact]
     public async Task AddComment_PassesParameters()
     {
-        (await Add(parentCommentId: 5)).ShouldBeSameAs(FakeCommentApiViewService.Added);
+        var added = await Add(parentCommentId: 5);
+
+        added.DiscussionId.ShouldBe(KnownDiscussion);
+        added.ClaimId.ShouldBe(new ClaimIdentification(1, 10));
+        added.ForumThreadId.ShouldBeNull();
+        added.Text.ShouldBe("Текст");
 
         service.LastAdd.ShouldBe((
             new ProjectIdentification(1),
@@ -101,24 +128,18 @@ public class CommentMcpToolsTests
         service.LastAdd.ShouldBeNull();
 
         _ = await new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes))
-            .GetComments(1, FakeCommentApiViewService.KnownDiscussionId);
-    }
-
-    [Fact]
-    public async Task AddComment_ProjectNotGranted_Throws()
-    {
-        (await Should.ThrowAsync<McpException>(() => Add(projectId: 2))).Message.ShouldContain("не предоставлен");
-        service.LastAdd.ShouldBeNull();
+            .GetComments(KnownDiscussion);
     }
 
     [Fact]
     public async Task AddComment_UnknownDiscussion_ThrowsClearError()
-        => (await Should.ThrowAsync<McpException>(() => Add(discussionId: 404))).Message.ShouldContain("нет обсуждения 404");
+        => (await Should.ThrowAsync<McpException>(() => Add(discussionId: 404)))
+            .Message.ShouldContain("Обсуждения ProjectDiscussionId(1-404) нет");
 
     public static TheoryData<Exception, string> Refusals => new()
     {
         { new FieldRequiredException("text"), "текст пустой" },
-        { new ParentCommentNotFoundException(5), "нет комментария 5" },
+        { new ParentCommentNotFoundException(5), "нет комментария ProjectCommentId(1-5)" },
         { new VisibleReplyToHiddenCommentException(5), "isVisibleToPlayer = false" },
         // Заблокированный проект — частный случай неактивного, а объяснение у него своё.
         { new ProjectBlockedException(new ProjectIdentification(1)), "заблокирован" },
@@ -167,7 +188,7 @@ public class CommentMcpToolsTests
                         OperationType = FinanceOperationTypeEnum.Online,
                         State = FinanceOperationStateEnum.Approved,
                         OperationDate = new DateOnly(2026, 10, 1),
-                        LinkedClaimId = null,
+                        LinkedClaimId = 11,
                     },
                 },
             ],

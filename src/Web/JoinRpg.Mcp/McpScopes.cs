@@ -15,7 +15,7 @@ internal static class McpScopes
 {
     /// <summary>
     /// Чтение. Отдельно у читающих инструментов не проверяется: без него в согласии нет выбора проектов,
-    /// и <see cref="McpAuthContext.EnsureProjectGranted"/> откажет в любом проекте.
+    /// и <see cref="McpAuthContext.GetGrantedProject"/> откажет в любом проекте.
     /// </summary>
     public const string Read = "joinrpg.read";
 

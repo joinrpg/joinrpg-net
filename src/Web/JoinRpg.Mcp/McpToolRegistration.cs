@@ -19,21 +19,19 @@ namespace JoinRpg.Mcp;
 /// </remarks>
 internal static class McpToolRegistration
 {
-    /// <summary>Настройки SDK и строгий разбор id.</summary>
+    /// <summary>
+    /// Настройки SDK, строгий разбор id и ответы без пустых полей: SDK по умолчанию пишет <c>null</c> явно, а место
+    /// в контексте модели дорого.
+    /// </summary>
     internal static JsonSerializerOptions SerializerOptions { get; } = new(McpJsonUtilities.DefaultOptions)
     {
         Converters = { new McpEntityIdConverterFactory() },
-    };
-
-    /// <summary>То же, но пустые поля в ответ не попадают. SDK по умолчанию пишет <c>null</c> явно.</summary>
-    internal static JsonSerializerOptions WithoutNullsSerializerOptions { get; } = new(SerializerOptions)
-    {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
     private static AIJsonSchemaCreateOptions SchemaOptions { get; } = new() { TransformSchemaNode = DescribeIds };
 
-    public static IMcpServerBuilder WithJoinTools<TTools>(this IMcpServerBuilder builder, JsonSerializerOptions? serializerOptions = null)
+    public static IMcpServerBuilder WithJoinTools<TTools>(this IMcpServerBuilder builder)
         where TTools : class
     {
         var methods = typeof(TTools)
@@ -50,7 +48,7 @@ internal static class McpToolRegistration
                 {
                     // По контейнеру SDK решает, какие параметры придут из него, а какие — от клиента.
                     Services = services,
-                    SerializerOptions = serializerOptions ?? SerializerOptions,
+                    SerializerOptions = SerializerOptions,
                     SchemaCreateOptions = SchemaOptions,
                 }));
         }

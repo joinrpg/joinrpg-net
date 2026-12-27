@@ -1,3 +1,4 @@
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.XGameApi.Contract;
@@ -9,14 +10,13 @@ namespace JoinRpg.Mcp;
 /// </summary>
 /// <remarks>
 /// Отдельный тип, а не <see cref="CharacterInfo"/> из x-game-api: внешним игровым системам нужны контакты
-/// и ФИО игрока, а LLM-клиентам их отдавать нельзя (#6664). Новое поле контракта x-game-api не попадает
-/// сюда само — его надо добавить явно, убедившись, что это не персональные данные.
-/// Вложенные <see cref="GroupHeader"/>, <see cref="FieldValue"/> и <see cref="CharacterClaimHeader"/> общие
-/// с x-game-api, их состав держит тест <c>McpPersonalDataTests</c>.
+/// и ФИО игрока, а LLM-клиентам их отдавать нельзя (#6664), и id здесь строковые (ADR036). Новое поле контракта
+/// x-game-api не попадает сюда само — его надо добавить явно, убедившись, что это не персональные данные.
+/// Состав держит тест <c>McpPersonalDataTests</c>.
 /// </remarks>
 public sealed class McpCharacterInfo
 {
-    public required int CharacterId { get; init; }
+    public required CharacterIdentification CharacterId { get; init; }
 
     public required DateTime UpdatedAt { get; init; }
 
@@ -27,12 +27,12 @@ public sealed class McpCharacterInfo
     public required CharacterBusyStatus BusyStatus { get; init; }
 
     /// <summary>Группы, в которые персонаж входит непосредственно.</summary>
-    public required GroupHeader[] Groups { get; init; }
+    public required McpGroupHeader[] Groups { get; init; }
 
     /// <summary>Все группы персонажа, включая родительские.</summary>
-    public required GroupHeader[] AllGroups { get; init; }
+    public required McpGroupHeader[] AllGroups { get; init; }
 
-    public required FieldValue[] Fields { get; init; }
+    public required McpFieldValueInfo[] Fields { get; init; }
 
     public required string CharacterName { get; init; }
 
@@ -42,7 +42,7 @@ public sealed class McpCharacterInfo
     public required McpPlayerInfo? PlayerInfo { get; init; }
 
     /// <summary>Все заявки на персонажа, в том числе отклонённые и отозванные.</summary>
-    public required CharacterClaimHeader[] Claims { get; init; }
+    public required McpCharacterClaim[] Claims { get; init; }
 
     public required CharacterTypeApi CharacterType { get; init; }
 
@@ -65,7 +65,10 @@ public sealed class McpCharacterInfo
     public required string EditUrl { get; init; }
 
     internal static McpCharacterInfo From(
-        CharacterInfo character, CharacterIdentification characterId, ICharacterUriLocator uriLocator) => new()
+        CharacterInfo character,
+        CharacterIdentification characterId,
+        IReadOnlyCollection<ProjectFieldInfo> projectFields,
+        ICharacterUriLocator uriLocator) => new()
         {
             CharacterType = character.CharacterType,
             CharacterVisibility = character.CharacterVisibility,
@@ -75,25 +78,30 @@ public sealed class McpCharacterInfo
             SlotName = character.SlotName,
             DetailsUrl = uriLocator.GetDetailsUri(characterId).AbsoluteUri,
             EditUrl = uriLocator.GetEditUri(characterId).AbsoluteUri,
-            CharacterId = character.CharacterId,
+            CharacterId = characterId,
             UpdatedAt = character.UpdatedAt,
             IsActive = character.IsActive,
             InGame = character.InGame,
             BusyStatus = character.BusyStatus,
-            Groups = character.Groups,
-            AllGroups = character.AllGroups,
-            Fields = character.Fields,
+            Groups = McpGroupHeader.FromAll(characterId.ProjectId, character.Groups),
+            AllGroups = McpGroupHeader.FromAll(characterId.ProjectId, character.AllGroups),
+            Fields = McpFieldValueInfo.FromAll(characterId.ProjectId, projectFields, character.Fields),
             CharacterName = character.CharacterName,
             CharacterDescription = character.CharacterDescription,
             PlayerInfo = character.PlayerInfo is { } player
-            ? new McpPlayerInfo
+                ? new McpPlayerInfo
+                {
+                    PlayerUserId = new UserIdentification(player.PlayerUserId),
+                    PlayerDisplayName = player.PlayerDisplayName,
+                    PaidInFull = player.PaidInFull,
+                }
+                : null,
+            Claims = [.. character.Claims.Select(claim => new McpCharacterClaim
             {
-                PlayerUserId = player.PlayerUserId,
-                PlayerDisplayName = player.PlayerDisplayName,
-                PaidInFull = player.PaidInFull,
-            }
-            : null,
-            Claims = character.Claims,
+                ClaimId = new ClaimIdentification(characterId.ProjectId, claim.ClaimId),
+                Status = claim.Status,
+                CommentDiscussionId = new ProjectDiscussionIdentification(characterId.ProjectId, claim.CommentDiscussionId),
+            })],
         };
 }
 
@@ -106,9 +114,39 @@ public sealed class McpCharacterInfo
 /// </remarks>
 public sealed class McpPlayerInfo
 {
-    public required int PlayerUserId { get; init; }
+    public required UserIdentification PlayerUserId { get; init; }
 
     public required string PlayerDisplayName { get; init; }
 
     public required bool PaidInFull { get; init; }
+}
+
+/// <summary>Заявка в карточке персонажа; подробности — в <c>get_claims</c>.</summary>
+public sealed class McpCharacterClaim
+{
+    public required ClaimIdentification ClaimId { get; init; }
+
+    public required ClaimStatusEnum Status { get; init; }
+
+    public required ProjectDiscussionIdentification CommentDiscussionId { get; init; }
+}
+
+/// <summary>Персонаж в ответе <c>list_characters</c>.</summary>
+public sealed class McpCharacterListItem
+{
+    public required CharacterIdentification CharacterId { get; init; }
+
+    public required string CharacterName { get; init; }
+
+    public required bool IsActive { get; init; }
+}
+
+/// <summary>Персонаж в ответе <c>search_characters</c>.</summary>
+public sealed class McpCharacterSearchResult
+{
+    public required CharacterIdentification CharacterId { get; init; }
+
+    public required string CharacterName { get; init; }
+
+    public required bool IsPerfectMatch { get; init; }
 }

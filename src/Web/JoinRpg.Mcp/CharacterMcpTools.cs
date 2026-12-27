@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.WebPortal.Managers.Characters;
@@ -8,6 +9,7 @@ using JoinRpg.WebPortal.Managers.Projects;
 using JoinRpg.XGameApi.Contract;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
+using ProjectFieldInfo = JoinRpg.XGameApi.Contract.ProjectFieldInfo;
 
 namespace JoinRpg.Mcp;
 
@@ -23,16 +25,14 @@ public sealed class CharacterMcpTools(
         "Персонажи, лежащие непосредственно в указанной группе или в её подгруппах (в т.ч. в спецгруппах " +
         "вариантов полей — id спецгрупп берутся из get_project_overview). Используй это, а не выгрузку " +
         "всех персонажей проекта с фильтрацией в контексте.")]
-    public async Task<IReadOnlyCollection<CharacterListItem>> ListCharacters(
-        [Description("Id проекта")] int projectId,
-        [Description("Id группы персонажей (или спецгруппы поля/варианта)")] int groupId)
+    public async Task<IReadOnlyCollection<McpCharacterListItem>> ListCharacters(
+        [Description("Id группы персонажей (или спецгруппы поля/варианта)")] CharacterGroupIdentification groupId)
     {
-        authContext.EnsureProjectGranted(projectId);
-        var characters = await characterApiViewService.ListCharactersByGroup(
-            new CharacterGroupIdentification(new ProjectIdentification(projectId), groupId));
-        return [.. characters.Select(c => new CharacterListItem
+        var project = authContext.GetGrantedProject(groupId);
+        var characters = await characterApiViewService.ListCharactersByGroup(groupId);
+        return [.. characters.Select(c => new McpCharacterListItem
         {
-            CharacterId = c.CharacterId,
+            CharacterId = new CharacterIdentification(project, c.CharacterId),
             CharacterName = c.CharacterName,
             IsActive = c.IsActive,
         })];
@@ -40,32 +40,26 @@ public sealed class CharacterMcpTools(
 
     [McpServerTool(Name = "get_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Полные данные нескольких персонажей по их id одним вызовом — не вызывай по одному персонажу, " +
-        "сначала отбери id через list_characters или search_characters.")]
+        "сначала отбери id через list_characters или search_characters. " + FieldValuesDescription)]
     public async Task<IReadOnlyCollection<McpCharacterInfo>> GetCharacters(
-        [Description("Id проекта")] int projectId,
-        // Именно List<int>, а не int[] и не IReadOnlyList<int>. Autofac неявно разрешает
-        // массивы и интерфейсные коллекции как «все регистрации элемента»: для int это пустой
-        // массив, то есть GetService(typeof(int[])) успешно возвращает [] . SDK из этого
-        // заключает, что параметр приходит из контейнера, убирает его из схемы инструмента и
-        // подставляет пустоту сам. Клиент такой параметр передать не может в принципе — он его
-        // не видит. List<int> Autofac не разрешает, поэтому параметр остаётся в схеме.
-        // Проверено на всех формах, см. CharacterMcpToolsSchemaTests.
-        [Description("Id персонажей одного проекта")] List<int> characterIds)
+        // Именно List, а не массив и не IReadOnlyList. Autofac неявно разрешает массивы и
+        // интерфейсные коллекции как «все регистрации элемента»: если регистраций нет, это пустой
+        // массив, то есть GetService успешно возвращает [] . SDK из этого заключает, что параметр
+        // приходит из контейнера, убирает его из схемы инструмента и подставляет пустоту сам.
+        // Клиент такой параметр передать не может в принципе — он его не видит. List Autofac не
+        // разрешает, поэтому параметр остаётся в схеме.
+        [Description("Id персонажей одного проекта")] List<CharacterIdentification> characterIds)
     {
-        authContext.EnsureProjectGranted(projectId);
+        var project = authContext.GetGrantedProjectOfAll(characterIds);
 
-        // Пустой список id иначе молча давал пустой результат, и отличить «таких персонажей
-        // нет» от «аргумент не доехал» было нечем.
-        if (characterIds is not { Count: > 0 })
-        {
-            throw new McpException(
-                "Не передан characterIds — список id персонажей обязателен. "
-                + "Отбери id через list_characters или search_characters и передай их массивом.");
-        }
-
-        var characters = await characterApiViewService.GetCharactersByIds(new ProjectIdentification(projectId), characterIds);
-        return [.. characters.Select(c => ToMcp(projectId, c))];
+        var characters = await characterApiViewService.GetCharactersByIds(project, [.. characterIds.Select(id => id.CharacterId)]);
+        var projectFields = await GetProjectFields(project);
+        return [.. characters.Select(c => ToMcp(project, projectFields, c))];
     }
+
+    private const string FieldValuesDescription =
+        "Значение поля в fields: у поля со списком — variantIds (названия вариантов — в displayString), у поля с " +
+        "пользователем — userIds, у остальных — value.";
 
     // Не OpenWorld: в отличие от комментария, создание персонажа никому не шлёт уведомлений.
     [McpServerTool(Name = "create_character", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
@@ -91,7 +85,7 @@ public sealed class CharacterMcpTools(
         "Возвращает созданного персонажа целиком: дай мастеру ссылку detailsUrl. Если вызов закончился непонятной " +
         "ошибкой, перед повтором проверь через search_characters, не создан ли персонаж.")]
     public async Task<McpCharacterInfo> CreateCharacter(
-        [Description("Id проекта")] int projectId,
+        [Description("Id проекта")] ProjectIdentification projectId,
         [Description("Тип: Player — персонаж для игрока, NonPlayer — NPC, Slot — шаблон, по которому персонажи создаются из заявок")]
         CharacterTypeApi characterType,
         [Description(
@@ -113,16 +107,17 @@ public sealed class CharacterMcpTools(
         int? slotLimit = null)
     {
         authContext.EnsureScopeGranted(McpScopes.CharactersWrite);
-        authContext.EnsureProjectGranted(projectId);
+        var project = authContext.GetGrantedProject(projectId, requiredIds: GetIds(fields));
 
-        var id = new ProjectIdentification(projectId);
         slotName = string.IsNullOrWhiteSpace(slotName) ? null : slotName;
+        IReadOnlyCollection<ProjectFieldInfo> projectFields;
         CharacterHeader created;
         try
         {
-            var projectFields = (await projectApiViewService.GetFieldsMetadata(id)).Fields.ToList();
-            CharacterFieldsValidator.ValidateSettings(projectFields, characterType, isHot, isAcceptingClaims, slotName, slotLimit);
-            created = await characterApiViewService.CreateCharacter(id, new CreateCharacterRequest
+            projectFields = await GetProjectFields(project);
+            CharacterFieldsValidator.ValidateSettings(
+                project, projectFields, characterType, isHot, isAcceptingClaims, slotName, slotLimit);
+            created = await characterApiViewService.CreateCharacter(project, new CreateCharacterRequest
             {
                 CharacterType = characterType,
                 CharacterVisibility = characterVisibility,
@@ -130,16 +125,19 @@ public sealed class CharacterMcpTools(
                 IsAcceptingClaims = isAcceptingClaims,
                 SlotName = slotName,
                 SlotLimit = slotLimit,
-                FieldValues = CharacterFieldsValidator.Validate(projectFields, characterType, fields ?? []),
+                FieldValues = CharacterFieldsValidator.Validate(project, projectFields, characterType, fields ?? []),
             });
         }
-        catch (Exception ex) when (GetRefusalText(ex, projectId) is { } text)
+        catch (Exception ex) when (GetRefusalText(ex, project) is { } text)
         {
             throw new McpException($"Персонаж не создан: {text}");
         }
 
         // Вне try: персонаж уже создан, и ошибку этого чтения нельзя выдать за отказ в создании.
-        return ToMcp(projectId, await characterApiViewService.GetCharacterInfo(new CharacterIdentification(id, created.CharacterId)));
+        return ToMcp(
+            project,
+            projectFields,
+            await characterApiViewService.GetCharacterInfo(new CharacterIdentification(project, created.CharacterId)));
     }
 
     // Destructive: прежние значения перезаписываются, и вернуть их отсюда можно, только если модель их запомнила.
@@ -165,29 +163,30 @@ public sealed class CharacterMcpTools(
         "Тип, видимость, приём заявок и группы отсюда не меняются — это мастер делает на сайте. " +
         "Возвращает персонажа целиком после изменения: дай мастеру ссылку detailsUrl.")]
     public async Task<McpCharacterInfo> UpdateCharacterFields(
-        [Description("Id проекта")] int projectId,
-        [Description("Id персонажа")] int characterId,
+        [Description("Id персонажа")] CharacterIdentification characterId,
         // List, а не массив или интерфейс — см. GetCharacters.
         [Description(
-            "Изменяемые поля с новыми значениями. Пустая строка очищает поле. Очистить нельзя обязательное поле, имя " +
+            "Изменяемые поля с новыми значениями. Очищает поле пустое значение: у variantIds и userIds — пустой список, у " +
+            "value — пустая строка. Очистить нельзя обязательное поле, имя " +
             "персонажа, пин-код, а если на персонажа принята заявка — и ведущего (fieldType = ScheduleAuthorField): сайт " +
             "поставил бы туда игрока. У чекбокса вместо пустой строки передавай false. Поля заявки — только если на персонажа принята заявка (заполнен playerInfo)")]
         List<McpFieldValue> fields)
     {
         authContext.EnsureScopeGranted(McpScopes.CharactersWrite);
-        authContext.EnsureProjectGranted(projectId);
+        var project = authContext.GetGrantedProject(characterId, requiredIds: GetIds(fields));
 
-        var id = new CharacterIdentification(projectId, characterId);
+        IReadOnlyCollection<ProjectFieldInfo> projectFields;
         try
         {
-            var projectFields = (await projectApiViewService.GetFieldsMetadata(id.ProjectId)).Fields.ToList();
-            var character = await characterApiViewService.GetCharacterInfo(id);
+            projectFields = await GetProjectFields(project);
+            var character = await characterApiViewService.GetCharacterInfo(characterId);
             if (!character.IsActive)
             {
                 throw new McpException(
                     $"Поля персонажа не изменены: персонаж {characterId} удалён. Восстановить его мастер может на сайте.");
             }
-            await characterApiViewService.SetCharacterFields(id, CharacterFieldsValidator.ValidateUpdate(
+            await characterApiViewService.SetCharacterFields(characterId, CharacterFieldsValidator.ValidateUpdate(
+                project,
                 projectFields,
                 hasApprovedClaim: character.PlayerInfo is not null,
                 fields ?? []));
@@ -196,20 +195,24 @@ public sealed class CharacterMcpTools(
         catch (JoinRpgEntityNotFoundException ex) when (ex is not ProjectNotFoundException)
         {
             throw new McpException(
-                $"Поля персонажа не изменены: в проекте {projectId} нет персонажа {characterId}. "
+                $"Поля персонажа не изменены: персонажа {characterId} нет. "
                 + "Найди его через search_characters или list_characters.");
         }
-        catch (Exception ex) when (GetRefusalText(ex, projectId) is { } text)
+        catch (Exception ex) when (GetRefusalText(ex, project) is { } text)
         {
             throw new McpException($"Поля персонажа не изменены: {text}");
         }
 
         // Вне try: поля уже записаны, и ошибку этого чтения нельзя выдать за отказ.
-        return ToMcp(projectId, await characterApiViewService.GetCharacterInfo(id));
+        return ToMcp(project, projectFields, await characterApiViewService.GetCharacterInfo(characterId));
     }
 
+    /// <summary>Все id с проектом внутри, которые пришли в значениях полей; <c>null</c> — вместо поля или id.</summary>
+    private static IEnumerable<IProjectEntityId?> GetIds(List<McpFieldValue>? fields)
+        => (fields ?? []).SelectMany(field => (IEnumerable<IProjectEntityId?>)[field?.FieldId, .. field?.VariantIds ?? []]);
+
     /// <summary>Причина отказа для модели; <c>null</c> — ошибка не в запросе, её текст наружу не отдаём.</summary>
-    private static string? GetRefusalText(Exception exception, int projectId) => exception switch
+    private static string? GetRefusalText(Exception exception, ProjectIdentification projectId) => exception switch
     {
         // Свой текст: в сообщении исключения есть номер персонажа, а у создаваемого его ещё нет.
         CharacterFieldRequiredException required => $"поле «{required.FieldName}» обязательно, но не заполнено.",
@@ -220,28 +223,42 @@ public sealed class CharacterMcpTools(
         ProjectDeactivatedException => $"проект {projectId} в архиве, изменения в нём невозможны.",
         ProjectNotFoundException => $"проект {projectId} не найден.",
         NoAccessToProjectException => $"у пользователя нет права редактировать персонажей в проекте {projectId}.",
+        // Свои тексты: в сообщениях этих трёх исключений id вариантов и пользователей — числа, а в MCP таких нет.
+        FieldValueInvalidException invalid =>
+            $"поле «{invalid.FieldName}» ({invalid.FieldId}): значение "
+            + $"{new ProjectFieldVariantIdentification(invalid.FieldId, invalid.VariantId)} не является допустимым вариантом.",
+        FieldUserValueInvalidException invalid => $"поле {invalid.FieldId}: в userIds можно передать только одного пользователя.",
+        FieldUserNotFoundException notFound => $"поле {notFound.FieldId}: пользователь {notFound.UserId} не найден.",
         // Эти два наследника ArgumentException — признак ошибки в коде, а не в запросе.
         ArgumentNullException or ArgumentOutOfRangeException => null,
         ArgumentException
             or FieldCannotHaveValueException
-            or ClaimFieldWithoutApprovedClaimException
-            or FieldValueInvalidException
-            or FieldUserValueInvalidException
-            or FieldUserNotFoundException => exception.Message,
+            or ClaimFieldWithoutApprovedClaimException => exception.Message,
         _ => null,
     };
 
-    private McpCharacterInfo ToMcp(int projectId, CharacterInfo character)
-        => McpCharacterInfo.From(character, new CharacterIdentification(projectId, character.CharacterId), characterUriLocator);
+    private async Task<IReadOnlyCollection<ProjectFieldInfo>> GetProjectFields(ProjectIdentification projectId)
+        => [.. (await projectApiViewService.GetFieldsMetadata(projectId)).Fields];
+
+    private McpCharacterInfo ToMcp(
+        ProjectIdentification projectId, IReadOnlyCollection<ProjectFieldInfo> projectFields, CharacterInfo character)
+        => McpCharacterInfo.From(
+            character, new CharacterIdentification(projectId, character.CharacterId), projectFields, characterUriLocator);
 
     [McpServerTool(Name = "search_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Полнотекстовый поиск персонажей по имени в пределах одного проекта. Возвращает только id и имя — " +
         "за деталями обращайся к get_characters по найденным id.")]
-    public async Task<IReadOnlyCollection<CharacterSearchResult>> SearchCharacters(
-        [Description("Id проекта")] int projectId,
+    public async Task<IReadOnlyCollection<McpCharacterSearchResult>> SearchCharacters(
+        [Description("Id проекта")] ProjectIdentification projectId,
         [Description("Поисковый запрос")] string query)
     {
-        authContext.EnsureProjectGranted(projectId);
-        return await searchApiViewService.SearchCharacters(new ProjectIdentification(projectId), query);
+        var project = authContext.GetGrantedProject(projectId);
+        var characters = await searchApiViewService.SearchCharacters(project, query);
+        return [.. characters.Select(c => new McpCharacterSearchResult
+        {
+            CharacterId = new CharacterIdentification(project, c.CharacterId),
+            CharacterName = c.CharacterName,
+            IsPerfectMatch = c.IsPerfectMatch,
+        })];
     }
 }

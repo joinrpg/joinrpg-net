@@ -12,14 +12,18 @@ public class UpdateCharacterFieldsMcpToolTests
 {
     private readonly FakeCharacters characters = new();
 
-    private Task<McpCharacterInfo> Update(int projectId = 1, string scopes = "joinrpg.read joinrpg.characters.write")
+    private Task<McpCharacterInfo> Update(string scopes = "joinrpg.read joinrpg.characters.write", params McpFieldValue?[] fields)
         => new CharacterMcpTools(
                 characters,
                 new CreateCharacterMcpToolTests.NoSearch(),
                 new CreateCharacterMcpToolTests.FakeProjects(),
                 new CreateCharacterMcpToolTests.FakeCharacterUriLocator(),
                 McpPersonalDataTests.CreateAuthContext("1", scopes))
-            .UpdateCharacterFields(projectId, characterId: 10, [new McpFieldValue { FieldId = 5, Value = "Гэндальф" }]);
+            .UpdateCharacterFields(
+                characterId: new(1, 10),
+                fields.Length == 0
+                    ? [new McpFieldValue { FieldId = new(1, 5), Value = "Гэндальф" }]
+                    : [.. fields.Select(field => field!)]);
 
     [Fact]
     public async Task PassesFields_AndReturnsCharacter()
@@ -29,8 +33,18 @@ public class UpdateCharacterFieldsMcpToolTests
         var (id, fields) = characters.Saved.ShouldNotBeNull();
         id.ShouldBe(new CharacterIdentification(1, 10));
         fields.ShouldHaveSingleItem().Value.GetString().ShouldBe("Гэндальф");
-        result.CharacterId.ShouldBe(10);
+        result.CharacterId.ShouldBe(new CharacterIdentification(1, 10));
         result.DetailsUrl.ShouldBe("https://example.com/1/character/10");
+    }
+
+    [Fact]
+    public async Task NullInsteadOfFieldOrVariant_IsRefusedWithExplanation()
+    {
+        foreach (var field in new[] { null, new McpFieldValue { FieldId = new(1, 6), VariantIds = [null!] } })
+        {
+            (await Should.ThrowAsync<McpException>(() => Update(fields: field))).Message.ShouldContain("null вместо id");
+        }
+        characters.Saved.ShouldBeNull();
     }
 
     [Fact]
@@ -41,17 +55,10 @@ public class UpdateCharacterFieldsMcpToolTests
         characters.Saved.ShouldBeNull();
     }
 
-    [Fact]
-    public async Task ProjectNotGranted_Throws()
-    {
-        (await Should.ThrowAsync<McpException>(() => Update(projectId: 2))).Message.ShouldContain("не предоставлен");
-        characters.Saved.ShouldBeNull();
-    }
-
     public static TheoryData<Exception, string> Refusals => new()
     {
-        { new JoinRpgEntityNotFoundException(10, "Character"), "нет персонажа 10" },
-        { new ProjectNotFoundException(new ProjectIdentification(1)), "проект 1 не найден" },
+        { new JoinRpgEntityNotFoundException(10, "Character"), "персонажа CharacterId(1-10) нет" },
+        { new ProjectNotFoundException(new ProjectIdentification(1)), "проект Project(1) не найден" },
         { new ProjectDeactivatedException(new ProjectIdentification(1)), "в архиве" },
         {
             new CharacterFieldRequiredException(
