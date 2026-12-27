@@ -33,7 +33,7 @@ public class ClaimAccessTest
         // Персонаж занят другим игроком: доступ к персонажу не открывает чужую заявку на него.
         var approvedPlayerId = mock.Player.UserId + mock.Master.UserId;
         var character = mock.CreateCharacter("Вася");
-        _ = mock.CreateApprovedClaim(character, new DataModel.User { UserId = approvedPlayerId });
+        _ = mock.CreateApprovedClaim(character, new DataModel.User { UserId = approvedPlayerId, Claims = [] });
 
         HasAccess(approvedPlayerId, character).ShouldBeFalse();
     }
