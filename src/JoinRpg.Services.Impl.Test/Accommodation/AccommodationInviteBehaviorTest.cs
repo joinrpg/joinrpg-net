@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters.Claims.Accommodation;
 using JoinRpg.DomainTypes.ProjectMetadata;
@@ -425,7 +426,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
 
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
-        receiver.AccommodationRequest.ShouldBe(sender.AccommodationRequest);
+        receiver.AccommodationRequest_Id.ShouldBe(sender.AccommodationRequest_Id);
     }
 
     /// <summary>
@@ -444,15 +445,14 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
         // Состав группы — по внешнему ключу заявок (ADR022 §4), а не по коллекции Subjects.
-        MembersOf(sender.AccommodationRequest!)
+        MembersOf(mock.GetAccommodationGroup(sender))
             .ShouldBe([sender.ClaimId, receiver.ClaimId, neighbour.ClaimId], ignoreOrder: true);
 
-        // Обе стороны связи проставлены всем переезжающим, а не только принявшей заявке: до
+        // Ссылка на группу проставлена всем переезжающим, а не только принявшей заявке: до
         // миграции соседи полагались на relationship fixup EF6.
         foreach (var moved in new[] { receiver, neighbour })
         {
-            moved.AccommodationRequest.ShouldBe(sender.AccommodationRequest);
-            moved.AccommodationRequest_Id.ShouldBe(sender.AccommodationRequest!.Id);
+            moved.AccommodationRequest_Id.ShouldBe(mock.GetAccommodationGroup(sender).Id);
         }
     }
 
@@ -494,7 +494,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
 
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
-        MembersOf(sender.AccommodationRequest!).ShouldBe([sender.ClaimId, receiver.ClaimId], ignoreOrder: true);
+        MembersOf(mock.GetAccommodationGroup(sender)).ShouldBe([sender.ClaimId, receiver.ClaimId], ignoreOrder: true);
         invite.IsAccepted.ShouldBe(InviteState.Accepted);
     }
 
@@ -513,7 +513,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
         mock.AccommodationRequests.ShouldNotContain(receiverRequest);
-        mock.AccommodationRequests.ShouldHaveSingleItem().ShouldBe(sender.AccommodationRequest);
+        mock.AccommodationRequests.ShouldHaveSingleItem().ShouldBe(mock.GetAccommodationGroup(sender));
     }
 
     /// <summary>Пункт 7: само принятое приглашение помечается принятым.</summary>
@@ -684,8 +684,6 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
 
         // В той же комнате живёт ещё одна группа — мест больше нет
         var neighbourGroup = mock.CreateAccommodationRequest(smallType, CreateClaim("Уже живёт"));
-        room.Inhabitants.Add(neighbourGroup);
-        neighbourGroup.Accommodation = room;
         neighbourGroup.AccommodationId = room.Id;
 
         var receiver = CreateClaim("Приглашаемый");
@@ -695,7 +693,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
             () => CreateService().AcceptAccommodationInvite(InviteId(invite)));
 
         exception.Message.ShouldContain("не хватает мест");
-        receiver.AccommodationRequest.ShouldBeNull();
+        receiver.AccommodationRequest_Id.ShouldBeNull();
         SaveChangesCallCount.ShouldBe(0);
     }
 
@@ -715,8 +713,8 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
 
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
-        receiver.AccommodationRequest.ShouldBe(senderGroup);
-        senderGroup.Accommodation.ShouldBe(room);
+        receiver.AccommodationRequest_Id.ShouldBe(senderGroup.Id);
+        senderGroup.AccommodationId.ShouldBe(room.Id);
         MembersOf(senderGroup).ShouldBe([sender.ClaimId, receiver.ClaimId], ignoreOrder: true);
         SaveChangesCallCount.ShouldBe(1);
     }
@@ -737,7 +735,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
         mock.AccommodationRequests.ShouldNotContain(receiverGroup);
-        receiver.AccommodationRequest.ShouldBe(sender.AccommodationRequest);
+        receiver.AccommodationRequest_Id.ShouldBe(sender.AccommodationRequest_Id);
     }
 
     /// <summary>
@@ -753,7 +751,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
         await CreateService(mock.Player.UserId).AcceptAccommodationInvite(InviteId(invite));
 
         invite.IsAccepted.ShouldBe(InviteState.Accepted);
-        receiver.AccommodationRequest.ShouldBe(sender.AccommodationRequest);
+        receiver.AccommodationRequest_Id.ShouldBe(sender.AccommodationRequest_Id);
     }
 
     /// <summary>
@@ -767,7 +765,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
         var sender = CreateClaimWithAccommodation("Приглашающий");
         var receiver = CreateClaim("Приглашаемый");
         var invite = mock.CreateAccommodationInvite(sender, receiver);
-        var senderGroup = sender.AccommodationRequest;
+        var senderGroup = mock.GetAccommodationGroup(sender);
 
         await CreateService().AcceptAccommodationInvite(InviteId(invite));
 
@@ -775,8 +773,8 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
             () => CreateService().AcceptAccommodationInvite(InviteId(invite)));
 
         exception.Message.ShouldContain("уже ответили");
-        mock.AccommodationRequests.ShouldContain(senderGroup!);
-        receiver.AccommodationRequest.ShouldBe(senderGroup);
+        mock.AccommodationRequests.ShouldContain(senderGroup);
+        receiver.AccommodationRequest_Id.ShouldBe(senderGroup.Id);
         SaveChangesCallCount.ShouldBe(1);
     }
 
@@ -802,7 +800,7 @@ public class AccommodationInviteBehaviorTest : AccommodationInviteTestBase
         counterpartInvite.IsAccepted.ShouldBe(InviteState.Accepted);
         counterpartInvite.ResolveDescription.ShouldBe(ResolveDescription.AcceptedAuto);
 
-        first.AccommodationRequest.ShouldBe(second.AccommodationRequest);
+        first.AccommodationRequest_Id.ShouldBe(second.AccommodationRequest_Id);
         SaveChangesCallCount.ShouldBe(1);
     }
 
