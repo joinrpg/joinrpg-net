@@ -2,7 +2,7 @@ namespace JoinRpg.Services.Interfaces;
 
 public interface IUserService
 {
-    Task UpdateProfile(int userId, UserFullName userFullName, Gender gender, string phoneNumber, string nicknames, string groupNames, string livejournal, ContactsAccessType socialNetworkAccess, string passportData, string registrationAddress, DateOnly? birthDate);
+    Task UpdateProfile(int userId, UserFullName userFullName, Gender gender, string? phoneNumber, string? nicknames, string? groupNames, string? livejournal, ContactsAccessType socialNetworkAccess, string passportData, string registrationAddress, DateOnly? birthDate);
     Task SetAdminFlag(int userId, bool administratorFlag);
     Task SetVerificationFlag(int userId, bool verificationFlag);
 

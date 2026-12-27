@@ -70,7 +70,8 @@ public class ManageController(
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> ChangePassword(ChangePasswordViewModel model)
     {
-        if (!ModelState.IsValid)
+        // Пустые пароли уже отклонены [Required], проверка на null — для компилятора.
+        if (!ModelState.IsValid || model.OldPassword is null || model.NewPassword is null)
         {
             return View(model);
         }
@@ -95,7 +96,7 @@ public class ManageController(
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> SetPassword(SetPasswordViewModel model)
     {
-        if (ModelState.IsValid)
+        if (ModelState.IsValid && model.NewPassword is not null)
         {
             var user = await userManager.FindRequiredByIdAsync(currentUserAccessor.UserIdentification);
             var result = await userManager.AddPasswordAsync(user, model.NewPassword);
@@ -278,9 +279,9 @@ public class ManageController(
               userService.UpdateProfile(viewModel.UserId,
                 new UserFullName(
                     PrefferedName.FromOptional(viewModel.PrefferedName),
-                    new BornName(viewModel.BornName),
-                    new SurName(viewModel.SurName),
-                    new FatherName(viewModel.FatherName)),
+                    BornName.FromOptional(viewModel.BornName),
+                    SurName.FromOptional(viewModel.SurName),
+                    FatherName.FromOptional(viewModel.FatherName)),
                 viewModel.Gender, viewModel.PhoneNumber, viewModel.Nicknames,
                 viewModel.GroupNames, viewModel.Livejournal, (ContactsAccessType)viewModel.SocialNetworkAccess,
                 viewModel.PassportData, viewModel.RegistrationAddress, viewModel.BirthDate);

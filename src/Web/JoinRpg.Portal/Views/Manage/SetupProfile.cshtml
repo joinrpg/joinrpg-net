@@ -301,7 +301,7 @@
 
 <h3 id="social">Соцсети</h3>
 
-@foreach (var social in Model.SocialLoginStatus)
+@foreach (var social in Model.SocialLoginStatus ?? [])
 {
     <component type="typeof(SocialLoginPanel)" render-mode="Static" param-Model="social" param-TelegramBotName="Model.TelegramBotName" />
 }

@@ -393,7 +393,7 @@ public class ExternalLoginFlowServiceTest
             return Task.CompletedTask;
         }
 
-        public Task UpdateProfile(int userId, UserFullName userFullName, Gender gender, string phoneNumber, string nicknames, string groupNames, string livejournal, ContactsAccessType socialNetworkAccess, string passportData, string registrationAddress, DateOnly? birthDate) => throw new NotSupportedException();
+        public Task UpdateProfile(int userId, UserFullName userFullName, Gender gender, string? phoneNumber, string? nicknames, string? groupNames, string? livejournal, ContactsAccessType socialNetworkAccess, string passportData, string registrationAddress, DateOnly? birthDate) => throw new NotSupportedException();
 
         public Task SetAdminFlag(int userId, bool administratorFlag) => throw new NotSupportedException();
 
