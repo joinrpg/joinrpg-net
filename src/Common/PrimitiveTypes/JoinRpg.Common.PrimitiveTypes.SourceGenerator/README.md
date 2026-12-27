@@ -29,6 +29,9 @@ public partial record GamePlayerIdentification(GameIdentification GameId, int Pl
 - `ToString()` — `GameId(5)`, для составного — `GamePlayerId(5-12)`;
 - `ISpanParsable<T>`: `Parse`/`TryParse` принимают `GameId(5)`, `Game(5)`, `GameIdentification(5)`
   и просто `5`; числа составного Id разделяются `-` или `,`;
+- `ITypedEntityId<T>`: `TryParseExact` принимает только строку из `ToString()` — для Id, пришедших
+  извне, где `5` или Id другого типа должны быть ошибкой; `ExactPattern` — регулярное выражение той
+  же формы, например для JSON-схемы (точную проверку делает `TryParseExact`);
 - `Id` — последнее число;
 - `IComparable<T>` — сравнивает только последнее число (у составного `GameId` не учитывается);
   не генерируется, если `CompareTo` написан руками;
@@ -42,7 +45,8 @@ public partial record GamePlayerIdentification(GameIdentification GameId, int Pl
   `FromList(IEnumerable<int>, GameIdentification)`; если первый параметр сам составной Id — ещё
   свойства его вложенных Id.
 
-Руками можно написать только `CompareTo`; свои `ToString`, `Parse` и `FromOptional` дадут CS0111.
+Руками можно написать только `CompareTo`; свои `ToString`, `Parse`, `TryParseExact` и `FromOptional`
+дадут CS0111, свой `ExactPattern` — CS0102.
 
 Id может наследоваться от record с абстрактными свойствами — например, общей закрытой базы всех Id.
 Тогда `Id` и свойства вложенных Id генерируются с `override` (так же и для виртуальных свойств базы).
