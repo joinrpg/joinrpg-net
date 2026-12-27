@@ -22,7 +22,11 @@ public class ClaimsModel(ClaimListExportService claimListExportService) : PageMo
     public UgStatusFilterView? Status { get; set; }
 
     /// <summary>Номер страницы из query string; вне диапазона сервер прижмёт к существующему.</summary>
-    [BindProperty(Name = "page", SupportsGet = true)]
+    /// <remarks>
+    /// Именно <c>[FromQuery]</c>, а не <c>[BindProperty]</c>: в Razor Pages <c>page</c> — служебное
+    /// значение роута (путь самой страницы), и оно перебивает одноимённый параметр адреса.
+    /// </remarks>
+    [FromQuery(Name = UgQueryParameterNames.Page)]
     public int? PageNumber { get; set; }
 
     /// <summary>Мастерские фильтры из query string; имена — как у webapi GetGrid (ADR027 §5).</summary>
