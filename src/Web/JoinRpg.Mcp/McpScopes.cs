@@ -19,7 +19,7 @@ internal static class McpScopes
     /// </summary>
     public const string Read = "joinrpg.read";
 
-    /// <summary>Запись персонажей — <c>create_character</c>.</summary>
+    /// <summary>Запись персонажей — <c>create_character</c> и <c>update_character_fields</c>.</summary>
     public const string CharactersWrite = "joinrpg.characters.write";
 
     /// <summary>Отправка комментариев от имени мастера — <c>add_comment</c>.</summary>

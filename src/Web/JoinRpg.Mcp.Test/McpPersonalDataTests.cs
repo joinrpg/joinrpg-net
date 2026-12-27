@@ -27,6 +27,7 @@ public class McpPersonalDataTests
     [Theory]
     [InlineData(nameof(CharacterMcpTools.GetCharacters))]
     [InlineData(nameof(CharacterMcpTools.CreateCharacter))]
+    [InlineData(nameof(CharacterMcpTools.UpdateCharacterFields))]
     public void Character_ReturnsOnlyAllowedFields(string methodName)
     {
         var method = typeof(CharacterMcpTools).GetMethod(methodName).ShouldNotBeNull();

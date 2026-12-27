@@ -53,6 +53,9 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("get_plots", "plotFolderIds", "array")]
     [InlineData("get_plot_elements", "projectId", "integer")]
     [InlineData("get_plot_elements", "elements", "array")]
+    [InlineData("update_character_fields", "projectId", "integer")]
+    [InlineData("update_character_fields", "characterId", "integer")]
+    [InlineData("update_character_fields", "fields", "array")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
         var schema = SchemaOf(toolName);
