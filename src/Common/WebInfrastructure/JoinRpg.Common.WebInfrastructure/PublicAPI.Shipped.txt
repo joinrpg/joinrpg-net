@@ -108,16 +108,11 @@ JoinRpg.Common.WebInfrastructure.RobotsTxtOptions.DisallowedPaths.set -> void
 JoinRpg.Common.WebInfrastructure.RobotsTxtOptions.MainHost.get -> string?
 JoinRpg.Common.WebInfrastructure.RobotsTxtOptions.MainHost.set -> void
 JoinRpg.Common.WebInfrastructure.RobotsTxtOptions.RobotsTxtOptions() -> void
-JoinRpg.Common.WebInfrastructure.SiteBannerOptions
-JoinRpg.Common.WebInfrastructure.SiteBannerOptions.SiteBannerOptions() -> void
-JoinRpg.Common.WebInfrastructure.SiteBannerOptions.Text.get -> string?
-JoinRpg.Common.WebInfrastructure.SiteBannerOptions.Text.set -> void
 JoinRpg.Common.WebInfrastructure.WebInfrastructureMetrics
 JoinRpg.Common.WebInfrastructure.WebInfrastructureRegistration
 const JoinRpg.Common.WebInfrastructure.Job.BackgroundServiceActivity.ActivitySourceName = "BackgroundJobService" -> string!
 const JoinRpg.Common.WebInfrastructure.JoinHttpsRedirectionOptions.SectionName = "HttpsRedirection" -> string!
 const JoinRpg.Common.WebInfrastructure.RobotsTxtOptions.SectionName = "RobotsTxt" -> string!
-const JoinRpg.Common.WebInfrastructure.SiteBannerOptions.SectionName = "SiteBanner" -> string!
 const JoinRpg.Common.WebInfrastructure.WebInfrastructureMetrics.MeterName = "JoinRpg.WebInfrastructure" -> string!
 override JoinRpg.Common.WebInfrastructure.AppVersionInfo.Equals(object? obj) -> bool
 override JoinRpg.Common.WebInfrastructure.AppVersionInfo.GetHashCode() -> int

@@ -4,9 +4,16 @@
 
 ## Не выпущено
 
+## 2026.10.0 — 2026-12-27
+
 ### Добавлено
 - `TelegramMessageThreadId` — тема (топик) форума супергруппы Telegram, `message_thread_id` в Bot API. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
 - `TelegramSendTarget` — адресат отправки в Telegram: `TelegramChatId` и необязательная тема; `TelegramChatId` преобразуется в него неявно. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
+- `Email.IsWellFormed(string?)` — строгая проверка адреса перед сохранением: local-part — dot-atom по RFC 5322 из ASCII (без точки в начале, в конце и двух подряд), домен — ASCII-метки из букв, цифр и дефиса, меток не меньше двух. Такие адреса принимает почтовый сервис; конструктор `Email` по-прежнему лоялен к уже сохранённым адресам. ([#4936](https://github.com/joinrpg/joinrpg-net/issues/4936))
+- `ITypedEntityId<TSelf>` — интерфейс типов с `[TypedEntityId]`: строгий разбор `TryParseExact` и шаблон `ExactPattern`. Его реализует код, созданный генератором той же версии. ([#6841](https://github.com/joinrpg/joinrpg-net/pull/6841))
+
+### Изменено
+- `UserDisplayName`: если ник не задан, отображаемое имя — часть email до `@`; ФИО вместо ника больше не подставляется и доступно только в `FullName`. ([#6700](https://github.com/joinrpg/joinrpg-net/pull/6700))
 
 ## 2026.9.919 — 2026-12-17
 

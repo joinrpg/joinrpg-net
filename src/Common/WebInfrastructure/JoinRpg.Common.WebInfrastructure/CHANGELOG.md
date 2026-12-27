@@ -4,6 +4,12 @@
 
 ## Не выпущено
 
+## 2026.10.0 — 2026-12-27
+
+### Ломающие изменения
+- Удалён `SiteBannerOptions`, секция конфигурации `SiteBanner` больше не читается: баннеры joinrpg.ru теперь хранятся в БД. Переход: если баннер из конфигурации нужен, завести свой класс настроек и зарегистрировать его через `AddOptions<T>().BindConfiguration("SiteBanner")`. ([#6743](https://github.com/joinrpg/joinrpg-net/pull/6743))
+- `AddJoinRpgAuthentication()` запрашивает ещё и scope `email`: в `IJoinUserLoginHandler.HandleLoginAsync` приходят claims `email` и `email_verified`. Переход: до обновления пакета разрешить scope `email` своему клиенту на id.joinrpg.ru (`/admin/oauthclients`), иначе вход перестанет работать. ([kogda-igra-net#89](https://github.com/joinrpg/kogda-igra-net/issues/89))
+
 ## 2026.9.919 — 2026-12-17
 
 Видимых изменений нет.

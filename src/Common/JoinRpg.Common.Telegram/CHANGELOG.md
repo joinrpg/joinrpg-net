@@ -4,9 +4,18 @@
 
 ## Не выпущено
 
+## 2026.10.0 — 2026-12-27
+
 ### Добавлено
 - `ITelegramBotInfoProvider.GetChatAsync` по id или username: название, тип чата и включены ли темы форума (`is_forum`). ([#6506](https://github.com/joinrpg/joinrpg-net/issues/6506))
 - `ITelegramSender` передаёт тему из `TelegramOutgoingMessage.Target.MessageThreadId` в `sendMessage` как `message_thread_id` — сообщение уходит в указанную тему форума. ([#6493](https://github.com/joinrpg/joinrpg-net/issues/6493))
+- `AddJoinRpgTelegram`: proxy можно задать корневой секцией `OutboundProxy` (`Address`, `Username`, `Password`) — при непустом `Address` она целиком заменяет `Telegram:Proxy`. Без неё поведение прежнее. ([#6673](https://github.com/joinrpg/joinrpg-net/issues/6673))
+
+### Изменено
+- `ITelegramHtmlPreparer` заменяет блочные теги текстом: пункты списков получают маркер «• » или номер (с учётом `start`), абзацы, списки и другие блоки отделяются пустой строкой, `<br />\n` от Markdig не даёт двойного переноса, больше одной пустой строки подряд схлопывается (кроме `pre`). Вывод для HTML с блоками изменился: заплатки вида `Replace("</p>", "</p>\n")` больше не нужны. Переход: убрать собственную подготовку блоков перед `Prepare` — маркеры, вставленные внутрь `li`, задвоятся. ([#6529](https://github.com/joinrpg/joinrpg-net/issues/6529))
+
+### Исправлено
+- Логин и пароль, вписанные прямо в адрес proxy (`http://user:password@host`), больше не попадают в лог. ([#6673](https://github.com/joinrpg/joinrpg-net/issues/6673))
 
 ## 2026.9.919 — 2026-12-17
 
