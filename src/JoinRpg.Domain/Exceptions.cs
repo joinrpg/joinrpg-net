@@ -255,3 +255,14 @@ public class FieldNotAvailableException(ProjectFieldIdentification fieldId, stri
     public string? FieldName { get; } = fieldName;
 }
 
+/// <summary>
+/// Попытка заполнить поле заявки у персонажа, на которого не принята заявка: записать значение некуда. Бывает только у
+/// мастера — игрок сохраняет поля через свою заявку, поэтому название поля здесь не секрет.
+/// </summary>
+public class ClaimFieldWithoutApprovedClaimException(ProjectFieldIdentification fieldId, string fieldName)
+    // TODO[Localize]
+    : JoinValidationException($"Поле «{fieldName}» ({fieldId}) — поле заявки: заполнить его можно, только когда на персонажа принята заявка")
+{
+    public ProjectFieldIdentification FieldId { get; } = fieldId;
+}
+

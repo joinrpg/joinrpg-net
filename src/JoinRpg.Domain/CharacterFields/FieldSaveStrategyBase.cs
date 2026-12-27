@@ -161,12 +161,19 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
             if (Mode != FieldSaveMode.AllowUnavailable
                 && UpdatedFields.TryGetValue(fieldId, out var updated)
                 && !updated.Previous.HasEditableValue
-                && updated.New.HasEditableValue
-                && FieldWillBeSaved(field)
-                && !field.Field.IsAvailableForTarget(editTarget))
+                && updated.New.HasEditableValue)
             {
-                // Игроку название не сообщаем: само существование такого поля может быть секретом.
-                throw new FieldNotAvailableException(field.Field.Id, AccessArguments.MasterAccess ? field.Field.Name : null);
+                // Раньше проверки заявки: удалённое поле не станет доступно, даже если заявку принять.
+                if (!field.Field.IsAvailableForTarget(editTarget))
+                {
+                    // Игроку название не сообщаем: само существование такого поля может быть секретом.
+                    throw new FieldNotAvailableException(field.Field.Id, AccessArguments.MasterAccess ? field.Field.Name : null);
+                }
+
+                if (!FieldWillBeSaved(field))
+                {
+                    throw new ClaimFieldWithoutApprovedClaimException(field.Field.Id, field.Field.Name);
+                }
             }
         }
     }
@@ -174,7 +181,7 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
     protected virtual bool FieldIsMandatory(FieldWithValue field, IFieldAvailabilityTarget? target)
         => field.Field.MandatoryStatus == MandatoryStatus.Required && field.Field.IsAvailableForTarget(target);
 
-    /// <summary><c>false</c> — писать значение некуда, и сохранение его отбросит.</summary>
+    /// <summary><c>false</c> — писать значение некуда: это поле заявки, а принятой заявки у персонажа нет.</summary>
     protected virtual bool FieldWillBeSaved(FieldWithValue field) => true;
 
     [DoesNotReturn]

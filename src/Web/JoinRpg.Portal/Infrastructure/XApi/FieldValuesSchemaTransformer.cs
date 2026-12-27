@@ -15,7 +15,7 @@ public sealed class FieldValuesSchemaTransformer : IOpenApiSchemaTransformer
 
         - `String`, `Text`, `Uri`, `Login`, `PinCode` — строка;
         - `Number` — число;
-        - `Checkbox` — `true` или `false`;
+        - `Checkbox` — `true` или `false`, на другое значение ответ 400;
         - `Dropdown` — id варианта (`projectFieldVariantId`);
         - `MultiSelect`, `ScheduleRoomField`, `ScheduleTimeSlotField` — массив id вариантов или строка с id через запятую;
         - `UserLink` — id пользователя;
@@ -25,6 +25,9 @@ public sealed class FieldValuesSchemaTransformer : IOpenApiSchemaTransformer
         `null` или пустая строка очищают поле. Обязательное поле очистить нельзя (ответ 400), кроме чекбокса: его
         они выключают. Поля, которых в запросе нет, не меняются. Пустые пин-код, имя персонажа и ведущего мероприятия
         (если заявка утверждена) сайт при сохранении заполняет сам.
+
+        Поле заявки (`boundTo` = `Claim`) можно заполнить, только когда на персонажа принята заявка, иначе ответ 400.
+        При создании персонажа заявки ещё нет.
         """;
 
     public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
