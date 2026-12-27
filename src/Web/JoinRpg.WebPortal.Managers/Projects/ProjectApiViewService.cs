@@ -9,6 +9,7 @@ namespace JoinRpg.WebPortal.Managers.Projects;
 internal class ProjectApiViewService(
     IProjectMetadataRepository projectMetadataRepository,
     IProjectRepository projectRepository,
+    IProjectMasterProfileRepository masterProfileRepository,
     ICurrentUserAccessor currentUserAccessor
         ) : IProjectApiViewService
 {
@@ -45,6 +46,28 @@ internal class ProjectApiViewService(
                     IsSpecial = group.IsSpecial,
                 }),
         };
+    }
+
+    public async Task<IReadOnlyCollection<ProjectMaster>> GetMasters(ProjectIdentification projectId)
+    {
+        var project = await projectMetadataRepository.GetProjectMetadata(projectId);
+        _ = project.RequestMasterAccess(currentUserAccessor);
+
+        var profiles = await masterProfileRepository.GetMasterProfiles(projectId);
+
+        // Join сохраняет порядок Masters — тот же, что на странице мастеров.
+        return [.. project.Masters.Join(
+            profiles,
+            master => master.UserId,
+            profile => profile.UserId,
+            (master, profile) => new ProjectMaster
+            {
+                UserId = master.UserId.Value,
+                DisplayName = master.Name.DisplayName,
+                Role = profile.Role.Value,
+                Description = profile.Description?.Value,
+                Permissions = ProjectMasterApiMapper.MapPermissions(master.Permissions),
+            })];
     }
 
     private static IEnumerable<JoinRpg.XGameApi.Contract.ProjectFieldInfo> MapFields(ProjectInfo project) =>

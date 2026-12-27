@@ -169,6 +169,8 @@ public class CreateCharacterMcpToolTests
 
         public Task<ProjectOverview> GetOverview(ProjectIdentification projectId) => throw new NotSupportedException();
 
+        public Task<IReadOnlyCollection<ProjectMaster>> GetMasters(ProjectIdentification projectId) => throw new NotSupportedException();
+
         public Task<IEnumerable<ProjectHeader>> GetActiveProjects(UserIdentification userId) => throw new NotSupportedException();
 
         public Task<IEnumerable<ProjectHeader>> ListMasterProjects(UserIdentification userId) => throw new NotSupportedException();

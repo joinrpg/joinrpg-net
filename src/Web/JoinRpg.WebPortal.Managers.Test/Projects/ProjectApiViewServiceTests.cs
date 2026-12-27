@@ -20,7 +20,43 @@ public class ProjectApiViewServiceTests
         new(
             new FakeProjectMetadataRepository(Mock.ProjectInfo),
             new FakeProjectRepository(Mock),
+            new FakeProjectMasterProfileRepository(Mock),
             new FakeCurrentUserAccessor(userId));
+
+    [Fact]
+    public async Task GetMasters_NonMaster_ThrowsNoAccessToProjectException()
+    {
+        var service = CreateService(userId: 12345);
+
+        await Should.ThrowAsync<NoAccessToProjectException>(() => service.GetMasters(Mock.ProjectInfo.ProjectId));
+    }
+
+    [Fact]
+    public async Task GetMasters_ReturnsActiveMastersIncludingHiddenFromPlayers()
+    {
+        var hidden = Mock.CreateMaster("Скрытый");
+        var hiddenAcl = FindAcl(hidden);
+        hiddenAcl.IsPublic = false;
+        hiddenAcl.Role = "Бухгалтер";
+        hiddenAcl.Description = new MarkdownDbValue("**Взносы**");
+        hiddenAcl.SetPermissions([Permission.CanManageMoney]);
+        var former = Mock.CreateMaster("Бывший");
+        FindAcl(former).Status = ProjectAclStatus.Removed;
+        Mock.ReInitProjectInfo();
+        var service = CreateService(Mock.Master.UserId);
+
+        var masters = await service.GetMasters(Mock.ProjectInfo.ProjectId);
+
+        masters.Select(m => m.UserId).ShouldBe([Mock.Master.UserId, hidden.UserId], ignoreOrder: true);
+        var master = masters.Single(m => m.UserId == hidden.UserId);
+        master.DisplayName.ShouldBe("Скрытый");
+        master.Role.ShouldBe("Бухгалтер");
+        master.Description.ShouldBe("**Взносы**");
+        master.Permissions.ShouldBe([MasterPermissionApi.CanManageMoney]);
+        masters.Single(m => m.UserId == Mock.Master.UserId).Description.ShouldBeNull();
+    }
+
+    private ProjectAcl FindAcl(User user) => Mock.Project.ProjectAcls.Single(acl => acl.UserId == user.UserId);
 
     [Fact]
     public async Task GetOverview_NonMaster_ThrowsNoAccessToProjectException()
