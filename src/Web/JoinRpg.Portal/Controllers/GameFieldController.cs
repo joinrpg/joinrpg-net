@@ -2,6 +2,7 @@ using JoinRpg.Data.Interfaces;
 using JoinRpg.Portal.Controllers.Common;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.Models;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.WebPortal.Managers;
 using JoinRpg.WebPortal.Models.FieldSetup;
@@ -29,6 +30,17 @@ public class GameFieldController(
     /// <summary>Назад к списку значений — на страницу правки поля.</summary>
     private RedirectResult ReturnToField(ProjectFieldIdentification projectFieldId)
         => Redirect(fieldUriLocator.GetEditUri(projectFieldId).ToString());
+
+    /// <summary>Форму нового значения открыли по прямой ссылке для поля, у которого вариантов не бывает.</summary>
+    private ViewResult NoValueListError(ProjectFieldInfo field)
+        => View("Error", new ErrorViewModel
+        {
+            Title = "Новое значение поля",
+            Message = $"К полю «{field.Name}» нельзя добавить вариант значения",
+            Description = "Варианты бывают только у полей, где значение выбирают из списка.",
+            ReturnLink = fieldUriLocator.GetEditUri(field.Id).ToString(),
+            ReturnText = "Вернуться к полю",
+        });
 
     [HttpGet("/{ProjectId}/fields/")]
     [MasterAuthorize]
@@ -59,6 +71,10 @@ public class GameFieldController(
         var id = new ProjectFieldIdentification(new(projectId), projectFieldId);
         var metadata = await projectMetadataRepository.GetProjectMetadata(id.ProjectId);
         var field = metadata.GetFieldById(id);
+        if (!field.HasValueList)
+        {
+            return NoValueListError(field);
+        }
         return View(new GameFieldDropdownValueCreateViewModel(field));
     }
 
@@ -71,6 +87,10 @@ public class GameFieldController(
             var id = new ProjectFieldIdentification(new(viewModel.ProjectId), viewModel.ProjectFieldId);
             var metadata = await projectMetadataRepository.GetProjectMetadata(id.ProjectId);
             var field = metadata.GetFieldById(id);
+            if (!field.HasValueList)
+            {
+                return NoValueListError(field);
+            }
             viewModel.FillNotEditable(field);
 
             if (!TryGetTimeSlotOptions(viewModel, field, out var timeSlotOptions))

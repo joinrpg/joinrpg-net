@@ -657,6 +657,11 @@ internal class FieldSetupServiceImpl(
 
     private static ProjectFieldDropdownValue CreateFieldValueVariantImpl(ProjectMutationContext ctx, CreateFieldValueVariantRequest request, ProjectField field)
     {
+        if (!field.HasValueList())
+        {
+            throw new FieldHasNoValueListException(field);
+        }
+
         var fieldVariant = new ProjectFieldDropdownValue()
         {
             WasEverUsed = false,

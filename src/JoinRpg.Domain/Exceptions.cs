@@ -77,6 +77,12 @@ public class JoinRpgFieldSettingsViolationException : JoinRpgProjectException
     }
 }
 
+/// <summary>
+/// Попытка добавить вариант значения полю, у которого списка вариантов не бывает (например, текстовому).
+/// </summary>
+public class FieldHasNoValueListException(ProjectField field)
+    : JoinRpgProjectEntityException(field, $"У поля «{field.FieldName}» не может быть вариантов значений"); // TODO[Localize]
+
 public class JoinFieldScheduleShouldBeUniqueException : JoinRpgProjectEntityException
 {
     public JoinFieldScheduleShouldBeUniqueException(Project project)
