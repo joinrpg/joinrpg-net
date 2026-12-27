@@ -50,12 +50,12 @@ public class JoinValidationSummaryTest : BunitContext
     }
 
     [Fact]
-    public void ValidationFailure_ShowsErrorsAsListInsideAlert()
+    public async Task ValidationFailure_ShowsErrorsAsListInsideAlert()
     {
         _ = editContext.EnableDataAnnotationsValidation(Services);
         var cut = RenderSummary();
 
-        cut.InvokeAsync(() => editContext.Validate());
+        _ = await cut.InvokeAsync(() => editContext.ValidateAsync());
 
         var alert = cut.Find("[role=alert]");
         alert.ClassList.ShouldContain("join-validation-summary");
