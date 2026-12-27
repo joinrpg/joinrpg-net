@@ -6,15 +6,15 @@ namespace JoinRpg.WebPortal.Models.FieldSetup;
 public abstract class GameFieldDropdownValueViewModelBase
 {
     [Display(Name = "Значение"), Required]
-    public string Label { get; set; }
+    public string? Label { get; set; }
 
     // ReSharper disable once Mvc.TemplateNotResolved
     [Display(Name = "Описание"), UIHint("MarkdownString")]
-    public string Description { get; set; }
+    public string? Description { get; set; }
 
     // ReSharper disable once Mvc.TemplateNotResolved
     [Display(Name = "Описание для мастеров"), UIHint("MarkdownString")]
-    public string MasterDescription { get; set; }
+    public string? MasterDescription { get; set; }
 
     [Display(Name = "Цена", Description = "Если это поле заполнено, то цена будет добавлена ко взносу")]
     public int Price { get; set; } = 0;
@@ -24,11 +24,11 @@ public abstract class GameFieldDropdownValueViewModelBase
 
     [Display(Name = "Программный ID",
         Description = "Используется для передачи во внешние ИТ-системы игры, если они есть. Значение определяется программистами внешней системы. Игнорируйте это поле, если у вас на игре нет никакой ИТ-системы")]
-    public string ProgrammaticValue { get; set; }
+    public string? ProgrammaticValue { get; set; }
 
     public int ProjectId { get; set; }
     public int ProjectFieldId { get; set; }
-    public string FieldName { get; private set; }
+    public string? FieldName { get; private set; }
     public bool CanPlayerEditField { get; private set; }
 
 
