@@ -492,7 +492,8 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
         // Генерируемые интерфейсы
         var interfaces = new List<string>
         {
-            $"ISpanParsable<{info.TypeName}>"
+            $"ISpanParsable<{info.TypeName}>",
+            $"ITypedEntityId<{info.TypeName}>",
         };
         if (!info.SkipComparable)
         {
@@ -601,6 +602,9 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
 
         // Реализация ISpanParsable<T>
         GenerateISpanParsable(sb, info, leafParamNames);
+
+        // Реализация ITypedEntityId<T>
+        GenerateExactParsing(sb, info, leafCount);
 
         sb.AppendLine("}");
         return sb.ToString();
@@ -748,6 +752,40 @@ public class TypedEntityIdGenerator : IIncrementalGenerator
         sb.AppendLine("        result = null;");
         sb.AppendLine("        return false;");
         sb.AppendLine("    }");
+    }
+
+    private static void GenerateExactParsing(StringBuilder sb, TypeGenerationInfo info, int leafCount)
+    {
+        sb.AppendLine();
+        sb.AppendLine("    /// <inheritdoc/>");
+        sb.AppendLine($"    public static string ExactPattern => @\"{BuildExactPattern(info, leafCount)}\";");
+        sb.AppendLine();
+        sb.AppendLine("    /// <inheritdoc/>");
+        sb.AppendLine($"    public static bool TryParseExact(ReadOnlySpan<char> value, [MaybeNullWhen(false)] out {info.TypeName} result)");
+        sb.AppendLine("    {");
+        sb.AppendLine("        if (TryParse(value, null, out result) && value.SequenceEqual(result.ToString()))");
+        sb.AppendLine("        {");
+        sb.AppendLine("            return true;");
+        sb.AppendLine("        }");
+        sb.AppendLine("        result = null;");
+        sb.AppendLine("        return false;");
+        sb.AppendLine("    }");
+    }
+
+    /// <summary>
+    /// Знаки чисел — как в TryParse: у id из одного числа отсекается всё, что не больше нуля (кроме
+    /// AllowNonPositive), у составного минус возможен только у последнего числа — остальные он ломает,
+    /// потому что совпадает с разделителем.
+    /// </summary>
+    private static string BuildExactPattern(TypeGenerationInfo info, int leafCount)
+    {
+        const string signed = "-?[0-9]+";
+
+        var numbers = leafCount == 1
+            ? (info.AllowNonPositive ? signed : "[1-9][0-9]*")
+            : string.Join("-", Enumerable.Repeat("[0-9]+", leafCount - 1)) + "-" + signed;
+
+        return $@"^{info.ShortName}\({numbers}\)$";
     }
 
     private enum ParamKind { Int, Long, NestedEntityId, Unknown }

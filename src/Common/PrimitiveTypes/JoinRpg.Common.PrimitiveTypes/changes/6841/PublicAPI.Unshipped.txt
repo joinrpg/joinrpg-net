@@ -1,0 +1,4 @@
+#nullable enable
+JoinRpg.Common.PrimitiveTypes.ITypedEntityId<TSelf>
+JoinRpg.Common.PrimitiveTypes.ITypedEntityId<TSelf>.ExactPattern.get -> string!
+JoinRpg.Common.PrimitiveTypes.ITypedEntityId<TSelf>.TryParseExact(System.ReadOnlySpan<char> value, out TSelf! result) -> bool
