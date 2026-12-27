@@ -57,7 +57,7 @@ public class ClaimsGridTest : BunitContext
 
     /// <summary>Последний адрес, записанный <c>history.replaceState</c>.</summary>
     private string LastReplacedUrl
-        => JSInterop.Invocations["history.replaceState"].Last().Arguments[2].ToString()!;
+        => JSInterop.Invocations["history.replaceState"].Last().Arguments[2].ShouldBeOfType<string>();
 
     private IRenderedComponent<ClaimsGrid> RenderGrid(
         UgScopeView scope = UgScopeView.Captain,
@@ -267,7 +267,7 @@ public class ClaimsGridTest : BunitContext
             link.GetAttribute("href").ShouldBe("https://example.org/claim/1");
             // Между именем игрока и скобкой — ровно один пробел: статическую разметку из одних
             // пробелов Blazor вырезает (#5324), поэтому проверяем фактический текстовый узел.
-            link.PreviousSibling.ShouldBeAssignableTo<IText>().TextContent.ShouldBe(" (");
+            link.PreviousSibling.ShouldBeAssignableTo<IText>().ShouldNotBeNull().TextContent.ShouldBe(" (");
         });
 
         // В капитанском скоупе ссылки нет — она только для мастеров.
@@ -395,8 +395,8 @@ public class ClaimsGridTest : BunitContext
             // «3 06 ноября мной», а не «306 ноябрямной». Дата — JoinEventTime в обёртке подсказки:
             // проверяем текстовые узлы по обе стороны обёртки.
             var dateWrapper = cell.QuerySelector("time.join-event-time")!.Closest(".join-tooltip")!;
-            dateWrapper.PreviousSibling.ShouldBeAssignableTo<IText>().Data.ShouldBe(" ");
-            dateWrapper.NextSibling.ShouldBeAssignableTo<IText>().Data.ShouldBe(" ");
+            dateWrapper.PreviousSibling.ShouldBeAssignableTo<IText>().ShouldNotBeNull().Data.ShouldBe(" ");
+            dateWrapper.NextSibling.ShouldBeAssignableTo<IText>().ShouldNotBeNull().Data.ShouldBe(" ");
             dateWrapper.NextElementSibling!.TagName.ShouldBe("A");
         });
     }

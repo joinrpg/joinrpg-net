@@ -287,7 +287,7 @@ internal abstract record ClaimMutationContext(
     public void AddGroupMergedNotification(AccommodationGroupMergedNotification notification)
         => GroupMergedNotifications.Add(notification);
 
-    /// <inheritdoc cref="ClaimExtensions.MarkCharacterChangedIfApproved" path="/summary"/>
+    /// <inheritdoc cref="Domain.ClaimExtensions.MarkCharacterChangedIfApproved" path="/summary"/>
     /// <remarks>Время и пользователь — операции (ADR014, §7).</remarks>
     public void MarkCharacterChangedIfApproved()
         => Claim.MarkCharacterChangedIfApproved(Character, Now, CurrentUser.UserId);
