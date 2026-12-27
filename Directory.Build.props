@@ -58,10 +58,10 @@
         <WarningsAsErrors>$(WarningsAsErrors);CS4014;CS0108;CS8509</WarningsAsErrors>
 
         <!--
-        Битый XML и ссылки в документации (CS1570, CS1571, CS1574, CS1734, CS0419) — error:
+        Битый XML и ссылки в документации (CS1570, CS1571, CS1572, CS1574, CS1734, CS0419) — error:
         после переименования комментарий молча начинает врать.
         -->
-        <WarningsAsErrors>$(WarningsAsErrors);CS1570;CS1571;CS1574;CS1734;CS0419</WarningsAsErrors>
+        <WarningsAsErrors>$(WarningsAsErrors);CS1570;CS1571;CS1572;CS1574;CS1734;CS0419</WarningsAsErrors>
 
         <!--
         RZ10012 (тег похож на компонент, но не резолвится) — error: неразрешённый компонент
