@@ -25,7 +25,7 @@ public sealed class ProjectMcpTools(
     [McpServerTool(Name = "get_project_overview", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Дерево групп персонажей (включая спецгруппы вариантов полей) и все поля/варианты проекта " +
         "одним вызовом. Вызывай первым для проекта, прежде чем list_characters/search_characters/get_characters — " +
-        "значения полей и id групп бери отсюда, не выдумывай.")]
+        "id полей, вариантов значений и групп бери отсюда, не выдумывай.")]
     public async Task<ProjectOverview> GetProjectOverview(
         [Description("Id проекта")] int projectId)
     {

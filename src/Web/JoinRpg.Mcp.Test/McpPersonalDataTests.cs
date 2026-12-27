@@ -21,13 +21,15 @@ public class McpPersonalDataTests
         [typeof(CharacterInfo), typeof(CharacterPlayerInfo), typeof(PlayerInfo), typeof(PlayerContacts), typeof(ClaimDetails)];
 
     /// <summary>
-    /// Полный состав ответа get_characters. Если тест упал из-за нового поля — убедись, что это
-    /// не персональные данные игрока, и только потом дописывай его сюда.
+    /// Полный состав персонажа в ответах get_characters и create_character. Если тест упал из-за нового поля —
+    /// убедись, что это не персональные данные игрока, и только потом дописывай его сюда.
     /// </summary>
-    [Fact]
-    public void GetCharacters_ReturnsOnlyAllowedFields()
+    [Theory]
+    [InlineData(nameof(CharacterMcpTools.GetCharacters))]
+    [InlineData(nameof(CharacterMcpTools.CreateCharacter))]
+    public void Character_ReturnsOnlyAllowedFields(string methodName)
     {
-        var method = typeof(CharacterMcpTools).GetMethod(nameof(CharacterMcpTools.GetCharacters)).ShouldNotBeNull();
+        var method = typeof(CharacterMcpTools).GetMethod(methodName).ShouldNotBeNull();
 
         Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
             [
@@ -56,9 +58,17 @@ public class McpPersonalDataTests
                 "claims.claimId",
                 "claims.status",
                 "claims.commentDiscussionId",
+                "characterType",
+                "characterVisibility",
+                "isHot",
+                "isAcceptingClaims",
+                "slotLimit",
+                "slotName",
+                "detailsUrl",
+                "editUrl",
             ],
             ignoreOrder: true,
-            "Состав ответа get_characters изменился: проверь, что это не персональные данные игрока, см. #6664");
+            $"Состав ответа {methodName} изменился: проверь, что это не персональные данные игрока, см. #6664");
     }
 
     /// <summary>Полный состав ответов инструментов по заявкам — правила те же, что у get_characters.</summary>
@@ -334,10 +344,7 @@ public class McpPersonalDataTests
     [Fact]
     public async Task GetCharacters_DropsContactsAndFullName()
     {
-        var tools = new CharacterMcpTools(
-            new FakeCharacterApiViewService(CreateCharacter()), new FakeSearchApiViewService(), CreateAuthContext("1"));
-
-        var result = await tools.GetCharacters(1, [10]);
+        var result = await CreateTools(CreateCharacter()).GetCharacters(1, [10]);
 
         var character = result.ShouldHaveSingleItem();
         character.CharacterId.ShouldBe(10);
@@ -369,13 +376,18 @@ public class McpPersonalDataTests
     {
         var source = CreateCharacter();
         source.PlayerInfo = null;
-        var tools = new CharacterMcpTools(
-            new FakeCharacterApiViewService(source), new FakeSearchApiViewService(), CreateAuthContext("1"));
 
-        var result = await tools.GetCharacters(1, [10]);
+        var result = await CreateTools(source).GetCharacters(1, [10]);
 
         result.ShouldHaveSingleItem().PlayerInfo.ShouldBeNull();
     }
+
+    private static CharacterMcpTools CreateTools(CharacterInfo character) => new(
+        new FakeCharacterApiViewService(character),
+        new FakeSearchApiViewService(),
+        new CreateCharacterMcpToolTests.FakeProjects(),
+        new CreateCharacterMcpToolTests.FakeCharacterUriLocator(),
+        CreateAuthContext("1"));
 
     private static IEnumerable<MethodInfo> ToolMethods() =>
         typeof(CharacterMcpTools).Assembly.GetTypes()
@@ -410,7 +422,7 @@ public class McpPersonalDataTests
             : [];
     }
 
-    private static CharacterInfo CreateCharacter() => new()
+    internal static CharacterInfo CreateCharacter() => new()
     {
         CharacterId = 10,
         CharacterName = "Character",

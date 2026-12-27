@@ -43,6 +43,8 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("add_comment", "text", "string")]
     // Без обязательности забытая видимость молча стала бы false или true.
     [InlineData("add_comment", "isVisibleToPlayer", "boolean")]
+    [InlineData("create_character", "projectId", "integer")]
+    [InlineData("create_character", "fields", "array")]
     [InlineData("search_plots", "projectId", "integer")]
     [InlineData("get_plots_for_target", "projectId", "integer")]
     [InlineData("search_plot_elements", "projectId", "integer")]
@@ -85,6 +87,10 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("get_comments", "limit")]
     [InlineData("get_comments", "beforeCommentId")]
     [InlineData("add_comment", "parentCommentId")]
+    [InlineData("create_character", "isHot")]
+    [InlineData("create_character", "isAcceptingClaims")]
+    [InlineData("create_character", "slotName")]
+    [InlineData("create_character", "slotLimit")]
     [InlineData("search_plots", "query")]
     [InlineData("search_plots", "status")]
     [InlineData("search_plots", "afterPlotFolderId")]
@@ -102,6 +108,29 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
         schema.GetProperty("properties").TryGetProperty(parameter, out _)
             .ShouldBeTrue($"параметра '{parameter}' нет в схеме — клиент не сможет его передать");
         schema.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldNotContain(parameter);
+    }
+
+    /// <summary>Тип и видимость модель обязана выбрать сама, по именам: забытая видимость молча стала бы Public.</summary>
+    [Theory]
+    [InlineData("characterType", "Player", "NonPlayer", "Slot")]
+    [InlineData("characterVisibility", "Public", "PlayerHidden", "Private")]
+    public void CreateCharacter_EnumsAreRequiredStrings(string parameter, params string[] names)
+    {
+        var schema = SchemaOf("create_character");
+
+        schema.GetProperty("properties").GetProperty(parameter).GetProperty("enum")
+            .EnumerateArray().Select(x => x.GetString()).ShouldBe(names);
+        schema.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldContain(parameter);
+    }
+
+    [Fact]
+    public void CreateCharacter_FieldsAreIdAndValue()
+    {
+        var items = SchemaOf("create_character").GetProperty("properties").GetProperty("fields").GetProperty("items");
+
+        items.GetProperty("properties").GetProperty("fieldId").GetProperty("type").GetString().ShouldBe("integer");
+        items.GetProperty("properties").GetProperty("value").GetProperty("type").GetString().ShouldBe("string");
+        items.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ShouldBe(["fieldId", "value"], ignoreOrder: true);
     }
 
     /// <summary>Модель должна видеть имена групп статусов, а не числа.</summary>

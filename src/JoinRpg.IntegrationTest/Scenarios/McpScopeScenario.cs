@@ -97,6 +97,51 @@ public class McpScopeScenario : IAsyncLifetime
         GetText(result).ShouldContain($"нет комментария {int.MaxValue}");
     }
 
+    /// <summary>Право на комментарии создавать персонажей не даёт, а со своим правом персонаж создаётся и читается.</summary>
+    [Fact]
+    public async Task CreateCharacter_NeedsItsOwnScope()
+    {
+        var refused = await PostToolCall(factory.Tokens.Issue(masterId, WriteScope, projectId), "create_character");
+        refused.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        refused.Headers.GetValues("WWW-Authenticate").ShouldHaveSingleItem()
+            .ShouldContain("scope=\"joinrpg.read joinrpg.characters.write\"");
+
+        await using var client = await Connect(
+            factory.Tokens.Issue(masterId, "joinrpg.read joinrpg.characters.write", projectId));
+
+        var arguments = new Dictionary<string, object?>
+        {
+            ["projectId"] = projectId.Value,
+            ["characterType"] = "Slot",
+            ["characterVisibility"] = "Private",
+            ["fields"] = Array.Empty<object>(),
+            ["slotLimit"] = 3,
+        };
+        var withoutName = await client.CallToolAsync("create_character", arguments);
+        withoutName.IsError.ShouldBe(true);
+        GetText(withoutName).ShouldContain("не заполнены обязательные поля: поле «Имя персонажа»");
+
+        var overview = await client.CallToolAsync(
+            "get_project_overview", new Dictionary<string, object?> { ["projectId"] = projectId.Value });
+        using var overviewJson = JsonDocument.Parse(GetText(overview));
+        var nameFieldId = overviewJson.RootElement.GetProperty("fields").EnumerateArray()
+            .Single(field => field.GetProperty("isNameField").GetBoolean())
+            .GetProperty("projectFieldId").GetInt32();
+        arguments["fields"] = new[] { new { fieldId = nameFieldId, value = "Маг" } };
+
+        var result = await client.CallToolAsync("create_character", arguments);
+
+        result.IsError.ShouldNotBe(true, GetText(result));
+        using var json = JsonDocument.Parse(GetText(result));
+        var character = json.RootElement;
+        character.GetProperty("characterType").GetString().ShouldBe("Slot");
+        character.GetProperty("characterVisibility").GetString().ShouldBe("Private");
+        character.GetProperty("characterName").GetString().ShouldBe("Маг");
+        character.GetProperty("slotLimit").GetInt32().ShouldBe(3);
+        character.GetProperty("detailsUrl").GetString().ShouldNotBeNull()
+            .ShouldEndWith($"/{projectId.Value}/character/{character.GetProperty("characterId").GetInt32()}/details");
+    }
+
     /// <summary>Проверка scope не должна мешать SDK самому ответить на негодное тело.</summary>
     [Theory]
     [InlineData("не JSON", HttpStatusCode.BadRequest)]

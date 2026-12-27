@@ -19,10 +19,7 @@ internal static class McpScopes
     /// </summary>
     public const string Read = "joinrpg.read";
 
-    /// <summary>
-    /// Запись персонажей. В IdPortal scope есть (ADR012), но /mcp его пока не использует:
-    /// инструментов, которые пишут персонажей, нет.
-    /// </summary>
+    /// <summary>Запись персонажей — <c>create_character</c>.</summary>
     public const string CharactersWrite = "joinrpg.characters.write";
 
     /// <summary>Отправка комментариев от имени мастера — <c>add_comment</c>.</summary>
@@ -34,16 +31,13 @@ internal static class McpScopes
     /// <c>WWW-Authenticate</c> у того инструмента, которому не хватило прав (<see cref="McpScopeChallenge"/>).
     /// </summary>
     /// <remarks>
-    /// Рекламировать <see cref="CharactersWrite"/> раньше времени вредно с двух сторон. Клиент
-    /// начинает просить у IdPortal права, которых у него может не быть, и тогда падает весь
-    /// вход целиком (<c>invalid_request</c>, ID2051) — именно так и вышло при подключении
-    /// Claude Code к dev. А пользователь видит на экране согласия «создание и правка
-    /// персонажей» у сервера, который персонажей не пишет.
-    ///
-    /// По той же причине новый scope сначала должен начать выдавать IdPortal, и только потом его
-    /// можно добавлять сюда (порядок выкатки — ADR012 §4).
+    /// Рекламировать scope раньше времени вредно: клиент начинает просить у IdPortal права, которых у
+    /// него может не быть, и тогда падает весь вход целиком (<c>invalid_request</c>, ID2051) — именно так
+    /// и вышло при подключении Claude Code к dev. Поэтому новый scope сначала должен начать выдавать
+    /// IdPortal (а клиентам, заведённым вручную, его надо добавить в админке), и только потом его можно
+    /// добавлять сюда (порядок выкатки — ADR012 §4).
     /// </remarks>
-    public static readonly string[] Advertised = [Read, CommentsWrite];
+    public static readonly string[] Advertised = [Read, CharactersWrite, CommentsWrite];
 
     /// <summary>
     /// Что клиенту запросить, чтобы получить <paramref name="scope"/>. Клиент запросит ровно это, а без

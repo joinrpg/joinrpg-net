@@ -1,9 +1,11 @@
+using JoinRpg.DomainTypes;
+using JoinRpg.Web.ProjectCommon;
 using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.Mcp;
 
 /// <summary>
-/// Персонаж в ответе <c>get_characters</c>.
+/// Персонаж в ответе <c>get_characters</c> и <c>create_character</c>.
 /// </summary>
 /// <remarks>
 /// Отдельный тип, а не <see cref="CharacterInfo"/> из x-game-api: внешним игровым системам нужны контакты
@@ -42,19 +44,48 @@ public sealed class McpCharacterInfo
     /// <summary>Все заявки на персонажа, в том числе отклонённые и отозванные.</summary>
     public required CharacterClaimHeader[] Claims { get; init; }
 
-    internal static McpCharacterInfo From(CharacterInfo character) => new()
-    {
-        CharacterId = character.CharacterId,
-        UpdatedAt = character.UpdatedAt,
-        IsActive = character.IsActive,
-        InGame = character.InGame,
-        BusyStatus = character.BusyStatus,
-        Groups = character.Groups,
-        AllGroups = character.AllGroups,
-        Fields = character.Fields,
-        CharacterName = character.CharacterName,
-        CharacterDescription = character.CharacterDescription,
-        PlayerInfo = character.PlayerInfo is { } player
+    public required CharacterTypeApi CharacterType { get; init; }
+
+    public required CharacterVisibilityApi CharacterVisibility { get; init; }
+
+    public required bool IsHot { get; init; }
+
+    /// <summary>Настройка персонажа: сама по себе она не значит, что заявку сейчас можно подать.</summary>
+    public required bool IsAcceptingClaims { get; init; }
+
+    /// <summary>Сколько персонажей ещё можно создать из шаблона; <c>null</c> — без ограничений или это не шаблон.</summary>
+    public required int? SlotLimit { get; init; }
+
+    public required string? SlotName { get; init; }
+
+    /// <summary>Страница персонажа на сайте.</summary>
+    public required string DetailsUrl { get; init; }
+
+    /// <summary>Страница правки персонажа на сайте, для мастера.</summary>
+    public required string EditUrl { get; init; }
+
+    internal static McpCharacterInfo From(
+        CharacterInfo character, CharacterIdentification characterId, ICharacterUriLocator uriLocator) => new()
+        {
+            CharacterType = character.CharacterType,
+            CharacterVisibility = character.CharacterVisibility,
+            IsHot = character.IsHot,
+            IsAcceptingClaims = character.IsAcceptingClaims,
+            SlotLimit = character.SlotLimit,
+            SlotName = character.SlotName,
+            DetailsUrl = uriLocator.GetDetailsUri(characterId).AbsoluteUri,
+            EditUrl = uriLocator.GetEditUri(characterId).AbsoluteUri,
+            CharacterId = character.CharacterId,
+            UpdatedAt = character.UpdatedAt,
+            IsActive = character.IsActive,
+            InGame = character.InGame,
+            BusyStatus = character.BusyStatus,
+            Groups = character.Groups,
+            AllGroups = character.AllGroups,
+            Fields = character.Fields,
+            CharacterName = character.CharacterName,
+            CharacterDescription = character.CharacterDescription,
+            PlayerInfo = character.PlayerInfo is { } player
             ? new McpPlayerInfo
             {
                 PlayerUserId = player.PlayerUserId,
@@ -62,8 +93,8 @@ public sealed class McpCharacterInfo
                 PaidInFull = player.PaidInFull,
             }
             : null,
-        Claims = character.Claims,
-    };
+            Claims = character.Claims,
+        };
 }
 
 /// <summary>
