@@ -43,14 +43,7 @@
 
                 <dd>
                     @Html.DisplayFor(model => model.Player)
-                    <button type="button"
-                    class="btn btn-xs btn-default"
-                    data-toggle="popover"
-                    title="Контакты"
-                    data-html="true"
-                    data-content='@(await Html.RenderComponentAsync<UserProfilePanel>(RenderMode.Static, new { Model = Model.PlayerDetails }))'>
-                        контакты
-                    </button>
+                    <component type="typeof(UserContactsPopover)" render-mode="Static" param-Model="@Model.PlayerDetails" />
                 </dd>
                 <dt>
                     @Html.DisplayNameFor(model => model.Status)
@@ -471,15 +464,3 @@
            param-PlotTexts="@Model.Plot.Elements"
            param-ShowEditControls="@Model.Plot.ShowEditControls"
            render-mode="WebAssemblyPrerendered" />
-
-
-
-  @section scripts
-{
-    <script type="text/javascript">
-      $(function () {
-        $('[data-toggle="popover"]').popover();
-      })
-    </script>
-
-  }

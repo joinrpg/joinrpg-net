@@ -1,0 +1,2 @@
+### Добавлено
+- `JoinPopover` — панель с произвольным содержимым, всплывающая рядом с кнопкой. Кнопка ссылается на панель по id: `<JoinButton Label="…" AutoProgress="false" popovertarget="contacts" />` и `<JoinPopover Id="contacts" Label="…">`. Работает и на статической странице, без JS; в браузерах без CSS anchor positioning панель открывается по центру окна. ([#5627](https://github.com/joinrpg/joinrpg-net/issues/5627))

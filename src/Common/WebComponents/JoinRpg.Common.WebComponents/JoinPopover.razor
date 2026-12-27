@@ -1,0 +1,48 @@
+@*
+    Панель с произвольным содержимым, которая всплывает рядом с открывшей её кнопкой: карточка контактов,
+    короткая справка со ссылками. Панель — нативный popover: показ, закрытие кликом мимо и по Esc делает браузер,
+    а рисует он её поверх страницы (top layer), поэтому её не обрезают предки с overflow: hidden.
+
+    Кнопка живёт отдельно и ссылается на панель по id — так же, как у JoinDialog. Открыть панель может любая
+    кнопка с атрибутом popovertarget:
+
+        <JoinButton Label="Контакты" AutoProgress="false" popovertarget="contacts" />
+        <JoinPopover Id="contacts" Label="Контакты">…</JoinPopover>
+
+    OnClick такой кнопке не нужен: с ним на статической странице она неактивна.
+    Закрыть панель изнутри — кнопкой с тем же popovertarget и popovertargetaction="hide".
+
+    Соседи: JoinTooltip — подсказка по наведению, внутри которой ничего не нажать; JoinDropdownButton — меню
+    действий; JoinDialog — модальное окно, которое блокирует страницу.
+
+    Режим: статический.
+*@
+@attribute [RenderCategory(RenderCategory.Static)]
+<div role="dialog" aria-label="@Label" @attributes="AdditionalAttributes" id="@Id" class="@RootClass" popover="auto">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>
+    /// Id панели, уникальный на странице: на него ссылается атрибут <c>popovertarget</c> кнопки. Должен быть
+    /// стабильным (константа или вычислен из данных), а не сгенерированным при рендере.
+    /// </summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = null!;
+
+    /// <summary>Имя панели для экранного диктора. На экране не выводится.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = null!;
+
+    /// <summary>Содержимое панели.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    /// <summary>
+    /// Прочие HTML-атрибуты панели. Переданный <c>class</c> дописывается к собственному классу компонента.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string RootClass
+        => AdditionalAttributes?.TryGetValue("class", out var extra) == true && extra?.ToString() is { Length: > 0 } extraClass
+            ? "join-popover " + extraClass
+            : "join-popover";
+}

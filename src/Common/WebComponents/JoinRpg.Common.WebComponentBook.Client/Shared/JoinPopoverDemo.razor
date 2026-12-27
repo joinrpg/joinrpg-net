@@ -1,0 +1,20 @@
+<h3>JoinPopover</h3>
+
+<p>
+    Панель, всплывающая рядом с кнопкой: работает и в статическом рендере, без JS. Кнопка ссылается на панель
+    атрибутом <code>popovertarget</code>. Закрывается по клику мимо и по Esc.
+</p>
+
+<JoinButton Label="Контакты" AutoProgress="false" popovertarget="demo-popover" />
+<JoinPopover Id="demo-popover" Label="Контакты">
+    Пишите на <a href="mailto:support@joinrpg.ru">support@joinrpg.ru</a>
+</JoinPopover>
+
+<h4>У правого края окна</h4>
+<div style="text-align: right">
+    <JoinButton Label="Подробности" AutoProgress="false" popovertarget="demo-popover-right" />
+</div>
+<JoinPopover Id="demo-popover-right" Label="Подробности">
+    <p>Панель не помещается справа от кнопки и раскрывается влево.</p>
+    <JoinButton Label="Закрыть" AutoProgress="false" popovertarget="demo-popover-right" popovertargetaction="hide" />
+</JoinPopover>

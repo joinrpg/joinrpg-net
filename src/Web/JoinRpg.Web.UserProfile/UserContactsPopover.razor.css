@@ -1,0 +1,18 @@
+/* Рамку, поля и фон даёт всплывающая панель: свои у JoinPanel внутри неё выглядели бы второй рамкой.
+   Нижний отступ JoinPanel здесь тоже лишний — получалась бы пустая полоса. */
+.user-contacts ::deep .join-panel {
+    margin-bottom: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+.user-contacts ::deep .join-panel__body {
+    padding: 0;
+}
+
+.user-contacts ::deep .join-panel__footer {
+    margin-top: 10px;
+    padding: 8px 0 0;
+    background: none;
+}

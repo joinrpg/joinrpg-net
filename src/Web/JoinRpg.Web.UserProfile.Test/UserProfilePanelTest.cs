@@ -81,6 +81,18 @@ public class UserProfilePanelTest : IDisposable
         footer.QuerySelector("a").ShouldBeNull();
     }
 
+    /// <summary>Кнопка «контакты» на странице заявки: панель с карточкой браузер находит по id из popovertarget.</summary>
+    [Fact]
+    public void ContactsButton_OpensPopoverWithProfile()
+    {
+        var admin = Player() with { UserId = new UserIdentification(1), IsAdmin = true };
+
+        var cut = ctx.Render<UserContactsPopover>(p => p.Add(x => x.Model, new UserProfileDetailsViewModel(Player(), admin)));
+
+        var panelId = cut.Find("button").GetAttribute("popovertarget");
+        cut.Find($"#{panelId}[popover]").TextContent.ShouldContain("player@example.com");
+    }
+
     private static UserInfoExtended Player() => new(
         new UserIdentification(42),
         new UserSocialNetworks(null, null, null, null, ContactsAccessType.OnlyForMasters),

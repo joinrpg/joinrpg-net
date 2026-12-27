@@ -1,7 +1,7 @@
 namespace JoinRpg.Common.WebComponents.Test;
 
 /// <summary>
-/// Храповик переезда с JS-плагинов Bootstrap 3 (dropdown, collapse, modal, bootstrap-select) на компоненты
+/// Храповик переезда с JS-плагинов Bootstrap 3 (dropdown, collapse, modal, popover, bootstrap-select) на компоненты
 /// <c>JoinRpg.Common.WebComponents</c>. Новые места на этих плагинах добавлять нельзя, а список
 /// исключений только сокращается: когда файл переведён, его надо убрать из исключений —
 /// иначе тест тоже упадёт.
@@ -27,6 +27,9 @@ public class BootstrapJsPluginsAreNotUsedTest
 
     private const string Modal =
         "Модальное окно Bootstrap — используйте JoinDialog / JoinMessageDialog / JoinFormDialog.";
+
+    private const string Popover =
+        "Всплывающая панель на JS Bootstrap — используйте JoinPopover (подсказка по наведению — JoinTooltip).";
 
     private const string Select =
         "Выпадающий список — используйте JoinTypedSelector (или обёртку над ним).";
@@ -69,6 +72,10 @@ public class BootstrapJsPluginsAreNotUsedTest
         new(".modal(", Modal,
             ThisTest),
         new(".bs.modal", Modal,
+            ThisTest),
+        new("data-toggle=\"popover\"", Popover,
+            ThisTest),
+        new(".popover(", Popover,
             ThisTest),
         new("selectpicker", Select,
             ThisTest),

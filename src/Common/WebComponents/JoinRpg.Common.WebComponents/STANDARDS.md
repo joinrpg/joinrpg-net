@@ -13,7 +13,7 @@
 ## Уже действующие правила
 
 - Иконки — только через `JoinIcon` / `<join-icon />` и `JoinIconType`. Тест: `IconsAreEncapsulatedTest`.
-- Новые использования JS-плагинов Bootstrap 3 (dropdown, collapse, modal, bootstrap-select) в
+- Новые использования JS-плагинов Bootstrap 3 (dropdown, collapse, modal, popover, bootstrap-select) в
   репозитории запрещены, список оставшихся исключений только сокращается.
   Тест: `BootstrapJsPluginsAreNotUsedTest`.
 - Изменение, видимое потребителю, — запись в CHANGELOG, публичный API — в `PublicAPI.Unshipped.txt`;

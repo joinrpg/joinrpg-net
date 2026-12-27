@@ -1,0 +1,66 @@
+/*
+ * display здесь не задаём: пока панель закрыта, её прячет правило браузера [popover]:not(:popover-open),
+ * и любой наш display его перебил бы. Без Popover API (до Chrome 114, Firefox 125, Safari 17) панель видна
+ * на странице всегда: содержимое доступнее, чем если бы его скрыли, а кнопка не работала.
+ */
+.join-popover {
+    box-sizing: border-box;
+    /* max-content, а не auto: иначе у края окна панель сжималась бы до остатка места, а не переворачивалась. */
+    width: max-content;
+    max-width: min(500px, 100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 10px;
+    overflow: auto;
+    color: var(--join-menu-item-color); /* Фон свой, поэтому и цвет свой: вокруг текст может быть белым. */
+    background-color: var(--join-menu-bg);
+    background-clip: padding-box;
+    border: 1px solid var(--join-menu-border);
+    border-radius: 6px;
+    box-shadow: var(--join-menu-shadow);
+}
+
+/*
+ * Положение — под кнопкой, у края окна панель переворачивается (anchor positioning с неявным якорем;
+ * Chrome/Edge 133+, Firefox 147+, Safari 26+). Браузер сам берёт якорем кнопку, чей popovertarget
+ * открыл панель, поэтому anchor-name не нужен. Где поддержки нет, браузер показывает панель по центру окна —
+ * inset и margin трогаем только здесь, чтобы это не сломать. Chrome/Edge 129–132 условие проходят, но неявного
+ * якоря не знают: панель встаёт на своё место в разметке, без переворота.
+ */
+@supports (position-anchor: auto) and (position-area: bottom) and (position-try-fallbacks: flip-inline) {
+    .join-popover {
+        position-anchor: auto;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-inline, flip-block, --join-popover-below, --join-popover-above, --join-popover-over;
+        position-visibility: anchors-visible; /* Кнопку прокрутили за край обёртки — панель прячется. Начальное значение у браузеров разное. */
+        inset: auto;
+        margin: 4px 8px 4px 0; /* 8px — зазор до края окна; при перевороте браузер меняет стороны сам. */
+    }
+}
+
+/* Узкий экран: ни вправо, ни влево от кнопки панель не помещается — ей доступна вся ширина окна.
+   max-width в процентах, а не в vw: 100vw включает полосу прокрутки, и с полями панель могла бы не поместиться.
+   anchor-center — явно: сам по себе span-all до Chrome 144 и Firefox 148 выпускает панель за край окна. */
+@position-try --join-popover-below {
+    position-area: bottom span-all;
+    justify-self: anchor-center;
+    margin: 4px 8px;
+    max-width: min(500px, 100% - 16px);
+}
+
+@position-try --join-popover-above {
+    position-area: top span-all;
+    justify-self: anchor-center;
+    margin: 4px 8px;
+    max-width: min(500px, 100% - 16px);
+}
+
+/*
+ * Низкое окно: панель не помещается ни под кнопкой, ни над ней — показываем поверх кнопки, где ей доступна
+ * вся высота окна (дальше — прокрутка внутри панели). Вариант последний и пятый: больше пяти Chrome не перебирает.
+ */
+@position-try --join-popover-over {
+    position-area: span-all;
+    place-self: anchor-center;
+    margin: 4px 8px;
+    max-width: min(500px, 100% - 16px);
+}
