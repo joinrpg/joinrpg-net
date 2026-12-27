@@ -48,6 +48,14 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<ProjectFieldsMetadata>())!;
     }
 
+    /// <summary>GET /x-game-api/{projectId}/masters — active masters of the project</summary>
+    public async Task<ProjectMaster[]> GetMastersAsync(int projectId)
+    {
+        var response = await httpClient.GetAsync($"/x-game-api/{projectId}/masters");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ProjectMaster[]>())!;
+    }
+
     /// <summary>GET /x-game-api/{projectId}/characters — character list</summary>
     public async Task<IEnumerable<CharacterHeader>> GetCharactersAsync(int projectId)
     {

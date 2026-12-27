@@ -55,6 +55,7 @@ internal static class SmokeExpectations
         ["x-game-api/{projectId}/discussions/{discussionId}/comments"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/groups/{groupId}/characters"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/groups/{groupId}/plots"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/masters"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/metadata/fields"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/plots"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/plots/by-ids"] = "нужен JWT, покрыто тестами XApi",

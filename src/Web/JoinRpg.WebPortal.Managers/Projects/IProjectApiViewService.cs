@@ -3,7 +3,7 @@ using JoinRpg.XGameApi.Contract;
 namespace JoinRpg.WebPortal.Managers.Projects;
 
 /// <summary>
-/// Общий слой над проектами для x-game-api и (в будущем) MCP-инструментов (ADR012).
+/// Общий слой над проектами для x-game-api и MCP-инструментов (ADR012).
 /// </summary>
 public interface IProjectApiViewService
 {
@@ -11,6 +11,11 @@ public interface IProjectApiViewService
 
     /// <summary>Поля, варианты и дерево групп проекта одним вызовом — точка входа для MCP (ADR012 §7).</summary>
     Task<ProjectOverview> GetOverview(ProjectIdentification projectId);
+
+    /// <summary>
+    /// Действующие мастера проекта, в том числе скрытые от игроков: список видят только мастера. Контактов в нём нет.
+    /// </summary>
+    Task<IReadOnlyCollection<ProjectMaster>> GetMasters(ProjectIdentification projectId);
 
     Task<IEnumerable<ProjectHeader>> GetActiveProjects(UserIdentification userId);
 

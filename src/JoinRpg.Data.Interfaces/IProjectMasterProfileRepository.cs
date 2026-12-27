@@ -1,8 +1,8 @@
 namespace JoinRpg.Data.Interfaces;
 
 /// <summary>
-/// Роль и описание мастера — для страницы мастеров. В слепок ProjectInfo не входят (ADR019, §4):
-/// нужны только этой странице, а описание бывает длинным.
+/// Роль и описание мастера — для страницы мастеров и списка мастеров в x-game-api.
+/// В слепок ProjectInfo не входят (ADR019, §4): больше нигде не нужны, а описание бывает длинным.
 /// </summary>
 public record ProjectMasterProfileDto(UserIdentification UserId, MasterRoleTitle Role, MarkdownString? Description);
 
