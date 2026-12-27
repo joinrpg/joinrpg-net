@@ -5,7 +5,6 @@ using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces;
-using JoinRpg.Web.Comments;
 using JoinRpg.Web.Finances.Payments;
 using JoinRpg.Web.ProjectCommon.Projects;
 using JoinRpg.Web.UriLocators;
@@ -40,7 +39,8 @@ internal class UriServiceImpl(
     IUriLocator<ClaimCommentIdentification> claimCommentLocator,
     IUriLocator<ForumCommentIdentification> forumCommentLocator,
     IUriLocator<ForumThreadIdentification> forumThreadLocator,
-    ICommentUriLocator commentUriLocator,
+    IUriLocator<ProjectCommentIdentification> projectCommentLocator,
+    IUriLocator<ProjectDiscussionIdentification> projectDiscussionLocator,
     IClaimPaymentUriLocator claimPaymentLocator) : IUriService,
     INotificationEntityLinkRenderer
 {
@@ -55,9 +55,9 @@ internal class UriServiceImpl(
             LinkType.ResultCharacter => characterLocator.GetUri(new CharacterIdentification(Project(linkable), EntityId(linkable))),
             LinkType.Claim => claimLocator.GetUri(new ClaimIdentification(Project(linkable), EntityId(linkable))),
             LinkType.Plot => plotFolderLocator.GetUri(new PlotFolderIdentification(Project(linkable), EntityId(linkable))),
-            LinkType.Comment => commentUriLocator.GetCommentUri(Project(linkable), new CommentId(EntityId(linkable))),
+            LinkType.Comment => projectCommentLocator.GetUri(new ProjectCommentIdentification(Project(linkable), EntityId(linkable))),
             LinkType.Project => projectLocator.GetUri(Project(linkable)),
-            LinkType.CommentDiscussion => commentUriLocator.GetDiscussionUri(Project(linkable), new CommentDiscussionId(EntityId(linkable))),
+            LinkType.CommentDiscussion => projectDiscussionLocator.GetUri(new ProjectDiscussionIdentification(Project(linkable), EntityId(linkable))),
             LinkType.PaymentSuccess when linkable is ILinkableClaim lc
                 => claimPaymentLocator.GetPaymentSuccessUri(new ClaimIdentification(Project(linkable), lc.ClaimId)),
             LinkType.PaymentFail when linkable is ILinkableClaim lc

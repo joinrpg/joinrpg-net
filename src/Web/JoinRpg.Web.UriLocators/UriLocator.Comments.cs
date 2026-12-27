@@ -9,6 +9,8 @@ public sealed partial class UriLocator :
     IUriLocator<ClaimCommentIdentification>,
     IUriLocator<ForumCommentIdentification>,
     IUriLocator<ForumThreadIdentification>,
+    IUriLocator<ProjectCommentIdentification>,
+    IUriLocator<ProjectDiscussionIdentification>,
     ICommentUriLocator
 {
     private Uri ForumThread(ForumThreadIdentification target)
@@ -29,9 +31,10 @@ public sealed partial class UriLocator :
 
     Uri ICommentUriLocator.GetConcealCommentUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/forums/concealcomment");
 
-    Uri ICommentUriLocator.GetCommentUri(ProjectIdentification projectId, CommentId commentId)
-        => Link($"/{projectId.Value}/goto/comment/{commentId.Value}");
+    // Владелец неизвестен, поэтому адрес — редирект: он сам находит заявку или тему форума.
+    Uri IUriLocator<ProjectCommentIdentification>.GetUri(ProjectCommentIdentification target)
+        => Link($"/{target.ProjectId.Value}/goto/comment/{target.CommentId}");
 
-    Uri ICommentUriLocator.GetDiscussionUri(ProjectIdentification projectId, CommentDiscussionId discussionId)
-        => Link($"/{projectId.Value}/goto/discussion/{discussionId.Value}");
+    Uri IUriLocator<ProjectDiscussionIdentification>.GetUri(ProjectDiscussionIdentification target)
+        => Link($"/{target.ProjectId.Value}/goto/discussion/{target.DiscussionId}");
 }

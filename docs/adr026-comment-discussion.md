@@ -101,6 +101,9 @@ id (`ClaimCommentIdentification`, `ForumCommentIdentification`), которым�
 и острова, собирает владелец: `owner.GetCommentIdentification(CommentId)`. Голый `int` в снимке и
 моделях не появляется — ни в `ParentCommentId`, ни в ключах словарей, ни в методах репозитория.
 
+Дополнено в ADR036: когда владелец неизвестен, а проект известен, адресный id —
+`ProjectCommentIdentification` или `ProjectDiscussionIdentification`. Их адрес — редирект `goto/*`.
+
 Правила — те же, что в ADR013/ADR021:
 
 - **Снимок не зависит от пользователя.** Видимость (`IsVisibleToPlayer` против мастерского доступа

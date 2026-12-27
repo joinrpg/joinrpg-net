@@ -23,6 +23,7 @@ public class ClaimDiscussionTest : BunitContext
     {
         _ = Services
             .AddSingleton<ICommentUriLocator, FakeCommentUriLocator>()
+            .AddSingleton<IUriLocator<ProjectCommentIdentification>, FakeCommentLinkLocator>()
             .AddSingleton<IUriLocator<UserLinkViewModel>, FakeUserLinkLocator>()
             .AddSingleton<IUriLocator<ClaimIdentification>, FakeClaimUriLocator>()
             .AddSingleton<AntiforgeryStateProvider, FakeAntiforgeryStateProvider>();
@@ -199,10 +200,11 @@ public class ClaimDiscussionTest : BunitContext
         public Uri GetCreateCommentUri(ProjectIdentification projectId) => new($"https://test/{projectId.Value}/forums/createcomment");
 
         public Uri GetConcealCommentUri(ProjectIdentification projectId) => new($"https://test/{projectId.Value}/forums/concealcomment");
+    }
 
-        public Uri GetCommentUri(ProjectIdentification projectId, CommentId commentId) => new($"https://test/{projectId.Value}/comment/{commentId.Value}");
-
-        public Uri GetDiscussionUri(ProjectIdentification projectId, CommentDiscussionId discussionId) => new($"https://test/{projectId.Value}/discussion/{discussionId.Value}");
+    private sealed class FakeCommentLinkLocator : IUriLocator<ProjectCommentIdentification>
+    {
+        public Uri GetUri(ProjectCommentIdentification target) => new($"https://test/{target.ProjectId.Value}/comment/{target.CommentId}");
     }
 
     private sealed class FakeUserLinkLocator : IUriLocator<UserLinkViewModel>

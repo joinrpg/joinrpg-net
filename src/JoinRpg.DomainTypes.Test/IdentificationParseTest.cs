@@ -133,6 +133,30 @@ public class IdentificationParseTest
         result.ShouldBe(new ClaimCommentIdentification(new ClaimIdentification(new ProjectIdentification(1), 2), 3));
     }
 
+    // ProjectCommentIdentification — 2 листа: projectId, commentId
+    [Theory]
+    [InlineData("ProjectCommentId(1-2)")]
+    [InlineData("ProjectComment(1-2)")]
+    [InlineData("ProjectCommentIdentification(1-2)")]
+    [InlineData("1-2")]
+    public void ProjectCommentShouldParse(string val)
+    {
+        ProjectCommentIdentification.TryParse(val, provider: null, out var result).ShouldBeTrue();
+        result.ShouldBe(new ProjectCommentIdentification(new ProjectIdentification(1), 2));
+    }
+
+    // ProjectDiscussionIdentification — 2 листа: projectId, discussionId
+    [Theory]
+    [InlineData("ProjectDiscussionId(1-2)")]
+    [InlineData("ProjectDiscussion(1-2)")]
+    [InlineData("ProjectDiscussionIdentification(1-2)")]
+    [InlineData("1-2")]
+    public void ProjectDiscussionShouldParse(string val)
+    {
+        ProjectDiscussionIdentification.TryParse(val, provider: null, out var result).ShouldBeTrue();
+        result.ShouldBe(new ProjectDiscussionIdentification(new ProjectIdentification(1), 2));
+    }
+
     // FinanceOperationIdentification — 3 листа: projectId, claimId, financeOperationId
     [Theory]
     [InlineData("FinanceOperationId(1-2-3)")]
