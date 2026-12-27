@@ -1,10 +1,10 @@
 @inject IProjectUriLocator projectUriLocator
 @if (ProjectStatus == ProjectLifecycleStatus.ActiveClaimsOpen)
 {
-    <JoinButton Href="@uri.ToString()" Size="@Size" Label="Заявиться" Preset="ButtonPreset.Claim" Title="Создать новую заявку на проект" />
+    <JoinButton Href="@uri.ToString()" Size="@Size" Label="Заявиться" Preset="ButtonPreset.Claim" Title="Заявка без выбора конкретной роли (ее можно поискать в сетке ролей)" />
 } else
 {
-    <JoinButton Size="@Size" Label="Заявки закрыты" Preset="ButtonPreset.Claim" Disabled="true" Title="Подать заявку невозможно, т.к. прием заявок закрыт мастерами" />
+    <JoinButton Size="@Size" Label="Заявки закрыты" Preset="ButtonPreset.Claim" Disabled="true" />
 }
 
 @code {

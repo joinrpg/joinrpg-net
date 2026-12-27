@@ -50,7 +50,7 @@
                 OnClick="RemoveVkLinkAsync" />
         }
 
-        <JoinButton Label="Логи" Title="Посмотреть логи действий пользователя на сайте" Href="@LogLink.AbsoluteUri" />
+        <JoinButton Label="Логи" Href="@LogLink.AbsoluteUri" />
 
         <JoinButton Label="Уведомления" Title="Последние уведомления, отправленные пользователю" Href="@NotificationLogUrl.For(recipient: UserId)" />
     </JoinButtonGroup>
