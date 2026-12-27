@@ -58,6 +58,9 @@ JoinRpg.Common.PrimitiveTypes.FatherName.Value.init -> void
 JoinRpg.Common.PrimitiveTypes.IEntityId<TSelf, TValue>
 JoinRpg.Common.PrimitiveTypes.IEntityId<TSelf, TValue>.FromOptional(TValue? value) -> TSelf?
 JoinRpg.Common.PrimitiveTypes.IEntityId<TSelf, TValue>.Id.get -> TValue
+JoinRpg.Common.PrimitiveTypes.ITypedEntityId<TSelf>
+JoinRpg.Common.PrimitiveTypes.ITypedEntityId<TSelf>.ExactPattern.get -> string!
+JoinRpg.Common.PrimitiveTypes.ITypedEntityId<TSelf>.TryParseExact(System.ReadOnlySpan<char> value, out TSelf! result) -> bool
 JoinRpg.Common.PrimitiveTypes.IUriLocator<T>
 JoinRpg.Common.PrimitiveTypes.IUriLocator<T>.GetUri(T target) -> System.Uri!
 JoinRpg.Common.PrimitiveTypes.IdentificationParseHelper
@@ -333,6 +336,23 @@ JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.Contents.init -> void
 JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.Deconstruct(out string! Contents) -> void
 JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.TelegramHtmlString(JoinRpg.Common.PrimitiveTypes.TelegramHtmlString! original) -> void
 JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.TelegramHtmlString(string! Contents) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.CompareTo(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? other) -> int
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Deconstruct(out int Value) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Id.get -> int
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TelegramMessageThreadId(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! original) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TelegramMessageThreadId(int Value) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Value.get -> int
+JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Value.init -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.<Clone>$() -> JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.ChatId.get -> JoinRpg.Common.PrimitiveTypes.TelegramChatId!
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.ChatId.init -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.Deconstruct(out JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, out JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? MessageThreadId) -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.Equals(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? other) -> bool
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.MessageThreadId.get -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId?
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.MessageThreadId.init -> void
+JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.TelegramSendTarget(JoinRpg.Common.PrimitiveTypes.TelegramChatId! ChatId, JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? MessageThreadId = null) -> void
 JoinRpg.Common.PrimitiveTypes.TelegramSocialLink
 JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.ChatId.get -> JoinRpg.Common.PrimitiveTypes.TelegramChatId?
 JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.Equals(JoinRpg.Common.PrimitiveTypes.TelegramSocialLink? other) -> bool
@@ -487,6 +507,12 @@ override JoinRpg.Common.PrimitiveTypes.TelegramChatId.ToString() -> string!
 override JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.Equals(object? obj) -> bool
 override JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.GetHashCode() -> int
 override JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.ToString() -> string!
+override JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Equals(object? obj) -> bool
+override JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.GetHashCode() -> int
+override JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.ToString() -> string!
+override JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.Equals(object? obj) -> bool
+override JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.GetHashCode() -> int
+override JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.ToString() -> string!
 override JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.<Clone>$() -> JoinRpg.Common.PrimitiveTypes.TelegramSocialLink!
 override JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.CanLogin.get -> bool
 override JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.Equals(object? obj) -> bool
@@ -553,6 +579,7 @@ static JoinRpg.Common.PrimitiveTypes.DateRange.operator ==(JoinRpg.Common.Primit
 static JoinRpg.Common.PrimitiveTypes.DateRangeFormatter.FormatDisplay(JoinRpg.Common.PrimitiveTypes.DateRange range, System.Globalization.CultureInfo? culture = null, bool hideCurrentYear = false) -> string!
 static JoinRpg.Common.PrimitiveTypes.DateRangeFormatter.FormatTooltip(JoinRpg.Common.PrimitiveTypes.DateRange range, System.Globalization.CultureInfo? culture = null) -> string!
 static JoinRpg.Common.PrimitiveTypes.Email.FromOptional(string? value) -> JoinRpg.Common.PrimitiveTypes.Email?
+static JoinRpg.Common.PrimitiveTypes.Email.IsWellFormed(string? value) -> bool
 static JoinRpg.Common.PrimitiveTypes.Email.Parse(System.ReadOnlySpan<char> value, System.IFormatProvider? provider) -> JoinRpg.Common.PrimitiveTypes.Email!
 static JoinRpg.Common.PrimitiveTypes.Email.Parse(string! value, System.IFormatProvider? provider = null) -> JoinRpg.Common.PrimitiveTypes.Email!
 static JoinRpg.Common.PrimitiveTypes.Email.TryParse(System.ReadOnlySpan<char> value, System.IFormatProvider? provider, out JoinRpg.Common.PrimitiveTypes.Email! result) -> bool
@@ -650,6 +677,16 @@ static JoinRpg.Common.PrimitiveTypes.TelegramChatId.operator !=(JoinRpg.Common.P
 static JoinRpg.Common.PrimitiveTypes.TelegramChatId.operator ==(JoinRpg.Common.PrimitiveTypes.TelegramChatId? left, JoinRpg.Common.PrimitiveTypes.TelegramChatId? right) -> bool
 static JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.operator !=(JoinRpg.Common.PrimitiveTypes.TelegramHtmlString? left, JoinRpg.Common.PrimitiveTypes.TelegramHtmlString? right) -> bool
 static JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.operator ==(JoinRpg.Common.PrimitiveTypes.TelegramHtmlString? left, JoinRpg.Common.PrimitiveTypes.TelegramHtmlString? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.FromOptional(int? value) -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId?
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Parse(System.ReadOnlySpan<char> value, System.IFormatProvider? provider) -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId!
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Parse(string! value, System.IFormatProvider? provider) -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId!
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.TryParse(System.ReadOnlySpan<char> value, System.IFormatProvider? provider, out JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! result) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.implicit operator int(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId! self) -> int
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.operator !=(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? left, JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.operator ==(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? left, JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.implicit operator JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!(JoinRpg.Common.PrimitiveTypes.TelegramChatId! chatId) -> JoinRpg.Common.PrimitiveTypes.TelegramSendTarget!
+static JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.operator !=(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? left, JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? right) -> bool
+static JoinRpg.Common.PrimitiveTypes.TelegramSendTarget.operator ==(JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? left, JoinRpg.Common.PrimitiveTypes.TelegramSendTarget? right) -> bool
 static JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.FromOptional(long? id, JoinRpg.Common.PrimitiveTypes.PrefferedName? userName, bool isVerified = true) -> JoinRpg.Common.PrimitiveTypes.TelegramSocialLink?
 static JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.FromOptional(long? id, string? userName, bool isVerified = true) -> JoinRpg.Common.PrimitiveTypes.TelegramSocialLink?
 static JoinRpg.Common.PrimitiveTypes.TelegramSocialLink.FromOptional(string? key, JoinRpg.Common.PrimitiveTypes.PrefferedName? userName, bool isVerified = true) -> JoinRpg.Common.PrimitiveTypes.TelegramSocialLink?
@@ -740,6 +777,10 @@ virtual JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.<Clone>$() -> JoinRpg.C
 virtual JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.EqualityContract.get -> System.Type!
 virtual JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.Equals(JoinRpg.Common.PrimitiveTypes.TelegramHtmlString? other) -> bool
 virtual JoinRpg.Common.PrimitiveTypes.TelegramHtmlString.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.<Clone>$() -> JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId!
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.EqualityContract.get -> System.Type!
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.Equals(JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId? other) -> bool
+virtual JoinRpg.Common.PrimitiveTypes.TelegramMessageThreadId.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual JoinRpg.Common.PrimitiveTypes.UserContacts.<Clone>$() -> JoinRpg.Common.PrimitiveTypes.UserContacts!
 virtual JoinRpg.Common.PrimitiveTypes.UserContacts.EqualityContract.get -> System.Type!
 virtual JoinRpg.Common.PrimitiveTypes.UserContacts.Equals(JoinRpg.Common.PrimitiveTypes.UserContacts? other) -> bool

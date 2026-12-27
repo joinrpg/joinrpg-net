@@ -1,3 +1,0 @@
-#nullable enable
-JoinRpg.Common.WebComponents.JoinAdminAuthorizeView.NotAuthorizedContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
-JoinRpg.Common.WebComponents.JoinAdminAuthorizeView.NotAuthorizedContent.set -> void
