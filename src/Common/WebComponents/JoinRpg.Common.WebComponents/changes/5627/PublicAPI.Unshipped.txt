@@ -1,0 +1,12 @@
+#nullable enable
+JoinRpg.Common.WebComponents.JoinPopover
+JoinRpg.Common.WebComponents.JoinPopover.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+JoinRpg.Common.WebComponents.JoinPopover.AdditionalAttributes.set -> void
+JoinRpg.Common.WebComponents.JoinPopover.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment!
+JoinRpg.Common.WebComponents.JoinPopover.ChildContent.set -> void
+JoinRpg.Common.WebComponents.JoinPopover.Id.get -> string!
+JoinRpg.Common.WebComponents.JoinPopover.Id.set -> void
+JoinRpg.Common.WebComponents.JoinPopover.JoinPopover() -> void
+JoinRpg.Common.WebComponents.JoinPopover.Label.get -> string!
+JoinRpg.Common.WebComponents.JoinPopover.Label.set -> void
+~override JoinRpg.Common.WebComponents.JoinPopover.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

@@ -1,0 +1,19 @@
+@*
+    Кнопка «контакты», по которой рядом всплывает карточка пользователя. Отдельный компонент, а не JoinButton и
+    JoinPopover прямо в cshtml: туда нельзя передать содержимое компонента (ChildContent).
+*@
+<JoinButton Label="контакты" Size="SizeStyleEnum.ExtraSmall" AutoProgress="false" popovertarget="@PopoverId" />
+<JoinPopover Id="@PopoverId" Label="Контакты">
+    <div class="user-contacts">
+        <UserProfilePanel Model="Model" />
+    </div>
+</JoinPopover>
+
+@code {
+    /// <summary>Карточка, которую показать.</summary>
+    [Parameter]
+    [EditorRequired]
+    public UserProfileDetailsViewModel Model { get; set; } = null!;
+
+    private string PopoverId => $"user-contacts-{Model.User.UserId?.Value}";
+}
