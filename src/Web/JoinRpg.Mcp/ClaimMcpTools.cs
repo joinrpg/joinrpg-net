@@ -33,7 +33,7 @@ public sealed class ClaimMcpTools(
             "Id группы персонажей (или спецгруппы поля/варианта) из get_project_overview; " +
             "подгруппы учитываются. Отбор идёт по группам персонажа: значения, которые игрок выбрал в самой " +
             "непринятой заявке, в спецгруппах не отражены — смотри их в fields через get_claims")] int? characterGroupId = null,
-        [Description("Id пользователя — ответственного мастера заявки")] int? responsibleMasterUserId = null)
+        [Description("Id пользователя — ответственного мастера заявки; бери из get_masters")] int? responsibleMasterUserId = null)
     {
         authContext.EnsureProjectGranted(projectId);
         var project = new ProjectIdentification(projectId);

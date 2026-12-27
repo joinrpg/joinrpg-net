@@ -32,4 +32,20 @@ public sealed class ProjectMcpTools(
         authContext.EnsureProjectGranted(projectId);
         return await projectApiViewService.GetOverview(new ProjectIdentification(projectId));
     }
+
+    [McpServerTool(Name = "get_masters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
+        "Действующие мастера проекта: кто за что отвечает и что может делать на joinrpg.ru. " +
+        "role — роль в проекте свободным текстом; description — подробнее, исходный markdown, null — не заполнено; " +
+        "permissions — права на сайте, пустой список — только базовый мастерский доступ. " +
+        "Отсюда бери id мастера для responsibleMasterUserId в search_claims и имя ответственного мастера по его id " +
+        "(если id здесь нет, это бывший мастер). " +
+        "В списке есть и мастера, скрытые от игроков, и отличить их нельзя: не называй состав мастеров в текстах " +
+        "для игрока без подтверждения пользователя. Отдельных полей с контактами нет, но мастер мог написать их " +
+        "в description: игроку без подтверждения пользователя их тоже не передавай.")]
+    public async Task<IReadOnlyCollection<ProjectMaster>> GetMasters(
+        [Description("Id проекта")] int projectId)
+    {
+        authContext.EnsureProjectGranted(projectId);
+        return await projectApiViewService.GetMasters(new ProjectIdentification(projectId));
+    }
 }
