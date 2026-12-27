@@ -4,7 +4,7 @@ using JoinRpg.XGameApi.Contract;
 namespace JoinRpg.WebPortal.Managers.Plots;
 
 /// <summary>
-/// Чтение сюжетов и вводных для MCP-инструментов (ADR035), а позже и для x-game-api.
+/// Чтение сюжетов и вводных для MCP-инструментов и x-game-api (ADR035).
 /// Каждый метод сам проверяет права мастера — вызывающая сторона может доверять результату.
 /// </summary>
 /// <remarks>Удалённые сюжеты и вводные не отдаются нигде.</remarks>

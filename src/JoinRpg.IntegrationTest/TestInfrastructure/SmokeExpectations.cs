@@ -46,6 +46,7 @@ internal static class SmokeExpectations
         ["x-game-api/{projectId}/characters/by-ids"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/characters/search"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/characters/{characterId}"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/characters/{characterId}/plots"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/checkin/allclaims"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/checkin/stat"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/checkin/{claimId}/prepare"] = "нужен JWT, покрыто тестами XApi",
@@ -53,7 +54,13 @@ internal static class SmokeExpectations
         ["x-game-api/{projectId}/claims/{claimId}"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/discussions/{discussionId}/comments"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/groups/{groupId}/characters"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/groups/{groupId}/plots"] = "нужен JWT, покрыто тестами XApi",
         ["x-game-api/{projectId}/metadata/fields"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/plots"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/plots/by-ids"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/plots/elements"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/plots/{plotFolderId}"] = "нужен JWT, покрыто тестами XApi",
+        ["x-game-api/{projectId}/plots/{plotFolderId}/elements/{plotElementId}"] = "нужен JWT, покрыто тестами XApi",
 
         // Страницы админки сайта, не проекта.
         ["Admin"] = "админка сайта, смоук ходит под мастером проекта",
