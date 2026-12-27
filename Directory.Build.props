@@ -46,6 +46,24 @@
         <WarningsAsErrors>$(WarningsAsErrors);CS8604</WarningsAsErrors>
 
         <!--
+        Остальные nullable того же семейства, что CS8604 (присваивание, разыменование, возврат,
+        несовпадение обобщённых типов) — error: вычищены до нуля.
+        -->
+        <WarningsAsErrors>$(WarningsAsErrors);CS8600;CS8601;CS8602;CS8603;CS8619</WarningsAsErrors>
+
+        <!--
+        CS4014 (забытый await), CS0108 (член случайно скрыл член базового типа) и CS8509 (switch
+        без ветки для значения enum) — error: это почти всегда баг, видный только в рантайме.
+        -->
+        <WarningsAsErrors>$(WarningsAsErrors);CS4014;CS0108;CS8509</WarningsAsErrors>
+
+        <!--
+        Битый XML и ссылки в документации (CS1570, CS1571, CS1572, CS1574, CS1734, CS0419) — error:
+        после переименования комментарий молча начинает врать.
+        -->
+        <WarningsAsErrors>$(WarningsAsErrors);CS1570;CS1571;CS1572;CS1574;CS1734;CS0419</WarningsAsErrors>
+
+        <!--
         RZ10012 (тег похож на компонент, но не резолвится) — error: неразрешённый компонент
         рендерится литеральным тегом, то есть тихо ломается в рантайме. Так <AntiforgeryToken />
         без @using ушёл на dev пустым тегом, и форма внешнего логина постилась без токена (#6360).
