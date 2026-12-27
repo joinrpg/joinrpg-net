@@ -18,5 +18,5 @@ public class MassMailViewModel
     [Display(Name = "Также включить всех мастеров")]
     public bool AlsoMailToMasters { get; set; }
 
-    public string ProjectName { get; set; }
+    public string? ProjectName { get; set; }
 }
