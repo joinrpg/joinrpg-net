@@ -144,7 +144,8 @@ public record class ProjectFieldInfo(
             EditAllowed: true,
             GamePlotPublishedToAll: false,
             CharacterPublic: false,
-            IsCapitan: false);
+            IsCapitan: false,
+            CanManageClaim: false);
         return HasViewAccess(claimPlayer) || HasEditAccess(claimPlayer);
     }
 

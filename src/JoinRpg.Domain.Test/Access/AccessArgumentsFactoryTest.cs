@@ -137,6 +137,80 @@ public class AccessArgumentsFactoryTest
         args.MasterAccess.ShouldBeTrue();
     }
 
+    #region Управление заявкой: ответственный мастер или мастер с правом CanManageClaims
+
+    [Fact]
+    public void ManageClaim_ResponsibleMasterWithoutPermission_CanManage()
+    {
+        var master = CreateMasterWithoutManageClaims();
+        CanManage(responsible: master, user: master).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ManageClaim_NotResponsibleMasterWithPermission_CanManage()
+        => CanManage(responsible: new UserIdentification(500), user: MasterUser).ShouldBeTrue();
+
+    [Fact]
+    public void ManageClaim_NotResponsibleMasterWithoutPermission_CannotManage()
+    {
+        var master = CreateMasterWithoutManageClaims();
+        CanManage(responsible: MasterUser, user: master).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ManageClaim_PlayerOfClaim_CannotManage()
+        => CanManage(responsible: MasterUser, user: PlayerUser).ShouldBeFalse();
+
+    [Fact]
+    public void ManageClaim_Anonymous_CannotManage()
+        => CanManage(responsible: MasterUser, user: null).ShouldBeFalse();
+
+    [Fact]
+    public void ManageClaim_ResponsibleWhoIsNoLongerMaster_CanManage()
+    {
+        var exMaster = new UserIdentification(500);
+        CanManage(responsible: exMaster, user: exMaster).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ManageClaim_FromEntity_SameRule()
+    {
+        var claim = Mock.CreateClaim(Mock.Character, Mock.Player);
+
+        AccessArgumentsFactory.Create(claim, MasterUser.Value, Mock.ProjectInfo).CanManageClaim.ShouldBeTrue();
+        AccessArgumentsFactory.Create(claim, PlayerUser.Value, Mock.ProjectInfo).CanManageClaim.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ManageClaim_WithoutClaim_CannotManage()
+        => AccessArgumentsFactory.Create(MakeCharacterInfo(), claim: null, MasterUser).CanManageClaim.ShouldBeFalse();
+
+    [Fact]
+    public void ManageClaim_WithoutMasterAccess_IsDropped()
+    {
+        var claim = MakeClaimInfo(ClaimStatus.Approved, PlayerUser);
+
+        var args = AccessArgumentsFactory.Create(MakeCharacterInfo(), claim, MasterUser).WithoutMasterAccess();
+
+        args.CanManageClaim.ShouldBeFalse();
+    }
+
+    private bool CanManage(UserIdentification responsible, UserIdentification? user)
+    {
+        var claim = MakeClaimInfo(ClaimStatus.AddedByUser, PlayerUser) with { ResponsibleMasterId = responsible };
+        return AccessArgumentsFactory.Create(MakeCharacterInfo(), claim, user).CanManageClaim;
+    }
+
+    private UserIdentification CreateMasterWithoutManageClaims()
+    {
+        var master = Mock.CreateMaster();
+        Mock.Project.ProjectAcls.Single(acl => acl.UserId == master.UserId).CanManageClaims = false;
+        Mock.ReInitProjectInfo();
+        return new UserIdentification(master.UserId);
+    }
+
+    #endregion
+
     private CharacterInfo MakeCharacterInfo()
         => CharacterInfo.ForNewCharacter(
             new CharacterIdentification(Mock.ProjectInfo.ProjectId, Mock.Character.CharacterId),
