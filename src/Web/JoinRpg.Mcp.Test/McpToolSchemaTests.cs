@@ -73,6 +73,7 @@ public class McpToolSchemaTests
             .WithJoinTools<CharacterMcpTools>()
             .WithJoinTools<ClaimMcpTools>()
             .WithJoinTools<CommentMcpTools>()
+            .WithJoinTools<LinkMcpTools>()
             .WithJoinTools<PlotMcpTools>()
             .WithJoinTools<ProjectMcpTools>();
         return services.BuildServiceProvider().GetServices<McpServerTool>();

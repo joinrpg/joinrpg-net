@@ -104,7 +104,8 @@ ProjectMasterTools, Finances, Comments), — это первый `Web.*`, кот
 серверном `IBaseUriProvider`.
 
 Позже (ADR036) `GetCommentUri` и `GetDiscussionUri` из `ICommentUriLocator` заменены на
-`IUriLocator<ProjectCommentIdentification>` и `IUriLocator<ProjectDiscussionIdentification>`.
+`IUriLocator<ProjectCommentIdentification>` и `IUriLocator<ProjectDiscussionIdentification>`, а для id, тип которого
+заранее не известен, добавлен `IUriLocator<IProjectEntityId>`.
 
 ### `ICommentUriLocator` и в WASM
 

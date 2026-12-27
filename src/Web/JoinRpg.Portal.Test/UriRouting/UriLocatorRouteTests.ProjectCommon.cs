@@ -1,6 +1,7 @@
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Web.ProjectCommon;
@@ -29,6 +30,10 @@ public partial class UriLocatorRouteTests
             ExpectedEndpoint.ActionOf<UserController>(nameof(UserController.Details)),
             new { userId = 512 }),
         Case<IUriLocator<CharacterLinkSlimViewModel>>(l => l.GetUri(new CharacterLinkSlimViewModel(CharId, "Персонаж", true, ViewMode.Show)),
+            ExpectedEndpoint.ActionOf<CharacterController>(nameof(CharacterController.Details)),
+            new { projectId = 1620, characterId = 999 }),
+        // Что так же работают остальные типы id, проверяет UriLocatorTest.
+        Case<IUriLocator<IProjectEntityId>>(l => l.GetUri(CharId),
             ExpectedEndpoint.ActionOf<CharacterController>(nameof(CharacterController.Details)),
             new { projectId = 1620, characterId = 999 }),
         Case<IUriLocator<ProjectIdentification>>(l => l.GetUri(ProjectId),

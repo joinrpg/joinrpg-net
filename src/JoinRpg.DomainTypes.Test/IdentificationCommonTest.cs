@@ -22,6 +22,21 @@ public class IdentificationCommonTest
         var x = TryEasyConstruct(type);
         ProjectEntityIdParser.TryParseId(x.ToString(), out var id).ShouldBeTrue();
         id.ShouldBe(x);
+
+        ProjectEntityIdParser.TryParseId(x.ToString(), out id, strict: true).ShouldBeTrue();
+        id.ShouldBe(x);
+    }
+
+    [Theory]
+    [InlineData("Claim(1-2)")]
+    [InlineData("ClaimIdentification(1-2)")]
+    [InlineData(" ClaimId(1-2)")]
+    [InlineData("ClaimId(1-02)")]
+    [InlineData("AccommodationTargetId(1-2)")]
+    public void StrictPolymorphicParse_AcceptsOnlyCanonicalForm(string value)
+    {
+        ProjectEntityIdParser.TryParseId(value, out _).ShouldBeTrue();
+        ProjectEntityIdParser.TryParseId(value, out _, strict: true).ShouldBeFalse();
     }
 
     [Theory]

@@ -36,14 +36,12 @@ internal sealed class McpEntityIdConverterFactory : JsonConverterFactory
 
             // Именно McpException: текст JsonException SDK модели не показывает.
             throw new McpException(
-                $"Ожидается id вида {McpEntityIdFormat.GetExample(typeof(TId))} строкой, получено {Shorten(element.GetRawText())}. "
+                $"Ожидается id вида {McpEntityIdFormat.GetExample(typeof(TId))} строкой, получено {McpEntityIdFormat.Shorten(element.GetRawText())}. "
                 + "Id бери из ответов других инструментов, целиком и без изменений.");
         }
 
         public override void Write(Utf8JsonWriter writer, TId value, JsonSerializerOptions options)
             => writer.WriteStringValue(value.ToString());
-
-        private static string Shorten(string value) => value.Length <= 100 ? value : value[..100] + "…";
     }
 }
 
@@ -69,6 +67,9 @@ internal static class McpEntityIdFormat
         var numbersCount = pattern.Split("[0-9]").Length - 1;
         return $"{prefix}({string.Join('-', Enumerable.Range(1, numbersCount))})";
     }
+
+    /// <summary>Чужая строка для текста ошибки: длинная заняла бы место в контексте модели.</summary>
+    public static string Shorten(string value) => value.Length <= 100 ? value : value[..100] + "…";
 
     private static string GetPatternOf<TId>() where TId : class, ITypedEntityId<TId> => TId.ExactPattern;
 }

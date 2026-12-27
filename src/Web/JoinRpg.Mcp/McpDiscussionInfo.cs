@@ -107,11 +107,22 @@ public sealed class McpAddedComment
     /// <summary>Сохранённый текст вместе с пометкой сервера.</summary>
     public required string Text { get; init; }
 
-    internal static McpAddedComment From(ProjectIdentification projectId, AddedComment comment) => new()
+    /// <summary>Абсолютная ссылка на обсуждение: после отправки мастеру естественно его открыть.</summary>
+    public required string DiscussionUrl { get; init; }
+
+    internal static McpAddedComment From(
+        ProjectIdentification projectId,
+        AddedComment comment,
+        IUriLocator<ProjectDiscussionIdentification> discussionLocator)
     {
-        DiscussionId = new ProjectDiscussionIdentification(projectId, comment.DiscussionId),
-        ClaimId = ClaimIdentification.FromOptional(projectId, comment.ClaimId),
-        ForumThreadId = ForumThreadIdentification.FromOptional(projectId, comment.ForumThreadId),
-        Text = comment.Text,
-    };
+        var discussionId = new ProjectDiscussionIdentification(projectId, comment.DiscussionId);
+        return new()
+        {
+            DiscussionId = discussionId,
+            ClaimId = ClaimIdentification.FromOptional(projectId, comment.ClaimId),
+            ForumThreadId = ForumThreadIdentification.FromOptional(projectId, comment.ForumThreadId),
+            Text = comment.Text,
+            DiscussionUrl = discussionLocator.GetUri(discussionId).AbsoluteUri,
+        };
+    }
 }

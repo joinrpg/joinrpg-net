@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JoinRpg.Mcp\JoinRpg.Mcp.csproj" />
+    <ProjectReference Include="..\JoinRpg.Web.UriLocators\JoinRpg.Web.UriLocators.csproj" />
     <ProjectReference Include="..\..\Common\WebInfrastructure\JoinRpg.Common.WebInfrastructure\JoinRpg.Common.WebInfrastructure.csproj" />
     <ProjectReference Include="..\..\JoinRpg.DataModel.Mocks\JoinRpg.DataModel.Mocks.csproj" />
   </ItemGroup>

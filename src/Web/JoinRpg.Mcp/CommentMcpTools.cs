@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.ProjectMetadata;
@@ -11,6 +12,7 @@ namespace JoinRpg.Mcp;
 [McpServerToolType]
 public sealed class CommentMcpTools(
     ICommentApiViewService commentApiViewService,
+    IUriLocator<ProjectDiscussionIdentification> discussionLocator,
     McpAuthContext authContext)
 {
     [McpServerTool(Name = "get_comments", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
@@ -79,7 +81,7 @@ public sealed class CommentMcpTools(
         "заявку, а приглашение (AddedByMaster). " +
         "О комментарии в теме форума узнают мастера проекта, а если он и сама тема видны игрокам — и все игроки с " +
         "принятыми заявками в группе этой темы. " +
-        "Id нового комментария в ответе нет. Если вызов закончился непонятной ошибкой, перед повтором проверь через " +
+        "Id нового комментария в ответе нет, а discussionUrl — ссылка на обсуждение: дай её мастеру. Если вызов закончился непонятной ошибкой, перед повтором проверь через " +
         "get_comments, не отправлен ли комментарий.")]
     public async Task<McpAddedComment> AddComment(
         [Description("Id обсуждения — commentDiscussionId из search_claims, get_claims или из claims персонажа в get_characters")]
@@ -104,7 +106,7 @@ public sealed class CommentMcpTools(
                     CommentId.FromOptional(parentCommentId?.CommentId),
                     CommentApiSource.Mcp)
                 ?? throw DiscussionNotFound(discussionId);
-            return McpAddedComment.From(project, added);
+            return McpAddedComment.From(project, added, discussionLocator);
         }
         catch (FieldRequiredException)
         {
