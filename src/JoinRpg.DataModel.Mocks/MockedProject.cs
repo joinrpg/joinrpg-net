@@ -437,7 +437,11 @@ public class MockedProject
     private CharacterClaimInfo GetClaimInfo(Claim claim) => GetClaimInfo(claim, ProjectInfo);
 
     private CharacterClaimInfo GetClaimInfo(Claim claim, ProjectInfo projectInfo)
-        => new(
+    {
+        // Группа заявки — по внешнему ключу (ADR022).
+        var group = claim.AccommodationRequest_Id is null ? null : this.GetAccommodationGroup(claim);
+
+        return new(
             claim.GetId(),
             new UserInfoHeader(
                 new UserIdentification(claim.PlayerUserId),
@@ -463,20 +467,21 @@ public class MockedProject
                 PreferentialFeeUser: claim.PreferentialFeeUser,
                 // Те же правила, что у боевого CharacterInfoMapper: иначе домен и EF разойдутся на моке.
                 FeePaid: claim.ApprovedFinanceOperations.Sum(fo => fo.MoneyAmount),
-                AccommodationFee: claim.AccommodationRequest is { } feeGroup
+                AccommodationFee: group is not null
                     ? projectInfo.AccommodationSettings.GetTypeById(
-                        new AccommodationTypeIdentification(projectInfo.ProjectId, feeGroup.AccommodationTypeId)).Cost
+                        new AccommodationTypeIdentification(projectInfo.ProjectId, group.AccommodationTypeId)).Cost
                     : 0,
                 OperationsRequireModeration: claim.FinanceOperations.Any(fo => fo.RequireModeration)),
-            // Тип и группа — из EF-группы заявки, как их отдал бы маппер (ADR022).
-            AccommodationTypeId: claim.AccommodationRequest is { } group
+            // Тип и группа — из группы заявки, как их отдал бы маппер (ADR022).
+            AccommodationTypeId: group is not null
                 ? new AccommodationTypeIdentification(projectInfo.ProjectId, group.AccommodationTypeId)
                 : null,
-            AccommodationGroupId: claim.AccommodationRequest is { } request
-                ? AccommodationGroupIdentification.From(new AccommodationRequestIdentification(projectInfo.ProjectId, request.Id))
+            AccommodationGroupId: group is not null
+                ? AccommodationGroupIdentification.From(new AccommodationRequestIdentification(projectInfo.ProjectId, group.Id))
                 : AccommodationGroupIdentification.From(claim.GetId()),
             PlayerAllowedSensitiveData: claim.PlayerAllowedSenstiveData,
             FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim.JsonData));
+    }
 
     // Как в боевом CharacterInfoMapper: FK-колонка заявки — в UserIdentification или null.
     private static UserIdentification? ToUserIdentification(int? userId)
@@ -620,7 +625,6 @@ public class MockedProject
             IsInfinite = isInfinite,
             RoomCategory = roomCategory,
             RoomCategoryId = roomCategory.Id,
-            Desirous = [],
         };
         roomCategory.AccommodationTypes.Add(accommodationType);
         AccommodationTypes.Add(accommodationType);
@@ -645,12 +649,10 @@ public class MockedProject
             Id = AccommodationRequests.Count + 1,
             Project = Project,
             ProjectId = Project.ProjectId,
-            AccommodationType = accommodationType,
             AccommodationTypeId = accommodationType.Id,
             IsAccepted = InviteState.Accepted,
             Subjects = [.. subjects],
         };
-        accommodationType.Desirous.Add(request);
 
         foreach (var claim in subjects)
         {
@@ -668,9 +670,7 @@ public class MockedProject
     /// <summary>Комната, в которую расселена заявка на поселение.</summary>
     public ProjectAccommodation CreateRoom(AccommodationRequest request, string name = "Комната")
     {
-        var room = CreateEmptyRoom(request.AccommodationType, name);
-        room.Inhabitants.Add(request);
-        request.Accommodation = room;
+        var room = CreateEmptyRoom(this.GetGroupType(request), name);
         request.AccommodationId = room.Id;
         return room;
     }
