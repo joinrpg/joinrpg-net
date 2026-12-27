@@ -51,19 +51,21 @@ internal class MasterEmailService(
     }
 
     /// <summary>
-    /// Еженедельное напоминание мастерам заблокированного проекта определиться с его судьбой (ADR023).
+    /// Ежедневное напоминание мастерам заблокированного проекта определиться с его судьбой (ADR023).
     /// </summary>
     // TODO[Localize]
     public async Task EmailProjectBlockedReminder(ProjectBlockedMail email)
     {
         var metadata = await projectMetadataRepository.GetProjectMetadata(email.ProjectId);
 
-        var body = $@"Ваш проект {metadata.ProjectName.Value} все еще заблокирован после утери данных в октябре. Вам нужно определиться, что делать с вашим проектом. Если он вам больше не нужен, закройте его. Если нужен — воспользуйтесь инструкцией по восстановлению: https://docs.joinrpg.ru/recovery-2026.html. По любым вопросам пишите в https://joinrpg.ru/support";
-        if (email.GameDatePassed)
-        {
-            body += "\n\nВаш проект автоматически уйдет в архив без возможности восстановления 15 декабря. Если он вам все еще нужен, разблокируйте его до этой даты.";
-        }
-        var subject = $"{metadata.ProjectName.Value}: проект заблокирован на время восстановления данных";
+        var body = $@"Ваш проект {metadata.ProjectName.Value} все еще заблокирован после утери данных в октябре. 10 января все заблокированные проекты автоматически уйдут в архив, и восстановить в них данные будет уже нельзя.
+
+Если проект вам нужен, до 10 января восстановите данные по инструкции и снимите блокировку: https://docs.joinrpg.ru/recovery-2026.html
+
+Если проект больше не нужен, закройте его, и напоминания прекратятся.
+
+Это напоминание приходит каждый день, пока проект заблокирован. По любым вопросам пишите в https://joinrpg.ru/support";
+        var subject = $"{metadata.ProjectName.Value}: разблокируйте проект до 10 января, иначе он уйдет в архив";
 
         await mastersNotificationService.NotifyAllMasters(metadata, subject, body, virtualUsersService.RobotUserId);
     }

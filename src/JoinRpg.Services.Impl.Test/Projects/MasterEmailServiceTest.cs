@@ -25,7 +25,7 @@ public class MasterEmailServiceTest
         var letter = notificationService.Queued.ShouldHaveSingleItem();
         letter.NotificationClass.ShouldBe(NotificationClass.MasterProject);
         letter.Initiator.ShouldBe(new UserIdentification(int.MaxValue)); // робот
-        letter.Header.ShouldBe("Mocked project: проект заблокирован на время восстановления данных");
+        letter.Header.ShouldBe("Mocked project: разблокируйте проект до 10 января, иначе он уйдет в архив");
         letter.EntityReference.ShouldBe(new ProjectIdentification(mock.Project.ProjectId));
         letter.Recepients.Select(r => r.UserId).ShouldBe(
             [new UserIdentification(mock.Master.UserId), new UserIdentification(extraMaster.UserId)],
@@ -48,25 +48,6 @@ public class MasterEmailServiceTest
         await CreateService().EmailProjectBlockedReminder(new() { ProjectId = new(mock.Project.ProjectId) });
 
         var letter = notificationService.Queued.ShouldHaveSingleItem();
-        await Verify(new
-        {
-            letter.Header,
-            Text = letter.TemplateText.TemplateContents,
-        });
-    }
-
-    /// <summary>Снапшот итогового текста (ADR003): ловит баги интерполяции, которые ShouldContain не видит.</summary>
-    [Fact]
-    public async Task EmailProjectBlockedReminder_GameDatePassed_TextSnapshot()
-    {
-        mock.Project.IsBlocked = true;
-        mock.ReInitProjectInfo();
-
-        await CreateService().EmailProjectBlockedReminder(new() { ProjectId = new(mock.Project.ProjectId), GameDatePassed = true });
-
-        var letter = notificationService.Queued.ShouldHaveSingleItem();
-        letter.TemplateText.TemplateContents.ShouldContain(
-            "Ваш проект автоматически уйдет в архив без возможности восстановления 15 декабря. Если он вам все еще нужен, разблокируйте его до этой даты.");
         await Verify(new
         {
             letter.Header,
