@@ -85,11 +85,12 @@ fieldset:disabled .join-typed-selector__toggle:focus {
     border-left: 4px solid transparent;
 }
 
-/* Панель шире кнопки, если пункты длинные: их надо прочитать целиком */
+/* Панель шире кнопки, если пункты длинные: их надо прочитать целиком. У правого края окна lib.module.js
+   при открытии сдвигает её влево переменной --join-typed-selector-panel-shift, чтобы не уходила за край. */
 .join-typed-selector__panel {
     position: absolute;
     top: 100%;
-    left: 0;
+    left: calc(-1 * var(--join-typed-selector-panel-shift, 0px));
     z-index: 1000;
     box-sizing: border-box;
     min-width: 100%;
