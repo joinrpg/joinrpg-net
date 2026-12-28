@@ -131,7 +131,8 @@ public sealed class CharacterMcpTools(
         }
         catch (Exception ex) when (GetRefusalText(ex, project) is { } text)
         {
-            throw new McpException($"Персонаж не создан: {text}");
+            // ArgumentException бывает и ошибкой в нашем коде: с причиной внутри отказ попадёт в лог как Warning.
+            throw new McpException($"Персонаж не создан: {text}", ex as ArgumentException);
         }
 
         // Вне try: персонаж уже создан, и ошибку этого чтения нельзя выдать за отказ в создании.
@@ -196,7 +197,8 @@ public sealed class CharacterMcpTools(
         }
         catch (Exception ex) when (GetRefusalText(ex, project) is { } text)
         {
-            throw new McpException($"Поля персонажа не изменены: {text}");
+            // Причина внутри — затем же, что и в create_character.
+            throw new McpException($"Поля персонажа не изменены: {text}", ex as ArgumentException);
         }
 
         // Вне try: поля уже записаны, и ошибку этого чтения нельзя выдать за отказ.

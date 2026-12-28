@@ -29,9 +29,22 @@ public class McpRefusalLoggingTests
         record.Exception.ShouldBeNull();
     }
 
+    /// <summary>За таким отказом может стоять ошибка в нашем коде.</summary>
+    [Fact]
+    public async Task RefusalWithCause_IsLoggedAsWarningWithException()
+    {
+        var (_, log) = await CallAsync("refuse_with_cause", "Нельзя: 1", withRefusalLogging: true);
+
+        var record = log.Where(entry => entry.Level >= LogLevel.Warning).ShouldHaveSingleItem();
+        record.Level.ShouldBe(LogLevel.Warning);
+        record.Message.ShouldContain("Нельзя: 1");
+        record.Exception.ShouldBeOfType<ArgumentException>();
+    }
+
     /// <summary>Текст ответа повторяет SDK: если тот его поменяет, тест напомнит.</summary>
     [Theory]
     [InlineData("refuse", "Нельзя: 1")]
+    [InlineData("refuse_with_cause", "Нельзя: 1")]
     [InlineData("accept_id", 1)]
     public async Task Refusal_ReachesClientExactlyAsFromSdk(string tool, object id)
     {
@@ -94,6 +107,9 @@ public class McpRefusalLoggingTests
     {
         [McpServerTool(Name = "refuse")]
         public Task<string> Refuse(string id) => throw new McpException(id);
+
+        [McpServerTool(Name = "refuse_with_cause")]
+        public string RefuseWithCause(string id) => throw new McpException(id, new ArgumentException("причина"));
 
         [McpServerTool(Name = "accept_id")]
         public ClaimIdentification AcceptId(ClaimIdentification id) => id;

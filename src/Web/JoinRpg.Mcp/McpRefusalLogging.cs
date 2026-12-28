@@ -37,7 +37,11 @@ internal static class McpRefusalLogging
         catch (McpException exception) when (exception is not McpProtocolException)
         {
             var toolName = request.Params?.Name;
-            logger.LogInformation("Инструмент MCP {ToolName} отказал: {Refusal}", toolName, exception.Message);
+            // Причина внутри значит, что инструмент не уверен, чья это ошибка: оставляем её заметной и со стектрейсом.
+            logger.Log(
+                exception.InnerException is null ? LogLevel.Information : LogLevel.Warning,
+                exception.InnerException,
+                "Инструмент MCP {ToolName} отказал: {Refusal}", toolName, exception.Message);
 
             // Тот же ответ, что дал бы SDK, если бы исключение дошло до него.
             return new CallToolResult
