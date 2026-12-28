@@ -9,10 +9,10 @@ namespace JoinRpg.Web.AdminTools.SiteBanners;
 /// </summary>
 public interface ISiteBannerClient
 {
-    /// <summary>Несколько последних баннеров, новые сверху.</summary>
+    /// <summary>Несколько последних баннеров каждой аудитории, новые сверху.</summary>
     Task<IReadOnlyList<SiteBannerViewModel>> GetLatest();
 
-    Task Publish(SiteBannerTextRequest request);
+    Task Publish(SiteBannerPublishRequest request);
 
     Task ChangeText(SiteBannerIdentification bannerId, SiteBannerTextRequest request);
 
@@ -21,11 +21,13 @@ public interface ISiteBannerClient
 
 /// <param name="Text">Исходный markdown — для правки.</param>
 /// <param name="TextHtml">Готовый HTML, уже прошедший санитайзер.</param>
-/// <param name="IsCurrent">Показывается сейчас: последний и не снятый.</param>
+/// <param name="MastersOnly">Только для мастеров, на страницах их проектов.</param>
+/// <param name="IsCurrent">Показывается сейчас: последний у своей аудитории и не снятый.</param>
 public record SiteBannerViewModel(
     SiteBannerIdentification BannerId,
     string Text,
     string TextHtml,
+    bool MastersOnly,
     DateTimeOffset CreatedAt,
     UserLinkViewModel CreatedBy,
     DateTimeOffset? WithdrawnAt,
@@ -38,4 +40,11 @@ public class SiteBannerTextRequest
     [MaxLength(SiteBannerInfo.MaxTextLength, ErrorMessage = "Текст не должен быть длиннее {1} символов")]
     [Display(Name = "Текст")]
     public string Text { get; set; } = "";
+}
+
+/// <summary>Новый баннер. Аудитория задаётся только при публикации.</summary>
+public class SiteBannerPublishRequest : SiteBannerTextRequest
+{
+    [Display(Name = "Только для мастеров", Description = "Увидят только мастера, на страницах своих проектов. Потом изменить нельзя")]
+    public bool MastersOnly { get; set; }
 }

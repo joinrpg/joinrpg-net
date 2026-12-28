@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Joinrpg.Web.Identity.SiteBanners;
 
 /// <summary>
-/// Последний баннер сайта для показа на страницах (ADR034): читается на каждой странице, поэтому кешируется на минуту.
+/// Последние баннеры сайта для показа на страницах (ADR034): читаются на каждой странице, поэтому кешируются на минуту.
 /// </summary>
 /// <remarks>
 /// Репозиторий берётся из отдельного scope: layout рендерится одновременно со страницей, а общий с ней DbContext
@@ -19,12 +19,12 @@ public class SiteBannerSource(IServiceScopeFactory scopeFactory, IMemoryCache ca
     private static readonly object CacheKey = new();
 
     /// <summary>
-    /// Последний баннер, в том числе снятый. <c>null</c> — баннеров не было или прочитать не удалось: страница
+    /// Последний баннер каждой аудитории, в том числе снятый. Если прочитать не удалось — баннеров нет: страница
     /// (среди них и страница ошибки) не должна падать из-за баннера.
     /// </summary>
-    public async Task<SiteBannerInfo?> GetLast()
+    public async Task<LastSiteBanners> GetLast()
     {
-        if (cache.TryGetValue(CacheKey, out SiteBannerInfo? cached))
+        if (cache.TryGetValue(CacheKey, out LastSiteBanners? cached) && cached is not null)
         {
             return cached;
         }
@@ -38,17 +38,19 @@ public class SiteBannerSource(IServiceScopeFactory scopeFactory, IMemoryCache ca
             logger.LogError(ex, "Не удалось прочитать баннер сайта");
             // Сбой тоже запоминаем: иначе при недоступной базе каждая страница ждала бы таймаута.
             // Но соседний запрос мог за это время прочитать баннер — его не затираем
-            return cache.TryGetValue(CacheKey, out cached) ? cached : cache.Set<SiteBannerInfo?>(CacheKey, null, CacheDuration);
+            return cache.TryGetValue(CacheKey, out cached) && cached is not null
+                ? cached
+                : cache.Set(CacheKey, LastSiteBanners.None, CacheDuration);
         }
     }
 
     /// <summary>
-    /// Читает последний баннер мимо кеша и обновляет кеш. Сбой чтения не скрывает.
+    /// Читает последние баннеры мимо кеша и обновляет кеш. Сбой чтения не скрывает.
     /// </summary>
-    public async Task<SiteBannerInfo?> Reload()
+    public async Task<LastSiteBanners> Reload()
     {
         await using var scope = scopeFactory.CreateAsyncScope();
-        var banner = await scope.ServiceProvider.GetRequiredService<ISiteBannerRepository>().GetLast();
-        return cache.Set(CacheKey, banner, CacheDuration);
+        var banners = await scope.ServiceProvider.GetRequiredService<ISiteBannerRepository>().GetLast();
+        return cache.Set(CacheKey, banners, CacheDuration);
     }
 }

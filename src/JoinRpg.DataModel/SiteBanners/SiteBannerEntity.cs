@@ -5,8 +5,8 @@ using JoinRpg.DomainTypes.SiteBanners;
 namespace JoinRpg.DataModel;
 
 /// <summary>
-/// Объявление администрации на всех страницах сайта (ADR034). Показывается последняя запись,
-/// если она не снята.
+/// Объявление администрации на страницах сайта (ADR034). У каждой аудитории (<see cref="MastersOnly"/>)
+/// показывается своя последняя запись, если она не снята.
 /// </summary>
 [Table("SiteBanners")]
 public class SiteBannerEntity
@@ -19,6 +19,9 @@ public class SiteBannerEntity
     /// </summary>
     [Required, MaxLength(SiteBannerInfo.MaxTextLength)]
     public string Text { get; set; }
+
+    /// <summary>Только для мастеров: показывается на страницах проектов, где пользователь — мастер.</summary>
+    public bool MastersOnly { get; set; }
 
     /// <summary>UTC.</summary>
     public DateTime CreatedAt { get; set; }

@@ -5,9 +5,9 @@ namespace JoinRpg.Data.Write.Interfaces;
 public interface ISiteBannerWriteRepository
 {
     /// <summary>
-    /// Последний баннер, в том числе снятый. Изменения сохраняет <see cref="IUnitOfWork.SaveChangesAsync"/>.
+    /// Последний баннер аудитории, в том числе снятый. Изменения сохраняет <see cref="IUnitOfWork.SaveChangesAsync"/>.
     /// </summary>
-    Task<SiteBannerEntity?> LoadLast();
+    Task<SiteBannerEntity?> LoadLast(bool mastersOnly);
 
     /// <summary>
     /// Добавляет баннер в контекст. Сохранение — <see cref="IUnitOfWork.SaveChangesAsync"/> вызывающим.

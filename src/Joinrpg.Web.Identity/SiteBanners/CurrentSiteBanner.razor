@@ -1,6 +1,6 @@
 @*
-    Последний баннер сайта (ADR034) для layout'ов Portal и IdPortal: выводит JoinSiteBanner, если баннер не снят
-    и не закрыт в этом браузере. Только статический рендер: нужен HttpContext.
+    Баннер сайта (ADR034) для layout'ов Portal и IdPortal: выводит JoinSiteBanner с последним баннером, если он не снят
+    и не закрыт в этом браузере. На мастерской странице сначала баннер для мастеров, а если его нет — общий. Только статический рендер: нужен HttpContext.
 *@
 @using JoinRpg.Markdown
 @using Microsoft.AspNetCore.Http
@@ -14,6 +14,11 @@
 }
 
 @code {
+    /// <summary>
+    /// Страница проекта, в котором пользователь — мастер: баннер для мастеров здесь важнее общего.
+    /// </summary>
+    [Parameter] public bool IsMasterPage { get; set; }
+
     private MarkupString? html;
     private string? dismissAction;
 
@@ -21,17 +26,22 @@
     {
         // До await: потом HttpContext может уже не быть под рукой
         var request = HttpContextAccessor.HttpContext?.Request;
-        if (await Source.GetLast() is not { WithdrawnAt: null } last || request is null || Dismissal.IsDismissed(request, last.BannerId))
+        var last = await Source.GetLast();
+        if (request is null)
         {
             return;
         }
-        var rendered = last.Text.ToHtmlString();
-        // Непустой markdown бывает и без видимого результата, например одно определение ссылки
-        if (string.IsNullOrWhiteSpace(rendered.Value))
+        foreach (var banner in last.GetCurrent(IsMasterPage).Where(b => !Dismissal.IsDismissed(request, b)))
         {
-            return;
+            var rendered = banner.Text.ToHtmlString();
+            // Непустой markdown бывает и без видимого результата, например одно определение ссылки.
+            // Такой баннер не должен прятать следующий
+            if (!string.IsNullOrWhiteSpace(rendered.Value))
+            {
+                html = rendered;
+                dismissAction = SiteBannerEndpoints.GetDismissAction(request, banner);
+                return;
+            }
         }
-        html = rendered;
-        dismissAction = SiteBannerEndpoints.GetDismissAction(request, last.BannerId);
     }
 }

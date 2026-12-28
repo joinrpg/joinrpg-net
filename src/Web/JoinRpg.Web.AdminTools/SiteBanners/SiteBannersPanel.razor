@@ -14,6 +14,10 @@
             Всем показывается последний баннер, если он не снят. Новый баннер увидят и те, кто закрыл предыдущий.
             Изменения появляются на сайте в течение минуты.
         </p>
+        <p>
+            Баннер для мастеров не заменяет общий: он виден только мастерам, на страницах их проектов. Пока мастер
+            его не закроет, он стоит там вместо общего.
+        </p>
         @if (error is not null)
         {
             <JoinErrorMessage>@error</JoinErrorMessage>
@@ -22,6 +26,10 @@
     <ItemContent Context="banner">
         @((MarkupString)banner.TextHtml)
         <small>
+            @if (banner.MastersOnly)
+            {
+                <JoinBadge Variation="VariationStyleEnum.Info">Для мастеров</JoinBadge>
+            }
             @if (banner.IsCurrent)
             {
                 <JoinBadge Variation="VariationStyleEnum.Success">Показывается</JoinBadge>
@@ -42,7 +50,9 @@
         {
             <JoinButton Preset="ButtonPreset.Edit" OnClick="() => ChangeTextAsync(banner)" />
             <JoinButton Preset="ButtonPreset.Hide" Label="Снять"
-                        AutoConfirm="true" AutoConfirmMessage="Баннер исчезнет у всех. Предыдущий вместо него не появится."
+                        AutoConfirm="true" AutoConfirmMessage="@(banner.MastersOnly
+                            ? "Баннер исчезнет у всех мастеров. Предыдущий баннер для мастеров вместо него не появится."
+                            : "Баннер исчезнет у всех. Предыдущий вместо него не появится.")"
                         OnClick="() => WithdrawAsync(banner)" />
         }
     </ItemActions>
@@ -59,43 +69,55 @@
     <JoinFormRowFor For="@(() => model.Text)">
         <JoinMarkdownTextArea @bind-Value="model.Text" MaxLength="SiteBannerInfo.MaxTextLength" />
     </JoinFormRowFor>
+    @if (isNew)
+    {
+        <JoinFormRowFor For="@(() => model.MastersOnly)">
+            <JoinCheckbox @bind-Value="model.MastersOnly" />
+        </JoinFormRowFor>
+    }
 </JoinFormDialog>
 
 @code {
     /// <summary>Последние баннеры, новые сверху.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<SiteBannerViewModel> Model { get; set; } = null!;
 
-    private JoinFormDialog<SiteBannerTextRequest> dialog = default!;
-    private readonly SiteBannerTextRequest model = new();
+    private JoinFormDialog<SiteBannerPublishRequest> dialog = default!;
+    private readonly SiteBannerPublishRequest model = new();
+    // Аудиторию выбирают только при публикации
+    private bool isNew;
     private string dialogCaption = "";
     private ButtonPreset dialogPreset = ButtonPreset.Publish;
 
     private IReadOnlyList<SiteBannerViewModel> banners = [];
     private string? error;
 
-    // Текст, который не удалось сохранить: в следующий раз диалог откроется с ним, а не заставит набирать заново.
+    // То, что не удалось сохранить: в следующий раз диалог откроется с этим, а не заставит набирать заново.
     // BannerId = null — черновик нового баннера.
-    private (SiteBannerIdentification? BannerId, string Text)? draft;
+    private (SiteBannerIdentification? BannerId, string Text, bool MastersOnly)? draft;
 
     protected override void OnInitialized() => banners = Model;
 
     private Task PublishAsync()
-        => EditAsync(bannerId: null, "Новый баннер", ButtonPreset.Publish, text: "", Client.Publish, "Не удалось опубликовать баннер");
+        => EditAsync(bannerId: null, "Новый баннер", ButtonPreset.Publish, text: "", mastersOnly: false,
+            Client.Publish, "Не удалось опубликовать баннер");
 
     private Task ChangeTextAsync(SiteBannerViewModel banner)
-        => EditAsync(banner.BannerId, "Изменить текст баннера", ButtonPreset.Save, banner.Text,
+        => EditAsync(banner.BannerId, "Изменить текст баннера", ButtonPreset.Save, banner.Text, banner.MastersOnly,
             request => Client.ChangeText(banner.BannerId, request), "Не удалось изменить баннер");
 
     private Task WithdrawAsync(SiteBannerViewModel banner)
         => RunAsync(() => Client.Withdraw(banner.BannerId), "Не удалось снять баннер");
 
     private async Task EditAsync(
-        SiteBannerIdentification? bannerId, string caption, ButtonPreset preset, string text,
-        Func<SiteBannerTextRequest, Task> save, string failureMessage)
+        SiteBannerIdentification? bannerId, string caption, ButtonPreset preset, string text, bool mastersOnly,
+        Func<SiteBannerPublishRequest, Task> save, string failureMessage)
     {
         dialogCaption = caption;
         dialogPreset = preset;
-        model.Text = draft is { } saved && saved.BannerId == bannerId ? saved.Text : text;
+        isNew = bannerId is null;
+        (model.Text, model.MastersOnly) = draft is { } saved && saved.BannerId == bannerId
+            ? (saved.Text, saved.MastersOnly)
+            : (text, mastersOnly);
         if (await dialog.ShowModalAsync() is not { } request)
         {
             return;
@@ -104,7 +126,7 @@
         {
             // Баннер за это время сняли или заменили — править уже нечего, текст пригодится для нового
             var canRetry = banners.Any(b => b.IsCurrent && b.BannerId == bannerId);
-            draft = (canRetry ? bannerId : null, request.Text);
+            draft = (canRetry ? bannerId : null, request.Text, request.MastersOnly);
         }
         else if (draft?.BannerId == bannerId)
         {
