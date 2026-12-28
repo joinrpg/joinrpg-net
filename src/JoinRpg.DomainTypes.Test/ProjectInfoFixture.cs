@@ -35,7 +35,8 @@ internal static class ProjectInfoFixture
         bool scheduleEnabled = false,
         string? mastersOrdering = null,
         ProjectFieldIdentification? nameField = null,
-        CharacterIdentification? defaultTemplate = null)
+        CharacterIdentification? defaultTemplate = null,
+        ProjectCloneSettings cloneSettings = ProjectCloneSettings.CloneDisabled)
         => new(
             ProjectId,
             new ProjectName("Test"),
@@ -55,7 +56,7 @@ internal static class ProjectInfoFixture
             new ProjectCheckInSettings(false, false),
             projectStatus,
             new ProjectScheduleSettings(scheduleEnabled),
-            ProjectCloneSettings.CloneDisabled,
+            cloneSettings,
             new DateOnly(2024, 1, 1),
             ProjectProfileRequirementSettings.AllNotRequired,
             new ProjectClaimSettings(defaultTemplate, false, false, false, false),
