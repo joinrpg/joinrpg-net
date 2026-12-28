@@ -6,7 +6,8 @@ namespace JoinRpg.Common.WebInfrastructure.Job;
 
 /// <summary>
 /// Единый планировщик ежедневных джоб: на старте находит все зарегистрированные джобы
-/// (маркеры <see cref="RegisteredJob"/> из <c>AddJob</c>) и для каждой ждёт свою полночь UTC.
+/// (маркеры <see cref="RegisteredJob"/> из <c>AddJob</c>) и для каждой ждёт её плановое время
+/// (полночь UTC плюс <see cref="JobDelayAttribute"/>).
 /// Порядок вызовов <c>AddJob</c> при конфигурации сервисов не важен.
 /// </summary>
 internal class MidnightJobsScheduler(
@@ -25,11 +26,13 @@ internal class MidnightJobsScheduler(
 
     private async Task RunJobLoop(Type jobType, CancellationToken stoppingToken)
     {
+        DateOnly? lastDayOfRun = null;
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = jobType.GetCustomAttribute<JobDelayAttribute>()?.Delay;
 
-            var dayOfRun = await WaitUntilMidnight(delay, stoppingToken);
+            var dayOfRun = await WaitUntilNextRun(delay, lastDayOfRun, stoppingToken);
+            lastDayOfRun = dayOfRun;
 
             logger.LogInformation("Время запуска джобы... ");
             stoppingToken.ThrowIfCancellationRequested();
@@ -98,29 +101,43 @@ internal class MidnightJobsScheduler(
         }
     }
 
-    private async Task<DateOnly> WaitUntilMidnight(TimeSpan? delay, CancellationToken stoppingToken)
+    private async Task<DateOnly> WaitUntilNextRun(TimeSpan? delay, DateOnly? lastDayOfRun, CancellationToken stoppingToken)
     {
         var now = timeProvider.GetUtcNow();
         var (dayOfRun, startAt) = GetNextRun(
             now,
             delay,
-            TimeSpan.FromMilliseconds(Random.Shared.Next(5 * 1000))); //let's different pods to start daily jobs at different times
+            TimeSpan.FromMilliseconds(Random.Shared.Next(5 * 1000)), //let's different pods to start daily jobs at different times
+            lastDayOfRun);
         logger.LogDebug("Время запуска джобы для нас будет {specialMidnight}", startAt);
         await Task.Delay(startAt - now, timeProvider, stoppingToken);
         return dayOfRun;
     }
 
     /// <summary>
-    /// Следующий плановый запуск. И момент запуска, и день для журнала DailyJobRuns считаются по UTC,
+    /// Следующий плановый запуск: сегодня, если его время ещё не наступило, иначе завтра. Без проверки сегодняшнего
+    /// дня рестарт между полуночью и <paramref name="delay"/> молча отменял бы сегодняшний запуск.
+    /// И момент запуска, и день для журнала DailyJobRuns считаются по UTC,
     /// а не по таймзоне контейнера: иначе экземпляры с разной таймзоной запишут один запуск под разными днями,
     /// и блокировка «один запуск в сутки» не сработает.
     /// </summary>
-    internal static (DateOnly DayOfRun, DateTimeOffset StartAt) GetNextRun(DateTimeOffset now, TimeSpan? delay, TimeSpan jitter)
+    /// <param name="now">Текущий момент.</param>
+    /// <param name="delay">Сдвиг запуска от полуночи UTC.</param>
+    /// <param name="jitter">Случайная добавка, своя на каждый вызов.</param>
+    /// <param name="lastDayOfRun">
+    /// День, который этот экземпляр уже отработал; второй раз он не планируется. Иначе после быстрой джобы
+    /// новый <paramref name="jitter"/> мог бы снова поставить сегодняшнее время в будущее.
+    /// </param>
+    internal static (DateOnly DayOfRun, DateTimeOffset StartAt) GetNextRun(DateTimeOffset now, TimeSpan? delay, TimeSpan jitter, DateOnly? lastDayOfRun)
     {
-        var midnight = new DateTimeOffset(now.UtcDateTime.Date.AddDays(1), TimeSpan.Zero); // next midnight UTC
+        var midnight = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero); // сегодняшняя полночь UTC
+        var today = DateOnly.FromDateTime(midnight.UtcDateTime);
         var startAt = midnight
             .Add(delay ?? TimeSpan.FromSeconds(5)) // Если ничего нет, запускаем через 5 секунд
             .Add(jitter);
-        return (DateOnly.FromDateTime(midnight.UtcDateTime), startAt);
+
+        return startAt > now && lastDayOfRun != today
+            ? (today, startAt)
+            : (today.AddDays(1), startAt.AddDays(1));
     }
 }
