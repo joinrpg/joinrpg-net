@@ -90,8 +90,12 @@ public class ComponentTagHelperParametersTest
     /// Portal.Test тянет за собой Portal → Blazor.Client → все сборки с компонентами, поэтому
     /// достаточно пройтись по выходному каталогу (см. <see cref="IslandModelSingletonsJsonTest"/>).
     /// </summary>
+    /// <remarks>
+    /// Регистр не учитываем явно: сборка Joinrpg.Web.Identity называется с маленькой «r», и на Linux маска её не находила.
+    /// </remarks>
     private static List<Type> ComponentTypes()
-        => componentTypes ??= [.. Directory.EnumerateFiles(AppContext.BaseDirectory, "JoinRpg.*.dll")
+        => componentTypes ??= [.. Directory.EnumerateFiles(AppContext.BaseDirectory, "JoinRpg.*.dll",
+                new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive })
             .Select(Path.GetFileNameWithoutExtension)
             .Where(name => name is not null)
             .Select(name => Assembly.Load(new AssemblyName(name!)))
