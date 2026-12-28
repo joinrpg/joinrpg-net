@@ -111,6 +111,8 @@ public static class OAuthServerRegistration
                 // флоу обрывается на authorize, не доходя до токена.
                 options.RegisterResources(JoinRpgResources.Mcp(hostNames));
 
+                options.AddMcpScopeLimiter();
+
                 // §5 драфта: клиент обязан узнать о поддержке CIMD из метаданных, иначе он
                 // не станет и пробовать. Декларативного способа добавить своё поле в discovery
                 // в OpenIddict нет — только обработчик события.

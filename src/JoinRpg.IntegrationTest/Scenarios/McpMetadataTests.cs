@@ -32,9 +32,8 @@ public class McpMetadataTests : IAsyncLifetime
             .EnumerateArray().Select(x => x.GetString()).ToList();
 
         // Пустой список означал бы, что клиент не знает, какие scope просить у IdPortal.
-        // А лишнего тут быть не должно. Клиент запрашивает всё, что мы объявили, и если его
-        // регистрация такого права не даёт, падает весь вход целиком (ID2051) — так и вышло
-        // при подключении Claude Code к dev.
+        // А лишнего тут быть не должно. Клиент запрашивает всё, что мы объявили, и если IdPortal
+        // такого scope не знает, падает весь вход целиком (invalid_scope).
         scopes.ShouldBe(["joinrpg.read", "joinrpg.characters.write", "joinrpg.comments.write"], ignoreOrder: true);
     }
 
