@@ -1,6 +1,6 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces.Avatars;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

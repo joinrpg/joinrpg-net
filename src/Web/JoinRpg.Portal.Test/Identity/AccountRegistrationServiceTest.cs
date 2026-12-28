@@ -1,6 +1,6 @@
 using System.Text;
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging.Abstractions;

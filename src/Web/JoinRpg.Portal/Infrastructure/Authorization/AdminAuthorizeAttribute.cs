@@ -1,4 +1,4 @@
-using Joinrpg.Web.Identity;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Authorization;
 
 namespace JoinRpg.Portal.Infrastructure.Authorization;

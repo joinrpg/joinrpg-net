@@ -1,4 +1,4 @@
-using Joinrpg.Web.Identity;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.Portal.Infrastructure.Authentication;
 

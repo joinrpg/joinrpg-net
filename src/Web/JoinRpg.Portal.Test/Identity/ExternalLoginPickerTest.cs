@@ -1,6 +1,6 @@
 using Bunit;
-using Joinrpg.Web.Identity;
 using JoinRpg.DataModel;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

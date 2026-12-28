@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Data.Write.Interfaces;
 using JoinRpg.DataModel;
@@ -8,6 +7,7 @@ using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Interfaces;
 using JoinRpg.Portal;
 using JoinRpg.Services.Interfaces.Projects;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;

@@ -1,10 +1,10 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Services.Interfaces.Projects;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.IntegrationTest.TestInfrastructure;
 

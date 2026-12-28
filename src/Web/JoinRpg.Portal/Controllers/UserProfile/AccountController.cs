@@ -1,8 +1,8 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.Helpers;
+using JoinRpg.Web.Identity;
 using JoinRpg.Web.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;

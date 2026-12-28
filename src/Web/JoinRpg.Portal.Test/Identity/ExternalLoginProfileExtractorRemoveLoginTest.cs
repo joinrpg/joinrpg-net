@@ -1,8 +1,8 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DataModel;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;

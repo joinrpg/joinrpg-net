@@ -1,8 +1,5 @@
 using System.Globalization;
 using Autofac;
-using Joinrpg.Web.Identity;
-using Joinrpg.Web.Identity.SiteBanners;
-using Joinrpg.Web.Identity.Telegram;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.BastiliaRatingClient;
 using JoinRpg.Common.KogdaIgraClient;
@@ -38,6 +35,9 @@ using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Services.Notifications;
 using JoinRpg.Services.Notifications.Senders;
+using JoinRpg.Web.Identity;
+using JoinRpg.Web.Identity.SiteBanners;
+using JoinRpg.Web.Identity.Telegram;
 using JoinRpg.Web.UriLocators;
 using JoinRpg.WebPortal.Managers;
 using JoinRpg.WebPortal.Managers.Drp;

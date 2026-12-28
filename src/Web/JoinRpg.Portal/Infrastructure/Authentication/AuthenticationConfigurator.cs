@@ -1,6 +1,6 @@
 using System.Text;
-using Joinrpg.Web.Identity;
 using JoinRpg.Portal.Infrastructure.Authorization;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

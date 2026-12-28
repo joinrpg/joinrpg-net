@@ -1,6 +1,5 @@
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Migrations;
-using Joinrpg.Web.Identity;
 using JoinRpg.Dal.Impl;
 using JoinRpg.Dal.Impl.Migrations;
 using JoinRpg.Data.Write.Interfaces.Notifications;
@@ -12,6 +11,7 @@ using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.TestHelpers;
 using JoinRpg.TestHelpers.SqlServer;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

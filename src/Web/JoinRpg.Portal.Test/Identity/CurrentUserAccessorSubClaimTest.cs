@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Joinrpg.Web.Identity;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Http;
 
 namespace JoinRpg.Portal.Test.Identity;

@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Interfaces;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Http;
 
 namespace JoinRpg.Portal.Test.Identity;

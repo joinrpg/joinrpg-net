@@ -88,7 +88,7 @@
 **Поверхность EF6 шире, чем `JoinRpg.Dal.Impl`.** Пакет `EntityFramework`
 подключён в трёх проектах (`JoinRpg.Dal.Impl`, `JoinRpg.Data.Write.Interfaces`,
 `JoinRpg.Services.Impl`), а `using System.Data.Entity` встречается ещё и в
-`Joinrpg.Web.Identity` (`MyUserStore`), `JoinRpg.Portal`
+`JoinRpg.Web.Identity` (`MyUserStore`), `JoinRpg.Portal`
 (`JoinMvcControllerBase`), `JoinRpg.Integrations.KogdaIgra`
 (`KogdaIgraSyncService`) и `Joinrpg.Dal.Migrate/Ef6`. Это надо учитывать при
 оценке объёма шага переключения.
@@ -659,7 +659,7 @@ NULL, снапшот говорит NOT NULL, а EF6-скаффолдер исп
    `LinqKit.Microsoft.EntityFrameworkCore` (14 файлов в `JoinRpg.Dal.Impl`
    + search-провайдеры в `JoinRpg.Services.Impl`; `AsExpandable` есть в обоих,
    но пакет и неймспейс разные). Заодно поправить `global using System.Data.Entity`
-   в `JoinRpg.Dal.Impl/GlobalUsings.cs` и точечные `using` в `Joinrpg.Web.Identity`,
+   в `JoinRpg.Dal.Impl/GlobalUsings.cs` и точечные `using` в `JoinRpg.Web.Identity`,
    `JoinRpg.Portal`, `JoinRpg.Integrations.KogdaIgra`.
 2. Переписать `MyDbContext` на EF Core (`DbContextOptions`), включая **M2** —
    остаток fluent-конфигурации без аннотационного эквивалента (каскады,

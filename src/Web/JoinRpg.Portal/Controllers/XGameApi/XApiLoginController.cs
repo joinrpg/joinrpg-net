@@ -1,8 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Joinrpg.Web.Identity;
 using JoinRpg.Portal.Infrastructure.Authentication;
+using JoinRpg.Web.Identity;
 using JoinRpg.XGameApi.Contract;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;

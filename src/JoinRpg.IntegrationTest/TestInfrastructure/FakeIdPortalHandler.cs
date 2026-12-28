@@ -88,7 +88,7 @@ internal sealed class FakeIdPortalTokens(string audience)
                 ["client_id"] = "test-client",
                 ["exp"] = DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeSeconds(),
                 ["projects"] = issued.ProjectId.Value.ToString(),
-                [Joinrpg.Web.Identity.JoinClaimTypes.DisplayName] = "Мастер Тестовый",
+                [JoinRpg.Web.Identity.JoinClaimTypes.DisplayName] = "Мастер Тестовый",
             }
             : new() { ["active"] = false };
 }

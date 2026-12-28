@@ -3,8 +3,8 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Joinrpg.Web.Identity;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace JoinRpg.IdPortal.Test.Scenarios;

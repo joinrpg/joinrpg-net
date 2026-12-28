@@ -1,8 +1,8 @@
 using System.Net;
-using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.Dal.Impl;
 using JoinRpg.DataModel;
 using JoinRpg.IntegrationTest.TestInfrastructure;
+using JoinRpg.Web.Identity.SiteBanners;
 
 namespace JoinRpg.IntegrationTest.Scenarios;
 

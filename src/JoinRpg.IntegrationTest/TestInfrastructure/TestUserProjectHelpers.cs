@@ -1,9 +1,9 @@
 using System.Net;
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Dal.Impl;
 using JoinRpg.DomainTypes;
 using JoinRpg.Services.Interfaces.Projects;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.IntegrationTest.TestInfrastructure;
 

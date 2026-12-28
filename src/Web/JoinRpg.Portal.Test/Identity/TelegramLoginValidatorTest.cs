@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using Joinrpg.Web.Identity.Telegram;
+using JoinRpg.Web.Identity.Telegram;
 using Microsoft.Extensions.Options;
 
 namespace JoinRpg.Portal.Test.Identity;
