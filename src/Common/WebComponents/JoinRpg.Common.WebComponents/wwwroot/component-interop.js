@@ -32,3 +32,40 @@ export function reportBadInput(dialog) {
   bad?.reportValidity();
   return bad !== undefined;
 }
+
+// Вставка списка столбиком в JoinUserLinkEditor. Строка редактора — однострочное поле, и браузер склеил бы строки
+// («1» и «42» стали бы «142»), поэтому раскладываем их сами. handler — UserLinkPasteHandler на стороне C#.
+export function handleListPaste(root, handler, maxLength) {
+  root.addEventListener('paste', async event => {
+    const input = event.target;
+    const row = input instanceof HTMLInputElement ? input.closest('.join-user-link-editor__row') : null;
+    if (!row || input.readOnly || input.disabled) {
+      return;
+    }
+
+    const text = event.clipboardData?.getData('text') ?? '';
+    // Выделенное заменяется, а остаток строки не склеивается со вставленным.
+    const before = input.value.slice(0, input.selectionStart);
+    const after = input.value.slice(input.selectionEnd);
+    // Предел действует и на одну строку: введённый текст тоже уходит на сервер одним сообщением.
+    if (before.length + text.length + after.length > maxLength) {
+      event.preventDefault();
+      await handler.invokeMethodAsync('RejectPaste');
+      return;
+    }
+
+    const lines = splitLines(text);
+    if (lines.length < 2) {
+      return; // Одну строку браузер вставит сам.
+    }
+    event.preventDefault();
+
+    const index = [...root.querySelectorAll('.join-user-link-editor__row')].indexOf(row);
+    await handler.invokeMethodAsync('PasteRows', index, [...splitLines(before), ...lines, ...splitLines(after)]);
+    [...root.querySelectorAll('.join-user-link-editor__row input')].at(-1)?.focus();
+  });
+}
+
+function splitLines(text) {
+  return text.split(/[\r\n]+/).map(line => line.trim()).filter(line => line !== '');
+}

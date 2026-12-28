@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 
 namespace JoinRpg.Common.WebComponents;
 
@@ -20,6 +21,10 @@ namespace JoinRpg.Common.WebComponents;
 /// не id: неразрезолвленные строки тоже в нём. В форму (скрытый инпут с именем <see cref="Name"/> или
 /// из <see cref="ValuesExpression"/>) уходят только найденные id через запятую — так компонент
 /// встраивается островом в обычную MVC-форму (ADR017 §5).
+/// </para>
+/// <para>
+/// Там же можно вставить список столбиком: каждая строка текста становится строкой редактора. Вставка, с которой
+/// строка редактора стала бы длиннее 5000 символов, отклоняется с сообщением.
 /// </para>
 /// <para>
 /// Режим: интерактивный. До загрузки WebAssembly строки заблокированы (<c>&lt;fieldset disabled&gt;</c>):
@@ -116,8 +121,62 @@ public partial class JoinUserLinkEditor : IDisposable
     private FieldRequirement requirement;
     private FieldValidation validation = null!;
 
-    /// <summary>Отписывает поле от валидации формы и возвращает сообщение строки.</summary>
-    public void Dispose() => validation?.Dispose();
+    /// <summary>
+    /// Предел вставки. Больше SignalR в Blazor Server может не принять: лимит сообщения — 32 КБ, на символ уходит
+    /// до 3 байт, а текст поля Blazor присылает дважды.
+    /// </summary>
+    private const int MaxPasteLength = 5000;
+
+    private static readonly string PasteRejectedMessage =
+        $"Слишком длинный список. Вставьте его по частям, не больше {MaxPasteLength} символов за раз.";
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    private ElementReference root;
+    private DotNetObjectReference<UserLinkPasteHandler>? pasteHandler;
+    private bool pasteRejected;
+
+    /// <summary>
+    /// Вставленные строки, до которых проверка ещё не дошла. Их видно по пометке: в скрытый инпут уходят только
+    /// найденные id, и форма, отправленная раньше времени, потеряла бы остальные молча.
+    /// </summary>
+    private readonly HashSet<string> awaitingCheck = new(StringComparer.Ordinal);
+
+    /// <summary>Отписывает поле от валидации формы, возвращает сообщение строки и отключает обработчик вставки.</summary>
+    public void Dispose()
+    {
+        validation?.Dispose();
+        pasteHandler?.Dispose();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (pasteHandler is not null || !Multiple || !RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        pasteHandler = DotNetObjectReference.Create(new UserLinkPasteHandler(
+            (row, userLinks) => InvokeAsync(() => OnRowsPastedAsync(row, userLinks)),
+            () => InvokeAsync(OnPasteRejected)));
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>(
+                "import", "./_content/JoinRpg.Common.WebComponents/component-interop.js");
+            await module.InvokeVoidAsync("handleListPaste", root, pasteHandler, MaxPasteLength);
+        }
+        catch (Exception exception) when (exception is JSDisconnectedException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Страницу уже закрыли или ушли с неё
+        }
+        catch (Exception exception)
+        {
+            // Поле работает и без этого, только список придётся вводить по одной ссылке
+            Logger.LogError(exception, "Не удалось включить вставку списка пользователей");
+        }
+    }
 
     /// <param name="User">Найденный пользователь; <c>null</c>, если не найден или проверка не удалась.</param>
     /// <param name="Error">Сообщение об ошибке; <c>null</c>, если проверка прошла.</param>
@@ -133,6 +192,12 @@ public partial class JoinUserLinkEditor : IDisposable
 
     private readonly Dictionary<string, ResolveState> resolved = new(StringComparer.Ordinal);
     private readonly HashSet<string> inFlight = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Запросы идут по одному: в Blazor Server клиент резолва может работать на общем DbContext. Проходов по списку
+    /// бывает несколько сразу — после вставки и когда родитель вернул новый <see cref="Values"/>.
+    /// </summary>
+    private readonly SemaphoreSlim resolveQueue = new(1, 1);
 
     /// <summary>
     /// Текущие строки. Совпадает с <see cref="Values"/>, пока родитель не передал другой список;
@@ -222,8 +287,16 @@ public partial class JoinUserLinkEditor : IDisposable
 
         try
         {
-            var user = await resolveClient.ResolveUserLink(key);
-            resolved[key] = new ResolveState(user, null);
+            await resolveQueue.WaitAsync();
+            try
+            {
+                var user = await resolveClient.ResolveUserLink(key);
+                resolved[key] = new ResolveState(user, null);
+            }
+            finally
+            {
+                _ = resolveQueue.Release();
+            }
         }
         // FormatException бросает серверная реализация клиента при пререндере — её текст тоже для пользователя.
         // Ровно этот тип: у наследников вроде UriFormatException текст английский
@@ -242,6 +315,7 @@ public partial class JoinUserLinkEditor : IDisposable
         finally
         {
             _ = inFlight.Remove(key);
+            _ = awaitingCheck.Remove(key);
         }
 
         StateHasChanged();
@@ -302,8 +376,45 @@ public partial class JoinUserLinkEditor : IDisposable
         await NotifyChangedAsync(next);
     }
 
+    /// <summary>Ставит вставленные ссылки на место строки, в которую вставляли.</summary>
+    private async Task OnRowsPastedAsync(int row, IReadOnlyList<string> userLinks)
+    {
+        if (resolveClient is not null)
+        {
+            awaitingCheck.UnionWith(userLinks.Select(Key));
+        }
+
+        try
+        {
+            await NotifyChangedAsync([.. currentValues.Take(row), .. userLinks, .. currentValues.Skip(row + 1)]);
+        }
+        catch (Exception exception)
+        {
+            // Вызов пришёл из скрипта: без этого исключение родителя осталось бы в консоли браузера, а не в ErrorBoundary
+            await DispatchExceptionAsync(exception);
+        }
+        StateHasChanged();
+        // Не ждём: скрипт после ответа ставит фокус в пустую строку, а проверка длинного списка идёт долго
+        _ = ResolveAllAsync(userLinks);
+    }
+
+    private async Task ResolveAllAsync(IReadOnlyList<string> userLinks)
+    {
+        foreach (var userLink in userLinks)
+        {
+            await ResolveIfNeededAsync(userLink);
+        }
+    }
+
+    private void OnPasteRejected()
+    {
+        pasteRejected = true;
+        StateHasChanged();
+    }
+
     private async Task NotifyChangedAsync(IReadOnlyList<string> next)
     {
+        pasteRejected = false;
         currentValues = next;
         await ValuesChanged.InvokeAsync(next);
         if (ValuesExpression is not null)

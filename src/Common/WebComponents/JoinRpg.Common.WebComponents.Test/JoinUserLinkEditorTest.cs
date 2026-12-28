@@ -2,6 +2,7 @@ using JoinRpg.Common.PrimitiveTypes;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace JoinRpg.Common.WebComponents.Test;
 
@@ -29,7 +30,194 @@ public class JoinUserLinkEditorTest
     {
         var ctx = new BunitContext();
         _ = ctx.Services.AddSingleton<IUriLocator<UserLinkViewModel>>(new FakeUserLinkLocator());
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         return ctx;
+    }
+
+    private const string PasteModulePath = "./_content/JoinRpg.Common.WebComponents/component-interop.js";
+
+    private static BunitJSModuleInterop SetupPasteModule(BunitContext ctx)
+    {
+        var module = ctx.JSInterop.SetupModule(PasteModulePath);
+        module.Mode = JSRuntimeMode.Loose;
+        return module;
+    }
+
+    /// <summary>Приёмник, который компонент отдал скрипту: его методы вызывает браузер при вставке.</summary>
+    private static UserLinkPasteHandler PasteHandler(BunitJSModuleInterop module)
+        => module.Invocations["handleListPaste"].ShouldHaveSingleItem()
+            .Arguments[1].ShouldBeOfType<DotNetObjectReference<UserLinkPasteHandler>>().Value;
+
+    /// <summary>
+    /// Вставленный столбик встаёт на место строки, в которую вставляли, соседние строки целы (#6878).
+    /// Строка 2 — пустая строка для новой ссылки.
+    /// </summary>
+    [Theory]
+    [InlineData(2, new[] { "a", "b", "1", "42" })]
+    [InlineData(0, new[] { "1", "42", "b" })]
+    public async Task PasteList_ReplacesRow_KeepsNeighbours(int row, string[] expected)
+    {
+        using var ctx = CreateContext();
+        var module = SetupPasteModule(ctx);
+        var passed = new List<string> { "a", "b" };
+        IReadOnlyList<string>? received = null;
+        var cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, passed)
+            .Add(x => x.ValuesChanged, v => received = v));
+
+        await PasteHandler(module).PasteRows(row, ["1", "42"]);
+
+        received.ShouldBe(expected);
+        passed.ShouldBe(["a", "b"]);
+        cut.FindAll("input[type=text]").Select(i => i.GetAttribute("value") ?? "").ShouldBe([.. expected, ""]);
+    }
+
+    /// <summary>
+    /// Островом в MVC-форме (без ValuesChanged) новый список снаружи не придёт: компонент сам хранит вставленное
+    /// и проверяет каждую строку.
+    /// </summary>
+    [Fact]
+    public async Task PasteList_WithoutValuesChanged_ResolvesEveryRow()
+    {
+        using var ctx = CreateContext(new FakeUserLinkResolveClient { Users = { ["1"] = (1, "Вася"), ["42"] = (42, "Петя") } });
+        var module = SetupPasteModule(ctx);
+        var cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, [])
+            .Add(x => x.Name, "field_1"));
+
+        await PasteHandler(module).PasteRows(0, ["1", "кто-то", "42"]);
+
+        cut.WaitForAssertion(() => cut.Find("input[type=hidden]").GetAttribute("value").ShouldBe("1,42"));
+        cut.FindAll(".join-user-link-editor__status").Count.ShouldBe(3);
+    }
+
+    /// <summary>
+    /// Пока проверка не дошла до строки, её id не уходит с формой — это должно быть видно. Ответа скрипту
+    /// проверка не задерживает: после него он ставит фокус.
+    /// </summary>
+    [Fact]
+    public async Task PasteList_MarksRowsAwaitingCheck()
+    {
+        var gate = new TaskCompletionSource();
+        using var ctx = CreateContext(new FakeUserLinkResolveClient { Users = { ["1"] = (1, "Вася"), ["42"] = (42, "Петя") }, Gate = gate.Task });
+        var module = SetupPasteModule(ctx);
+        var cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, [])
+            .Add(x => x.Name, "field_1"));
+
+        await PasteHandler(module).PasteRows(0, ["1", "42"]);
+
+        cut.FindAll(".join-user-link-editor__status").Select(s => s.TextContent.Trim()).ShouldBe(["Проверяем…", "Проверяем…"]);
+
+        gate.SetResult();
+
+        cut.WaitForAssertion(() => cut.Find("input[type=hidden]").GetAttribute("value").ShouldBe("1,42"));
+        cut.Markup.ShouldNotContain("Проверяем…");
+    }
+
+    /// <summary>
+    /// Родитель с <c>@bind-Values</c> возвращает список обратно, и его проверяют два прохода сразу. Запросы всё равно
+    /// идут по одному: в Blazor Server клиент может работать на общем DbContext, а тот параллельных запросов не терпит.
+    /// </summary>
+    [Fact]
+    public async Task PasteList_WithBoundParent_ResolvesOneAtATime()
+    {
+        var client = new FakeUserLinkResolveClient { Delay = TimeSpan.FromMilliseconds(10) };
+        using var ctx = CreateContext(client);
+        var module = SetupPasteModule(ctx);
+        IRenderedComponent<JoinUserLinkEditor> cut = null!;
+        cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, [])
+            .Add(x => x.ValuesChanged, v => cut.Render(p => p.Add(x => x.Values, [.. v]))));
+
+        await PasteHandler(module).PasteRows(0, ["1", "2", "3", "4"]);
+
+        cut.WaitForAssertion(() => cut.FindAll("[role=alert]").Count.ShouldBe(4));
+        client.CallCount.ShouldBe(4);
+        client.MaxConcurrentCalls.ShouldBe(1);
+    }
+
+    /// <summary>О вставке узнаёт форма, как и об обычном вводе.</summary>
+    [Fact]
+    public async Task PasteList_NotifiesEditContext()
+    {
+        using var ctx = CreateContext();
+        var module = SetupPasteModule(ctx);
+        var model = new ScopeModel();
+        var editContext = new EditContext(model);
+        var changed = new List<string>();
+        editContext.OnFieldChanged += (_, args) => changed.Add(args.FieldIdentifier.FieldName);
+        _ = ctx.Render<JoinEditForm>(p => p
+            .Add(x => x.FormName, "Merge")
+            .Add(x => x.EditContext, editContext)
+            .AddChildContent<JoinUserLinkEditor>(f => f
+                .Add(x => x.Multiple, true)
+                .Add(x => x.Values, model.Links)
+                .Add(x => x.ValuesChanged, v => model.Links = v)
+                .Add(x => x.ValuesExpression, () => model.Links)));
+
+        await PasteHandler(module).PasteRows(0, ["1", "42"]);
+
+        model.Links.ShouldBe(["1", "42"]);
+        changed.ShouldBe([nameof(ScopeModel.Links)]);
+    }
+
+    /// <summary>Слишком длинная вставка значений не меняет, а сообщение висит до следующей правки.</summary>
+    [Fact]
+    public async Task PasteRejected_ShowsErrorUntilNextEdit()
+    {
+        using var ctx = CreateContextWithoutResolveClient();
+        var module = SetupPasteModule(ctx);
+        IReadOnlyList<string> values = ["a"];
+        var cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, values)
+            .Add(x => x.ValuesChanged, v => values = v));
+
+        await PasteHandler(module).RejectPaste();
+
+        cut.Find("[role=alert]").TextContent.ShouldContain("Слишком длинный список");
+        values.ShouldBe(["a"]);
+
+        cut.FindAll("input[type=text]")[1].Input("b");
+
+        cut.FindAll("[role=alert]").ShouldBeEmpty();
+    }
+
+    /// <summary>Одиночному полю и неактивному до загрузки WebAssembly острову перехват вставки не нужен.</summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void PasteHandler_NotAttached_WhenSingleOrNotInteractive(bool multiple, bool interactive)
+    {
+        using var ctx = CreateContext();
+        ctx.SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: interactive));
+        _ = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, multiple)
+            .Add(x => x.Values, ["123"]));
+
+        ctx.JSInterop.Invocations.ShouldBeEmpty();
+    }
+
+    /// <summary>Скрипт не подключился — ссылки по-прежнему можно вводить по одной.</summary>
+    [Fact]
+    public void PasteScriptFailure_DoesNotBreakEditor()
+    {
+        using var ctx = CreateContext();
+        _ = SetupPasteModule(ctx).SetupVoid("handleListPaste", _ => true).SetException(new JSException("сбой"));
+        IReadOnlyList<string> values = [];
+        var cut = ctx.Render<JoinUserLinkEditor>(p => p
+            .Add(x => x.Multiple, true)
+            .Add(x => x.Values, values)
+            .Add(x => x.ValuesChanged, v => values = v));
+
+        cut.Find("input[type=text]").Input("a");
+
+        values.ShouldBe(["a"]);
     }
 
     [Fact]
@@ -609,15 +797,38 @@ public class JoinUserLinkEditorTest
         /// <summary>Бросить <see cref="Failure"/> только на первом вызове.</summary>
         public bool FailOnce { get; init; }
 
-        public Task<UserLinkViewModel> ResolveUserLink(string userLink)
+        /// <summary>Ответ клиента задерживается до завершения этой задачи.</summary>
+        public Task Gate { get; init; } = Task.CompletedTask;
+
+        /// <summary>Задержка каждого ответа.</summary>
+        public TimeSpan Delay { get; init; }
+
+        public int MaxConcurrentCalls { get; private set; }
+
+        private int concurrentCalls;
+
+        public async Task<UserLinkViewModel> ResolveUserLink(string userLink)
         {
             CallCount++;
+            MaxConcurrentCalls = Math.Max(MaxConcurrentCalls, ++concurrentCalls);
+            try
+            {
+                await Gate;
+                if (Delay > TimeSpan.Zero)
+                {
+                    await Task.Delay(Delay);
+                }
+            }
+            finally
+            {
+                concurrentCalls--;
+            }
             if (Failure is not null && !(FailOnce && CallCount > 1))
             {
                 throw Failure;
             }
             return Users.TryGetValue(userLink, out var user)
-                ? Task.FromResult(new UserLinkViewModel(new UserIdentification(user.UserId), user.Name, ViewMode.Show))
+                ? new UserLinkViewModel(new UserIdentification(user.UserId), user.Name, ViewMode.Show)
                 : throw new ServerProblemException($"Пользователь «{userLink}» не найден.");
         }
     }
