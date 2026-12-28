@@ -182,6 +182,18 @@ public record class ProjectInfo
     }
 
     /// <summary>
+    /// Вправе ли пользователь клонировать этот проект (<see cref="CloneSettings"/>). Статус проекта не важен:
+    /// архивные проекты тоже клонируют.
+    /// </summary>
+    /// <remarks>То же правило для списка проектов в форме — <c>ProjectPredicates.ForCloning</c>, менять вместе.</remarks>
+    public bool CanBeClonedBy(UserIdentification? userId) => CloneSettings switch
+    {
+        ProjectCloneSettings.CanBeClonedByAnyone => true,
+        ProjectCloneSettings.CanBeClonedByMaster => HasMasterAccess(userId),
+        _ => false,
+    };
+
+    /// <summary>
     /// Вправе ли пользователь подтверждать и отклонять финансовую операцию, проведённую через способ оплаты
     /// <paramref name="paymentTypeId"/>: мастер с правом на деньги — любую, мастер — владелец способа оплаты —
     /// поступления на свой счёт.

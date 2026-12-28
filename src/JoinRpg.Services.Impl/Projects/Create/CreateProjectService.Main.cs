@@ -21,7 +21,8 @@ internal partial class CreateProjectService
     IProjectPropsService projectPropsService,
     IAdminNotificationService adminNotificationService,
     IProjectAccessService projectAccessService,
-    IOptions<RoleTimeOptions> roleTimeOptions
+    IOptions<RoleTimeOptions> roleTimeOptions,
+    ICurrentUserAccessor currentUserAccessor
     ) : ICreateProjectService
 {
 
@@ -31,6 +32,13 @@ internal partial class CreateProjectService
         DataModel.Project project;
         try
         {
+            // До создания проекта, чтобы при отказе не оставался пустой проект.
+            if (request is CloneProjectRequest { CopyFromId: var copyFromId } && !await CanClone(copyFromId))
+            {
+                // TODO[Localize]
+                return new FaildToCreateProjectResult("Настройки исходного проекта не разрешают вам его клонировать");
+            }
+
             project = await projectService.AddProject(
                 request.ProjectName,
                 rootCharacterGroupName: "Все роли",
