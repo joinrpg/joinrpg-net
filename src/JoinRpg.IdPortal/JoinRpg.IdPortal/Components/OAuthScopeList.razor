@@ -37,6 +37,10 @@
     {
         <li>Отправка комментариев от вашего имени в обсуждениях выбранных проектов</li>
     }
+    @if (Scopes.Contains(JoinRpgScopes.PlotsWrite))
+    {
+        <li>Правка сюжетов в выбранных проектах: название, теги, краткое содержание и TODO</li>
+    }
     @if (Scopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
     {
         <li>Доступ к этим данным, даже если вы офлайн</li>

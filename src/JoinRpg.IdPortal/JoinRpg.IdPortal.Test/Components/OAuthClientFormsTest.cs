@@ -48,18 +48,20 @@ public class OAuthClientFormsTest : BunitContext
         (await GetScopesAsync()).ShouldBe(JoinRpgScopes.All, ignoreOrder: true);
     }
 
-    [Fact]
-    public async Task Create_CommentsWriteChecked_GrantsOnlyThatScope()
+    [Theory]
+    [InlineData(JoinRpgScopes.CommentsWrite)]
+    [InlineData(JoinRpgScopes.PlotsWrite)]
+    public async Task Create_WriteScopeChecked_GrantsOnlyThatScope(string writeScope)
     {
         var cut = Render<OAuthClientCreate>();
         await cut.Find("input[name$='ClientId']").ChangeAsync(new ChangeEventArgs { Value = clientId });
         await cut.Find("textarea[name$='RedirectUris']").ChangeAsync(new ChangeEventArgs { Value = RedirectUri });
-        await cut.FindAll("label").Single(l => l.TextContent.Contains(JoinRpgScopes.CommentsWrite))
+        await cut.FindAll("label").Single(l => l.TextContent.Contains(writeScope))
             .QuerySelector("input[type=checkbox]")!.ChangeAsync(new ChangeEventArgs { Value = true });
         await cut.Find("form").SubmitAsync();
 
         cut.WaitForAssertion(() => cut.FindAll("form").ShouldBeEmpty());
-        (await GetScopesAsync()).ShouldBe([JoinRpgScopes.CommentsWrite]);
+        (await GetScopesAsync()).ShouldBe([writeScope]);
     }
 
     /// <summary>Scope joinrpg.* из прав клиента: offline_access добавляется отдельно, от галочки refresh token.</summary>

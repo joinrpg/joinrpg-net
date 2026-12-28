@@ -22,8 +22,17 @@ public class OAuthScopeListTest : BunitContext
     [InlineData(JoinRpgScopes.CommentsWrite, true)]
     [InlineData(JoinRpgScopes.Read, false)]
     [InlineData(JoinRpgScopes.CharactersWrite, false)]
+    [InlineData(JoinRpgScopes.PlotsWrite, false)]
     public void CommentsWrite_IsListedOnlyWhenRequested(string scope, bool listed)
         => RenderItems([scope], email: null).Any(item => item.Contains("комментариев от вашего имени")).ShouldBe(listed);
+
+    [Theory]
+    [InlineData(JoinRpgScopes.PlotsWrite, true)]
+    [InlineData(JoinRpgScopes.Read, false)]
+    [InlineData(JoinRpgScopes.CharactersWrite, false)]
+    [InlineData(JoinRpgScopes.CommentsWrite, false)]
+    public void PlotsWrite_IsListedOnlyWhenRequested(string scope, bool listed)
+        => RenderItems([scope], email: null).Any(item => item.Contains("Правка сюжетов")).ShouldBe(listed);
 
     private List<string> RenderItems(string[] scopes, string? email)
         => [.. Render<OAuthScopeList>(p => p.Add(c => c.Scopes, scopes).Add(c => c.Email, email))

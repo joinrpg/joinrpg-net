@@ -230,47 +230,51 @@ public class CimdScenario(IdPortalApplicationFactory factory)
     /// Клиент подключился до появления нового scope, и в его строке в БД этого права нет. Права
     /// берутся из кода, поэтому вход с новым scope не должен падать с ID2051.
     /// </summary>
-    [Fact]
-    public async Task CimdCreatedRow_SavedBeforeNewScope_GetsPermissionAndAsksForNewConsent()
+    [Theory]
+    [InlineData(JoinRpgScopes.CommentsWrite)]
+    [InlineData(JoinRpgScopes.PlotsWrite)]
+    public async Task CimdCreatedRow_SavedBeforeNewScope_GetsPermissionAndAsksForNewConsent(string newScope)
     {
         var clientId = PublishDocument();
         var client = await LoginAsync();
         ShouldReturnCode(await client.AuthorizeWithConsentAsync(
             BuildAuthorizeUrl(clientId), projectIds: [factory.TestProjectId]));
-        await RemoveSavedScopePermissionAsync(clientId, JoinRpgScopes.CommentsWrite);
-        (await GetSavedPermissionsAsync(clientId)).ShouldNotContain(ScopePermission(JoinRpgScopes.CommentsWrite));
+        await RemoveSavedScopePermissionAsync(clientId, newScope);
+        (await GetSavedPermissionsAsync(clientId)).ShouldNotContain(ScopePermission(newScope));
 
-        const string widerScope = $"{JoinRpgScopes.Read} {JoinRpgScopes.CommentsWrite}";
+        var widerScope = $"{JoinRpgScopes.Read} {newScope}";
         var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: widerScope));
 
         // Прежнее согласие уже нового запроса — спрашиваем снова.
         response.StatusCode.ShouldBe(HttpStatusCode.Found);
         response.Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
-        (await GetSavedPermissionsAsync(clientId)).ShouldContain(ScopePermission(JoinRpgScopes.CommentsWrite));
+        (await GetSavedPermissionsAsync(clientId)).ShouldContain(ScopePermission(newScope));
 
         ShouldReturnCode(await client.AuthorizeWithConsentAsync(
             BuildAuthorizeUrl(clientId, scope: widerScope), projectIds: [factory.TestProjectId]));
         var principal = await ValidateTokenAsync(await IssueTokenAsync(client, clientId, widerScope));
-        principal.HasScope(JoinRpgScopes.CommentsWrite).ShouldBeTrue();
+        principal.HasScope(newScope).ShouldBeTrue();
         principal.GetClaim(OAuthConsent.ProjectsClaimType).ShouldBe(factory.TestProjectId.ToString());
     }
 
     /// <summary>Без joinrpg.read выбора проектов на экране нет — значит, и доступа к ним нет.</summary>
-    [Fact]
-    public async Task Authorize_CommentsWriteWithoutRead_GrantsNoProjects()
+    [Theory]
+    [InlineData(JoinRpgScopes.CommentsWrite)]
+    [InlineData(JoinRpgScopes.PlotsWrite)]
+    public async Task Authorize_WriteScopeWithoutRead_GrantsNoProjects(string writeScope)
     {
         var clientId = PublishDocument();
         var client = await LoginAsync();
 
-        (await GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(clientId, scope: JoinRpgScopes.CommentsWrite)))
+        (await GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(clientId, scope: writeScope)))
             .ShouldNotContain("Выберите проекты");
 
         // Поле проекта, дописанное в форму вручную, ничего не даёт.
         ShouldReturnCode(await client.AuthorizeWithConsentAsync(
-            BuildAuthorizeUrl(clientId, scope: JoinRpgScopes.CommentsWrite), projectIds: [factory.TestProjectId]));
+            BuildAuthorizeUrl(clientId, scope: writeScope), projectIds: [factory.TestProjectId]));
 
-        var principal = await ValidateTokenAsync(await IssueTokenAsync(client, clientId, JoinRpgScopes.CommentsWrite));
-        principal.HasScope(JoinRpgScopes.CommentsWrite).ShouldBeTrue();
+        var principal = await ValidateTokenAsync(await IssueTokenAsync(client, clientId, writeScope));
+        principal.HasScope(writeScope).ShouldBeTrue();
         principal.HasClaim(OAuthConsent.ProjectsClaimType).ShouldBeFalse();
     }
 

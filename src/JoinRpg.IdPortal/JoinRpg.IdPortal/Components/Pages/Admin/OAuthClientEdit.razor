@@ -81,7 +81,8 @@
             <JoinFormRow Label="Scope: доступ к данным проектов (MCP)">
                 <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
                 <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label><br />
-                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCommentsWrite" /> joinrpg.comments.write — комментарии от имени мастера</label>
+                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgCommentsWrite" /> joinrpg.comments.write — комментарии от имени мастера</label><br />
+                <label><JoinCheckbox @bind-Value="Input.IncludeJoinRpgPlotsWrite" /> joinrpg.plots.write — правка сюжетов: название, теги, краткое содержание и TODO</label>
             </JoinFormRow>
 
             <JoinFormRow Label="Refresh token">
@@ -168,6 +169,7 @@
             IncludeJoinRpgRead = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.Read),
             IncludeJoinRpgCharactersWrite = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.CharactersWrite),
             IncludeJoinRpgCommentsWrite = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.CommentsWrite),
+            IncludeJoinRpgPlotsWrite = permissions.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + JoinRpgScopes.PlotsWrite),
             AllowRefreshToken = permissions.Contains(OpenIddictConstants.Permissions.GrantTypes.RefreshToken),
         };
     }
@@ -206,6 +208,7 @@
         if (Input.IncludeJoinRpgRead) { joinRpgScopes.Add(JoinRpgScopes.Read); }
         if (Input.IncludeJoinRpgCharactersWrite) { joinRpgScopes.Add(JoinRpgScopes.CharactersWrite); }
         if (Input.IncludeJoinRpgCommentsWrite) { joinRpgScopes.Add(JoinRpgScopes.CommentsWrite); }
+        if (Input.IncludeJoinRpgPlotsWrite) { joinRpgScopes.Add(JoinRpgScopes.PlotsWrite); }
 
         if (oidcScopes.Count == 0 && joinRpgScopes.Count == 0)
         {
@@ -265,6 +268,7 @@
         public bool IncludeJoinRpgRead { get; set; }
         public bool IncludeJoinRpgCharactersWrite { get; set; }
         public bool IncludeJoinRpgCommentsWrite { get; set; }
+        public bool IncludeJoinRpgPlotsWrite { get; set; }
 
         public bool AllowRefreshToken { get; set; } = true;
     }
