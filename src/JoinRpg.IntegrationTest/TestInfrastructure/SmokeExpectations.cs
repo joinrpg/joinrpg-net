@@ -146,6 +146,9 @@ internal static class SmokeExpectations
             // В сиде расписание не настроено, а подписке на календарь без расписания честнее 404 (#5266).
             ["{projectId}/schedule/ical"] = HttpStatusCode.NotFound,
 
+            // MCP в смоуке выключен, а без него пояснять нечего (#6887). Включённый покрыт McpMetadataTests.
+            ["mcp"] = HttpStatusCode.NotFound,
+
             // Страница-редирект на якорь виджета бюджета на /about.
             ["About/Budget"] = HttpStatusCode.Redirect,
         };
