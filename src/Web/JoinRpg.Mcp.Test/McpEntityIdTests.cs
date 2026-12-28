@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.IO.Pipelines;
 using System.Text.Json;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes;
@@ -7,7 +6,6 @@ using JoinRpg.DomainTypes.Forums;
 using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.DomainTypes.ProjectMetadata;
-using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -70,7 +68,7 @@ public class McpEntityIdTests
     [InlineData(null)]
     public async Task ValidId_ReachesTool(string? optional)
     {
-        await using var connection = await TestConnection.OpenAsync();
+        await using var connection = await McpTestConnection.OpenAsync(server => server.WithJoinTools<SampleTools>());
         var client = connection.Client;
 
         var result = await client.CallToolAsync("one", new Dictionary<string, object?> { ["claimId"] = "ClaimId(1-5)", ["other"] = optional });
@@ -89,7 +87,7 @@ public class McpEntityIdTests
     [InlineData(" ClaimId(1-5)")]
     public async Task InvalidId_IsRefusedWithExplanation(object value)
     {
-        await using var connection = await TestConnection.OpenAsync();
+        await using var connection = await McpTestConnection.OpenAsync(server => server.WithJoinTools<SampleTools>());
         var client = connection.Client;
 
         var single = await client.CallToolAsync("one", new Dictionary<string, object?> { ["claimId"] = value });
@@ -106,7 +104,7 @@ public class McpEntityIdTests
     [Fact]
     public async Task Schema_DescribesIds()
     {
-        await using var connection = await TestConnection.OpenAsync();
+        await using var connection = await McpTestConnection.OpenAsync(server => server.WithJoinTools<SampleTools>());
         var tools = await connection.Client.ListToolsAsync();
 
         var one = Properties(tools, "one");
@@ -134,39 +132,6 @@ public class McpEntityIdTests
 
     private static string TextOf(CallToolResult result)
         => string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
-
-    /// <summary>Сервер и клиент SDK, соединённые в памяти.</summary>
-    private sealed class TestConnection(ServiceProvider services, Pipe toServer, Task serverTask, McpClient client) : IAsyncDisposable
-    {
-        public McpClient Client => client;
-
-        public static async Task<TestConnection> OpenAsync()
-        {
-            Pipe toServer = new(), toClient = new();
-            var services = new ServiceCollection();
-            services.AddLogging();
-            services.AddMcpServer()
-                .WithStreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream())
-                .WithJoinTools<SampleTools>();
-
-            var provider = services.BuildServiceProvider();
-            var serverTask = provider.GetRequiredService<McpServer>().RunAsync();
-            var client = await McpClient.CreateAsync(
-                new StreamClientTransport(toServer.Writer.AsStream(), toClient.Reader.AsStream()));
-
-            return new TestConnection(provider, toServer, serverTask, client);
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            await client.DisposeAsync();
-
-            // Клиент поток не закрывает, а сервер работает, пока тот не кончится.
-            await toServer.Writer.CompleteAsync();
-            await serverTask.WaitAsync(TimeSpan.FromSeconds(10));
-            await services.DisposeAsync();
-        }
-    }
 
     [McpServerToolType]
     internal sealed class SampleTools

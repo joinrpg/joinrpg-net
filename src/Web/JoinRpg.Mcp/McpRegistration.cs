@@ -138,6 +138,7 @@ public static class McpRegistration
                 options.ServerInstructions = McpInstructions.Text;
             })
             .WithHttpTransport()
+            .WithRefusalLogging()
             .WithJoinTools<CharacterMcpTools>()
             .WithJoinTools<ClaimMcpTools>()
             .WithJoinTools<CommentMcpTools>()
