@@ -2,8 +2,12 @@ using System.Text.Json;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DataModel.Mocks.Fakes;
 using JoinRpg.DomainTypes;
+using JoinRpg.Interfaces;
 using JoinRpg.WebPortal.Managers.Projects;
 using JoinRpg.XGameApi.Contract;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
 using ProjectFieldInfo = JoinRpg.XGameApi.Contract.ProjectFieldInfo;
 using ProjectFieldVariant = JoinRpg.XGameApi.Contract.ProjectFieldVariant;
 
@@ -52,6 +56,35 @@ public class ProjectMcpToolsTests
         var group = overview.Groups.ShouldHaveSingleItem();
         group.CharacterGroupId.ShouldBe(new CharacterGroupIdentification(1, 20));
         group.DirectParentGroupIds.ShouldBe([new CharacterGroupIdentification(1, 19)]);
+    }
+
+    /// <summary>
+    /// Кириллица в ответе — буквами, а не \u0420: так она занимает в контексте модели в шесть раз меньше символов.
+    /// Проверяется через SDK, потому что текст ответа собирает он.
+    /// </summary>
+    [Fact]
+    public async Task Cyrillic_IsNotEscaped()
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<IProjectApiViewService>(new FakeProjectApiViewService())
+            .AddSingleton<ICurrentUserAccessor>(new FakeCurrentUserAccessor())
+            .AddSingleton(McpPersonalDataTests.CreateAuthContext("1"));
+        _ = services.AddMcpServer().WithJoinTools<ProjectMcpTools>();
+        await using var provider = services.BuildServiceProvider();
+        await using var server = McpServer.Create(
+            new StreamServerTransport(Stream.Null, Stream.Null), new McpServerOptions(), serviceProvider: provider);
+
+        var result = await provider.GetServices<McpServerTool>().Single(tool => tool.ProtocolTool.Name == "list_projects")
+            .InvokeAsync(new RequestContext<CallToolRequestParams>(
+                server,
+                new JsonRpcRequest { Method = RequestMethods.ToolsCall },
+                new CallToolRequestParams { Name = "list_projects" })
+            {
+                Services = provider,
+            });
+
+        result.Content.ShouldHaveSingleItem().ShouldBeOfType<TextContentBlock>().Text
+            .ShouldBe("""[{"projectId":"Project(1)","projectName":"Игра"}]""");
     }
 
     private sealed class FakeProjectApiViewService : IProjectApiViewService
