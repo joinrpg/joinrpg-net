@@ -16,7 +16,7 @@ public sealed class ProjectMcpTools(
     internal const int MaxFieldsPerCall = 50;
 
     [McpServerTool(Name = "list_projects", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
-        "Проекты, где пользователь — мастер, из числа выбранных на экране согласия OAuth. " +
+        "Активные проекты, где пользователь — мастер, из числа выбранных на экране согласия OAuth; архивных здесь нет. " +
         "Всегда вызывай первым, чтобы получить id проектов для остальных инструментов.")]
     public async Task<IReadOnlyCollection<McpProjectHeader>> ListProjects()
     {
@@ -45,9 +45,10 @@ public sealed class ProjectMcpTools(
 
     // fieldIds — именно List: почему не массив и не интерфейс — см. CharacterMcpTools.GetCharacters.
     [McpServerTool(Name = "get_project_fields", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
-        "Подробности нескольких полей по их id одним вызовом: варианты с id и описаниями (valueList), спецгруппы, " +
-        "видимость, права игрока, для каких групп поле доступно (showForGroupIds; пусто — для всех). " +
-        "Вызывай, когда нужен id варианта или спецгруппы, — только для нужных полей, а не для всех подряд; id полей бери из " +
+        "Подробности нескольких полей по их id одним вызовом: варианты с id и описаниями в HTML (valueList), спецгруппы, " +
+        "видимость, права игрока, для каких групп поле доступно (showForGroupIds; пусто — для всех). masterDescription варианта — " +
+        "описание для мастеров: не пересказывай его в текстах для игрока. " +
+        "Вызывай, когда нужен id варианта, спецгруппы или видимость поля, — только для нужных полей, а не для всех подряд; id полей бери из " +
         "get_project_overview. specialGroupId — спецгруппа поля, characterGroupId варианта — спецгруппа варианта: их " +
         "принимают list_characters, search_claims и get_plots_for_target. " +
         "Удалённые поля и варианты (isActive = false) тоже отдаются: у персонажей могли остаться их значения. " +

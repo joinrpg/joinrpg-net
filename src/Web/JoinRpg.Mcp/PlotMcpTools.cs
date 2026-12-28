@@ -96,24 +96,22 @@ public sealed class PlotMcpTools(
     }
 
     private const string ListFields =
-        "Возвращает по 20 сюжетов в порядке, заданном мастерами; totalCount — сколько нашлось всего. " +
-        "Если hasMore = true, есть ещё: повтори вызов, передав в afterPlotFolderId id последнего сюжета из ответа. " +
-        "summary — краткое содержание, написанное мастерами: по нему выбирай, какие сюжеты читать. Если его нет, мастера " +
-        "его не заполнили — о чём сюжет, видно только из get_plots. summaryTruncated — оно обрезано, целиком есть в get_plots.";
+        "Возвращает до 20 сюжетов в порядке, заданном мастерами; totalCount — сколько нашлось всего, hasMore = true — есть ещё. " +
+        "summary — краткое содержание, написанное мастерами: по нему выбирай, какие сюжеты читать. Нет summary — его не " +
+        "заполнили; summaryTruncated — оно обрезано, целиком есть в get_plots.";
 
     private const string QueryDescription =
         "Слова через пробел; должны найтись все. Регистр и е/ё не важны. Ищется часть слова, поэтому " +
         "бери основу без окончания («заговор», а не «заговоре») и пробуй синонимы";
 
     private const string AfterDescription =
-        "Вернуть сюжеты, которые идут после сюжета с этим id; без него — с начала списка";
+        "Следующая страница, если hasMore = true: id последнего сюжета из ответа. Без него — с начала списка";
 
     [McpServerTool(Name = "search_plot_elements", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск по текстам вводных, в том числе мастерских. Задай query, mentionedCharacterId или оба: тогда вводная должна " +
         "подойти под оба условия. Просматриваются только последние версии: если у вводной опубликована более старая, " +
         "найденного в ней может не быть, и наоборот. " +
-        "Возвращает по 20 вводных в порядке, заданном мастерами; totalCount — сколько нашлось всего. " +
-        "Если hasMore = true, есть ещё: повтори вызов, передав в afterPlotElementId id последней вводной из ответа. " +
+        "Возвращает до 20 вводных в порядке, заданном мастерами; totalCount — сколько нашлось всего, hasMore = true — есть ещё. " +
         "fragment — кусок вокруг первого найденного слова, а если слов в тексте нет — вокруг упоминания; fragmentPlace — откуда он: из текста (Text) или заметки мастеров (Todo). " +
         "Целиком вводную читай через get_plot_elements, textLength — длина её текста. " +
         "Нет publishedVersion — игроки вводную не видят. isMasterOnly — мастерский текст, адресатов у него нет. " +
@@ -125,7 +123,7 @@ public sealed class PlotMcpTools(
             "Id персонажа, упомянутого в тексте ссылкой (%персонаж12 или %контакты12). Имя, написанное обычными словами, " +
             "так не находится — ищи его через query. Упоминание всей группы (%группа45) не учитывается")]
         CharacterIdentification? mentionedCharacterId = null,
-        [Description("plotElementId последней вводной предыдущей страницы: вернуть те, что идут после неё. Без него — с начала списка")]
+        [Description("Следующая страница, если hasMore = true: id последней вводной из ответа. Без него — с начала списка")]
         PlotElementIdentification? afterPlotElementId = null)
     {
         var project = authContext.GetGrantedProject(projectId, optionalIds: [mentionedCharacterId, afterPlotElementId]);
@@ -212,12 +210,11 @@ public sealed class PlotMcpTools(
     }
 
     private const string VersionFields =
-        "lastVersion и publishedVersion — номера версий, они идут подряд с 0. Нет publishedVersion — игроки вводную не видят; " +
-        "publishedVersion меньше lastVersion — видят более старую версию; текст при этом мог и не измениться, проверь сравнением. " +
-        "isMasterOnly — мастерский текст, игрокам он не показывается, пока мастера не опубликуют сюжет всей игры для всех. " +
-        "isCompleted — мастера считают вводную доделанной. text — исходный markdown, mentions — кто в нём упомянут; " +
-        "todo — заметка мастеров; modifiedAt — в UTC. text, todo, modifiedAt и modifiedBy относятся к версии version. " +
-        "У вводной с elementType = RoleGrid текста нет: вместо него игрок видит сетку ролей. " +
+        "publishedVersion — версия, которую видят игроки: нет — не видят ничего, меньше lastVersion — видят более старую " +
+        "(текст мог и не измениться, сравни). Версии нумеруются с 0; text, todo, modifiedAt (в UTC) и modifiedBy относятся к version. " +
+        "isMasterOnly — мастерский текст, игрокам не показывается, пока мастера не опубликуют сюжет всей игры для всех. " +
+        "isCompleted — мастера считают вводную доделанной. text — исходный markdown, mentions — кто в нём упомянут; todo — заметка мастеров. " +
+        "У elementType = RoleGrid текста нет: игрок видит сетку ролей. " +
         "Если поля нет в ответе, значение пустое. Мастерские тексты и todo не переноси в тексты для игроков.";
 
     private static PlotElementRequest ToApi(PlotElementIdentification id, int? version = null) => new()
