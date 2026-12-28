@@ -33,7 +33,16 @@ internal class PlotViewService(
     public Task UpdatePlotFolder(PlotFolderFormViewModel model)
     {
         ArgumentNullException.ThrowIfNull(model.PlotFolderId);
-        return plotService.EditPlotFolder(model.PlotFolderId, model.PlotFolderTitleAndTags, model.TodoField ?? "", model.Summary);
+        // Форма присылает все поля сразу: пустое (в том числе null из webapi) стирает прежнее значение.
+        return plotService.UpdatePlotFolder(model.PlotFolderId, new PlotFolderChanges
+        {
+            Title = model.PlotFolderTitleAndTags.RemoveTagNames(),
+            Tags = [.. model.PlotFolderTitleAndTags.ExtractTagNames()],
+            Summary = model.Summary ?? "",
+            Todo = model.TodoField ?? "",
+            // У удалённого сюжета кнопка этой же формы называется «Восстановить».
+            RestoreDeleted = true,
+        });
     }
 
     public async Task CreatePlotElement(PlotElementCreateViewModel model)

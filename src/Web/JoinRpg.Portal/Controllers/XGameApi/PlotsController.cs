@@ -1,5 +1,6 @@
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Portal.Infrastructure.Authorization;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.WebPortal.Managers.Plots;
 using JoinRpg.XGameApi.Contract;
 using Microsoft.AspNetCore.Mvc;
@@ -53,6 +54,45 @@ public class PlotsApiController(IPlotApiViewService plotApiViewService) : XGameA
         return (await plotApiViewService.GetPlots(new ProjectIdentification(projectId), [plotFolderId])).SingleOrDefault() is { } plot
             ? plot
             : NotFound();
+    }
+
+    /// <summary>
+    /// Change title, tags, summary or TODO of a plot. Omitted or null properties are left as they are.
+    /// Returns the saved plot. Plot elements can not be changed with this method.
+    /// </summary>
+    /// <param name="projectId">Project ID</param>
+    /// <param name="plotFolderId">Plot folder id</param>
+    /// <param name="request">What to change, at least one property is required</param>
+    /// <response code="400">Nothing to change is passed, title is empty or contains a #tag, or one of tags is invalid</response>
+    /// <response code="403">Current user is not a master of the project or is not allowed to manage plots</response>
+    /// <response code="404">There is no such plot in the project, or it is deleted</response>
+    /// <response code="409">The project is archived or blocked</response>
+    [HttpPost]
+    [Route("{plotFolderId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<PlotInfo>> Update(int projectId, int plotFolderId, [FromBody] UpdatePlotRequest request)
+    {
+        var changes = new PlotFolderChanges
+        {
+            Title = request.Title,
+            Tags = request.Tags,
+            Summary = request.Summary,
+            Todo = request.Todo,
+        };
+
+        // Остальные отказы домена переводит в коды ответов WebApiExceptionHandler.
+        try
+        {
+            return await plotApiViewService.UpdatePlot(new PlotFolderIdentification(projectId, plotFolderId), changes);
+        }
+        catch (Exception refusal) when (refusal is FieldRequiredException or JoinValidationException)
+        {
+            return BadRequest(refusal.Message);
+        }
     }
 
     /// <summary>

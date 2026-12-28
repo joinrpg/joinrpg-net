@@ -1,6 +1,7 @@
 using System.Text.Json;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.WebPortal.Managers.Plots;
 using JoinRpg.XGameApi.Contract;
 using ModelContextProtocol;
@@ -237,5 +238,7 @@ public class PlotMcpToolsTests
                 .Where(element => element.PlotFolderId == request.PlotFolderId
                     && element.PlotElementId == request.PlotElementId
                     && (request.Version ?? element.LastVersion) == element.Version))]);
+
+        public Task<PlotInfo> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes) => throw new NotSupportedException();
     }
 }

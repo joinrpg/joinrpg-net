@@ -117,6 +117,11 @@ public class PlotController(IPlotClient client) : ControllerBase
         {
             return TitleRequired();
         }
+        catch (JoinValidationException refusal)
+        {
+            // Например, слишком длинный тег: текст отказа написан для мастера.
+            return BadRequest(refusal.Message);
+        }
     }
 
     // Вводные создаёт и правит любой мастер; что именно ему можно менять, решает сервис.

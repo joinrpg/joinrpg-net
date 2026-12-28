@@ -95,6 +95,16 @@ public class PlotControllerFolderFormTest
         updated.ShouldBeOfType<BadRequestObjectResult>().Value.ShouldBe(reason);
     }
 
+    [Fact]
+    public async Task Update_InvalidTag_BadRequestWithReason()
+    {
+        client.FailWith = new JoinValidationException("Тег слишком длинный");
+
+        var result = await CreateController().UpdatePlotFolder(ProjectId, Form(ProjectId, new(ProjectId, 7)));
+
+        result.ShouldBeOfType<BadRequestObjectResult>().Value.ShouldBe("Тег слишком длинный");
+    }
+
     private sealed class FakeClient : IPlotClient
     {
         public bool Called { get; private set; }
