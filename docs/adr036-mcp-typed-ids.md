@@ -96,7 +96,7 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
 
 ### 4. `projectId` — только там, где проект больше неоткуда взять
 
-- Остаётся в `search_characters`, `search_claims`, `search_plots`, `search_plot_elements`, `get_project_overview`,
+- Остаётся в `search_characters`, `search_claims`, `search_plots`, `search_plot_elements`, `get_project_overview`, `get_project_groups`,
   `get_masters` (#6804) и `create_character` (#6796).
 - Убирается из `list_characters`, `get_characters`, `get_claims`, `get_plots`, `get_plots_for_target`,
   `get_plot_elements`, `get_comments`, `add_comment` и `update_character_fields` (#6800).
@@ -132,7 +132,7 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
 Пустые поля не отдаются ни в одном инструменте (сейчас — только в сюжетах): это отчасти возмещает удлинение id.
 
 **Значения полей-ссылок.** Сейчас в `value` лежат числовые id: вариантов — у полей с вариантами, пользователей — у
-полей-ссылок на пользователя. Оставить их числами нельзя: в `get_project_overview` вариант будет `ProjectFieldVariantId(1-2-3)`, и модели
+полей-ссылок на пользователя. Оставить их числами нельзя: в `get_project_fields` вариант будет `ProjectFieldVariantId(1-2-3)`, и модели
 пришлось бы вырезать из него номер — хуже всего при записи. Поэтому и в ответах, и в инструментах записи:
 
 | Поле | Где значение |
@@ -220,8 +220,8 @@ SDK исключит из схемы) и метаданные `[McpRequiredScope
 
 ## Последствия
 
-- Id становятся длиннее, сильнее всего это заметно в `get_project_overview` и списках. Размер ответа `get_project_overview`
-  на большом проекте надо сравнить до и после шага 2.
+- Id становятся длиннее, сильнее всего это заметно в `get_project_overview` и списках. На большом проекте ответ
+  `get_project_overview` вырос на 12%, после чего его разделили на три инструмента (#6867, [ADR012](adr012-llm-mcp-access.md) §6).
 - Контракт x-game-api и DTO MCP расходятся: новое поле нужно добавлять в двух местах.
 - Все открытые сессии MCP после выкатки шага 2 должны перечитать список инструментов.
 

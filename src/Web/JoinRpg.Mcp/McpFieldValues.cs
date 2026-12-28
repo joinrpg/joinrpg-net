@@ -20,7 +20,7 @@ public sealed class McpFieldValue
     public string? Value { get; init; }
 
     [Description(
-        "Только для поля со списком (у него есть valueList): выбранные варианты из valueList этого же поля. У Dropdown — не больше одного. Пустой список — пустое значение")]
+        "Только для поля со списком (у него есть variants в get_project_overview): id выбранных вариантов из valueList этого же поля в get_project_fields. У Dropdown — не больше одного. Пустой список — пустое значение")]
     public List<ProjectFieldVariantIdentification>? VariantIds { get; init; }
 
     [Description(

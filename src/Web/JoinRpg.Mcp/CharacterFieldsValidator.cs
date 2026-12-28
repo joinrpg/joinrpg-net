@@ -178,7 +178,7 @@ internal static class CharacterFieldsValidator
         var alien = (value.VariantIds ?? []).Where(id => id.FieldId != value.FieldId).ToArray();
         if (alien.Length > 0)
         {
-            return $"варианты другого поля: {string.Join<ProjectFieldVariantIdentification>(", ", alien)}, бери их из valueList этого поля";
+            return $"варианты другого поля: {string.Join<ProjectFieldVariantIdentification>(", ", alien)}, бери их из valueList этого поля в get_project_fields";
         }
 
         // Домен количество не проверяет: оба варианта записались бы, и персонаж попал бы в обе спецгруппы.
