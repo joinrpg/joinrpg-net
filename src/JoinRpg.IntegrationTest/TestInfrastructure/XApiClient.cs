@@ -169,6 +169,13 @@ public class XApiClient(HttpClient httpClient)
     public async Task<HttpResponseMessage> AddCommentMessageAsync(int projectId, int discussionId, object body)
         => await httpClient.PostAsJsonAsync($"/x-game-api/{projectId}/discussions/{discussionId}/comments", body);
 
+    /// <summary>
+    /// POST /x-game-api/{projectId}/plots/{plotFolderId} — change title, tags, summary or TODO of a plot.
+    /// Returns the raw response; body is an arbitrary object, so it can be invalid.
+    /// </summary>
+    public async Task<HttpResponseMessage> UpdatePlotMessageAsync(int projectId, int plotFolderId, object body)
+        => await httpClient.PostAsJsonAsync($"/x-game-api/{projectId}/plots/{plotFolderId}", body);
+
     /// <summary>GET /x-api/users/{userId}/ — player info by user id (site admin only)</summary>
     public async Task<PlayerInfo> GetUserInfoAsync(int userId)
     {

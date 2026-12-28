@@ -49,7 +49,7 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
             IsActive = true,
         };
 
-        await AssignTagList(plotFolder.PlotTags, masterTitle);
+        _ = await AssignTagList(plotFolder.PlotTags, masterTitle.ExtractTagNames());
 
         // Папка добавляется в свой DbSet, а не в project.PlotFolders: обращение к коллекции
         // проекта тянуло бы все его папки сюжетов отдельным запросом (#4989).
@@ -82,12 +82,13 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
             ?? throw new JoinRpgEntityNotFoundException(plotFolderId.PlotFolderId, nameof(PlotFolder));
     }
 
-    private async Task AssignTagList(ICollection<ProjectItemTag> presentTags, string title)
+    /// <returns>Изменился ли набор тегов.</returns>
+    private async Task<bool> AssignTagList(ICollection<ProjectItemTag> presentTags, IEnumerable<string> tagNames)
     {
         var currentTags = new List<ProjectItemTag>(presentTags);
         var tagObjects = new List<ProjectItemTag>();
 
-        foreach (var tagName in title.ExtractTagNames())
+        foreach (var tagName in tagNames)
         {
             tagObjects.Add(
               currentTags.SingleOrDefault(tag => tag.TagName == tagName) ??
@@ -96,23 +97,83 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         }
 
         presentTags.AssignLinksList(tagObjects);
+        return !currentTags.ToHashSet().SetEquals(tagObjects);
     }
 
-    public async Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField, string? summary)
+    public async Task UpdatePlotFolder(PlotFolderIdentification plotFolderId, PlotFolderChanges changes)
     {
         await RequestMasterAccessAsync(plotFolderId.ProjectId);
 
+        if (changes.IsEmpty)
+        {
+            //TODO[Localize]
+            throw new JoinValidationException("Не указано, что изменить в сюжете: передайте название, теги, краткое содержание или TODO.");
+        }
+
+        // Все проверки — до загрузки: отказ не должен оставить сущность изменённой наполовину.
+        var title = changes.Title is null ? null : ValidatePlotTitle(changes.Title);
+        var tags = changes.Tags is null ? null : PlotTagNormalizer.Normalize(changes.Tags);
+
         var folder = await LoadFolderAsync(plotFolderId, f => f.PlotTags);
 
-        folder.TodoField = todoField;
-        folder.MasterSummary = MarkdownDbValue.FromOptional(summary);
-        folder.IsActive = true; //Restore if deleted
-        folder.ModifiedDateTime = DateTime.UtcNow;
+        var changed = false;
 
-        await AssignTagList(folder.PlotTags, plotFolderMasterTitle);
+        if (!folder.IsActive)
+        {
+            if (!changes.RestoreDeleted)
+            {
+                throw new JoinRpgEntityNotFoundException(plotFolderId.PlotFolderId, nameof(PlotFolder));
+            }
+            folder.IsActive = true;
+            changed = true;
+        }
 
-        folder.MasterTitle = Required(plotFolderMasterTitle.RemoveTagNames());
+        if (title is not null && title != folder.MasterTitle)
+        {
+            folder.MasterTitle = title;
+            changed = true;
+        }
+
+        if (tags is not null)
+        {
+            changed |= await AssignTagList(folder.PlotTags, tags);
+        }
+
+        if (changes.Summary is not null)
+        {
+            var summary = MarkdownDbValue.FromOptional(changes.Summary);
+            if (summary != MarkdownDbValue.FromOptional(folder.MasterSummary?.Contents))
+            {
+                folder.MasterSummary = summary;
+                changed = true;
+            }
+        }
+
+        // В старых сюжетах пустое TODO может лежать в базе как null.
+        if (changes.Todo?.Trim() is { } todo && todo != (folder.TodoField ?? "").Trim())
+        {
+            folder.TodoField = todo;
+            changed = true;
+        }
+
+        if (!changed)
+        {
+            return;
+        }
+
+        folder.ModifiedDateTime = Now;
         await UnitOfWork.SaveChangesAsync();
+    }
+
+    private static string ValidatePlotTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            //TODO[Localize]
+            throw new FieldRequiredException("Название", "Название сюжета не может быть пустым.");
+        }
+
+        return title.Trim();
     }
 
     public async Task<PlotVersionIdentification> CreatePlotElement(PlotFolderIdentification plotFolderId, string content, string todoField,

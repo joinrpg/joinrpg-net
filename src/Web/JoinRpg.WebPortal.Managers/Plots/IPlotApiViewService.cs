@@ -1,10 +1,11 @@
 using JoinRpg.DomainTypes.Plots;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.WebPortal.Managers.Plots;
 
 /// <summary>
-/// Чтение сюжетов и вводных для MCP-инструментов и x-game-api (ADR035).
+/// Чтение сюжетов и вводных (ADR035) и правка шапки сюжета для MCP-инструментов и x-game-api.
 /// Каждый метод сам проверяет права мастера — вызывающая сторона может доверять результату.
 /// </summary>
 /// <remarks>Удалённые сюжеты и вводные не отдаются нигде.</remarks>
@@ -83,4 +84,14 @@ public interface IPlotApiViewService
     /// в результат она не попадает — сверить, что нашлось всё, должен вызывающий.
     /// </summary>
     Task<IReadOnlyCollection<PlotElementInfo>> GetPlotElements(ProjectIdentification projectId, IReadOnlyCollection<PlotElementRequest> elements);
+
+    /// <summary>
+    /// Меняет переданные поля сюжета, остальные не трогает. Нужно право редактировать сюжеты и активный проект.
+    /// Отказы — те же, что у <see cref="IPlotService.UpdatePlotFolder"/>, и ещё название с #тегом.
+    /// </summary>
+    /// <returns>Сохранённый сюжет, как его отдаёт <see cref="GetPlots"/>.</returns>
+    /// <exception cref="JoinRpgEntityNotFoundException">Сюжета нет в проекте, или он удалён.</exception>
+    /// <exception cref="FieldRequiredException">Название пустое.</exception>
+    /// <exception cref="JoinValidationException">Остальные неверные данные; текст исключения можно показать пользователю.</exception>
+    Task<PlotInfo> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes);
 }

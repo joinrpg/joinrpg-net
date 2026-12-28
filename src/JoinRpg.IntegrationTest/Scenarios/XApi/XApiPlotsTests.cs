@@ -5,12 +5,14 @@ using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.IntegrationTest.TestInfrastructure;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Services.Interfaces.ProjectAccess;
+using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.IntegrationTest.Scenarios.XApi;
 
 /// <summary>
-/// Чтение сюжетов через x-game-api (ADR035): маршруты, параметры и коды ответов.
+/// Чтение и правка сюжетов через x-game-api (ADR035): маршруты, параметры и коды ответов.
 /// Сам отбор проверяют PlotApiReadScenario и тесты PlotApiViewService.
 /// </summary>
 [Collection("XApi")]
@@ -166,6 +168,93 @@ public class XApiPlotsTests(XApiMasterFixture fixture)
 
         async Task<HttpStatusCode> Status(XApiClient client, string path)
             => (await client.GetRawAsync(Url(seed.ProjectId, path))).StatusCode;
+    }
+
+    [Fact]
+    public async Task Update_ChangesOnlyPassedFields_AndReturnsSavedPlot()
+    {
+        var seed = await SeedAsync();
+
+        var updated = await Update(new { title = "Переименован", tags = new[] { "#Интрига", "двор" }, todo = "Дописать" });
+        updated.Title.ShouldBe("Переименован");
+        updated.Tags.ShouldBe(["интрига", "двор"], ignoreOrder: true);
+        updated.Todo.ShouldBe("Дописать");
+        updated.Summary.ShouldBe("Про заговор");
+        updated.Elements.Length.ShouldBe(2);
+
+        // Один тег остаётся, другой уходит, третий добавляется; null — то же, что не передать.
+        updated = await Update(new UpdatePlotRequest { Tags = ["двор", "бал"], Summary = "Про **бал**" });
+        updated.Tags.ShouldBe(["двор", "бал"], ignoreOrder: true);
+        updated.Summary.ShouldBe("Про **бал**");
+        updated.Title.ShouldBe("Переименован");
+        updated.Todo.ShouldBe("Дописать");
+
+        updated = await Update(new { tags = Array.Empty<string>(), summary = "", todo = "" });
+        updated.Tags.ShouldBeEmpty();
+        updated.Summary.ShouldBeNull();
+        updated.Todo.ShouldBeNull();
+
+        (await Get<PlotInfo>(seed, $"plots/{seed.First.PlotFolderId}")).ShouldBeEquivalentTo(updated);
+
+        async Task<PlotInfo> Update(object body)
+        {
+            var response = await fixture.MasterClient.UpdatePlotMessageAsync(seed.ProjectId, seed.First.PlotFolderId, body);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+            return (await response.Content.ReadFromJsonAsync<PlotInfo>()).ShouldNotBeNull();
+        }
+    }
+
+    [Fact]
+    public async Task Update_Errors()
+    {
+        var seed = await SeedAsync();
+        var other = await SeedAsync();
+        var valid = new { title = "Новое" };
+
+        object[] badRequest = [
+            new { },
+            new { title = " " },
+            new { title = "Заговор #двор" },
+            new { title = "Новое", tags = new[] { "два слова" } },
+            new { title = "Новое", tags = new string?[] { null } },
+            new { title = "Новое", tags = "двор" },
+        ];
+        foreach (var body in badRequest)
+        {
+            (await Status(fixture.MasterClient, body)).ShouldBe(HttpStatusCode.BadRequest, JsonSerializer.Serialize(body));
+        }
+
+        const string password = "Password123!";
+        var (restrictedId, restrictedEmail) = await TestUserProjectHelpers.CreateTestUserWithEmailAsync(fixture.Factory.Services, password: password);
+        await fixture.Factory.Services.RunAsAsync(fixture.MasterUserId, sp =>
+            sp.GetRequiredService<IProjectAccessService>().GrantAccess(new GrantAccessRequest
+            {
+                ProjectId = seed.ProjectId,
+                UserId = restrictedId,
+                Role = new("Мастер без сюжетов"),
+                Permissions = [],
+            }));
+        var restricted = await XApiClient.CreateXApiClient(fixture.Factory.CreateClient(), restrictedEmail, password);
+        (await restricted.GetRawAsync(Url(seed.ProjectId, $"plots/{seed.First.PlotFolderId}"))).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await Status(restricted, valid)).ShouldBe(HttpStatusCode.Forbidden);
+        (await Status(fixture.AnonymousXApiClient, valid)).ShouldBe(HttpStatusCode.Unauthorized);
+
+        (await Status(fixture.MasterClient, valid, other.First)).ShouldBe(HttpStatusCode.NotFound);
+
+        await fixture.Factory.Services.RunAsAsync(fixture.MasterUserId, sp =>
+            sp.GetRequiredService<IPlotService>().DeleteFolder(seed.ProjectId, seed.Second.PlotFolderId));
+        (await Status(fixture.MasterClient, valid, seed.Second)).ShouldBe(HttpStatusCode.NotFound);
+        // Правка не восстановила сюжет.
+        (await fixture.MasterClient.GetRawAsync(Url(seed.ProjectId, $"plots/{seed.Second.PlotFolderId}"))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        await fixture.Factory.Services.RunAsAsync(fixture.MasterUserId, sp =>
+            sp.GetRequiredService<IProjectService>().CloseProject(seed.ProjectId, publishPlot: false));
+        (await Status(fixture.MasterClient, valid)).ShouldBe(HttpStatusCode.Conflict);
+
+        (await Get<PlotInfo>(seed, $"plots/{seed.First.PlotFolderId}")).Title.ShouldBe("Первый");
+
+        async Task<HttpStatusCode> Status(XApiClient client, object body, PlotFolderIdentification? plot = null)
+            => (await client.UpdatePlotMessageAsync(seed.ProjectId, (plot ?? seed.First).PlotFolderId, body)).StatusCode;
     }
 
     private static string Url(ProjectIdentification projectId, string path) => $"/x-game-api/{projectId.Value}/{path}";

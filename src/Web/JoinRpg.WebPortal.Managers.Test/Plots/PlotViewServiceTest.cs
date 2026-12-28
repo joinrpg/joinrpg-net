@@ -4,6 +4,7 @@ using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Plots.Elements;
+using JoinRpg.Web.Plots.Folders;
 using JoinRpg.WebPortal.Managers.Plots;
 
 namespace JoinRpg.WebPortal.Managers.Test.Plots;
@@ -87,9 +88,35 @@ public class PlotViewServiceTest
         plotService.Calls.ShouldBe(published ? [expected, "Publish"] : [expected]);
     }
 
+    /// <summary>Форма сюжета шлёт теги в строке названия и все поля сразу: пустое стирает, а не «не менять».</summary>
+    [Theory]
+    [InlineData("Интриги #Двор #бал_2", "Интриги", new[] { "двор", "бал_2" })]
+    [InlineData("Интриги", "Интриги", new string[0])]
+    [InlineData("#двор", "", new[] { "двор" })]
+    public async Task UpdateFolder_SplitsTitleAndTags_AndSendsAllFields(string titleAndTags, string title, string[] tags)
+    {
+        await CreateService(mock.Master.UserId).UpdatePlotFolder(new PlotFolderFormViewModel
+        {
+            ProjectId = ProjectId,
+            PlotFolderId = new(ProjectId, 5),
+            PlotFolderTitleAndTags = titleAndTags,
+            Summary = null!,
+            TodoField = null!,
+        });
+
+        var changes = plotService.FolderChanges.ShouldNotBeNull();
+        changes.Title.ShouldBe(title);
+        changes.Tags.ShouldBe(tags);
+        changes.Summary.ShouldBe("");
+        changes.Todo.ShouldBe("");
+        changes.RestoreDeleted.ShouldBeTrue();
+    }
+
     private sealed class RecordingPlotService : IPlotService
     {
         public List<string> Calls { get; } = [];
+
+        public PlotFolderChanges? FolderChanges { get; private set; }
 
         public Task<PlotVersionIdentification> CreatePlotElement(PlotFolderIdentification plotFolderId, string content, string todoField,
             IReadOnlyCollection<CharacterGroupIdentification> targetGroups, IReadOnlyCollection<CharacterIdentification> targetChars, PlotElementType elementType, bool isMasterOnly,
@@ -120,7 +147,11 @@ public class PlotViewServiceTest
         }
 
         public Task<PlotFolderIdentification> CreatePlotFolder(ProjectIdentification projectId, string masterTitle, string todo, string? summary) => throw new NotSupportedException();
-        public Task EditPlotFolder(PlotFolderIdentification plotFolderId, string plotFolderMasterTitle, string todoField, string? summary) => throw new NotSupportedException();
+        public Task UpdatePlotFolder(PlotFolderIdentification plotFolderId, PlotFolderChanges changes)
+        {
+            FolderChanges = changes;
+            return Task.CompletedTask;
+        }
         public Task DeleteFolder(int projectId, int plotFolderId) => throw new NotSupportedException();
         public Task DeleteElement(PlotElementIdentification plotElementId) => throw new NotSupportedException();
         public Task UnPublishElement(PlotElementIdentification element) => throw new NotSupportedException();

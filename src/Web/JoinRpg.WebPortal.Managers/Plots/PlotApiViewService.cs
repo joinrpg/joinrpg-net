@@ -5,6 +5,7 @@ using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Interfaces;
 using JoinRpg.Markdown;
+using JoinRpg.Services.Interfaces;
 using JoinRpg.XGameApi.Contract;
 
 namespace JoinRpg.WebPortal.Managers.Plots;
@@ -13,7 +14,8 @@ internal class PlotApiViewService(
     IPlotRepository plotRepository,
     ICharacterInfoRepository characterInfoRepository,
     IProjectMetadataRepository projectMetadataRepository,
-    ICurrentUserAccessor currentUserAccessor
+    ICurrentUserAccessor currentUserAccessor,
+    IPlotService plotService
         ) : IPlotApiViewService
 {
     /// <summary>Директивы, которые ссылаются на одного персонажа.</summary>
@@ -225,6 +227,22 @@ internal class PlotApiViewService(
         var mentions = await LoadMentions(projectInfo, found.Select(element => element.CurrentVersion.Content));
 
         return [.. found.Select(element => ToElementInfo(element, projectInfo, mentions))];
+    }
+
+    public async Task<PlotInfo> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes)
+    {
+        // Форма сайта держит теги в строке названия: при следующем сохранении там #слово стало бы тегом.
+        // Проверка здесь, а не в сервисе: сама форма после разбора строки может оставить в названии «#за́мок» с ударением.
+        if (changes.Title?.ExtractTagNames().FirstOrDefault() is { } tag)
+        {
+            throw new JoinValidationException($"В названии сюжета не может быть тега «#{tag}»: теги передавайте в tags.");
+        }
+
+        await plotService.UpdatePlotFolder(plotFolderId, changes);
+
+        // Пусто, только если сюжет успели удалить сразу после сохранения.
+        return (await GetPlots(plotFolderId.ProjectId, [plotFolderId.PlotFolderId])).SingleOrDefault()
+            ?? throw new JoinRpgEntityNotFoundException(plotFolderId.PlotFolderId, "PlotFolder");
     }
 
     private async Task<ProjectInfo> GetProjectForMaster(ProjectIdentification projectId)
