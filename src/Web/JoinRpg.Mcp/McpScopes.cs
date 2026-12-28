@@ -25,6 +25,9 @@ internal static class McpScopes
     /// <summary>Отправка комментариев от имени мастера — <c>add_comment</c>.</summary>
     public const string CommentsWrite = "joinrpg.comments.write";
 
+    /// <summary>Правка названия, тегов, краткого содержания и TODO сюжетов — <c>update_plot</c>.</summary>
+    public const string PlotsWrite = "joinrpg.plots.write";
+
     /// <summary>
     /// Что публикуется в Protected Resource Metadata — только то, что сервер действительно
     /// умеет. Недостающее клиент может добрать и по ходу: через <c>scope</c> в заголовке
@@ -37,7 +40,7 @@ internal static class McpScopes
     /// IdPortal (а клиентам, заведённым вручную, его надо добавить в админке), и только потом его можно
     /// добавлять сюда (порядок выкатки — ADR012 §4).
     /// </remarks>
-    public static readonly string[] Advertised = [Read, CharactersWrite, CommentsWrite];
+    public static readonly string[] Advertised = [Read, CharactersWrite, CommentsWrite, PlotsWrite];
 
     /// <summary>
     /// Что клиенту запросить, чтобы получить <paramref name="scope"/>. Клиент запросит ровно это, а без

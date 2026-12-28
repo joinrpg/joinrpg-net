@@ -173,7 +173,7 @@ public class PlotMcpToolsTests
     }
 
     private static PlotMcpTools CreateTools(PlotInfo[] plots)
-        => new(new FakePlotApiViewService(plots), McpPersonalDataTests.CreateAuthContext("1"));
+        => new(new FakePlotApiViewService(plots), LinkMcpToolsTests.Locator, McpPersonalDataTests.CreateAuthContext("1"));
 
     private static List<PlotFolderIdentification> Plots(params int[] ids) => [.. PlotFolderIdentification.FromList(ids, ProjectId)];
 
@@ -239,6 +239,7 @@ public class PlotMcpToolsTests
                     && element.PlotElementId == request.PlotElementId
                     && (request.Version ?? element.LastVersion) == element.Version))]);
 
-        public Task<PlotInfo> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes) => throw new NotSupportedException();
+        public Task<PlotInfo?> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes, PlotEditSource source)
+            => throw new NotSupportedException("Правку проверяет UpdatePlotMcpToolTests");
     }
 }

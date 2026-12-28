@@ -229,7 +229,7 @@ internal class PlotApiViewService(
         return [.. found.Select(element => ToElementInfo(element, projectInfo, mentions))];
     }
 
-    public async Task<PlotInfo> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes)
+    public async Task<PlotInfo?> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes, PlotEditSource source)
     {
         // Форма сайта держит теги в строке названия: при следующем сохранении там #слово стало бы тегом.
         // Проверка здесь, а не в сервисе: сама форма после разбора строки может оставить в названии «#за́мок» с ударением.
@@ -238,11 +238,32 @@ internal class PlotApiViewService(
             throw new JoinValidationException($"В названии сюжета не может быть тега «#{tag}»: теги передавайте в tags.");
         }
 
-        await plotService.UpdatePlotFolder(plotFolderId, changes);
+        await plotService.UpdatePlotFolder(plotFolderId, source switch
+        {
+            PlotEditSource.Mcp => await MarkSummary(plotFolderId, changes),
+            PlotEditSource.XGameApi => changes,
+            _ => throw new ArgumentOutOfRangeException(nameof(source), source, null),
+        });
 
-        // Пусто, только если сюжет успели удалить сразу после сохранения.
-        return (await GetPlots(plotFolderId.ProjectId, [plotFolderId.PlotFolderId])).SingleOrDefault()
-            ?? throw new JoinRpgEntityNotFoundException(plotFolderId.PlotFolderId, "PlotFolder");
+        // Не исключение: правка уже записана, и «не найден» выдало бы её за отказ.
+        return (await GetPlots(plotFolderId.ProjectId, [plotFolderId.PlotFolderId])).SingleOrDefault();
+    }
+
+    private async Task<PlotFolderChanges> MarkSummary(PlotFolderIdentification plotFolderId, PlotFolderChanges changes)
+    {
+        if (string.IsNullOrWhiteSpace(changes.Summary))
+        {
+            return changes;
+        }
+
+        // Те же проверки сделает и сервис, но прежний текст читаем раньше него.
+        _ = (await projectMetadataRepository.GetProjectMetadata(plotFolderId.ProjectId))
+            .RequestMasterAccess(currentUserAccessor, Permission.CanManagePlots)
+            .EnsureProjectActive();
+
+        // Если сюжета нет, об этом скажет сервис.
+        var current = (await plotRepository.GetPlotFolderDetails([plotFolderId])).SingleOrDefault();
+        return changes with { Summary = PlotSummaryMark.Apply(changes.Summary, current?.MasterSummary?.Value) };
     }
 
     private async Task<ProjectInfo> GetProjectForMaster(ProjectIdentification projectId)

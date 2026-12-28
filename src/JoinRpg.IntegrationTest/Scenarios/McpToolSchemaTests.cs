@@ -50,6 +50,7 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("get_plot_elements", "elements", "array")]
     [InlineData("update_character_fields", "characterId", "string")]
     [InlineData("update_character_fields", "fields", "array")]
+    [InlineData("update_plot", "plotFolderId", "string")]
     public void Parameter_IsPublishedRequiredAndTyped(string toolName, string parameter, string expectedType)
     {
         var schema = SchemaOf(toolName);
@@ -99,6 +100,10 @@ public class McpToolSchemaTests(McpEnabledApplicationFactory factory) : IClassFi
     [InlineData("search_plot_elements", "query")]
     [InlineData("search_plot_elements", "mentionedCharacterId")]
     [InlineData("search_plot_elements", "afterPlotElementId")]
+    [InlineData("update_plot", "title")]
+    [InlineData("update_plot", "tags")]
+    [InlineData("update_plot", "summary")]
+    [InlineData("update_plot", "todo")]
     public void OptionalParameters_ArePublishedAndNotRequired(string toolName, string parameter)
     {
         var schema = SchemaOf(toolName);

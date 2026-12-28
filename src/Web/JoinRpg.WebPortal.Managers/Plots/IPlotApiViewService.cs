@@ -89,9 +89,17 @@ public interface IPlotApiViewService
     /// Меняет переданные поля сюжета, остальные не трогает. Нужно право редактировать сюжеты и активный проект.
     /// Отказы — те же, что у <see cref="IPlotService.UpdatePlotFolder"/>, и ещё название с #тегом.
     /// </summary>
-    /// <returns>Сохранённый сюжет, как его отдаёт <see cref="GetPlots"/>.</returns>
+    /// <param name="plotFolderId">Сюжет.</param>
+    /// <param name="changes">Что изменить.</param>
+    /// <param name="source">
+    /// Откуда правка. Для <see cref="PlotEditSource.Mcp"/> изменённое краткое содержание получает первой строкой
+    /// <see cref="PlotSummaryMark.Text"/>.
+    /// </param>
+    /// <returns>
+    /// Сохранённый сюжет, как его отдаёт <see cref="GetPlots"/>; <c>null</c> — правка записана, но сюжет сразу после этого удалили.
+    /// </returns>
     /// <exception cref="JoinRpgEntityNotFoundException">Сюжета нет в проекте, или он удалён.</exception>
     /// <exception cref="FieldRequiredException">Название пустое.</exception>
     /// <exception cref="JoinValidationException">Остальные неверные данные; текст исключения можно показать пользователю.</exception>
-    Task<PlotInfo> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes);
+    Task<PlotInfo?> UpdatePlot(PlotFolderIdentification plotFolderId, PlotFolderChanges changes, PlotEditSource source);
 }

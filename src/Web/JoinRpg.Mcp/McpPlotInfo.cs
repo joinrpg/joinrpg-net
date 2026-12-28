@@ -74,6 +74,44 @@ public sealed class McpPlotInfo
 }
 
 /// <summary>
+/// Сохранённый сюжет в ответе <c>update_plot</c> — без вводных: инструмент их не меняет, а места они заняли бы много.
+/// </summary>
+public sealed class McpUpdatedPlot
+{
+    public required PlotFolderIdentification PlotFolderId { get; init; }
+
+    public required string Title { get; init; }
+
+    public required string[] Tags { get; init; }
+
+    /// <summary>Вместе с пометкой сервера.</summary>
+    public required string? Summary { get; init; }
+
+    public required string? Todo { get; init; }
+
+    public required PlotStatusEnum Status { get; init; }
+
+    /// <summary>Абсолютная ссылка на сюжет: после правки мастеру естественно его открыть.</summary>
+    public required string PlotUrl { get; init; }
+
+    internal static McpUpdatedPlot From(
+        ProjectIdentification projectId, PlotInfo plot, IUriLocator<PlotFolderIdentification> plotLocator)
+    {
+        var plotFolderId = new PlotFolderIdentification(projectId, plot.PlotFolderId);
+        return new()
+        {
+            PlotFolderId = plotFolderId,
+            Title = plot.Title,
+            Tags = plot.Tags,
+            Summary = plot.Summary,
+            Todo = plot.Todo,
+            Status = plot.Status,
+            PlotUrl = plotLocator.GetUri(plotFolderId).AbsoluteUri,
+        };
+    }
+}
+
+/// <summary>
 /// Вводная в ответах <c>get_plots</c> и <c>get_plot_elements</c>.
 /// </summary>
 public sealed class McpPlotElementInfo
