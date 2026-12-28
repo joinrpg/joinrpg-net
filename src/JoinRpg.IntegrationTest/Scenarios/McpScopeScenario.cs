@@ -12,6 +12,7 @@ using JoinRpg.Services.Interfaces;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Extensions.Skills;
 using ModelContextProtocol.Protocol;
 
 namespace JoinRpg.IntegrationTest.Scenarios;
@@ -216,6 +217,21 @@ public class McpScopeScenario : IAsyncLifetime
         var badTitle = await client.CallToolAsync("update_plot", arguments);
         badTitle.IsError.ShouldBe(true);
         GetText(badTitle).ShouldContain("Сюжет не изменён: ");
+    }
+
+    /// <summary>Скиллы доступны и с одним чтением. Claude загружает их только с ревизией протокола 2026-07-28.</summary>
+    [Fact]
+    public async Task Skills_AreServedWithReadScope()
+    {
+        await using var client = await Connect(factory.Tokens.Issue(masterId, ReadScope, projectId));
+
+        client.NegotiatedProtocolVersion.ShouldBe("2026-07-28");
+#pragma warning disable MCPEXP005 // API скиллов в SDK экспериментальный
+        client.ServerCapabilities.SupportsSkills().ShouldBeTrue();
+        var skill = (await client.ListSkillsAsync()).ShouldHaveSingleItem();
+        var content = await client.ReadSkillResourceAsync(skill, skill.Uri);
+#pragma warning restore MCPEXP005
+        content.Contents.ShouldHaveSingleItem().ShouldBeOfType<TextResourceContents>().Text.ShouldContain("create_character");
     }
 
     /// <summary>Проверка scope не должна мешать SDK самому ответить на негодное тело.</summary>
