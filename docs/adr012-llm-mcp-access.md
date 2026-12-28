@@ -616,6 +616,7 @@ slotName?, slotLimit?)`:
 - id вариантов и спецгрупп брать из `get_project_fields`, обычных групп — из `get_project_groups`; сам id не
   составлять;
 - ссылки на страницы сайта — только из ответов и `get_links` ([ADR036](adr036-mcp-typed-ids.md) §7), самой не составлять;
+- на вопросы, как что-то сделать на сайте, — документация (docs.joinrpg.ru), а не догадка;
 - заявки — `search_claims`, затем `get_claims` пачкой по отобранным id;
 - комментарии — `get_comments` по `commentDiscussionId` заявки; скрытое от игрока (комментарии, поля
   `MasterOnly`, поля `PlayerAndMaster` чужих персонажей, `masterDescription` вариантов) не пересказывать в текстах для него;
