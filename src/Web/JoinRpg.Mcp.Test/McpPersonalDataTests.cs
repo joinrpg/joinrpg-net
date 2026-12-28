@@ -164,7 +164,7 @@ public class McpPersonalDataTests
         var method = typeof(CommentMcpTools).GetMethod(nameof(CommentMcpTools.AddComment)).ShouldNotBeNull();
 
         Walk(ResultType(method)).Select(node => node.Path).ShouldBe(
-            ["discussionId", "claimId", "forumThreadId", "text"],
+            ["discussionId", "claimId", "forumThreadId", "text", "discussionUrl"],
             ignoreOrder: true,
             "Состав ответа add_comment изменился: проверь, что это не персональные данные, см. #6664");
     }
@@ -355,9 +355,15 @@ public class McpPersonalDataTests
             .ShouldBeEmpty($"{typeName}.{methodName} отдаёт LLM-клиенту персональные данные игрока, см. #6664");
     }
 
+    /// <summary>
+    /// Без <c>get_links</c>: он возвращает id разных типов строками, как получил (<see cref="LinkMcpToolsTests"/>).
+    /// </summary>
+    public static IEnumerable<object[]> ToolsWithTypedIds() =>
+        AllTools().Where(row => row is not [_, nameof(LinkMcpTools.GetLinks)]);
+
     /// <summary>Ни одного числового id в ответах: число из одного инструмента не подошло бы другому (ADR036).</summary>
     [Theory]
-    [MemberData(nameof(AllTools))]
+    [MemberData(nameof(ToolsWithTypedIds))]
     public void Tool_ReturnsOnlyTypedIds(string typeName, string methodName)
     {
         var method = ToolMethods().Single(m => m.DeclaringType!.Name == typeName && m.Name == methodName);

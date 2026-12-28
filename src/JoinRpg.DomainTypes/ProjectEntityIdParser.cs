@@ -13,190 +13,61 @@ namespace JoinRpg.DomainTypes;
 
 public static class ProjectEntityIdParser
 {
-    public static bool TryParseId(ReadOnlySpan<char> value, [MaybeNullWhen(false)] out IProjectEntityId id)
+    /// <param name="value">Id с префиксом типа: <c>ClaimId(1-2)</c>.</param>
+    /// <param name="id">Id того типа, который назван в префиксе.</param>
+    /// <param name="strict">
+    /// Принимать только строку, которую даёт <c>ToString()</c> id, — без пробелов по краям и других вариантов
+    /// префикса (<see cref="ITypedEntityId{TSelf}.TryParseExact"/>).
+    /// </param>
+    public static bool TryParseId(ReadOnlySpan<char> value, [MaybeNullWhen(false)] out IProjectEntityId id, bool strict = false)
     {
-        value = value.Trim();
+        if (!strict)
+        {
+            value = value.Trim();
+        }
 
         if (!value.Contains('('))
         {
             id = null;
             return false;
         }
-        if (ProjectIdentification.TryParse(value, null, out var project))
-        {
-            id = project;
-            return true;
-        }
 
-        if (MyClaimInProjectIdentification.TryParse(value, null, out var myClaim))
-        {
-            id = myClaim;
-            return true;
-        }
+        return TryParse<ProjectIdentification>(value, strict, out id)
+            || TryParse<MyClaimInProjectIdentification>(value, strict, out id)
+            || TryParse<ProjectRolesListIdentification>(value, strict, out id)
+            || TryParse<ProjectBadgeTemplateIdentification>(value, strict, out id)
+            || TryParse<ProjectMasterIdentification>(value, strict, out id)
+            || TryParse<PaymentTypeIdentification>(value, strict, out id)
+            || TryParse<ClaimCommentIdentification>(value, strict, out id)
+            || TryParse<ProjectCommentIdentification>(value, strict, out id)
+            || TryParse<ProjectDiscussionIdentification>(value, strict, out id)
+            || TryParse<ForumCommentIdentification>(value, strict, out id)
+            || TryParse<ForumThreadIdentification>(value, strict, out id)
+            || TryParse<FinanceOperationIdentification>(value, strict, out id)
+            || TryParse<MoneyTransferIdentification>(value, strict, out id)
+            || TryParse<PlotVersionIdentification>(value, strict, out id)
+            || TryParse<PlotElementIdentification>(value, strict, out id)
+            || TryParse<PlotFolderIdentification>(value, strict, out id)
+            || TryParse<AccommodationRequestIdentification>(value, strict, out id)
+            || TryParse<AccommodationTypeIdentification>(value, strict, out id)
+            || TryParse<AccommodationInviteIdentification>(value, strict, out id)
+            || TryParse<AccommodationGroupIdentification>(value, strict, out id)
+            || TryParse<AccommodationRoomIdentification>(value, strict, out id)
+            || TryParse<RoomCategoryIdentification>(value, strict, out id)
+            || TryParse<ClaimIdentification>(value, strict, out id)
+            || TryParse<CharacterIdentification>(value, strict, out id)
+            || TryParse<CharacterGroupIdentification>(value, strict, out id)
+            || TryParse<ProjectFieldVariantIdentification>(value, strict, out id)
+            || TryParse<ProjectFieldIdentification>(value, strict, out id)
+            || TryParse<BudgetItemIdentification>(value, strict, out id)
+            || TryParse<BudgetCategoryIdentification>(value, strict, out id);
+    }
 
-        if (ProjectRolesListIdentification.TryParse(value, null, out var prli))
-        {
-            id = prli;
-            return true;
-        }
-
-        if (ProjectBadgeTemplateIdentification.TryParse(value, null, out var pbti))
-        {
-            id = pbti;
-            return true;
-        }
-
-        if (ProjectMasterIdentification.TryParse(value, null, out var master))
-        {
-            id = master;
-            return true;
-        }
-
-        if (PaymentTypeIdentification.TryParse(value, null, out var pt))
-        {
-            id = pt;
-            return true;
-        }
-
-        if (ClaimCommentIdentification.TryParse(value, null, out var cci))
-        {
-            id = cci;
-            return true;
-        }
-
-        if (ProjectCommentIdentification.TryParse(value, null, out var projectComment))
-        {
-            id = projectComment;
-            return true;
-        }
-
-        if (ProjectDiscussionIdentification.TryParse(value, null, out var projectDiscussion))
-        {
-            id = projectDiscussion;
-            return true;
-        }
-
-        if (ForumCommentIdentification.TryParse(value, null, out var fci))
-        {
-            id = fci;
-            return true;
-        }
-
-        if (ForumThreadIdentification.TryParse(value, null, out var fti))
-        {
-            id = fti;
-            return true;
-        }
-
-        if (FinanceOperationIdentification.TryParse(value, null, out var fo))
-        {
-            id = fo;
-            return true;
-        }
-
-        if (MoneyTransferIdentification.TryParse(value, null, out var mt))
-        {
-            id = mt;
-            return true;
-        }
-
-        if (PlotVersionIdentification.TryParse(value, null, out var pv))
-        {
-            id = pv;
-            return true;
-        }
-
-        if (PlotElementIdentification.TryParse(value, null, out var pe))
-        {
-            id = pe;
-            return true;
-        }
-
-        if (PlotFolderIdentification.TryParse(value, null, out var pf))
-        {
-            id = pf;
-            return true;
-        }
-
-        if (AccommodationRequestIdentification.TryParse(value, null, out var accRequest))
-        {
-            id = accRequest;
-            return true;
-        }
-
-        if (AccommodationTypeIdentification.TryParse(value, null, out var accType))
-        {
-            id = accType;
-            return true;
-        }
-
-        if (AccommodationInviteIdentification.TryParse(value, null, out var accInvite))
-        {
-            id = accInvite;
-            return true;
-        }
-
-        if (AccommodationGroupIdentification.TryParse(value, null, out var accTarget))
-        {
-            id = accTarget;
-            return true;
-        }
-
-        if (AccommodationRoomIdentification.TryParse(value, null, out var accRoom))
-        {
-            id = accRoom;
-            return true;
-        }
-
-        if (RoomCategoryIdentification.TryParse(value, null, out var roomCategory))
-        {
-            id = roomCategory;
-            return true;
-        }
-
-        if (ClaimIdentification.TryParse(value, null, out var claim))
-        {
-            id = claim;
-            return true;
-        }
-
-        if (CharacterIdentification.TryParse(value, null, out var character))
-        {
-            id = character;
-            return true;
-        }
-
-        if (CharacterGroupIdentification.TryParse(value, null, out var charGroup))
-        {
-            id = charGroup;
-            return true;
-        }
-
-        if (ProjectFieldVariantIdentification.TryParse(value, null, out var pfv))
-        {
-            id = pfv;
-            return true;
-        }
-
-        if (ProjectFieldIdentification.TryParse(value, null, out var pfi))
-        {
-            id = pfi;
-            return true;
-        }
-
-        if (BudgetItemIdentification.TryParse(value, null, out var budgetItem))
-        {
-            id = budgetItem;
-            return true;
-        }
-
-        if (BudgetCategoryIdentification.TryParse(value, null, out var budgetCategory))
-        {
-            id = budgetCategory;
-            return true;
-        }
-
-        id = null;
-        return false;
+    private static bool TryParse<TId>(ReadOnlySpan<char> value, bool strict, [MaybeNullWhen(false)] out IProjectEntityId id)
+        where TId : class, ITypedEntityId<TId>, IProjectEntityId
+    {
+        var parsed = strict ? TId.TryParseExact(value, out var result) : TId.TryParse(value, null, out result);
+        id = result;
+        return parsed;
     }
 }

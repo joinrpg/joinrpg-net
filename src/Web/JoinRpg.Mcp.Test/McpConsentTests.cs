@@ -66,11 +66,14 @@ public class McpConsentTests
         error.Message.ShouldContain("Доступ к проекту Project(2) не предоставлен");
     }
 
-    /// <summary>Инструмент без единого id получал бы проект в обход проверки.</summary>
+    /// <summary>
+    /// Инструмент без единого id получал бы проект в обход проверки. У <c>get_links</c> id разных типов идут
+    /// строками, и согласие для них проверяет <see cref="LinkMcpToolsTests"/>.
+    /// </summary>
     [Fact]
-    public void EveryToolExceptProjectList_TakesProjectId()
+    public void EveryToolExceptProjectListAndLinks_TakesProjectId()
         => McpToolAnnotationsTests.ToolMethods().Except(Slots().Select(slot => slot.Method)).Select(method => method.Name)
-            .ShouldBe([nameof(ProjectMcpTools.ListProjects)]);
+            .ShouldBe([nameof(LinkMcpTools.GetLinks), nameof(ProjectMcpTools.ListProjects)], ignoreOrder: true);
 
     private static async Task Invoke(IdSlot slot)
     {

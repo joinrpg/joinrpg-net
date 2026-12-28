@@ -1,5 +1,6 @@
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.Web.ProjectMasterTools.Finance;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
@@ -35,6 +36,35 @@ public sealed class UriLocatorTest : IDisposable
     [Fact]
     public void CharacterLocatorShouldResolve()
         => _services.GetService<IUriLocator<CharacterIdentification>>().ShouldNotBeNull();
+
+    public static TheoryData<Type> ProjectEntityIds() => [.. typeof(IProjectEntityId).Assembly.GetExportedTypes()
+        .Where(type => type is { IsClass: true, IsAbstract: false } && type.IsAssignableTo(typeof(IProjectEntityId)))];
+
+    /// <summary>Общий локатор обязан знать каждый тип id и отдавать ту же ссылку, что и локатор этого типа (ADR036 §7).</summary>
+    [Theory]
+    [MemberData(nameof(ProjectEntityIds))]
+    public void CommonLocatorShouldGiveSameLinkAsTypedOne(Type idType)
+    {
+        var id = CreateId(idType);
+        var typedLocator = typeof(IUriLocator<>).MakeGenericType(idType);
+        var expected = typedLocator.GetMethod(nameof(IUriLocator<>.GetUri))!.Invoke(_services.GetRequiredService(typedLocator), [id]);
+
+        Locator<IUriLocator<IProjectEntityId>>().GetUri(id).ShouldBe(expected);
+    }
+
+    /// <summary>Чисел в id от одного до четырёх, и строка с неподходящим их количеством не разбирается.</summary>
+    private static IProjectEntityId CreateId(Type idType)
+    {
+        foreach (var numbers in (string[])["1", "1-2", "1-2-3", "1-2-3-4"])
+        {
+            if (ProjectEntityIdParser.TryParseId($"{idType.Name}({numbers})", out var id) && id.GetType() == idType)
+            {
+                return id;
+            }
+        }
+
+        throw new InvalidOperationException($"ProjectEntityIdParser не знает {idType.Name}");
+    }
 
     [Fact]
     public void LinksAreAbsoluteFromBaseUri()

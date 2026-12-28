@@ -16,7 +16,10 @@ public class CommentMcpToolsTests
 
     private readonly FakeCommentApiViewService service = new();
 
-    private CommentMcpTools Tools => new(service, McpPersonalDataTests.CreateAuthContext("1"));
+    private CommentMcpTools Tools => CreateTools();
+
+    private CommentMcpTools CreateTools(string scopes = "joinrpg.read")
+        => new(service, LinkMcpToolsTests.Locator, McpPersonalDataTests.CreateAuthContext("1", scopes));
 
     [Fact]
     public async Task PassesParameters()
@@ -90,7 +93,7 @@ public class CommentMcpToolsTests
         int discussionId = FakeCommentApiViewService.KnownDiscussionId,
         int? parentCommentId = null,
         string scopes = "joinrpg.read joinrpg.comments.write")
-        => new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes)).AddComment(
+        => CreateTools(scopes).AddComment(
             new(1, discussionId),
             "Текст",
             isVisibleToPlayer: false,
@@ -105,6 +108,7 @@ public class CommentMcpToolsTests
         added.ClaimId.ShouldBe(new ClaimIdentification(1, 10));
         added.ForumThreadId.ShouldBeNull();
         added.Text.ShouldBe("Текст");
+        added.DiscussionUrl.ShouldBe("https://joinrpg.example/1/goto/discussion/700");
 
         service.LastAdd.ShouldBe((
             new ProjectIdentification(1),
@@ -127,8 +131,7 @@ public class CommentMcpToolsTests
         (await Should.ThrowAsync<McpException>(() => Add(scopes: scopes))).Message.ShouldContain("joinrpg.comments.write");
         service.LastAdd.ShouldBeNull();
 
-        _ = await new CommentMcpTools(service, McpPersonalDataTests.CreateAuthContext("1", scopes))
-            .GetComments(KnownDiscussion);
+        _ = await CreateTools(scopes).GetComments(KnownDiscussion);
     }
 
     [Fact]

@@ -81,6 +81,17 @@ public class McpScopeScenario : IAsyncLifetime
 
         result.IsError.ShouldNotBe(true, GetText(result));
         (await GetTexts(client)).ShouldBe(["Первый в теме", "Второй\n\n*Написано с помощью ИИ*"]);
+
+        // Ссылка на обсуждение приходит сразу, и та же — из get_links.
+        using var added = JsonDocument.Parse(GetText(result));
+        var discussionUrl = added.RootElement.GetProperty("discussionUrl").GetString().ShouldNotBeNull();
+        discussionUrl.ShouldEndWith($"/{projectId.Value}/goto/discussion/{discussionId.DiscussionId}");
+
+        var links = await client.CallToolAsync(
+            "get_links", new Dictionary<string, object?> { ["ids"] = new[] { discussionId.ToString() } });
+        links.IsError.ShouldNotBe(true, GetText(links));
+        using var linksJson = JsonDocument.Parse(GetText(links));
+        linksJson.RootElement[0].GetProperty("url").GetString().ShouldBe(discussionUrl);
     }
 
     /// <summary>Отказ домена доходит до модели с причиной, а не общими словами SDK.</summary>
