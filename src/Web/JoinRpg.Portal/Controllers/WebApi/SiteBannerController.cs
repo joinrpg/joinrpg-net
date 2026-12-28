@@ -17,7 +17,7 @@ public class SiteBannerController(ISiteBannerClient client) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<SiteBannerViewModel>>> GetLatest() => Ok(await client.GetLatest());
 
     [HttpPost]
-    public async Task<ActionResult> Publish([FromBody] SiteBannerTextRequest request)
+    public async Task<ActionResult> Publish([FromBody] SiteBannerPublishRequest request)
     {
         if (!ModelState.IsValid)
         {

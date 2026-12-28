@@ -100,6 +100,37 @@ public class SiteBannersPanelTest : BunitContext
     }
 
     [Fact]
+    public void PublishForMastersFailed_AudienceIsKeptForRetry()
+    {
+        var cut = RenderPanel();
+        client.OnMutation = () => throw new HttpRequestException();
+
+        Button(cut, "Новый баннер").Click();
+        cut.Find("textarea").Change("Мастерам");
+        cut.Find("dialog input[type=checkbox]").Change(true);
+        AnswerDialog(cut, "Опубликовать");
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Не удалось опубликовать баннер"));
+        client.OnMutation = null;
+        Button(cut, "Новый баннер").Click();
+        AnswerDialog(cut, "Опубликовать");
+
+        // Иначе повторная публикация показала бы мастерский баннер всем
+        cut.WaitForAssertion(() => client.PublishedForMasters.ShouldBe([true, true]));
+    }
+
+    [Fact]
+    public void ChangeText_DoesNotOfferAudience()
+    {
+        client.Items = [Banner(1, "Текст", isCurrent: true)];
+        var cut = RenderPanel();
+
+        Button(cut, "Изменить").Click();
+
+        cut.WaitForAssertion(() => cut.Find("textarea").GetAttribute("value").ShouldBe("Текст"));
+        cut.FindAll("dialog input[type=checkbox]").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void WithdrawRefused_ReloadsListAndShowsReason()
     {
         client.Items = [Banner(1, "Текст", isCurrent: true)];
@@ -139,7 +170,7 @@ public class SiteBannersPanelTest : BunitContext
     }
 
     private static SiteBannerViewModel Banner(int id, string text, bool isCurrent = false, DateTimeOffset? withdrawnAt = null) => new(
-        new SiteBannerIdentification(id), text, TextHtml: text, DateTimeOffset.UtcNow,
+        new SiteBannerIdentification(id), text, TextHtml: text, MastersOnly: false, DateTimeOffset.UtcNow,
         new UserLinkViewModel(new UserIdentification(1), "Админ", ViewMode.Show), withdrawnAt, isCurrent);
 
     private sealed class FakeUserLinkLocator : IUriLocator<UserLinkViewModel>
@@ -157,10 +188,12 @@ public class SiteBannersPanelTest : BunitContext
 
         public Action? OnMutation { get; set; }
         public List<string> Published { get; } = [];
+        public List<bool> PublishedForMasters { get; } = [];
 
-        public Task Publish(SiteBannerTextRequest request)
+        public Task Publish(SiteBannerPublishRequest request)
         {
             Published.Add(request.Text);
+            PublishedForMasters.Add(request.MastersOnly);
             return Mutate();
         }
 

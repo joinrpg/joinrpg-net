@@ -902,6 +902,7 @@ erDiagram
     SiteBanners {
         int SiteBannerId PK
         string Text "nvarchar(1000), markdown"
+        bool MastersOnly "только для мастеров"
         datetime CreatedAt "UTC"
         int CreatedById FK "админ, опубликовавший баннер"
         datetime WithdrawnAt "null = не снят, UTC"
@@ -923,9 +924,9 @@ erDiagram
 (`CharacterGroupId`, `CharacterId`, `ClaimId`) должна быть заполнена, это проверяется
 в `IValidatableObject`, а не в БД.
 
-`SiteBanners` — объявления администрации на всех страницах сайта ([ADR034](adr034-site-banners.md)).
-Показывается строка с максимальным `SiteBannerId`, если она не снята. Кто закрыл баннер, в БД
-не хранится — это cookie браузера.
+`SiteBanners` — объявления администрации на страницах сайта ([ADR034](adr034-site-banners.md)).
+У каждой аудитории (`MastersOnly`) показывается своя строка с максимальным `SiteBannerId`, если она
+не снята. Кто закрыл баннер, в БД не хранится — это cookie браузера.
 
 Два виртуальных пользователя зарезервированы по email: `payments@joinrpg.ru`
 (онлайн-платежи) и `robot@joinrpg.ru` (фоновые джобы).

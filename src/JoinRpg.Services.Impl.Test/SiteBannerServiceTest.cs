@@ -24,9 +24,10 @@ public class SiteBannerServiceTest
     [Fact]
     public async Task Publish_SavesTrimmedTextAndAuthor()
     {
-        await CreateService().Publish("  Работы ночью \n");
+        await CreateService().Publish("  Работы ночью \n", mastersOnly: false);
 
         var banner = banners.Items.ShouldHaveSingleItem();
+        banner.MastersOnly.ShouldBeFalse();
         banner.Text.ShouldBe("Работы ночью");
         banner.CreatedById.ShouldBe(AdminId);
         banner.WithdrawnAt.ShouldBeNull();
@@ -79,6 +80,27 @@ public class SiteBannerServiceTest
         await ShouldRefuse(new SiteBannerIdentification(5));
     }
 
+    [Fact]
+    public async Task PublishForMasters_KeepsEveryoneBannerCurrent()
+    {
+        banners.Items.Add(new SiteBannerEntity { SiteBannerId = 5, Text = "Общий" });
+        banners.Items.Add(new SiteBannerEntity { SiteBannerId = 6, Text = "Старый для мастеров", MastersOnly = true });
+
+        await CreateService().Publish("Для мастеров", mastersOnly: true);
+        var published = banners.Items[^1];
+        published.MastersOnly.ShouldBeTrue();
+        published.SiteBannerId = 7; // id выдаёт база
+
+        // Заменён только баннер той же аудитории
+        await Should.ThrowAsync<SiteBannerNotCurrentException>(() => CreateService().Withdraw(new SiteBannerIdentification(6)));
+        await CreateService().ChangeText(new SiteBannerIdentification(5), "Общий новый");
+        await CreateService().Withdraw(new SiteBannerIdentification(7));
+
+        banners.Items[0].Text.ShouldBe("Общий новый");
+        banners.Items[0].WithdrawnAt.ShouldBeNull();
+        published.WithdrawnAt.ShouldNotBeNull();
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("  \n ")]
@@ -91,7 +113,7 @@ public class SiteBannerServiceTest
     {
         banners.Items.Add(new SiteBannerEntity { SiteBannerId = 5, Text = "Текст" });
 
-        await Should.ThrowAsync<ArgumentException>(() => CreateService().Publish(text));
+        await Should.ThrowAsync<ArgumentException>(() => CreateService().Publish(text, mastersOnly: false));
         await Should.ThrowAsync<ArgumentException>(() => CreateService().ChangeText(new SiteBannerIdentification(5), text));
 
         banners.Items.ShouldHaveSingleItem().Text.ShouldBe("Текст");
@@ -104,7 +126,7 @@ public class SiteBannerServiceTest
         banners.Items.Add(new SiteBannerEntity { SiteBannerId = 5, Text = "Текст" });
         var service = CreateService(isAdmin: false);
 
-        await Should.ThrowAsync<MustBeAdminException>(() => service.Publish("Текст"));
+        await Should.ThrowAsync<MustBeAdminException>(() => service.Publish("Текст", mastersOnly: false));
         await Should.ThrowAsync<MustBeAdminException>(() => service.ChangeText(new SiteBannerIdentification(5), "Текст"));
         await Should.ThrowAsync<MustBeAdminException>(() => service.Withdraw(new SiteBannerIdentification(5)));
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
@@ -121,7 +143,8 @@ public class SiteBannerServiceTest
     {
         public List<SiteBannerEntity> Items { get; } = [];
 
-        public Task<SiteBannerEntity?> LoadLast() => Task.FromResult(Items.MaxBy(b => b.SiteBannerId));
+        public Task<SiteBannerEntity?> LoadLast(bool mastersOnly)
+            => Task.FromResult(Items.Where(b => b.MastersOnly == mastersOnly).MaxBy(b => b.SiteBannerId));
 
         public void Add(SiteBannerEntity banner) => Items.Add(banner);
     }

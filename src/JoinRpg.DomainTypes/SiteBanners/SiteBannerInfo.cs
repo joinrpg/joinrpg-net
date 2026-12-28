@@ -6,12 +6,14 @@ namespace JoinRpg.DomainTypes.SiteBanners;
 public partial record SiteBannerIdentification(int Value);
 
 /// <summary>
-/// Объявление администрации на всех страницах сайта (ADR034).
+/// Объявление администрации на страницах сайта (ADR034).
 /// </summary>
+/// <param name="MastersOnly">Только для мастеров: показывается на страницах проектов, где пользователь — мастер.</param>
 /// <param name="WithdrawnAt">Когда баннер сняли с показа; <c>null</c> — не снимали.</param>
 public record SiteBannerInfo(
     SiteBannerIdentification BannerId,
     MarkdownString Text,
+    bool MastersOnly,
     DateTimeOffset CreatedAt,
     UserInfoHeader CreatedBy,
     DateTimeOffset? WithdrawnAt)

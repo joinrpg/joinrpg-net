@@ -26,11 +26,11 @@ public static class SiteBannerEndpoints
     public static IEndpointConventionBuilder MapJoinSiteBanner(this IEndpointRouteBuilder endpoints)
         => endpoints.MapPost(DismissPath, Dismiss);
 
-    internal static string GetDismissAction(HttpRequest request, SiteBannerIdentification bannerId)
-        => $"{request.PathBase}{DismissPath}?bannerId={bannerId.Value}";
+    internal static string GetDismissAction(HttpRequest request, SiteBannerInfo banner)
+        => $"{request.PathBase}{DismissPath}?bannerId={banner.BannerId.Value}{(banner.MastersOnly ? "&mastersOnly=true" : "")}";
 
     internal static async Task<RedirectHttpResult> Dismiss(
-        int bannerId, HttpContext context, SiteBannerSource source, SiteBannerDismissal dismissal)
+        int bannerId, HttpContext context, SiteBannerSource source, SiteBannerDismissal dismissal, bool mastersOnly = false)
     {
         // С чужого сайта cookie не приходит (SameSite=Lax), и ответ записал бы меньший id поверх большего,
         // то есть вернул бы закрытый баннер
@@ -39,17 +39,17 @@ public static class SiteBannerEndpoints
             return TypedResults.LocalRedirect(GetReturnUrl(context.Request));
         }
 
-        var last = await source.GetLast();
+        var last = (await source.GetLast()).GetLast(mastersOnly);
         if (last is null || last.BannerId.Value < bannerId)
         {
             // Другая реплика уже показывает новый баннер, а в нашем кеше ещё старый
-            last = await source.Reload();
+            last = (await source.Reload()).GetLast(mastersOnly);
         }
 
         // Баннер, которого ещё нет, закрыть нельзя: иначе чужой сайт одним запросом скрыл бы и все будущие
         if (bannerId > 0 && bannerId <= last?.BannerId.Value)
         {
-            dismissal.Dismiss(context, new SiteBannerIdentification(bannerId));
+            dismissal.Dismiss(context, new SiteBannerIdentification(bannerId), mastersOnly);
         }
 
         return TypedResults.LocalRedirect(GetReturnUrl(context.Request));

@@ -11,12 +11,13 @@ internal class SiteBannerService(
     TimeProvider timeProvider,
     ILogger<SiteBannerService> logger) : ISiteBannerService
 {
-    public async Task Publish(string text)
+    public async Task Publish(string text, bool mastersOnly)
     {
         CheckAdmin();
         unitOfWork.GetSiteBannerWriteRepository().Add(new SiteBannerEntity
         {
             Text = Normalize(text),
+            MastersOnly = mastersOnly,
             CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
             CreatedById = currentUserAccessor.UserId,
         });
@@ -45,9 +46,18 @@ internal class SiteBannerService(
 
     // UnitOfWork один на сервис: репозиторий и SaveChanges работают с одним контекстом
     private async Task<SiteBannerEntity> LoadCurrent(SiteBannerIdentification bannerId)
-        => await unitOfWork.GetSiteBannerWriteRepository().LoadLast() is { WithdrawnAt: null } last && last.SiteBannerId == bannerId.Value
-            ? last
-            : throw new SiteBannerNotCurrentException(bannerId);
+    {
+        var repository = unitOfWork.GetSiteBannerWriteRepository();
+        // Текущий баннер у каждой аудитории свой
+        foreach (var mastersOnly in new[] { false, true })
+        {
+            if (await repository.LoadLast(mastersOnly) is { WithdrawnAt: null } last && last.SiteBannerId == bannerId.Value)
+            {
+                return last;
+            }
+        }
+        throw new SiteBannerNotCurrentException(bannerId);
+    }
 
     private void CheckAdmin()
     {

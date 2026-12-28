@@ -4,9 +4,12 @@ namespace JoinRpg.Data.Interfaces;
 
 public interface ISiteBannerRepository
 {
-    /// <summary>Последние <paramref name="count"/> баннеров, в том числе снятые, новые сверху.</summary>
-    Task<IReadOnlyCollection<SiteBannerInfo>> GetLatest(int count);
+    /// <summary>
+    /// Последние баннеры, в том числе снятые, новые сверху: не больше <paramref name="countPerAudience"/> общих
+    /// и столько же для мастеров.
+    /// </summary>
+    Task<IReadOnlyCollection<SiteBannerInfo>> GetLatest(int countPerAudience);
 
-    /// <summary>Последний баннер, в том числе снятый. <c>null</c> — баннеров ещё не было.</summary>
-    Task<SiteBannerInfo?> GetLast();
+    /// <summary>Последний баннер каждой аудитории, в том числе снятый.</summary>
+    Task<LastSiteBanners> GetLast();
 }

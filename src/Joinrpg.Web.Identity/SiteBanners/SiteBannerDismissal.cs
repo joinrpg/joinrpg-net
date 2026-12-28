@@ -8,7 +8,8 @@ namespace Joinrpg.Web.Identity.SiteBanners;
 
 /// <summary>
 /// Какие баннеры закрыты в этом браузере (ADR034). В cookie лежит наибольший закрытый id: показывается всегда
-/// последний баннер, поэтому одного числа достаточно.
+/// последний баннер аудитории, поэтому одного числа достаточно. У баннеров для мастеров cookie своя: id у аудиторий
+/// общие, и закрытие нового мастерского баннера скрыло бы более старый общий.
 /// </summary>
 public class SiteBannerDismissal(IOptions<JoinRpgHostNamesOptions> hostNames)
 {
@@ -19,16 +20,17 @@ public class SiteBannerDismissal(IOptions<JoinRpgHostNamesOptions> hostNames)
     /// Имя включает основной хост: cookie прода с <c>Domain=joinrpg.ru</c> браузер шлёт и на dev.joinrpg.ru,
     /// а id баннеров у окружений свои. Двоеточие порта в имени cookie недопустимо.
     /// </summary>
-    public string CookieName => "JoinRpg.SiteBanner." + hostNames.Value.MainHost.Replace(':', '_');
+    private string GetCookieName(bool mastersOnly)
+        => (mastersOnly ? "JoinRpg.MastersSiteBanner." : "JoinRpg.SiteBanner.") + hostNames.Value.MainHost.Replace(':', '_');
 
-    public bool IsDismissed(HttpRequest request, SiteBannerIdentification bannerId)
-        => bannerId.Value <= GetDismissedId(request);
+    public bool IsDismissed(HttpRequest request, SiteBannerInfo banner)
+        => banner.BannerId.Value <= GetDismissedId(request, banner.MastersOnly);
 
-    public void Dismiss(HttpContext context, SiteBannerIdentification bannerId)
+    public void Dismiss(HttpContext context, SiteBannerIdentification bannerId, bool mastersOnly)
     {
         // Не уменьшаем: закрытие старого баннера в давно открытой вкладке вернуло бы новый, уже закрытый
-        var value = Math.Max(bannerId.Value, GetDismissedId(context.Request));
-        context.Response.Cookies.Append(CookieName, value.ToString(CultureInfo.InvariantCulture), new CookieOptions
+        var value = Math.Max(bannerId.Value, GetDismissedId(context.Request, mastersOnly));
+        context.Response.Cookies.Append(GetCookieName(mastersOnly), value.ToString(CultureInfo.InvariantCulture), new CookieOptions
         {
             Domain = GetSharedDomain(context.Request.Host.Host),
             Path = "/",
@@ -40,8 +42,8 @@ public class SiteBannerDismissal(IOptions<JoinRpgHostNamesOptions> hostNames)
         });
     }
 
-    private int GetDismissedId(HttpRequest request)
-        => int.TryParse(request.Cookies[CookieName], NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0;
+    private int GetDismissedId(HttpRequest request, bool mastersOnly)
+        => int.TryParse(request.Cookies[GetCookieName(mastersOnly)], NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0;
 
     /// <summary>
     /// Общий домен порталов, если хост IdPortal — поддомен основного (прод). Иначе <c>null</c> — cookie своя у каждого хоста:

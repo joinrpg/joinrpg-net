@@ -18,7 +18,7 @@ public class SiteBannerDismissTest
     private const string ProdMain = "joinrpg.ru";
     private const string ProdId = "id.joinrpg.ru";
 
-    private readonly FakeRepository repository = new() { Last = Banner(5) };
+    private readonly FakeRepository repository = new() { Last = new(Banner(5), ForMasters: null) };
     private readonly SiteBannerSource source;
 
     public SiteBannerDismissTest()
@@ -80,13 +80,53 @@ public class SiteBannerDismissTest
     public async Task BannerNewerThanCache_IsReloadedAndDismissed()
     {
         _ = await source.GetLast();
-        repository.Last = Banner(6);
+        repository.Last = new(Banner(6), ForMasters: null);
 
         var dismissal = Dismissal(ProdMain, ProdId);
         var cookie = await Dismiss(dismissal, 6);
 
         IsDismissed(dismissal, cookie, 6).ShouldBeTrue();
     }
+
+    [Theory]
+    [InlineData(false, 5)]
+    [InlineData(true, 6)]
+    public void MastersBanner_IsShownFirst_OnMasterPageOnly(bool isMasterPage, int shown)
+        => GetShown(new(Banner(5), Banner(6, mastersOnly: true)), isMasterPage, cookie: null).ShouldBe(shown);
+
+    [Fact]
+    public void WithdrawnMastersBanner_GivesWayToEveryoneBanner()
+        => GetShown(new(Banner(5), Banner(6, mastersOnly: true, withdrawn: true)), isMasterPage: true, cookie: null).ShouldBe(5);
+
+    // Id у аудиторий общие: с одной cookie закрытие мастерского 6 скрыло бы и общий 5
+    [Fact]
+    public async Task DismissedMastersBanner_GivesWayToEveryoneBanner()
+    {
+        var last = repository.Last = new(Banner(5), Banner(6, mastersOnly: true));
+
+        var cookie = await Dismiss(Dismissal(ProdMain, ProdId), 6, mastersOnly: true);
+
+        GetShown(last, isMasterPage: true, cookie).ShouldBe(5);
+        GetShown(last, isMasterPage: false, cookie).ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task DismissedEveryoneBanner_DoesNotHideOlderMastersBanner()
+    {
+        var last = repository.Last = new(Banner(5), Banner(4, mastersOnly: true));
+
+        var cookie = await Dismiss(Dismissal(ProdMain, ProdId), 5);
+
+        GetShown(last, isMasterPage: true, cookie).ShouldBe(4);
+        GetShown(last, isMasterPage: false, cookie).ShouldBeNull();
+    }
+
+    // Крестик должен закрывать именно тот баннер, на котором стоит
+    [Theory]
+    [InlineData(false, "/site-banner/dismiss?bannerId=5")]
+    [InlineData(true, "/site-banner/dismiss?bannerId=5&mastersOnly=true")]
+    public void DismissAction_NamesAudience(bool mastersOnly, string expected)
+        => SiteBannerEndpoints.GetDismissAction(Context(ProdMain).Request, Banner(5, mastersOnly)).ShouldBe(expected);
 
     [Theory]
     [InlineData(ProdMain, ProdId, ProdMain, ProdMain)]
@@ -133,27 +173,36 @@ public class SiteBannerDismissTest
     {
         repository.Failure = new InvalidOperationException("База недоступна");
 
-        (await source.GetLast()).ShouldBeNull();
-        (await source.GetLast()).ShouldBeNull();
+        (await source.GetLast()).ShouldBe(LastSiteBanners.None);
+        (await source.GetLast()).ShouldBe(LastSiteBanners.None);
 
         repository.Reads.ShouldBe(1);
     }
 
-    private async Task<string?> Dismiss(SiteBannerDismissal dismissal, int bannerId, string? cookie = null)
+    /// <returns>Id показанного баннера.</returns>
+    private static int? GetShown(LastSiteBanners last, bool isMasterPage, string? cookie)
     {
-        var context = await Send(dismissal, bannerId, cookie);
+        var dismissal = Dismissal(ProdMain, ProdId);
+        var request = Context(ProdMain, cookie).Request;
+        return last.GetCurrent(isMasterPage).FirstOrDefault(b => !dismissal.IsDismissed(request, b))?.BannerId.Value;
+    }
+
+    private async Task<string?> Dismiss(SiteBannerDismissal dismissal, int bannerId, string? cookie = null, bool mastersOnly = false)
+    {
+        var context = await Send(dismissal, bannerId, cookie, mastersOnly: mastersOnly);
         return context.Response.GetTypedHeaders().SetCookie.SingleOrDefault() is { } set ? $"{set.Name}={set.Value}" : null;
     }
 
-    private async Task<HttpContext> Send(SiteBannerDismissal dismissal, int bannerId, string? cookie = null, string requestHost = ProdMain)
+    private async Task<HttpContext> Send(SiteBannerDismissal dismissal, int bannerId, string? cookie = null, string requestHost = ProdMain,
+        bool mastersOnly = false)
     {
         var context = Context(requestHost, cookie);
-        _ = await SiteBannerEndpoints.Dismiss(bannerId, context, source, dismissal);
+        _ = await SiteBannerEndpoints.Dismiss(bannerId, context, source, dismissal, mastersOnly);
         return context;
     }
 
     private static bool IsDismissed(SiteBannerDismissal dismissal, string? cookie, int bannerId)
-        => dismissal.IsDismissed(Context(ProdMain, cookie).Request, new SiteBannerIdentification(bannerId));
+        => dismissal.IsDismissed(Context(ProdMain, cookie).Request, Banner(bannerId));
 
     private static DefaultHttpContext Context(string host, string? cookie = null)
     {
@@ -172,22 +221,23 @@ public class SiteBannerDismissTest
         RatingHost = "",
     }));
 
-    private static SiteBannerInfo Banner(int id) => new(
-        new SiteBannerIdentification(id), new MarkdownString("Текст"), DateTimeOffset.UtcNow,
-        new UserInfoHeader(new UserIdentification(1), new UserDisplayName("Админ", null), Avatar: null), WithdrawnAt: null);
+    private static SiteBannerInfo Banner(int id, bool mastersOnly = false, bool withdrawn = false) => new(
+        new SiteBannerIdentification(id), new MarkdownString("Текст"), mastersOnly, DateTimeOffset.UtcNow,
+        new UserInfoHeader(new UserIdentification(1), new UserDisplayName("Админ", null), Avatar: null),
+        withdrawn ? DateTimeOffset.UtcNow : null);
 
     private sealed class FakeRepository : ISiteBannerRepository
     {
-        public SiteBannerInfo? Last { get; set; }
+        public LastSiteBanners Last { get; set; } = LastSiteBanners.None;
         public Exception? Failure { get; set; }
         public int Reads { get; private set; }
 
-        public Task<SiteBannerInfo?> GetLast()
+        public Task<LastSiteBanners> GetLast()
         {
             Reads++;
             return Failure is null ? Task.FromResult(Last) : throw Failure;
         }
 
-        public Task<IReadOnlyCollection<SiteBannerInfo>> GetLatest(int count) => throw new NotSupportedException();
+        public Task<IReadOnlyCollection<SiteBannerInfo>> GetLatest(int countPerAudience) => throw new NotSupportedException();
     }
 }

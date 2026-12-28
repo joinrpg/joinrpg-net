@@ -79,6 +79,23 @@ public class MenuViewComponentNotFoundProjectTest
         logger.LoggedLevels.ShouldNotContain(LogLevel.Error);
     }
 
+    [Fact]
+    public async Task SiteBanner_ProjectNotFound_ShouldNotLogError()
+    {
+        var logger = new RecordingLogger<SiteBannerViewComponent>();
+        var context = CreateViewComponentContext();
+        context.ViewData["ProjectId"] = NotExistingProjectId.Value;
+        var component = new SiteBannerViewComponent(new LoggedInCurrentUserAccessor(), new NotFoundProjectMetadataRepository(), logger)
+        {
+            ViewComponentContext = context,
+        };
+
+        var result = await component.InvokeAsync();
+
+        result.ShouldBeOfType<ViewViewComponentResult>().ViewData.ShouldNotBeNull().Model.ShouldBe(false);
+        logger.LoggedLevels.ShouldNotContain(LogLevel.Error);
+    }
+
     private static ViewComponentContext CreateViewComponentContext()
     {
         var httpContext = new DefaultHttpContext();
@@ -113,6 +130,14 @@ public class MenuViewComponentNotFoundProjectTest
     private sealed class AnonymousCurrentUserAccessor : ICurrentUserAccessor
     {
         public int? UserIdOrDefault => null;
+        public UserDisplayName DisplayName => throw new NotSupportedException();
+        public bool IsAdmin => false;
+        public AvatarIdentification? Avatar => null;
+    }
+
+    private sealed class LoggedInCurrentUserAccessor : ICurrentUserAccessor
+    {
+        public int? UserIdOrDefault => 1;
         public UserDisplayName DisplayName => throw new NotSupportedException();
         public bool IsAdmin => false;
         public AvatarIdentification? Avatar => null;
