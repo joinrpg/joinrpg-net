@@ -32,7 +32,8 @@ public static class TagExtensions
     {
         ArgumentNullException.ThrowIfNull(title);
 
-        var extractTagNames = title.ExtractTagNames().ToList();
+        // Длинные первыми: иначе «#мор» вырезался бы из «#мордор», и в названии остался бы обрывок «дор».
+        var extractTagNames = title.ExtractTagNames().OrderByDescending(tag => tag.Length).ToList();
         return title
           .RemoveFromString(extractTagNames.Select(tag => "#" + tag + ","), StringComparison.InvariantCultureIgnoreCase)
           .RemoveFromString(extractTagNames.Select(tag => "#" + tag + ";"), StringComparison.InvariantCultureIgnoreCase)
