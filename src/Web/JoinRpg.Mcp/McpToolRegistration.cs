@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -21,12 +22,14 @@ internal static class McpToolRegistration
 {
     /// <summary>
     /// Настройки SDK, строгий разбор id и ответы без пустых полей: SDK по умолчанию пишет <c>null</c> явно, а место
-    /// в контексте модели дорого.
+    /// в контексте модели дорого. По той же причине кириллица не экранируется: в виде \u0420 каждая буква заняла бы
+    /// шесть символов. Ответ — JSON, в HTML он не вставляется, поэтому мягкий кодировщик безопасен.
     /// </summary>
     internal static JsonSerializerOptions SerializerOptions { get; } = new(McpJsonUtilities.DefaultOptions)
     {
         Converters = { new McpEntityIdConverterFactory() },
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     private static AIJsonSchemaCreateOptions SchemaOptions { get; } = new() { TransformSchemaNode = DescribeIds };
