@@ -6,6 +6,7 @@ using JoinRpg.Interfaces;
 using JoinRpg.WebPortal.Managers.Projects;
 using JoinRpg.XGameApi.Contract;
 using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using ProjectFieldInfo = JoinRpg.XGameApi.Contract.ProjectFieldInfo;
@@ -35,27 +36,66 @@ public class ProjectMcpToolsTests
         => (await Tools.ListProjects()).ShouldHaveSingleItem().ProjectId.ShouldBe(new ProjectIdentification(1));
 
     [Fact]
-    public async Task Overview_IdsAreTyped()
+    public async Task Overview_HasOnlyActiveFieldsAndVariantNames()
     {
-        var overview = await Tools.GetProjectOverview(new(1));
+        var overview = JsonSerializer.SerializeToElement(
+            await Tools.GetProjectOverview(new(1)), McpToolRegistration.SerializerOptions);
 
-        overview.ProjectId.ShouldBe(new ProjectIdentification(1));
+        overview.GetRawText().ShouldBe(
+            """
+            {"projectId":"Project(1)","projectName":"Игра","fields":[
+            {"projectFieldId":"ProjectFieldId(1-2)","fieldName":"Раса","fieldType":"Dropdown","boundTo":"Character","mandatoryStatus":"Optional","validForNpc":true,"showForGroups":["Город","CharacterGroupId(1-99)"],"variants":["Эльф"]},
+            {"projectFieldId":"ProjectFieldId(1-4)","fieldName":"Имя","fieldType":"String","boundTo":"Character","mandatoryStatus":"Required","validForNpc":true,"isNameField":true},
+            {"projectFieldId":"ProjectFieldId(1-7)","fieldName":"Клан","fieldType":"MultiSelect","boundTo":"Character","mandatoryStatus":"Required","validForNpc":true,"showForGroups":["Раса: любой вариант","Раса: Эльф","Раса: Удалённый (удалён)"],"variants":[]}
+            ]}
+            """.ReplaceLineEndings(""));
+    }
 
-        var list = overview.Fields[0];
+    [Fact]
+    public async Task Fields_HaveVariantAndGroupIds()
+    {
+        var list = (await Tools.GetProjectFields([new(1, 2)])).ShouldHaveSingleItem();
+
         list.ProjectFieldId.ShouldBe(new ProjectFieldIdentification(1, 2));
         list.SpecialGroupId.ShouldBe(new CharacterGroupIdentification(1, 20));
-        list.ShowForGroupIds.ShouldBe([new CharacterGroupIdentification(1, 21)]);
-        var variant = list.ValueList.ShouldNotBeNull().ShouldHaveSingleItem();
-        variant.ProjectFieldVariantId.ShouldBe(new ProjectFieldVariantIdentification(1, 2, 3));
-        variant.CharacterGroupId.ShouldBe(new CharacterGroupIdentification(1, 22));
+        list.ShowForGroupIds.ShouldBe([new CharacterGroupIdentification(1, 21), new CharacterGroupIdentification(1, 99)]);
+        var variants = list.ValueList.ShouldNotBeNull();
+        variants.Select(variant => (variant.ProjectFieldVariantId, variant.IsActive)).ShouldBe(
+            [(new ProjectFieldVariantIdentification(1, 2, 3), true), (new ProjectFieldVariantIdentification(1, 2, 5), false)]);
+        variants[0].CharacterGroupId.ShouldBe(new CharacterGroupIdentification(1, 22));
+    }
 
-        var text = overview.Fields[1];
-        text.ValueList.ShouldBeNull();
-        text.SpecialGroupId.ShouldBeNull();
+    /// <summary>В значениях персонажа остаются id удалённых полей, а в обзоре этих полей нет.</summary>
+    [Fact]
+    public async Task Fields_DeletedFieldIsReturnedById()
+    {
+        var field = (await Tools.GetProjectFields([new(1, 6)])).ShouldHaveSingleItem();
 
-        var group = overview.Groups.ShouldHaveSingleItem();
-        group.CharacterGroupId.ShouldBe(new CharacterGroupIdentification(1, 20));
-        group.DirectParentGroupIds.ShouldBe([new CharacterGroupIdentification(1, 19)]);
+        field.FieldName.ShouldBe("Старое");
+        field.IsActive.ShouldBeFalse();
+        field.ValueList.ShouldBeNull();
+        field.SpecialGroupId.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Fields_UnknownId_IsRefused()
+        => (await Should.ThrowAsync<McpException>(() => Tools.GetProjectFields([new(1, 2), new(1, 777)])))
+            .Message.ShouldContain("Не найдены поля: ProjectFieldId(1-777).");
+
+    [Fact]
+    public async Task Fields_TooMany_IsRefused()
+        => (await Should.ThrowAsync<McpException>(() => Tools.GetProjectFields(
+                [.. Enumerable.Range(1, ProjectMcpTools.MaxFieldsPerCall + 1).Select(id => new ProjectFieldIdentification(1, id))])))
+            .Message.ShouldContain("не больше 50");
+
+    [Fact]
+    public async Task Groups_HaveNoSpecialGroups()
+    {
+        var groups = await Tools.GetProjectGroups(new(1));
+
+        groups.Select(group => group.CharacterGroupId).ShouldBe(
+            [new CharacterGroupIdentification(1, 19), new CharacterGroupIdentification(1, 21)]);
+        groups.Last().DirectParentGroupIds.ShouldBe([new CharacterGroupIdentification(1, 19)]);
     }
 
     /// <summary>
@@ -102,7 +142,11 @@ public class ProjectMcpToolsTests
                 },
             ]);
 
-        public Task<ProjectFieldsMetadata> GetFieldsMetadata(ProjectIdentification projectId) => throw new NotSupportedException();
+        public async Task<ProjectFieldsMetadata> GetFieldsMetadata(ProjectIdentification projectId)
+        {
+            var overview = await GetOverview(projectId);
+            return new ProjectFieldsMetadata { ProjectId = 1, ProjectName = overview.ProjectName, Fields = overview.Fields };
+        }
 
         public Task<ProjectOverview> GetOverview(ProjectIdentification projectId) => Task.FromResult(new ProjectOverview
         {
@@ -115,15 +159,47 @@ public class ProjectMcpToolsTests
                     ProjectFieldId = 2,
                     FieldName = "Раса",
                     FieldType = "Dropdown",
+                    IsActive = true,
+                    ValidForNpc = true,
                     SpecialGroupId = 20,
-                    ShowForGroupIds = [21],
-                    ValueList = [new ProjectFieldVariant { ProjectFieldVariantId = 3, Label = "Эльф", CharacterGroupId = 22 }],
+                    ShowForGroupIds = [21, 99],
+                    ValueList =
+                    [
+                        new ProjectFieldVariant { ProjectFieldVariantId = 3, Label = "Эльф", IsActive = true, CharacterGroupId = 22 },
+                        new ProjectFieldVariant { ProjectFieldVariantId = 5, Label = "Удалённый", IsActive = false, CharacterGroupId = 23 },
+                    ],
                 },
-                new ProjectFieldInfo { ProjectFieldId = 4, FieldName = "Имя", FieldType = "String", ShowForGroupIds = [], ValueList = [] },
+                new ProjectFieldInfo
+                {
+                    ProjectFieldId = 4,
+                    FieldName = "Имя",
+                    FieldType = "String",
+                    IsActive = true,
+                    IsNameField = true,
+                    ValidForNpc = true,
+                    MandatoryStatus = FieldMandatoryStatusApi.Required,
+                    ValueList = [],
+                },
+                // Все варианты удалены.
+                new ProjectFieldInfo
+                {
+                    ProjectFieldId = 7,
+                    FieldName = "Клан",
+                    FieldType = "MultiSelect",
+                    IsActive = true,
+                    ValidForNpc = true,
+                    MandatoryStatus = FieldMandatoryStatusApi.Required,
+                    ShowForGroupIds = [20, 22, 23],
+                    ValueList = [new ProjectFieldVariant { ProjectFieldVariantId = 8, Label = "Волки", IsActive = false }],
+                },
+                new ProjectFieldInfo { ProjectFieldId = 6, FieldName = "Старое", FieldType = "String", IsActive = false, ValueList = [] },
             ],
             Groups =
             [
+                new ProjectOverviewGroup { CharacterGroupId = 19, CharacterGroupName = "Все", DirectParentGroupIds = [] },
                 new ProjectOverviewGroup { CharacterGroupId = 20, CharacterGroupName = "Раса", DirectParentGroupIds = [19], IsSpecial = true },
+                new ProjectOverviewGroup { CharacterGroupId = 22, CharacterGroupName = "Эльф", DirectParentGroupIds = [20], IsSpecial = true },
+                new ProjectOverviewGroup { CharacterGroupId = 21, CharacterGroupName = "Город", DirectParentGroupIds = [19] },
             ],
         });
 

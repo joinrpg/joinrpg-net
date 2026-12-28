@@ -32,7 +32,7 @@ public sealed class ClaimMcpTools(
             "Discussion — решение ещё не принято; Approved — принятые, включая зарегистрированных на игре; " +
             "OnHold — лист ожидания; Declined — отклонённые мастером и отозванные игроком")] ClaimStatusFilterEnum? status = null,
         [Description(
-            "Id группы персонажей (или спецгруппы поля/варианта) из get_project_overview; " +
+            "Id группы персонажей из get_project_groups или спецгруппы поля/варианта из get_project_fields; " +
             "подгруппы учитываются. Отбор идёт по группам персонажа: значения, которые игрок выбрал в самой " +
             "непринятой заявке, в спецгруппах не отражены — смотри их в fields через get_claims")] CharacterGroupIdentification? characterGroupId = null,
         [Description("Id пользователя — ответственного мастера заявки; бери из get_masters")] UserIdentification? responsibleMasterUserId = null)
@@ -55,7 +55,7 @@ public sealed class ClaimMcpTools(
         catch (JoinRpgEntityNotFoundException) when (characterGroupId is not null)
         {
             throw new McpException(
-                $"Группы персонажей {characterGroupId} нет. Id групп бери из get_project_overview.");
+                $"Группы персонажей {characterGroupId} нет. Id групп бери из get_project_groups, спецгрупп — из get_project_fields.");
         }
     }
 

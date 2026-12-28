@@ -137,7 +137,7 @@ public class McpScopeScenario : IAsyncLifetime
             "get_project_overview", new Dictionary<string, object?> { ["projectId"] = projectId.ToString() });
         using var overviewJson = JsonDocument.Parse(GetText(overview));
         var nameFieldId = overviewJson.RootElement.GetProperty("fields").EnumerateArray()
-            .Single(field => field.GetProperty("isNameField").GetBoolean())
+            .Single(field => field.TryGetProperty("isNameField", out _))
             .GetProperty("projectFieldId").GetString();
         arguments["fields"] = new[] { new { fieldId = nameFieldId, value = "Маг" } };
 

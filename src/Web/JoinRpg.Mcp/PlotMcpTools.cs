@@ -62,7 +62,7 @@ public sealed class PlotMcpTools(
     public async Task<McpPlotsForTarget> GetPlotsForTarget(
         [Description("Id персонажа: вводные, адресованные ему и всем группам, в которые он входит")] CharacterIdentification? characterId = null,
         [Description(
-            "Id группы персонажей (или спецгруппы поля/варианта) из get_project_overview: вводные, адресованные ей и её " +
+            "Id группы персонажей из get_project_groups или спецгруппы поля/варианта из get_project_fields: вводные, адресованные ей и её " +
             "надгруппам, то есть общие для всех персонажей группы. Вводные подгрупп и отдельных персонажей сюда не входят")]
         CharacterGroupIdentification? characterGroupId = null,
         [Description(AfterDescription)] PlotFolderIdentification? afterPlotFolderId = null)
@@ -89,7 +89,7 @@ public sealed class PlotMcpTools(
                 + (afterPlotFolderId is null
                     ? ". "
                     : $", либо к {(characterId is not null ? "нему" : "ней")} не привязан сюжет {afterPlotFolderId} из afterPlotFolderId. ")
-                + "Id персонажей бери из search_characters или list_characters, id групп — из get_project_overview"
+                + "Id персонажей бери из search_characters или list_characters, id групп — из get_project_groups, спецгрупп — из get_project_fields"
                 + (afterPlotFolderId is null ? "." : ", afterPlotFolderId — из предыдущего ответа с тем же персонажем или группой. "
                     + "Если так и было, сюжет уже отвязан или удалён — начни с первой страницы, без afterPlotFolderId."));
         }

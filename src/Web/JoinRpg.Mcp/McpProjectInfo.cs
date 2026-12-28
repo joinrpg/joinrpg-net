@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes;
 using JoinRpg.XGameApi.Contract;
@@ -13,8 +14,8 @@ public sealed class McpProjectHeader
 }
 
 /// <summary>
-/// Проект в ответе <c>get_project_overview</c>. Смысл полей — в <see cref="ProjectOverview"/> и вложенных в него
-/// контрактах x-game-api, здесь отличаются только id (ADR036 §6).
+/// Проект в ответе <c>get_project_overview</c>: только то, по чему модель выбирает поле. Вызывают его первым, а полей
+/// и вариантов бывают сотни, поэтому подробности отдаёт <c>get_project_fields</c>, а группы — <c>get_project_groups</c> (#6867).
 /// </summary>
 public sealed class McpProjectOverview
 {
@@ -22,20 +23,106 @@ public sealed class McpProjectOverview
 
     public required string ProjectName { get; init; }
 
-    public required McpProjectField[] Fields { get; init; }
+    /// <summary>Только активные поля.</summary>
+    public required McpProjectOverviewField[] Fields { get; init; }
 
-    public required McpProjectGroup[] Groups { get; init; }
-
-    internal static McpProjectOverview From(ProjectIdentification projectId, ProjectOverview overview) => new()
+    internal static McpProjectOverview From(ProjectIdentification projectId, ProjectOverview overview)
     {
-        ProjectId = projectId,
-        ProjectName = overview.ProjectName,
-        Fields = [.. overview.Fields.Select(field => McpProjectField.From(projectId, field))],
-        Groups = [.. overview.Groups.Select(group => McpProjectGroup.From(projectId, group))],
-    };
+        ProjectFieldInfo[] fields = [.. overview.Fields];
+        var groupNames = GetGroupNames(fields, overview.Groups);
+        return new McpProjectOverview
+        {
+            ProjectId = projectId,
+            ProjectName = overview.ProjectName,
+            Fields = [.. fields.Where(field => field.IsActive).Select(field => McpProjectOverviewField.From(projectId, field, groupNames))],
+        };
+    }
+
+    /// <summary>
+    /// Названия групп для <see cref="McpProjectOverviewField.ShowForGroups"/>. Спецгруппа названа по полю и
+    /// варианту: иначе по названию «Да» не понять, что заполнить, чтобы персонаж в неё попал.
+    /// </summary>
+    private static Dictionary<int, string> GetGroupNames(ProjectFieldInfo[] fields, IEnumerable<ProjectOverviewGroup> groups)
+    {
+        var names = groups.ToDictionary(group => group.CharacterGroupId, group => group.CharacterGroupName);
+        foreach (var field in fields)
+        {
+            if (field.SpecialGroupId is { } fieldGroupId)
+            {
+                names[fieldGroupId] = $"{field.FieldName}: любой вариант";
+            }
+
+            foreach (var variant in field.ValueList ?? [])
+            {
+                if (variant.CharacterGroupId is { } groupId)
+                {
+                    // Удалённый вариант новому персонажу не выбрать, хотя у старых он мог остаться.
+                    var deleted = field.IsActive && variant.IsActive ? "" : " (удалён)";
+                    names[groupId] = $"{field.FieldName}: {variant.Label}{deleted}";
+                }
+            }
+        }
+        return names;
+    }
 }
 
-/// <inheritdoc cref="ProjectFieldInfo"/>
+/// <summary>Поле в ответе <c>get_project_overview</c>. Смысл свойств — в <see cref="ProjectFieldInfo"/>.</summary>
+public sealed class McpProjectOverviewField
+{
+    public required ProjectFieldIdentification ProjectFieldId { get; init; }
+
+    public required string FieldName { get; init; }
+
+    public required string FieldType { get; init; }
+
+    public required FieldBoundToApi BoundTo { get; init; }
+
+    public required FieldMandatoryStatusApi MandatoryStatus { get; init; }
+
+    public required bool ValidForNpc { get; init; }
+
+    /// <summary>Есть в ответе только у поля с именем: такое поле в проекте одно.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public required bool IsNameField { get; init; }
+
+    /// <summary>
+    /// Названия групп, для которых доступно поле; не заполнено — для всех. Без этого модель сочла бы обязательным
+    /// поле, которого у персонажа не будет.
+    /// </summary>
+    public required string[]? ShowForGroups { get; init; }
+
+    /// <summary>
+    /// Названия активных вариантов, без id: по ним находят нужное поле, а id занимают в несколько раз больше места.
+    /// Не заполнено у полей без вариантов.
+    /// </summary>
+    public required string[]? Variants { get; init; }
+
+    internal static McpProjectOverviewField From(
+        ProjectIdentification projectId, ProjectFieldInfo field, IReadOnlyDictionary<int, string> groupNames) => new()
+        {
+            ProjectFieldId = new ProjectFieldIdentification(projectId, field.ProjectFieldId),
+            FieldName = field.FieldName,
+            FieldType = field.FieldType,
+            BoundTo = field.BoundTo,
+            MandatoryStatus = field.MandatoryStatus,
+            ValidForNpc = field.ValidForNpc,
+            IsNameField = field.IsNameField,
+            // Удалённой обычной группы среди названий нет: тогда её id, чтобы ограничение не потерялось.
+            ShowForGroups = field.ShowForGroupIds.Count == 0
+            ? null
+            : [.. field.ShowForGroupIds.Select(id =>
+                groupNames.GetValueOrDefault(id) ?? new CharacterGroupIdentification(projectId, id).ToString())],
+            // Почему по типу, а не по пустоте списка, — см. McpProjectField.
+            Variants = field.GetKind() == McpFieldKind.Variants
+            ? [.. (field.ValueList ?? []).Where(variant => variant.IsActive).Select(variant => variant.Label)]
+            : null,
+        };
+}
+
+/// <summary>
+/// Поле в ответе <c>get_project_fields</c>. Смысл свойств — в <see cref="ProjectFieldInfo"/>, здесь отличаются
+/// только id (ADR036 §6).
+/// </summary>
 public sealed class McpProjectField
 {
     public required ProjectFieldIdentification ProjectFieldId { get; init; }
@@ -129,7 +216,7 @@ public sealed class McpProjectFieldVariant
     };
 }
 
-/// <inheritdoc cref="ProjectOverviewGroup"/>
+/// <summary>Обычная группа персонажей в ответе <c>get_project_groups</c>.</summary>
 public sealed class McpProjectGroup
 {
     public required CharacterGroupIdentification CharacterGroupId { get; init; }
@@ -138,14 +225,11 @@ public sealed class McpProjectGroup
 
     public required CharacterGroupIdentification[] DirectParentGroupIds { get; init; }
 
-    public required bool IsSpecial { get; init; }
-
     internal static McpProjectGroup From(ProjectIdentification projectId, ProjectOverviewGroup group) => new()
     {
         CharacterGroupId = new CharacterGroupIdentification(projectId, group.CharacterGroupId),
         CharacterGroupName = group.CharacterGroupName,
         DirectParentGroupIds = [.. group.DirectParentGroupIds.Select(id => new CharacterGroupIdentification(projectId, id))],
-        IsSpecial = group.IsSpecial,
     };
 }
 

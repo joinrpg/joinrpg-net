@@ -150,7 +150,7 @@ public class PlotMcpToolsTests
         character.ShouldContain("search_characters");
         var group = (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(characterGroupId: new(1, 777)))).Message;
         group.ShouldContain("Группы персонажей CharacterGroupId(1-777) нет");
-        group.ShouldContain("get_project_overview");
+        group.ShouldContain("get_project_groups");
         (await Should.ThrowAsync<McpException>(() => tools.SearchPlots(ProjectId, afterPlotFolderId: new(ProjectId, 777))))
             .Message.ShouldContain("Сюжета PlotFolderId(1-777) нет");
         (await Should.ThrowAsync<McpException>(() => tools.GetPlotsForTarget(characterId: new(1, 1), afterPlotFolderId: new(ProjectId, 555))))
