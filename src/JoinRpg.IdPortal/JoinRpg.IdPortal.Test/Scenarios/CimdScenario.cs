@@ -543,18 +543,144 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         claims["email"].GetString().ShouldBe(IdPortalApplicationFactory.TestUserEmail);
     }
 
-    [Theory]
-    [InlineData("phone")]
-    [InlineData("profile")]
-    public async Task Authorize_PersonalDataScopes_AreRejected(string scope)
+    /// <summary>Клиент просит всё, что объявлено в метаданных (так делает Grok, #6869), — получает только разрешённое.</summary>
+    [Fact]
+    public async Task Authorize_AllAdvertisedScopes_GrantsOnlyPermitted()
+    {
+        var metadata = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/.well-known/oauth-authorization-server");
+        string[] advertised = [.. metadata.GetProperty("scopes_supported").EnumerateArray().Select(x => x.GetString()!)];
+        advertised.ShouldContain("phone");
+        advertised.ShouldContain("profile");
+        var greedyScope = string.Join(' ', advertised);
+        string[] permitted = [.. advertised.Except(["phone", "profile"])];
+
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        // Экран согласия не обещает того, чего клиент не получит.
+        var consentText = await GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(clientId, scope: greedyScope));
+        consentText.ShouldContain("Адрес электронной почты");
+        consentText.ShouldNotContain("телефон", Case.Insensitive);
+        consentText.ShouldNotContain("дата рождения", Case.Insensitive);
+
+        // Обмен кода: фактический scope обязан быть в ответе (RFC 6749 §3.3).
+        var issued = await ExchangeCodeAsync(client, clientId, greedyScope);
+        ReadScopes(issued).ShouldBe(permitted, ignoreOrder: true);
+        (await ValidateTokenAsync(issued.GetProperty("access_token").GetString()!))
+            .GetScopes().ShouldBe(permitted, ignoreOrder: true);
+
+        // И в сохранённом согласии лишнего нет: иначе оно сработало бы без вопроса, появись у клиента это право.
+        (await GetConsentedScopesAsync(clientId)).ShouldBe(permitted, ignoreOrder: true);
+
+        // Повторный вход с тем же набором — без экрана.
+        ShouldReturnCode(await client.GetAsync(BuildAuthorizeUrl(clientId, scope: greedyScope)));
+
+        // Обновление с исходным широким списком не обрывает подключение.
+        var refreshed = await PostTokenRequestAsync(client,
+        [
+            new("grant_type", "refresh_token"),
+            new("refresh_token", issued.GetProperty("refresh_token").GetString()),
+            new("client_id", clientId),
+            new("scope", greedyScope),
+        ]);
+        ReadScopes(refreshed).ShouldBe(permitted, ignoreOrder: true);
+
+        static string[] ReadScopes(JsonElement response) => response.GetProperty("scope").GetString()!.Split(' ');
+    }
+
+    /// <summary>
+    /// Право у клиента есть, но согласия на него не было — при обновлении не отбрасываем молча, а
+    /// отказываем: так клиент узнает, что пользователя надо спросить заново.
+    /// </summary>
+    [Fact]
+    public async Task Refresh_PermittedButNotConsentedScope_IsRejected()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+        var issued = await ExchangeCodeAsync(client, clientId, ChatGptScopes);
+
+        var response = await client.PostAsync("/connect/token", new FormUrlEncodedContent(
+        [
+            new("grant_type", "refresh_token"),
+            new("refresh_token", issued.GetProperty("refresh_token").GetString()),
+            new("client_id", clientId),
+            new("scope", $"{ChatGptScopes} {JoinRpgScopes.CommentsWrite}"),
+        ]));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync()).ShouldContain("invalid_grant");
+    }
+
+    /// <summary>Из запрошенного нельзя выдать ничего — это отказ, а не вход с пустым набором.</summary>
+    [Fact]
+    public async Task Authorize_NothingPermitted_IsRejected()
     {
         var clientId = PublishDocument();
         var client = await LoginAsync();
 
-        var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: $"{ChatGptScopes} {scope}"));
+        var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: "phone profile"));
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync()).ShouldContain("ID2051");
+    }
+
+    [Fact]
+    public async Task Authorize_UnknownScope_IsRejected()
+    {
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: $"{ChatGptScopes} joinrpg.unknown"));
+
+        // Ошибка может уйти клиенту редиректом или вернуться в теле ответа — важно, что дальше не пускаем.
+        var answer = response.Headers.Location?.ToString() + await response.Content.ReadAsStringAsync();
+        answer.ShouldContain("invalid_scope");
+    }
+
+    /// <summary>У клиента администратора с joinrpg.* лишнее отбрасывается, у обычного сайта — ошибка настройки.</summary>
+    [Theory]
+    [InlineData(JoinRpgScopes.Read, "phone offline_access", true)]
+    [InlineData("openid", "phone", false)]
+    public async Task AdminRegisteredClient_ExtraScope_DroppedOnlyForMcpClient(string allowedScope, string extraScopes, bool isAccepted)
+    {
+        var clientId = $"admin-extra-scope-{Guid.NewGuid():N}";
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IOAuthClientService>()
+                .CreateClientAsync(
+                    clientId, "Клиент администратора", [new Uri(RedirectUri)], OAuthClientType.Public,
+                    [allowedScope], allowRefreshToken: false);
+        }
+        var client = await LoginAsync();
+
+        var response = await client.GetAsync(BuildAuthorizeUrl(clientId, scope: $"{allowedScope} {extraScopes}"));
+
+        if (isAccepted)
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.Found);
+            response.Headers.Location!.ToString().ShouldStartWith("/oauth/consent");
+        }
+        else
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await response.Content.ReadAsStringAsync()).ShouldContain("ID2051");
+        }
+    }
+
+    private async Task<string[]> GetConsentedScopesAsync(string clientId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var applicationManager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        var authorizationManager = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
+        var application = (await applicationManager.FindByClientIdAsync(clientId)).ShouldNotBeNull();
+        var scopes = new List<string>();
+        await foreach (var authorization in authorizationManager.FindAsync(
+            subject: null, client: await applicationManager.GetIdAsync(application),
+            status: OpenIddictConstants.Statuses.Valid, type: OpenIddictConstants.AuthorizationTypes.Permanent, scopes: null))
+        {
+            scopes.AddRange(await authorizationManager.GetScopesAsync(authorization));
+        }
+        return [.. scopes];
     }
 
     private async Task<string> IssueTokenAsync(HttpClient client, string clientId, string scope) =>
