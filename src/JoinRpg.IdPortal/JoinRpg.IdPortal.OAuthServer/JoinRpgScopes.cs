@@ -11,8 +11,11 @@ public static class JoinRpgScopes
     /// <summary>Комментарии от имени мастера в обсуждениях выбранных проектов.</summary>
     public const string CommentsWrite = "joinrpg.comments.write";
 
+    /// <summary>Правка сюжетов выбранных проектов: название, теги, краткое содержание и TODO.</summary>
+    public const string PlotsWrite = "joinrpg.plots.write";
+
     /// <summary>Все joinrpg-scope: доступ к данным проектов, который вправе запросить MCP-клиент.</summary>
-    public static readonly string[] All = [Read, CharactersWrite, CommentsWrite];
+    public static readonly string[] All = [Read, CharactersWrite, CommentsWrite, PlotsWrite];
 
     public static bool IsJoinRpgScope(string scope) => scope.StartsWith("joinrpg.", StringComparison.Ordinal);
 }
