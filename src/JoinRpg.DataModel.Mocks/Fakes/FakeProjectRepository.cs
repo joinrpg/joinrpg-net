@@ -1,16 +1,31 @@
+using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Data.Interfaces;
-using JoinRpg.DataModel;
+using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Advertisement;
 using JoinRpg.DomainTypes.ProjectMetadata;
 
-namespace JoinRpg.Services.Impl.Test.Fakes;
+namespace JoinRpg.DataModel.Mocks.Fakes;
 
-/// <summary>Репозиторий проектов, умеющий только отдать список заблокированных проектов.</summary>
-internal sealed class FakeProjectRepository : IProjectRepository
+/// <summary>
+/// Репозиторий проектов поверх списков, которые задаёт тест, — общий для всех тестовых проектов.
+/// </summary>
+/// <remarks>
+/// Спецификации не применяет: отдаёт списки как есть. Методы, которые пока никому не понадобились,
+/// бросают <see cref="NotSupportedException"/>.
+/// </remarks>
+public sealed class FakeProjectRepository : IProjectRepository
 {
     public IReadOnlyCollection<ProjectWithUpdateDateDto> BlockedProjects { get; init; } = [];
 
+    /// <summary>Ответ <see cref="GetProjectsBySpecification"/> на любую спецификацию.</summary>
+    public IReadOnlyCollection<ProjectShortInfo> Projects { get; init; } = [];
+
+    /// <summary>Ответ <see cref="GetPersonalizedProjectsBySpecification"/> на любую спецификацию.</summary>
+    public IReadOnlyCollection<ProjectPersonalizedInfo> PersonalizedProjects { get; init; } = [];
+
     public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetBlockedProjects() => Task.FromResult(BlockedProjects);
+    public Task<ProjectShortInfo[]> GetProjectsBySpecification(ProjectListSpecification projectListSpecification) => Task.FromResult(Projects.ToArray());
+    public Task<ProjectPersonalizedInfo[]> GetPersonalizedProjectsBySpecification(PersonalizedProjectListSpecification projectListSpecification) => Task.FromResult(PersonalizedProjects.ToArray());
 
     public void Dispose() { }
 
@@ -26,8 +41,6 @@ internal sealed class FakeProjectRepository : IProjectRepository
     public Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(IReadOnlyCollection<ProjectIdentification> projectIds) => throw new NotSupportedException();
     public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(DateTime inActiveSince) => throw new NotSupportedException();
     public Task<IReadOnlyCollection<FormerMasterCandidate>> GetFormerMasterCandidates() => throw new NotSupportedException();
-    public Task<ProjectPersonalizedInfo[]> GetPersonalizedProjectsBySpecification(PersonalizedProjectListSpecification projectListSpecification) => throw new NotSupportedException();
-    public Task<ProjectShortInfo[]> GetProjectsBySpecification(ProjectListSpecification projectListSpecification) => throw new NotSupportedException();
     public Task<bool> HasActiveProjects() => throw new NotSupportedException();
     public Task<ProjectPersonalizedInfo[]> GetProjectsByIds(UserIdentification? userId, ProjectIdentification[] ids) => throw new NotSupportedException();
     public Task<IReadOnlyCollection<ProjectAdvertisementCandidate>> GetPublicProjectsOpenForHotRoleAdvertisement(IReadOnlySet<JoinRpg.Common.PrimitiveTypes.Region>? regions = null) => throw new NotSupportedException();

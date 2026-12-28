@@ -43,7 +43,7 @@ public class ProjectListManager(IProjectRepository projectRepository, ICurrentUs
 
         var projects =
             allProjects
-                .Where(p => !myProjectIds.Contains(p.ProjectId))
+                .Where(p => p.IsAcceptingClaims && !myProjectIds.Contains(p.ProjectId))
                 .OrderByDescending(p => p.ActiveClaimsCount)
                 .Take(maxProjects + 1)
                 .Select(p => new ProjectListItemViewModel(p))
