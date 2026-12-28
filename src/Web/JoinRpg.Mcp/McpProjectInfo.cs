@@ -14,7 +14,7 @@ public sealed class McpProjectHeader
 }
 
 /// <summary>
-/// Проект в ответе <c>get_project_overview</c>: только то, по чему модель выбирает поле. Вызывают его первым, а полей
+/// Проект в ответе <c>get_project_overview</c>: только то, по чему модель выбирает поле. Полей
 /// и вариантов бывают сотни, поэтому подробности отдаёт <c>get_project_fields</c>, а группы — <c>get_project_groups</c> (#6867).
 /// </summary>
 public sealed class McpProjectOverview
