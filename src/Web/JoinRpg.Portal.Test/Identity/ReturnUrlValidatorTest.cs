@@ -1,5 +1,5 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.Portal.Test.Identity;
 

@@ -1,10 +1,10 @@
-using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.IdPortal;
 using JoinRpg.IdPortal.Components;
 using JoinRpg.IdPortal.Components.Account;
 using JoinRpg.IdPortal.Components.Account.Pages;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.Web.Identity.SiteBanners;
 using Microsoft.Extensions.Options;
 
 var app = WebApplication.CreateBuilder(args).ConfigureServices().Build();

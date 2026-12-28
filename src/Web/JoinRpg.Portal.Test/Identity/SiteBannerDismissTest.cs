@@ -1,9 +1,9 @@
-using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.DomainTypes.SiteBanners;
+using JoinRpg.Web.Identity.SiteBanners;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;

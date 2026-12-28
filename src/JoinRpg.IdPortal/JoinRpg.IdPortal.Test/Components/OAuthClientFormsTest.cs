@@ -1,7 +1,7 @@
 using Bunit;
-using Joinrpg.Web.Identity;
 using JoinRpg.IdPortal.Components.Pages.Admin;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Components;
 using OpenIddict.Abstractions;
 

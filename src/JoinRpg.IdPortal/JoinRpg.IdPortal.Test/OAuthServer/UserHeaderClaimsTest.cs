@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using Joinrpg.Web.Identity;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.IdPortal.Test.OAuthServer;
 

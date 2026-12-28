@@ -1,4 +1,3 @@
-using Joinrpg.Web.Identity.SiteBanners;
 using JoinRpg.BlobStorage;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Common.WebInfrastructure.S3;
@@ -9,6 +8,7 @@ using JoinRpg.IdPortal.OAuthServer;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Impl;
 using JoinRpg.Services.Notifications;
+using JoinRpg.Web.Identity.SiteBanners;
 using Microsoft.AspNetCore.Components.Authorization;
 
 namespace JoinRpg.IdPortal;

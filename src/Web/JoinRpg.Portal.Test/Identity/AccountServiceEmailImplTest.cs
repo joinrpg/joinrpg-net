@@ -1,9 +1,9 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DataModel;
 using JoinRpg.DomainTypes.Notifications;
 using JoinRpg.Interfaces.Notifications;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.Portal.Test.Identity;
 

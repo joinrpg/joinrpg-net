@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DataModel;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Services.Interfaces;
+using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;

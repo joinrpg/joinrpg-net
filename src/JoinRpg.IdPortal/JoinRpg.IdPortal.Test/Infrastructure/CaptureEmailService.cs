@@ -1,5 +1,5 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Services.Interfaces.Notification;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.IdPortal.Test.Infrastructure;
 

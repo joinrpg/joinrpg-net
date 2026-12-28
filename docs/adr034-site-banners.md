@@ -73,7 +73,7 @@
 
 ### 4. Компонент
 
-Общий код порталов (кеш, cookie, эндпойнт, обёртка для layout) лежит в `Joinrpg.Web.Identity/SiteBanners`.
+Общий код порталов (кеш, cookie, эндпойнт, обёртка для layout) лежит в `JoinRpg.Web.Identity/SiteBanners`.
 
 `JoinSiteBanner` остаётся статическим (стандарт 19): остров в layout загружал бы WebAssembly на каждой
 странице. Крестик — обычная форма `POST /site-banner/dismiss`, ответ ставит cookie и возвращает

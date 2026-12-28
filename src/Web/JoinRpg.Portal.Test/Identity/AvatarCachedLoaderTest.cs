@@ -1,9 +1,9 @@
-using Joinrpg.Web.Identity;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebInfrastructure.Cache;
 using JoinRpg.DataModel.Users;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Users;
+using JoinRpg.Web.Identity;
 
 namespace JoinRpg.Portal.Test.Identity;
 
