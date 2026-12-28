@@ -59,4 +59,24 @@ public class McpMetadataTests : IAsyncLifetime
         challenges[0].Parameter.ShouldNotBeNull();
         challenges[0].Parameter!.ShouldContain("resource_metadata");
     }
+
+    /// <summary>
+    /// Адрес MCP-сервера, открытый в браузере, — не сбой сайта (#6887): человек видит пояснение.
+    /// Статус при этом остаётся 405, его ждут MCP-клиенты.
+    /// </summary>
+    [Theory]
+    [InlineData("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")]
+    [InlineData("text/event-stream")]
+    public async Task Get_IsMethodNotAllowed_WithConnectionHelp(string accept)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/mcp");
+        request.Headers.Add("Accept", accept);
+
+        var response = await factory.CreateClient().SendAsync(request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.MethodNotAllowed);
+        response.Content.Headers.Allow.ShouldBe(["POST"]);
+        response.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe("text/html");
+        (await response.Content.ReadAsStringAsync()).ShouldContain("https://docs.joinrpg.ru/ai_assistants/connect.html");
+    }
 }

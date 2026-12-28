@@ -148,9 +148,13 @@ public static class McpRegistration
         return services;
     }
 
+    /// <summary>Включён ли MCP в этом окружении, то есть обслуживается ли /mcp.</summary>
+    public static bool IsJoinMcpEnabled(this IServiceProvider services)
+        => services.GetService<McpEnabledMarker>() is not null;
+
     public static WebApplication MapJoinMcp(this WebApplication app)
     {
-        if (app.Services.GetService<McpEnabledMarker>() is not null)
+        if (app.Services.IsJoinMcpEnabled())
         {
             app.MapMcp("/mcp").RequireAuthorization(AuthorizationPolicy).ChallengeInsufficientScope();
             app.Logger.LogInformation("MCP включён: эндпоинт /mcp зарегистрирован (ADR012)");
