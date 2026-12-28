@@ -1,3 +1,4 @@
+using System.Globalization;
 using JoinRpg.Common.WebInfrastructure.Job;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -114,10 +115,52 @@ public class MidnightJobsSchedulerTest
     {
         var now = new DateTimeOffset(2026, 5, 15, 13, 0, 0, TimeSpan.Zero);
 
-        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(now, TimeSpan.FromHours(9), TimeSpan.FromSeconds(2));
+        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(now, TimeSpan.FromHours(9), TimeSpan.FromSeconds(2), lastDayOfRun: null);
 
         dayOfRun.ShouldBe(new DateOnly(2026, 5, 16));
         startAt.ShouldBe(new DateTimeOffset(2026, 5, 16, 9, 0, 2, TimeSpan.Zero));
+    }
+
+    [Theory]
+    [InlineData("07:30:00", 15)] // рестарт до планового времени: сегодняшний запуск не теряется (#6877)
+    [InlineData("09:00:01", 15)] // плановое время ещё не наступило из-за jitter
+    [InlineData("09:00:02", 16)] // ровно в плановое время
+    [InlineData("09:30:00", 16)]
+    public void DelayedJobRunsTodayIfStartTimeIsStillAhead(string utcTime, int expectedDay)
+    {
+        var now = new DateTimeOffset(Today, TimeOnly.Parse(utcTime, CultureInfo.InvariantCulture), TimeSpan.Zero);
+
+        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(now, TimeSpan.FromHours(9), TimeSpan.FromSeconds(2), lastDayOfRun: null);
+
+        dayOfRun.ShouldBe(new DateOnly(2026, 5, expectedDay));
+        startAt.ShouldBe(new DateTimeOffset(2026, 5, expectedDay, 9, 0, 2, TimeSpan.Zero));
+    }
+
+    [Theory]
+    [InlineData("00:00:02", 15)]
+    [InlineData("12:00:00", 16)]
+    public void JobWithoutDelayRunsTodayOnlyRightAfterMidnight(string utcTime, int expectedDay)
+    {
+        var now = new DateTimeOffset(Today, TimeOnly.Parse(utcTime, CultureInfo.InvariantCulture), TimeSpan.Zero);
+
+        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(now, delay: null, TimeSpan.Zero, lastDayOfRun: null);
+
+        dayOfRun.ShouldBe(new DateOnly(2026, 5, expectedDay));
+        startAt.ShouldBe(new DateTimeOffset(2026, 5, expectedDay, 0, 0, 5, TimeSpan.Zero));
+    }
+
+    [Theory]
+    [InlineData(15, 16)] // сегодня уже отработали: новый jitter не должен дать второй запуск
+    [InlineData(14, 15)] // последний запуск вчера: сегодняшний ещё впереди
+    public void SameDayIsNotScheduledTwice(int lastDay, int expectedDay)
+    {
+        var now = new DateTimeOffset(2026, 5, 15, 9, 0, 1, TimeSpan.Zero);
+
+        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(
+            now, TimeSpan.FromHours(9), TimeSpan.FromSeconds(4), lastDayOfRun: new DateOnly(2026, 5, lastDay));
+
+        dayOfRun.ShouldBe(new DateOnly(2026, 5, expectedDay));
+        startAt.ShouldBe(new DateTimeOffset(2026, 5, expectedDay, 9, 0, 4, TimeSpan.Zero));
     }
 
     [Theory]
@@ -128,7 +171,7 @@ public class MidnightJobsSchedulerTest
         var utcNow = new DateTimeOffset(2026, 5, 15, 22, 30, 0, TimeSpan.Zero);
         var localNow = utcNow.ToOffset(TimeSpan.FromHours(offsetHours));
 
-        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(localNow, delay: null, TimeSpan.Zero);
+        var (dayOfRun, startAt) = MidnightJobsScheduler.GetNextRun(localNow, delay: null, TimeSpan.Zero, lastDayOfRun: null);
 
         dayOfRun.ShouldBe(new DateOnly(2026, 5, 16));
         startAt.ShouldBe(new DateTimeOffset(2026, 5, 16, 0, 0, 5, TimeSpan.Zero));
