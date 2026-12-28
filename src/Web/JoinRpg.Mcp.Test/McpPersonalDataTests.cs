@@ -489,7 +489,7 @@ public class McpPersonalDataTests
     /// <param name="projects">Проекты из согласия, через запятую.</param>
     /// <param name="scopes">Scope токена, через пробел.</param>
     internal static McpAuthContext CreateAuthContext(string projects, string scopes = "joinrpg.read") =>
-        new(new HttpContextAccessor
+        new(new McpAuthContextTests.FakeHttpContextAccessor
         {
             HttpContext = new DefaultHttpContext
             {

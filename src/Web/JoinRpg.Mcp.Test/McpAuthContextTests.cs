@@ -132,7 +132,11 @@ public class McpAuthContextTests
         return new McpAuthContext(accessor, HostNames);
     }
 
-    private sealed class FakeHttpContextAccessor : IHttpContextAccessor
+    /// <summary>
+    /// Настоящий <see cref="HttpContextAccessor"/> хранит контекст в статическом <see cref="AsyncLocal{T}"/>: контекст,
+    /// созданный в одном тесте или статическом поле, в другом тесте мог оказаться пустым — в зависимости от порядка запуска.
+    /// </summary>
+    internal sealed class FakeHttpContextAccessor : IHttpContextAccessor
     {
         public HttpContext? HttpContext { get; set; }
     }
