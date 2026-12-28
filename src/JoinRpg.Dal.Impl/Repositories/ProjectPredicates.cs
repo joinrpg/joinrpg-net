@@ -81,6 +81,9 @@ internal static class ProjectPredicates
         return e => e.End > date;
     }
 
+    /// <summary>
+    /// То же правило, что <see cref="ProjectInfo.CanBeClonedBy"/> (его проверяет сервер при клонировании), менять вместе.
+    /// </summary>
     private static Expression<Func<Project, bool>> ForCloning(UserIdentification userInfoId)
     {
         return project =>

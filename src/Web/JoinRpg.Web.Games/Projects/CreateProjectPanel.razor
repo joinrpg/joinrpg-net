@@ -166,11 +166,17 @@
             }
             else
             {
+                var error = result.Error ?? "Неизвестная серверная ошибка при создании проекта";
                 if (result.ProjectId is not null)
                 {
                     created = result.ProjectId;
+                    createErrorResult = error;
                 }
-                createErrorResult = result.Error ?? "Неизвестная серверная ошибка при создании проекта";
+                else
+                {
+                    // Проект не создан — снова покажем форму, причина отказа в сводке ошибок
+                    messageStore?.Add(() => Model, error);
+                }
                 creating = false;
             }
         }
