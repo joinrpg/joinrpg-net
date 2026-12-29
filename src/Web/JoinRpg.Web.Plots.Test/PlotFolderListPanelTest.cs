@@ -83,6 +83,9 @@ public class PlotFolderListPanelTest : BunitContext
         var cut = Render<PlotFolderListPanel>(p => p.Add(x => x.Model, model));
 
         Shown().ShouldBe([3]);
+        // Кнопки без подписи: имя для экранного диктора — единственное, что говорит, что они делают.
+        cut.FindAll("tbody .join-button[aria-label]").Select(button => button.GetAttribute("aria-label"))
+            .ShouldBe(["Изменить сюжет «Plot3»", "Удалить сюжет «Plot3»"]);
         cut.FindComponents<JoinMoveControl<PlotFolderListItemViewModel>>().ShouldBeEmpty();
 
         cut.Find("select").Change(nameof(PlotListFilterView.Ready));

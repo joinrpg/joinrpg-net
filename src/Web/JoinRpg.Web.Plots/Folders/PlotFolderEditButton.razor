@@ -8,6 +8,8 @@
 
 <JoinButton Preset="@(IsDeleted ? ButtonPreset.Restore : ButtonPreset.Edit)"
             Size="@Size"
+            Label="@(IconTitle is null ? null : "")"
+            Title="@IconTitle"
             AutoProgress="false"
             OnClick="OpenDialog" />
 
@@ -38,6 +40,10 @@
     /// <summary>Размер кнопки; <c>null</c> — обычный или заданный группой кнопок.</summary>
     [Parameter]
     public SizeStyleEnum? Size { get; set; }
+
+    /// <summary>Подсказка кнопки без подписи — из одной иконки; <c>null</c> — кнопка с обычной подписью.</summary>
+    [Parameter]
+    public string? IconTitle { get; set; }
 
     private JoinDialog dialog = null!;
     private PlotFolderFormViewModel? model;

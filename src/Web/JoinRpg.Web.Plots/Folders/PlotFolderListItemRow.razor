@@ -34,16 +34,18 @@
                   <JoinButtonGroup Size="SizeStyleEnum.Small">
                       @if (List.HasPlotEditorAccess)
                       {
-                          <PlotFolderEditButton PlotFolderId="Item.PlotFolderId" />
+                          <PlotFolderEditButton PlotFolderId="Item.PlotFolderId" IconTitle="@($"Изменить сюжет «{Item.Name}»")" />
                       }
                       <JoinButton Href="@createElementUri"
                                   Preset="ButtonPreset.Add"
-                                  Label="Добавить вводную" />
+                                  Label="Вводная"
+                                  Title="@($"Добавить вводную в сюжет «{Item.Name}»")" />
                       @if (List.HasPlotEditorAccess)
                       {
                           <JoinButton Href="@deletePlotUri"
                                       Preset="ButtonPreset.Delete"
-                                      Label="Удалить" />
+                                      Label=""
+                                      Title="@($"Удалить сюжет «{Item.Name}»")" />
 
                           @if (MoveItems is not null)
                           {
