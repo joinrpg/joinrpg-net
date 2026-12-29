@@ -4,9 +4,10 @@ namespace JoinRpg.Mcp.Test;
 
 public class McpToolListTests
 {
-    // Меняешь список — сразу открой черновик PR в joinrpg-docs: см. AGENTS.md в JoinRpg.Mcp.
+    // Сам список пользователи видят на /mcp/tools, а тест напоминает проверить текст в joinrpg-docs:
+    // см. AGENTS.md в JoinRpg.Mcp.
     [Fact]
-    public void ToolList_MatchesDocumentation()
+    public void ToolList_ChangesTogetherWithDocumentation()
     {
         var names = McpToolAnnotationsTests.ToolMethods()
             .Select(m => McpServerTool.Create(m, _ => throw new NotSupportedException("Инструмент не вызывается")).ProtocolTool.Name);
@@ -19,7 +20,7 @@ public class McpToolListTests
                 "search_plots", "get_plots_for_target", "search_plot_elements", "get_plots", "get_plot_elements", "update_plot",
             ],
             ignoreOrder: true,
-            "Список инструментов изменился. Обнови его в этом тесте и сразу открой черновик PR в документацию "
+            "Список инструментов изменился. Обнови его в этом тесте и, если текст документации устарел, сразу открой черновик PR "
             + "(правила — в JoinRpg.Mcp/AGENTS.md): "
             + "https://docs.joinrpg.ru/ai_assistants/features.html "
             + "(docs/ai_assistants/features.rst в репозитории joinrpg/joinrpg-docs)");
