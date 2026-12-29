@@ -114,6 +114,7 @@
 - `JoinRpg.TestHelpers.SqlServer` — SQL Server для тестов на Testcontainers: образ и база с параметрами прода. Отдельно, чтобы Testcontainers не тянулся во все тестовые проекты
 - `JoinRpg.DataModel.Mocks` — моки DataModel
 - Тестовые проекты для каждого слоя: Domain, Services.Impl, Portal, IdPortal, Managers, Models, PrimitiveTypes, PrimitiveTypes.SourceGenerator, Markdown, Helpers, Notifications, KogdaIgra, CommonUI.Models, EntityFrameworkCore
+- `src/Common/Bunit/BunitWaitTimeout.cs` — таймаут ожидания bUnit, `Directory.Build.targets` сам подключает его проектам со ссылкой на `bunit`. В самих тестах таймаут у `WaitFor*` не задавать
 - Тесты лежат на диске рядом со своими проектами; в solution тесты веб-группы (`Web.*`, `WebPortal.*`, `Portal.Test`) показаны рядом с кодом в папке `/Web/`, остальные — в папке `/Tests/`
 
 Не используем Moq/NSubstitute. Предпочитаем классические юнит-тесты мокистким.
