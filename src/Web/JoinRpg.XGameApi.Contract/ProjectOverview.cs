@@ -17,29 +17,20 @@ public class ProjectOverview
 }
 
 /// <summary>
-/// Character group in the project hierarchy
+/// Группа персонажей в дереве проекта, включая спецгруппы (см. <see cref="ProjectOverview"/>).
 /// </summary>
 public class ProjectOverviewGroup
 {
-    /// <summary>
-    /// Id
-    /// </summary>
     public int CharacterGroupId { get; set; }
 
-    /// <summary>
-    /// Name
-    /// </summary>
     public required string CharacterGroupName { get; set; }
 
-    /// <summary>
-    /// Ids of direct parent groups, there may be several. Deleted parents are omitted.
-    /// Empty for the root group and for a group with all its parents deleted.
-    /// </summary>
+    /// <summary>Непосредственные родительские группы (могут быть множественными).</summary>
     public required IReadOnlyCollection<int> DirectParentGroupIds { get; set; }
 
     /// <summary>
-    /// Special group of a field or a field variant. A character gets into it only by the field value
-    /// and cannot be added to it directly.
+    /// Спецгруппа поля (значения которого приводят персонажа в неё) или варианта значения —
+    /// в неё нельзя добавить персонажа явно, только через значение поля.
     /// </summary>
     public bool IsSpecial { get; set; }
 }

@@ -31,20 +31,22 @@ internal class ProjectApiViewService(
         var project = await projectMetadataRepository.GetProjectMetadata(projectId);
         _ = project.RequestMasterAccess(currentUserAccessor);
 
+        var groups = project.GroupTree.GetActiveGroupsReachableFromRoot();
+        var groupIds = groups.Select(group => group.Id).ToHashSet();
+
         return new ProjectOverview
         {
             ProjectId = project.ProjectId,
             ProjectName = project.ProjectName,
             Fields = MapFields(project),
-            Groups = project.GroupTree.AllGroups
-                .Where(group => group.IsActive)
+            Groups = groups
                 .Select(group => new ProjectOverviewGroup
                 {
                     CharacterGroupId = group.Id.CharacterGroupId,
                     CharacterGroupName = group.Name,
-                    // При удалении группы ссылка на неё у подгрупп остаётся, а в этом списке самой группы нет.
+                    // При удалении группы ссылка на неё у подгрупп остаётся, а в списке групп её самой нет.
                     DirectParentGroupIds = [.. group.DirectParentGroupIds
-                        .Where(id => project.GroupTree.GetGroupByIdOrDefault(id) is { IsActive: true })
+                        .Where(groupIds.Contains)
                         .Select(id => id.CharacterGroupId)],
                     IsSpecial = group.IsSpecial,
                 }),
