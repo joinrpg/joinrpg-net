@@ -1,4 +1,6 @@
 ﻿@using JoinRpg.Web.Models.CharacterGroups
+@using JoinRpg.Web.ProjectCommon
+@inject ICharacterGroupUriLocator groupUriLocator
 @model CharacterGroupDetailsViewModel
 
 @{
@@ -22,22 +24,11 @@
         }
         @if (Model.HasMasterAccess)
         {
-            <nav-link
-                asp-controller="ClaimList"
-                asp-action="ListForGroup"
-                asp-route-projectid="@Model.ProjectId"
-                asp-route-charactergroupid="@Model.CharacterGroupId">
-                Заявки
-            </nav-link>
+            var groupId = new CharacterGroupIdentification(new ProjectIdentification(Model.ProjectId), Model.CharacterGroupId);
+            <li><a href="@groupUriLocator.GetClaimListUri(groupId)">Заявки</a></li>
             if (!Model.IsSpecial)
             {
-                <nav-link
-                    asp-controller="ClaimList"
-                    asp-action="DiscussingForGroup"
-                    asp-route-projectid="@Model.ProjectId"
-                    asp-route-charactergroupid="@Model.CharacterGroupId">
-                    Обсуждаемые
-                </nav-link>
+                <li><a href="@groupUriLocator.GetDiscussingClaimListUri(groupId)">Обсуждаемые</a></li>
             }
             <nav-link
                 asp-controller="CharacterList"

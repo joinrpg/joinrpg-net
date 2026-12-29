@@ -38,7 +38,7 @@
 `UriLocator` — один класс в новом проекте `JoinRpg.Web.UriLocators` (`src/Web`), разложенный
 partial-файлами по областям (`UriLocator.Accommodation.cs`, `UriLocator.Finances.cs`…).
 Проект ссылается на `Web.*`, где объявлены интерфейсы (ProjectCommon, Schedule, Plots, Accommodation,
-ProjectMasterTools, Finances, Comments), — это первый `Web.*`, который зависит почти от всех остальных;
+ProjectMasterTools, Finances, Comments, Claims), — это первый `Web.*`, который зависит почти от всех остальных;
 сам он ни от чего серверного не зависит и собирается для browser.
 
 `AddUriLocator()` регистрирует его **по всем интерфейсам-локаторам, которые реализует класс**

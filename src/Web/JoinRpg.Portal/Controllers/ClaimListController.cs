@@ -3,11 +3,10 @@ using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.DataModel;
 using JoinRpg.Domain;
 using JoinRpg.Domain.Problems;
-using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Interfaces;
 using JoinRpg.Portal.Infrastructure.Authorization;
-using JoinRpg.Web.Models.CharacterGroups;
+using JoinRpg.Web.Claims.UnifiedGrid;
 using JoinRpg.Web.Models.ClaimList;
 using JoinRpg.Web.Models.Exporters;
 using JoinRpg.WebPortal.Managers.UnifiedGrid;
@@ -15,14 +14,18 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace JoinRpg.Portal.Controllers;
 
+/// <summary>
+/// Старые списки заявок. Почти все переехали на грид <c>/{projectId}/claims</c> и остались
+/// редиректами (ADR027 §6); своими страницами живут только те, чьих фильтров в гриде ещё нет.
+/// </summary>
 [Route("{ProjectId}/claims/[action]")]
 public class ClaimListController(
     IClaimsRepository claimsRepository,
     IClaimProblemValidator claimValidator,
     IProjectMetadataRepository projectMetadataRepository,
-    ICharacterGroupRepository charGroupRepository,
     ICurrentUserAccessor currentUserAccessor,
-    ClaimListExportService claimListExportService
+    ClaimListExportService claimListExportService,
+    IClaimsGridUriLocator claimsGridUriLocator
         ) : Common.JoinControllerGameBase
 {
 
@@ -30,10 +33,9 @@ public class ClaimListController(
 
     /// <param name="claimInfos">
     /// Уже загруженные <see cref="ClaimInfo"/>, если вызывающий строил их для отбора заявок. Иначе
-    /// собираются здесь. Передавать стоит: иначе на страницах, которые сами фильтруют по
-    /// проблемам, персонажи и профили грузились бы дважды.
+    /// собираются здесь. Передавать стоит: иначе персонажи и профили грузились бы дважды.
     /// </param>
-    private async Task<ActionResult> ___ShowMasterClaimList(
+    private async Task<ActionResult> ShowMasterClaimList(
         ProjectIdentification projectId,
         string export,
         string title,
@@ -60,78 +62,100 @@ public class ClaimListController(
         }
     }
 
-    private async Task<ActionResult> ShowMasterClaimList(ProjectIdentification projectId, string export, string title, IReadOnlyCollection<Claim> claims, ClaimStatusSpec claimStatusSpec,
-        IReadOnlyDictionary<ClaimIdentification, ClaimInfo>? claimInfos = null)
-    {
+    /// <summary>
+    /// 301, а не 302: на списки и их выгрузки бывают внешние закладки. По той же причине
+    /// пробрасывается <paramref name="export"/>.
+    /// </summary>
+    private RedirectResult RedirectToGrid(ProjectIdentification projectId, UgFilterView filter, string? export)
+        => RedirectPermanent(claimsGridUriLocator.GetGridUri(projectId, filter, export).AbsoluteUri);
 
-        return await ___ShowMasterClaimList(projectId, export, title, claims, claimStatusSpec, claimInfos);
-    }
+    // Без id группы или мастера (не указан, не разобрался) — 404: иначе фильтр молча пропал бы, и
+    // браузер закешировал бы редирект на список всего проекта. То же для мастера ниже.
+    private ActionResult RedirectToGroupGrid(ProjectIdentification projectId, UgStatusFilterView status, CharacterGroupIdentification? group, string? export)
+        => group is null ? NotFound() : RedirectToGrid(projectId, new UgFilterView(status, Group: group), export);
 
-    private async Task<ActionResult> ShowMasterClaimList(ProjectIdentification projectId, string export, string title, ClaimStatusSpec claimStatusSpec)
-    {
-        var claims = await claimsRepository.GetClaims(projectId, claimStatusSpec);
-
-        return await ___ShowMasterClaimList(projectId, export, title, claims, claimStatusSpec);
-
-    }
-
-    private async Task<ActionResult> ShowMasterClaimList(ProjectIdentification projectId, string export, string title, ClaimStatusSpec claimStatusSpec, int masterUserId)
-    {
-        var claims = await claimsRepository.GetClaimsForMaster(projectId, masterUserId, claimStatusSpec);
-
-        return await ___ShowMasterClaimList(projectId, export, title, claims, claimStatusSpec);
-
-    }
-
-    /// <param name="predicate">
-    /// Отбор по проблемам: считается по доменному контексту заявки, в SQL не выражается.
-    /// Контексты собираются один раз и переиспользуются при отрисовке списка.
-    /// </param>
-    private async Task<ActionResult> ShowMasterClaimList(ProjectIdentification projectId, string export, string title, ClaimStatusSpec claimStatusSpec, int masterUserId, Func<ClaimInfo, bool> predicate)
-    {
-        var claims = await claimsRepository.GetClaimsForMaster(projectId, masterUserId, claimStatusSpec);
-        var claimInfos = await claimListExportService.LoadClaimInfos(claims);
-
-        return await ___ShowMasterClaimList(projectId, export, title,
-            [.. claims.Where(c => predicate(claimInfos[c.GetId()]))], claimStatusSpec, claimInfos);
-
-    }
-
-    private async Task<ActionResult> ShowMasterClaimListForGroup(CharacterGroupFullInfo? characterGroup, string export,
-        string title, IReadOnlyCollection<Claim> claims, GroupNavigationPage page, ClaimStatusSpec claimStatusSpec)
-    {
-        if (characterGroup == null)
-        {
-            return NotFound();
-        }
-
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(characterGroup.Id.ProjectId);
-
-        var exportType = ExportTypeNameParserHelper.ToExportType(export);
-        var claimInfos = await claimListExportService.LoadClaimInfos(claims);
-        IReadOnlyList<ClaimInfo> claimsList = [.. claims.Select(c => claimInfos[c.GetId()])];
-
-        if (exportType == null)
-        {
-            var unreadComments = await claimsRepository.GetUnreadDiscussionsForClaims(characterGroup.Id.ProjectId.Value, claimStatusSpec, currentUserAccessor.UserId, hasMasterAccess: true);
-
-            var view = new ClaimListForGroupViewModel(currentUserAccessor, claimsList, characterGroup, page, unreadComments, claimValidator,
-                projectInfo, title);
-            return View("ByGroup", view);
-        }
-        else
-        {
-            return await claimListExportService.ExportClaimList(characterGroup.Id.ProjectId, claimsList, title, exportType.Value);
-        }
-    }
+    private ActionResult RedirectToMasterGrid(
+        ProjectIdentification projectId,
+        UgStatusFilterView status,
+        UserIdentification? responsible,
+        string? export,
+        UgProblemFilterView problems = UgProblemFilterView.None)
+        => responsible is null ? NotFound() : RedirectToGrid(projectId, new UgFilterView(status, problems, Responsible: responsible), export);
 
     #endregion
 
+    #region Редиректы на грид (ADR027 §6)
+
+    // Список заявок игрока удалён: заявки перечисляются прямо на странице заявки (#6089).
+    // Фильтра «по игроку» в гриде нет, поэтому редирект просто на общий список заявок.
     [HttpGet, MasterAuthorize()]
     public ActionResult ForPlayer(ProjectIdentification projectId)
-        // Список заявок игрока удалён: заявки перечисляются прямо на странице заявки (#6089).
-        // Фильтра «по игроку» в гриде нет, поэтому редирект просто на общий список заявок.
         => RedirectToPage("/GamePages/Claims", new { projectId = projectId.Value });
+
+    [HttpGet("~/{ProjectId}/roles/{CharacterGroupId}/discussing")]
+    [MasterAuthorize()]
+    public ActionResult ListForGroupDirect(int projectId, int characterGroupId, string export)
+    {
+        return RedirectToActionPermanent("Details", "Game", new { ProjectId = projectId });
+    }
+
+    [HttpGet("~/{ProjectId}/roles/{CharacterGroupId}/claims")]
+    [MasterAuthorize()]
+    public ActionResult ListForGroup(ProjectIdentification projectId, CharacterGroupIdentification? characterGroupId, string? export)
+        => RedirectToGroupGrid(projectId, UgStatusFilterView.Active, characterGroupId, export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult DiscussingForGroup(ProjectIdentification projectId, CharacterGroupIdentification? characterGroupId, string? export)
+        => RedirectToGroupGrid(projectId, UgStatusFilterView.Discussion, characterGroupId, export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult ResponsibleDiscussing(ProjectIdentification projectId, UserIdentification? responsibleMasterId, string? export)
+        => RedirectToMasterGrid(projectId, UgStatusFilterView.Discussion, responsibleMasterId, export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult ResponsibleOnHold(ProjectIdentification projectId, UserIdentification? responsibleMasterId, string? export)
+        => RedirectToMasterGrid(projectId, UgStatusFilterView.OnHold, responsibleMasterId, export);
+
+    [HttpGet("~/{ProjectId}/claims/for-master/{ResponsibleMasterId}")]
+    [MasterAuthorize()]
+    public ActionResult Responsible(ProjectIdentification projectId, UserIdentification? responsibleMasterId, string? export)
+        => RedirectToMasterGrid(projectId, UgStatusFilterView.Active, responsibleMasterId, export);
+
+    // Проблемы — среди заявок любого статуса: у отклонённых и у удалённых персонажей они тоже бывают.
+    [HttpGet("~/{ProjectId}/claims/problems-for-master/{ResponsibleMasterId}")]
+    [MasterAuthorize()]
+    public ActionResult ResponsibleProblems(ProjectIdentification projectId, UserIdentification? responsibleMasterId, string? export)
+        => RedirectToMasterGrid(projectId, UgStatusFilterView.All, responsibleMasterId, export, UgProblemFilterView.WithProblems);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult Problems(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.All, UgProblemFilterView.WithProblems), export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult ActiveList(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.Active), export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult DeclinedList(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.Archive), export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult Discussing(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.Discussion), export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult OnHoldList(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.OnHold), export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult WaitingForFee(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.Approved, UgProblemFilterView.Finance), export);
+
+    [HttpGet, MasterAuthorize()]
+    public ActionResult SomeFieldsToFill(ProjectIdentification projectId, string? export)
+        => RedirectToGrid(projectId, new UgFilterView(UgStatusFilterView.Approved, UgProblemFilterView.PlayerToFill), export);
+
+    #endregion
 
     [HttpGet("~/{ProjectId}/claims/without-roomtype")]
     [MasterAuthorize()]
@@ -167,132 +191,7 @@ public class ClaimListController(
         return await ShowMasterClaimList(projectId, export, title, claims, ClaimStatusSpec.Active);
     }
 
-    [HttpGet("~/{ProjectId}/roles/{CharacterGroupId}/discussing")]
-    [MasterAuthorize()]
-    public ActionResult ListForGroupDirect(int projectId, int characterGroupId, string export)
-    {
-        return RedirectToActionPermanent("Details", "Game", new { ProjectId = projectId });
-    }
-
-    [HttpGet("~/{ProjectId}/roles/{CharacterGroupId}/claims")]
-    [MasterAuthorize()]
-    public async Task<ActionResult> ListForGroup(ProjectIdentification projectId, int characterGroupId, string export)
-    {
-        var characterGroupId2 = new CharacterGroupIdentification(projectId, characterGroupId);
-        var characterGroup = await charGroupRepository.GetCharacterGroupFullInfo(characterGroupId2);
-
-        if (characterGroup == null)
-        {
-            return NotFound();
-        }
-
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var groupIds = projectInfo.GroupTree.GetChildGroupIdsIncludingThis(characterGroupId2).ToArray();
-        var claims = await claimsRepository.GetClaimsForGroups(projectId, ClaimStatusSpec.Active, groupIds);
-
-        return await ShowMasterClaimListForGroup(characterGroup, export, "Заявки в группу (все)", claims,
-            GroupNavigationPage.ClaimsActive, ClaimStatusSpec.Active);
-    }
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> DiscussingForGroup(ProjectIdentification projectId, int characterGroupId, string export)
-    {
-        var characterGroupId2 = new CharacterGroupIdentification(projectId, characterGroupId);
-        var characterGroup = await charGroupRepository.GetCharacterGroupFullInfo(characterGroupId2);
-
-        if (characterGroup == null)
-        {
-            return NotFound();
-        }
-
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
-        var groupIds = projectInfo.GroupTree.GetChildGroupIdsIncludingThis(characterGroupId2).ToArray();
-        var claims = await claimsRepository.GetClaimsForGroups(projectId, ClaimStatusSpec.Discussion, groupIds);
-
-        return await ShowMasterClaimListForGroup(characterGroup, export, "Обсуждаемые заявки в группу (все)",
-            claims, GroupNavigationPage.ClaimsDiscussing, ClaimStatusSpec.Active);
-    }
-
-    #region Responsible
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> ResponsibleDiscussing(ProjectIdentification projectid, int responsibleMasterId, string export)
-        => await ShowMasterClaimList(projectid, export, "Обсуждаемые заявки на мастере", ClaimStatusSpec.Discussion, responsibleMasterId);
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> ResponsibleOnHold(ProjectIdentification projectid, int responsiblemasterid, string export)
-        => await ShowMasterClaimList(projectid, export, "Лист ожидания на мастере", ClaimStatusSpec.OnHold, responsiblemasterid);
-
-    [HttpGet("~/{ProjectId}/claims/for-master/{ResponsibleMasterId}")]
-    [MasterAuthorize()]
-
-    public async Task<ActionResult> Responsible(ProjectIdentification projectid, int responsibleMasterId, string export)
-        => await ShowMasterClaimList(projectid, export, "Заявки на мастере", ClaimStatusSpec.Active, responsibleMasterId);
-
-    [HttpGet("~/{ProjectId}/claims/problems-for-master/{ResponsibleMasterId}")]
-    [MasterAuthorize()]
-    public async Task<ActionResult> ResponsibleProblems(ProjectIdentification projectId, int responsibleMasterId, string export)
-        => await ShowMasterClaimList(projectId, export, "Проблемные заявки на мастере", ClaimStatusSpec.Any, responsibleMasterId,
-            context => claimValidator.Validate(context, ProblemSeverity.Warning).Any());
-    #endregion
-
-    #region By Status
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> ActiveList(ProjectIdentification projectId, string export) => await ShowMasterClaimList(projectId, export, "Активные заявки", ClaimStatusSpec.Active);
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> DeclinedList(ProjectIdentification projectId, string export) => await ShowMasterClaimList(projectId, export, "Отклоненные/отозванные заявки", ClaimStatusSpec.InActive);
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> Discussing(ProjectIdentification projectId, string export) => await ShowMasterClaimList(projectId, export, "Обсуждаемые заявки", ClaimStatusSpec.Discussion);
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> OnHoldList(ProjectIdentification projectid, string export) => await ShowMasterClaimList(projectid, export, "Лист ожидания", ClaimStatusSpec.OnHold);
-    #endregion
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> WaitingForFee(ProjectIdentification projectid, string export)
-    {
-        var loadedClaims = await claimsRepository.GetClaims(projectid, ClaimStatusSpec.Approved);
-        // Отбор и строка списка считают баланс одним расчётом (ADR021): иначе при расхождении правил
-        // в «неоплаченных» оказалась бы строка с нулевым остатком.
-        var claimInfos = await claimListExportService.LoadClaimInfos(loadedClaims);
-        var claims =
-            loadedClaims
-            .Where(claim => claimInfos[claim.GetId()].ClaimInCharacter.CalculateBalance().FeeDue > 0)
-            .ToList();
-
-        return await ShowMasterClaimList(projectid, export, "Неоплаченные принятые заявки", claims, ClaimStatusSpec.Approved, claimInfos);
-    }
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> SomeFieldsToFill(ProjectIdentification projectid, string export)
-    {
-        var loadedClaims = await claimsRepository.GetClaims(projectid, ClaimStatusSpec.Approved);
-        var claimInfos = await claimListExportService.LoadClaimInfos(loadedClaims);
-        var claims =
-            loadedClaims
-            .Where(claim => claimValidator.ValidatePlayerToFill(claimInfos[claim.GetId()]).Any())
-            .ToList();
-
-        return await ShowMasterClaimList(projectid, export, "Заявки с незаполненными полями", claims, ClaimStatusSpec.Approved, claimInfos);
-    }
-
-    [HttpGet, MasterAuthorize()]
-    public async Task<ActionResult> Problems(ProjectIdentification projectId, string export)
-    {
-        var loadedClaims = await claimsRepository.GetClaims(projectId, ClaimStatusSpec.Any);
-        var claimInfos = await claimListExportService.LoadClaimInfos(loadedClaims);
-        var claims =
-            loadedClaims
-            .Where(c => claimValidator.Validate(claimInfos[c.GetId()], ProblemSeverity.Warning).Any()).ToList();
-        return
-            await ShowMasterClaimList(projectId, export, "Проблемные заявки", claims, ClaimStatusSpec.Any, claimInfos);
-    }
-
-
-
+    // Точной замены в гриде нет (ADR027 §6): фильтр «Финансы» смешивает эти заявки с долгами принятых.
     [HttpGet, MasterAuthorize()]
     public async Task<ActionResult> PaidDeclined(ProjectIdentification projectid, string export)
     {

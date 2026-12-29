@@ -344,43 +344,11 @@
     private string PageUrl(int page) => BuildUrl(export: false, page: page);
 
     private string BuildUrl(bool export, bool withoutPersonalData = false, int? page = null)
-    {
-        var query = new List<string>();
-        if (StatusFilter != UgStatusFilterView.Active)
-        {
-            query.Add($"{UgQueryParameterNames.Status}={StatusFilter}");
-        }
-        var actualPage = page ?? gridPage?.Page;
-        if (actualPage > 1)
-        {
-            query.Add($"{UgQueryParameterNames.Page}={actualPage}");
-        }
-        if (IsMaster)
-        {
-            if (ProblemsFilter != UgProblemFilterView.None)
-            {
-                query.Add($"{UgQueryParameterNames.Problems}={ProblemsFilter}");
-            }
-            if (GroupFilter is not null)
-            {
-                query.Add($"{UgQueryParameterNames.CharacterGroupId}={Uri.EscapeDataString(GroupFilter.ToString())}");
-            }
-            if (ResponsibleFilter is not null)
-            {
-                query.Add($"{UgQueryParameterNames.ResponsibleMasterId}={Uri.EscapeDataString(ResponsibleFilter.Value.ToString())}");
-            }
-        }
-        if (export)
-        {
-            query.Add("export=xlsx");
-        }
-        if (withoutPersonalData)
-        {
-            query.Add("withoutPersonalData=true");
-        }
-        var path = new Uri(NavigationManager.Uri).AbsolutePath;
-        return query.Count == 0 ? path : $"{path}?{string.Join("&", query)}";
-    }
+        => new Uri(NavigationManager.Uri).AbsolutePath + ClaimGridQuery.Build(
+            IsMaster ? CurrentFilter : new UgFilterView(StatusFilter),
+            page ?? gridPage?.Page,
+            export ? "xlsx" : null,
+            withoutPersonalData);
 
     /// <summary>
     /// Счётчик заголовка: персонажей и заявок поровну — одна цифра; разошлись — дробь

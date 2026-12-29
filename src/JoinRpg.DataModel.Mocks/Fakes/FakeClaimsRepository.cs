@@ -175,7 +175,6 @@ public sealed class FakeClaimsRepository(MockedProject? mock = null) : IClaimsRe
         };
 
     public Task<Claim?> GetClaimWithDetails(ClaimIdentification claimId) => throw new NotSupportedException();
-    public Task<IReadOnlyCollection<Claim>> GetClaimsForGroups(ProjectIdentification projectId, ClaimStatusSpec active, CharacterGroupIdentification[] characterGroupsIds) => throw new NotSupportedException();
     /// <remarks>
     /// Выводится из мока. Как и настоящий запрос, смотрит только на прямых родителей персонажа:
     /// дочерние группы раскрывает вызывающий. Поддержан только <see cref="ClaimStatusSpec.Approved"/>.

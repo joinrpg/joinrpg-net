@@ -1,6 +1,7 @@
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes.ProjectMetadata;
+using JoinRpg.Web.Claims.UnifiedGrid;
 using JoinRpg.Web.ProjectCommon;
 using JoinRpg.Web.ProjectCommon.Projects;
 
@@ -75,10 +76,10 @@ public sealed partial class UriLocator :
         => Link($"/{characterId.ProjectId.Value}/character/{characterId.CharacterId}/edit");
 
     Uri ICharacterGroupUriLocator.GetClaimListUri(CharacterGroupIdentification id)
-        => Link($"/{id.ProjectId.Value}/roles/{id.CharacterGroupId}/claims");
+        => ClaimGrid(id.ProjectId, new UgFilterView(UgStatusFilterView.Active, Group: id));
 
     Uri ICharacterGroupUriLocator.GetDiscussingClaimListUri(CharacterGroupIdentification id)
-        => Link($"/{id.ProjectId.Value}/claims/discussingforgroup?characterGroupId={id.CharacterGroupId}");
+        => ClaimGrid(id.ProjectId, new UgFilterView(UgStatusFilterView.Discussion, Group: id));
 
     Uri ICharacterGroupUriLocator.GetCharacterListUri(CharacterGroupIdentification id)
         => Link($"/{id.ProjectId.Value}/characters/bygroup/{id.CharacterGroupId}");
