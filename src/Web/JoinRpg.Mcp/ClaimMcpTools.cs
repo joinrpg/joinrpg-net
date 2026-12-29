@@ -17,6 +17,9 @@ public sealed class ClaimMcpTools(
 {
     internal const int MaxClaimsPerCall = 50;
 
+    [McpHumanDescription(
+        "Ищет заявки в любом статусе, в том числе непринятые, отклонённые и отозванные: по номеру, имени персонажа или " +
+        "нику игрока, статусу, группе персонажей, ответственному мастеру")]
     [McpServerTool(Name = "search_claims", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск заявок проекта в любом статусе, в том числе непринятых, отклонённых и отозванных. " +
         "Все условия необязательны и сужают друг друга. Возвращает не больше 50 заявок, свежеобновлённые — первыми; " +
@@ -76,6 +79,7 @@ public sealed class ClaimMcpTools(
     }
 
     // claimIds — именно List: почему не массив и не интерфейс — см. CharacterMcpTools.GetCharacters.
+    [McpHumanDescription("Загружает подробные данные заявок: статус, причину отказа, даты, поля, сколько уплачено и сколько осталось")]
     [McpServerTool(Name = "get_claims", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Подробности нескольких заявок по их id одним вызовом: статус, причина отказа, даты, поля, взнос. " +
         "Не вызывай по одной заявке; id бери из search_claims или из claims персонажа в get_characters. " +

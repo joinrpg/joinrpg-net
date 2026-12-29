@@ -21,6 +21,7 @@ public sealed class CharacterMcpTools(
     ICharacterUriLocator characterUriLocator,
     McpAuthContext authContext)
 {
+    [McpHumanDescription("Показывает персонажей группы и её подгрупп, в том числе всех, у кого выбран определённый вариант значения поля")]
     [McpServerTool(Name = "list_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Персонажи группы и всех её подгрупп: только id, имя и isActive (false — персонаж удалён). Группа — обычная из " +
         "get_project_groups или спецгруппа поля либо варианта из get_project_fields. Используй это, а не выгрузку всех " +
@@ -38,6 +39,8 @@ public sealed class CharacterMcpTools(
         })];
     }
 
+    [McpHumanDescription(
+        "Загружает подробные данные персонажей: описание, поля, группы, занятость, отображаемое имя игрока, список всех заявок на персонажа")]
     [McpServerTool(Name = "get_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Полные данные персонажей по списку id. Не вызывай по одному: сначала отбери id через list_characters или " +
         "search_characters. Персонажей, которых нет в проекте, в ответе не будет. Среди полей есть и скрытые от игроков, " +
@@ -65,6 +68,7 @@ public sealed class CharacterMcpTools(
         "пользователем — userIds, у остальных — value.";
 
     // Не OpenWorld: в отличие от комментария, создание персонажа никому не шлёт уведомлений.
+    [McpHumanDescription("Создаёт персонажа для игрока, NPC или шаблон (слот) и заполняет его поля")]
     [McpServerTool(Name = "create_character", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [McpRequiredScope(McpScopes.CharactersWrite)]
     [Description(
@@ -143,6 +147,7 @@ public sealed class CharacterMcpTools(
     }
 
     // Destructive: прежние значения перезаписываются, и вернуть их отсюда можно, только если модель их запомнила.
+    [McpHumanDescription("Меняет значения полей существующего персонажа")]
     [McpServerTool(Name = "update_character_fields", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [McpRequiredScope(McpScopes.CharactersWrite)]
     [Description(
@@ -243,6 +248,7 @@ public sealed class CharacterMcpTools(
         => McpCharacterInfo.From(
             character, new CharacterIdentification(projectId, character.CharacterId), projectFields, characterUriLocator);
 
+    [McpHumanDescription("Ищет персонажей проекта по имени или номеру")]
     [McpServerTool(Name = "search_characters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск активных персонажей проекта по части имени или по номеру (123, персонаж123). Имя ищется целиком, одной строкой: " +
         "бери одно слово, лучше основу без окончания. Возвращает только id, имя и isPerfectMatch (true — найден по номеру из " +

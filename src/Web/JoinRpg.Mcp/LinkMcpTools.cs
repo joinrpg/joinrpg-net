@@ -23,6 +23,7 @@ public sealed class LinkMcpTools(
 {
     private const int MaxIds = 50;
 
+    [McpHumanDescription("Даёт ссылки на страницы сайта: персонажей, заявок, полей, сюжетов и других")]
     [McpServerTool(Name = "get_links", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Ссылки на страницы joinrpg.ru по id любых типов из ответов других инструментов: персонажей, групп, заявок, " +
         "полей и их вариантов, сюжетов, вводных, обсуждений, комментариев, пользователей, проектов. " +

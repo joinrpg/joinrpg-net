@@ -15,6 +15,7 @@ public sealed class ProjectMcpTools(
 {
     internal const int MaxFieldsPerCall = 50;
 
+    [McpHumanDescription("Показывает проекты, к которым вы дали доступ")]
     [McpServerTool(Name = "list_projects", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Активные проекты, где пользователь — мастер, из числа выбранных на экране согласия OAuth; архивных здесь нет. " +
         "Всегда вызывай первым, чтобы получить id проектов для остальных инструментов.")]
@@ -30,6 +31,7 @@ public sealed class ProjectMcpTools(
             .Where(project => authContext.IsProjectGranted(project.ProjectId))];
     }
 
+    [McpHumanDescription("Показывает поля проекта и названия вариантов их значений")]
     [McpServerTool(Name = "get_project_overview", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Все активные поля проекта: id, название, тип, обязательность и названия вариантов (variants есть только у " +
         "полей с вариантами). showForGroups — поле есть только у персонажей из этих групп, «Раса: Эльф» — у тех, у кого в " +
@@ -47,6 +49,8 @@ public sealed class ProjectMcpTools(
     }
 
     // fieldIds — именно List: почему не массив и не интерфейс — см. CharacterMcpTools.GetCharacters.
+    [McpHumanDescription(
+        "Загружает подробности выбранных полей: описания вариантов, связанные с ними группы, видимость, права игрока")]
     [McpServerTool(Name = "get_project_fields", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Подробности нескольких полей по их id одним вызовом: варианты с id и описаниями в HTML (valueList), спецгруппы, " +
         "видимость, права игрока, для каких групп поле доступно (showForGroupIds; пусто — для всех). masterDescription варианта — " +
@@ -83,6 +87,7 @@ public sealed class ProjectMcpTools(
                 + "Проверь id через get_project_overview и повтори вызов без них.");
     }
 
+    [McpHumanDescription("Показывает дерево групп персонажей")]
     [McpServerTool(Name = "get_project_groups", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Дерево обычных групп персонажей проекта; directParentGroupIds — непосредственные родители, их может быть " +
         "несколько, у корневой группы их нет. Спецгрупп полей и вариантов здесь нет: они в get_project_fields.")]
@@ -95,6 +100,8 @@ public sealed class ProjectMcpTools(
             .Select(group => McpProjectGroup.From(project, group))];
     }
 
+    [McpHumanDescription(
+        "Показывает мастеров проекта, в том числе скрытых от игроков: имя, роль, описание и права на сайте")]
     [McpServerTool(Name = "get_masters", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Действующие мастера проекта: кто за что отвечает и что может делать на joinrpg.ru. " +
         "role — роль в проекте свободным текстом; description — подробнее, исходный markdown, нет в ответе — не заполнено; " +

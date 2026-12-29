@@ -77,7 +77,8 @@ public class Startup(WebApplicationBuilder builder)
             .Configure<IOptions<JoinRpgHostNamesOptions>>((robots, hostNames) =>
             {
                 robots.MainHost ??= hostNames.Value.MainHost;
-                robots.DisallowedPaths.AddRange(["/x-api", "/x-game-api", "/webapi", "/swagger", "/openapi", "/mcp"]);
+                // «$» — конец адреса: сам /mcp закрыт, а список инструментов /mcp/tools открыт.
+                robots.DisallowedPaths.AddRange(["/x-api", "/x-game-api", "/webapi", "/swagger", "/openapi", "/mcp$"]);
             });
 
         services.AddOptionsWithValidateOnStart<BudgetOptions>().BindConfiguration("Budget").ValidateDataAnnotations();
