@@ -50,6 +50,7 @@
                         }
                             <li><a asp-page="/GamePages/ProjectRolesList"
                                    asp-route-projectId="@Model.ProjectId">Настроить сетку ролей</a></li>
+                            <li>@Html.ActionLink("Встроить сетку ролей на сайт", "Apis", "GameTools", new { Model.ProjectId }, null)</li>
                     </ul>
                 </li>
                 <li class="dropdown">
@@ -165,7 +166,6 @@
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Прочее <span class="caret"></span></a>
                     <ul class="dropdown-menu">
                         <li>@Html.ActionLink("Анонс", "Details", "Game", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Встроить ролевку на сайт", "Apis", "GameTools", new { Model.ProjectId }, null)</li>
                         <li>@Html.ActionLink("Распечатки", "Index", "Print", new { Model.ProjectId }, null)</li>
                         <li>@Html.ActionLink("Форумы", "ListThreads", "Forum", new { Model.ProjectId }, null)</li>
                         <li>@Html.ActionLink("Поля персонажа / заявки", "Index", "GameField", new { Model.ProjectId }, null)</li>
