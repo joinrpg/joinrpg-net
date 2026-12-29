@@ -86,7 +86,8 @@ internal static class ProjectInfoFixture
         IReadOnlyCollection<ProjectFieldVariant>? variants = null,
         string? name = null,
         bool isActive = true,
-        DateTime? updatedAt = null)
+        DateTime? updatedAt = null,
+        ProjectFieldEditAccess editAccess = ProjectFieldEditAccess.Player)
         => new(
             new ProjectFieldIdentification(ProjectId, fieldId),
             name ?? $"Field{fieldId}",
@@ -95,8 +96,7 @@ internal static class ProjectInfoFixture
             variants ?? [],
             ordering,
             0,
-            true,
-            true,
+            editAccess,
             MandatoryStatus.Optional,
             true,
             isActive,

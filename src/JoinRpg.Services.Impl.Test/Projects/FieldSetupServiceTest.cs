@@ -22,21 +22,20 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         FieldBoundTo fieldBoundTo = FieldBoundTo.Character,
         int price = 0,
         MandatoryStatus mandatoryStatus = MandatoryStatus.Optional,
-        bool canPlayerEdit = true,
+        ProjectFieldEditAccess editAccess = ProjectFieldEditAccess.Player,
         bool includeInPrint = true)
         => new(
             ProjectId,
             fieldType,
             name,
             fieldHint: "",
-            canPlayerEdit: canPlayerEdit,
+            editAccess: editAccess,
             visibility: visibility,
             fieldBoundTo,
             mandatoryStatus,
             showForGroups: [],
             validForNpc: true,
             includeInPrint: includeInPrint,
-            showForUnapprovedClaims: true,
             price: price,
             masterFieldHint: "",
             programmaticValue: null);
@@ -348,7 +347,7 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
 
         var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
             () => service.UpdateFieldParams(CreateUpdateFieldRequest(
-                field.Id, visibility: ProjectFieldVisibility.MasterOnly, canPlayerEdit: false, includeInPrint: false)));
+                field.Id, visibility: ProjectFieldVisibility.MasterOnly, editAccess: ProjectFieldEditAccess.MasterOnly, includeInPrint: false)));
 
         exception.Violations.ShouldBe([FieldSettingsViolation.PricedFieldHiddenFromPlayer]);
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
@@ -386,13 +385,60 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
 
         _ = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
             () => service.UpdateFieldParams(CreateUpdateFieldRequest(
-                fieldInfo.Id, name: "Новое имя", visibility: ProjectFieldVisibility.MasterOnly, canPlayerEdit: true, includeInPrint: false)));
+                fieldInfo.Id, name: "Новое имя", visibility: ProjectFieldVisibility.MasterOnly, editAccess: ProjectFieldEditAccess.Player, includeInPrint: false)));
 
         var field = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId);
         field.FieldName.ShouldBe("Старое имя");
         field.CanPlayerView.ShouldBeTrue();
         field.CanPlayerEdit.ShouldBeFalse();
         field.DropdownValues.Single().PlayerSelectable.ShouldBeFalse();
+    }
+
+    /// <summary>
+    /// В сущность пишутся оба флага, а выбор значений игроком сбрасывается, только когда игрок получает или
+    /// теряет право менять поле: переключение между Player и PlayerAfterApproval его не трогает.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, ProjectFieldEditAccess.PlayerAfterApproval, true, false, new[] { true, false })]
+    [InlineData(true, false, ProjectFieldEditAccess.Player, true, true, new[] { true, false })]
+    [InlineData(true, true, ProjectFieldEditAccess.MasterOnly, false, false, new[] { false, false })]
+    [InlineData(false, true, ProjectFieldEditAccess.PlayerAfterApproval, true, false, new[] { true, true })]
+    [InlineData(false, false, ProjectFieldEditAccess.Player, true, true, new[] { true, true })]
+    public async Task UpdateFieldParams_EditAccess_SetsFlagsAndPlayerSelectable(
+        bool canPlayerEdit,
+        bool showOnUnApprovedClaims,
+        ProjectFieldEditAccess editAccess,
+        bool expectedCanPlayerEdit,
+        bool expectedShowOnUnApprovedClaims,
+        bool[] expectedPlayerSelectable)
+    {
+        var fieldInfo = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.Dropdown;
+            f.CanPlayerView = true;
+            f.CanPlayerEdit = canPlayerEdit;
+            f.ShowOnUnApprovedClaims = showOnUnApprovedClaims;
+            f.DropdownValues = [Variant(100, playerSelectable: canPlayerEdit), Variant(101, playerSelectable: false)];
+        });
+        var service = CreateService(mock.Master.UserId);
+
+        await service.UpdateFieldParams(CreateUpdateFieldRequest(fieldInfo.Id, editAccess: editAccess));
+
+        var field = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId);
+        field.CanPlayerEdit.ShouldBe(expectedCanPlayerEdit);
+        field.ShowOnUnApprovedClaims.ShouldBe(expectedShowOnUnApprovedClaims);
+        field.DropdownValues.OrderBy(v => v.ProjectFieldDropdownValueId).Select(v => v.PlayerSelectable)
+            .ShouldBe(expectedPlayerSelectable);
+
+        static ProjectFieldDropdownValue Variant(int id, bool playerSelectable) => new()
+        {
+            ProjectFieldDropdownValueId = id,
+            Label = $"Вариант {id}",
+            IsActive = true,
+            PlayerSelectable = playerSelectable,
+            Description = new MarkdownDbValue(),
+            MasterDescription = new MarkdownDbValue(),
+        };
     }
 
     /// <summary>
@@ -406,7 +452,7 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
 
         var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
             () => service.AddField(CreateFieldRequest(
-                ProjectFieldType.Number, visibility: ProjectFieldVisibility.MasterOnly, price: 100, canPlayerEdit: false, includeInPrint: false)));
+                ProjectFieldType.Number, visibility: ProjectFieldVisibility.MasterOnly, price: 100, editAccess: ProjectFieldEditAccess.MasterOnly, includeInPrint: false)));
 
         exception.Violations.ShouldBe([FieldSettingsViolation.PricedFieldHiddenFromPlayer]);
         mock.Project.ProjectFields.Count.ShouldBe(fieldCount);
@@ -422,7 +468,7 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         var service = CreateService(mock.Master.UserId);
 
         _ = await service.AddField(CreateFieldRequest(
-            ProjectFieldType.Dropdown, name: "Скрытый список", visibility: ProjectFieldVisibility.MasterOnly, canPlayerEdit: false, includeInPrint: false));
+            ProjectFieldType.Dropdown, name: "Скрытый список", visibility: ProjectFieldVisibility.MasterOnly, editAccess: ProjectFieldEditAccess.MasterOnly, includeInPrint: false));
 
         Result.UnsortedFields.Single(f => f.Name == "Скрытый список")
             .ProjectFieldVisibility.ShouldBe(ProjectFieldVisibility.MasterOnly);
@@ -432,19 +478,18 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         ProjectFieldIdentification fieldId,
         string name = "Новое поле",
         ProjectFieldVisibility visibility = ProjectFieldVisibility.Public,
-        bool canPlayerEdit = true,
+        ProjectFieldEditAccess editAccess = ProjectFieldEditAccess.Player,
         bool includeInPrint = true)
         => new(
             fieldId,
             name,
             fieldHint: "",
-            canPlayerEdit: canPlayerEdit,
+            editAccess: editAccess,
             visibility: visibility,
             MandatoryStatus.Optional,
             showForGroups: [],
             validForNpc: true,
             includeInPrint: includeInPrint,
-            showForUnapprovedClaims: true,
             price: 0,
             masterFieldHint: "",
             programmaticValue: "");

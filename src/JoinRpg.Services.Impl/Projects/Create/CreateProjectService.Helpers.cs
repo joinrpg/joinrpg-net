@@ -11,7 +11,7 @@ internal partial class CreateProjectService
         ProjectFieldType projectFieldType,
         MandatoryStatus mandatoryStatus = MandatoryStatus.Optional,
         string? fieldHint = null,
-        bool canPlayerEdit = false)
+        ProjectFieldEditAccess editAccess = ProjectFieldEditAccess.MasterOnly)
     {
         return await fieldSetupService.AddField(
                                 new CreateFieldRequest(
@@ -19,14 +19,13 @@ internal partial class CreateProjectService
                                     projectFieldType,
                                     fieldName,
                                     fieldHint: fieldHint ?? "",
-                                    canPlayerEdit: canPlayerEdit,
+                                    editAccess: editAccess,
                                     visibility: ProjectFieldVisibility.Public,
                                     FieldBoundTo.Character,
                                     mandatoryStatus,
                                     [],
                                     validForNpc: true,
                                     includeInPrint: true,
-                                    showForUnapprovedClaims: canPlayerEdit,
                                     price: 0,
                                     masterFieldHint: "",
                                     programmaticValue: null)

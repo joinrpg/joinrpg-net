@@ -13,8 +13,7 @@ public record class ProjectFieldInfo(
     IReadOnlyCollection<ProjectFieldVariant> Variants,
     string Ordering,
     int Price,
-    bool CanPlayerEdit,
-    bool ShowOnUnApprovedClaims,
+    ProjectFieldEditAccess EditAccess,
     MandatoryStatus MandatoryStatus,
     bool ValidForNpc,
     bool IsActive,
@@ -106,15 +105,26 @@ public record class ProjectFieldInfo(
 
     int IProjectEntityWithId.ProjectId => Id.ProjectId;
 
+    /// <inheritdoc cref="ProjectFieldEditAccessExtensions.CanPlayerEdit"/>
+    public bool CanPlayerEdit => EditAccess.CanPlayerEdit();
+
+    /// <inheritdoc cref="ProjectFieldEditAccessExtensions.ShowOnUnApprovedClaims"/>
+    public bool ShowOnUnApprovedClaims => EditAccess.ShowOnUnApprovedClaims();
+
     public bool HasEditAccess(AccessArguments accessArguments)
     {
-        return accessArguments.MasterAccess
-               ||
-               (accessArguments.PlayerAccessToCharacter && CanPlayerEdit &&
-                BoundTo == FieldBoundTo.Character)
-               ||
-               (accessArguments.PlayerAccesToClaim && CanPlayerEdit &&
-               (ShowOnUnApprovedClaims || accessArguments.PlayerAccessToCharacter));
+        // Доступ к персонажу у игрока появляется только с принятием заявки
+        var approvedPlayer = accessArguments.PlayerAccessToCharacter
+            && (BoundTo == FieldBoundTo.Character || accessArguments.PlayerAccesToClaim);
+
+        return EditAccess switch
+        {
+            ProjectFieldEditAccess.MasterOnly => accessArguments.MasterAccess,
+            ProjectFieldEditAccess.PlayerAfterApproval => accessArguments.MasterAccess || approvedPlayer,
+            ProjectFieldEditAccess.Player => accessArguments.MasterAccess || approvedPlayer || accessArguments.PlayerAccesToClaim,
+            ProjectFieldEditAccess.ReadOnly => false,
+            _ => throw new ArgumentOutOfRangeException(EditAccess.ToString()),
+        };
     }
 
     public bool HasViewAccess(AccessArguments accessArguments)

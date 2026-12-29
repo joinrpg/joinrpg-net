@@ -9,13 +9,13 @@ internal partial class CreateProjectService
 
     private async Task SetupConventionProgram(CreateProjectRequest request, ProjectIdentification projectId, CharacterGroupIdentification rootCharacterGroupId)
     {
-        var name = await CreateField(projectId, "Название мероприятия", ProjectFieldType.String, MandatoryStatus.Required, canPlayerEdit: true);
+        var name = await CreateField(projectId, "Название мероприятия", ProjectFieldType.String, MandatoryStatus.Required, editAccess: ProjectFieldEditAccess.Player);
         var defaultChar = await CreateTopLevelCharacterSlot(projectId, rootCharacterGroupId, "Хочу заявить мероприятие", name);
 
         await projectService.SetClaimSettings(projectId,
             new ProjectClaimSettings(defaultChar, StrictlyOneCharacter: false, AutoAcceptClaims: false, IsAcceptingClaims: false, IsPublicProject: true));
 
-        var description = await CreateField(projectId, "Описание мероприятия", ProjectFieldType.Text, canPlayerEdit: true);
+        var description = await CreateField(projectId, "Описание мероприятия", ProjectFieldType.Text, editAccess: ProjectFieldEditAccess.Player);
         await fieldSetupService.SetFieldSettingsAsync(new FieldSettingsRequest() { ProjectId = projectId, DescriptionField = description, NameField = name });
         _ = await CreateField(projectId, "Время проведения мероприятия", ProjectFieldType.ScheduleTimeSlotField, fieldHint: "Здесь вы можете указать, когда проводится мероприятие. Настройте в свойствах поля возможное время проведения");
         _ = await CreateField(projectId, "Место проведения мероприятия", ProjectFieldType.ScheduleRoomField, fieldHint: "Здесь вы можете указать, где проводится мероприятие. Настройте в свойствах поля конкретные помещения");
