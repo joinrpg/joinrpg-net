@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace JoinRpg.Web.ProjectMasterTools.Acl;
 
 /// <summary>
@@ -23,7 +25,7 @@ public class MasterPermissionValueViewModel
     public bool Value { get; set; }
 }
 
-public class MasterPermissionsViewModel
+public class MasterPermissionsViewModel : IValidatableObject
 {
     public required ProjectIdentification ProjectId { get; set; }
     public required UserIdentification UserId { get; set; }
@@ -31,13 +33,29 @@ public class MasterPermissionsViewModel
 
     /// <summary>Мастер снят с проекта: сохранение прав вернёт его.</summary>
     public bool IsFormerMaster { get; set; }
+
+    // required: запрос со страницы, открытой до появления поля, должен получить отказ, а не стереть ключи.
+    [Display(Name = MasterExternalKeysText.DisplayName, Description = MasterExternalKeysText.Description)]
+    // Явный null required не ловит — его отклоняет Validate.
+    public required string ExternalKeys { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        => ExternalKeys is null
+            ? [new ValidationResult("Не переданы ключи для внешних приложений", [nameof(ExternalKeys)])]
+            : MasterExternalKeysText.Validate(ExternalKeys, nameof(ExternalKeys));
 }
 
 /// <summary>Профиль и права нового мастера: поля профиля — те же, что при его правке.</summary>
-public class AddMasterViewModel : MasterProfileViewModel
+public class AddMasterViewModel : MasterProfileViewModel, IValidatableObject
 {
     /// <summary>Роль, которой предзаполнена форма добавления мастера.</summary>
     public const string DefaultRole = "Мастер";
 
     public required List<MasterPermissionValueViewModel> Permissions { get; set; }
+
+    [Display(Name = MasterExternalKeysText.DisplayName, Description = MasterExternalKeysText.Description)]
+    public string ExternalKeys { get; set; } = "";
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        => MasterExternalKeysText.Validate(ExternalKeys, nameof(ExternalKeys));
 }

@@ -12,12 +12,13 @@ internal class ProjectMasterProfileRepository(MyDbContext ctx) : IProjectMasterP
     {
         var rows = await ctx.Set<ProjectAcl>()
             .Where(predicate)
-            .Select(acl => new { acl.UserId, acl.Role, acl.Description.Contents })
+            .Select(acl => new { acl.UserId, acl.Role, acl.Description.Contents, acl.ExternalKeysJson })
             .ToListAsync();
 
         return [.. rows.Select(r => new ProjectMasterProfileDto(
             new UserIdentification(r.UserId),
             new MasterRoleTitle(r.Role),
-            MarkdownString.FromOptional(r.Contents)))];
+            MarkdownString.FromOptional(r.Contents),
+            ProjectAcl.ParseExternalKeys(r.ExternalKeysJson)))];
     }
 }

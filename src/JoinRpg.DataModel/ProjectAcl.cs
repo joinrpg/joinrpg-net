@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Helpers;
 
@@ -67,6 +69,24 @@ public class ProjectAcl : IProjectEntity
     /// Чем мастер занимается в проекте и по каким вопросам ему писать.
     /// </summary>
     public MarkdownDbValue Description { get; set; } = new MarkdownDbValue();
+
+    /// <summary>Формат хранения <see cref="ExternalKeys"/> — JSON-массив строк. Ключи всегда правятся целиком, отдельной таблицы нет.</summary>
+    [Required]
+    public string ExternalKeysJson { get; set; } = "[]";
+
+    /// <summary>
+    /// Ключи для внешних приложений: права в приложении игры, на доступ к JoinRpg не влияют (ADR019, §4).
+    /// </summary>
+    [NotMapped]
+    public IReadOnlyCollection<MasterExternalKey> ExternalKeys
+    {
+        get => ParseExternalKeys(ExternalKeysJson);
+        set => ExternalKeysJson = JsonSerializer.Serialize(value.Select(key => key.Value));
+    }
+
+    /// <summary>Разбор <see cref="ExternalKeysJson"/> — для запросов, которые читают колонку без самой сущности.</summary>
+    public static IReadOnlyCollection<MasterExternalKey> ParseExternalKeys(string externalKeysJson)
+        => [.. (JsonSerializer.Deserialize<string[]>(externalKeysJson) ?? []).Select(key => new MasterExternalKey(key))];
 
     public static ProjectAcl CreateRootAcl(int userId, string role, bool isOwner = false)
     {

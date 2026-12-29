@@ -23,5 +23,6 @@ public sealed class FakeProjectMasterProfileRepository(MockedProject mock) : IPr
     private static ProjectMasterProfileDto ToDto(ProjectAcl acl) => new(
         new UserIdentification(acl.UserId),
         new MasterRoleTitle(acl.Role),
-        MarkdownString.FromOptional(acl.Description.Contents));
+        MarkdownString.FromOptional(acl.Description.Contents),
+        acl.ExternalKeys);
 }

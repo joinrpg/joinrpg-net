@@ -28,6 +28,7 @@ public class XApiMastersTests(XApiMasterFixture fixture)
                 UserId = masterId,
                 Role = new("Мастер"),
                 Permissions = [Permission.CanManageClaims],
+                ExternalKeys = [new("can_view_economic_data"), new("can_change_player_spells")],
             });
             await service.ChangeMasterProfile(new ChangeMasterProfileRequest
             {
@@ -46,7 +47,11 @@ public class XApiMastersTests(XApiMasterFixture fixture)
         master.Role.ShouldBe("Мастер по боёвке");
         master.Description.ShouldBe("**Боёвка** и полигон");
         master.Permissions.ShouldBe([MasterPermissionApi.CanManageClaims]);
-        masters.Single(m => m.UserId == fixture.MasterUserId.Value).Description.ShouldBeNull();
+        // Правка профиля ключи не трогает.
+        master.ExternalKeys.ShouldBe(["can_view_economic_data", "can_change_player_spells"]);
+        var owner = masters.Single(m => m.UserId == fixture.MasterUserId.Value);
+        owner.Description.ShouldBeNull();
+        owner.ExternalKeys.ShouldBeEmpty();
 
         var json = await (await fixture.MasterClient.GetRawAsync($"/x-game-api/{projectId.Value}/masters")).Content.ReadAsStringAsync();
         json.ShouldNotContain("@");

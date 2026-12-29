@@ -9,6 +9,7 @@ namespace JoinRpg.WebPortal.Managers.ProjectMasterTools;
 
 internal class MasterAccessViewService(
     IProjectMetadataRepository projectMetadataRepository,
+    IProjectMasterProfileRepository masterProfileRepository,
     IProjectAccessService projectAccessService,
     ICurrentUserAccessor currentUserAccessor) : IMasterAccessClient
 {
@@ -34,17 +35,21 @@ internal class MasterAccessViewService(
             Role = new MasterRoleTitle(model.Role),
             Description = model.Description.ToOptionalMarkdown(),
             IsPublic = model.IsPublic,
+            ExternalKeys = MasterExternalKeysText.Parse(model.ExternalKeys),
         });
 
     public async Task<MasterPermissionsViewModel> GetPermissions(ProjectIdentification projectId, UserIdentification userId)
     {
         var projectInfo = await GetProjectWithGrantRights(projectId);
+        // Профиля нет, только если мастером пользователь никогда не был.
+        var profile = await masterProfileRepository.GetMasterProfile(projectId, userId);
         return new MasterPermissionsViewModel
         {
             ProjectId = projectId,
             UserId = userId,
             Permissions = ToViewModels(projectInfo, userId),
             IsFormerMaster = projectInfo.FormerMasters.Any(m => m.UserId == userId),
+            ExternalKeys = MasterExternalKeysText.Format(profile?.ExternalKeys ?? []),
         };
     }
 
@@ -54,6 +59,7 @@ internal class MasterAccessViewService(
             ProjectId = model.ProjectId,
             UserId = model.UserId,
             Permissions = ToPermissions(model.Permissions),
+            ExternalKeys = MasterExternalKeysText.Parse(model.ExternalKeys),
         });
 
     private async Task<ProjectInfo> GetProjectWithGrantRights(ProjectIdentification projectId)

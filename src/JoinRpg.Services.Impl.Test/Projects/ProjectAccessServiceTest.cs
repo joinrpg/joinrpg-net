@@ -225,10 +225,69 @@ public class ProjectAccessServiceTest
             ProjectId = ProjectId,
             UserId = new UserIdentification(50),
             Permissions = [Permission.CanEditRoles],
+            ExternalKeys = [],
         });
 
         acl.CanEditRoles.ShouldBeTrue();
         acl.CanManageClaims.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ChangeAccess_ReplacesExternalKeys()
+    {
+        var acl = AddMaster(50, canGrantRights: false);
+        acl.ExternalKeys = [new("old_key")];
+
+        await CreateService(mock.Master.UserId).ChangeAccess(new ChangeAccessRequest
+        {
+            ProjectId = ProjectId,
+            UserId = new UserIdentification(50),
+            ExternalKeys = [new("can_view_economic_data"), new("can_change_player_spells")],
+        });
+
+        acl.ExternalKeysJson.ShouldBe("""["can_view_economic_data","can_change_player_spells"]""");
+        acl.ExternalKeys.ShouldBe([new("can_view_economic_data"), new("can_change_player_spells")]);
+    }
+
+    [Fact]
+    public async Task ChangeAccess_OwnExternalKeys_WithoutCanGrantRights_Throws()
+    {
+        var acl = AddMaster(50, canGrantRights: false);
+
+        await Should.ThrowAsync<NoAccessToProjectException>(() => CreateService(50).ChangeAccess(new ChangeAccessRequest
+        {
+            ProjectId = ProjectId,
+            UserId = new UserIdentification(50),
+            ExternalKeys = [new("can_view_economic_data")],
+        }));
+
+        acl.ExternalKeys.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task GrantAccess_NewUser_StoresExternalKeys()
+    {
+        await CreateService(mock.Master.UserId).GrantAccess(new GrantAccessRequest
+        {
+            ProjectId = ProjectId,
+            Role = new("Мастер"),
+            UserId = new UserIdentification(50),
+            ExternalKeys = [new("can_view_economic_data")],
+        });
+
+        mock.Project.ProjectAcls.Single(a => a.UserId == 50).ExternalKeys.ShouldBe([new("can_view_economic_data")]);
+    }
+
+    [Fact]
+    public async Task GrantFullAccess_ActiveMaster_KeepsExternalKeys()
+    {
+        var acl = AddMaster(99, canGrantRights: false);
+        acl.ExternalKeys = [new("can_view_economic_data")];
+
+        await CreateService(99, isAdmin: true).GrantFullAccess(ProjectId);
+
+        acl.CanGrantRights.ShouldBeTrue();
+        acl.ExternalKeys.ShouldBe([new("can_view_economic_data")]);
     }
 
     [Fact]
@@ -242,6 +301,7 @@ public class ProjectAccessServiceTest
             ProjectId = ProjectId,
             UserId = new UserIdentification(mock.Master.UserId),
             Permissions = [],
+            ExternalKeys = [],
         });
 
         var acl = mock.Project.ProjectAcls.Single(a => a.UserId == mock.Master.UserId);
@@ -272,7 +332,7 @@ public class ProjectAccessServiceTest
     public async Task RemoveAccess_SelfRemoval_WithoutCanGrantRights_Succeeds_AndCleansUpSubscriptions()
     {
         // mock.Master сохраняет CanGrantRights, так что «последний хранитель ключей» не пострадает
-        AddMaster(50, canGrantRights: false);
+        AddMaster(50, canGrantRights: false).ExternalKeys = [new("can_view_economic_data")];
 
         var service = CreateService(50);
 
@@ -297,6 +357,7 @@ public class ProjectAccessServiceTest
             acl.CanEditRoles, acl.CanManageMoney, acl.CanSendMassMails, acl.CanManagePlots,
             acl.CanManageAccommodation, acl.CanSetPlayersAccommodations,
         }.ShouldAllBe(flag => !flag);
+        acl.ExternalKeys.ShouldBeEmpty();
 
         var projectInfo = metadataRepository.LastPrimed.ShouldNotBeNull();
         projectInfo.Masters.ShouldNotContain(m => m.UserId == new UserIdentification(userId));
@@ -408,6 +469,7 @@ public class ProjectAccessServiceTest
             ProjectId = ProjectId,
             UserId = new UserIdentification(50),
             Permissions = [Permission.CanManageClaims],
+            ExternalKeys = [],
         });
 
         mock.Project.ProjectAcls.Count(a => a.UserId == 50).ShouldBe(1);
@@ -428,6 +490,7 @@ public class ProjectAccessServiceTest
             ProjectId = ProjectId,
             UserId = new UserIdentification(60),
             Permissions = [Permission.CanManageClaims],
+            ExternalKeys = [],
         }));
         mock.Project.ProjectAcls.ShouldNotContain(a => a.UserId == 60);
     }

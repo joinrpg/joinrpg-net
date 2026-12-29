@@ -564,7 +564,9 @@ slotName?, slotLimit?)`:
   Если мастер не задал ник, отображаемое имя — часть email до `@`, как на сайте.
 
 В x-game-api то же самое отдаёт `GET x-game-api/{projectId}/masters`; общая логика — в
-`IProjectApiViewService.GetMasters`.
+`IProjectApiViewService.GetMasters`. Отличие одно: ключи мастера для внешних приложений (`externalKeys`,
+[ADR019](adr019-project-master-status.md), §4) отдаёт только x-game-api. В MCP их нет намеренно: они нужны
+приложению игры, а модель спутала бы их с правами на сайте.
 
 **У персонажа нет состояния черновика — это отличие от будущей итерации по вводным.**
 У вводных «создать, но не опубликовать» — свойство модели данных (`PlotElement.Published`).

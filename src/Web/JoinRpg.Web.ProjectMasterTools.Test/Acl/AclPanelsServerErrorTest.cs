@@ -84,6 +84,39 @@ public class AclPanelsServerErrorTest : BunitContext
     }
 
     [Fact]
+    public void SavePermissionsWithMalformedExternalKey_NotSent()
+    {
+        var cut = RenderPermissions();
+        cut.Find("textarea").Change("can_view\nключ");
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Недопустимый ключ «ключ»"));
+        client.SavedPermissions.ShouldBeNull();
+    }
+
+    [Fact]
+    public void SavePermissionsWithTooManyExternalKeys_NotSent()
+    {
+        var cut = RenderPermissions();
+        cut.Find("textarea").Change(string.Join("\n", Enumerable.Range(1, 51).Select(i => $"key{i}")));
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Слишком много ключей: 51"));
+        client.SavedPermissions.ShouldBeNull();
+    }
+
+    [Fact]
+    public void SavePermissionsSendsExternalKeys()
+    {
+        var cut = RenderPermissions();
+        cut.Find("textarea").Change("can_view");
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("Права доступа сохранены"));
+        client.SavedPermissions.ShouldNotBeNull().ExternalKeys.ShouldBe("can_view");
+    }
+
+    [Fact]
     public void SaveProfileShowsRefusalReason()
     {
         client.FailWith = new ServerProblemException(Blocked);
@@ -192,9 +225,16 @@ public class AclPanelsServerErrorTest : BunitContext
                 ProjectId = projectId,
                 UserId = userId,
                 Permissions = Permissions(),
+                ExternalKeys = "",
             });
 
-        public Task SavePermissions(MasterPermissionsViewModel model) => Fail();
+        public MasterPermissionsViewModel? SavedPermissions { get; private set; }
+
+        public Task SavePermissions(MasterPermissionsViewModel model)
+        {
+            SavedPermissions = model;
+            return Fail();
+        }
 
         public Task<MasterProfileViewModel> GetProfile(ProjectIdentification projectId, UserIdentification userId)
             => Load(new MasterProfileViewModel

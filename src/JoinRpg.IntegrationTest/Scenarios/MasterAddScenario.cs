@@ -66,6 +66,7 @@ public class MasterAddScenario(JoinApplicationFactory factory) : IClassFixture<J
         var model = await GetAddMaster(client, projectId, newMasterId);
         model.Role = "Мастер по экономике";
         model.Description = "Взносы и касса";
+        model.ExternalKeys = "can_view_economic_data";
         model.IsPublic = false;
         model.Permissions.Single(p => p.Permission == Permission.CanManageClaims).Value = true;
 
@@ -75,6 +76,7 @@ public class MasterAddScenario(JoinApplicationFactory factory) : IClassFixture<J
         var profile = await GetProfile(projectId, newMasterId);
         profile.Role.Value.ShouldBe("Мастер по экономике");
         profile.Description!.Value.ShouldBe("Взносы и касса");
+        profile.ExternalKeys.ShouldBe([new("can_view_economic_data")]);
         var projectInfo = await GetProjectInfo(projectId);
         projectInfo.GetMasterById(newMasterId).IsPublic.ShouldBeFalse();
         projectInfo.HasMasterAccess(newMasterId, Permission.CanManageClaims).ShouldBeTrue();
