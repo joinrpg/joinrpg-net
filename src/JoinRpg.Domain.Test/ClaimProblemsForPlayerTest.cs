@@ -33,8 +33,7 @@ public class ClaimProblemsForPlayerTest
         PlayerField = AddRequiredClaimField(field =>
         {
             field.CanPlayerView = true;
-            field.CanPlayerEdit = true;
-            field.ShowOnUnApprovedClaims = true;
+            field.EditAccess = ProjectFieldEditAccess.Player;
         });
         MasterField = AddRequiredClaimField(field => field.CanPlayerView = false);
 

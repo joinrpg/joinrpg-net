@@ -1041,7 +1041,7 @@ public class ProjectRoleGridViewModelBuilderTests
 
         // CreateField пишет прямо в ProjectInfo, а не в Project — вызывать после ReInitProjectInfo,
         // иначе следующий ReInitProjectInfo (или сам этот вызов) стёр бы поле.
-        var field = _mock.CreateField("Описание", projectFieldVisibility: ProjectFieldVisibility.Public, showOnUnApprovedClaims: true);
+        var field = _mock.CreateField("Описание", projectFieldVisibility: ProjectFieldVisibility.Public);
 
         var character = _mock.CreateCharacter("Вася");
         character.ParentCharacterGroupIds = [groupA.CharacterGroupId, groupB.CharacterGroupId];

@@ -274,7 +274,7 @@ public class CloneProjectScenario(JoinApplicationFactory factory) : IClassFixtur
                 .SingleAsync(f => f.ProjectId == originalProjectId && f.ProjectFieldId == nameFieldId);
             field.IsPublic = false;
             field.CanPlayerView = false;
-            field.CanPlayerEdit = false;
+            field.EditAccess = ProjectFieldEditAccess.MasterOnly;
             field.IncludeInPrint = false;
             await db.SaveChangesAsync();
         }

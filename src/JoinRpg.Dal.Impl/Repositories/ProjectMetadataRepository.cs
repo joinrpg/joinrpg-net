@@ -135,7 +135,7 @@ internal class ProjectMetadataRepository(MyDbContext ctx) : IProjectMetadataRepo
                     CreateVariants(field, fieldId).ToList(),
                     field.ValuesOrdering,
                     field.Price,
-                    ProjectFieldEditAccessExtensions.FromFlags(field.CanPlayerEdit, field.ShowOnUnApprovedClaims),
+                    field.EditAccess,
                     field.MandatoryStatus,
                     field.ValidForNpc,
                     field.IsActive,

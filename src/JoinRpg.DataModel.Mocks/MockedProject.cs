@@ -163,30 +163,31 @@ public class MockedProject
 
         ProjectInfo = ProjectMetadataRepository.CreateInfoFromProject(Project, new(Project.ProjectId));
 
-        MasterOnlyFieldInfo = CreateField("Master only", canPlayerEdit: false, showOnUnApprovedClaims: true, projectFieldVisibility: ProjectFieldVisibility.MasterOnly);
-        CharacterFieldInfo = CreateField("Visible & Editorable field", canPlayerEdit: true, showOnUnApprovedClaims: true);
-        HideForUnApprovedClaimInfo = CreateField("Hide on unapproved", canPlayerEdit: true, showOnUnApprovedClaims: false);
-        PublicFieldInfo = CreateField("Public", projectFieldVisibility: ProjectFieldVisibility.Public, canPlayerEdit: false, showOnUnApprovedClaims: true);
+        MasterOnlyFieldInfo = CreateField("Master only", projectFieldVisibility: ProjectFieldVisibility.MasterOnly);
+        CharacterFieldInfo = CreateField("Visible & Editorable field", editAccess: ProjectFieldEditAccess.Player);
+        HideForUnApprovedClaimInfo = CreateField("Hide on unapproved", editAccess: ProjectFieldEditAccess.PlayerAfterApproval);
+        PublicFieldInfo = CreateField("Public", projectFieldVisibility: ProjectFieldVisibility.Public);
 
 
 
         Character = CreateCharacter("Some Character");
     }
 
-    public ProjectFieldInfo CreateField(string name, ProjectFieldVisibility projectFieldVisibility = ProjectFieldVisibility.PlayerAndMaster, bool canPlayerEdit = false,
-        bool showOnUnApprovedClaims = false, bool isPublic = false,
+    public ProjectFieldInfo CreateField(string name, ProjectFieldVisibility projectFieldVisibility = ProjectFieldVisibility.PlayerAndMaster,
+        ProjectFieldEditAccess editAccess = ProjectFieldEditAccess.MasterOnly, bool isPublic = false,
         CharacterGroupIdentification[]? availForIds = null, ProjectFieldType fieldType = ProjectFieldType.String,
         MandatoryStatus mandatoryStatus = MandatoryStatus.Optional)
     {
         availForIds ??= [];
-        // Прод хранит три независимых флага (ProjectField.IsPublic/CanPlayerView/CanPlayerEdit), а
-        // ProjectFieldVisibility выводится из первых двух (ProjectFieldVisibilityExtensions.FromFlags; «публичное,
-        // но скрыто от игрока» в нём невыразимо). Из сочетаний видимости и права менять
+        // Прод хранит видимость двумя флагами (ProjectField.IsPublic/CanPlayerView), а право менять —
+        // отдельной настройкой EditAccess. ProjectFieldVisibility выводится из флагов
+        // (ProjectFieldVisibilityExtensions.FromFlags; «публичное, но скрыто от игрока» в нём невыразимо).
+        // Из сочетаний видимости и права менять
         // невозможно только одно: «игрок может менять поле, которого он не видит» —
         // её запрещают правила настроек поля (FieldSettingsRules в JoinRpg.Domain, их проверяет сервис;
         // в форме поля — ProjectFieldFormViewModel.Validate). А вот
         // «публичное + игрок может менять» настраивается свободно, и мок обязан её поддерживать.
-        if (canPlayerEdit && projectFieldVisibility == ProjectFieldVisibility.MasterOnly)
+        if (editAccess.CanPlayerEdit() && projectFieldVisibility == ProjectFieldVisibility.MasterOnly)
         {
             throw new InvalidOperationException(
                 "Поле, видимое только мастерам, не может быть доступно игроку на редактирование: "
@@ -194,7 +195,7 @@ public class MockedProject
         }
         var id = new ProjectFieldIdentification(ProjectInfo.ProjectId, ProjectInfo.UnsortedFields.GetNextId());
         var field = new ProjectFieldInfo(id, name, fieldType, FieldBoundTo.Character, [], "", 0,
-            EditAccess: ProjectFieldEditAccessExtensions.FromFlags(canPlayerEdit, showOnUnApprovedClaims),
+            EditAccess: editAccess,
             MandatoryStatus: mandatoryStatus, ValidForNpc: true, IsActive: true, GroupsAvailableForIds: availForIds, Description: new MarkdownDbValue(),
             MasterDescription: new MarkdownDbValue(),
             IncludeInPrint: true, FieldSettings: ProjectInfo.ProjectFieldSettings,
@@ -347,7 +348,7 @@ public class MockedProject
             f.FieldType = ProjectFieldType.Dropdown;
             f.FieldBoundTo = FieldBoundTo.Character;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
+            f.EditAccess = ProjectFieldEditAccess.PlayerAfterApproval;
             f.ValidForNpc = true;
             f.ValuesOrdering = "";
             f.DropdownValues =
@@ -739,12 +740,12 @@ public class MockedProject
 
     public ProjectFieldInfo CreateConditionalHeader(CharacterGroup characterGroup)
     {
-        return CreateField("", canPlayerEdit: true, showOnUnApprovedClaims: true, availForIds: [new(ProjectInfo.ProjectId, characterGroup.CharacterGroupId)], fieldType: ProjectFieldType.Header);
+        return CreateField("", editAccess: ProjectFieldEditAccess.Player, availForIds: [new(ProjectInfo.ProjectId, characterGroup.CharacterGroupId)], fieldType: ProjectFieldType.Header);
     }
 
     public ProjectFieldInfo CreateConditionalField()
     {
-        return CreateField("", canPlayerEdit: true, showOnUnApprovedClaims: true, availForIds: [new(ProjectInfo.ProjectId, Group.CharacterGroupId)]);
+        return CreateField("", editAccess: ProjectFieldEditAccess.Player, availForIds: [new(ProjectInfo.ProjectId, Group.CharacterGroupId)]);
     }
 
     public static void AssignFieldValues(IFieldContainter mockCharacter, params FieldWithValue[] fieldWithValues) => mockCharacter.JsonData = fieldWithValues.SerializeFields();

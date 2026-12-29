@@ -29,7 +29,7 @@ public class ClaimProblemsPanelModelTest
         mock.ReInitProjectInfo();
         masterField = mock.CreateField("Мастерское", ProjectFieldVisibility.MasterOnly, mandatoryStatus: MandatoryStatus.Required);
         playerField = mock.CreateField("Игроцкое", ProjectFieldVisibility.PlayerAndMaster,
-            canPlayerEdit: true, showOnUnApprovedClaims: true, mandatoryStatus: MandatoryStatus.Required);
+            editAccess: ProjectFieldEditAccess.Player, mandatoryStatus: MandatoryStatus.Required);
 
         claimInfo = ToClaimInfo(mock.CreateApprovedClaim(mock.Character, mock.Player));
 

@@ -118,7 +118,7 @@ public class ClaimProblemVisibleToPlayerTest
     public void FieldHiddenOnUnapprovedClaimIsShownOnlyAfterApproval(ClaimStatus claimStatus, bool expected)
     {
         var field = Mock.CreateField("Только для принятых", ProjectFieldVisibility.PlayerAndMaster,
-            canPlayerEdit: true, showOnUnApprovedClaims: false, mandatoryStatus: MandatoryStatus.Required);
+            editAccess: ProjectFieldEditAccess.PlayerAfterApproval, mandatoryStatus: MandatoryStatus.Required);
 
         EmptyFieldProblem(field).VisibleToPlayer(claimStatus).ShouldBe(expected);
     }

@@ -232,8 +232,7 @@ public class AddClaimViewModelTest
         var group = Mock.CreateCharacterGroup();
         return Mock.CreateField(
             "Заклинания",
-            canPlayerEdit: true,
-            showOnUnApprovedClaims: true,
+            editAccess: ProjectFieldEditAccess.Player,
             availForIds: [new(Mock.ProjectInfo.ProjectId, group.CharacterGroupId)]);
     }
 }

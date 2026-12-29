@@ -22,7 +22,8 @@ public class ProjectField : IProjectEntity, IDeletableSubEntity, IValidatableObj
 
     public bool CanPlayerView { get; set; }
 
-    public bool CanPlayerEdit { get; set; }
+    /// <summary>Кто может менять значение поля (ADR037).</summary>
+    public ProjectFieldEditAccess EditAccess { get; set; }
 
     public MarkdownDbValue Description { get; set; }
 
@@ -40,8 +41,6 @@ public class ProjectField : IProjectEntity, IDeletableSubEntity, IValidatableObj
     public bool ValidForNpc { get; set; }
 
     public bool IncludeInPrint { get; set; }
-
-    public bool ShowOnUnApprovedClaims { get; set; }
 
     /// <summary>
     /// Price associated with current field.
@@ -115,7 +114,7 @@ public class ProjectField : IProjectEntity, IDeletableSubEntity, IValidatableObj
                 new List<string> { nameof(IsPublic), nameof(CanPlayerView) });
         }
 
-        if (!CanPlayerView && CanPlayerEdit)
+        if (!CanPlayerView && EditAccess.CanPlayerEdit())
         {
             yield return
               new ValidationResult("It's incosistent that player can edit but can't see field.",

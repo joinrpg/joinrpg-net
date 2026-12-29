@@ -75,8 +75,7 @@ public class FieldSaveHelperTest
             f.FieldBoundTo = FieldBoundTo.Character;
             f.IsPublic = true;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
-            f.ShowOnUnApprovedClaims = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
             f.ValidForNpc = true;
             f.ValuesOrdering = "";
         });
@@ -403,7 +402,7 @@ public class FieldSaveHelperTest
         _original = new MockedProject();
         var mock = new MockedProject();
 
-        var mandatoryField = mock.CreateField("Mandatory", canPlayerEdit: true, mandatoryStatus: MandatoryStatus.Required);
+        var mandatoryField = mock.CreateField("Mandatory", editAccess: ProjectFieldEditAccess.PlayerAfterApproval, mandatoryStatus: MandatoryStatus.Required);
 
         var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
 

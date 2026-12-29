@@ -366,7 +366,7 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
             f.FieldName = "Старое имя";
             f.FieldType = ProjectFieldType.Dropdown;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = false;
+            f.EditAccess = ProjectFieldEditAccess.MasterOnly;
             f.IncludeInPrint = false;
             f.DropdownValues =
             [
@@ -390,43 +390,40 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         var field = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId);
         field.FieldName.ShouldBe("Старое имя");
         field.CanPlayerView.ShouldBeTrue();
-        field.CanPlayerEdit.ShouldBeFalse();
+        field.EditAccess.ShouldBe(ProjectFieldEditAccess.MasterOnly);
         field.DropdownValues.Single().PlayerSelectable.ShouldBeFalse();
     }
 
     /// <summary>
-    /// В сущность пишутся оба флага, а выбор значений игроком сбрасывается, только когда игрок получает или
-    /// теряет право менять поле: переключение между Player и PlayerAfterApproval его не трогает.
+    /// Настройка пишется в сущность как есть, а выбор значений игроком сбрасывается, только когда игрок получает
+    /// или теряет право менять поле: переключение между Player и PlayerAfterApproval его не трогает.
     /// </summary>
     [Theory]
-    [InlineData(true, true, ProjectFieldEditAccess.PlayerAfterApproval, true, false, new[] { true, false })]
-    [InlineData(true, false, ProjectFieldEditAccess.Player, true, true, new[] { true, false })]
-    [InlineData(true, true, ProjectFieldEditAccess.MasterOnly, false, false, new[] { false, false })]
-    [InlineData(false, true, ProjectFieldEditAccess.PlayerAfterApproval, true, false, new[] { true, true })]
-    [InlineData(false, false, ProjectFieldEditAccess.Player, true, true, new[] { true, true })]
-    public async Task UpdateFieldParams_EditAccess_SetsFlagsAndPlayerSelectable(
-        bool canPlayerEdit,
-        bool showOnUnApprovedClaims,
-        ProjectFieldEditAccess editAccess,
-        bool expectedCanPlayerEdit,
-        bool expectedShowOnUnApprovedClaims,
+    [InlineData(ProjectFieldEditAccess.Player, ProjectFieldEditAccess.PlayerAfterApproval, new[] { true, false })]
+    [InlineData(ProjectFieldEditAccess.PlayerAfterApproval, ProjectFieldEditAccess.Player, new[] { true, false })]
+    [InlineData(ProjectFieldEditAccess.Player, ProjectFieldEditAccess.MasterOnly, new[] { false, false })]
+    [InlineData(ProjectFieldEditAccess.PlayerAfterApproval, ProjectFieldEditAccess.MasterOnly, new[] { false, false })]
+    [InlineData(ProjectFieldEditAccess.MasterOnly, ProjectFieldEditAccess.PlayerAfterApproval, new[] { true, true })]
+    [InlineData(ProjectFieldEditAccess.MasterOnly, ProjectFieldEditAccess.Player, new[] { true, true })]
+    public async Task UpdateFieldParams_EditAccess_SetsEditAccessAndPlayerSelectable(
+        ProjectFieldEditAccess oldEditAccess,
+        ProjectFieldEditAccess newEditAccess,
         bool[] expectedPlayerSelectable)
     {
+        var canPlayerEdit = oldEditAccess.CanPlayerEdit();
         var fieldInfo = mock.AddField(f =>
         {
             f.FieldType = ProjectFieldType.Dropdown;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = canPlayerEdit;
-            f.ShowOnUnApprovedClaims = showOnUnApprovedClaims;
+            f.EditAccess = oldEditAccess;
             f.DropdownValues = [Variant(100, playerSelectable: canPlayerEdit), Variant(101, playerSelectable: false)];
         });
         var service = CreateService(mock.Master.UserId);
 
-        await service.UpdateFieldParams(CreateUpdateFieldRequest(fieldInfo.Id, editAccess: editAccess));
+        await service.UpdateFieldParams(CreateUpdateFieldRequest(fieldInfo.Id, editAccess: newEditAccess));
 
         var field = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == fieldInfo.Id.ProjectFieldId);
-        field.CanPlayerEdit.ShouldBe(expectedCanPlayerEdit);
-        field.ShowOnUnApprovedClaims.ShouldBe(expectedShowOnUnApprovedClaims);
+        field.EditAccess.ShouldBe(newEditAccess);
         field.DropdownValues.OrderBy(v => v.ProjectFieldDropdownValueId).Select(v => v.PlayerSelectable)
             .ShouldBe(expectedPlayerSelectable);
 

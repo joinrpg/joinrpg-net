@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Helpers;
 
 namespace JoinRpg.DataModel;
@@ -49,7 +50,7 @@ public class ProjectFieldDropdownValue : IDeletableSubEntity, IProjectEntity, IV
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (PlayerSelectable && !ProjectField.CanPlayerEdit)
+        if (PlayerSelectable && !ProjectField.EditAccess.CanPlayerEdit())
         {
             yield return new ValidationResult("Can't enable selection for variant, because field is not player-editable");
         }

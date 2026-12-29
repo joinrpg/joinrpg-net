@@ -2354,8 +2354,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
             f.FieldType = ProjectFieldType.String;
             f.FieldBoundTo = FieldBoundTo.Claim;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
-            f.ShowOnUnApprovedClaims = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
         });
         var claim = CreateClaim(ClaimStatus.AddedByUser);
 

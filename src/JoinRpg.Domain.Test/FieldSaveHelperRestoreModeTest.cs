@@ -61,7 +61,7 @@ public class FieldSaveHelperRestoreModeTest(ITestOutputHelper testOutputHelper)
     public void ClearingMandatoryFieldOfApprovedClaim_ThrowsOnlyInNormalMode(FieldSaveMode mode, bool shouldThrow)
     {
         var mock = new MockedProject();
-        var mandatory = mock.CreateField("Обязательное", canPlayerEdit: true, mandatoryStatus: MandatoryStatus.Required);
+        var mandatory = mock.CreateField("Обязательное", editAccess: ProjectFieldEditAccess.PlayerAfterApproval, mandatoryStatus: MandatoryStatus.Required);
         var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
 
         void Save() => _ = CreateHelper().SaveCharacterFields(

@@ -303,12 +303,13 @@ erDiagram
         string MasterDescription_Contents "markdown, для мастера"
         bool IsPublic
         bool CanPlayerView
-        bool CanPlayerEdit
+        enum EditAccess "кто меняет значение: MasterOnly, PlayerAfterApproval, Player, ReadOnly"
+        bool CanPlayerEdit "legacy, заменена на EditAccess"
         bool IsActive "soft-delete"
         bool WasEverUsed "если true, физически удалить нельзя"
         bool ValidForNpc
         bool IncludeInPrint
-        bool ShowOnUnApprovedClaims
+        bool ShowOnUnApprovedClaims "legacy, заменена на EditAccess"
         int Price "цена поля, участвует в расчёте взноса"
         string ValuesOrdering "порядок вариантов, строка id"
         int CharacterGroupId FK "спецгруппа: заполнил поле — попал в группу"
@@ -343,6 +344,10 @@ erDiagram
 Самих **значений** полей в схеме нет: они в `Characters.JsonData` и `Claims.JsonData`
 (словарь `ProjectFieldId → значение`). Поэтому изменение метаданных поля не требует
 миграции данных, но и запросить «все персонажи со значением X» SQL-ом напрямую нельзя.
+
+`ProjectFields.CanPlayerEdit` и `ShowOnUnApprovedClaims` код больше не читает и не пишет: их значения
+застыли на момент выкатки релиза с `EditAccess`, у созданных после неё полей там `0`. Колонки удалит отдельная миграция, когда релиз
+с `EditAccess` закрепится на проде ([ADR037](adr037-field-edit-access.md), §6).
 
 ---
 
