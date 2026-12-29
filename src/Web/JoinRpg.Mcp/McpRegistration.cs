@@ -144,7 +144,8 @@ public static class McpRegistration
             .WithJoinTools<CommentMcpTools>()
             .WithJoinTools<LinkMcpTools>()
             .WithJoinTools<PlotMcpTools>()
-            .WithJoinTools<ProjectMcpTools>();
+            .WithJoinTools<ProjectMcpTools>()
+            .WithJoinSkills();
 
         return services;
     }
