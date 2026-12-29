@@ -9,8 +9,8 @@ using JoinRpg.Web.Models.Plot;
 namespace JoinRpg.WebPortal.Models.Test;
 
 /// <summary>
-/// Страницу сюжета при опубликованных сюжетах видят и игроки, а форма уходит в разметку параметром острова:
-/// мастерский TODO не должен попадать в модель тому, кому его нельзя видеть.
+/// Страницу сюжета при опубликованных сюжетах видят и игроки: мастерский TODO не должен попадать в модель тому,
+/// кому его нельзя видеть, а кнопка правки — тому, у кого нет на неё права.
 /// </summary>
 public class EditPlotFolderViewModelTest
 {
@@ -53,27 +53,17 @@ public class EditPlotFolderViewModelTest
     }
 
     [Fact]
-    public void PlotEditor_GetsFilledForm()
+    public void PlotEditor_SeesContentAndCanEdit()
     {
-        var model = Create(mock.Master.UserId, tags: ["мордор", "гондор"]);
-        var form = model.Form.ShouldNotBeNull();
+        var model = Create(mock.Master.UserId);
 
-        // В форме — исходный markdown; рядом с формой то же самое второй раз не показываем.
-        form.Summary.ShouldBe("Заговор **эльфов**");
-        model.SummaryHtml.ShouldBeNull();
-
-        form.PlotFolderId.ShouldBe(new PlotFolderIdentification(new ProjectIdentification(mock.Project.ProjectId), 7));
-        form.PlotFolderTitleAndTags.ShouldBe("Интриги #мордор #гондор");
-        form.TodoField.ShouldBe("дописать");
-        form.IsActive.ShouldBeTrue();
+        model.HasPlotEditorAccess.ShouldBeTrue();
+        model.TodoField.ShouldBe("дописать");
+        model.SummaryHtml.ShouldNotBeNull().ShouldContain("<strong>эльфов</strong>");
     }
 
     [Fact]
-    public void DeletedFolder_FormOffersRestore()
-        => Create(mock.Master.UserId, isActive: false).Form.ShouldNotBeNull().IsActive.ShouldBeFalse();
-
-    [Fact]
-    public void MasterWithoutPlotPermission_SeesTodoButNoForm()
+    public void MasterWithoutPlotPermission_SeesTodoButCannotEdit()
     {
         var master = mock.CreateMaster();
         mock.Project.ProjectAcls.Single(acl => acl.UserId == master.UserId).CanManagePlots = false;
@@ -81,21 +71,21 @@ public class EditPlotFolderViewModelTest
 
         var model = Create(master.UserId);
 
-        model.Form.ShouldBeNull();
+        model.HasPlotEditorAccess.ShouldBeFalse();
         model.HasMasterAccess.ShouldBeTrue();
         model.TodoField.ShouldBe("дописать");
         model.SummaryHtml.ShouldNotBeNull().ShouldContain("<strong>эльфов</strong>");
     }
 
     [Fact]
-    public void Player_GetsNeitherFormNorTodo()
+    public void Player_GetsNeitherEditNorTodo()
     {
         mock.Project.Details.PublishPlot = true;
         mock.ReInitProjectInfo();
 
         var model = Create(mock.Player.UserId);
 
-        model.Form.ShouldBeNull();
+        model.HasPlotEditorAccess.ShouldBeFalse();
         model.TodoField.ShouldBeEmpty();
     }
 

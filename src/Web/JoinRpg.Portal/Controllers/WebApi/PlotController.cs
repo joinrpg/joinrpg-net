@@ -16,6 +16,17 @@ public class PlotController(IPlotClient client) : ControllerBase
     public async Task<PlotFolderDto[]> GetPlotFoldersList(int projectId)
      => await client.GetPlotFoldersList(new ProjectIdentification(projectId));
 
+    [HttpGet]
+    [RequireMaster(Permission.CanManagePlots)]
+    public async Task<ActionResult<PlotFolderFormViewModel>> GetPlotFolderForEdit([FromQuery] ProjectIdentification projectId, [FromQuery] PlotFolderIdentification plotFolderId)
+    {
+        if (projectId != plotFolderId.ProjectId)
+        {
+            return Unauthorized();
+        }
+        return Ok(await client.GetPlotFolderForEdit(plotFolderId));
+    }
+
     [HttpPost]
     [RequireMaster(Permission.CanManagePlots)]
     public async Task<ActionResult> UnPublishVersion([FromQuery] ProjectIdentification projectId, [FromQuery] PlotVersionIdentification plotVersion)

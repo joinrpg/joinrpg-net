@@ -51,6 +51,16 @@ public class PlotControllerFolderFormTest
         client.Called.ShouldBeFalse();
     }
 
+    /// <summary>В форме — мастерский TODO: чужой сюжет через адрес своего проекта не отдаём.</summary>
+    [Fact]
+    public async Task GetForEdit_FolderOfOtherProject_Refused()
+    {
+        var result = await CreateController().GetPlotFolderForEdit(ProjectId, new(OtherProjectId, 7));
+
+        _ = result.Result.ShouldBeOfType<UnauthorizedResult>();
+        client.Called.ShouldBeFalse();
+    }
+
     [Fact]
     public async Task Create_EditForm_BadRequest()
     {
@@ -123,6 +133,12 @@ public class PlotControllerFolderFormTest
         {
             Called = true;
             return FailWith is null ? Task.CompletedTask : Task.FromException(FailWith);
+        }
+
+        public Task<PlotFolderFormViewModel> GetPlotFolderForEdit(PlotFolderIdentification plotFolderId)
+        {
+            Called = true;
+            return Task.FromResult(Form(plotFolderId.ProjectId, plotFolderId));
         }
 
         public Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId) => throw new NotSupportedException();

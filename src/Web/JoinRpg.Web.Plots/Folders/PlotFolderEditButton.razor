@@ -1,0 +1,79 @@
+@inject IPlotClient Client
+@inject ILogger<PlotFolderEditButton> Logger
+@*
+    Кнопка «Изменить» и диалог с формой сюжета. Показывать её только тем, у кого есть право править сюжеты
+    (PlotAccessArguments.HasPlotEditorAccess). Данные формы загружаются при открытии: в списке их нет.
+    Режим: интерактивный.
+*@
+
+<JoinButton Preset="@(IsDeleted ? ButtonPreset.Restore : ButtonPreset.Edit)"
+            Size="@Size"
+            AutoProgress="false"
+            OnClick="OpenDialog" />
+
+<JoinDialog @ref="dialog" Caption="@(IsDeleted ? "Восстановление сюжета" : "Редактирование сюжета")" Width="800px" MaxWidth="95%">
+    @if (model is not null)
+    {
+        @* Новая загрузка — новая форма: без @key остались бы сообщения прошлого открытия. *@
+        <PlotFolderEditForm @key="model" Model="model" OnCancel="CloseDialog" />
+    }
+    else if (error is not null)
+    {
+        <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+    }
+    else
+    {
+        <JoinLoadingMessage />
+    }
+</JoinDialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public PlotFolderIdentification PlotFolderId { get; set; } = null!;
+
+    /// <summary>Сюжет удалён: сохранение формы его восстановит, поэтому и кнопка называется «Восстановить».</summary>
+    [Parameter]
+    public bool IsDeleted { get; set; }
+
+    /// <summary>Размер кнопки; <c>null</c> — обычный или заданный группой кнопок.</summary>
+    [Parameter]
+    public SizeStyleEnum? Size { get; set; }
+
+    private JoinDialog dialog = null!;
+    private PlotFolderFormViewModel? model;
+    private string? error;
+    private bool loading;
+
+    private void CloseDialog() => dialog.Close();
+
+    private async Task OpenDialog()
+    {
+        dialog.ShowModal();
+        if (loading)
+        {
+            // Окно закрыли и открыли снова, пока шёл запрос: второй ответ затёр бы то, что мастер успел ввести.
+            return;
+        }
+
+        loading = true;
+        model = null;
+        error = null;
+        try
+        {
+            model = await Client.GetPlotFolderForEdit(PlotFolderId);
+        }
+        catch (ServerProblemException exception)
+        {
+            error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось загрузить сюжет {PlotFolderId} для правки", PlotFolderId);
+            error = "Не удалось загрузить сюжет. Обновите страницу и попробуйте ещё раз.";
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}

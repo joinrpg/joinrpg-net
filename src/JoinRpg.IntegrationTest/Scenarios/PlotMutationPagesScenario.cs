@@ -138,8 +138,8 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
             ["plotFolderId", folderId.ToString()]);
 
         // Папка действительно удалена: без этой проверки тест доказывал бы только то, что ручки
-        // отвечают редиректом. Папка с вводными удаляется мягко, форма предлагает её восстановить.
-        (await GetPageTextAsync(client, FolderPage(seed.PlotFolderId))).ShouldContain("Восстановить");
+        // отвечают редиректом. Папка с вводными удаляется мягко, диалог предлагает её восстановить.
+        (await GetPageTextAsync(client, FolderPage(seed.PlotFolderId))).ShouldContain("Восстановление сюжета");
 
         await UpdateFolderAsync(client, new PlotFolderFormViewModel
         {
@@ -149,7 +149,7 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         });
         var restoredPage = await GetPageTextAsync(client, FolderPage(seed.PlotFolderId));
         restoredPage.ShouldContain("Сюжет «Восстановленный»");
-        restoredPage.ShouldContain("Сохранить");
+        restoredPage.ShouldContain("Редактирование сюжета");
         restoredPage.ShouldNotContain("#другойтег");
     }
 
@@ -414,8 +414,11 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
 
         var folderId = await CreateFolderAsync(client, Form(null, "  Заговор **эльфов**\n"));
         (await ReadSummaryAsync(folderId)).ShouldBe("Заговор **эльфов**");
-        // Мастеру с формой страница отдаёт исходный markdown.
-        (await GetPageTextAsync(client, FolderPage(folderId))).ShouldContain("Заговор **эльфов**");
+        // На странице содержание отрендерено, а форма правки получает исходный markdown.
+        (await GetPageTextAsync(client, FolderPage(folderId))).ShouldContain("Заговор эльфов");
+        var form = await (await GetFolderForEditAsync(client, folderId)).ReadFromJsonOrThrowProblem<PlotFolderFormViewModel>();
+        form.PlotFolderId.ShouldBe(folderId);
+        form.Summary.ShouldBe("Заговор **эльфов**");
 
         foreach (var empty in new[] { null, "", " \n " })
         {
@@ -449,9 +452,13 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
             TodoField = todo,
         });
 
-        // Пока форма доступна, TODO в параметрах острова есть — значит, разбор ниже умеет его находить.
-        var editorPage = await GetPageAsync(masterClient, FolderPage(seed.PlotFolderId));
-        IslandParameters(editorPage).ShouldContain(parameters => parameters.Contains(todo));
+        // В списке мастера TODO лежит в параметрах острова — значит, разбор ниже умеет его находить.
+        var masterList = await GetPageAsync(masterClient, $"{projectId.Value}/plots");
+        IslandParameters(masterList).ShouldContain(parameters => parameters.Contains(todo));
+
+        var editorPage = PageText(await GetPageAsync(masterClient, FolderPage(seed.PlotFolderId)));
+        editorPage.ShouldContain(todo);
+        editorPage.ShouldContain("Редактирование сюжета");
 
         // Публикуются сюжеты вместе с закрытием проекта.
         await factory.Services.RunAsAsync(
@@ -464,11 +471,11 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
         IslandParameters(strangerPage).ShouldNotBeEmpty();
         IslandParameters(strangerPage).ShouldAllBe(parameters => !parameters.Contains(todo));
 
-        // Проект в архиве: мастер TODO видит, но формы правки у него уже нет.
+        // Проект в архиве: мастер TODO видит, но править уже не может.
         var archivedPage = await GetPageAsync(masterClient, FolderPage(seed.PlotFolderId));
         PageText(archivedPage).ShouldContain(todo);
         PageText(archivedPage).ShouldContain("Заговор эльфов");
-        PageText(archivedPage).ShouldNotContain("Сохранить");
+        PageText(archivedPage).ShouldNotContain("Редактирование сюжета");
         IslandParameters(archivedPage).ShouldAllBe(parameters => !parameters.Contains(todo));
     }
 
@@ -491,6 +498,7 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
 
         (await Create(strangerClient)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await Update(strangerClient)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await GetFolderForEditAsync(strangerClient, seed.PlotFolderId)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         await factory.Services.RunAsAsync(
             masterId, sp => sp.GetRequiredService<IProjectService>().CloseProject(projectId, publishPlot: false));
@@ -517,6 +525,10 @@ public class PlotMutationPagesScenario(JoinApplicationFactory factory) : IClassF
 
     private static string FolderPage(PlotFolderIdentification folderId)
         => $"{folderId.ProjectId.Value}/plots/Edit?plotFolderId={folderId.PlotFolderId}";
+
+    // Адрес — как у клиента острова (PlotClient).
+    private static Task<HttpResponseMessage> GetFolderForEditAsync(HttpClient client, PlotFolderIdentification folderId)
+        => client.GetAsync($"webapi/plots/GetPlotFolderForEdit?projectId={folderId.ProjectId.Value}&plotFolderId={folderId}");
 
     private static async Task<PlotFolderIdentification> CreateFolderAsync(HttpClient client, PlotFolderFormViewModel form)
     {

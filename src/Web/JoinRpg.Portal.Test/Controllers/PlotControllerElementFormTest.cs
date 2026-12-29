@@ -82,6 +82,7 @@ public class PlotControllerElementFormTest
             return FailWith is null ? Task.CompletedTask : Task.FromException(FailWith);
         }
 
+        public Task<PlotFolderFormViewModel> GetPlotFolderForEdit(PlotFolderIdentification plotFolderId) => throw new NotSupportedException();
         public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task UpdatePlotFolder(PlotFolderFormViewModel model) => throw new NotSupportedException();
         public Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId) => throw new NotSupportedException();

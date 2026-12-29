@@ -24,16 +24,10 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
 
     public IReadOnlyList<string> TagNames { get; }
 
-    /// <summary>
-    /// Форма правки сюжета; <c>null</c>, если у пользователя нет права править сюжеты или проект в архиве.
-    /// Уходит в разметку страницы параметром острова, поэтому без права её нельзя даже заполнять.
-    /// </summary>
-    public PlotFolderFormViewModel? Form { get; }
+    /// <summary>Можно ли править сам сюжет: есть право управлять сюжетами, и проект не в архиве.</summary>
+    public bool HasPlotEditorAccess { get; }
 
-    /// <summary>
-    /// Краткое содержание для тех, у кого нет <see cref="Form"/>; <c>null</c>, если есть форма, поле не
-    /// заполнено или пользователю его видеть нельзя.
-    /// </summary>
+    /// <summary>Краткое содержание; <c>null</c>, если не заполнено или пользователю его видеть нельзя.</summary>
     public string? SummaryHtml { get; }
 
     public EditPlotFolderViewModel(PlotFolderDetailsDto folder, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, IUriService uriService, ProjectInfo projectInfo)
@@ -51,22 +45,9 @@ public class EditPlotFolderViewModel : PlotFolderViewModelBase
         // Страницу опубликованных сюжетов видят и игроки, TODO — только для мастеров.
         TodoField = HasMasterAccess ? folder.TodoField : "";
 
-        if (projectInfo.HasMasterAccess(currentUser, Permission.CanManagePlots) && projectInfo.IsActive)
-        {
-            Form = new PlotFolderFormViewModel
-            {
-                ProjectId = folder.Id.ProjectId,
-                PlotFolderId = folder.Id,
-                PlotFolderTitleAndTags = string.Join(" ", [folder.MasterTitle, .. folder.Tags.Select(tag => "#" + tag)]),
-                Summary = folder.MasterSummary?.Value ?? "",
-                TodoField = folder.TodoField,
-                IsActive = folder.IsActive,
-            };
-        }
-        else
-        {
-            SummaryHtml = PlotFolderSummaryBuilder.Build(folder, AccessArgumentsFactory.CreatePlot(projectInfo, currentUser), linkRenderer);
-        }
+        var plotAccess = AccessArgumentsFactory.CreatePlot(projectInfo, currentUser);
+        HasPlotEditorAccess = plotAccess.HasPlotEditorAccess;
+        SummaryHtml = PlotFolderSummaryBuilder.Build(folder, plotAccess, linkRenderer);
     }
 }
 
