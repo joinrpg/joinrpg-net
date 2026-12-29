@@ -1,0 +1,21 @@
+@* Бейдж: кому видно поле. *@
+@if (IsPublic)
+{
+    <JoinBadge Variation="VariationStyleEnum.Success"><JoinIcon Icon="JoinIconType.Visible" /> Публичное</JoinBadge>
+}
+else if (CanPlayerView)
+{
+    <JoinBadge Variation="VariationStyleEnum.Info" Label="Видно игроку" />
+}
+else
+{
+    <JoinBadge Label="Только мастерам" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public bool IsPublic { get; set; }
+
+    [Parameter, EditorRequired]
+    public bool CanPlayerView { get; set; }
+}

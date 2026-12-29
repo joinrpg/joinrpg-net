@@ -1,0 +1,13 @@
+@* Описание поля в списке полей: для игроков, затем для мастеров; длинное свёрнуто. *@
+@if (!string.IsNullOrWhiteSpace(Item.DescriptionHtml) || !string.IsNullOrWhiteSpace(Item.MasterDescriptionHtml))
+{
+    <JoinCollapsibleText>
+        @Item.Description
+        @Item.MasterDescription
+    </JoinCollapsibleText>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public GameFieldListItemViewModel Item { get; set; } = null!;
+}

@@ -12,14 +12,17 @@
             <tr>
                 <th>Поле</th>
                 <th>Видимость</th>
-                <th class="price-table" style="white-space: nowrap">Цена, ₽</th>
+                @if (Model.ShowPrice)
+                {
+                    <th class="price-table" style="white-space: nowrap">Цена, ₽</th>
+                }
                 <th>Описание</th>
                 <th></th>
                 <th style="min-width: 15em; width: 18em;"></th>
             </tr>
             @foreach (var item in Model.Items)
             {
-                <vc:field-row field="@item" all-items="@Model.Items"></vc:field-row>
+                <vc:field-row field="@item" all-items="@Model.Items" show-price="@Model.ShowPrice"></vc:field-row>
             }
         </table>
     </div>

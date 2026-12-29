@@ -1,0 +1,37 @@
+@* Значения поля в списке полей, со ссылками на персонажей с этим значением; длинный список свёрнут. *@
+@inject ICharacterGroupUriLocator UriLocator
+
+@if (Variants.Count > 0)
+{
+    <JoinCollapsibleText>
+        <ul>
+            @foreach (var variant in Variants)
+            {
+                <li>
+                    @if (variant.CharacterGroup is not null)
+                    {
+                        <a href="@UriLocator.GetCharacterListUri(variant.CharacterGroup)">
+                            @if (variant.IsActive)
+                            {
+                                @variant.Label
+                            }
+                            else
+                            {
+                                <del>@variant.Label</del>
+                            }
+                        </a>
+                    }
+                    else
+                    {
+                        @variant.Label
+                    }
+                </li>
+            }
+        </ul>
+    </JoinCollapsibleText>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<GameFieldVariantDisplayItem> Variants { get; set; } = null!;
+}
