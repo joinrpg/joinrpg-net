@@ -22,9 +22,11 @@
                    Param-IsPublic="item.IsPublic"
                    Param-CanPlayerView="item.CanPlayerView" />
         <br />
-        @if (item.CanPlayerEdit)
+        @if (item.EditAccess.CanPlayerEdit())
         {
-            <component type="typeof(JoinBadge)" render-mode="Static" Param-Variation="VariationStyleEnum.Warning" Param-Label='"Игрок может менять"' />
+            <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldEditAccessBadge)"
+                       render-mode="Static"
+                       Param-EditAccess="item.EditAccess" />
             <br />
         }
         <component

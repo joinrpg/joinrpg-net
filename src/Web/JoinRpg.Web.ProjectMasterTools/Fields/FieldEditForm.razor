@@ -53,12 +53,8 @@
         <JoinEnumRadioGroup @bind-Value="model.Visibility" />
     </JoinFormRowFor>
 
-    <JoinFormRowFor For="@(() => model.CanPlayerEdit)">
-        <JoinCheckbox @bind-Value="model.CanPlayerEdit" />
-    </JoinFormRowFor>
-
-    <JoinFormRowFor For="@(() => model.ShowForUnApprovedClaim)">
-        <JoinCheckbox @bind-Value="model.ShowForUnApprovedClaim" />
+    <JoinFormRowFor For="@(() => model.EditAccess)">
+        <JoinEnumRadioGroup @bind-Value="model.EditAccess" />
     </JoinFormRowFor>
 
     <JoinFormRowFor For="@(() => model.DescriptionEditable)">

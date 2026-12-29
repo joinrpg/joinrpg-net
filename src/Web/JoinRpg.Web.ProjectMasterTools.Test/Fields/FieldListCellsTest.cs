@@ -16,6 +16,23 @@ public class FieldListCellsTest : BunitContext
         => Render<FieldVisibilityBadge>(p => p.Add(c => c.IsPublic, true).Add(c => c.CanPlayerView, true))
             .FindAll(".join-badge .join-icon").Count.ShouldBe(1);
 
+    /// <summary>По списку полей видно, может ли игрок менять поле до принятия заявки или только после.</summary>
+    [Fact]
+    public void EditAccessBadge_DistinguishesPlayerOptions()
+    {
+        var player = EditAccessBadgeText(ProjectFieldEditAccess.Player);
+        var afterApproval = EditAccessBadgeText(ProjectFieldEditAccess.PlayerAfterApproval);
+
+        player.ShouldNotBeEmpty();
+        afterApproval.ShouldNotBeEmpty();
+        afterApproval.ShouldNotBe(player);
+        EditAccessBadgeText(ProjectFieldEditAccess.MasterOnly).ShouldBeEmpty();
+    }
+
+    private string EditAccessBadgeText(ProjectFieldEditAccess editAccess)
+        => string.Concat(Render<FieldEditAccessBadge>(p => p.Add(c => c.EditAccess, editAccess))
+            .FindAll(".join-badge").Select(b => b.TextContent.Trim()));
+
     [Fact]
     public void Description_WithoutTexts_RendersNothing()
         => Render<FieldDescriptionText>(p => p.Add(c => c.Item, Field(ProjectFieldViewType.String)))

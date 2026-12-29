@@ -48,13 +48,30 @@ public class ProjectFieldFormViewModel : IValidatableObject
     [JsonIgnore]
     public bool CanPlayerView => Visibility != FieldVisibilityViewModel.MasterOnly;
 
+    /// <summary>
+    /// Кто может менять значение поля (ADR037). Задавать обязательно: по умолчанию здесь число вне перечисления,
+    /// и валидация его отклоняет. Иначе запрос без этого свойства (со страницы, открытой до выкатки ADR037) молча
+    /// закрыл бы поле от игроков. Не <c>required</c>: тогда не прочиталась бы вся модель, и мастер увидел бы
+    /// ошибку без объяснения.
+    /// </summary>
     [Display(
-        Name = "Игрок может менять",
-        Description = "Для полей типа выбор/мультивыбор можно запретить выставление каждого значения в отдельности в свойствах значения")]
-    public bool CanPlayerEdit { get; set; }
+        Name = "Кто может менять",
+        Description = "Для полей типа выбор/мультивыбор можно запретить игроку выставление каждого значения в отдельности в свойствах значения")]
+    [EnumDataType(typeof(FieldEditAccessViewModel), ErrorMessage = "Укажите, кто может менять поле.")]
+    public FieldEditAccessViewModel EditAccess { get; set; } = (FieldEditAccessViewModel)(-1);
 
-    [Display(Name = "Показывать даже при непринятой заявке")]
-    public bool ShowForUnApprovedClaim { get; set; } = true;
+    /// <summary>
+    /// Прежняя галочка «Игрок может менять»: уходит в JSON для подов и страниц, которые ещё не знают
+    /// <see cref="EditAccess"/>, а при чтении игнорируется. Можно удалить, когда выкатка ADR037 (PR 3) закончится.
+    /// </summary>
+    public bool CanPlayerEdit => ((ProjectFieldEditAccess)EditAccess).CanPlayerEdit();
+
+    /// <summary>
+    /// Прежняя галочка «Показывать даже при непринятой заявке», удалить вместе с <see cref="CanPlayerEdit"/>.
+    /// У поля, которое меняет только мастер, включена, как в прежней форме: иначе включение первой галочки
+    /// на старой странице дало бы доступ только после принятия заявки.
+    /// </summary>
+    public bool ShowForUnApprovedClaim => EditAccess != FieldEditAccessViewModel.PlayerAfterApproval;
 
     [Display(Name = "Описание")]
     public string DescriptionEditable { get; set; } = "";
@@ -97,10 +114,10 @@ public class ProjectFieldFormViewModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (CanPlayerEdit && !CanPlayerView)
+        if (((ProjectFieldEditAccess)EditAccess).CanPlayerEdit() && !CanPlayerView)
         {
             yield return new ValidationResult("Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля.",
-                [nameof(Visibility), nameof(CanPlayerEdit)]);
+                [nameof(Visibility), nameof(EditAccess)]);
         }
         if (FieldViewType == ProjectFieldViewType.Header && MandatoryStatus != MandatoryStatusViewType.Optional)
         {

@@ -10,7 +10,7 @@ public class GameFieldListItemViewModel : IMoveableListItem
     public bool IsActive { get; init; }
     public bool IsPublic { get; init; }
     public bool CanPlayerView { get; init; }
-    public bool CanPlayerEdit { get; init; }
+    public ProjectFieldEditAccess EditAccess { get; init; }
     public required IReadOnlyList<string> GroupNames { get; init; }
     public MandatoryStatusViewType MandatoryStatus { get; init; }
     public ProjectFieldViewType FieldViewType { get; init; }
