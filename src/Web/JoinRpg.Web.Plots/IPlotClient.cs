@@ -8,6 +8,9 @@ public interface IPlotClient
 {
     Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId);
 
+    /// <summary>Заполненная форма правки сюжета; удалённый сюжет тоже отдаётся — форма его восстанавливает.</summary>
+    Task<PlotFolderFormViewModel> GetPlotFolderForEdit(PlotFolderIdentification plotFolderId);
+
     Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model);
 
     /// <summary>Сохраняет сюжет; удалённый при этом восстанавливается.</summary>

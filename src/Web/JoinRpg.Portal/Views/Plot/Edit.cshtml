@@ -16,18 +16,16 @@
     }
 }
 
-@if (Model.Form is not null)
+<component type="typeof(PlotFolderInfoPanel)"
+           render-mode="Static"
+           param-SummaryHtml="Model.SummaryHtml"
+           param-Todo="Model.TodoField" />
+@if (Model.HasPlotEditorAccess)
 {
-    <component type="typeof(PlotFolderEditForm)"
+    <component type="typeof(PlotFolderEditButton)"
                render-mode="WebAssemblyPrerendered"
-               param-Model="Model.Form" />
-}
-else
-{
-    <component type="typeof(PlotFolderInfoPanel)"
-               render-mode="Static"
-               param-SummaryHtml="Model.SummaryHtml"
-               param-Todo="Model.TodoField" />
+               param-PlotFolderId="Model.PlotFolderId"
+               param-IsDeleted="@(Model.Status == JoinRpg.Web.Plots.PlotStatus.Deleted)" />
 }
 <hr />
 <h3>

@@ -7,6 +7,10 @@ namespace JoinRpg.Blazor.Client.ApiClients;
 
 public class PlotClient(HttpClient httpClient) : IPlotClient
 {
+    public async Task<PlotFolderFormViewModel> GetPlotFolderForEdit(PlotFolderIdentification plotFolderId)
+        => await (await httpClient.GetAsync($"/webapi/plots/GetPlotFolderForEdit?projectId={plotFolderId.ProjectId.Value}&plotFolderId={plotFolderId}"))
+            .ReadFromJsonOrThrowProblem<PlotFolderFormViewModel>();
+
     public async Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model)
         => await (await httpClient.PostAsJsonAsync($"/webapi/plots/CreatePlotFolder?projectId={model.ProjectId.Value}", model))
             .ReadFromJsonOrThrowProblem<PlotFolderIdentification>();

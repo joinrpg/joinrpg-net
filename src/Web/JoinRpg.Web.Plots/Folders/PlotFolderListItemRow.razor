@@ -32,6 +32,10 @@
               @if (List.HasEditAccess && Item.Status != PlotStatus.Deleted)
               {
                   <JoinButtonGroup Size="SizeStyleEnum.Small">
+                      @if (List.HasPlotEditorAccess)
+                      {
+                          <PlotFolderEditButton PlotFolderId="Item.PlotFolderId" />
+                      }
                       <JoinButton Href="@createElementUri"
                                   Preset="ButtonPreset.Add"
                                   Label="Добавить вводную" />
@@ -41,7 +45,6 @@
                                       Preset="ButtonPreset.Delete"
                                       Label="Удалить" />
 
-                          @*Здесь нужна кнопка восстановить *@
                           <JoinMoveControl TItem="PlotFolderListItemViewModel"
                                            Items="MoveItems"
                                            Self="Item"
@@ -50,6 +53,10 @@
                                            ItemsChanged="MoveItemsChanged" />
                       }
                   </JoinButtonGroup>
+              }
+              else if (List.HasPlotEditorAccess)
+              {
+                  <PlotFolderEditButton PlotFolderId="Item.PlotFolderId" IsDeleted="true" Size="SizeStyleEnum.Small" />
               }
             </td>
         </tr>

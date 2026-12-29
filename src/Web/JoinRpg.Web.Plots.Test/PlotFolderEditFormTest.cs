@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Bunit.TestDoubles;
-using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Plots;
@@ -30,7 +29,6 @@ public class PlotFolderEditFormTest : BunitContext
     {
         Services.AddSingleton<IPlotClient>(client);
         Services.AddSingleton<IPlotUriLocator>(new FakePlotUriLocator());
-        Services.AddSingleton<IUriLocator<PlotFolderIdentification>>(new FakePlotFolderUriLocator());
         _ = Services.AddJoinRpgWebComponents();
         Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -75,11 +73,17 @@ public class PlotFolderEditFormTest : BunitContext
         client.Updated.ShouldBeEmpty();
     }
 
-    /// <summary>Адрес страницы после правки не меняется, поэтому без полной загрузки заголовок и теги останутся старыми.</summary>
-    [Fact]
-    public void Edit_UpdatesAndReloadsSamePage()
+    /// <summary>
+    /// Править можно и со страницы сюжета, и из любого списка: мастер остаётся там, где был, а страница
+    /// загружается заново — иначе название и теги останутся старыми.
+    /// </summary>
+    [Theory]
+    [InlineData(FolderUri)]
+    [InlineData("https://localhost/1/plots/ByTag?tagName=мордор")]
+    public void Edit_UpdatesAndReloadsSamePage(string pageUri)
     {
-        Navigation.NavigateTo(FolderUri);
+        Navigation.NavigateTo(pageUri);
+        var uriBefore = Navigation.Uri;
         var model = EditModel();
         var cut = RenderForm(model);
         SubmitLabel(cut).ShouldEndWith("Сохранить");
@@ -87,10 +91,8 @@ public class PlotFolderEditFormTest : BunitContext
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => client.Updated.ShouldBe([model]));
-        Navigation.Uri.ShouldBe(FolderUri);
-        Navigation.History.Count.ShouldBe(2);
-        Navigation.History.ShouldAllBe(entry => entry.Uri == FolderUri || entry.Uri == "/1/plots/edit?plotFolderId=5");
-        Navigation.History.Count(entry => entry.Options.ForceLoad).ShouldBe(1);
+        cut.WaitForAssertion(() => Navigation.History.Count(entry => entry.Options.ForceLoad).ShouldBe(1));
+        Navigation.Uri.ShouldBe(uriBefore);
         client.Created.ShouldBeEmpty();
     }
 
@@ -209,6 +211,7 @@ public class PlotFolderEditFormTest : BunitContext
             }
         }
 
+        public Task<PlotFolderFormViewModel> GetPlotFolderForEdit(PlotFolderIdentification plotFolderId) => throw new NotSupportedException();
         public Task<PlotFolderDto[]> GetPlotFoldersList(ProjectIdentification projectId) => throw new NotSupportedException();
         public Task CreatePlotElement(PlotElementCreateViewModel model) => throw new NotSupportedException();
         public Task UpdatePlotElement(PlotElementEditViewModel model) => throw new NotSupportedException();
@@ -216,12 +219,6 @@ public class PlotFolderEditFormTest : BunitContext
         public Task PublishVersion(PublishPlotElementViewModel model) => throw new NotSupportedException();
         public Task DeleteElement(PlotElementIdentification elementId) => throw new NotSupportedException();
         public Task UnDeleteElement(PlotElementIdentification elementId) => throw new NotSupportedException();
-    }
-
-    private sealed class FakePlotFolderUriLocator : IUriLocator<PlotFolderIdentification>
-    {
-        public Uri GetUri(PlotFolderIdentification target)
-            => new($"https://localhost/{target.ProjectId.Value}/plots/edit?plotFolderId={target.PlotFolderId}");
     }
 
     private sealed class FakePlotUriLocator : IPlotUriLocator

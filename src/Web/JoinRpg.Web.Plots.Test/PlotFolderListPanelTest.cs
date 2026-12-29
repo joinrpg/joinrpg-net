@@ -49,6 +49,48 @@ public class PlotFolderListPanelTest : BunitContext
         row.QuerySelector("join-collapsible-text p").ShouldNotBeNull().TextContent.ShouldBe("Заговор");
     }
 
+    /// <summary>
+    /// Сюжет правит и восстанавливает только мастер с правом управлять сюжетами, и не в архиве; остальным кнопки нет.
+    /// </summary>
+    [Theory]
+    [InlineData(true, ProjectLifecycleStatus.ActiveClaimsOpen, PlotStatus.InWork, true)]
+    [InlineData(false, ProjectLifecycleStatus.ActiveClaimsOpen, PlotStatus.InWork, false)]
+    [InlineData(true, ProjectLifecycleStatus.Archived, PlotStatus.InWork, false)]
+    [InlineData(true, ProjectLifecycleStatus.ActiveClaimsOpen, PlotStatus.Deleted, true)]
+    [InlineData(false, ProjectLifecycleStatus.ActiveClaimsOpen, PlotStatus.Deleted, false)]
+    [InlineData(true, ProjectLifecycleStatus.Archived, PlotStatus.Deleted, false)]
+    public void EditButton_OnlyForPlotEditor(bool canManagePlots, ProjectLifecycleStatus status, PlotStatus plotStatus, bool visible)
+    {
+        Services.AddSingleton<IUriLocator<PlotFolderIdentification>>(new FakeFolderLocator());
+        Services.AddSingleton(DispatchProxy.Create<IPlotClient, UnusedProxy>());
+        Services.AddSingleton(DispatchProxy.Create<IMoveClient, UnusedProxy>());
+        _ = Services.AddJoinRpgWebComponents();
+        Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
+
+        var projectId = new ProjectIdentification(1);
+        var access = new PlotAccessArguments(
+            canManagePlots ? [Permission.None, Permission.CanManagePlots] : [Permission.None], GamePlotPublishedToAll: false, status);
+        var item = new PlotFolderListItemViewModel(
+            new PlotFolderIdentification(projectId, 5),
+            "Интриги",
+            ElementsCount: 0,
+            TodoField: "",
+            SummaryHtml: null,
+            TagNames: [],
+            Status: plotStatus,
+            PlotAccessArguments: access);
+
+        var cut = Render<PlotFolderListItemRow>(p => p
+            .Add(x => x.Item, item)
+            .Add(x => x.List, new PlotFolderListViewModel(projectId, [item], access, "Сюжеты"))
+            .Add(x => x.MoveItems, [item]));
+
+        cut.FindComponents<PlotFolderEditButton>().Select(button => button.Instance.IsDeleted)
+            .ShouldBe(visible ? [plotStatus == PlotStatus.Deleted] : []);
+    }
+
     private sealed class FakeFolderLocator : IUriLocator<PlotFolderIdentification>
     {
         public Uri GetUri(PlotFolderIdentification target) => new($"https://example.org/plot/{target.PlotFolderId}");

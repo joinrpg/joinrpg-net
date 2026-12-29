@@ -1,3 +1,4 @@
+using JoinRpg.Data.Interfaces.Plots;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
@@ -14,11 +15,12 @@ public class PlotViewServiceTest
 {
     private readonly MockedProject mock = new();
     private readonly RecordingPlotService plotService = new();
+    private readonly FakePlotRepository plotRepository = new();
 
     private ProjectIdentification ProjectId => new(mock.Project.ProjectId);
 
     private PlotViewService CreateService(int userId) => new(
-        plotRepository: null!,
+        plotRepository,
         plotService,
         new FakeProjectMetadataRepository(mock),
         new FakeCurrentUserAccessor(userId));
@@ -110,6 +112,52 @@ public class PlotViewServiceTest
         changes.Summary.ShouldBe("");
         changes.Todo.ShouldBe("");
         changes.RestoreDeleted.ShouldBeTrue();
+    }
+
+    /// <summary>В форме — исходный markdown и теги в строке названия; удалённый сюжет открывается для восстановления.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetFolderForEdit_FillsForm(bool isActive)
+    {
+        var folderId = AddFolder(isActive);
+
+        var form = await CreateService(mock.Master.UserId).GetPlotFolderForEdit(folderId);
+
+        form.ProjectId.ShouldBe(ProjectId);
+        form.PlotFolderId.ShouldBe(folderId);
+        form.PlotFolderTitleAndTags.ShouldBe("Интриги #мордор #гондор");
+        form.Summary.ShouldBe("Заговор **эльфов**");
+        form.TodoField.ShouldBe("дописать");
+        form.IsActive.ShouldBe(isActive);
+    }
+
+    [Fact]
+    public async Task GetFolderForEdit_WithoutPlotPermission_Refused()
+    {
+        var folderId = AddFolder(isActive: true);
+
+        _ = await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(MasterWithoutPlots()).GetPlotFolderForEdit(folderId));
+    }
+
+    [Fact]
+    public async Task GetFolderForEdit_UnknownFolder_NotFound()
+        => _ = await Should.ThrowAsync<JoinRpgEntityNotFoundException>(
+            () => CreateService(mock.Master.UserId).GetPlotFolderForEdit(new(ProjectId, 404)));
+
+    private PlotFolderIdentification AddFolder(bool isActive)
+    {
+        var folderId = new PlotFolderIdentification(ProjectId, 5);
+        plotRepository.FolderDetails.Add(new PlotFolderDetailsDto(
+            folderId,
+            "Интриги",
+            TodoField: "дописать",
+            MasterSummary: new MarkdownString("Заговор **эльфов**"),
+            isActive,
+            ["мордор", "гондор"],
+            Elements: []));
+        return folderId;
     }
 
     private sealed class RecordingPlotService : IPlotService

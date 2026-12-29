@@ -26,6 +26,24 @@ internal class PlotViewService(
             ];
     }
 
+    public async Task<PlotFolderFormViewModel> GetPlotFolderForEdit(PlotFolderIdentification plotFolderId)
+    {
+        _ = (await projectMetadataRepository.GetProjectMetadata(plotFolderId.ProjectId))
+            .RequestMasterAccess(currentUserAccessor, Permission.CanManagePlots);
+
+        var folder = await plotRepository.GetPlotFolderDetails(plotFolderId)
+            ?? throw new JoinRpgEntityNotFoundException(plotFolderId.PlotFolderId, nameof(PlotFolderIdentification));
+        return new PlotFolderFormViewModel
+        {
+            ProjectId = folder.Id.ProjectId,
+            PlotFolderId = folder.Id,
+            PlotFolderTitleAndTags = string.Join(" ", [folder.MasterTitle, .. folder.Tags.Select(tag => "#" + tag)]),
+            Summary = folder.MasterSummary?.Value ?? "",
+            TodoField = folder.TodoField,
+            IsActive = folder.IsActive,
+        };
+    }
+
     // TODO из формы может прийти null (webapi, пустое поле) — это то же, что пустой TODO.
     public Task<PlotFolderIdentification> CreatePlotFolder(PlotFolderFormViewModel model)
         => plotService.CreatePlotFolder(model.ProjectId, model.PlotFolderTitleAndTags, model.TodoField ?? "", model.Summary);
