@@ -2,6 +2,7 @@
 @using JoinRpg.Web.Claims.UnifiedGrid
 @using JoinRpg.Web.ProjectCommon;
 @inject IClaimsGridUriLocator claimsGrid
+@inject JoinRpg.Web.Plots.IPlotUriLocator plotUriLocator
 @model JoinRpg.Web.Models.MasterMenuViewModel
 @{
     var projectId = new ProjectIdentification(Model.ProjectId);
@@ -89,9 +90,7 @@
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Сюжеты <span class="caret"></span></a>
 
                     <ul class="dropdown-menu">
-                        <li>@Html.ActionLink("Все", "Index", "PlotList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("В работе", "InWork", "PlotList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Готовые", "Ready", "PlotList", new { Model.ProjectId }, null)</li>
+                        <li><a href="@plotUriLocator.GetListUri(projectId)">Сюжеты и материалы</a></li>
                         <li>@Html.ActionLink("Одним списком", "FlatList", "PlotList", new { Model.ProjectId }, null)</li>
                         <li>@Html.ActionLink("Одним списком — доделать", "FlatListUnready", "PlotList", new { Model.ProjectId }, null)</li>
                         @if (Model.ProjectStatus.AllowsChanges())

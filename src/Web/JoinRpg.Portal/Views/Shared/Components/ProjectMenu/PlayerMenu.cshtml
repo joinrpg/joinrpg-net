@@ -1,5 +1,6 @@
 @using JoinRpg.Web.ProjectCommon;
 @using JoinRpg.Web.ProjectCommon.Claims
+@inject JoinRpg.Web.Plots.IPlotUriLocator plotUriLocator
 @model JoinRpg.Web.Models.PlayerMenuViewModel
 
 <div class="navbar navbar-default">
@@ -36,7 +37,7 @@
                         <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Сюжеты <span class="caret"></span></a>
 
                         <ul class="dropdown-menu">
-                            <li>@Html.ActionLink("Все", "Index", "PlotList", new { Model.ProjectId }, null)</li>
+                            <li><a href="@plotUriLocator.GetListUri(new ProjectIdentification(Model.ProjectId))">Сюжеты и материалы</a></li>
                             <li>@Html.ActionLink("Одним списком", "FlatList", "PlotList", new { Model.ProjectId }, null)</li>
                         </ul>
                     </li>

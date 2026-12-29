@@ -267,7 +267,7 @@ public class PlotElementEditFormTest : BunitContext
 
     private sealed class FakePlotUriLocator : IPlotUriLocator
     {
-        public Uri GetListUri(ProjectIdentification projectId) => new($"https://localhost/{projectId.Value}/plots");
+        public Uri GetListUri(ProjectIdentification projectId, PlotListFilterView filter) => new($"https://localhost/{projectId.Value}/plots");
         public Uri GetElementInFolderUri(PlotElementIdentification elementId) => throw new NotSupportedException();
         public Uri GetEditElementUri(PlotElementIdentification elementId) => throw new NotSupportedException();
         public Uri GetCopyElementUri(PlotElementIdentification elementId) => throw new NotSupportedException();

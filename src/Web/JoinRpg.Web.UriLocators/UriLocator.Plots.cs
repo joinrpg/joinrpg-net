@@ -1,6 +1,7 @@
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Web.Plots;
+using JoinRpg.Web.Plots.Folders;
 
 namespace JoinRpg.Web.UriLocators;
 
@@ -17,7 +18,8 @@ public sealed partial class UriLocator :
 
     Uri IUriLocator<PlotVersionIdentification>.GetUri(PlotVersionIdentification target) => VersionUri(target, "");
 
-    Uri IPlotUriLocator.GetListUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/plots");
+    Uri IPlotUriLocator.GetListUri(ProjectIdentification projectId, PlotListFilterView filter)
+        => Link($"/{projectId.Value}/plots{(PlotListFilterQuery.ToValue(filter) is { } value ? $"?{PlotListFilterQuery.ParameterName}={value}" : "")}");
 
     Uri IPlotUriLocator.GetElementInFolderUri(PlotElementIdentification elementId)
         => Link($"/{elementId.ProjectId.Value}/plots/{elementId.PlotFolderId.PlotFolderId}#{PlotElementAnchor.For(elementId)}");

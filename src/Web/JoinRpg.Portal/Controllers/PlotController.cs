@@ -9,6 +9,7 @@ using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Services.Interfaces;
 using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.Models.Plot;
+using JoinRpg.Web.Plots;
 using JoinRpg.Web.Plots.Elements;
 using JoinRpg.Web.Plots.Folders;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,8 @@ public class PlotController(
     IUriService uriService,
     IProjectMetadataRepository projectMetadataRepository,
     ICurrentUserAccessor currentUserAccessor,
-    JoinrpgMarkdownLinkRendererFactory linkRendererFactory
+    JoinrpgMarkdownLinkRendererFactory linkRendererFactory,
+    IPlotUriLocator plotUriLocator
     ) : JoinControllerGameBase
 {
     [MasterAuthorize(Permission.CanManagePlots)]
@@ -117,7 +119,7 @@ public class PlotController(
         try
         {
             await plotService.DeleteFolder(plotFolderId.ProjectId.Value, plotFolderId.PlotFolderId);
-            return RedirectToAction("Index", "PlotList", new { projectId = plotFolderId.ProjectId.Value });
+            return Redirect(plotUriLocator.GetListUri(plotFolderId.ProjectId).AbsoluteUri);
         }
         catch (Exception)
         {

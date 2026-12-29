@@ -6,6 +6,7 @@ using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Web.Models.CharacterGroups;
 using JoinRpg.Web.Models.Helpers;
 using JoinRpg.Web.Models.Plot;
+using JoinRpg.Web.Plots;
 using JoinRpg.Web.Plots.Folders;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,35 +19,46 @@ public class PlotListController(
     IProjectMetadataRepository projectMetadataRepository,
     ICurrentUserAccessor currentUser,
     ICharacterGroupRepository charGroupRepository,
-    JoinrpgMarkdownLinkRendererFactory linkRendererFactory
+    JoinrpgMarkdownLinkRendererFactory linkRendererFactory,
+    IPlotUriLocator plotUriLocator
     ) : JoinControllerGameBase
 {
+    // Каноничный адрес — /{projectId}/plots. Фильтр status применяет остров: в него уходят все сюжеты.
     [RequireMasterOrPublish]
-    [HttpGet]
     [HttpGet("~/{projectId}/plots")]
-    public async Task<ActionResult> Index(ProjectIdentification projectId) => await PlotList(projectId, pf => true);
+    public async Task<ActionResult> Index(ProjectIdentification projectId, PlotListFilterView status)
+    {
+        var folders = await plotRepository.GetPlots(projectId);
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
+        return View("Index", await BuildListAsync(folders, projectInfo, "Сюжеты и материалы", status));
+    }
+
+    // Старые адреса списка: 301, на них бывают внешние закладки.
+    [RequireMasterOrPublish]
+    [HttpGet("~/{projectId}/plots/index")]
+    public ActionResult LegacyIndex(ProjectIdentification projectId) => RedirectToList(projectId, PlotListFilterView.All);
 
     [RequireMasterOrPublish]
     [HttpGet]
-    public async Task<ActionResult> InWork(ProjectIdentification projectId) => await PlotList(projectId, pf => pf.InWork);
+    public ActionResult InWork(ProjectIdentification projectId) => RedirectToList(projectId, PlotListFilterView.InWork);
 
     [RequireMasterOrPublish]
     [HttpGet]
-    public async Task<ActionResult> Ready(ProjectIdentification projectId) => await PlotList(projectId, pf => pf.Completed);
+    public ActionResult Ready(ProjectIdentification projectId) => RedirectToList(projectId, PlotListFilterView.Ready);
 
     [RequireMasterOrPublish]
     [HttpGet]
-    public async Task<ActionResult> ByTag(int projectid, string tagname)
+    public async Task<ActionResult> ByTag(int projectid, string tagname, PlotListFilterView status)
     {
         var allFolders = await plotRepository.GetPlotsByTag(new(projectid), tagname);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new(projectid));
-        return View("Index", await BuildListAsync(allFolders, projectInfo, "Сюжеты по тегу «" + tagname + "»"));
+        return View("Index", await BuildListAsync(allFolders, projectInfo, "Сюжеты по тегу «" + tagname + "»", status));
     }
 
 
     [HttpGet("~/{ProjectId}/roles/{CharacterGroupId}/plots")]
     [RequireMasterOrPublish]
-    public async Task<ActionResult> ForGroup(ProjectIdentification projectId, int characterGroupId)
+    public async Task<ActionResult> ForGroup(ProjectIdentification projectId, int characterGroupId, PlotListFilterView status)
     {
 
         var characterGroupId2 = new CharacterGroupIdentification(projectId, characterGroupId);
@@ -77,7 +89,7 @@ public class PlotListController(
         var groupNavigation = new CharacterGroupDetailsViewModel(charGroupFullInfo, projectInfo, currentUser.UserIdentificationOrDefault, GroupNavigationPage.Plots);
 
 
-        var list = await BuildListAsync(folders, projectInfo, "Сюжеты группы «" + characterGroup.CharacterGroupName + "»");
+        var list = await BuildListAsync(folders, projectInfo, "Сюжеты группы «" + characterGroup.CharacterGroupName + "»", status);
 
         return View("ForGroup", new PlotFolderListViewModelForGroup(list, groupNavigation));
     }
@@ -108,19 +120,15 @@ public class PlotListController(
             new PlotFolderFullListViewModel(folders, linkRenderer, currentUser, projectInfo, true));
     }
 
-    private async Task<ActionResult> PlotList(ProjectIdentification projectId, Func<PlotFolderListItemDto, bool> predicate)
-    {
-        var allFolders = await plotRepository.GetPlots(projectId);
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
+    private RedirectResult RedirectToList(ProjectIdentification projectId, PlotListFilterView filter)
+        => RedirectPermanent(plotUriLocator.GetListUri(projectId, filter).AbsoluteUri);
 
-        var folders = allFolders.Where(predicate).ToList(); // TODO перенести эту фильтрацию на фронт
-        return View("Index", await BuildListAsync(folders, projectInfo, "Сюжеты"));
-    }
-
-    private async Task<PlotFolderListViewModel> BuildListAsync(IReadOnlyList<PlotFolderListItemDto> folders, ProjectInfo projectInfo, string title)
+    private async Task<PlotFolderListViewModel> BuildListAsync(IReadOnlyList<PlotFolderListItemDto> folders, ProjectInfo projectInfo, string title, PlotListFilterView filter)
     {
         // Один рендерер на весь список: персонажи из директив всех сюжетов грузятся одним запросом.
         var linkRenderer = await linkRendererFactory.Load(projectInfo.ProjectId, folders);
-        return PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(folders, linkRenderer, currentUser, projectInfo, title);
+        return PlotFolderListViewModelBuilder.ToPlotFolderListViewModel(folders, linkRenderer, currentUser, projectInfo, title)
+            with
+        { InitialFilter = filter };
     }
 }

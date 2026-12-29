@@ -38,6 +38,9 @@ public record class PlotFolderListViewModel(
     string Title
     ) : IPlotFolderListViewModel
 {
+    /// <summary>Фильтр из адреса страницы, с которым список открывается.</summary>
+    public PlotListFilterView InitialFilter { get; init; }
+
     public bool HasMasterAccess => PlotAccessArguments.HasMasterAccess;
 
     public bool HasEditAccess => PlotAccessArguments.HasEditAccess;

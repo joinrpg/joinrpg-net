@@ -1,4 +1,5 @@
 ﻿@model JoinRpg.Web.Models.Plot.EditPlotFolderViewModel
+@inject JoinRpg.Web.Plots.IPlotUriLocator plotUriLocator
 
 @{
     ViewBag.Title = "Удаление сюжета " + Model.PlotFolderMasterTitle;
@@ -14,7 +15,7 @@
 
     <div class="form-actions no-color">
         <input type="submit" value="Удалить" class="btn btn-default" /> |
-        @Html.ActionLink("Назад", "Index", "PlotList", new { Model.ProjectId })
+        <a href="@plotUriLocator.GetListUri(new ProjectIdentification(Model.ProjectId))">Назад</a>
     </div>
     }
     @if (Model.Elements.Any())

@@ -25,7 +25,7 @@
                   <PlotStatusBadge Status="Item.Status" />
                 </td>
             }
-            <td>
+            <td style="white-space: nowrap">
                 @CountHelper.DisplayCount(Item.ElementsCount, "вводная", "вводные", "вводных")
             </td>
             <td>
@@ -45,12 +45,15 @@
                                       Preset="ButtonPreset.Delete"
                                       Label="Удалить" />
 
-                          <JoinMoveControl TItem="PlotFolderListItemViewModel"
-                                           Items="MoveItems"
-                                           Self="Item"
-                                           SkipGroup="true"
-                                           Size="SizeStyleEnum.Small"
-                                           ItemsChanged="MoveItemsChanged" />
+                          @if (MoveItems is not null)
+                          {
+                              <JoinMoveControl TItem="PlotFolderListItemViewModel"
+                                               Items="MoveItems"
+                                               Self="Item"
+                                               SkipGroup="true"
+                                               Size="SizeStyleEnum.Small"
+                                               ItemsChanged="MoveItemsChanged" />
+                          }
                       }
                   </JoinButtonGroup>
               }
@@ -78,10 +81,12 @@
     [EditorRequired]
     public PlotFolderListViewModel List { get; set; } = null!;
 
-    /// <summary>Все сюжеты списка в текущем порядке — общий список всех строк острова.</summary>
+    /// <summary>
+    /// Все сюжеты списка в текущем порядке — общий список всех строк острова; <c>null</c> — переставлять нельзя.
+    /// </summary>
     [Parameter]
     [EditorRequired]
-    public IReadOnlyList<PlotFolderListItemViewModel> MoveItems { get; set; } = null!;
+    public IReadOnlyList<PlotFolderListItemViewModel>? MoveItems { get; set; }
 
     /// <summary>Порядок изменился — новый порядок всех сюжетов; список перерисовывает таблицу.</summary>
     [Parameter]

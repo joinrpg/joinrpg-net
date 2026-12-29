@@ -2,6 +2,7 @@ using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Web.Plots;
+using JoinRpg.Web.Plots.Folders;
 using static JoinRpg.Portal.Test.UriRouting.LocatorTestIds;
 
 namespace JoinRpg.Portal.Test.UriRouting;
@@ -27,6 +28,10 @@ public partial class UriLocatorRouteTests
         Case<IPlotUriLocator>(l => l.GetListUri(ProjectId),
             ExpectedEndpoint.ActionOf<PlotListController>(nameof(PlotListController.Index)),
             new { projectId = 1620 }),
+        Case<IPlotUriLocator>(l => l.GetListUri(ProjectId, PlotListFilterView.InWork),
+            ExpectedEndpoint.ActionOf<PlotListController>(nameof(PlotListController.Index)),
+            new { projectId = 1620, status = "InWork" },
+            variant: "с фильтром"),
         Case<IPlotUriLocator>(l => l.GetElementInFolderUri(PlotElementId),
             ExpectedEndpoint.ActionOf<PlotController>(nameof(PlotController.Edit)),
             new { projectId = 1620, plotFolderId = 17 },
