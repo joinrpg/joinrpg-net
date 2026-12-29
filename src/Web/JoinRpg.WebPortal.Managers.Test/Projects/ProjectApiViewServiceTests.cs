@@ -73,15 +73,12 @@ public class ProjectApiViewServiceTests
     [Fact]
     public async Task GetOverview_Master_ReturnsGroupsAndFields()
     {
-        Mock.Group.ParentCharacterGroupIds = [Mock.Project.RootGroup.CharacterGroupId];
-        var field = Mock.AddField(field => field.FieldName = "Поле");
-        Mock.ReInitProjectInfo();
         var service = CreateService(Mock.Master.UserId);
 
         var overview = await service.GetOverview(Mock.ProjectInfo.ProjectId);
 
         overview.Groups.ShouldContain(g => g.CharacterGroupId == Mock.Group.CharacterGroupId);
-        overview.Fields.ShouldContain(f => f.ProjectFieldId == field.Id.ProjectFieldId);
+        overview.Fields.ShouldContain(f => f.ProjectFieldId == Mock.CharacterFieldInfo.Id.ProjectFieldId);
     }
 
     [Fact]
@@ -101,24 +98,6 @@ public class ProjectApiViewServiceTests
 
         groups.ShouldNotContain(g => g.CharacterGroupId == deleted.CharacterGroupId);
         groups.Single(g => g.CharacterGroupId == child.CharacterGroupId).DirectParentGroupIds.ShouldBe([rootId]);
-    }
-
-    [Fact]
-    public async Task GetOverview_GroupWithAllParentsDeleted_IsSkippedWithSubgroups()
-    {
-        var deleted = Mock.CreateCharacterGroup();
-        deleted.ParentCharacterGroupIds = [Mock.Project.RootGroup.CharacterGroupId];
-        deleted.IsActive = false;
-        var broken = Mock.CreateCharacterGroup();
-        broken.ParentCharacterGroupIds = [deleted.CharacterGroupId];
-        var brokenChild = Mock.CreateCharacterGroup();
-        brokenChild.ParentCharacterGroupIds = [broken.CharacterGroupId];
-        Mock.ReInitProjectInfo();
-        var service = CreateService(Mock.Master.UserId);
-
-        var groups = (await service.GetOverview(Mock.ProjectInfo.ProjectId)).Groups.ToList();
-
-        groups.Select(g => g.CharacterGroupId).ShouldBe([Mock.Project.RootGroup.CharacterGroupId]);
     }
 
     [Fact]

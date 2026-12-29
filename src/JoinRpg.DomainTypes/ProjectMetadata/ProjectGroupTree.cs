@@ -199,35 +199,6 @@ public sealed class ProjectGroupTree
 
     public CharacterGroupInfo GetGroupById(CharacterGroupIdentification id) => GroupsDictionary[id];
 
-    /// <summary>
-    /// Активные группы, до которых можно дойти от корня через активные группы, начиная с корневой.
-    /// </summary>
-    /// <remarks>
-    /// Активная группа, у которой удалены все родители, — испорченные данные (#6915): ни её, ни её подгрупп здесь нет.
-    /// </remarks>
-    public IReadOnlyCollection<CharacterGroupInfo> GetActiveGroupsReachableFromRoot()
-    {
-        var result = new List<CharacterGroupInfo>();
-        var seen = new HashSet<CharacterGroupIdentification> { RootGroupId };
-        var queue = new Queue<CharacterGroupIdentification>(seen);
-
-        while (queue.TryDequeue(out var groupId))
-        {
-            if (GetGroupByIdOrDefault(groupId) is not { IsActive: true } group)
-            {
-                continue;
-            }
-
-            result.Add(group);
-            foreach (var childId in group.DirectChildGroupIds.Where(seen.Add))
-            {
-                queue.Enqueue(childId);
-            }
-        }
-
-        return result;
-    }
-
     /// <summary>Группа проекта или <c>null</c>, если такой группы нет.</summary>
     public CharacterGroupInfo? GetGroupByIdOrDefault(CharacterGroupIdentification id) => GroupsDictionary.GetValueOrDefault(id);
 
