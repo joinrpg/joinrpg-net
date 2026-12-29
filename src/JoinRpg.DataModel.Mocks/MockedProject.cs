@@ -193,7 +193,8 @@ public class MockedProject
                 + "настройка полей запрещает такую комбинацию (нельзя скрыть поле от игрока и одновременно разрешить ему менять его).");
         }
         var id = new ProjectFieldIdentification(ProjectInfo.ProjectId, ProjectInfo.UnsortedFields.GetNextId());
-        var field = new ProjectFieldInfo(id, name, fieldType, FieldBoundTo.Character, [], "", 0, CanPlayerEdit: canPlayerEdit, ShowOnUnApprovedClaims: showOnUnApprovedClaims,
+        var field = new ProjectFieldInfo(id, name, fieldType, FieldBoundTo.Character, [], "", 0,
+            EditAccess: ProjectFieldEditAccessExtensions.FromFlags(canPlayerEdit, showOnUnApprovedClaims),
             MandatoryStatus: mandatoryStatus, ValidForNpc: true, IsActive: true, GroupsAvailableForIds: availForIds, Description: new MarkdownDbValue(),
             MasterDescription: new MarkdownDbValue(),
             IncludeInPrint: true, FieldSettings: ProjectInfo.ProjectFieldSettings,

@@ -294,14 +294,13 @@ public class UserMergeScenario(JoinApplicationFactory factory) : IClassFixture<J
             type,
             $"Поле {type}",
             fieldHint: "",
-            canPlayerEdit: false,
+            editAccess: ProjectFieldEditAccess.MasterOnly,
             visibility: ProjectFieldVisibility.Public,
             boundTo,
             MandatoryStatus.Optional,
             showForGroups: [],
             validForNpc: boundTo == FieldBoundTo.Character, // у поля заявки NPC не бывает
             includeInPrint: false,
-            showForUnapprovedClaims: true,
             price: 0,
             masterFieldHint: "",
             programmaticValue: null)));

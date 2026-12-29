@@ -22,8 +22,7 @@ public class FieldSettingsRulesTest
             variants,
             Ordering: "",
             Price: type.SupportsPricingOnField() ? 100 : 0,
-            CanPlayerEdit: true,
-            ShowOnUnApprovedClaims: true,
+            ProjectFieldEditAccess.Player,
             type == ProjectFieldType.Header ? MandatoryStatus.Optional : MandatoryStatus.Required,
             ValidForNpc: true,
             IsActive: true,
@@ -46,7 +45,7 @@ public class FieldSettingsRulesTest
         => Valid(type, variants) with
         {
             ProjectFieldVisibility = ProjectFieldVisibility.MasterOnly,
-            CanPlayerEdit = false,
+            EditAccess = ProjectFieldEditAccess.MasterOnly,
             IncludeInPrint = false,
             Price = 0,
         };
@@ -90,7 +89,8 @@ public class FieldSettingsRulesTest
 
     public static TheoryData<ProjectFieldInfo, FieldSettingsViolation> InvalidSettings() => new()
     {
-        { MasterOnly() with { CanPlayerEdit = true }, FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer },
+        { MasterOnly() with { EditAccess = ProjectFieldEditAccess.Player }, FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer },
+        { MasterOnly() with { EditAccess = ProjectFieldEditAccess.PlayerAfterApproval }, FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer },
         { MasterOnly() with { IncludeInPrint = true }, FieldSettingsViolation.PrintedFieldHiddenFromPlayer },
         { MasterOnly() with { Price = 100 }, FieldSettingsViolation.PricedFieldHiddenFromPlayer },
         { MasterOnly(ProjectFieldType.Dropdown, Variant(100)), FieldSettingsViolation.PricedFieldHiddenFromPlayer },
@@ -113,7 +113,7 @@ public class FieldSettingsRulesTest
     [Fact]
     public void SeveralViolations_AllReported()
     {
-        var field = MasterOnly() with { CanPlayerEdit = true, IncludeInPrint = true };
+        var field = MasterOnly() with { EditAccess = ProjectFieldEditAccess.Player, IncludeInPrint = true };
 
         FieldSettingsRules.GetViolations(field).ShouldBe(
             [FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer, FieldSettingsViolation.PrintedFieldHiddenFromPlayer],
@@ -124,7 +124,7 @@ public class FieldSettingsRulesTest
     public void EnsureSettingsValid_Violation_Throws()
     {
         var exception = Should.Throw<JoinRpgFieldSettingsViolationException>(
-            () => (MasterOnly() with { CanPlayerEdit = true }).EnsureSettingsValid());
+            () => (MasterOnly() with { EditAccess = ProjectFieldEditAccess.Player }).EnsureSettingsValid());
 
         exception.Violations.ShouldBe([FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer]);
         exception.ProjectId.ShouldBe(FieldId.ProjectId);
@@ -132,7 +132,7 @@ public class FieldSettingsRulesTest
 
     public static TheoryData<ProjectFieldInfo> MakeValidCases() =>
     [
-        MasterOnly() with { CanPlayerEdit = true },
+        MasterOnly() with { EditAccess = ProjectFieldEditAccess.Player },
         MasterOnly() with { IncludeInPrint = true },
         MasterOnly() with { Price = 100 },
         MasterOnly(ProjectFieldType.Dropdown, Variant(100)),
@@ -163,14 +163,15 @@ public class FieldSettingsRulesTest
     /// Что игрок и так видел (редактируемое им, влияющее на взнос), становится ему видно — но не публичным.
     /// </summary>
     [Theory]
-    [InlineData(true, 0)]
-    [InlineData(false, 100)]
-    public void MakeValid_SeenByPlayer_BecomesVisible(bool canPlayerEdit, int price)
+    [InlineData(ProjectFieldEditAccess.Player, 0)]
+    [InlineData(ProjectFieldEditAccess.PlayerAfterApproval, 0)]
+    [InlineData(ProjectFieldEditAccess.MasterOnly, 100)]
+    public void MakeValid_SeenByPlayer_BecomesVisible(ProjectFieldEditAccess editAccess, int price)
     {
-        var result = FieldSettingsRules.MakeValid(MasterOnly() with { CanPlayerEdit = canPlayerEdit, Price = price });
+        var result = FieldSettingsRules.MakeValid(MasterOnly() with { EditAccess = editAccess, Price = price });
 
         result.ProjectFieldVisibility.ShouldBe(ProjectFieldVisibility.PlayerAndMaster);
-        result.CanPlayerEdit.ShouldBe(canPlayerEdit);
+        result.EditAccess.ShouldBe(editAccess);
         result.Price.ShouldBe(price);
     }
 

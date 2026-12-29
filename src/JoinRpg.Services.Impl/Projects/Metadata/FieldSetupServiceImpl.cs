@@ -83,8 +83,7 @@ internal class FieldSetupServiceImpl(
             Variants: [],
             Ordering: "",
             request.Price,
-            request.CanPlayerEdit,
-            request.ShowForUnapprovedClaims,
+            request.EditAccess,
             request.MandatoryStatus,
             request.ValidForNpc,
             IsActive: true,
@@ -128,23 +127,24 @@ internal class FieldSetupServiceImpl(
                     Name = request.Name,
                     Description = new MarkdownString(request.FieldHint),
                     MasterDescription = new MarkdownString(request.MasterFieldHint),
-                    CanPlayerEdit = request.CanPlayerEdit,
+                    EditAccess = request.EditAccess,
                     ProjectFieldVisibility = request.Visibility,
                     MandatoryStatus = request.MandatoryStatus,
                     GroupsAvailableForIds = request.ShowForGroups,
                     ValidForNpc = request.ValidForNpc,
                     IncludeInPrint = request.IncludeInPrint,
-                    ShowOnUnApprovedClaims = request.ShowForUnapprovedClaims,
                     Price = request.Price,
                     ProgrammaticValue = request.ProgrammaticValue,
                 }).EnsureSettingsValid();
 
-                // If we are changing field.CanPlayerEdit, we should update variants to match
-                if (field.CanPlayerEdit != ctx.Request.CanPlayerEdit)
+                // If we are changing field.CanPlayerEdit, we should update variants to match.
+                // Переключение между Player и PlayerAfterApproval варианты не трогает.
+                var canPlayerEdit = request.EditAccess.CanPlayerEdit();
+                if (field.CanPlayerEdit != canPlayerEdit)
                 {
                     foreach (var variant in field.DropdownValues)
                     {
-                        variant.PlayerSelectable = ctx.Request.CanPlayerEdit;
+                        variant.PlayerSelectable = canPlayerEdit;
                     }
                 }
 
@@ -603,7 +603,7 @@ internal class FieldSetupServiceImpl(
         field.FieldName = ServiceValidation.Required(request.Name);
         field.Description = new MarkdownDbValue(request.FieldHint);
         field.MasterDescription = new MarkdownDbValue(request.MasterFieldHint);
-        field.CanPlayerEdit = request.CanPlayerEdit;
+        field.CanPlayerEdit = request.EditAccess.CanPlayerEdit();
         field.CanPlayerView = request.Visibility.CanPlayerView();
         field.ValidForNpc = request.ValidForNpc;
         field.IsPublic = request.Visibility.IsPublic();
@@ -611,7 +611,7 @@ internal class FieldSetupServiceImpl(
         field.AvailableForCharacterGroupIds =
             ctx.ProjectInfo.GroupTree.ValidateCharacterGroupList(request.ShowForGroups).ToIntArray();
         field.IncludeInPrint = request.IncludeInPrint;
-        field.ShowOnUnApprovedClaims = request.ShowForUnapprovedClaims;
+        field.ShowOnUnApprovedClaims = request.EditAccess.ShowOnUnApprovedClaims();
         field.Price = request.Price;
         field.ProgrammaticValue = request.ProgrammaticValue;
 

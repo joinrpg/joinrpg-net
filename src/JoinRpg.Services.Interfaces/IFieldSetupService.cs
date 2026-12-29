@@ -72,13 +72,12 @@ public class FieldSettingsRequest
 public abstract class FieldRequestBase(ProjectIdentification projectId,
     string name,
     string fieldHint,
-    bool canPlayerEdit,
+    ProjectFieldEditAccess editAccess,
     ProjectFieldVisibility visibility,
     MandatoryStatus mandatoryStatus,
     IReadOnlyCollection<CharacterGroupIdentification> showForGroups,
     bool validForNpc,
     bool includeInPrint,
-    bool showForUnapprovedClaims,
     int price,
     string masterFieldHint,
     string? programmaticValue)
@@ -87,13 +86,12 @@ public abstract class FieldRequestBase(ProjectIdentification projectId,
     public string Name { get; } = name;
     public string FieldHint { get; } = fieldHint;
 
-    public bool CanPlayerEdit { get; } = canPlayerEdit;
+    public ProjectFieldEditAccess EditAccess { get; } = editAccess;
     public ProjectFieldVisibility Visibility { get; } = visibility;
     public MandatoryStatus MandatoryStatus { get; } = mandatoryStatus;
     public IReadOnlyCollection<CharacterGroupIdentification> ShowForGroups { get; } = showForGroups;
     public bool ValidForNpc { get; } = validForNpc;
     public bool IncludeInPrint { get; } = includeInPrint;
-    public bool ShowForUnapprovedClaims { get; } = showForUnapprovedClaims;
     public int Price { get; } = price;
     public string MasterFieldHint { get; } = masterFieldHint;
     public string? ProgrammaticValue { get; } = programmaticValue;
@@ -109,26 +107,24 @@ public sealed class CreateFieldRequest : FieldRequestBase
         ProjectFieldType fieldType,
         string name,
         string fieldHint,
-        bool canPlayerEdit,
+        ProjectFieldEditAccess editAccess,
         ProjectFieldVisibility visibility,
         FieldBoundTo fieldBoundTo,
         MandatoryStatus mandatoryStatus,
         IReadOnlyCollection<CharacterGroupIdentification> showForGroups,
         bool validForNpc,
         bool includeInPrint,
-        bool showForUnapprovedClaims,
         int price,
         string masterFieldHint,
         string? programmaticValue) : base(projectId,
         name,
         fieldHint,
-        canPlayerEdit,
+        editAccess,
         visibility,
         mandatoryStatus,
         showForGroups,
         validForNpc,
         includeInPrint,
-        showForUnapprovedClaims,
         price,
         masterFieldHint,
         programmaticValue)
@@ -144,25 +140,23 @@ public sealed class UpdateFieldRequest : FieldRequestBase
     public UpdateFieldRequest(ProjectFieldIdentification projectFieldId,
         string name,
         string fieldHint,
-        bool canPlayerEdit,
+        ProjectFieldEditAccess editAccess,
         ProjectFieldVisibility visibility,
         MandatoryStatus mandatoryStatus,
         IReadOnlyCollection<CharacterGroupIdentification> showForGroups,
         bool validForNpc,
         bool includeInPrint,
-        bool showForUnapprovedClaims,
         int price,
         string masterFieldHint,
         string programmaticValue) : base(projectFieldId.ProjectId,
         name,
         fieldHint,
-        canPlayerEdit,
+        editAccess,
         visibility,
         mandatoryStatus,
         showForGroups,
         validForNpc,
         includeInPrint,
-        showForUnapprovedClaims,
         price,
         masterFieldHint,
         programmaticValue) => ProjectFieldId = projectFieldId;

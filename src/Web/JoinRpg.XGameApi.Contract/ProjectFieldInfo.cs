@@ -77,8 +77,8 @@ public class ProjectFieldInfo
     public bool CanPlayerEdit { get; set; }
 
     /// <summary>
-    /// Может ли игрок видеть и заполнять поле (при <see cref="CanPlayerEdit"/>) до принятия заявки.
-    /// Без <see cref="CanPlayerEdit"/> ни на что не влияет; поле заявки, видимое игроку
+    /// Может ли игрок видеть и заполнять поле до принятия заявки.
+    /// Без <see cref="CanPlayerEdit"/> всегда false; поле заявки, видимое игроку
     /// (<see cref="Visibility"/>), автор заявки видит независимо от этого флага.
     /// </summary>
     public bool ShowOnUnApprovedClaims { get; set; }

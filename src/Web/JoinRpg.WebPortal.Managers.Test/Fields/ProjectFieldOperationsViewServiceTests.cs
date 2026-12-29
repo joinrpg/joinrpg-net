@@ -74,9 +74,8 @@ public class ProjectFieldOperationsViewServiceTests
         request.FieldHint.ShouldBe("Описание для игрока");
         request.MasterFieldHint.ShouldBe("Описание для мастеров");
         request.MandatoryStatus.ShouldBe(MandatoryStatus.Required);
-        request.CanPlayerEdit.ShouldBeTrue();
+        request.EditAccess.ShouldBe(ProjectFieldEditAccess.PlayerAfterApproval);
         request.Visibility.ShouldBe(ProjectFieldVisibility.PlayerAndMaster);
-        request.ShowForUnapprovedClaims.ShouldBeFalse();
         request.ValidForNpc.ShouldBeTrue();
         request.ShowForGroups.ShouldBe([GroupId]);
         request.IncludeInPrint.ShouldBeTrue();
@@ -112,6 +111,24 @@ public class ProjectFieldOperationsViewServiceTests
         ProjectFieldOperationsViewService.ToCreateRequest(creating).Visibility.ShouldBe(expected);
     }
 
+    [Theory]
+    [InlineData(true, true, ProjectFieldEditAccess.Player)]
+    [InlineData(true, false, ProjectFieldEditAccess.PlayerAfterApproval)]
+    [InlineData(false, true, ProjectFieldEditAccess.MasterOnly)]
+    [InlineData(false, false, ProjectFieldEditAccess.MasterOnly)]
+    public void EditAccess_GoesToRequests(bool canPlayerEdit, bool showForUnApprovedClaim, ProjectFieldEditAccess expected)
+    {
+        var editing = Editing();
+        editing.CanPlayerEdit = canPlayerEdit;
+        editing.ShowForUnApprovedClaim = showForUnApprovedClaim;
+        var creating = Creating();
+        creating.CanPlayerEdit = canPlayerEdit;
+        creating.ShowForUnApprovedClaim = showForUnApprovedClaim;
+
+        ProjectFieldOperationsViewService.ToUpdateRequest(editing).EditAccess.ShouldBe(expected);
+        ProjectFieldOperationsViewService.ToCreateRequest(creating).EditAccess.ShouldBe(expected);
+    }
+
     [Fact]
     public void CreateRequest_FromEditForm_Throws()
         => Should.Throw<ArgumentException>(() => ProjectFieldOperationsViewService.ToCreateRequest(Editing()));
@@ -127,9 +144,8 @@ public class ProjectFieldOperationsViewServiceTests
         request.FieldHint.ShouldBe("Описание для игрока");
         request.MasterFieldHint.ShouldBe("Описание для мастеров");
         request.MandatoryStatus.ShouldBe(MandatoryStatus.Required);
-        request.CanPlayerEdit.ShouldBeTrue();
+        request.EditAccess.ShouldBe(ProjectFieldEditAccess.PlayerAfterApproval);
         request.Visibility.ShouldBe(ProjectFieldVisibility.PlayerAndMaster);
-        request.ShowForUnapprovedClaims.ShouldBeFalse();
         request.ValidForNpc.ShouldBeTrue();
         request.ShowForGroups.ShouldBe([GroupId]);
         request.IncludeInPrint.ShouldBeFalse();

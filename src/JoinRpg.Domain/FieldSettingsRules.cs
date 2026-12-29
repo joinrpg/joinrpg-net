@@ -44,7 +44,7 @@ public static class FieldSettingsRules
         List<FieldSettingsViolation> violations = [];
         if (!field.CanPlayerView)
         {
-            if (field.CanPlayerEdit)
+            if (field.EditAccess.CanPlayerEdit())
             {
                 violations.Add(FieldSettingsViolation.PlayerEditableFieldHiddenFromPlayer);
             }
@@ -107,7 +107,7 @@ public static class FieldSettingsRules
         // Цена на самом поле в HasPrice учитывается, только если тип её поддерживает, — поэтому
         // сброс цены ниже на взнос не влияет и HasPrice можно взять до него.
         var affectsFee = hasPrice ?? field.HasPrice;
-        var visibility = !field.CanPlayerView && (field.CanPlayerEdit || affectsFee)
+        var visibility = !field.CanPlayerView && (field.EditAccess.CanPlayerEdit() || affectsFee)
             ? ProjectFieldVisibility.PlayerAndMaster
             : field.ProjectFieldVisibility;
         return field with

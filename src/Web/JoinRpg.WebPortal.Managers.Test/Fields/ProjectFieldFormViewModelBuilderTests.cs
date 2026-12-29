@@ -71,6 +71,30 @@ public class ProjectFieldFormViewModelBuilderTests
         field.ToFormViewModel().Visibility.ShouldBe(expected);
     }
 
+    /// <summary>
+    /// У поля, которое меняет только мастер, вторая галочка включена, что бы ни хранилось в БД: включив первую,
+    /// мастер разрешает игроку менять поле и до принятия заявки.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, true)]
+    public void ToFormViewModel_EditAccessFlags(bool canPlayerEdit, bool showOnUnApprovedClaims, bool expectedShowForUnApprovedClaim)
+    {
+        var field = _mock.AddField(f =>
+        {
+            f.CanPlayerView = true;
+            f.CanPlayerEdit = canPlayerEdit;
+            f.ShowOnUnApprovedClaims = showOnUnApprovedClaims;
+        });
+
+        var model = field.ToFormViewModel();
+
+        model.CanPlayerEdit.ShouldBe(canPlayerEdit);
+        model.ShowForUnApprovedClaim.ShouldBe(expectedShowForUnApprovedClaim);
+    }
+
     [Fact]
     public void ToFormViewModel_EmptyTextsAreEmptyStrings()
     {

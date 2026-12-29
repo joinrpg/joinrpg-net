@@ -91,14 +91,13 @@ internal class ProjectFieldOperationsViewService(
             (ProjectFieldType)model.FieldViewType,
             model.Name,
             model.DescriptionEditable,
-            model.CanPlayerEdit,
+            GetEditAccess(model),
             (ProjectFieldVisibility)model.Visibility,
             (FieldBoundTo)model.FieldBoundTo,
             (MandatoryStatus)model.MandatoryStatus,
             GetShowForGroups(model),
             model.ValidForNpc,
             includeInPrint: model.FieldBoundTo == FieldBoundToViewModel.Character && model.CanPlayerView,
-            model.ShowForUnApprovedClaim,
             price: 0,
             model.MasterDescriptionEditable,
             programmaticValue: null);
@@ -112,16 +111,18 @@ internal class ProjectFieldOperationsViewService(
             model.FieldId ?? throw new ArgumentException("Форма создания поля передана на правку поля", nameof(model)),
             model.Name,
             model.DescriptionEditable,
-            model.CanPlayerEdit,
+            GetEditAccess(model),
             (ProjectFieldVisibility)model.Visibility,
             (MandatoryStatus)model.MandatoryStatus,
             GetShowForGroups(model),
             model.ValidForNpc,
             model.IncludeInPrint,
-            model.ShowForUnApprovedClaim,
             model.Price,
             model.MasterDescriptionEditable,
             model.ProgrammaticValue);
+
+    private static ProjectFieldEditAccess GetEditAccess(ProjectFieldFormViewModel model)
+        => ProjectFieldEditAccessExtensions.FromFlags(model.CanPlayerEdit, model.ShowForUnApprovedClaim);
 
     // Запрос в обход формы может прислать "showForGroups": null — это «без ограничений», а не 500.
     private static CharacterGroupIdentification[] GetShowForGroups(ProjectFieldFormViewModel model)
