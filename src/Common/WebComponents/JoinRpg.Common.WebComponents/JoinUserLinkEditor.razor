@@ -2,7 +2,7 @@
 @inject ILogger<JoinUserLinkEditor> Logger
 @attribute [RenderCategory(RenderCategory.Interactive)]
 
-<div @attributes="AdditionalAttributes" class="@RootClass">
+<div @ref="root" @attributes="AdditionalAttributes" class="@RootClass">
     @* role="presentation": fieldset здесь только блокирует строки, а не группирует поля для диктора. *@
     <fieldset class="join-user-link-editor__rows" role="presentation" disabled="@RowsDisabled">
         @for (var i = 0; i < RowsToRender.Count; i++)
@@ -34,8 +34,18 @@
             {
                 <div class="join-user-link-editor__status join-user-link-editor__status--error" role="alert">@state.Error</div>
             }
+            else if (awaitingCheck.Contains(Key(RowsToRender[index])))
+            {
+                @* Без role="status": диктор зачитал бы пометку у каждой строки списка. *@
+                <div class="join-user-link-editor__status">Проверяем…</div>
+            }
         }
     </fieldset>
+
+    @if (pasteRejected)
+    {
+        <div class="join-user-link-editor__status join-user-link-editor__status--error" role="alert">@PasteRejectedMessage</div>
+    }
 
     @if (HiddenInputName is not null)
     {

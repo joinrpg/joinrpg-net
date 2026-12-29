@@ -1,0 +1,2 @@
+#nullable enable
+override JoinRpg.Common.WebComponents.JoinUserLinkEditor.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!

@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components" />
+    <InternalsVisibleTo Include="JoinRpg.Common.WebComponents.Test" />
     <InternalsVisibleTo Include="JoinRpg.WebPortal.Models.Test" />
   </ItemGroup>
 </Project>
