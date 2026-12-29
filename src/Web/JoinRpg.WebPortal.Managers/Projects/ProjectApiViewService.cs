@@ -42,7 +42,10 @@ internal class ProjectApiViewService(
                 {
                     CharacterGroupId = group.Id.CharacterGroupId,
                     CharacterGroupName = group.Name,
-                    DirectParentGroupIds = [.. group.DirectParentGroupIds.Select(id => id.CharacterGroupId)],
+                    // При удалении группы ссылка на неё у подгрупп остаётся, а в этом списке самой группы нет.
+                    DirectParentGroupIds = [.. group.DirectParentGroupIds
+                        .Where(id => project.GroupTree.GetGroupByIdOrDefault(id) is { IsActive: true })
+                        .Select(id => id.CharacterGroupId)],
                     IsSpecial = group.IsSpecial,
                 }),
         };

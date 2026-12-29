@@ -430,6 +430,9 @@ Protected Resource Metadata отдаёт сам SDK:
 По отдельности ни описания вариантов, ни варианты, ни группы задачу не решали: у разных проектов много места
 занимает разное. В x-game-api всё осталось как было.
 
+Группы в x-game-api отдаёт `GET x-game-api/{projectId}/groups` (#6667), тоже через `IProjectApiViewService.GetOverview`.
+В отличие от `get_project_groups`, там есть и спецгруппы, с признаком `isSpecial`.
+
 **`create_character` создаёт персонажа в корневой группе.** Явное
 размещение по группам через MCP не выставляется — мастер делает это на сайте. Это
 совпадает с поведением `CharacterApiController.CreateCharacter` и убирает целый
