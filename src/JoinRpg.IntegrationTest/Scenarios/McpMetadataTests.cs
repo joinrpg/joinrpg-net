@@ -34,7 +34,8 @@ public class McpMetadataTests : IAsyncLifetime
         // Пустой список означал бы, что клиент не знает, какие scope просить у IdPortal.
         // А лишнего тут быть не должно. Клиент запрашивает всё, что мы объявили, и если IdPortal
         // такого scope не знает, падает весь вход целиком (invalid_scope).
-        scopes.ShouldBe(["joinrpg.read", "joinrpg.characters.write", "joinrpg.comments.write"], ignoreOrder: true);
+        scopes.ShouldBe(
+            ["joinrpg.read", "joinrpg.characters.write", "joinrpg.comments.write", "joinrpg.plots.write"], ignoreOrder: true);
     }
 
     [Fact]

@@ -177,6 +177,47 @@ public class McpScopeScenario : IAsyncLifetime
         GetText(unknown).ShouldContain($"персонажа {unknownCharacter} нет");
     }
 
+    [Fact]
+    public async Task UpdatePlot_NeedsItsOwnScope_AndMarksSummary()
+    {
+        var plotFolderId = await factory.Services.RunAsAsync(masterId, sp =>
+            sp.GetRequiredService<IPlotService>().CreatePlotFolder(projectId, "Заговор #двор", "Дописать", "Старое"));
+
+        var refused = await PostToolCall(factory.Tokens.Issue(masterId, WriteScope, projectId), "update_plot");
+        refused.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        refused.Headers.GetValues("WWW-Authenticate").ShouldHaveSingleItem()
+            .ShouldContain("error=\"insufficient_scope\", scope=\"joinrpg.read joinrpg.plots.write\"");
+
+        await using var client = await Connect(factory.Tokens.Issue(masterId, "joinrpg.read joinrpg.plots.write", projectId));
+
+        var arguments = new Dictionary<string, object?>
+        {
+            ["plotFolderId"] = plotFolderId.ToString(),
+            ["summary"] = "Новое",
+            ["todo"] = "",
+        };
+        // Второй такой же вызов ничего не меняет, в том числе не ставит вторую пометку.
+        for (var i = 0; i < 2; i++)
+        {
+            var result = await client.CallToolAsync("update_plot", arguments);
+
+            result.IsError.ShouldNotBe(true, GetText(result));
+            using var json = JsonDocument.Parse(GetText(result));
+            var plot = json.RootElement;
+            plot.GetProperty("title").GetString().ShouldBe("Заговор");
+            plot.GetProperty("tags").EnumerateArray().Select(tag => tag.GetString()).ShouldBe(["двор"]);
+            plot.GetProperty("summary").GetString().ShouldBe("Обновлено с помощью ИИ-ассистента\n\nНовое");
+            plot.TryGetProperty("todo", out _).ShouldBeFalse();
+            plot.GetProperty("plotUrl").GetString().ShouldNotBeNull()
+                .ShouldEndWith($"/{projectId.Value}/plots/edit?plotFolderId={plotFolderId.PlotFolderId}");
+        }
+
+        arguments["title"] = "Бал #двор";
+        var badTitle = await client.CallToolAsync("update_plot", arguments);
+        badTitle.IsError.ShouldBe(true);
+        GetText(badTitle).ShouldContain("Сюжет не изменён: ");
+    }
+
     /// <summary>Проверка scope не должна мешать SDK самому ответить на негодное тело.</summary>
     [Theory]
     [InlineData("не JSON", HttpStatusCode.BadRequest)]

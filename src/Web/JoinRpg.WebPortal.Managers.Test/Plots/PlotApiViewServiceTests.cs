@@ -26,7 +26,7 @@ public class PlotApiViewServiceTests
         new FakeCharacterInfoRepository(mock),
         new FakeProjectMetadataRepository(mock),
         new FakeCurrentUserAccessor(userId ?? mock.Master.UserId),
-        // Правка — вызов сервиса и чтение результата: её проверяют PlotServiceImplTest и XApiPlotsTests.
+        // Правку проверяют PlotApiViewServiceUpdateTests, PlotServiceImplTest и XApiPlotsTests.
         plotService: null!);
 
     private PlotTextDto Element(

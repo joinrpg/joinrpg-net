@@ -87,7 +87,10 @@ public class PlotsApiController(IPlotApiViewService plotApiViewService) : XGameA
         // Остальные отказы домена переводит в коды ответов WebApiExceptionHandler.
         try
         {
-            return await plotApiViewService.UpdatePlot(new PlotFolderIdentification(projectId, plotFolderId), changes);
+            return await plotApiViewService.UpdatePlot(
+                new PlotFolderIdentification(projectId, plotFolderId), changes, PlotEditSource.XGameApi) is { } plot
+                ? plot
+                : NotFound();
         }
         catch (Exception refusal) when (refusal is FieldRequiredException or JoinValidationException)
         {

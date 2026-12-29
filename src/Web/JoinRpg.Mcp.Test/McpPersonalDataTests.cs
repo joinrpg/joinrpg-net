@@ -298,6 +298,7 @@ public class McpPersonalDataTests
         "mentions.groups.characterGroupName",
         "roleGridId",
         "roleGridName")]
+    [InlineData(nameof(PlotMcpTools.UpdatePlot), "plotFolderId", "title", "tags", "summary", "todo", "status", "plotUrl")]
     public void PlotTools_ReturnOnlyAllowedFields(string methodName, params string[] allowedFields)
     {
         var method = typeof(PlotMcpTools).GetMethod(methodName).ShouldNotBeNull();
