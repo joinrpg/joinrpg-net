@@ -9,7 +9,7 @@ public interface IProjectApiViewService
 {
     Task<ProjectFieldsMetadata> GetFieldsMetadata(ProjectIdentification projectId);
 
-    /// <summary>Поля, варианты и дерево групп проекта одним вызовом — точка входа для MCP (ADR012 §7).</summary>
+    /// <summary>Поля, варианты и дерево групп проекта одним вызовом — для MCP (ADR012 §7) и списка групп в x-game-api.</summary>
     Task<ProjectOverview> GetOverview(ProjectIdentification projectId);
 
     /// <summary>

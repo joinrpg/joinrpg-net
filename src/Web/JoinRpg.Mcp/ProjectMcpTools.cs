@@ -85,7 +85,7 @@ public sealed class ProjectMcpTools(
 
     [McpServerTool(Name = "get_project_groups", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Дерево обычных групп персонажей проекта; directParentGroupIds — непосредственные родители, их может быть " +
-        "несколько, у корневой группы их нет. Спецгрупп полей и вариантов здесь нет: они в get_project_fields.")]
+        "несколько; их нет у корневой группы и у группы, все родители которой удалены. Спецгрупп полей и вариантов здесь нет: они в get_project_fields.")]
     public async Task<IReadOnlyCollection<McpProjectGroup>> GetProjectGroups(
         [Description("Id проекта")] ProjectIdentification projectId)
     {

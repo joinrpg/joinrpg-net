@@ -56,6 +56,14 @@ public class XApiClient(HttpClient httpClient)
         return (await response.Content.ReadFromJsonAsync<ProjectMaster[]>())!;
     }
 
+    /// <summary>GET /x-game-api/{projectId}/groups — active character groups of the project</summary>
+    public async Task<ProjectOverviewGroup[]> GetGroupsAsync(int projectId)
+    {
+        var response = await httpClient.GetAsync($"/x-game-api/{projectId}/groups");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ProjectOverviewGroup[]>())!;
+    }
+
     /// <summary>GET /x-game-api/{projectId}/characters — character list</summary>
     public async Task<IEnumerable<CharacterHeader>> GetCharactersAsync(int projectId)
     {

@@ -82,6 +82,25 @@ public class ProjectApiViewServiceTests
     }
 
     [Fact]
+    public async Task GetOverview_DeletedParentGroup_IsNotReferenced()
+    {
+        var rootId = Mock.Project.RootGroup.CharacterGroupId;
+        var deleted = Mock.CreateCharacterGroup();
+        deleted.ParentCharacterGroupIds = [rootId];
+        deleted.IsActive = false;
+        var child = Mock.CreateCharacterGroup();
+        // Так выглядит подгруппа после удаления родителя: ссылка на него остаётся.
+        child.ParentCharacterGroupIds = [deleted.CharacterGroupId, rootId];
+        Mock.ReInitProjectInfo();
+        var service = CreateService(Mock.Master.UserId);
+
+        var groups = (await service.GetOverview(Mock.ProjectInfo.ProjectId)).Groups.ToList();
+
+        groups.ShouldNotContain(g => g.CharacterGroupId == deleted.CharacterGroupId);
+        groups.Single(g => g.CharacterGroupId == child.CharacterGroupId).DirectParentGroupIds.ShouldBe([rootId]);
+    }
+
+    [Fact]
     public async Task GetFieldsMetadata_MarksNameAndDescriptionFields()
     {
         var nameField = Mock.AddField(field =>
