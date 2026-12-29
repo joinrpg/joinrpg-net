@@ -1,30 +1,54 @@
-﻿function JoinRpgRoles(elem, settings, $) {
-  this.$el = elem;
-  this.$ = $;
-  this._Settings = settings;
-  this.loadRoles(elem.attr('data-projectId'), elem.attr('data-locationId'));
+﻿// Виджет сетки ролей для внешних сайтов. jQuery не обязателен:
+//   без jQuery: JoinRpgRoles.create('.joinrpg-api', { baseUrl: '...' });
+//   с jQuery:   $('.joinrpg-api').joinrpgroles({ baseUrl: '...' });
+function JoinRpgRoles(elem, settings) {
+  this.el = elem.jquery ? elem[0] : elem;
+  this._Settings = Object.assign({ dash: ' → ' }, settings);
+  this.loadRoles(this.el.getAttribute('data-projectId'), this.el.getAttribute('data-locationId'));
 }
 
-JoinRpgRoles.prototype.loadRoles = function (projectId, locationId) {
-  var baseUrl = (this._Settings.baseUrl || '').toLowerCase().trim();  
-  var defaultDomains = ['http://joinrpg.ru', 'https://joinrpg.ru', 'http://joinrpg.ru/', 'https://joinrpg.ru/'];  
+// target — селектор, элемент или коллекция элементов.
+// Если документ ещё загружается, виджеты создаются после его загрузки.
+JoinRpgRoles.create = function (target, options) {
+  var start = function () {
+    var elements = typeof target === 'string' ? document.querySelectorAll(target)
+      : target instanceof Element ? [target]
+      : target;
+    Array.from(elements).forEach(function (elem) {
+      new JoinRpgRoles(elem, options);
+    });
+  };
 
-  var url = (defaultDomains.includes(baseUrl) || !this._Settings.baseUrl)  
-    ? 'https://joinrpg.ru/'  
-    : this._Settings.baseUrl;  
-  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+};
+
+JoinRpgRoles.prototype.loadRoles = function (projectId, locationId) {
+  var baseUrl = (this._Settings.baseUrl || '').toLowerCase().trim();
+  var defaultDomains = ['http://joinrpg.ru', 'https://joinrpg.ru', 'http://joinrpg.ru/', 'https://joinrpg.ru/'];
+
+  var url = (defaultDomains.includes(baseUrl) || !this._Settings.baseUrl)
+    ? 'https://joinrpg.ru/'
+    : this._Settings.baseUrl;
+
   url = url[url.length - 1] != '/' ? url + '/' : url;
-  this.$.ajax({
-           url: url + projectId + '/roles/' + locationId + '/indexjson',
-           dataType: 'json',
-           type: 'GET',
-           success: function (data) {
-             this.drawRoles(this.parseData(data));
-           }.bind(this),
-           error: function () {
-             alert('Не удалось загрузить ролевку');
-           }
-         })
+  fetch(url + projectId + '/roles/' + locationId + '/indexjson')
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      if (!this._destroyed) {
+        this.drawRoles(this.parseData(data));
+      }
+    }.bind(this), function () {
+      alert('Не удалось загрузить ролевку');
+    });
 };
 
 JoinRpgRoles.prototype.parseData = function (data) {
@@ -46,33 +70,42 @@ JoinRpgRoles.prototype.parseData = function (data) {
 };
 
 JoinRpgRoles.prototype.drawRoles = function (roles) {
-  var table = this.$('<table class="joinrpg-roles-table"><tbody></tbody></table>');
-  this.$el.empty();
-  this.$el.append(table);
+  var table = document.createElement('table');
+  table.className = 'joinrpg-roles-table';
+  var body = table.createTBody();
+  this.el.textContent = '';
+  this.el.appendChild(table);
   for (var i = 0; i < roles.length; i++) {
-    this.appendGroup(table.find('tbody'), roles[i]);
+    this.appendGroup(body, roles[i]);
   }
 };
 
+JoinRpgRoles.prototype.destroy = function () {
+  this._destroyed = true;
+  this.el.textContent = '';
+};
+
+JoinRpgRoles.prototype.appendCell = function (row, className, html, colSpan) {
+  var cell = row.insertCell();
+  if (colSpan) {
+    cell.colSpan = colSpan;
+  }
+  cell.className = className;
+  cell.innerHTML = html || '';
+};
+
 JoinRpgRoles.prototype.appendGroup = function (block, group) {
-  var headerTemplate = this.$('<tr><td colspan="2" class="joinrpg-roles-location-header"></td><td class="joinrpg-roles-directclaim"></td></tr>'),
-      descrTemplate = this.$('<tr><td colspan="3" class="joinrpg-roles-location-description"></td></tr>'),
-      header = headerTemplate.clone(),
-      descr;
-    header.find('td.joinrpg-roles-location-header').html(group.Path.join(this._Settings.dash) + this._Settings.dash + group.Name);
-    if (group.CanAddDirectClaim) {
-      var text = this.getVacanciesText(group.DirectClaimsCount)+'<br/>';
-      if (group.DirectClaimsCount != 0) {
-        header.find('td.joinrpg-roles-directclaim').html('<a href="' + group.DirectClaimLink + '">' + text + 'Заявиться в регион</a>');
-      }
-    }
-    block.append(header);
-    if (group.Description) {
-      descr = descrTemplate.clone();
-      descr.find('td.joinrpg-roles-location-description').html(group.Description);
-      block.append(descr);
-    }
-    this.appendCharacters(block, group.Characters);
+  var header = block.insertRow(),
+      directClaim = '';
+  if (group.CanAddDirectClaim && group.DirectClaimsCount != 0) {
+    directClaim = '<a href="' + group.DirectClaimLink + '">' + this.getVacanciesText(group.DirectClaimsCount) + '<br/>Заявиться в регион</a>';
+  }
+  this.appendCell(header, 'joinrpg-roles-location-header', group.Path.join(this._Settings.dash) + this._Settings.dash + group.Name, 2);
+  this.appendCell(header, 'joinrpg-roles-directclaim', directClaim);
+  if (group.Description) {
+    this.appendCell(block.insertRow(), 'joinrpg-roles-location-description', group.Description, 3);
+  }
+  this.appendCharacters(block, group.Characters);
   if (group.childGroups) {
     for (var i = 0; i < group.childGroups.length; i++) {
       this.appendGroup(block, group.childGroups[i]);
@@ -81,19 +114,16 @@ JoinRpgRoles.prototype.appendGroup = function (block, group) {
 };
 
 JoinRpgRoles.prototype.appendCharacters = function (block, characters) {
-  var charTemplate = this.$('<tr><td class="joinrpg-role"></td><td class="joinrpg-description"></td><td class="joinrpg-application"></td></tr>');
   for (var i = 0; i < characters.length; i++) {
-    var char = charTemplate.clone(),
+    var row = block.insertRow(),
         character = characters[i];
-    char.find('.joinrpg-role').html('<a href="' + character.CharacterLink + '">' + character.CharacterName + '</a> ')
-        .end().find('.joinrpg-description').html(character.Description)
-        .end().find('.joinrpg-application')
-        .html(character.PlayerLink != null ?
-                  '<a href="' + character.PlayerLink + '">' + character.PlayerName + '</a> '
-                  : ' ' +
-            (character.ActiveClaimsCount > 0 ? '<span class="already-claimed">Подано заявок: ' + character.ActiveClaimsCount + '</span><br>' : '') + 
-                       (!!character.ClaimLink ? ' <a href="' + character.ClaimLink + '" class="joinrpg-claim-btn">Заявиться</a>' : ''));
-    block.append(char);
+    this.appendCell(row, 'joinrpg-role', '<a href="' + character.CharacterLink + '">' + character.CharacterName + '</a> ');
+    this.appendCell(row, 'joinrpg-description', character.Description);
+    this.appendCell(row, 'joinrpg-application', character.PlayerLink != null
+      ? '<a href="' + character.PlayerLink + '">' + character.PlayerName + '</a> '
+      : ' ' +
+        (character.ActiveClaimsCount > 0 ? '<span class="already-claimed">Подано заявок: ' + character.ActiveClaimsCount + '</span><br>' : '') +
+        (character.ClaimLink ? ' <a href="' + character.ClaimLink + '" class="joinrpg-claim-btn">Заявиться</a>' : ''));
   }
 };
 
@@ -117,35 +147,28 @@ JoinRpgRoles.prototype.getVacanciesText = function (number) {
   return '';
 };
 
-(function ($) {
-  $.fn.joinrpgroles = function (method) {
-    var methods = {
-      'destroy': function () {
-        this.destroy();
-        $.removeData(this.$el, 'control');
-      },
-
-      'create': function (options) {
-        var settings = $.extend({
-                                  dash: ' → '
-                                }, options);
-
-        this.each(function () {
-          var control = new JoinRpgRoles($(this), settings, $);
-          $(this).data('control', control);
+// Плагин для сайтов, где jQuery подключён раньше этого скрипта.
+if (window.jQuery) {
+  (function ($) {
+    $.fn.joinrpgroles = function (method) {
+      if (method === 'destroy') {
+        return this.each(function () {
+          var control = $(this).data('control');
+          if (control) {
+            control.destroy();
+            $(this).removeData('control');
+          }
         });
       }
+
+      if (typeof method === 'string' && method !== 'create') {
+        $.error('Метод с именем ' + method + ' не существует для jQuery.JoinRpgRoles');
+      }
+
+      var options = method === 'create' ? arguments[1] : method;
+      return this.each(function () {
+        $(this).data('control', new JoinRpgRoles(this, options));
+      });
     };
-
-    if (methods[method]) {
-      var control = this.data('control');
-      return methods[method].apply(control, Array.prototype.slice.call(arguments, 1));
-    } else if (typeof method === 'object' || !method) {
-      return methods.create.apply(this, arguments);
-    } else {
-      $.error('Метод с именем ' + method + ' не существует для jQuery.JoinRpgRoles');
-    }
-
-    return this;
-  };
-}(jQuery));
+  }(window.jQuery));
+}
