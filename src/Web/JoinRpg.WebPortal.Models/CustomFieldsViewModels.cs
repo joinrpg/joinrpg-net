@@ -371,7 +371,7 @@ public class CustomFieldsViewModel
 
         FieldWithValue TryOverrideValue(FieldWithValue ch)
             => overrideValues?.GetValueOrDefault(ch.Field.Id.ProjectFieldId) is string overrideValue
-                ? ch.WithValue(overrideValue)
+                ? ch.WithPostedValue(overrideValue, AccessArguments)
                 : ch;
     }
 

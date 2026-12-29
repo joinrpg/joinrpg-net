@@ -68,8 +68,9 @@ public class PaymentTypeInfoDeactivatedException(PaymentTypeIdentification payme
     : JoinRpgProjectException(paymentTypeIdentification.ProjectId, $"{paymentTypeIdentification} деактивирован");
 
 /// <summary>
-/// Вариант не принадлежит полю или неактивен и не был выбран раньше. Штатно бывает при сохранении
-/// устаревшей формы: вариант выключили или значение поменяли, пока форма была открыта.
+/// Вариант не принадлежит полю либо не был выбран раньше и при этом неактивен или закрыт для игроков, а выбирает
+/// его игрок. Штатно бывает при сохранении устаревшей формы: вариант выключили, закрыли или значение поменяли,
+/// пока форма была открыта.
 /// </summary>
 public class FieldValueInvalidException(ProjectFieldIdentification fieldId, string fieldName, int variantId)
     : JoinRpgBaseException($"Поле «{fieldName}» ({fieldId}): значение {variantId} не является допустимым вариантом")

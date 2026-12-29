@@ -110,7 +110,7 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         {
             var newValue = GenerateDefaultValue(field);
 
-            var normalizedValue = field.NormalizeValueBeforeAssign(newValue);
+            var normalizedValue = field.NormalizeValueBeforeAssign(newValue, AccessArguments);
 
             _ = AssignFieldValue(fields, field, normalizedValue);
         }
@@ -132,6 +132,7 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
             // Восстановление возвращает выбранный когда-то вариант, даже если его с тех пор выключили.
             var normalizedValue = field.NormalizeValueBeforeAssign(
                 valueToSet.Value,
+                AccessArguments,
                 allowInactiveVariants: Mode == FieldSaveMode.Restore);
 
             _ = AssignFieldValue(fields, field, normalizedValue);

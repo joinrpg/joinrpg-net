@@ -100,7 +100,7 @@ public class JoinMvcControllerBaseTest
 
         controller.CallAddModelException(new FieldValueInvalidException(fieldId, "Заезд", 15802));
 
-        var expected = "В поле «Заезд» выбран вариант, который больше недоступен (его отключили или удалили), — выберите другой";
+        var expected = "В поле «Заезд» выбран вариант, который больше недоступен (его отключили, удалили или закрыли для игроков), — выберите другой";
         controller.ModelState[""]!.Errors.ShouldHaveSingleItem().ErrorMessage.ShouldBe(expected);
         controller.ModelState[Web.Models.FieldValueViewModel.HtmlIdPrefix + 42]!.Errors.ShouldHaveSingleItem().ErrorMessage.ShouldBe(expected);
         logger.ErrorCount.ShouldBe(0);

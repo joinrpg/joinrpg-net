@@ -155,10 +155,12 @@ public record class ProjectFieldInfo(
 
     /// <summary>
     /// Проверяет, что список идентификаторов вариантов для присвоения корректен.
-    /// Неактивные варианты можно сохранить, если они уже были установлены, но добавить можно только активный вариант.
+    /// Уже установленные варианты можно сохранить любые, а добавить — только то, что предлагает форма
+    /// (<see cref="GetPossibleVariants"/>): активный вариант, причём игроку — лишь открытый для игроков.
     /// </summary>
     /// <param name="newVariantIds">Варианты, которые присваиваются.</param>
     /// <param name="existingVariantIds">Варианты, установленные сейчас.</param>
+    /// <param name="accessArguments">Права того, кто присваивает.</param>
     /// <param name="allowInactiveVariants">
     /// Разрешить и неактивные варианты, которых нет в текущем значении: восстановление потерянного значения
     /// (DRP, #5529) возвращает то, что было выбрано, даже если вариант с тех пор выключили. Вариант всё равно
@@ -167,24 +169,28 @@ public record class ProjectFieldInfo(
     public void ValidateVariantList(
         IReadOnlyList<int> newVariantIds,
         IReadOnlyList<int> existingVariantIds,
+        AccessArguments accessArguments,
         bool allowInactiveVariants = false)
     {
-        var activeIds = Variants.Where(v => v.IsActive).Select(v => v.Id.ProjectFieldVariantId).ToHashSet();
-        var allIds = Variants.Select(v => v.Id.ProjectFieldVariantId).ToHashSet();
-
-        foreach (var id in newVariantIds)
+        foreach (var id in newVariantIds.Except(GetAllowedVariantIds(existingVariantIds, accessArguments, allowInactiveVariants)))
         {
-            if (activeIds.Contains(id))
-            {
-                continue;
-            }
-
-            if (!allIds.Contains(id) || (!allowInactiveVariants && !existingVariantIds.Contains(id)))
-            {
-                throw new FieldValueInvalidException(Id, Name, id);
-            }
+            throw new FieldValueInvalidException(Id, Name, id);
         }
     }
+
+    /// <summary>
+    /// Идентификаторы вариантов, которые можно присвоить полю. Правило одно для сохранения
+    /// (<see cref="ValidateVariantList"/>) и для повторного показа присланной формы
+    /// (<see cref="FieldWithValue.WithPostedValue"/>).
+    /// </summary>
+    /// <inheritdoc cref="ValidateVariantList" path="/param"/>
+    internal IEnumerable<int> GetAllowedVariantIds(
+        IReadOnlyList<int> existingVariantIds,
+        AccessArguments accessArguments,
+        bool allowInactiveVariants = false)
+        => GetPossibleVariants(accessArguments, existingVariantIds)
+            .Concat(allowInactiveVariants ? Variants.Where(v => !v.IsActive) : [])
+            .Select(v => v.Id.ProjectFieldVariantId);
 
     public override string ToString() => $"ProjectFieldInfo(Id={Id}, Name=\"{Name}\")";
 }
