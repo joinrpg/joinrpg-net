@@ -29,7 +29,11 @@ public class PlotController(
     [HttpGet]
     public ActionResult Create(int projectId) => View(new PlotFolderFormViewModel { ProjectId = new(projectId) });
 
-    [HttpGet, RequireMasterOrPublish]
+    // Каноничный адрес сюжета — короткий. Прежний …/edit?plotFolderId= работает для старых ссылок; Order = 1 нужен,
+    // чтобы Url.Action и RedirectToAction строили короткий. Без :int короткий перехватил бы сам …/edit.
+    [HttpGet("~/{projectId}/plots/{plotFolderId:int}")]
+    [HttpGet(Order = 1)]
+    [RequireMasterOrPublish]
     public async Task<ActionResult> Edit(PlotFolderIdentification? plotFolderId)
     {
         if (plotFolderId is null)

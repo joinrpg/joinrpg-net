@@ -19,6 +19,7 @@ public class CanonicalRoutingTests(IntegrationTestPortalFactory factory)
 
     [Theory]
     [InlineData("{projectId}/plot/{**path}", typeof(PlotLegacyRedirectController), nameof(PlotLegacyRedirectController.LegacyRedirect))]
+    [InlineData("{projectId}/plots/{plotFolderId:int}", typeof(PlotController), nameof(PlotController.Edit))]
     [InlineData("{projectId}/plots/edit", typeof(PlotController), nameof(PlotController.Edit))]
     [InlineData("{projectId}/plots", typeof(PlotListController), nameof(PlotListController.Index))]
     [InlineData("{projectId}/plots/index", typeof(PlotListController), nameof(PlotListController.Index))]

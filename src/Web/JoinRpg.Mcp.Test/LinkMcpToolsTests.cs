@@ -19,7 +19,7 @@ public class LinkMcpToolsTests
     [InlineData("ProjectFieldId(1-2)", "/1/fields/edit?projectFieldId=2", null)]
     [InlineData("ProjectFieldVariantId(1-2-3)", "/1/fields/editvalue?projectFieldId=2&valueId=3", null)]
     [InlineData("ClaimId(1-2)", "/1/claim/2", null)]
-    [InlineData("PlotFolderId(1-2)", "/1/plots/edit?plotFolderId=2", null)]
+    [InlineData("PlotFolderId(1-2)", "/1/plots/2", null)]
     [InlineData("Project(1)", "/1/home", null)]
     [InlineData("UserId(2)", "/user/2", null)]
     public void Links_DependOnIdType(string id, string url, string? editUrl)

@@ -53,7 +53,7 @@ public class RoutingTests(IntegrationTestPortalFactory factory)
     [InlineData(typeof(PlotListController), nameof(PlotListController.FlatList), "{projectId}/plots/FlatList")]
     [InlineData(typeof(PlotListController), nameof(PlotListController.Ready), "{projectId}/plots/Ready")]
     [InlineData(typeof(PlotController), nameof(PlotController.CreateElement), "{projectId}/plots/CreateElement")]
-    [InlineData(typeof(PlotController), nameof(PlotController.Edit), "{projectId}/plots/Edit")]
+    [InlineData(typeof(PlotController), nameof(PlotController.Edit), "{projectId}/plots/{plotFolderId:int}", "{projectId}/plots/Edit")]
     [InlineData(typeof(PrintController), nameof(PrintController.Character), "{projectId}/print/Character")]
     [InlineData(typeof(PrintController), nameof(PrintController.HandoutOnly), "{projectId}/print/HandoutOnly")]
     [InlineData(typeof(ReportsController), nameof(ReportsController.Report2D), "{projectId}/reports/2d/{gameReport2DTemplateId}")]
@@ -96,6 +96,18 @@ public class RoutingTests(IntegrationTestPortalFactory factory)
             nameof(ClaimController.Edit), "Claim", new { projectId = 1620, claimId = 4242 });
 
         path.ShouldBe("/1620/claim/4242");
+    }
+
+    /// <summary>То же для сюжета: из двух адресов строится короткий.</summary>
+    [Fact]
+    public void PlotLinkShouldBeGeneratedWithoutEdit()
+    {
+        var linkGenerator = factory.Services.GetRequiredService<LinkGenerator>();
+
+        var path = linkGenerator.GetPathByAction(
+            nameof(PlotController.Edit), "Plot", new { projectId = 1620, plotFolderId = 17 });
+
+        path.ShouldBe("/1620/plots/17");
     }
 
     [Fact]
