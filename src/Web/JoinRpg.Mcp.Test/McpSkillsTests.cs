@@ -17,7 +17,7 @@ public class McpSkillsTests
         connection.Client.ServerCapabilities.SupportsSkills().ShouldBeTrue();
 
         var skills = await connection.Client.ListSkillsAsync();
-        skills.Select(skill => skill.Uri).ShouldBe(["skill://create-character/SKILL.md"]);
+        skills.Select(skill => skill.Uri).ShouldBe(["skill://add-characters/SKILL.md"]);
 
         foreach (var listed in skills)
         {
