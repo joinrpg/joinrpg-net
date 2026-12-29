@@ -28,6 +28,9 @@
 - [Добавление нового окружения](how-to-add-new-env.md) — настройка сред разработки
 - [Тестовые пользователи для локальной разработки](local-dev-test-users.md) — сидинг тестовых аккаунтов и проекта-песочницы, только для локальной БД
 
+### Инфраструктура
+- [План миграции: Selectel → Yandex Cloud (декабрь 2026)](plan-2026-12-yc-migration.md) — периметр, фазы, откат; живой план в формате DRP
+
 ### Архитектурные решения (ADR)
 - [ADR001: Blazor WebAssembly islands](adr001-blazor.md)
 - [ADR002: Daily background jobs](adr002-dailyjobs.md)
