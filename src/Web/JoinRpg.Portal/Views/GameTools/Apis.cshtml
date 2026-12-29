@@ -22,13 +22,8 @@
         &gt;
 &lt;/script&gt;
 &lt;script type="text/javascript"&gt;
-        $(function() {
-          $('.joinrpg-api').joinrpgroles();
-        });
+        JoinRpgRoles.create('.joinrpg-api');
 &lt;/script&gt;</pre>
-
-    Обратите внимание: чтобы это работало, необходимо использовать jquery. Если у вас не подключено jquery, подключите его так:
-    <pre>&lt;script type="text/javascript" src="https://yastatic.net/jquery/3.1.1/jquery.min.js"&gt;&lt;/script&gt;</pre>
 
     <div class="panel panel-default">
         <div class="panel-heading">Пример результата</div>
@@ -68,11 +63,9 @@
 @section Scripts
 {
     <script type="text/javascript" src="~/external/roles-1.js" async defer></script>
-    <script type="text/javascript" src="~/external/joinrpg-api.js" async defer></script>
+    <script type="text/javascript" src="~/external/joinrpg-api.js" asp-append-version="true"></script>
     <script type="text/javascript">
-        $(function() {
-            $('.joinrpg-api').joinrpgroles({baseUrl: "@Html.GetFullHostName(Context.Request)"});
-        });
+        JoinRpgRoles.create('.joinrpg-api', {baseUrl: "@Html.GetFullHostName(Context.Request)"});
     </script>
 }
 @section Styles
