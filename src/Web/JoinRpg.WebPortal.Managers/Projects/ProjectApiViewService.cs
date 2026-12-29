@@ -67,6 +67,7 @@ internal class ProjectApiViewService(
                 Role = profile.Role.Value,
                 Description = profile.Description?.Value,
                 Permissions = ProjectMasterApiMapper.MapPermissions(master.Permissions),
+                ExternalKeys = [.. profile.ExternalKeys.Select(key => key.Value)],
             })];
     }
 

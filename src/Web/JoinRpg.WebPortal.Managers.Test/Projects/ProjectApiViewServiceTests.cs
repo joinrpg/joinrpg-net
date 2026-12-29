@@ -40,6 +40,7 @@ public class ProjectApiViewServiceTests
         hiddenAcl.Role = "Бухгалтер";
         hiddenAcl.Description = new MarkdownDbValue("**Взносы**");
         hiddenAcl.SetPermissions([Permission.CanManageMoney]);
+        hiddenAcl.ExternalKeys = [new("can_view_economic_data"), new("can_change_player_spells")];
         var former = Mock.CreateMaster("Бывший");
         FindAcl(former).Status = ProjectAclStatus.Removed;
         Mock.ReInitProjectInfo();
@@ -53,7 +54,10 @@ public class ProjectApiViewServiceTests
         master.Role.ShouldBe("Бухгалтер");
         master.Description.ShouldBe("**Взносы**");
         master.Permissions.ShouldBe([MasterPermissionApi.CanManageMoney]);
-        masters.Single(m => m.UserId == Mock.Master.UserId).Description.ShouldBeNull();
+        master.ExternalKeys.ShouldBe(["can_view_economic_data", "can_change_player_spells"]);
+        var masterWithoutProfile = masters.Single(m => m.UserId == Mock.Master.UserId);
+        masterWithoutProfile.Description.ShouldBeNull();
+        masterWithoutProfile.ExternalKeys.ShouldBeEmpty();
     }
 
     private ProjectAcl FindAcl(User user) => Mock.Project.ProjectAcls.Single(acl => acl.UserId == user.UserId);

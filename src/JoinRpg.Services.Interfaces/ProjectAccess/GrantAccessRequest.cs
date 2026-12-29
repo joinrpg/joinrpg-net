@@ -13,4 +13,7 @@ public class GrantAccessRequest : AccessRequestBase
 
     /// <summary>Показывать ли мастера немастерам.</summary>
     public bool IsPublic { get; set; } = true;
+
+    /// <summary>Ключи для внешних приложений. Как и профиль, у действующего мастера не меняются.</summary>
+    public IReadOnlyCollection<MasterExternalKey> ExternalKeys { get; set; } = [];
 }

@@ -78,6 +78,7 @@ public class MasterProfileEditScenario(JoinApplicationFactory factory) : IClassF
             ProjectId = projectId,
             UserId = masterId,
             Permissions = [new() { Permission = Permission.CanGrantRights, Value = true }],
+            ExternalKeys = "",
         });
 
         // Отказ атрибута авторизации: тело — ProblemDetails, как у всех ошибок /webapi
@@ -113,6 +114,35 @@ public class MasterProfileEditScenario(JoinApplicationFactory factory) : IClassF
         projectInfo.HasMasterAccess(masterId, Permission.CanEditRoles).ShouldBeTrue();
         projectInfo.HasMasterAccess(masterId, Permission.CanManageClaims).ShouldBeFalse();
         (await GetProfile(projectId, masterId)).Role.Value.ShouldBe("Мастер");
+    }
+
+    [Fact]
+    public async Task Granter_EditsExternalKeys()
+    {
+        var (projectId, _, masterId, _) = await CreateProjectWithMaster();
+        var client = await Login(owners[projectId]);
+
+        var model = await GetPermissions();
+        model.ExternalKeys.ShouldBe("");
+        model.ExternalKeys = "can_view_economic_data\ncan_change_player_spells";
+        (await client.PostAsJsonAsync(AccessUrl(projectId, "SavePermissions"), model)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await GetPermissions()).ExternalKeys.ShouldBe("can_view_economic_data\ncan_change_player_spells");
+
+        model.ExternalKeys = "ключ";
+        (await client.PostAsJsonAsync(AccessUrl(projectId, "SavePermissions"), model)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Страница, открытая до появления поля, ключи не присылает — это отказ, а не стирание.
+        (await client.PostAsJsonAsync(
+            AccessUrl(projectId, "SavePermissions"),
+            new { model.ProjectId, model.UserId, model.Permissions })).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        model.ExternalKeys = null!;
+        (await client.PostAsJsonAsync(AccessUrl(projectId, "SavePermissions"), model)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        (await GetProfile(projectId, masterId)).ExternalKeys.ShouldBe([new("can_view_economic_data"), new("can_change_player_spells")]);
+
+        async Task<MasterPermissionsViewModel> GetPermissions()
+            => (await client.GetFromJsonAsync<MasterPermissionsViewModel>(
+                AccessUrl(projectId, "GetPermissions") + $"?userId={masterId.Value}")).ShouldNotBeNull();
     }
 
     [Fact]

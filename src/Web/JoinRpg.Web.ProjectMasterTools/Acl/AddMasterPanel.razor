@@ -29,6 +29,10 @@
         <Header>Права доступа</Header>
         <ChildContent>
             <MasterPermissionFields Permissions="Model.Permissions" />
+
+            <JoinFormRowFor For="@(() => Model.ExternalKeys)">
+                <JoinTextArea @bind-Value="Model.ExternalKeys" />
+            </JoinFormRowFor>
         </ChildContent>
     </JoinPanel>
 

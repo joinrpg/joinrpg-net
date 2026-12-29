@@ -29,4 +29,10 @@ public class ProjectMaster
     /// What this master can do in JoinRpg. Empty if the master has only basic access.
     /// </summary>
     public required MasterPermissionApi[] Permissions { get; set; }
+
+    /// <summary>
+    /// Keys for authorization in external applications, set by project masters. Case-sensitive.
+    /// JoinRpg itself does not interpret them. Empty if no keys are set.
+    /// </summary>
+    public required string[] ExternalKeys { get; set; }
 }

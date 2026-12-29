@@ -157,6 +157,7 @@ erDiagram
         bool IsPublic "показывать немастерам"
         string Role "роль мастера, обязательна"
         string Description_Contents "markdown"
+        string ExternalKeysJson "ключи для внешних приложений, JSON-массив строк"
     }
 
     CaptainAccessRuleEntities {

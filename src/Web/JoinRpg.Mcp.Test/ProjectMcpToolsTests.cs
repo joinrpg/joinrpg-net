@@ -139,6 +139,7 @@ public class ProjectMcpToolsTests
                     Role = "Мастер по боёвке",
                     Description = null,
                     Permissions = [MasterPermissionApi.CanManageClaims],
+                    ExternalKeys = ["can_view_economic_data"],
                 },
             ]);
 

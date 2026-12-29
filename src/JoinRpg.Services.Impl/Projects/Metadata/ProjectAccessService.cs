@@ -29,7 +29,7 @@ internal class ProjectAccessService(
             ctx =>
             {
                 var acl = ctx.Project.ProjectAcls.SingleOrDefault(a => a.UserId == ctx.Request.UserId);
-                // У действующего мастера выдача прав профиль не трогает.
+                // У действующего мастера выдача прав профиль и ключи для внешних приложений не трогает.
                 if (acl is null || !acl.IsActive)
                 {
                     if (acl is null)
@@ -53,6 +53,7 @@ internal class ProjectAccessService(
                     // Complex type EF6 не может быть null — пустое описание это пустой MarkdownDbValue.
                     acl.Description = new MarkdownDbValue(ctx.Request.Description?.Value);
                     acl.IsPublic = ctx.Request.IsPublic;
+                    acl.ExternalKeys = ctx.Request.ExternalKeys;
                 }
                 acl.SetPermissions(ctx.Request.Permissions);
                 KeepLastGranter(ctx.Project, acl);
@@ -74,6 +75,7 @@ internal class ProjectAccessService(
                     acl.Status = ProjectAclStatus.Active;
                 }
                 acl.SetPermissions(ctx.Request.Permissions);
+                acl.ExternalKeys = ctx.Request.ExternalKeys;
                 KeepLastGranter(ctx.Project, acl);
             });
 
@@ -164,6 +166,8 @@ internal class ProjectAccessService(
                 acl.Status = ProjectAclStatus.Removed;
                 acl.IsOwner = false;
                 acl.SetPermissions([]);
+                // Ключи для внешних приложений — тоже выдача доступа, при возвращении их вводят заново.
+                acl.ExternalKeys = [];
             });
 
         await gameSubscribeService.RemoveAllSubscriptions(projectId, userId);
