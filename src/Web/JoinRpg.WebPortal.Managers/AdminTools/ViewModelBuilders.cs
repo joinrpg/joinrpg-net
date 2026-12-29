@@ -21,7 +21,8 @@ public static class ViewModelBuilders
             SiteUri: game.SiteUri,
             Vk: game.VkClub,
             LiveJournal: game.LjComm,
-            TelegramChannel: game.TelegramChannel
+            TelegramChannel: game.TelegramChannel,
+            Status: game.Status
             );
     }
 

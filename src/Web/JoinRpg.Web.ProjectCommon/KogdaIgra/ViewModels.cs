@@ -20,7 +20,8 @@ public record class KogdaIgraCardViewModel(
     string MasterGroupName, Uri? SiteUri,
     VkId? Vk = null,
     LiveJournalId? LiveJournal = null,
-    string? TelegramChannel = null);
+    string? TelegramChannel = null,
+    KogdaIgraGameStatus? Status = null);
 
 public record class ResyncOperationResultsViewModel(bool OperationSuccessful, string OperationStatusMessage, SyncStatusViewModel SyncStatus);
 
