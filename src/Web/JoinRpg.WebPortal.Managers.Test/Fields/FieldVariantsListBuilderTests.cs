@@ -20,7 +20,7 @@ public class FieldVariantsListBuilderTests
         {
             f.FieldType = ProjectFieldType.Dropdown;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
+            f.EditAccess = ProjectFieldEditAccess.PlayerAfterApproval;
             f.ValuesOrdering = "";
             f.DropdownValues =
             [

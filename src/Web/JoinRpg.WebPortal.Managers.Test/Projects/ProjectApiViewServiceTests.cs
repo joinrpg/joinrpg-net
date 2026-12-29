@@ -143,8 +143,7 @@ public class ProjectApiViewServiceTests
             field.FieldBoundTo = FieldBoundTo.Claim;
             field.MandatoryStatus = MandatoryStatus.Required;
             field.CanPlayerView = true;
-            field.CanPlayerEdit = true;
-            field.ShowOnUnApprovedClaims = true;
+            field.EditAccess = ProjectFieldEditAccess.Player;
             field.ValidForNpc = false;
         });
         var groupField = Mock.AddField(field =>

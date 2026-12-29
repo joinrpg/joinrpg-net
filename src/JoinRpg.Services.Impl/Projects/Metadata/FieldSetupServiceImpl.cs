@@ -137,10 +137,10 @@ internal class FieldSetupServiceImpl(
                     ProgrammaticValue = request.ProgrammaticValue,
                 }).EnsureSettingsValid();
 
-                // If we are changing field.CanPlayerEdit, we should update variants to match.
+                // Игрок получает или теряет право менять поле — варианты приводим в соответствие.
                 // Переключение между Player и PlayerAfterApproval варианты не трогает.
                 var canPlayerEdit = request.EditAccess.CanPlayerEdit();
-                if (field.CanPlayerEdit != canPlayerEdit)
+                if (field.EditAccess.CanPlayerEdit() != canPlayerEdit)
                 {
                     foreach (var variant in field.DropdownValues)
                     {
@@ -392,7 +392,7 @@ internal class FieldSetupServiceImpl(
                             null,
                             null,
                             0,
-                            field.CanPlayerEdit,
+                            field.EditAccess.CanPlayerEdit(),
                             timeSlotOptions: null),
                         field);
                 }
@@ -435,7 +435,7 @@ internal class FieldSetupServiceImpl(
                             masterDescription: null,
                             programmaticValue: null,
                             price: 0,
-                            field.CanPlayerEdit,
+                            field.EditAccess.CanPlayerEdit(),
                             slot.Options),
                         field);
                 }
@@ -603,7 +603,7 @@ internal class FieldSetupServiceImpl(
         field.FieldName = ServiceValidation.Required(request.Name);
         field.Description = new MarkdownDbValue(request.FieldHint);
         field.MasterDescription = new MarkdownDbValue(request.MasterFieldHint);
-        field.CanPlayerEdit = request.EditAccess.CanPlayerEdit();
+        field.EditAccess = request.EditAccess;
         field.CanPlayerView = request.Visibility.CanPlayerView();
         field.ValidForNpc = request.ValidForNpc;
         field.IsPublic = request.Visibility.IsPublic();
@@ -611,7 +611,6 @@ internal class FieldSetupServiceImpl(
         field.AvailableForCharacterGroupIds =
             ctx.ProjectInfo.GroupTree.ValidateCharacterGroupList(request.ShowForGroups).ToIntArray();
         field.IncludeInPrint = request.IncludeInPrint;
-        field.ShowOnUnApprovedClaims = request.EditAccess.ShowOnUnApprovedClaims();
         field.Price = request.Price;
         field.ProgrammaticValue = request.ProgrammaticValue;
 

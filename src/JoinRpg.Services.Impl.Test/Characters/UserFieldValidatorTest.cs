@@ -26,7 +26,7 @@ public class UserFieldValidatorTest : Claims.ClaimServiceTestBase
             f.FieldType = fieldType;
             f.FieldBoundTo = FieldBoundTo.Character;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = false;
+            f.EditAccess = ProjectFieldEditAccess.MasterOnly;
             f.ValidForNpc = true;
             f.WasEverUsed = true;
         });

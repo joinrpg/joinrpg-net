@@ -72,7 +72,7 @@ public class GameFieldControllerTimeSlotValueTest
         {
             f.FieldType = ProjectFieldType.ScheduleTimeSlotField;
             f.FieldName = FieldName;
-            f.CanPlayerEdit = true;
+            f.EditAccess = ProjectFieldEditAccess.PlayerAfterApproval;
         });
         // До проверки начала таймслота контроллер ходит только в метаданные проекта
         var controller = new GameFieldController(

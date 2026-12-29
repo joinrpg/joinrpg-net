@@ -39,8 +39,7 @@ public class FieldSaveAvailabilityTest
             f.FieldBoundTo = boundTo;
             f.MandatoryStatus = mandatory;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
-            f.ShowOnUnApprovedClaims = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
             f.ValidForNpc = validForNpc;
             f.IsActive = isActive;
             f.AvailableForCharacterGroupIds = group is null ? [] : [group.CharacterGroupId];

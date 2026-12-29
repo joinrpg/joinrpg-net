@@ -50,8 +50,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
             f.MandatoryStatus = mandatoryStatus;
             f.IsPublic = isPublic;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
-            f.ShowOnUnApprovedClaims = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
             f.ValidForNpc = true;
             f.ValuesOrdering = "";
             f.WasEverUsed = wasEverUsed;

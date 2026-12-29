@@ -109,8 +109,7 @@ public class FieldSavePlayerSelectableTest(ITestOutputHelper testOutputHelper)
         f.FieldBoundTo = boundTo;
         f.IsPublic = isPublic;
         f.CanPlayerView = true;
-        f.CanPlayerEdit = true;
-        f.ShowOnUnApprovedClaims = true;
+        f.EditAccess = ProjectFieldEditAccess.Player;
         f.DropdownValues =
         [
             CreateVariant(OpenVariantId, playerSelectable: true),

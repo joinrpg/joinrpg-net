@@ -22,8 +22,7 @@ public class ProjectFieldFormViewModelBuilderTests
             f.FieldBoundTo = FieldBoundTo.Claim;
             f.MandatoryStatus = MandatoryStatus.Recommended;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
-            f.ShowOnUnApprovedClaims = false;
+            f.EditAccess = ProjectFieldEditAccess.PlayerAfterApproval;
             f.Description = new MarkdownDbValue("Для игрока");
             f.MasterDescription = new MarkdownDbValue("Для мастеров");
             f.AvailableForCharacterGroupIds = [groupId];
@@ -80,8 +79,7 @@ public class ProjectFieldFormViewModelBuilderTests
         var field = _mock.AddField(f =>
         {
             f.CanPlayerView = true;
-            f.CanPlayerEdit = canPlayerEdit;
-            f.ShowOnUnApprovedClaims = showOnUnApprovedClaims;
+            f.EditAccess = ProjectFieldEditAccessExtensions.FromFlags(canPlayerEdit, showOnUnApprovedClaims);
         });
 
         field.ToFormViewModel().EditAccess.ShouldBe(expected);

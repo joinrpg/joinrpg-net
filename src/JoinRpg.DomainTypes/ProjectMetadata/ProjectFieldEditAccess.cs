@@ -1,7 +1,7 @@
 namespace JoinRpg.DomainTypes.ProjectMetadata;
 
 /// <summary>
-/// Кто может менять значение поля (ADR037). Числа заданы явно: они будут храниться в БД.
+/// Кто может менять значение поля (ADR037). Числа заданы явно: они хранятся в БД.
 /// </summary>
 public enum ProjectFieldEditAccess
 {
@@ -20,7 +20,7 @@ public enum ProjectFieldEditAccess
 
 /// <summary>
 /// Перевод между <see cref="ProjectFieldEditAccess"/> и парой флагов «игрок может менять» / «показывать
-/// при непринятой заявке», которыми настройка хранится в БД.
+/// при непринятой заявке», которыми настройка хранилась в БД раньше.
 /// </summary>
 public static class ProjectFieldEditAccessExtensions
 {

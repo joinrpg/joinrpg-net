@@ -18,7 +18,7 @@ public class CustomFieldsViewModelTest
     public void DirectiveInFieldValueIsNotRendered()
     {
         var mock = new MockedProject();
-        var markdownField = mock.CreateField("Знакомства", canPlayerEdit: true, showOnUnApprovedClaims: true, fieldType: ProjectFieldType.Text);
+        var markdownField = mock.CreateField("Знакомства", editAccess: ProjectFieldEditAccess.Player, fieldType: ProjectFieldType.Text);
         var target = mock.CreateCharacter("Элендил");
         MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(markdownField, $"%персонаж{target.CharacterId}"));
 
@@ -45,8 +45,7 @@ public class CustomFieldsViewModelTest
             f.FieldName = "Мультивыбор";
             f.FieldBoundTo = FieldBoundTo.Claim;
             f.CanPlayerView = true;
-            f.CanPlayerEdit = true;
-            f.ShowOnUnApprovedClaims = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
             f.DropdownValues = [CreateVariant(100, playerSelectable: true), CreateVariant(101, playerSelectable: false)];
         });
         var characterInfo = mock.GetCharacterInfo(mock.Character);

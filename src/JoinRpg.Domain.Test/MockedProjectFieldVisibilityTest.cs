@@ -9,8 +9,8 @@ namespace JoinRpg.Domain.Test;
 /// обязан воспроизводить.
 /// </summary>
 /// <remarks>
-/// Прод хранит три независимых флага (<c>ProjectField.IsPublic</c>, <c>CanPlayerView</c>,
-/// <c>CanPlayerEdit</c>), а <see cref="ProjectFieldVisibility"/> выводится из первых двух
+/// Прод хранит видимость двумя флагами (<c>ProjectField.IsPublic</c>, <c>CanPlayerView</c>), а право
+/// менять — отдельной настройкой <c>EditAccess</c>. <see cref="ProjectFieldVisibility"/> выводится из флагов
 /// (<see cref="ProjectFieldVisibilityExtensions.FromFlags"/>; «публичное, но скрыто от игрока» в нём
 /// невыразимо). Единственная запрещённая комбинация видимости и права менять — «игрок может менять
 /// поле, которого не видит»
@@ -29,8 +29,7 @@ public class MockedProjectFieldVisibilityTest
         var field = mock.CreateField(
             "Публичное, игрок может менять",
             ProjectFieldVisibility.Public,
-            canPlayerEdit: true,
-            showOnUnApprovedClaims: true);
+            editAccess: ProjectFieldEditAccess.Player);
 
         field.IsPublic.ShouldBeTrue();
         field.CanPlayerEdit.ShouldBeTrue();
@@ -51,8 +50,7 @@ public class MockedProjectFieldVisibilityTest
         var field = mock.CreateField(
             "Видно игроку, игрок может менять",
             ProjectFieldVisibility.PlayerAndMaster,
-            canPlayerEdit: true,
-            showOnUnApprovedClaims: true);
+            editAccess: ProjectFieldEditAccess.Player);
 
         // Непубличное поле видно только участникам: игроку — с утверждённой заявки.
         var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
@@ -68,5 +66,5 @@ public class MockedProjectFieldVisibilityTest
         => Should.Throw<InvalidOperationException>(() => mock.CreateField(
             "Только мастера, но игрок может менять",
             ProjectFieldVisibility.MasterOnly,
-            canPlayerEdit: true));
+            editAccess: ProjectFieldEditAccess.PlayerAfterApproval));
 }
