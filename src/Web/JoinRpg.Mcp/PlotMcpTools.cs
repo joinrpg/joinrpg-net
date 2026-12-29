@@ -25,6 +25,7 @@ public sealed class PlotMcpTools(
     /// <summary>Сколько вводных с подробностями отдаёт get_plots на все сюжеты сразу.</summary>
     internal const int MaxElementsInPlots = 50;
 
+    [McpHumanDescription("Ищет сюжеты по названию, тегам и краткому содержанию или показывает весь список")]
     [McpServerTool(Name = "search_plots", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск сюжетов по названию, тегам и краткому содержанию; без условий — все сюжеты проекта. " +
         "Тексты вводных не просматриваются: по ним ищет search_plot_elements. " +
@@ -57,6 +58,7 @@ public sealed class PlotMcpTools(
         }
     }
 
+    [McpHumanDescription("Показывает сюжеты, в которых есть вводные для определённого персонажа или группы")]
     [McpServerTool(Name = "get_plots_for_target", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Сюжеты, к которым привязан персонаж или группа: в них есть вводная, адресованная ему. Передай либо characterId, " +
         "либо characterGroupId. targetedElements — эти вводные; relation: Direct — адресована самому персонажу или " +
@@ -112,6 +114,7 @@ public sealed class PlotMcpTools(
     private const string AfterDescription =
         "Следующая страница, если hasMore = true: id последнего сюжета из ответа. Без него — с начала списка";
 
+    [McpHumanDescription("Ищет по текстам вводных и заметкам мастеров: по словам или по упомянутому персонажу")]
     [McpServerTool(Name = "search_plot_elements", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Поиск по текстам вводных, в том числе мастерских. Задай query, mentionedCharacterId или оба: тогда вводная должна " +
         "подойти под оба условия. Просматриваются только последние версии: если у вводной опубликована более старая, " +
@@ -164,6 +167,7 @@ public sealed class PlotMcpTools(
     }
 
     // plotFolderIds — именно List: почему не массив и не интерфейс — см. CharacterMcpTools.GetCharacters.
+    [McpHumanDescription("Загружает сюжеты целиком: краткое содержание, TODO и вводные, в том числе мастерские")]
     [McpServerTool(Name = "get_plots", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Сюжеты целиком по id: краткое содержание, TODO и последние версии всех вводных. Id бери из search_plots, get_plots_for_target или search_plot_elements. " +
         "Объём ответа ограничен 20 000 символов текста: у вводной с textOmitted = true текст не поместился (textLength — его длина в символах), " +
@@ -188,6 +192,7 @@ public sealed class PlotMcpTools(
         return McpPlotInfo.FromAll(project, plots);
     }
 
+    [McpHumanDescription("Загружает отдельные вводные, в том числе их старые версии")]
     [McpServerTool(Name = "get_plot_elements", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Вводные по id, в том числе старые версии. Без version — последняя. Чтобы узнать, что видят игроки, передай " +
         "version = publishedVersion; чтобы сравнить версии, запроси одну вводную дважды с разными version. " +
@@ -223,6 +228,7 @@ public sealed class PlotMcpTools(
         "Если поля нет в ответе, значение пустое. Мастерские тексты и todo не переноси в тексты для игроков.";
 
     // Destructive: прежние значения перезаписываются, и вернуть их отсюда можно, только если модель их запомнила.
+    [McpHumanDescription("Меняет название, теги, краткое содержание и TODO сюжета")]
     [McpServerTool(Name = "update_plot", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [McpRequiredScope(McpScopes.PlotsWrite)]
     [Description(

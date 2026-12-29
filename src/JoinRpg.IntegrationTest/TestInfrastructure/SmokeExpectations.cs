@@ -169,6 +169,7 @@ internal static class SmokeExpectations
 
             // MCP в смоуке выключен, а без него пояснять нечего (#6887). Включённый покрыт McpMetadataTests.
             ["mcp"] = HttpStatusCode.NotFound,
+            ["mcp/tools"] = HttpStatusCode.NotFound,
 
             // Страница-редирект на якорь виджета бюджета на /about.
             ["About/Budget"] = HttpStatusCode.Redirect,

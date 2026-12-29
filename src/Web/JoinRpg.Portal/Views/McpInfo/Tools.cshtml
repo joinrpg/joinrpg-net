@@ -1,0 +1,12 @@
+@model IReadOnlyCollection<JoinRpg.Mcp.McpToolSummary>
+@{
+    ViewBag.Title = "Инструменты для ИИ-ассистента";
+}
+
+<h1>@ViewBag.Title</h1>
+<p>
+    Через эти инструменты MCP-сервера ассистент работает с вашими проектами на JoinRpg.
+    Как его подключить — в <a href="https://docs.joinrpg.ru/ai_assistants/connect.html">инструкции</a>,
+    примеры запросов — на странице <a href="https://docs.joinrpg.ru/ai_assistants/features.html">«Что умеет ассистент»</a>.
+</p>
+<component type="typeof(JoinRpg.Portal.Components.McpToolsTable)" param-Tools="Model" render-mode="Static" />

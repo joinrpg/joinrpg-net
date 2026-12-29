@@ -1,6 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.IntegrationTest.TestInfrastructure;
+using Microsoft.Extensions.Options;
+using ModelContextProtocol.Server;
 
 namespace JoinRpg.IntegrationTest.Scenarios;
 
@@ -78,5 +81,28 @@ public class McpMetadataTests : IAsyncLifetime
         response.Content.Headers.Allow.ShouldBe(["POST"]);
         response.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe("text/html");
         (await response.Content.ReadAsStringAsync()).ShouldContain("https://docs.joinrpg.ru/ai_assistants/connect.html");
+    }
+
+    /// <summary>Список инструментов виден без входа и берётся из настоящего контейнера, со всеми инструментами.</summary>
+    [Fact]
+    public async Task ToolsPage_IsPublic_AndListsAllTools()
+    {
+        var response = await factory.CreateClient().GetAsync("/mcp/tools");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var html = await response.Content.ReadAsStringAsync();
+        var tools = factory.Services.GetServices<McpServerTool>().Select(tool => tool.ProtocolTool.Name).ToList();
+        tools.ShouldNotBeEmpty();
+        tools.ShouldAllBe(name => html.Contains($"<code>{name}</code>"));
+    }
+
+    [Fact]
+    public void Robots_HideEndpoint_ButNotToolsPage()
+    {
+        // Настройка, а не сам /robots.txt: хост в тестах не главный, и там закрыт весь сайт.
+        var disallowed = factory.Services.GetRequiredService<IOptions<RobotsTxtOptions>>().Value.DisallowedPaths;
+
+        disallowed.ShouldContain("/mcp$");
+        disallowed.ShouldNotContain("/mcp");
     }
 }

@@ -15,6 +15,8 @@ public sealed class CommentMcpTools(
     IUriLocator<ProjectDiscussionIdentification> discussionLocator,
     McpAuthContext authContext)
 {
+    [McpHumanDescription(
+        "Показывает комментарии к заявке или теме форума, в том числе скрытые от игроков, и записанные в них платежи, возвраты и переводы")]
     [McpServerTool(Name = "get_comments", ReadOnly = true, Destructive = false, OpenWorld = false), Description(
         "Комментарии одного обсуждения — заявки (заполнен claimId) или темы форума (заполнен forumThreadId): последние, " +
         "от старых к новым; totalCount — сколько всего, hasOlderComments = true — есть более старые. " +
@@ -61,6 +63,7 @@ public sealed class CommentMcpTools(
 
     // OpenWorld: комментарий уходит людям уведомлением, за пределы сайта. Destructive = false: ничего не меняет
     // и не удаляет, только добавляет.
+    [McpHumanDescription("Отправляет комментарий к заявке или в тему форума от вашего имени")]
     [McpServerTool(Name = "add_comment", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = true)]
     [McpRequiredScope(McpScopes.CommentsWrite)]
     [Description(

@@ -1,0 +1,42 @@
+@using JoinRpg.Common.WebComponents
+@using JoinRpg.Mcp
+
+<JoinTable>
+    <TableHeader>
+        <th>Инструмент</th>
+        <th>Что делает</th>
+        <th>Доступ</th>
+        <th>Нужные права (scope)</th>
+    </TableHeader>
+    <TableBody>
+        @foreach (var tool in Tools)
+        {
+            <tr id="@tool.Name">
+                <td><code>@tool.Name</code></td>
+                @* На узком экране JoinTable запрещает перенос строк, и длинное описание растянуло бы таблицу. *@
+                <td style="white-space: normal; min-width: 16em">@tool.Description</td>
+                <td>
+                    @if (tool.IsReadOnly)
+                    {
+                        <JoinBadge Variation="VariationStyleEnum.Info">Чтение</JoinBadge>
+                    }
+                    else
+                    {
+                        <JoinBadge Variation="VariationStyleEnum.Warning">Запись</JoinBadge>
+                    }
+                </td>
+                <td>
+                    @foreach (var scope in tool.Scopes)
+                    {
+                        <div><code>@scope</code></div>
+                    }
+                </td>
+            </tr>
+        }
+    </TableBody>
+</JoinTable>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyCollection<McpToolSummary> Tools { get; set; }
+}

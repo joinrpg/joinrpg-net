@@ -64,6 +64,18 @@ public class McpToolAnnotationsTests
         }
     }
 
+    /// <summary>Без описания для человека страница /mcp/tools упадёт целиком.</summary>
+    [Theory]
+    [MemberData(nameof(Tools))]
+    public void Tool_HasHumanDescription(string typeName, string methodName)
+    {
+        var method = ToolMethods().Single(m => m.DeclaringType!.Name == typeName && m.Name == methodName);
+
+        method.GetCustomAttribute<McpHumanDescriptionAttribute>()
+            .ShouldNotBeNull("добавь [McpHumanDescription] — что инструмент делает, для человека")
+            .Description.ShouldNotBeNullOrWhiteSpace();
+    }
+
     internal static IEnumerable<MethodInfo> ToolMethods() =>
         typeof(CharacterMcpTools).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(
