@@ -65,12 +65,17 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
 
     private void EnsureEditAccess(FieldWithValue field)
     {
-        var editAccess = field.Field.HasEditAccess(AccessArguments);
+        // Перенос и восстановление данных обходят только запрет «никто не меняет»: права — как у поля «только мастер».
+        var editAccess = IsReadOnly(field) && Mode != FieldSaveMode.Normal
+            ? AccessArguments.MasterAccess
+            : field.Field.HasEditAccess(AccessArguments);
         if (!editAccess)
         {
             throw new NoAccessToProjectException(ProjectInfo, currentUserId);
         }
     }
+
+    private static bool IsReadOnly(FieldWithValue field) => field.Field.EditAccess == ProjectFieldEditAccess.ReadOnly;
 
     /// <summary>
     /// Returns true is the value has changed
@@ -125,6 +130,19 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
             if (!field.Field.CanHaveValue)
             {
                 throw new FieldCannotHaveValueException(field.Field.Name);
+            }
+
+            // Только мастеру: игрок получает обычный отказ в доступе ниже, что бы он ни прислал. Иначе по разнице
+            // ответов можно было бы подобрать скрытое от него значение (ADR037 §2).
+            if (IsReadOnly(field) && Mode == FieldSaveMode.Normal && AccessArguments.MasterAccess)
+            {
+                if (!field.HasSameValue(valueToSet.Value))
+                {
+                    throw new FieldReadOnlyException(field.Field.Id, field.Field.Name);
+                }
+
+                // Внешняя программа может слать все поля сразу: то же значение — не изменение и не ошибка.
+                continue;
             }
 
             EnsureEditAccess(field);

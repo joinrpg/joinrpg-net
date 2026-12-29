@@ -14,6 +14,9 @@ public class FieldSettingsRulesTest
     /// посчитанные в инициализаторах <see cref="ProjectFieldInfo"/>.
     /// </remarks>
     private static ProjectFieldInfo Valid(ProjectFieldType type = ProjectFieldType.Number, params ProjectFieldVariant[] variants)
+        => Create(type, variants, isName: false);
+
+    private static ProjectFieldInfo Create(ProjectFieldType type, ProjectFieldVariant[] variants, bool isName)
         => new(
             FieldId,
             "Поле",
@@ -30,7 +33,7 @@ public class FieldSettingsRulesTest
             Description: null,
             MasterDescription: null,
             IncludeInPrint: true,
-            new ProjectFieldSettings(null, null),
+            new ProjectFieldSettings(isName ? FieldId : null, null),
             ProgrammaticValue: null,
             ProjectFieldVisibility.Public,
             SpecialGroupId: null,
@@ -49,6 +52,12 @@ public class FieldSettingsRulesTest
             IncludeInPrint = false,
             Price = 0,
         };
+
+    private static ProjectFieldInfo ReadOnly()
+        => Valid() with { EditAccess = ProjectFieldEditAccess.ReadOnly, MandatoryStatus = MandatoryStatus.Optional };
+
+    private static ProjectFieldInfo NameField(ProjectFieldEditAccess editAccess)
+        => Create(ProjectFieldType.String, [], isName: true) with { EditAccess = editAccess, MandatoryStatus = MandatoryStatus.Optional };
 
     private static ProjectFieldVariant Variant(int price, bool isActive = true)
         => new(
@@ -80,6 +89,10 @@ public class FieldSettingsRulesTest
         Valid(ProjectFieldType.Dropdown, Variant(100)),
         // Скрытое поле-список с бесплатными значениями
         MasterOnly(ProjectFieldType.Dropdown, Variant(0)),
+        // Поле «только для чтения» игроку видеть не обязательно
+        ReadOnly(),
+        MasterOnly() with { EditAccess = ProjectFieldEditAccess.ReadOnly, MandatoryStatus = MandatoryStatus.Optional },
+        NameField(ProjectFieldEditAccess.MasterOnly),
     ];
 
     [Theory]
@@ -103,6 +116,9 @@ public class FieldSettingsRulesTest
         { MasterOnly(ProjectFieldType.Dropdown) with { Price = 100 }, FieldSettingsViolation.PriceNotSupportedByFieldType },
         { Valid(ProjectFieldType.Header) with { MandatoryStatus = MandatoryStatus.Required }, FieldSettingsViolation.HeaderCannotBeMandatory },
         { Valid(ProjectFieldType.Header) with { MandatoryStatus = MandatoryStatus.Recommended }, FieldSettingsViolation.HeaderCannotBeMandatory },
+        { ReadOnly() with { MandatoryStatus = MandatoryStatus.Required }, FieldSettingsViolation.ReadOnlyFieldCannotBeMandatory },
+        { ReadOnly() with { MandatoryStatus = MandatoryStatus.Recommended }, FieldSettingsViolation.ReadOnlyFieldCannotBeMandatory },
+        { NameField(ProjectFieldEditAccess.ReadOnly), FieldSettingsViolation.NameFieldCannotBeReadOnly },
     };
 
     [Theory]
@@ -141,7 +157,19 @@ public class FieldSettingsRulesTest
         Valid(ProjectFieldType.String) with { Price = 100 },
         Valid(ProjectFieldType.Header) with { MandatoryStatus = MandatoryStatus.Required },
         MasterOnly(ProjectFieldType.Dropdown) with { Price = 100, IncludeInPrint = true, BoundTo = FieldBoundTo.Claim },
+        NameField(ProjectFieldEditAccess.ReadOnly) with { MandatoryStatus = MandatoryStatus.Required },
     ];
+
+    /// <summary>Копия проекта сохраняет запрет, снимая обязательность, а поле-имя достаётся мастеру.</summary>
+    [Fact]
+    public void MakeValid_ReadOnly_KeptUnlessNameField()
+    {
+        var mandatory = FieldSettingsRules.MakeValid(ReadOnly() with { MandatoryStatus = MandatoryStatus.Required });
+        mandatory.EditAccess.ShouldBe(ProjectFieldEditAccess.ReadOnly);
+        mandatory.MandatoryStatus.ShouldBe(MandatoryStatus.Optional);
+
+        FieldSettingsRules.MakeValid(NameField(ProjectFieldEditAccess.ReadOnly)).EditAccess.ShouldBe(ProjectFieldEditAccess.MasterOnly);
+    }
 
     [Theory]
     [MemberData(nameof(MakeValidCases))]

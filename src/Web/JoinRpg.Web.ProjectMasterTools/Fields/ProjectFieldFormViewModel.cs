@@ -54,9 +54,7 @@ public class ProjectFieldFormViewModel : IValidatableObject
     /// закрыл бы поле от игроков. Не <c>required</c>: тогда не прочиталась бы вся модель, и мастер увидел бы
     /// ошибку без объяснения.
     /// </summary>
-    [Display(
-        Name = "Кто может менять",
-        Description = "Для полей типа выбор/мультивыбор можно запретить игроку выставление каждого значения в отдельности в свойствах значения")]
+    [Display(Name = "Кто может менять")]
     [EnumDataType(typeof(FieldEditAccessViewModel), ErrorMessage = "Укажите, кто может менять поле.")]
     public FieldEditAccessViewModel EditAccess { get; set; } = (FieldEditAccessViewModel)(-1);
 
@@ -124,6 +122,11 @@ public class ProjectFieldFormViewModel : IValidatableObject
             yield return new ValidationResult("Заголовок не может быть обязательным.",
                 [nameof(MandatoryStatus)]);
         }
+        if (EditAccess == FieldEditAccessViewModel.ReadOnly && MandatoryStatus != MandatoryStatusViewType.Optional)
+        {
+            yield return new ValidationResult("Поле только для чтения не может быть обязательным или рекомендованным: заполнить его было бы некому.",
+                [nameof(MandatoryStatus), nameof(EditAccess)]);
+        }
 
         var rules = IsCreating ? ValidateCreating() : ValidateEditing();
         foreach (var result in rules)
@@ -151,6 +154,12 @@ public class ProjectFieldFormViewModel : IValidatableObject
             yield return new ValidationResult(
                 "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта.",
                 [nameof(Visibility)]);
+        }
+        if (IsNameField && EditAccess == FieldEditAccessViewModel.ReadOnly)
+        {
+            yield return new ValidationResult(
+                "Поле, привязанное к имени персонажа, не может быть только для чтения: персонажа нельзя было бы назвать и переименовать.",
+                [nameof(EditAccess)]);
         }
         if (!CanPlayerView && IncludeInPrint)
         {

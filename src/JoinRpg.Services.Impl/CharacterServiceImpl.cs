@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.Domain.CharacterFields;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Services.Impl.Characters;
 using JoinRpg.Services.Impl.Projects;
@@ -15,8 +16,12 @@ internal class CharacterServiceImpl(
     {
         // Существование упомянутых пользователей проверяется до сохранения: FieldSaveHelper
         // синхронный и репозиториев не видит (ADR017 §7).
-        await userFieldValidator.ValidateUserFields(addCharacterRequest.FieldValues);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(addCharacterRequest.FieldValues);
+        // Поля «только для чтения» обычное сохранение не пишет, а проверяет само (ADR037 §2); копирование проекта пишет.
+        var fieldsToWrite = addCharacterRequest.FieldSaveMode == FieldSaveMode.Normal
+            ? addCharacterRequest.FieldValues.WithoutReadOnly()
+            : addCharacterRequest.FieldValues;
+        await userFieldValidator.ValidateUserFields(fieldsToWrite);
+        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToWrite);
 
         var character = await characterPropsService.CreateCharacter(
             addCharacterRequest.ProjectId,
@@ -51,8 +56,10 @@ internal class CharacterServiceImpl(
 
     public async Task EditCharacter(EditCharacterRequest editCharacterRequest)
     {
-        await userFieldValidator.ValidateUserFields(editCharacterRequest.FieldValues);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(editCharacterRequest.FieldValues);
+        // Поля «только для чтения» не запишутся: их проверит само сохранение (ADR037 §2)
+        var fieldsToWrite = editCharacterRequest.FieldValues.WithoutReadOnly();
+        await userFieldValidator.ValidateUserFields(fieldsToWrite);
+        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToWrite);
 
         await characterPropsService.ChangeCharacter(
             editCharacterRequest.Id,
@@ -133,8 +140,10 @@ internal class CharacterServiceImpl(
 
     public async Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet)
     {
-        await userFieldValidator.ValidateUserFields(fieldsToSet);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToSet);
+        // Поля «только для чтения» не запишутся: их проверит само сохранение (ADR037 §2)
+        var fieldsToWrite = fieldsToSet.WithoutReadOnly();
+        await userFieldValidator.ValidateUserFields(fieldsToWrite);
+        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToWrite);
 
         await characterPropsService.ChangeCharacter(
             characterId,

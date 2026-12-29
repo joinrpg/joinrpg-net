@@ -82,9 +82,49 @@ public class ProjectFieldFormViewModelTest
         Validate(FromJson(json)).ShouldBe([EditAccessError]);
     }
 
-    /// <summary>3 — <c>ProjectFieldEditAccess.ReadOnly</c>: выбрать его пока нельзя (ADR037, PR 5).</summary>
     [Theory]
-    [InlineData(3)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadOnly_IsValid_EvenWhenHiddenFromPlayer(bool creating)
+    {
+        var model = ForMode(creating);
+        model.EditAccess = FieldEditAccessViewModel.ReadOnly;
+        model.Visibility = FieldVisibilityViewModel.MasterOnly;
+        model.IncludeInPrint = false;
+
+        Validate(FromJson(ToJson(model))).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(true, MandatoryStatusViewType.Recommended)]
+    [InlineData(true, MandatoryStatusViewType.Required)]
+    [InlineData(false, MandatoryStatusViewType.Recommended)]
+    [InlineData(false, MandatoryStatusViewType.Required)]
+    public void ReadOnlyMandatory_IsRejected(bool creating, MandatoryStatusViewType status)
+    {
+        var model = ForMode(creating);
+        model.EditAccess = FieldEditAccessViewModel.ReadOnly;
+        model.MandatoryStatus = status;
+
+        Validate(model).ShouldBe(["Поле только для чтения не может быть обязательным или рекомендованным: заполнить его было бы некому."]);
+    }
+
+    [Fact]
+    public void Editing_ReadOnlyNameField_IsRejected()
+    {
+        var model = Editing(isNameField: true);
+        model.EditAccess = FieldEditAccessViewModel.ReadOnly;
+
+        Validate(model).ShouldBe(["Поле, привязанное к имени персонажа, не может быть только для чтения: персонажа нельзя было бы назвать и переименовать."]);
+    }
+
+    /// <summary>Форма приводит значения числом: новое значение настройки не должно остаться без варианта в форме.</summary>
+    [Fact]
+    public void EditAccessOptions_MatchDomain()
+        => Enum.GetValues<FieldEditAccessViewModel>().Select(v => (ProjectFieldEditAccess)v)
+            .ShouldBe(Enum.GetValues<ProjectFieldEditAccess>(), ignoreOrder: true);
+
+    [Theory]
     [InlineData(4)]
     [InlineData(-1)]
     public void JsonWithUnsupportedEditAccess_IsRejected(int editAccess)

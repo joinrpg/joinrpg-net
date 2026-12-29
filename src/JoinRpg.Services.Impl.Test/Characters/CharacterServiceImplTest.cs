@@ -1,6 +1,7 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
+using JoinRpg.Domain.CharacterFields;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Services.Impl.Characters;
@@ -82,6 +83,88 @@ public class CharacterServiceImplTest : Claims.ClaimServiceTestBase
         mock.Project.Characters.Count.ShouldBe(before + 1);
         SaveChangesCallCount.ShouldBe(1);
         id.ProjectId.ShouldBe(mock.ProjectInfo.ProjectId);
+    }
+
+    private ProjectFieldInfo AddReadOnlyField(ProjectFieldType type = ProjectFieldType.String) => mock.AddField(f =>
+    {
+        f.FieldType = type;
+        f.FieldName = "Не меняется";
+        f.CanPlayerView = true;
+        f.EditAccess = ProjectFieldEditAccess.ReadOnly;
+    });
+
+    private FieldLayerContainer Layer(ProjectFieldInfo field, string? value)
+        => new(mock.ProjectInfo, new Dictionary<int, string?> { [field.Id.ProjectFieldId] = value });
+
+    /// <summary>Первичное заполнение — тоже изменение (ADR037 §2). Пустое значение формы и API — не ошибка.</summary>
+    [Theory]
+    [InlineData("значение", false)]
+    [InlineData("", true)]
+    [InlineData(null, true)]
+    public async Task AddCharacter_ReadOnlyField_OnlyEmptyAllowed(string? value, bool allowed)
+    {
+        var field = AddReadOnlyField();
+        var before = mock.Project.Characters.Count;
+        Task Add() => CreateService().AddCharacter(AddRequest() with { FieldValues = Layer(field, value) });
+
+        if (allowed)
+        {
+            await Add();
+            mock.Project.Characters.Count.ShouldBe(before + 1);
+        }
+        else
+        {
+            (await Should.ThrowAsync<FieldReadOnlyException>(Add)).FieldId.ShouldBe(field.Id);
+            // Ни персонажа, ни отметки «поле использовано» отдельным сохранением
+            SaveChangesCallCount.ShouldBe(0);
+            mock.ProjectInfo.GetFieldById(field.Id).WasEverUsed.ShouldBeFalse();
+        }
+    }
+
+    /// <summary>Копирование проекта переносит значения вместе с персонажами.</summary>
+    [Fact]
+    public async Task AddCharacter_AllowUnavailable_WritesReadOnlyField()
+    {
+        var field = AddReadOnlyField();
+
+        await CreateService().AddCharacter(
+            AddRequest() with { FieldValues = Layer(field, "значение"), FieldSaveMode = FieldSaveMode.AllowUnavailable });
+
+        FieldLayerContainer.DeserializeFieldLayer(mock.ProjectInfo, mock.Project.Characters.Last().JsonData)
+            .GetValue(field).ShouldBe("значение");
+        mock.ProjectInfo.GetFieldById(field.Id).WasEverUsed.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChangingReadOnlyField_SavesNothing(bool fromForm)
+    {
+        var field = AddReadOnlyField();
+        var character = mock.CreateCharacter("Вася");
+        mock.ReInitProjectInfo();
+
+        await Should.ThrowAsync<FieldReadOnlyException>(() => fromForm
+            ? CreateService().EditCharacter(EditRequest(character, fieldValues: new() { [field.Id.ProjectFieldId] = "значение" }))
+            : CreateService().SetFields(character.GetId(), Layer(field, "значение")));
+
+        SaveChangesCallCount.ShouldBe(0);
+        mock.ProjectInfo.GetFieldById(field.Id).WasEverUsed.ShouldBeFalse();
+    }
+
+    /// <summary>Пользователя могли удалить с сайта: неизменившееся значение проверять не нужно.</summary>
+    [Fact]
+    public async Task SetFields_SameUserInReadOnlyField_DoesNotRequireUserToExist()
+    {
+        const string UnknownUser = "100500";
+        var field = AddReadOnlyField(ProjectFieldType.UserLink);
+        var character = mock.CreateCharacter("Вася");
+        MockedProject.AssignFieldValues(character, new FieldWithValue(field, UnknownUser));
+        mock.ReInitProjectInfo();
+
+        await CreateService().SetFields(character.GetId(), Layer(field, UnknownUser));
+
+        SaveChangesCallCount.ShouldBe(1);
     }
 
     [Fact]

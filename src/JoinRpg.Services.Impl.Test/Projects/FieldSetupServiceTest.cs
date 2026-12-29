@@ -182,6 +182,69 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         mock.Project.Details.CharacterNameField.ShouldBeNull();
     }
 
+    /// <summary>Поле-имя «только для чтения»: персонажа нельзя было бы назвать и переименовать (ADR037 §3).</summary>
+    [Fact]
+    public async Task SetFieldSettings_ReadOnlyNameField_Throws()
+    {
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.String;
+            f.IsPublic = true;
+            f.CanPlayerView = true;
+            f.EditAccess = ProjectFieldEditAccess.ReadOnly;
+        });
+
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => CreateService(mock.Master.UserId)
+                .SetFieldSettingsAsync(new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id }));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.NameFieldCannotBeReadOnly]);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+        mock.Project.Details.CharacterNameField.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UpdateFieldParams_ReadOnly_ForbiddenOnlyForNameField(bool isNameField)
+    {
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.String;
+            f.IsPublic = true;
+            f.CanPlayerView = true;
+        });
+        var entity = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
+        mock.Project.Details.CharacterNameField = isNameField ? entity : null;
+        mock.ReInitProjectInfo();
+
+        Task Update() => CreateService(mock.Master.UserId)
+            .UpdateFieldParams(CreateUpdateFieldRequest(field.Id, editAccess: ProjectFieldEditAccess.ReadOnly));
+
+        if (isNameField)
+        {
+            (await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(Update))
+                .Violations.ShouldBe([FieldSettingsViolation.NameFieldCannotBeReadOnly]);
+            unitOfWork.SaveChangesCallCount.ShouldBe(0);
+        }
+        else
+        {
+            await Update();
+            entity.EditAccess.ShouldBe(ProjectFieldEditAccess.ReadOnly);
+        }
+    }
+
+    [Fact]
+    public async Task AddField_ReadOnlyMandatory_Throws()
+    {
+        var exception = await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => CreateService(mock.Master.UserId).AddField(CreateFieldRequest(
+                mandatoryStatus: MandatoryStatus.Recommended, editAccess: ProjectFieldEditAccess.ReadOnly)));
+
+        exception.Violations.ShouldBe([FieldSettingsViolation.ReadOnlyFieldCannotBeMandatory]);
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
     /// <summary>
     /// Сохранение настроек в старом проекте с непубличным полем-именем не падает, пока мастер
     /// привязку не меняет: форма постит текущее значение обратно при любом сохранении настроек.

@@ -226,6 +226,10 @@ public sealed class CharacterMcpTools(
         ProjectDeactivatedException => $"проект {projectId} в архиве, изменения в нём невозможны.",
         ProjectNotFoundException => $"проект {projectId} не найден.",
         NoAccessToProjectException => $"у пользователя нет права редактировать персонажей в проекте {projectId}.",
+        FieldReadOnlyException readOnly =>
+            $"поле «{readOnly.FieldName}» ({readOnly.FieldId}) только для чтения, его значение не меняет даже мастер. "
+            + "Убери это поле из запроса. Чтобы исправить значение, мастер с правом настраивать поля может на сайте "
+            + "временно выбрать другой вариант настройки «Кто может менять».",
         // Свои тексты: в сообщениях этих трёх исключений id вариантов и пользователей — числа, а в MCP таких нет.
         FieldValueInvalidException invalid =>
             $"поле «{invalid.FieldName}» ({invalid.FieldId}): значение "

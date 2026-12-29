@@ -494,6 +494,10 @@ internal class FieldSetupServiceImpl(
                     // падать, пока мастер его не трогает.
                     throw new JoinRpgNameFieldShouldBePublicException(nameField);
                 }
+                if (nameField is not null)
+                {
+                    ctx.ProjectInfo.GetFieldById(nameField.GetId()).EnsureCanBeNameField();
+                }
 
                 ctx.Project.Details.CharacterNameField = nameField;
                 if (nameField is not null)

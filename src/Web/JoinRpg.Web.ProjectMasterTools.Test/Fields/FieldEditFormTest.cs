@@ -106,6 +106,24 @@ public class FieldEditFormTest : BunitContext
         SubmitButton(cut).TextContent.ShouldContain("Сохранить");
     }
 
+    /// <summary>«Только для чтения» не отключается и у обязательного поля: мастер видит ошибку, а не мёртвый вариант.</summary>
+    [Fact]
+    public void ReadOnlyMandatoryField_OptionStaysEnabled_ErrorShown()
+    {
+        var model = EditModel();
+        model.MandatoryStatus = MandatoryStatusViewType.Required;
+        model.EditAccess = FieldEditAccessViewModel.ReadOnly;
+        var cut = RenderForm(model);
+
+        var options = Row(cut, "Кто может менять")!.QuerySelectorAll("input[type=radio]");
+        options.Length.ShouldBe(Enum.GetValues<FieldEditAccessViewModel>().Length);
+        options.ShouldAllBe(o => !o.HasAttribute("disabled"));
+
+        cut.Find("form").Submit();
+
+        cut.Markup.ShouldContain("Поле только для чтения не может быть обязательным");
+    }
+
     // Цену на самом поле вводят только у типов без списка значений, у выбора цена — на значениях.
     [Fact]
     public void Edit_TypeWithoutPriceOnField_NoPriceRow()

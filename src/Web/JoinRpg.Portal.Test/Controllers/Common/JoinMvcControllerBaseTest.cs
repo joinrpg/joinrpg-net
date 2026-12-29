@@ -106,6 +106,26 @@ public class JoinMvcControllerBaseTest
         logger.ErrorCount.ShouldBe(0);
     }
 
+    /// <summary>Поле закрыли, пока форма была открыта (ADR037 §2).</summary>
+    [Fact]
+    public void AddModelException_FieldReadOnlyException_ShouldAddFriendlyErrorAtFieldWithoutLoggingError()
+    {
+        var logger = new RecordingLogger();
+        var controller = new TestController
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = CreateHttpContext(logger),
+            },
+        };
+
+        controller.CallAddModelException(new FieldReadOnlyException(new ProjectFieldIdentification(new ProjectIdentification(1), 42), "Кодовое имя"));
+
+        controller.ModelState[""]!.Errors.ShouldHaveSingleItem().ErrorMessage.ShouldStartWith("Поле «Кодовое имя» только для чтения");
+        controller.ModelState[Web.Models.FieldValueViewModel.HtmlIdPrefix + 42]!.Errors.ShouldHaveSingleItem();
+        logger.ErrorCount.ShouldBe(0);
+    }
+
     [Theory]
     [InlineData("Заклинания", "«Заклинания» недоступно")]
     [InlineData(null, "Одно из заполненных полей недоступно")] // сохраняет игрок: название ему не раскрываем

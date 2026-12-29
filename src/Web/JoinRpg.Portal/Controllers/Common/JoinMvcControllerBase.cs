@@ -62,6 +62,11 @@ public abstract class JoinMvcControllerBase : Controller
                 ModelState.AddModelError("", invalidMessage);
                 ModelState.AddModelError(Web.Models.FieldValueViewModel.HtmlIdPrefix + invalid.FieldId.ProjectFieldId, invalidMessage);
                 return;
+            case FieldReadOnlyException readOnly:
+                var readOnlyMessage = $"Поле «{readOnly.FieldName}» только для чтения, его значение не меняет даже мастер. Обновите страницу или временно выберите другой вариант настройки «Кто может менять» у этого поля";
+                ModelState.AddModelError("", readOnlyMessage);
+                ModelState.AddModelError(Web.Models.FieldValueViewModel.HtmlIdPrefix + readOnly.FieldId.ProjectFieldId, readOnlyMessage);
+                return;
             case FieldNotAvailableException notAvailable:
                 var notAvailableMessage = notAvailable.FieldName is null
                     ? "Одно из заполненных полей недоступно — обновите страницу и заполните поля заново"

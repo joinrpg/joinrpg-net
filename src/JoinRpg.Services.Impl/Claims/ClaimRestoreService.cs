@@ -852,6 +852,12 @@ internal class ClaimRestoreService(
                 if (isCreation || moved || fromSlot || status is not null)
                 {
                     SyncCharacters(ctx, oldCharacter, newCharacter);
+
+                    if (ctx.Claim.IsApproved)
+                    {
+                        // Как ApproveCore: иначе значение из заявки заменило бы у персонажа поле «только для чтения»
+                        ctx.Claim.DropReadOnlyFieldsFilledInCharacter(ctx.ProjectInfo);
+                    }
                 }
 
                 if (fromSlot)

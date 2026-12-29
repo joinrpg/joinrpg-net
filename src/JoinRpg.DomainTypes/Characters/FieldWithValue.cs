@@ -144,6 +144,41 @@ public sealed class FieldWithValue
     }
 
     /// <summary>
+    /// Значит ли присланное значение то же, что уже записано (ADR037 §2): пустые значения равны между собой,
+    /// варианты и пользователи сравниваются как множества, вид переводов строк не важен.
+    /// </summary>
+    /// <remarks>
+    /// Допустимость значения не проверяется: уже выбранный вариант с тех пор могли выключить, и это всё то же значение.
+    /// </remarks>
+    /// <exception cref="FieldUserValueInvalidException">Прислан не список идентификаторов пользователей.</exception>
+    public bool HasSameValue(string? other)
+    {
+        if (Value == other || (string.IsNullOrWhiteSpace(Value) && string.IsNullOrWhiteSpace(other)))
+        {
+            return true;
+        }
+
+        var otherField = WithValue(other);
+        if (Field.Type == ProjectFieldType.Checkbox)
+        {
+            return IsCheckboxOn == otherField.IsCheckboxOn;
+        }
+
+        if (Field.HasValueList)
+        {
+            return SelectedIds.ToHashSet().SetEquals(otherField.SelectedIds);
+        }
+
+        if (Field.Type.IsUserLink())
+        {
+            return UserIds.ToHashSet().SetEquals(ParseUserIds(other, strict: true));
+        }
+
+        // Браузер присылает \r\n, а через API текст мог быть записан с \n
+        return Value?.ReplaceLineEndings("\n") == other?.ReplaceLineEndings("\n");
+    }
+
+    /// <summary>
     /// Разбирает значение поля-ссылки на пользователя. Дубликаты отбрасываются, порядок сохраняется.
     /// </summary>
     /// <param name="value">Сырое значение поля — идентификаторы через запятую</param>

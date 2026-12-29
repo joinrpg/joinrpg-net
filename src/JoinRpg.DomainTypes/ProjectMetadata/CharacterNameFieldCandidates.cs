@@ -10,7 +10,7 @@ public static class CharacterNameFieldCandidates
     /// <remarks>
     /// Так бывает после восстановления проекта: поля восстановили руками, а выбрать поле-имя в настройках
     /// забыли — и все персонажи получают имена игроков. Кандидаты — те поля, которые можно выбрать
-    /// полем-именем в настройках: активные строковые поля персонажа.
+    /// полем-именем в настройках: активные строковые поля персонажа, кроме полей только для чтения.
     /// </remarks>
     public static IReadOnlyList<ProjectFieldInfo> GetUnboundCharacterNameFieldCandidates(this ProjectInfo projectInfo)
     {
@@ -22,6 +22,7 @@ public static class CharacterNameFieldCandidates
         return [.. projectInfo.SortedActiveFields.Where(f =>
             f.Type == ProjectFieldType.String
             && f.BoundTo == FieldBoundTo.Character
+            && f.EditAccess != ProjectFieldEditAccess.ReadOnly
             && NamePrefixes.Any(prefix => f.Name.Trim().StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))];
     }
 }

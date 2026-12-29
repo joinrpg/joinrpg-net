@@ -73,6 +73,10 @@ public class UpdateCharacterFieldsMcpToolTests
             new ClaimFieldWithoutApprovedClaimException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Взнос"),
             "принята заявка"
         },
+        {
+            new FieldReadOnlyException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Кодовое имя"),
+            "поле «Кодовое имя» (ProjectFieldId(1-5)) только для чтения"
+        },
         { new ArgumentException("для чекбокса передайте true или false"), "true или false" },
     };
 

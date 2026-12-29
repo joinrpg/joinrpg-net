@@ -81,6 +81,20 @@ public class FieldValueInvalidException(ProjectFieldIdentification fieldId, stri
 }
 
 /// <summary>
+/// Попытка изменить поле «только для чтения» (<see cref="ProjectFieldEditAccess.ReadOnly"/>, ADR037 §2). Бывает только
+/// у мастера: игроку отказывают в доступе без названия поля. Штатно случается, если поле закрыли, пока форма была
+/// открыта, или если внешняя программа шлёт новое значение.
+/// </summary>
+public class FieldReadOnlyException(ProjectFieldIdentification fieldId, string fieldName)
+    // TODO[Localize]
+    : JoinRpgBaseException($"Поле «{fieldName}» ({fieldId}) только для чтения: его значение не может изменить никто, даже мастер. "
+        + "Чтобы исправить значение, временно выберите другой вариант настройки «Кто может менять» у этого поля")
+{
+    public ProjectFieldIdentification FieldId { get; } = fieldId;
+    public string FieldName { get; } = fieldName;
+}
+
+/// <summary>
 /// Значение поля-ссылки на пользователя (ADR017) не является списком идентификаторов пользователей
 /// </summary>
 public class FieldUserValueInvalidException(ProjectFieldIdentification fieldId, string value)

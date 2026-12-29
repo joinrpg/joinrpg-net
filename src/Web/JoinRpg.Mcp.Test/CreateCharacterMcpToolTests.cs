@@ -73,6 +73,7 @@ public class CreateCharacterMcpToolTests
         { new FieldUserValueInvalidException(new ProjectFieldIdentification(1, 5), "30,31"), "только одного пользователя" },
         { new FieldNotAvailableException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Заклинания"), "«Заклинания»" },
         { new ClaimFieldWithoutApprovedClaimException(new ProjectFieldIdentification(new ProjectIdentification(1), 5), "Взнос"), "принята заявка" },
+        { new FieldReadOnlyException(new ProjectFieldIdentification(1, 5), "Кодовое имя"), "«Кодовое имя» (ProjectFieldId(1-5)) только для чтения" },
         { new FieldCannotHaveValueException("Заголовок"), "не может иметь значение" },
     };
 

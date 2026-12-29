@@ -26,6 +26,28 @@ public static class CustomFieldsExtensions
         return FieldLayerContainer.DeserializeFieldLayer(projectInfo, containter.JsonData);
     }
 
+    /// <summary>
+    /// Убирает из заявки значения полей «только для чтения», которые у персонажа уже заполнены: при принятии заявки
+    /// её значения переезжают в персонажа, а такое поле не должен менять никто (ADR037 §2).
+    /// </summary>
+    /// <remarks>
+    /// Игрок мог заполнить поле до того, как его закрыли. Если у персонажа оно пустое, введённое игроком остаётся.
+    /// </remarks>
+    public static void DropReadOnlyFieldsFilledInCharacter(this Claim claim, ProjectInfo projectInfo)
+    {
+        var characterLayer = claim.Character.DeserializeFieldValues(projectInfo);
+        var claimLayer = claim.DeserializeFieldValues(projectInfo);
+
+        var kept = claimLayer.FilterByPredicate(value =>
+            value.Field is not { EditAccess: ProjectFieldEditAccess.ReadOnly, BoundTo: FieldBoundTo.Character }
+            || characterLayer.LayerData.GetValueOrDefault(value.Field.Id)?.HasEditableValue != true);
+
+        if (kept != claimLayer)
+        {
+            claim.JsonData = kept.LayerData.Values.SerializeFields();
+        }
+    }
+
     private static ReadOnlyCollection<FieldWithValue> GetFieldsForContainers(ProjectInfo project, params FieldLayerContainer?[] containers)
     {
         // Побеждает последний слой, где поле есть

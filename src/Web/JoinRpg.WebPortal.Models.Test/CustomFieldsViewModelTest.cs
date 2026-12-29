@@ -71,6 +71,29 @@ public class CustomFieldsViewModelTest
         };
     }
 
+    /// <summary>
+    /// Поле «только для чтения» мастер видит на форме персонажа, но не правит: значение с формой не уходит,
+    /// а значит и не затирается.
+    /// </summary>
+    [Fact]
+    public void ReadOnlyField_MasterSeesButCannotEdit()
+    {
+        var mock = new MockedProject();
+        var field = mock.CreateField("Не меняется", editAccess: ProjectFieldEditAccess.ReadOnly);
+        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, "значение"));
+
+        var vm = new CustomFieldsViewModel(
+            mock.Character,
+            mock.ProjectInfo,
+            AccessArgumentsFactory.Create(mock.Character, new UserIdentification(mock.Master.UserId), mock.ProjectInfo),
+            FieldUserLinksLoader.None);
+
+        var shown = vm.Field(field).ShouldNotBeNull();
+        shown.CanView.ShouldBeTrue();
+        shown.CanEdit.ShouldBeFalse();
+        shown.Value.ShouldBe("значение");
+    }
+
     [Fact]
     public void HideMasterOnlyFieldOnAddClaimTest()
     {

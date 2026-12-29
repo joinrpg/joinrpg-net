@@ -315,6 +315,28 @@ public class ClaimRestoreServiceTest : ClaimServiceTestBase
         SaveChangesCallCount.ShouldBe(1);
     }
 
+    /// <summary>Как при обычном принятии: заполненное поле «только для чтения» заявка не заменяет (ADR037 §2).</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Approve_ReadOnlyField_CharacterValueWins(bool onSlot)
+    {
+        var field = mock.AddField(f =>
+        {
+            f.CanPlayerView = true;
+            f.EditAccess = ProjectFieldEditAccess.ReadOnly;
+        });
+        var claim = onSlot ? CreateClaimOnSlot(mock.CreateSlot("Слот")) : CreateClaim(ClaimStatus.Discussed);
+        MockedProject.AssignFieldValues(claim.Character, new FieldWithValue(field, "персонажа"));
+        MockedProject.AssignFieldValues(claim, new FieldWithValue(field, "игрока"));
+        BlockProject();
+
+        await CreateService().ApplyRestoredState(claim.GetId(), Target(status: ClaimStatus.Approved));
+
+        FieldLayerContainer.DeserializeFieldLayer(mock.ProjectInfo, claim.Character.JsonData).GetValue(field).ShouldBe("персонажа");
+        FieldLayerContainer.DeserializeFieldLayer(mock.ProjectInfo, claim.JsonData).GetValue(field).ShouldBeNull();
+    }
+
     [Fact]
     public async Task CheckedIn_OnSlot_CreatesOwnCharacterInGame()
     {

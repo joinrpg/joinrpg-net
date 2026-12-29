@@ -27,6 +27,7 @@ public class FieldListCellsTest : BunitContext
         afterApproval.ShouldNotBeEmpty();
         afterApproval.ShouldNotBe(player);
         EditAccessBadgeText(ProjectFieldEditAccess.MasterOnly).ShouldBeEmpty();
+        EditAccessBadgeText(ProjectFieldEditAccess.ReadOnly).ShouldBe("Не меняется");
     }
 
     private string EditAccessBadgeText(ProjectFieldEditAccess editAccess)

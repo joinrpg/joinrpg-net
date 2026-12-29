@@ -43,6 +43,11 @@ public class CharacterNameFieldCandidatesTest
     public void InactiveField_IsNotCandidate()
         => Candidates(Build(fields: [MakeField(1, name: "Имя персонажа", isActive: false)])).ShouldBeEmpty();
 
+    /// <summary>Выбрать такое поле полем-именем сервер не даст (ADR037 §3).</summary>
+    [Fact]
+    public void ReadOnlyField_IsNotCandidate()
+        => Candidates(Build(fields: [MakeField(1, name: "Имя персонажа", editAccess: ProjectFieldEditAccess.ReadOnly)])).ShouldBeEmpty();
+
     [Fact]
     public void SeveralCandidates_AllReturned()
         => Candidates(Build(fields: [MakeField(1, name: "Имя персонажа"), MakeField(2, name: "Описание"), MakeField(3, name: "Имя на бейдже")]))

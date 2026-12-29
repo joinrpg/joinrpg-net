@@ -234,9 +234,11 @@ internal class ClaimServiceImpl(
         logger.LogDebug("About to add claim to character {characterId}", characterId);
 
         // Существование упомянутых пользователей проверяется до сохранения: FieldSaveHelper
-        // синхронный и репозиториев не видит (ADR017 §7).
-        await userFieldValidator.ValidateUserFields(fields);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fields);
+        // синхронный и репозиториев не видит (ADR017 §7). Поля «только для чтения» не запишутся: их проверит
+        // само сохранение (ADR037 §2), а отказ с названием скрытого поля здесь выдал бы его игроку.
+        var fieldsToWrite = fields.WithoutReadOnly();
+        await userFieldValidator.ValidateUserFields(fieldsToWrite);
+        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToWrite);
 
         var claim = await characterPropsService.CreateClaim(
             characterId,
@@ -516,6 +518,9 @@ internal class ClaimServiceImpl(
         // зависит выбор стратегии в FieldSaveHelper (IsApproved => SaveToCharacterAndClaim).
         ctx.Claim.Character.ApprovedClaim = ctx.Claim;
         ctx.Claim.Character.IsHot = false;
+
+        // Для слота персонаж уже новый, из шаблона, поэтому и здесь важнее значение шаблона.
+        ctx.Claim.DropReadOnlyFieldsFilledInCharacter(ctx.ProjectInfo);
 
         // Пересохранение пустым слоем — не мёртвый код, оно нужно ради побочных эффектов:
         // 1. если персонаж создан из слота при утверждении, ему надо проставить имя;
@@ -1113,8 +1118,10 @@ internal class ClaimServiceImpl(
         ClaimIdentification claimId,
         FieldLayerContainer fieldsToSet)
     {
-        await userFieldValidator.ValidateUserFields(fieldsToSet);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToSet);
+        // Поля «только для чтения» не запишутся: их проверит само сохранение (ADR037 §2)
+        var fieldsToWrite = fieldsToSet.WithoutReadOnly();
+        await userFieldValidator.ValidateUserFields(fieldsToWrite);
+        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToWrite);
 
         await characterPropsService.ChangeClaim(
             claimId,
@@ -1269,8 +1276,10 @@ internal class ClaimServiceImpl(
 
         logger.LogDebug("About to add claim from master to character {characterId} for user {userId}", characterId, userId);
 
-        await userFieldValidator.ValidateUserFields(fields);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fields);
+        // Поля «только для чтения» не запишутся: их проверит само сохранение (ADR037 §2)
+        var fieldsToWrite = fields.WithoutReadOnly();
+        await userFieldValidator.ValidateUserFields(fieldsToWrite);
+        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToWrite);
 
         // Правила подачи проверяет сам props-сервис: ClaimOperation.AddByMaster пропускает причины
         // с MasterCanOverride — закрытый приём заявок и незаполненные контакты игрока мастера не

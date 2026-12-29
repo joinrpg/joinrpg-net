@@ -2312,6 +2312,126 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
 
     #endregion
 
+    #region ReadOnly-поля (ADR037 §2)
+
+    private ProjectFieldInfo AddRestrictedField(
+        ProjectFieldType type = ProjectFieldType.String,
+        ProjectFieldEditAccess editAccess = ProjectFieldEditAccess.ReadOnly) => mock.AddField(f =>
+    {
+        f.FieldType = type;
+        f.FieldName = "Не меняется";
+        f.CanPlayerView = true;
+        f.EditAccess = editAccess;
+    });
+
+    private string? SavedValue(Character character, ProjectFieldInfo field)
+        => FieldLayerContainer.DeserializeFieldLayer(mock.ProjectInfo, character.JsonData).GetValue(field);
+
+    /// <summary>
+    /// Игрок заполнил поле до запрета. Значение персонажа (у нового из шаблона — значение шаблона) важнее.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "персонажа", "персонажа")]
+    [InlineData(false, null, "игрока")]
+    [InlineData(true, "шаблона", "шаблона")]
+    [InlineData(true, null, "игрока")]
+    public async Task ApproveByMaster_ReadOnlyField_CharacterValueWins(bool toSlot, string? characterValue, string expected)
+    {
+        var field = AddRestrictedField();
+        var claim = CreateClaim(ClaimStatus.AddedByUser, toSlot: toSlot);
+        MockedProject.AssignFieldValues(claim.Character, new FieldWithValue(field, characterValue));
+        MockedProject.AssignFieldValues(claim, new FieldWithValue(field, "игрока"));
+
+        await CreateService().ApproveByMaster(claim.GetId(), "принято");
+
+        SavedValue(claim.Character, field).ShouldBe(expected);
+    }
+
+    /// <summary>У остальных полей правило прежнее: значение из заявки заменяет значение персонажа.</summary>
+    [Fact]
+    public async Task ApproveByMaster_OrdinaryField_ClaimValueWins()
+    {
+        var field = AddRestrictedField(editAccess: ProjectFieldEditAccess.Player);
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+        MockedProject.AssignFieldValues(claim.Character, new FieldWithValue(field, "персонажа"));
+        MockedProject.AssignFieldValues(claim, new FieldWithValue(field, "игрока"));
+
+        await CreateService().ApproveByMaster(claim.GetId(), "принято");
+
+        SavedValue(claim.Character, field).ShouldBe("игрока");
+    }
+
+    /// <summary>Перенос заявки значений не меняет, а при принятии важнее значение нового персонажа.</summary>
+    [Fact]
+    public async Task MoveByMaster_ThenApprove_ReadOnlyFieldOfNewCharacterWins()
+    {
+        var field = AddRestrictedField();
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+        MockedProject.AssignFieldValues(claim, new FieldWithValue(field, "игрока"));
+        var target = mock.CreateCharacter("Петя");
+        MockedProject.AssignFieldValues(target, new FieldWithValue(field, "Пети"));
+        mock.ReInitProjectInfo();
+
+        await CreateService().MoveByMaster(claim.GetId(), "перенос", target.GetId());
+
+        FieldLayerContainer.DeserializeFieldLayer(mock.ProjectInfo, claim.JsonData).GetValue(field).ShouldBe("игрока");
+        SavedValue(target, field).ShouldBe("Пети");
+        // В бою обратную навигацию чинит EF
+        target.Claims.Add(claim);
+
+        await CreateService().ApproveByMaster(claim.GetId(), "принято");
+
+        SavedValue(target, field).ShouldBe("Пети");
+    }
+
+    /// <summary>
+    /// Игрок прислал несуществующего пользователя в закрытое поле: отказ обычный, без названия поля, и ничего не записано.
+    /// </summary>
+    [Fact]
+    public async Task AddClaimFromUser_ReadOnlyField_IsRefusedWithoutFieldName()
+    {
+        var field = AddRestrictedField(ProjectFieldType.UserLink);
+        var (character, _) = CreateTarget();
+        var fields = new FieldLayerContainer(mock.ProjectInfo, new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "100500" });
+
+        var exception = await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(mock.Player.UserId)
+                .AddClaimFromUser(character.GetId(), "хочу играть", fields, sensitiveDataAllowed: false));
+
+        exception.Message.ShouldNotContain(field.Name);
+        SaveChangesCallCount.ShouldBe(0);
+        mock.ProjectInfo.GetFieldById(field.Id).WasEverUsed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task AddClaimFromMaster_ReadOnlyField_IsRefusedWithoutPartialSave()
+    {
+        var field = AddRestrictedField();
+        var (character, _) = CreateTarget();
+        var fields = new FieldLayerContainer(mock.ProjectInfo, new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "значение" });
+
+        await Should.ThrowAsync<FieldReadOnlyException>(
+            () => CreateService().AddClaimFromMaster(character.GetId(), mock.Player.GetId(), "приглашаю", fields));
+
+        SaveChangesCallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task SaveFieldsFromClaim_ReadOnlyField_IsRefusedWithoutPartialSave()
+    {
+        var field = AddRestrictedField();
+        var claim = CreateClaim(ClaimStatus.AddedByUser);
+        var fields = new FieldLayerContainer(mock.ProjectInfo, new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "значение" });
+
+        await Should.ThrowAsync<FieldReadOnlyException>(() => CreateService().SaveFieldsFromClaim(claim.GetId(), fields));
+        await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(mock.Player.UserId).SaveFieldsFromClaim(claim.GetId(), fields));
+
+        SaveChangesCallCount.ShouldBe(0);
+    }
+
+    #endregion
+
     #region SaveFieldsFromClaim
 
     [Fact]

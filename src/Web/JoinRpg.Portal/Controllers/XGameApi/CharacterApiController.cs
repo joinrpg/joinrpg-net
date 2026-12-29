@@ -147,7 +147,8 @@ public class CharacterApiController(
     /// 400 when setting a value to a currently empty field that is not available to the character
     /// (deleted, not valid for its type or groups). An already filled field can still be changed or cleared.
     /// Groups are calculated by new values, so a variant and a field it opens can be sent together.
-    /// 400 also when setting a claim field (boundTo = Claim) while the character has no approved claim.</param>
+    /// 400 also when setting a claim field (boundTo = Claim) while the character has no approved claim.
+    /// 400 also when changing a read-only field (nobody can change it, even a master); sending its current value is allowed.</param>
     [HttpPost]
     [Route("{characterId}/fields")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -178,6 +179,7 @@ public class CharacterApiController(
             or FieldNotAvailableException
             or ClaimFieldWithoutApprovedClaimException
             or FieldValueInvalidException
+            or FieldReadOnlyException
             or FieldUserValueInvalidException
             or FieldUserNotFoundException => exception.Message,
         _ => null,

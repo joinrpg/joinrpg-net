@@ -118,6 +118,13 @@ public class FieldLayerContainer
         return new FieldLayerContainer(ProjectInfo, filtered);
     }
 
+    /// <summary>
+    /// Копия слоя без полей «только для чтения» (<see cref="ProjectFieldEditAccess.ReadOnly"/>): обычное сохранение
+    /// их не запишет, поэтому и готовиться к их записи не нужно.
+    /// </summary>
+    public FieldLayerContainer WithoutReadOnly()
+        => FilterByPredicate(field => field.Field.EditAccess != ProjectFieldEditAccess.ReadOnly);
+
     public static FieldLayerContainer DeserializeFieldLayer(ProjectInfo projectInfo, string? jsonData)
     {
         // System.Text.Json бросает на пустой/null строке, поэтому отдаём пустой словарь явно

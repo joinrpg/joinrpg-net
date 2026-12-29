@@ -17,6 +17,13 @@ public enum FieldSettingsViolation
     PriceNotSupportedByFieldType,
     /// <summary>Заголовок помечен обязательным — заполнять в нём нечего.</summary>
     HeaderCannotBeMandatory,
+    /// <summary>
+    /// Поле «только для чтения» обязательное или рекомендованное: незаполненное, оно держало бы регистрацию,
+    /// а заполнить его некому (ADR037 §3).
+    /// </summary>
+    ReadOnlyFieldCannotBeMandatory,
+    /// <summary>Поле-имя «только для чтения»: персонажа нельзя было бы назвать и переименовать (ADR037 §3).</summary>
+    NameFieldCannotBeReadOnly,
 }
 
 /// <summary>
@@ -69,7 +76,30 @@ public static class FieldSettingsRules
         {
             violations.Add(FieldSettingsViolation.HeaderCannotBeMandatory);
         }
+        if (field.EditAccess == ProjectFieldEditAccess.ReadOnly)
+        {
+            if (field.MandatoryStatus != MandatoryStatus.Optional)
+            {
+                violations.Add(FieldSettingsViolation.ReadOnlyFieldCannotBeMandatory);
+            }
+            if (field.IsName)
+            {
+                violations.Add(FieldSettingsViolation.NameFieldCannotBeReadOnly);
+            }
+        }
         return violations;
+    }
+
+    /// <summary>
+    /// Проверяет поле, которое выбирают полем-именем: само оно об этом ещё не знает
+    /// (<see cref="ProjectFieldInfo.IsName"/>), поэтому <see cref="GetViolations"/> нарушения не увидит.
+    /// </summary>
+    public static void EnsureCanBeNameField(this ProjectFieldInfo field)
+    {
+        if (field.EditAccess == ProjectFieldEditAccess.ReadOnly)
+        {
+            throw new JoinRpgFieldSettingsViolationException(field, [FieldSettingsViolation.NameFieldCannotBeReadOnly]);
+        }
     }
 
     /// <summary>
@@ -99,7 +129,8 @@ public static class FieldSettingsRules
     /// Что игрок и так видит (поле, которое он может менять, поле, влияющее на взнос), делаем видимым
     /// игроку: скрытое от него поле становится <see cref="ProjectFieldVisibility.PlayerAndMaster"/>. Что ему не было видно, не раскрываем: скрытое поле убираем из распечаток.
     /// Недопустимое для типа или привязки (NPC у поля заявки, цена на поле со значениями,
-    /// обязательность заголовка) сбрасываем. Меняются только настройки, от которых не зависят
+    /// обязательность заголовка и поля «только для чтения») сбрасываем, а поле-имя «только для чтения» отдаём мастеру.
+    /// Меняются только настройки, от которых не зависят
     /// вычисляемые в инициализаторах свойства <see cref="ProjectFieldInfo"/>, — поэтому <c>with</c> здесь безопасен.
     /// </remarks>
     public static ProjectFieldInfo MakeValid(ProjectFieldInfo field, bool? hasPrice = null)
@@ -110,11 +141,17 @@ public static class FieldSettingsRules
         var visibility = !field.CanPlayerView && (field.EditAccess.CanPlayerEdit() || affectsFee)
             ? ProjectFieldVisibility.PlayerAndMaster
             : field.ProjectFieldVisibility;
+        var editAccess = field.IsName && field.EditAccess == ProjectFieldEditAccess.ReadOnly
+            ? ProjectFieldEditAccess.MasterOnly
+            : field.EditAccess;
         return field with
         {
+            EditAccess = editAccess,
             Price = field.SupportsPricingOnField ? field.Price : 0,
             ValidForNpc = field.ValidForNpc && field.BoundTo == FieldBoundTo.Character,
-            MandatoryStatus = field.Type == ProjectFieldType.Header ? MandatoryStatus.Optional : field.MandatoryStatus,
+            MandatoryStatus = field.Type == ProjectFieldType.Header || editAccess == ProjectFieldEditAccess.ReadOnly
+                ? MandatoryStatus.Optional
+                : field.MandatoryStatus,
             ProjectFieldVisibility = visibility,
             IncludeInPrint = field.IncludeInPrint && visibility != ProjectFieldVisibility.MasterOnly,
         };
