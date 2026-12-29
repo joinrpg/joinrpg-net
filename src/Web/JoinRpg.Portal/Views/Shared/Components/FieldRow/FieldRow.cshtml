@@ -17,19 +17,10 @@
         }
     </td>
     <td>
-        @if (item.IsPublic)
-        {
-            <join-icon icon="Visible" />
-            <component type="typeof(JoinBadge)" render-mode="Static" Param-Variation="VariationStyleEnum.Success" Param-Label='"Публичное"' />
-        }
-        else if (item.CanPlayerView)
-        {
-            <component type="typeof(JoinBadge)" render-mode="Static" Param-Variation="VariationStyleEnum.Info" Param-Label='"Видно игроку"' />
-        }
-        else
-        {
-            <component type="typeof(JoinBadge)" render-mode="Static" Param-Label='"Только мастерам"' />
-        }
+        <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldVisibilityBadge)"
+                   render-mode="Static"
+                   Param-IsPublic="item.IsPublic"
+                   Param-CanPlayerView="item.CanPlayerView" />
         <br />
         @if (item.CanPlayerEdit)
         {
@@ -42,58 +33,30 @@
           render-mode="Static"
           />
     </td>
-    <td class="price-table">@(item.FieldViewType.SupportsPricingOnField() && item.Price != 0 ? item.Price.ToString() : "")</td>
-    <td>@Html.Raw(item.DescriptionHtml) @Html.Raw(item.MasterDescriptionHtml)</td>
+    @if (Model.ShowPrice)
+    {
+        <td class="price-table">@(item.HasPrice ? item.Price.ToString() : "")</td>
+    }
+    <td>
+        <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldDescriptionText)"
+                   render-mode="Static"
+                   Param-Item="@item" />
+    </td>
     <td>
         @if (item.HasValueList)
         {
-            <ul>
-                @foreach (var value in item.Variants)
-                {
-                    <li>
-                        @if (value.CharacterGroup is not null)
-                        {
-                            <a asp-controller="CharacterList" asp-action="ByGroup" asp-route-ProjectId="@item.Id.ProjectId.Value" asp-route-CharacterGroupId="@value.CharacterGroup.CharacterGroupId">
-                                @if (!value.IsActive)
-                                {
-                                    <del>@value.Label</del>
-                                }
-                                else
-                                {
-                                    @value.Label
-                                }
-
-                            </a>
-                        }
-                        else
-                        {
-                            @value.Label
-                        }
-                    </li>
-                    }
-                @if (item.MandatoryStatus != MandatoryStatusViewType.Optional && item.IsActive)
-                    {
-                        if (item.FieldBoundTo == FieldBoundToViewModel.Character)
-                        {
-                <li>
-                    (<i>
-                        @Html.ActionLink("Значение не проставлено", "ByUnAssignedField", "CharacterList",
-                new { projectFieldId = item.Id.ProjectFieldId, projectId = item.Id.ProjectId.Value }, null)
-                    </i>)
-                </li>
-                        }
-                        else
-                        {
-                <li>
-                    (<i>
-                        @Html.ActionLink("Значение не проставлено", "ByUnAssignedField", "ClaimList",
-                new { projectFieldId = item.Id.ProjectFieldId, projectId = item.Id.ProjectId.Value }, null)
-                    </i>)
-                </li>
-                        }
-                    }
-            </ul>
+            <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldVariantLinks)"
+                       render-mode="Static"
+                       Param-Variants="@item.Variants" />
+            @if (item.MandatoryStatus != MandatoryStatusViewType.Optional && item.IsActive)
+            {
+                <i>
+                    @Html.ActionLink("Значение не проставлено", "ByUnAssignedField",
+                        item.FieldBoundTo == FieldBoundToViewModel.Character ? "CharacterList" : "ClaimList",
+                        new { projectFieldId = item.Id.ProjectFieldId, projectId = item.Id.ProjectId.Value }, null)
+                </i>
             }
+        }
             else if (item.FieldViewType != ProjectFieldViewType.Header)
             {
                 if (!item.IsActive)

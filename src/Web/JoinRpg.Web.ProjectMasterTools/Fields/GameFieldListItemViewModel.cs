@@ -17,6 +17,9 @@ public class GameFieldListItemViewModel : IMoveableListItem
     public FieldBoundToViewModel FieldBoundTo { get; init; }
     public int Price { get; init; }
 
+    /// <summary>У самого поля есть цена. Цены значений списка сюда не входят.</summary>
+    public bool HasPrice => FieldViewType.SupportsPricingOnField() && Price != 0;
+
     public string? DescriptionHtml { get; init; }
     public MarkupString? Description => DescriptionHtml is null ? null : new MarkupString(DescriptionHtml);
 
