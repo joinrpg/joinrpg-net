@@ -23,6 +23,16 @@ public sealed class FieldWithValue
 
     public FieldWithValue WithValue(string? value) => new(Field, value);
 
+    /// <summary>
+    /// Поле с присланным, но не сохранённым значением — чтобы снова показать форму после ошибки. Варианты, которые
+    /// при сохранении были бы отклонены, отбрасываются: выбранный вариант форма показывает всегда, и запрос с id
+    /// закрытого варианта раскрыл бы игроку его название.
+    /// </summary>
+    public FieldWithValue WithPostedValue(string value, AccessArguments accessArguments)
+        => WithValue(Field.HasValueList
+            ? string.Join(',', value.ParseToIntList().Intersect(Field.GetAllowedVariantIds(SelectedIds, accessArguments)))
+            : value);
+
     public string DisplayString
     {
         get
@@ -97,11 +107,12 @@ public sealed class FieldWithValue
     /// не попадают, и обязательное поле стиралось бы в обход проверки.
     /// </summary>
     /// <param name="toAssign">Присваиваемое значение.</param>
+    /// <param name="accessArguments">Права того, кто присваивает: варианты, закрытые для игроков, ставит только мастер.</param>
     /// <param name="allowInactiveVariants">
     /// Разрешить неактивные варианты, даже если их нет в текущем значении (восстановление, DRP, #5529) —
     /// см. <see cref="ProjectFieldInfo.ValidateVariantList"/>.
     /// </param>
-    public string? NormalizeValueBeforeAssign(string? toAssign, bool allowInactiveVariants = false)
+    public string? NormalizeValueBeforeAssign(string? toAssign, AccessArguments accessArguments, bool allowInactiveVariants = false)
     {
         var normalized = Field.Type switch
         {
@@ -114,8 +125,7 @@ public sealed class FieldWithValue
         if (normalized is not null && Field.HasValueList)
         {
             var newIds = normalized.ParseToIntList();
-            var existingIds = Value?.ParseToIntList() ?? [];
-            Field.ValidateVariantList(newIds, existingIds, allowInactiveVariants);
+            Field.ValidateVariantList(newIds, SelectedIds, accessArguments, allowInactiveVariants);
             normalized = newIds.Count == 0 ? null : normalized;
         }
 

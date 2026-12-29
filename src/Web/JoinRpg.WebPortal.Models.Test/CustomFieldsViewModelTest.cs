@@ -31,6 +31,47 @@ public class CustomFieldsViewModelTest
         vm.Field(markdownField)!.DisplayString.ToHtmlString().ShouldBe($"<p>%персонаж{target.CharacterId}</p>");
     }
 
+    /// <summary>
+    /// После ошибки форма подачи строится заново по присланным значениям. Вариант, закрытый для игроков, в них
+    /// может оказаться только в обход формы — показать его значило бы раскрыть название.
+    /// </summary>
+    [Fact]
+    public void PostedMasterOnlyVariantIsNotShownToPlayer()
+    {
+        var mock = new MockedProject();
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.MultiSelect;
+            f.FieldName = "Мультивыбор";
+            f.FieldBoundTo = FieldBoundTo.Claim;
+            f.CanPlayerView = true;
+            f.CanPlayerEdit = true;
+            f.ShowOnUnApprovedClaims = true;
+            f.DropdownValues = [CreateVariant(100, playerSelectable: true), CreateVariant(101, playerSelectable: false)];
+        });
+        var characterInfo = mock.GetCharacterInfo(mock.Character);
+
+        var vm = new CustomFieldsViewModel(
+            characterInfo,
+            AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
+            FieldUserLinksLoader.None,
+            overrideValues: new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "100,101" });
+
+        var shown = vm.Field(field)!.PossibleValueList.ShouldHaveSingleItem();
+        shown.ProjectFieldDropdownValueId.ShouldBe(100);
+        shown.Selected.ShouldBeTrue();
+
+        static DataModel.ProjectFieldDropdownValue CreateVariant(int id, bool playerSelectable) => new()
+        {
+            ProjectFieldDropdownValueId = id,
+            Label = $"Вариант {id}",
+            IsActive = true,
+            PlayerSelectable = playerSelectable,
+            Description = new DataModel.MarkdownDbValue(),
+            MasterDescription = new DataModel.MarkdownDbValue(),
+        };
+    }
+
     [Fact]
     public void HideMasterOnlyFieldOnAddClaimTest()
     {

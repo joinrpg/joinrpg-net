@@ -58,7 +58,7 @@ public abstract class JoinMvcControllerBase : Controller
                 return;
             // Форма устарела: вариант выключили или значение поменяли, пока её заполняли (#5891)
             case FieldValueInvalidException invalid:
-                var invalidMessage = $"В поле «{invalid.FieldName}» выбран вариант, который больше недоступен (его отключили или удалили), — выберите другой";
+                var invalidMessage = $"В поле «{invalid.FieldName}» выбран вариант, который больше недоступен (его отключили, удалили или закрыли для игроков), — выберите другой";
                 ModelState.AddModelError("", invalidMessage);
                 ModelState.AddModelError(Web.Models.FieldValueViewModel.HtmlIdPrefix + invalid.FieldId.ProjectFieldId, invalidMessage);
                 return;
