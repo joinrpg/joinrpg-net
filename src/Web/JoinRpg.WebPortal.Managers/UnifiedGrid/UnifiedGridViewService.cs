@@ -331,8 +331,8 @@ internal class UnifiedGridViewService(
         => problems.Any(problem => problem.Severity >= ProblemSeverity.Warning);
 
     /// <summary>
-    /// «Игроку нужно заполнить» — то же, что <see cref="IClaimProblemValidator.ValidatePlayerToFill"/>, но по
-    /// уже посчитанным проблемам (порог <see cref="ProblemSeverity.Hint"/> их не отсекает), без второго вызова валидатора.
+    /// «Игроку нужно заполнить»: поля заявки, которые он может редактировать, и данные профиля, которые
+    /// требует проект. То же, что держит регистрацию, за вычетом мастерского.
     /// </summary>
     private static bool HasPlayerToFill(IReadOnlyCollection<ClaimProblem> problems)
         => problems.Any(problem => problem.BlocksCheckIn && problem.PlayerCanFix);

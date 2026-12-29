@@ -58,6 +58,10 @@ public static class UgQueryParameterNames
     public const string Problems = "problems";
     public const string CharacterGroupId = "characterGroupId";
     public const string ResponsibleMasterId = "responsibleMasterId";
+
+    // Эти два понимает только страница: выгрузку отдаёт она, а не webapi.
+    public const string Export = "export";
+    public const string WithoutPersonalData = "withoutPersonalData";
 }
 
 /// <summary>

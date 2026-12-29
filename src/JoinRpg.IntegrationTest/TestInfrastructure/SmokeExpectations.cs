@@ -114,6 +114,21 @@ internal static class SmokeExpectations
             ["my/claims"] = HttpStatusCode.MovedPermanently,
             ["{ProjectId}/roles/{CharacterGroupId}/discussing"] = HttpStatusCode.MovedPermanently,
 
+            // Списки заявок переехали на грид /{projectId}/claims (ADR027 §6).
+            ["{ProjectId}/claims/ActiveList"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/DeclinedList"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/Discussing"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/OnHoldList"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/Problems"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/WaitingForFee"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/SomeFieldsToFill"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/DiscussingForGroup"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/ResponsibleDiscussing"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/ResponsibleOnHold"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/for-master/{ResponsibleMasterId}"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/claims/problems-for-master/{ResponsibleMasterId}"] = HttpStatusCode.MovedPermanently,
+            ["{ProjectId}/roles/{CharacterGroupId}/claims"] = HttpStatusCode.MovedPermanently,
+
             // Список заявок игрока удалён (#6089) — старый адрес ведёт на общий список заявок.
             ["{ProjectId}/claims/ForPlayer"] = HttpStatusCode.Redirect,
 

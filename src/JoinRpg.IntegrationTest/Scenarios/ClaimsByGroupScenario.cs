@@ -46,11 +46,9 @@ public class ClaimsByGroupScenario(JoinApplicationFactory factory) : IClassFixtu
         var repository = readScope.ServiceProvider.GetRequiredService<IClaimsRepository>();
 
         var headers = await repository.GetClaimHeadersWithPlayer([groupId], ClaimStatusSpec.Active);
-        var claims = await repository.GetClaimsForGroups(groupId.ProjectId, ClaimStatusSpec.Active, [groupId]);
 
         int[] expectedIds = expected ? [claimId.ClaimId] : [];
         headers.Select(claim => claim.ClaimId.ClaimId).ShouldBe(expectedIds);
-        claims.Select(claim => claim.ClaimId).ShouldBe(expectedIds);
     }
 
     private async Task<(CharacterGroupIdentification GroupId, ClaimIdentification ClaimId, CharacterIdentification CharacterId)> CreateClaim()

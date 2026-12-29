@@ -1,7 +1,0 @@
-@model JoinRpg.Web.Models.ClaimList.ClaimListForGroupViewModel
-@{
-    ViewBag.Title = Model.InlineTitle;
-}
-
-@Html.DisplayFor(model => model.GroupModel)
-@await Html.PartialAsync("_ClaimList", Model)

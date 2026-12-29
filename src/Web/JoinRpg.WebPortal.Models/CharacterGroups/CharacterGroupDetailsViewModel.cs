@@ -8,8 +8,6 @@ public enum GroupNavigationPage
     None,
     Home,
     Roles,
-    ClaimsActive,
-    ClaimsDiscussing,
     Characters,
     Report,
     Forums,

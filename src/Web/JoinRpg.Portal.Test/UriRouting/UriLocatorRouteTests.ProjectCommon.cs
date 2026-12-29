@@ -82,11 +82,11 @@ public partial class UriLocatorRouteTests
     private static readonly LocatorCase[] CharacterGroupCases =
     [
         Case<ICharacterGroupUriLocator>(l => l.GetClaimListUri(GroupId),
-            ExpectedEndpoint.ActionOf<ClaimListController>(nameof(ClaimListController.ListForGroup)),
-            new { projectId = 1620, characterGroupId = 43014 }),
+            ExpectedEndpoint.PageAt("/GamePages/Claims"),
+            new { projectId = 1620, characterGroupId = GroupId }),
         Case<ICharacterGroupUriLocator>(l => l.GetDiscussingClaimListUri(GroupId),
-            ExpectedEndpoint.ActionOf<ClaimListController>(nameof(ClaimListController.DiscussingForGroup)),
-            new { projectId = 1620, characterGroupId = 43014 }),
+            ExpectedEndpoint.PageAt("/GamePages/Claims"),
+            new { projectId = 1620, status = "Discussion", characterGroupId = GroupId }),
         Case<ICharacterGroupUriLocator>(l => l.GetCharacterListUri(GroupId),
             ExpectedEndpoint.ActionOf<CharacterListController>(nameof(CharacterListController.ByGroup)),
             new { projectId = 1620, characterGroupId = 43014 }),

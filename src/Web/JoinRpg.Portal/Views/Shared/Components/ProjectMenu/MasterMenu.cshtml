@@ -1,6 +1,12 @@
 @using JoinRpg.Portal.Infrastructure.Authentication
+@using JoinRpg.Web.Claims.UnifiedGrid
 @using JoinRpg.Web.ProjectCommon;
+@inject IClaimsGridUriLocator claimsGrid
 @model JoinRpg.Web.Models.MasterMenuViewModel
+@{
+    var projectId = new ProjectIdentification(Model.ProjectId);
+    var currentUserId = UserIdentification.FromOptional(User.GetUserIdOrDefault());
+}
 
 <div class="navbar navbar-default">
     <div class="container">
@@ -18,16 +24,7 @@
 
                     <ul class="dropdown-menu">
                         <li>
-                            @Html.ActionLink("Мои игроки", "Responsible", "ClaimList", new { Model.ProjectId, ResponsibleMasterId = User.GetUserIdOrDefault() }, null)
-                        </li>
-                        <li>
-                            @Html.ActionLink("Мои проблемные заявки", "ResponsibleProblems", "ClaimList", new { Model.ProjectId, ResponsibleMasterId = User.GetUserIdOrDefault() }, null)
-                        </li>
-                        <li>
-                            @Html.ActionLink("Мои обсуждаемые заявки", "ResponsibleDiscussing", "ClaimList", new { Model.ProjectId, ResponsibleMasterId = User.GetUserIdOrDefault() }, null)
-                        </li>
-                        <li>
-                            @Html.ActionLink("Мой лист ожидания", "ResponsibleOnHold", "ClaimList", new { Model.ProjectId, ResponsibleMasterId = User.GetUserIdOrDefault() }, null)
+                            <a href="@claimsGrid.GetGridUri(projectId, new UgFilterView(UgStatusFilterView.Active, Responsible: currentUserId))">Мои заявки</a>
                         </li>
                         <li>@Html.ActionLink("Мои деньги", "ByMaster", "Finances", new { Model.ProjectId, MasterId = User.GetUserIdOrDefault() }, null)</li>
                         <li>
@@ -109,15 +106,8 @@
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Заявки <span class="caret"></span></a>
 
                     <ul class="dropdown-menu">
-                        @* Грид заявок (ADR027) — основной список; старые списки остаются ниже, пока
-                           грид в бете. *@
-                        <li><a asp-page="/GamePages/Claims" asp-route-projectId="@Model.ProjectId">Персонажи и заявки<sup>BETA</sup></a></li>
-                        <li>@Html.ActionLink("Все активные", "ActiveList", "ClaimList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Проблемные", "Problems", "ClaimList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("На обсуждении", "Discussing", "ClaimList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Игрокам нужно заполнить", "SomeFieldsToFill", "ClaimList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Отклоненные/отозванные", "DeclinedList", "ClaimList", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Лист ожидания", "OnHoldList", "ClaimList", new { Model.ProjectId }, null)</li>
+                        @* Статусы, проблемы и группы выбираются фильтрами самого грида (ADR027). *@
+                        <li><a asp-page="/GamePages/Claims" asp-route-projectId="@Model.ProjectId">Персонажи и заявки</a></li>
                         <li><a asp-page="/GamePages/GroupReportAllView" asp-route-projectid="@Model.ProjectId">Сводный отчет</a></li>
                         @if (Model.ProjectStatus.AllowsChanges())
                         {
@@ -135,14 +125,6 @@
                                 </a>
                             </li>
                         }
-                        @if (Model.BigGroups.Any())
-                        {
-                            <li role="separator" class="dropdown-header">По группам:</li>
-                        }
-                        @foreach (var cg in Model.BigGroups)
-                        {
-                            <li>@Html.ActionLink(cg.Name, "ListForGroup", "ClaimList", new { Model.ProjectId, cg.CharacterGroupId.CharacterGroupId }, null)</li>
-                        }
                     </ul>
                 </li>
                 <li class="dropdown">
@@ -150,7 +132,7 @@
                     <ul class="dropdown-menu">
                         <li>@Html.ActionLink("Взносы — все", "Operations", "Finances", new { Model.ProjectId }, null)</li>
                         <li>@Html.ActionLink("Взносы — на модерации", "Moderation", "Finances", new { Model.ProjectId }, null)</li>
-                        <li>@Html.ActionLink("Неоплаченные принятые заявки", "WaitingForFee", "ClaimList", new { Model.ProjectId }, null)</li>
+                        <li><a href="@claimsGrid.GetGridUri(projectId, new UgFilterView(UgStatusFilterView.Approved, UgProblemFilterView.Finance))">Неоплаченные принятые заявки</a></li>
                         <li>@Html.ActionLink("Оплаченные отклоненные заявки", "PaidDeclined", "ClaimList", new { Model.ProjectId }, null)</li>
                         <li role="separator" class="divider"></li>
                         <li>@Html.ActionLink("Отметить перевод", "Create", "Transfer", new { Model.ProjectId }, null)</li>
