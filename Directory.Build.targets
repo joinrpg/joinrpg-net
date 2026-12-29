@@ -85,6 +85,12 @@
         <ApiCompatSuppressionFile Include="changes/*/CompatibilitySuppressions.xml" />
     </ItemGroup>
 
+    <!-- Общий таймаут ожидания — каждому проекту, который ссылается на bunit. -->
+    <ItemGroup>
+        <Compile Include="@(PackageReference->WithMetadataValue('Identity', 'bunit')->'$(MSBuildThisFileDirectory)src/Common/Bunit/BunitWaitTimeout.cs')"
+                 Link="BunitWaitTimeout.cs" />
+    </ItemGroup>
+
     <!-- README пакета читают на nuget.org и агенты потребителя, пакет без него не собираем. -->
     <Target Name="JoinRequirePackageReadme" BeforeTargets="GenerateNuspec"
             Condition="'$(IsPackable)' == 'true' And !Exists('$(MSBuildProjectDirectory)/README.md')">
