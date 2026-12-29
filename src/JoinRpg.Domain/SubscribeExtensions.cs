@@ -2,6 +2,7 @@ using JoinRpg.Helpers;
 
 namespace JoinRpg.Domain;
 
+[Obsolete("Построено на EF-сущностях и вызывается только из неиспользуемого EmailHelpers. Восстановить на ProjectInfo или удалить вместе с ним, см. ADR014")]
 public static class SubscribeExtensions
 {
     public static IEnumerable<User> GetSubscriptions(
