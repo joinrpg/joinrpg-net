@@ -43,8 +43,7 @@ public class ProjectFieldFormViewModelBuilderTests
         model.FieldBoundTo.ShouldBe(FieldBoundToViewModel.Claim);
         model.MandatoryStatus.ShouldBe(MandatoryStatusViewType.Recommended);
         model.Visibility.ShouldBe(FieldVisibilityViewModel.PlayerAndMaster);
-        model.CanPlayerEdit.ShouldBeTrue();
-        model.ShowForUnApprovedClaim.ShouldBeFalse();
+        model.EditAccess.ShouldBe(FieldEditAccessViewModel.PlayerAfterApproval);
         model.DescriptionEditable.ShouldBe("Для игрока");
         model.MasterDescriptionEditable.ShouldBe("Для мастеров");
         model.ShowForGroups.ShouldBe([new CharacterGroupIdentification(field.Id.ProjectId, groupId)]);
@@ -71,16 +70,12 @@ public class ProjectFieldFormViewModelBuilderTests
         field.ToFormViewModel().Visibility.ShouldBe(expected);
     }
 
-    /// <summary>
-    /// У поля, которое меняет только мастер, вторая галочка включена, что бы ни хранилось в БД: включив первую,
-    /// мастер разрешает игроку менять поле и до принятия заявки.
-    /// </summary>
     [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, true)]
-    [InlineData(false, false, true)]
-    public void ToFormViewModel_EditAccessFlags(bool canPlayerEdit, bool showOnUnApprovedClaims, bool expectedShowForUnApprovedClaim)
+    [InlineData(true, true, FieldEditAccessViewModel.Player)]
+    [InlineData(true, false, FieldEditAccessViewModel.PlayerAfterApproval)]
+    [InlineData(false, true, FieldEditAccessViewModel.MasterOnly)]
+    [InlineData(false, false, FieldEditAccessViewModel.MasterOnly)]
+    public void ToFormViewModel_EditAccess(bool canPlayerEdit, bool showOnUnApprovedClaims, FieldEditAccessViewModel expected)
     {
         var field = _mock.AddField(f =>
         {
@@ -89,10 +84,7 @@ public class ProjectFieldFormViewModelBuilderTests
             f.ShowOnUnApprovedClaims = showOnUnApprovedClaims;
         });
 
-        var model = field.ToFormViewModel();
-
-        model.CanPlayerEdit.ShouldBe(canPlayerEdit);
-        model.ShowForUnApprovedClaim.ShouldBe(expectedShowForUnApprovedClaim);
+        field.ToFormViewModel().EditAccess.ShouldBe(expected);
     }
 
     [Fact]

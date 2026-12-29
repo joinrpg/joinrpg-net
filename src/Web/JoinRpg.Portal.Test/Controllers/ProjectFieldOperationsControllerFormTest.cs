@@ -20,7 +20,7 @@ public class ProjectFieldOperationsControllerFormTest
         => new(fieldSetupService: null!, client, projectMetadataRepository: null!);
 
     private static ProjectFieldFormViewModel Form(ProjectIdentification projectId, ProjectFieldIdentification? fieldId = null)
-        => new() { ProjectId = projectId, FieldId = fieldId, Name = "Поле" };
+        => new() { ProjectId = projectId, FieldId = fieldId, Name = "Поле", EditAccess = FieldEditAccessViewModel.MasterOnly };
 
     [Fact]
     public async Task CreateField_OtherProject_BadRequest()
@@ -84,6 +84,21 @@ public class ProjectFieldOperationsControllerFormTest
         var result = await CreateController().UpdateField(ProjectId, Form(ProjectId));
 
         _ = result.ShouldBeOfType<BadRequestResult>();
+        client.Called.ShouldBeFalse();
+    }
+
+    /// <summary>
+    /// Форма без «Кто может менять» (страница открыта до выкатки ADR037) не должна закрыть поле от игроков.
+    /// </summary>
+    [Fact]
+    public async Task UpdateField_InvalidForm_BadRequestWithReason()
+    {
+        var controller = CreateController();
+        controller.ModelState.AddModelError(nameof(ProjectFieldFormViewModel.EditAccess), "Укажите, кто может менять поле");
+
+        var result = await controller.UpdateField(ProjectId, Form(ProjectId, new(ProjectId, 7)));
+
+        result.ShouldBeOfType<BadRequestObjectResult>().Value.ShouldBe("Укажите, кто может менять поле");
         client.Called.ShouldBeFalse();
     }
 

@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.ProjectCommon.Fields;
 using JoinRpg.Web.ProjectMasterTools.Fields;
 using Shouldly;
@@ -17,7 +19,13 @@ public class ProjectFieldFormViewModelTest
     private static readonly ProjectIdentification ProjectId = new(123);
     private static readonly ProjectFieldIdentification FieldId = new(ProjectId, 7);
 
-    private static ProjectFieldFormViewModel Creating() => new() { ProjectId = ProjectId, Name = "Поле", Visibility = FieldVisibilityViewModel.PlayerAndMaster };
+    private static ProjectFieldFormViewModel Creating() => new()
+    {
+        ProjectId = ProjectId,
+        Name = "Поле",
+        Visibility = FieldVisibilityViewModel.PlayerAndMaster,
+        EditAccess = FieldEditAccessViewModel.MasterOnly,
+    };
 
     private static ProjectFieldFormViewModel Editing(
         ProjectFieldViewType type = ProjectFieldViewType.String,
@@ -30,6 +38,7 @@ public class ProjectFieldFormViewModelTest
             Name = "Поле",
             FieldViewType = type,
             Visibility = isNameField ? FieldVisibilityViewModel.Public : FieldVisibilityViewModel.PlayerAndMaster,
+            EditAccess = FieldEditAccessViewModel.MasterOnly,
             IsNameField = isNameField,
             HasPricedVariants = hasPricedVariants,
         };
@@ -49,7 +58,7 @@ public class ProjectFieldFormViewModelTest
     public void DefaultsAreValid(bool creating) => Validate(ForMode(creating)).ShouldBeEmpty();
 
     [Fact]
-    public void CreatingByDefault_IsCharacterStringFieldShownOnUnapprovedClaims()
+    public void CreatingByDefault_IsOptionalCharacterStringField()
     {
         var model = new ProjectFieldFormViewModel { ProjectId = ProjectId };
 
@@ -57,8 +66,76 @@ public class ProjectFieldFormViewModelTest
         model.FieldBoundTo.ShouldBe(FieldBoundToViewModel.Character);
         model.FieldViewType.ShouldBe(ProjectFieldViewType.String);
         model.MandatoryStatus.ShouldBe(MandatoryStatusViewType.Optional);
-        model.ShowForUnApprovedClaim.ShouldBeTrue();
     }
+
+    /// <summary>
+    /// Страница, открытая до выкатки ADR037, шлёт только галочки: ошибка с объяснением, а не молчаливое «только мастер».
+    /// </summary>
+    [Fact]
+    public void JsonWithoutEditAccess_IsRejected()
+    {
+        var json = ToJson(Editing());
+        json.Remove("editAccess").ShouldBeTrue();
+        json["canPlayerEdit"] = true;
+        json["showForUnApprovedClaim"] = true;
+
+        Validate(FromJson(json)).ShouldBe([EditAccessError]);
+    }
+
+    /// <summary>3 — <c>ProjectFieldEditAccess.ReadOnly</c>: выбрать его пока нельзя (ADR037, PR 5).</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(-1)]
+    public void JsonWithUnsupportedEditAccess_IsRejected(int editAccess)
+    {
+        var json = ToJson(Editing());
+        json["editAccess"] = editAccess;
+
+        Validate(FromJson(json)).ShouldBe([EditAccessError]);
+    }
+
+    /// <summary>
+    /// Старый под прочтёт из JSON новой страницы только галочки и должен получить ту же настройку.
+    /// </summary>
+    [Theory]
+    [InlineData(FieldEditAccessViewModel.MasterOnly, false, true)]
+    [InlineData(FieldEditAccessViewModel.PlayerAfterApproval, true, false)]
+    [InlineData(FieldEditAccessViewModel.Player, true, true)]
+    public void Json_ContainsLegacyFlags(FieldEditAccessViewModel editAccess, bool canPlayerEdit, bool showForUnApprovedClaim)
+    {
+        var model = Editing();
+        model.EditAccess = editAccess;
+
+        var json = ToJson(model);
+
+        json["canPlayerEdit"].ShouldNotBeNull().GetValue<bool>().ShouldBe(canPlayerEdit);
+        json["showForUnApprovedClaim"].ShouldNotBeNull().GetValue<bool>().ShouldBe(showForUnApprovedClaim);
+        ProjectFieldEditAccessExtensions.FromFlags(canPlayerEdit, showForUnApprovedClaim).ShouldBe((ProjectFieldEditAccess)editAccess);
+    }
+
+    [Fact]
+    public void LegacyFlagsInJson_AreIgnored()
+    {
+        var json = ToJson(Editing());
+        json["editAccess"] = (int)FieldEditAccessViewModel.PlayerAfterApproval;
+        json["canPlayerEdit"] = false;
+        json["showForUnApprovedClaim"] = true;
+
+        var model = FromJson(json);
+
+        model.EditAccess.ShouldBe(FieldEditAccessViewModel.PlayerAfterApproval);
+        Validate(model).ShouldBeEmpty();
+    }
+
+    private const string EditAccessError = "Укажите, кто может менять поле.";
+
+    // Настройки JSON — как у webapi и HttpClient острова
+    private static JsonObject ToJson(ProjectFieldFormViewModel model)
+        => JsonSerializer.SerializeToNode(model, JsonSerializerOptions.Web).ShouldNotBeNull().AsObject();
+
+    private static ProjectFieldFormViewModel FromJson(JsonObject json)
+        => json.Deserialize<ProjectFieldFormViewModel>(JsonSerializerOptions.Web).ShouldNotBeNull();
 
     [Fact]
     public void EmptyName_IsRejected()
@@ -70,13 +147,15 @@ public class ProjectFieldFormViewModelTest
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void PlayerEditableFieldHiddenFromPlayer_IsRejected(bool creating)
+    [InlineData(true, FieldEditAccessViewModel.Player)]
+    [InlineData(true, FieldEditAccessViewModel.PlayerAfterApproval)]
+    [InlineData(false, FieldEditAccessViewModel.Player)]
+    [InlineData(false, FieldEditAccessViewModel.PlayerAfterApproval)]
+    public void PlayerEditableFieldHiddenFromPlayer_IsRejected(bool creating, FieldEditAccessViewModel editAccess)
     {
         var model = ForMode(creating);
         model.Visibility = FieldVisibilityViewModel.MasterOnly;
-        model.CanPlayerEdit = true;
+        model.EditAccess = editAccess;
         model.IncludeInPrint = false;
 
         Validate(model).ShouldBe(["Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля."]);
@@ -95,12 +174,14 @@ public class ProjectFieldFormViewModelTest
         model.IsPublic.ShouldBe(isPublic);
     }
 
-    [Fact]
-    public void PublicPlayerEditableField_IsValid()
+    [Theory]
+    [InlineData(FieldEditAccessViewModel.Player)]
+    [InlineData(FieldEditAccessViewModel.PlayerAfterApproval)]
+    public void PublicPlayerEditableField_IsValid(FieldEditAccessViewModel editAccess)
     {
         var model = Editing();
         model.Visibility = FieldVisibilityViewModel.Public;
-        model.CanPlayerEdit = true;
+        model.EditAccess = editAccess;
 
         Validate(model).ShouldBeEmpty();
     }

@@ -29,9 +29,8 @@ public class ProjectFieldOperationsViewServiceTests
             FieldViewType = ProjectFieldViewType.Checkbox,
             FieldBoundTo = boundTo,
             MandatoryStatus = MandatoryStatusViewType.Required,
-            CanPlayerEdit = true,
+            EditAccess = FieldEditAccessViewModel.PlayerAfterApproval,
             Visibility = canPlayerView ? FieldVisibilityViewModel.PlayerAndMaster : FieldVisibilityViewModel.MasterOnly,
-            ShowForUnApprovedClaim = false,
             ValidForNpc = true,
             ShowForGroups = [GroupId],
             // Чего форма создания не показывает, в запрос не попадает
@@ -52,9 +51,8 @@ public class ProjectFieldOperationsViewServiceTests
             FieldViewType = ProjectFieldViewType.Number,
             FieldBoundTo = FieldBoundToViewModel.Claim,
             MandatoryStatus = MandatoryStatusViewType.Required,
-            CanPlayerEdit = true,
+            EditAccess = FieldEditAccessViewModel.PlayerAfterApproval,
             Visibility = FieldVisibilityViewModel.PlayerAndMaster,
-            ShowForUnApprovedClaim = false,
             ValidForNpc = true,
             ShowForGroups = [GroupId],
             IncludeInPrint = false,
@@ -112,18 +110,15 @@ public class ProjectFieldOperationsViewServiceTests
     }
 
     [Theory]
-    [InlineData(true, true, ProjectFieldEditAccess.Player)]
-    [InlineData(true, false, ProjectFieldEditAccess.PlayerAfterApproval)]
-    [InlineData(false, true, ProjectFieldEditAccess.MasterOnly)]
-    [InlineData(false, false, ProjectFieldEditAccess.MasterOnly)]
-    public void EditAccess_GoesToRequests(bool canPlayerEdit, bool showForUnApprovedClaim, ProjectFieldEditAccess expected)
+    [InlineData(FieldEditAccessViewModel.Player, ProjectFieldEditAccess.Player)]
+    [InlineData(FieldEditAccessViewModel.PlayerAfterApproval, ProjectFieldEditAccess.PlayerAfterApproval)]
+    [InlineData(FieldEditAccessViewModel.MasterOnly, ProjectFieldEditAccess.MasterOnly)]
+    public void EditAccess_GoesToRequests(FieldEditAccessViewModel editAccess, ProjectFieldEditAccess expected)
     {
         var editing = Editing();
-        editing.CanPlayerEdit = canPlayerEdit;
-        editing.ShowForUnApprovedClaim = showForUnApprovedClaim;
+        editing.EditAccess = editAccess;
         var creating = Creating();
-        creating.CanPlayerEdit = canPlayerEdit;
-        creating.ShowForUnApprovedClaim = showForUnApprovedClaim;
+        creating.EditAccess = editAccess;
 
         ProjectFieldOperationsViewService.ToUpdateRequest(editing).EditAccess.ShouldBe(expected);
         ProjectFieldOperationsViewService.ToCreateRequest(creating).EditAccess.ShouldBe(expected);

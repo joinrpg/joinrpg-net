@@ -18,10 +18,7 @@ public static class ProjectFieldFormViewModelBuilder
             FieldBoundTo = (FieldBoundToViewModel)field.BoundTo,
             MandatoryStatus = (MandatoryStatusViewType)field.MandatoryStatus,
             Visibility = (FieldVisibilityViewModel)field.ProjectFieldVisibility,
-            CanPlayerEdit = field.CanPlayerEdit,
-            // Если игрок поле не меняет, вторая галочка ни на что не влияет, но показываем её включённой, как в форме
-            // создания: иначе включение первой дало бы PlayerAfterApproval вместо Player.
-            ShowForUnApprovedClaim = field.EditAccess is ProjectFieldEditAccess.Player or ProjectFieldEditAccess.MasterOnly,
+            EditAccess = (FieldEditAccessViewModel)field.EditAccess,
             DescriptionEditable = field.Description?.Value ?? "",
             MasterDescriptionEditable = field.MasterDescription?.Value ?? "",
             ShowForGroups = [.. field.GroupsAvailableForIds],

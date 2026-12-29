@@ -27,7 +27,7 @@ internal static class GameFieldViewModelsBuilder
             IsActive = field.IsActive,
             IsPublic = field.IsPublic,
             CanPlayerView = field.CanPlayerView,
-            CanPlayerEdit = field.CanPlayerEdit,
+            EditAccess = field.EditAccess,
             GroupNames = [.. projectInfo.GroupTree.GetGroupsById(field.GroupsAvailableForIds).Select(g => g.Name)],
             MandatoryStatus = (MandatoryStatusViewType)field.MandatoryStatus,
             FieldViewType = (ProjectFieldViewType)field.Type,

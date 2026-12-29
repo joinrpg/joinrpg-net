@@ -46,6 +46,7 @@ public class FieldEditFormTest : BunitContext
         Name = "Квента",
         FieldViewType = type,
         Visibility = FieldVisibilityViewModel.PlayerAndMaster,
+        EditAccess = FieldEditAccessViewModel.MasterOnly,
     };
 
     private static ProjectFieldFormViewModel EditModel(
@@ -59,6 +60,7 @@ public class FieldEditFormTest : BunitContext
             FieldViewType = type,
             FieldBoundTo = boundTo,
             Visibility = FieldVisibilityViewModel.PlayerAndMaster,
+            EditAccess = FieldEditAccessViewModel.MasterOnly,
             IsActive = isActive,
         };
 
@@ -163,7 +165,7 @@ public class FieldEditFormTest : BunitContext
     {
         var model = CreateModel();
         model.Visibility = FieldVisibilityViewModel.MasterOnly;
-        model.CanPlayerEdit = true;
+        model.EditAccess = FieldEditAccessViewModel.Player;
         var cut = RenderForm(model);
 
         cut.Find("form").Submit();
@@ -171,10 +173,38 @@ public class FieldEditFormTest : BunitContext
         // Ошибка видна под полями и не дублируется в общей сводке
         const string error = "Нельзя скрыть поле от игрока и одновременно разрешить редактирование поля.";
         Row(cut, "Кому видно")!.TextContent.ShouldContain(error);
-        Row(cut, "Игрок может менять")!.TextContent.ShouldContain(error);
+        Row(cut, "Кто может менять")!.TextContent.ShouldContain(error);
         cut.FindAll(".join-validation-summary li").ShouldBeEmpty();
         client.Created.ShouldBeEmpty();
         CurrentUri.ShouldNotBe(ListUri);
+    }
+
+    /// <summary>
+    /// Модель без настройки (её отдал старый под): ничего не выбрано, сохранить нельзя, пока мастер не выберет сам.
+    /// </summary>
+    [Fact]
+    public void EditAccessNotSet_NothingChosen_SavedAfterChoice()
+    {
+        var model = new ProjectFieldFormViewModel
+        {
+            ProjectId = ProjectId,
+            FieldId = ExistingFieldId,
+            Name = "Сила",
+            Visibility = FieldVisibilityViewModel.PlayerAndMaster,
+        };
+        var cut = RenderForm(model);
+        Row(cut, "Кто может менять")!.QuerySelectorAll("input[checked]").ShouldBeEmpty();
+
+        cut.Find("form").Submit();
+
+        Row(cut, "Кто может менять")!.TextContent.ShouldContain("Укажите, кто может менять поле.");
+        client.Updated.ShouldBeEmpty();
+
+        Row(cut, "Кто может менять")!.QuerySelector("input[value=PlayerAfterApproval]")!.Change("PlayerAfterApproval");
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() => client.Updated.ShouldBe([model]));
+        model.EditAccess.ShouldBe(FieldEditAccessViewModel.PlayerAfterApproval);
     }
 
     [Fact]

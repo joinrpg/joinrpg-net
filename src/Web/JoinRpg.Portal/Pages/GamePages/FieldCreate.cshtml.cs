@@ -22,6 +22,6 @@ public class FieldCreateModel(FieldSetupManager manager) : PageModel
     public async Task OnGet()
     {
         Navigation = await manager.GetNavigationAsync(ProjectId, FieldNavigationPage.AddField);
-        Form = new ProjectFieldFormViewModel { ProjectId = ProjectId };
+        Form = new ProjectFieldFormViewModel { ProjectId = ProjectId, EditAccess = FieldEditAccessViewModel.MasterOnly };
     }
 }
