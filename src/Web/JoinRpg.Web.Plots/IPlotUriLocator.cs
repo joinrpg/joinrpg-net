@@ -1,9 +1,11 @@
+using JoinRpg.Web.Plots.Folders;
+
 namespace JoinRpg.Web.Plots;
 
 public interface IPlotUriLocator
 {
-    /// <summary>Список сюжетов проекта.</summary>
-    Uri GetListUri(ProjectIdentification projectId);
+    /// <summary>Список сюжетов проекта, при необходимости — с выбранным фильтром.</summary>
+    Uri GetListUri(ProjectIdentification projectId, PlotListFilterView filter = PlotListFilterView.All);
 
     /// <summary>Вводная в списке своего сюжета — с якорем, раскрывающим её панель.</summary>
     Uri GetElementInFolderUri(PlotElementIdentification elementId);

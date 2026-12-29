@@ -33,7 +33,7 @@
 
                     @if (!project.IsMaster && project.PublishPlot)
                     {
-                        <JoinButton Href="@($"/{project.ProjectId.Value}/plots/index")"
+                        <JoinButton Href="@($"/{project.ProjectId.Value}/plots")"
                                     Variation="VariationStyleEnum.Info"
                                     Label="Материалы" />
                     }

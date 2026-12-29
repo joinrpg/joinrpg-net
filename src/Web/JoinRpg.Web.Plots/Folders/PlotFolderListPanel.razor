@@ -1,10 +1,21 @@
 @using JoinRpg.Web.ProjectCommon.Projects
 @inject IProjectUriLocator projectUriLocator
+@inject NavigationManager navigationManager
+@inject IJSRuntime js
 
-@* Список — интерактивный остров: перестановка сюжетов (JoinMoveControl в строках) меняет
-   порядок таблицы без перезагрузки страницы (#238). *@
+@* Список — интерактивный остров: фильтр и перестановка сюжетов (JoinMoveControl в строках) меняют
+   таблицу без перезагрузки страницы (#238). *@
 <div>
     <span  class="h2">@Model.Title</span>
+    @if (Model.HasMasterAccess)
+    {
+        <span>&nbsp;</span>
+        <JoinEnumSelector TValue="PlotListFilterView"
+                          Value="filter"
+                          ValueChanged="ChangeFilter"
+                          Disabled="@(!RendererInfo.IsInteractive)"
+                          aria-label="Какие сюжеты показать" />
+    }
     @if (Model.PlotAccessArguments.HasPlotEditorAccess)
     {
        <span>&nbsp;</span>   <JoinButton Preset="ButtonPreset.Add" Label="Добавить сюжет" Href="@projectUriLocator.GetCreatePlotUri(Model.ProjectId).ToString()" />
@@ -29,13 +40,10 @@
     </thead>
     <tbody>
     @* Недоступные пользователю сюжеты отсеивает сервер; сюжет без видимых вводных — не повод его прятать. *@
-    @foreach (var item in folders.Where(f => f.Status != PlotStatus.Deleted))
+    @* Удалённые — после живых (OrderBy устойчив, остальной порядок не меняется). *@
+    @foreach (var item in folders.Where(f => filter.Matches(f.Status)).OrderBy(f => f.Status == PlotStatus.Deleted))
     {
-        <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
-    }
-    @foreach (var item in folders.Where(f => f.Status == PlotStatus.Deleted))
-    {
-        <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="folders" MoveItemsChanged="order => folders = order" @key="item" />
+        <PlotFolderListItemRow Item="@item" List="@Model" MoveItems="moveItems" MoveItemsChanged="order => folders = order" @key="item" />
     }
     </tbody>
 </table>
@@ -45,9 +53,30 @@
     /// <summary>Все сюжеты в текущем порядке; после перестановки — новый порядок от JoinMoveControl.</summary>
     private IReadOnlyList<PlotFolderListItemViewModel> folders = [];
 
+    private PlotListFilterView filter;
+
+    /// <summary>
+    /// С фильтром не переставляем: «вверх» и «вниз» перепрыгивали бы через скрытые сюжеты, и мастер не видел бы, куда.
+    /// </summary>
+    private IReadOnlyList<PlotFolderListItemViewModel>? moveItems => filter == PlotListFilterView.All ? folders : null;
+
     [Parameter]
     [EditorRequired]
     public PlotFolderListViewModel Model { get; set; }
+
+    // Готовность сюжетов — дело мастеров: игроку фильтра нет, и из чужой ссылки он не применяется.
+    protected override void OnInitialized() => filter = Model.HasMasterAccess ? Model.InitialFilter : PlotListFilterView.All;
+
+    /// <summary>
+    /// Фильтр пишем в адрес: ссылкой можно поделиться, и после сохранения сюжета страница откроется с ним же.
+    /// Через history.replaceState, а не NavigateTo: без Blazor Router тот перезагрузил бы страницу (ADR027 §5).
+    /// </summary>
+    private async Task ChangeFilter(PlotListFilterView newFilter)
+    {
+        filter = newFilter;
+        var uri = navigationManager.GetUriWithQueryParameter(PlotListFilterQuery.ParameterName, PlotListFilterQuery.ToValue(newFilter));
+        await js.InvokeVoidAsync("history.replaceState", null, "", uri);
+    }
 
     protected override void OnParametersSet()
     {

@@ -129,6 +129,11 @@ internal static class SmokeExpectations
             ["{ProjectId}/claims/problems-for-master/{ResponsibleMasterId}"] = HttpStatusCode.MovedPermanently,
             ["{ProjectId}/roles/{CharacterGroupId}/claims"] = HttpStatusCode.MovedPermanently,
 
+            // Список сюжетов живёт на /{projectId}/plots, «в работе» и «готовые» стали его фильтром.
+            ["{projectId}/plots/index"] = HttpStatusCode.MovedPermanently,
+            ["{projectId}/plots/InWork"] = HttpStatusCode.MovedPermanently,
+            ["{projectId}/plots/Ready"] = HttpStatusCode.MovedPermanently,
+
             // Список заявок игрока удалён (#6089) — старый адрес ведёт на общий список заявок.
             ["{ProjectId}/claims/ForPlayer"] = HttpStatusCode.Redirect,
 

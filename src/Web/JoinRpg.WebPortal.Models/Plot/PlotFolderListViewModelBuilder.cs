@@ -11,8 +11,8 @@ public static class PlotFolderListViewModelBuilder
 {
     /// <remarks>
     /// Модель — параметр WebAssembly-острова, то есть целиком попадает в исходник страницы. Поэтому
-    /// не-мастеру в неё не кладутся TODO и удалённые сюжеты. Статус остаётся: он и так
-    /// виден не-мастеру по страницам «в работе» и «готовые».
+    /// не-мастеру в неё не кладутся TODO и удалённые сюжеты. Статус остаётся, хотя
+    /// на странице не-мастеру не показывается: готовность сюжета — не секрет.
     /// </remarks>
     public static PlotFolderListViewModel ToPlotFolderListViewModel(IEnumerable<PlotFolderListItemDto> folders, ILinkRenderer linkRenderer, ICurrentUserAccessor currentUser, ProjectInfo projectInfo, string title)
     {

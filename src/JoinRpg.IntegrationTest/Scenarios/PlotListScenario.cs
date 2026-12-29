@@ -163,9 +163,9 @@ public class PlotListScenario(JoinApplicationFactory factory) : IClassFixture<Jo
 
         (string, string)[] expected = page switch
         {
-            ListPage.Index => [(seed.Second, "1 вводная"), (seed.First, "1 вводная"), (seed.Hidden, "1 вводная"), (seed.Late, "1 вводная")],
-            ListPage.InWork => [(seed.Second, "1 вводная"), (seed.Hidden, "1 вводная")],
-            ListPage.Ready => [(seed.First, "1 вводная"), (seed.Late, "1 вводная")],
+            // Фильтр по готовности — только мастеру: не-мастер по старым ссылкам видит весь список.
+            ListPage.Index or ListPage.InWork or ListPage.Ready
+                => [(seed.Second, "1 вводная"), (seed.First, "1 вводная"), (seed.Hidden, "1 вводная"), (seed.Late, "1 вводная")],
             ListPage.ByTag => [(seed.Second, "1 вводная"), (seed.First, "1 вводная"), (seed.Hidden, "1 вводная")],
             ListPage.ForGroup => [(seed.Second, "1 вводная"), (seed.First, "1 вводная")],
             _ => throw new ArgumentOutOfRangeException(nameof(page)),

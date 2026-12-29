@@ -22,7 +22,7 @@ public class CanonicalRoutingTests(IntegrationTestPortalFactory factory)
     [InlineData("{projectId}/plots/{plotFolderId:int}", typeof(PlotController), nameof(PlotController.Edit))]
     [InlineData("{projectId}/plots/edit", typeof(PlotController), nameof(PlotController.Edit))]
     [InlineData("{projectId}/plots", typeof(PlotListController), nameof(PlotListController.Index))]
-    [InlineData("{projectId}/plots/index", typeof(PlotListController), nameof(PlotListController.Index))]
+    [InlineData("{projectId}/plots/index", typeof(PlotListController), nameof(PlotListController.LegacyIndex))]
     [InlineData("{projectId}/plots/createelement", typeof(PlotController), nameof(PlotController.CreateElement))]
     [InlineData("{projectId}/plots/inwork", typeof(PlotListController), nameof(PlotListController.InWork))]
     [InlineData("{projectId}/plots/flatlist", typeof(PlotListController), nameof(PlotListController.FlatList))]
