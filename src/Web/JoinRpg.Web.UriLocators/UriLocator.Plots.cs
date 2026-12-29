@@ -11,7 +11,7 @@ public sealed partial class UriLocator :
     IPlotUriLocator
 {
     Uri IUriLocator<PlotFolderIdentification>.GetUri(PlotFolderIdentification target)
-        => Link($"/{target.ProjectId.Value}/plots/edit?plotFolderId={target.PlotFolderId}");
+        => Link($"/{target.ProjectId.Value}/plots/{target.PlotFolderId}");
 
     Uri IUriLocator<PlotElementIdentification>.GetUri(PlotElementIdentification target) => EditElementUri(target);
 
@@ -20,7 +20,7 @@ public sealed partial class UriLocator :
     Uri IPlotUriLocator.GetListUri(ProjectIdentification projectId) => Link($"/{projectId.Value}/plots");
 
     Uri IPlotUriLocator.GetElementInFolderUri(PlotElementIdentification elementId)
-        => Link($"/{elementId.ProjectId.Value}/plots/edit?plotFolderId={elementId.PlotFolderId.PlotFolderId}#{PlotElementAnchor.For(elementId)}");
+        => Link($"/{elementId.ProjectId.Value}/plots/{elementId.PlotFolderId.PlotFolderId}#{PlotElementAnchor.For(elementId)}");
 
     Uri IPlotUriLocator.GetEditElementUri(PlotElementIdentification elementId) => EditElementUri(elementId);
 

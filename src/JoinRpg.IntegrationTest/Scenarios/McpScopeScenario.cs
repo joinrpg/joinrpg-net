@@ -209,7 +209,7 @@ public class McpScopeScenario : IAsyncLifetime
             plot.GetProperty("summary").GetString().ShouldBe("Обновлено с помощью ИИ-ассистента\n\nНовое");
             plot.TryGetProperty("todo", out _).ShouldBeFalse();
             plot.GetProperty("plotUrl").GetString().ShouldNotBeNull()
-                .ShouldEndWith($"/{projectId.Value}/plots/edit?plotFolderId={plotFolderId.PlotFolderId}");
+                .ShouldEndWith($"/{projectId.Value}/plots/{plotFolderId.PlotFolderId}");
         }
 
         arguments["title"] = "Бал #двор";

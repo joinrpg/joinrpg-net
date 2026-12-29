@@ -30,7 +30,7 @@ public class UpdatePlotMcpToolTests
         plot.Summary.ShouldBe("Содержание");
         plot.Todo.ShouldBe("Доделать");
         plot.Status.ShouldBe(PlotStatusEnum.InWork);
-        plot.PlotUrl.ShouldBe("https://joinrpg.example/1/plots/edit?plotFolderId=5");
+        plot.PlotUrl.ShouldBe("https://joinrpg.example/1/plots/5");
     }
 
     /// <summary>Не переданное и очищенное — разные вещи: первое сюжет не меняет, второе стирает.</summary>

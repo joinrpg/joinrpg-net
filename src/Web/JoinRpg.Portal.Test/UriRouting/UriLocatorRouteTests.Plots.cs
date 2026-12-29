@@ -14,7 +14,6 @@ public partial class UriLocatorRouteTests
 
     private static readonly LocatorCase[] PlotCases =
     [
-        // Параметр в query, а не в пути.
         Case<IUriLocator<PlotFolderIdentification>>(l => l.GetUri(PlotFolderId),
             ExpectedEndpoint.ActionOf<PlotController>(nameof(PlotController.Edit)),
             new { projectId = 1620, plotFolderId = 17 }),
