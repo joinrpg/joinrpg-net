@@ -93,26 +93,21 @@ public class FieldLayerContainer
     /// (см. <c>FinanceExtensions</c>), а там фильтрация по правам всё сломала бы.
     /// </remarks>
     public FieldLayerContainer VisibleFor(AccessArguments accessArguments)
-    {
-        var filtered = LayerData
-            .Where(kvp => kvp.Value.Field.HasViewAccess(accessArguments))
-            .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
-
-        if (filtered.Count == LayerData.Count)
-        {
-            return this;
-        }
-
-        return new FieldLayerContainer(ProjectInfo, filtered);
-    }
+        => FilterByPredicate(field => field.Field.HasViewAccess(accessArguments));
 
     /// <summary>
     ///   Возвращает копию контейнера только с публичными полями.
     /// </summary>
-    public FieldLayerContainer PublicOnly()
+    public FieldLayerContainer PublicOnly() => FilterByPredicate(field => field.Field.IsPublic);
+
+    /// <summary>
+    /// Слой только с теми полями, для которых <paramref name="predicate"/> вернул <c>true</c>. Если подошли все —
+    /// этот же объект, а не копия.
+    /// </summary>
+    public FieldLayerContainer FilterByPredicate(Func<FieldWithValue, bool> predicate)
     {
         var filtered = LayerData
-            .Where(kvp => kvp.Value.Field.IsPublic)
+            .Where(kvp => predicate(kvp.Value))
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
         if (filtered.Count == LayerData.Count)
