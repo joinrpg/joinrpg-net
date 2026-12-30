@@ -256,6 +256,26 @@ public class FieldLayerContainerTest
     }
 
     [Fact]
+    public void FilterByPredicate_KeepsOnlyMatchingFields()
+    {
+        var projectInfo = MakeProject(MakeField(1), MakeField(2));
+        var original = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "x" }, { 2, null } });
+
+        var result = original.FilterByPredicate(field => field.HasEditableValue);
+
+        result.LayerData.Keys.ShouldBe([new ProjectFieldIdentification(1, 1)]);
+        original.LayerData.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void FilterByPredicate_AllMatch_ReturnsSameInstance()
+    {
+        var original = new FieldLayerContainer(MakeProject(MakeField(1)), new Dictionary<int, string?> { { 1, "x" } });
+
+        original.FilterByPredicate(_ => true).ShouldBeSameAs(original);
+    }
+
+    [Fact]
     public void ShouldKeepSameProjectInfo()
     {
         var projectInfo = MakeProject(MakeField(1, visibility: ProjectFieldVisibility.Public));
