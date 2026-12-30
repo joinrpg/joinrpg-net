@@ -131,14 +131,8 @@ public class CharacterControllerEditTest
 
         public Task<IReadOnlyCollection<Character>> GetCharacters(IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotSupportedException();
 
-        public Task<Character> GetCharacterAsync(int projectId, int characterId) => throw new NotSupportedException();
-
         public Task<Character> GetCharacterWithGroups(int projectId, int characterId) => throw new NotSupportedException();
 
         public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotSupportedException();
-
-        public Task<IEnumerable<Character>> GetAllCharacters(int projectId) => throw new NotSupportedException();
-
-        public Task<IReadOnlyCollection<Character>> LoadCharactersWithGroups(ProjectIdentification projectId) => throw new NotSupportedException();
     }
 }

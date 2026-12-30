@@ -15,22 +15,9 @@ public interface ICharacterRepository : IDisposable
 
     Task<IReadOnlyCollection<Character>> GetCharacters(IReadOnlyCollection<CharacterIdentification> characterIds);
 
-    [Obsolete]
-    Task<Character> GetCharacterAsync(int projectId, int characterId);
-
     Task<Character> GetCharacterAsync(CharacterIdentification characterId);
     Task<Character> GetCharacterWithGroups(int projectId, int characterId);
     Task<Character> GetCharacterWithDetails(int projectId, int characterId);
-    Task<IEnumerable<Character>> GetAllCharacters(int projectId);
-    Task<IReadOnlyCollection<Character>> LoadCharactersWithGroups(ProjectIdentification projectId);
-}
-
-public class ClaimView : IFieldContainter
-{
-    public int PlayerUserId { get; set; }
-    public required string JsonData { get; set; }
-
-    public bool PaidInFull { get; set; }
 }
 
 public class ClaimWithPlayer

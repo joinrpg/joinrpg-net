@@ -187,7 +187,7 @@ Task<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>> GetApprovedClaimIn
 меняется только имя схемы в Swagger. Пакетом контракт не публикуется (`IsPackable` не задан),
 внешних сборок с этим типом нет.
 
-`ClaimView` и `ClaimWithPlayer` заняты legacy-типами в `ICharacterRepository.cs`. `ClaimInCharacter`
+`ClaimWithPlayer` занято legacy-типом в `ICharacterRepository.cs`. `ClaimInCharacter`
 ни с чем не пересекается.
 
 Потребители:
