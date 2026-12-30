@@ -35,38 +35,38 @@ public class CharacterController(
     [HttpGet("~/{projectId}/character/{characterid}/")]
     [HttpGet("~/{projectId}/character/{characterid}/details")]
     [AllowAnonymous]
-    public async Task<ActionResult> Details(int projectid, int characterid)
+    public async Task<ActionResult> Details(CharacterIdentification? characterId)
     {
-        var field = await characterRepository.GetCharacterWithGroups(projectid, characterid);
-        return field is null ? NotFound() : await ShowCharacter(field);
+        // null — в адресе не номер персонажа. Страница публичная, поэтому это 404, а не ошибка сервера.
+        if (characterId is null)
+        {
+            return NotFound();
+        }
+
+        var character = await characterInfoRepository.GetCharacterInfoOrDefault(characterId);
+        return character is null ? NotFound() : await ShowCharacter(character);
     }
 
-    private async Task<ActionResult> ShowCharacter(Character character)
+    private async Task<ActionResult> ShowCharacter(CharacterInfo character)
     {
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(character.ProjectId));
-
-        var accessArguments = AccessArgumentsFactory.Create(character, currentUser, projectInfo);
+        var accessArguments = AccessArgumentsFactory.Create(character, currentUser);
         if (!accessArguments.CanViewCharacterAtAll)
         {
             return NotFound();
         }
 
-        var plots = await characterPlotViewService.GetPlotsForCharacter(character.GetId());
+        var plots = await characterPlotViewService.GetPlotsForCharacter(character.Id);
 
-        var linkRenderer = await linkRendererFactory.Load(new ProjectIdentification(character.ProjectId), plots);
-
-        var characterInfo = await characterInfoRepository.GetCharacterInfo(character.GetId());
+        var linkRenderer = await linkRendererFactory.Load(character.Id.ProjectId, plots);
 
         return View("Details",
             new CharacterDetailsViewModel(currentUser,
                 character,
-                characterInfo,
                 plots,
                 linkRenderer,
-                projectInfo,
-                await userRepository.LoadFieldUserLinks(character, projectInfo),
+                await userRepository.LoadFieldUserLinks(character),
                 // История обновлений видна только мастерам — остальным авторов не грузим.
-                accessArguments.MasterAccess ? await LoadMarks(characterInfo) : null));
+                accessArguments.MasterAccess ? await LoadMarks(character) : null));
     }
 
     /// <summary>

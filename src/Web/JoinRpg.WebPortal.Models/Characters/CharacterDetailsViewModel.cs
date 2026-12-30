@@ -1,8 +1,6 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
-using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Interfaces;
@@ -20,21 +18,6 @@ public class CharacterParentGroupsViewModel
     [ReadOnly(true), DisplayName("Входит в группы")]
     public IReadOnlyCollection<CharacterGroupLinkViewModel> ParentGroups { get; }
 
-    public CharacterParentGroupsViewModel(Character character, bool hasMasterAccess, ProjectInfo projectInfo)
-    {
-        ArgumentNullException.ThrowIfNull(character);
-
-        HasMasterAccess = hasMasterAccess;
-        ParentGroups = character
-          .GetDirectGroups(projectInfo)
-          .Where(group => !group.IsRoot && !group.IsSpecial)
-          .Select(g => new CharacterGroupLinkViewModel(g)).ToList();
-        HasAnyGroups = ParentGroups.Count > 0;
-    }
-
-    /// <summary>
-    /// Версия поверх доменного агрегата персонажа (ADR013).
-    /// </summary>
     public CharacterParentGroupsViewModel(CharacterInfo character, bool hasMasterAccess)
     {
         ArgumentNullException.ThrowIfNull(character);
@@ -73,11 +56,9 @@ public class CharacterDetailsViewModel
     /// </param>
     public CharacterDetailsViewModel(
         ICurrentUserAccessor currentUserId,
-        Character character,
         CharacterInfo characterInfo,
         IReadOnlyCollection<PlotTextDto> plots,
         ILinkRenderer linkRenderer,
-        ProjectInfo projectInfo,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> fieldUsers,
         CreateUpdateMarksInfo? marks)
     {
@@ -87,19 +68,14 @@ public class CharacterDetailsViewModel
         BusyStatus = characterInfo.GetBusyStatus();
         SlotCount = characterInfo.CharacterTypeInfo.SlotLimit;
 
-        var accessArguments = AccessArgumentsFactory.Create(character, currentUserId, projectInfo) with { EditAllowed = false };
+        var accessArguments = AccessArgumentsFactory.Create(characterInfo, currentUserId) with { EditAllowed = false };
 
-        ParentGroups = new CharacterParentGroupsViewModel(character, accessArguments.MasterAccess, projectInfo);
+        ParentGroups = new CharacterParentGroupsViewModel(characterInfo, accessArguments.MasterAccess);
         Navigation =
           CharacterNavigationViewModel.FromCharacter(characterInfo, CharacterNavigationPage.Character,
             currentUserId.UserIdentificationOrDefault);
 
-        Fields = new CustomFieldsViewModel(
-            character,
-            projectInfo,
-            accessArguments,
-            fieldUsers
-            );
+        Fields = CustomFieldsViewModel.ForCharacter(characterInfo, accessArguments, fieldUsers);
         Plot = new PlotDisplayViewModel(plots, currentUserId, characterInfo, linkRenderer);
 
         HasMasterAccess = accessArguments.MasterAccess;

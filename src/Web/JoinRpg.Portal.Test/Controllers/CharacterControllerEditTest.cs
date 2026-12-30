@@ -129,8 +129,6 @@ public class CharacterControllerEditTest
 
         public Task<IReadOnlyCollection<CharacterHeader>> GetCharacterHeaders(int projectId, DateTime? modifiedSince) => throw new NotSupportedException();
 
-        public Task<Character> GetCharacterWithGroups(int projectId, int characterId) => throw new NotSupportedException();
-
         public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotSupportedException();
     }
 }

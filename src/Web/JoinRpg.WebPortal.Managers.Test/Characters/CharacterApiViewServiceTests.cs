@@ -149,7 +149,6 @@ public class CharacterApiViewServiceTests
                 [.. mock.Project.Characters.Select(c => new JoinRpg.Data.Interfaces.CharacterHeader { CharacterId = c.CharacterId, UpdatedAt = DateTime.UtcNow, IsActive = c.IsActive })]);
 
         public Task<Character> GetCharacterAsync(CharacterIdentification characterId) => throw new NotImplementedException();
-        public Task<Character> GetCharacterWithGroups(int projectId, int characterId) => throw new NotImplementedException();
         public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotImplementedException();
         public void Dispose() { }
     }

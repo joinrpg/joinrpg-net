@@ -50,7 +50,7 @@ public class CustomFieldsViewModelTest
         });
         var characterInfo = mock.GetCharacterInfo(mock.Character);
 
-        var vm = new CustomFieldsViewModel(
+        var vm = CustomFieldsViewModel.ForAddClaim(
             characterInfo,
             AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
             FieldUserLinksLoader.None,
@@ -312,13 +312,13 @@ public class CustomFieldsViewModelTest
     }
 
     /// <summary>
-    /// Поля так, как их видит игрок на странице подачи заявки: тот же конструктор, что в
+    /// Поля так, как их видит игрок на странице подачи заявки: та же фабрика, что в
     /// <see cref="AddClaimViewModel" />.
     /// </summary>
     private static CustomFieldsViewModel CreateForAddClaim(MockedProject mock)
     {
         var characterInfo = mock.GetCharacterInfo(mock.Character);
-        return new CustomFieldsViewModel(
+        return CustomFieldsViewModel.ForAddClaim(
             characterInfo,
             AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
             FieldUserLinksLoader.None);

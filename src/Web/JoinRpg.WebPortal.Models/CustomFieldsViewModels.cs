@@ -251,20 +251,17 @@ public class CustomFieldsViewModel
     /// Поля персонажа поверх доменного агрегата (ADR013) — страница подачи заявки. Непубличные значения
     /// персонажа в неё не попадают: сохранение заявки их тоже не видит, и форма обязана совпадать с ним.
     /// </summary>
-    public CustomFieldsViewModel(
+    public static CustomFieldsViewModel ForAddClaim(
         CharacterInfo character,
         AccessArguments accessArguments,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users,
         Dictionary<int, string?>? overrideValues = null)
-        : this(
-              accessArguments,
-              character,
-              CharacterFieldLayers.ForUnapprovedClaim(claimLayer: null, character.CharacterFields, accessArguments).GetAllFieldsForEdit(),
-              overrideValues,
-              character.ProjectInfo,
-              users)
-    {
-    }
+        => new(accessArguments,
+            character,
+            CharacterFieldLayers.ForUnapprovedClaim(claimLayer: null, character.CharacterFields, accessArguments).GetAllFieldsForEdit(),
+            overrideValues,
+            character.ProjectInfo,
+            users);
 
     /// <summary>
     /// Поля персонажа для печати поверх доменного агрегата (ADR013): только character-bound и только
@@ -282,8 +279,22 @@ public class CustomFieldsViewModel
             users);
 
     /// <summary>
+    /// Поля самого персонажа поверх доменного агрегата (ADR013): только character-bound, но все, включая
+    /// непубличные. Значение из утверждённой заявки перекрывает значение персонажа.
+    /// </summary>
+    public static CustomFieldsViewModel ForCharacter(
+        CharacterInfo character,
+        AccessArguments accessArguments,
+        IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
+        => new(accessArguments,
+            character,
+            character.GetAllFields().Where(f => f.Field.BoundTo == FieldBoundTo.Character),
+            overrideValues: null,
+            character.ProjectInfo,
+            users);
+
+    /// <summary>
     ///  Called from
-    /// - Character details
     /// - character list item
     /// - Edit character
     /// </summary>
