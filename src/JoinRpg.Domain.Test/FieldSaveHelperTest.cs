@@ -484,6 +484,7 @@ public class FieldSaveHelperTest
                 }, mock.ProjectInfo));
 
         exception.FieldName.ShouldBe(mandatoryField.Name);
+        exception.CharacterId.ShouldBe(mock.Character.GetId());
     }
 
     [Fact]

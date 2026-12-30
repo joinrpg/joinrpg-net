@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 
@@ -15,14 +14,19 @@ internal class SaveToCharacterStrategy(
     IFieldDefaultValueGenerator generator,
     ProjectInfo projectInfo,
     IReadOnlyCollection<CharacterGroupIdentification> regularGroupIds)
-    : FieldSaveStrategyBase(approvedClaim, character, currentUserId, generator, projectInfo,
+    : FieldSaveStrategyBase(
+        character.GetId(),
+        currentUserId,
+        generator,
+        new FieldDefaultValueContext(
+            character.CharacterName,
+            approvedClaim is null ? null : new UserIdentification(approvedClaim.PlayerUserId)),
+        projectInfo,
         new CharacterFieldLayers(
             ClaimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, approvedClaim?.JsonData),
             CharacterLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, character.JsonData),
             AccessArgumentsFactory.Create(character, currentUserId, projectInfo)))
 {
-    protected new Character Character => base.Character!; //Character should always exists
-
     /// <summary>
     /// Доступность полей считается по группам, которые персонаж получит по итогам операции.
     /// </summary>
@@ -37,7 +41,7 @@ internal class SaveToCharacterStrategy(
     /// </remarks>
     protected override IFieldAvailabilityTarget GetAvailabilityTarget(FieldLayerContainer assigned)
         => new CharacterItem(
-            Character,
+            character,
             [.. ProjectInfo.GroupTree.GetParentGroupIdsIncludingThis(ComputeParentGroupIds(assigned))]);
 
     /// <summary>
@@ -59,18 +63,18 @@ internal class SaveToCharacterStrategy(
     /// идёт до SaveChanges, и у нового персонажа id ещё -1 или 0 — получалось «CHAR-1» (#5673).
     /// </remarks>
     private string NameWhenNameFieldEmpty()
-        => string.IsNullOrWhiteSpace(Character.CharacterName)
+        => string.IsNullOrWhiteSpace(character.CharacterName)
             ? "CHAR" + Random.Shared.Next(100_000, 1_000_000)
-            : Character.CharacterName;
+            : character.CharacterName;
 
     /// <summary>Имя персонажа, когда в проекте не настроено поле-имя.</summary>
     private string CharacterNameFromPlayer()
         //TODO: we don't have player yet, but have to set player name from it.
         //M.b. Disallow create characters in this scenarios?
-        => Claim?.Player.GetDisplayName() ?? Character.CharacterName ?? "PLAYER_NAME";
+        => approvedClaim?.Player.GetDisplayName() ?? character.CharacterName ?? "PLAYER_NAME";
 
     protected override bool FieldWillBeSaved(FieldWithValue field)
-        => Claim is not null || field.Field.BoundTo == FieldBoundTo.Character;
+        => approvedClaim is not null || field.Field.BoundTo == FieldBoundTo.Character;
 
     protected override (CharacterUpdate? Character, FieldLayerContainer? ClaimFields) BuildResult(
         FieldLayerContainer working)
@@ -81,9 +85,6 @@ internal class SaveToCharacterStrategy(
             working.GetCharacterDescription(),
             ComputeParentGroupIds(working));
 
-        return (characterUpdate, Claim is null ? null : working.BoundTo(FieldBoundTo.Claim));
+        return (characterUpdate, approvedClaim is null ? null : working.BoundTo(FieldBoundTo.Claim));
     }
-
-    [DoesNotReturn]
-    protected override void ThrowRequiredField(FieldWithValue field) => throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, Character.GetId());
 }

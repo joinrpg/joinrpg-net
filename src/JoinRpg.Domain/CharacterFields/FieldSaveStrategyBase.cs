@@ -1,18 +1,20 @@
-using System.Diagnostics.CodeAnalysis;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Domain.CharacterFields;
 
-internal abstract class FieldSaveStrategyBase(Claim? claim,
-    Character? character,
+/// <param name="characterId">
+/// Персонаж, чьи поля сохраняются, или тот, на кого подана заявка. Нужен только для текста ошибок: у нового
+/// персонажа настоящего id ещё нет.
+/// </param>
+/// <param name="defaultValueContext">Что известно генератору значений по умолчанию.</param>
+internal abstract class FieldSaveStrategyBase(
+    CharacterIdentification characterId,
     UserIdentification currentUserId,
     IFieldDefaultValueGenerator generator,
+    FieldDefaultValueContext defaultValueContext,
     ProjectInfo projectInfo,
     CharacterFieldLayers characterFieldLayers)
 {
-    protected Claim? Claim { get; } = claim;
-    protected Character? Character { get; } = character;
-
     protected ProjectInfo ProjectInfo { get; } = projectInfo;
 
     protected CharacterFieldLayers CharacterFieldLayers { get; } = characterFieldLayers;
@@ -66,19 +68,12 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         }
     }
 
-    private FieldDefaultValueContext CreateDefaultValueContext()
-        => new(
-            Character?.CharacterName,
-            Claim is { IsApproved: true } ? new UserIdentification(Claim.PlayerUserId) : null);
-
     /// <summary>Слой, где пустые доступные поля заполнены значениями по умолчанию.</summary>
     private FieldLayerContainer GenerateDefaultValues(FieldLayerContainer assigned, IFieldAvailabilityTarget? target)
     {
-        var context = CreateDefaultValueContext();
-
         return assigned.WithValues(assigned.LayerData.Values
             .Where(f => !f.HasEditableValue && f.Field.CanHaveValue && f.Field.IsAvailableForTarget(target))
-            .Select(f => f.AssignValue(generator.CreateDefaultValue(f.Field, context), AccessArguments)));
+            .Select(f => f.AssignValue(generator.CreateDefaultValue(f.Field, defaultValueContext), AccessArguments)));
     }
 
     /// <summary>Слой <paramref name="original"/> с присвоенными значениями из <paramref name="fieldsToSet"/>.</summary>
@@ -125,7 +120,7 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
             // Пустое обязательное поле заявки не мешает, пока нет принятой заявки: заполнить его негде.
             if (field.Value is null && FieldWillBeSaved(field) && field.Field.IsMandatoryForTarget(target))
             {
-                ThrowRequiredField(field);
+                throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, characterId);
             }
 
             // Уже заполненное недоступное поле можно менять и очищать, как в форме на сайте.
@@ -150,9 +145,6 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
 
     /// <summary><c>false</c> — писать значение некуда: это поле заявки, а принятой заявки у персонажа нет.</summary>
     protected virtual bool FieldWillBeSaved(FieldWithValue field) => true;
-
-    [DoesNotReturn]
-    protected abstract void ThrowRequiredField(FieldWithValue field);
 
     /// <param name="fieldsToSet">
     /// Поля, которые надо изменить. Это дельта, а не полный слой: поля, которых в нём нет,
