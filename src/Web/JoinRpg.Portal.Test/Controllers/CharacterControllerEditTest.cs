@@ -1,9 +1,10 @@
-using JoinRpg.Data.Interfaces;
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Services.Interfaces.Characters;
 using JoinRpg.Web.Models.Characters;
@@ -66,6 +67,39 @@ public class CharacterControllerEditTest
         characterService.EditCharacterCalls.ShouldBe(1);
     }
 
+    [Fact]
+    public async Task Get_FillsFormFromCharacter()
+    {
+        var mock = new MockedProject();
+        var specialGroup = mock.CreateSpecialGroup();
+        var masterOnlyField = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.String;
+            f.FieldBoundTo = FieldBoundTo.Character;
+        });
+        var character = mock.CreateCharacter("Вася");
+        character.ParentCharacterGroupIds = [mock.Group.CharacterGroupId, specialGroup.CharacterGroupId];
+        mock.AssignFieldValues(character, new FieldWithValue(masterOnlyField, "секрет"));
+        _ = mock.CreateClaim(character, mock.Player);
+        mock.CreateClaim(character, mock.Player).ClaimStatus = ClaimStatus.DeclinedByMaster;
+        mock.ReInitProjectInfo();
+        var controller = CreateController(mock, new RecordingCharacterService());
+
+        var result = await controller.Edit(character.GetId());
+
+        var viewModel = result.ShouldBeOfType<ViewResult>().Model.ShouldBeOfType<EditCharacterViewModel>();
+        viewModel.Name.ShouldBe("Вася");
+        // Спецгруппа назначается по значению поля, в выбор мастера она не попадает.
+        viewModel.ParentCharacterGroupIds.ShouldBe([mock.Group.GetId()]);
+        viewModel.ActiveClaimsCount.ShouldBe(1);
+        viewModel.HasApprovedClaim.ShouldBeFalse();
+        var field = viewModel.Fields.ShouldNotBeNull().Field(masterOnlyField).ShouldNotBeNull();
+        field.IsPlayerVisible.ShouldBeFalse();
+        field.Value.ShouldBe("секрет");
+        field.CanView.ShouldBeTrue();
+        field.CanEdit.ShouldBeTrue();
+    }
+
     private static EditCharacterViewModel CreateViewModel(
         MockedProject mock, Character character, CharacterGroupIdentification[] groups)
         => new()
@@ -77,10 +111,9 @@ public class CharacterControllerEditTest
         };
 
     private static CharacterController CreateController(MockedProject mock, ICharacterService characterService)
-        // Остальные зависимости на пути POST Edit не используются.
+        // Остальные зависимости на пути Edit не используются.
         => new(
             projectRepository: null!,
-            characterRepository: new FakeCharacterRepository(mock),
             characterInfoRepository: new FakeCharacterInfoRepository(mock),
             characterService: characterService,
             projectMetadataRepository: new FakeProjectMetadataRepository(mock),
@@ -117,18 +150,5 @@ public class CharacterControllerEditTest
         public Task SetTypeSettings(CharacterIdentification characterId, CharacterTypeInfo characterTypeInfo) => throw new NotSupportedException();
 
         public Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet) => throw new NotSupportedException();
-    }
-
-    /// <summary>Из всего репозитория персонажей возврат формы использует только загрузку персонажа.</summary>
-    private sealed class FakeCharacterRepository(MockedProject mock) : ICharacterRepository
-    {
-        public Task<Character> GetCharacterAsync(CharacterIdentification characterId)
-            => Task.FromResult(mock.Project.Characters.Single(c => c.ProjectId == characterId.ProjectId && c.CharacterId == characterId.CharacterId));
-
-        public void Dispose() { }
-
-        public Task<IReadOnlyCollection<CharacterHeader>> GetCharacterHeaders(int projectId, DateTime? modifiedSince) => throw new NotSupportedException();
-
-        public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotSupportedException();
     }
 }

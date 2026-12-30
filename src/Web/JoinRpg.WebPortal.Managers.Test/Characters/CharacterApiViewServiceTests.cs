@@ -1,7 +1,6 @@
 using System.Text.Json;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Characters;
-using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
@@ -148,8 +147,6 @@ public class CharacterApiViewServiceTests
             Task.FromResult<IReadOnlyCollection<JoinRpg.Data.Interfaces.CharacterHeader>>(
                 [.. mock.Project.Characters.Select(c => new JoinRpg.Data.Interfaces.CharacterHeader { CharacterId = c.CharacterId, UpdatedAt = DateTime.UtcNow, IsActive = c.IsActive })]);
 
-        public Task<Character> GetCharacterAsync(CharacterIdentification characterId) => throw new NotImplementedException();
-        public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotImplementedException();
         public void Dispose() { }
     }
 

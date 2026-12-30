@@ -1,6 +1,3 @@
-using JoinRpg.Common.PrimitiveTypes.Users;
-using JoinRpg.DataModel;
-using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Web.Models.Characters;
@@ -41,14 +38,10 @@ public abstract class CharacterViewModelBase : IProjectIdAware
     [ReadOnly(true)]
     public bool AllowToSetGroups { get; set; }
 
-    protected void FillFields(
-        Character field,
-        int currentUserId,
-        ProjectInfo projectInfo,
-        IReadOnlyDictionary<UserIdentification, UserInfoHeader> fieldUsers)
+    protected void FillFields(CustomFieldsViewModel fields)
     {
-        Fields = new CustomFieldsViewModel(field, projectInfo, AccessArgumentsFactory.Create(field, new UserIdentification(currentUserId), projectInfo), fieldUsers);
-        CharactersHaveNameField = projectInfo.CharacterNameField is not null;
-        AllowToSetGroups = projectInfo.GroupTree.AllowToSetGroups;
+        Fields = fields;
+        CharactersHaveNameField = fields.ProjectInfo.CharacterNameField is not null;
+        AllowToSetGroups = fields.ProjectInfo.GroupTree.AllowToSetGroups;
     }
 }

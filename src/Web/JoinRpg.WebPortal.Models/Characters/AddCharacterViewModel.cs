@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Web.Models.Characters;
@@ -9,15 +10,20 @@ public class AddCharacterViewModel : CharacterViewModelBase
     {
         ProjectId = characterGroup.ProjectId;
         CharacterTypeInfo = CharacterTypeInfo.Default();
-        // Персонаж только создаётся, значений полей у него нет — значит, нет и ссылок
-        // на пользователей, грузить некого.
-        FillFields(new Character()
+        var character = new Character()
         {
             Project = characterGroup.Project,
             ProjectId = ProjectId,
             IsAcceptingClaims = true,
             ParentCharacterGroupIds = new[] { characterGroup.CharacterGroupId },
-        }, currentUserId, projectInfo, FieldUserLinksLoader.None);
+        };
+        // Персонаж только создаётся, значений полей у него нет — значит, нет и ссылок
+        // на пользователей, грузить некого.
+        FillFields(new CustomFieldsViewModel(
+            character,
+            projectInfo,
+            AccessArgumentsFactory.Create(character, new UserIdentification(currentUserId), projectInfo),
+            FieldUserLinksLoader.None));
         return this;
     }
 
