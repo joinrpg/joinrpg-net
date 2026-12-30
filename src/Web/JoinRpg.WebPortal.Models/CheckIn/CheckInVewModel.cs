@@ -1,5 +1,3 @@
-using JoinRpg.Data.Interfaces;
-
 namespace JoinRpg.Web.Models.CheckIn;
 
 public class CheckInIndexViewModel(ProjectInfo project, CheckedInBannerViewModel? justCheckedIn = null) : IProjectIdAware
@@ -16,16 +14,3 @@ public class CheckInIndexViewModel(ProjectInfo project, CheckedInBannerViewModel
 
 /// <param name="CanPrintBadge">Есть ли в проекте шаблоны бейджей — иначе кнопку печати не показываем</param>
 public record CheckedInBannerViewModel(string PlayerName, string CharacterName, CharacterIdentification CharacterId, bool CanPrintBadge);
-
-public class CheckInListItemViewModel(ClaimWithPlayer claim)
-{
-    public string OtherNicks { get; } = claim.ExtraNicknames ?? "";
-
-    public string NickName { get; } = claim.Player.DisplayName.DisplayName;
-
-    public string Fullname { get; } = claim.Player.DisplayName.FullName ?? "";
-
-    public string CharacterName { get; } = claim.CharacterName;
-
-    public int ClaimId { get; } = claim.ClaimId.ClaimId;
-}
