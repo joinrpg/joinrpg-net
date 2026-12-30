@@ -46,12 +46,12 @@ public static class ProjectEntityExtensions
     {
         if (currentUserId is null)
         {
-            throw new NoAccessToProjectException(projectInfo, null);
+            throw new NoAccessToProjectException(projectInfo);
         }
 
         if (!projectInfo.HasMasterAccess(currentUserId, permission))
         {
-            throw new NoAccessToProjectException(projectInfo, currentUserId, permission);
+            throw new NoAccessToProjectException(projectInfo, permission);
         }
 
         return projectInfo;

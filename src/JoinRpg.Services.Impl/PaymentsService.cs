@@ -122,7 +122,7 @@ internal class PaymentsService(
         // Checking access rights
         if (fo.Claim.PlayerUserId != CurrentUserId)
         {
-            throw NoAccessToProjectExceptionFactory.Create(fo.Project, CurrentUserId);
+            throw NoAccessToProjectExceptionFactory.Create(fo.Project);
         }
 
         var api = GetApi(projectId, claimId);
@@ -207,7 +207,7 @@ internal class PaymentsService(
         // Checking access rights
         if (claim.PlayerUserId != CurrentUserId)
         {
-            throw NoAccessToProjectExceptionFactory.Create(claim.Project, CurrentUserId);
+            throw NoAccessToProjectExceptionFactory.Create(claim.Project);
         }
 
         var onlinePaymentType = request.Recurrent
@@ -338,7 +338,7 @@ internal class PaymentsService(
         // Checking access rights
         if (claim.PlayerUserId != CurrentUserId)
         {
-            throw NoAccessToProjectExceptionFactory.Create(claim.Project, CurrentUserId);
+            throw NoAccessToProjectExceptionFactory.Create(claim.Project);
         }
 
         var onlinePaymentType = request.Recurrent

@@ -50,7 +50,7 @@ internal static class ClaimAccess
 
         if (userId is null)
         {
-            throw new NoAccessToProjectException(projectInfo, null);
+            throw new NoAccessToProjectException(projectInfo);
         }
 
         if (reason.HasFlag(ExtraAccessReason.Player) && claimInfo.PlayerId == userId)

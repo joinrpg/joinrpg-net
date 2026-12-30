@@ -147,7 +147,7 @@ public class CommentMcpToolsTests
         // Заблокированный проект — частный случай неактивного, а объяснение у него своё.
         { new ProjectBlockedException(new ProjectIdentification(1)), "заблокирован" },
         { new ProjectDeactivatedException(new ProjectIdentification(1)), "в архиве" },
-        { new NoAccessToProjectException(new MockedProject().ProjectInfo, userId: 1), "не мастер" },
+        { new NoAccessToProjectException(new MockedProject().ProjectInfo), "не мастер" },
     };
 
     /// <summary>Любое другое исключение SDK показал бы модели как «An error occurred», без причины.</summary>

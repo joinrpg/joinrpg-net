@@ -61,7 +61,7 @@ public static class AccommodationAccess
         if (!claimInCharacter.CanChangeAccommodation(userId))
         {
             throw new NoAccessToProjectException(
-                claimInCharacter.Character.ProjectInfo, userId?.Value, Permission.CanSetPlayersAccommodations);
+                claimInCharacter.Character.ProjectInfo, Permission.CanSetPlayersAccommodations);
         }
 
         return claimInCharacter;

@@ -45,7 +45,7 @@ public class PrintController(
         }
         if (!AccessArgumentsFactory.Create(character, currentUserAccessor).AnyAccessToCharacter)
         {
-            return NoAccesToProjectView(projectInfo, currentUserAccessor);
+            return NoAccesToProjectView(projectInfo);
         }
 
         var plots = await characterPlotViewService.GetPlotForCharacters([characterId], CharacterAccessMode.Print);

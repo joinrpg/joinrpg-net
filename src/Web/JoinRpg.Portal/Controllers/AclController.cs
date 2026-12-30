@@ -200,7 +200,7 @@ public class AclController(
         model.CanEditPermissions = canGrantRights && !projectInfo.IsArchived;
         if (!canGrantRights && userId != currentUserAccessor.UserIdentificationOrDefault)
         {
-            _ = NoAccesToProjectView(projectInfo, currentUserAccessor); // бросает NoAccessToProjectException
+            _ = NoAccesToProjectView(projectInfo); // бросает NoAccessToProjectException
         }
         return model;
     }

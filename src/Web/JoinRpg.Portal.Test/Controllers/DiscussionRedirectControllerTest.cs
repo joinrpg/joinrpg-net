@@ -60,14 +60,13 @@ public class DiscussionRedirectControllerTest
 
     private DiscussionRedirectController CreateController(int userId)
     {
-        var currentUser = new FakeCurrentUserAccessor(userId);
         var loader = new CommentDiscussionOwnerLoader(
             discussions,
             new FakeProjectMetadataRepository(mock),
             new FakeClaimInfoRepository(mock),
             new FakeCharacterInfoRepository(mock),
-            currentUser);
-        return new DiscussionRedirectController(loader, currentUser) { Url = new RecordingUrlHelper() };
+            new FakeCurrentUserAccessor(userId));
+        return new DiscussionRedirectController(loader) { Url = new RecordingUrlHelper() };
     }
 
     private DiscussionRedirectController CreateMasterController() => CreateController(mock.Master.UserId);

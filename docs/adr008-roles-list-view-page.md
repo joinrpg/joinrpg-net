@@ -97,7 +97,7 @@ public interface IProjectRoleGridClient
 Логика `GetRoleGrid` (повторяет `GroupWrapper` из рендерера):
 1. `var projectInfo = await projectMetadataRepository.GetProjectMetadata(id.ProjectId)ProjectRolesLists;`
 2. `var config = projectInfo.ProjectRolesLists.SingleOrDefault(x => x.ProjectRolesListId == id) ?? throw ...;` (завести хелпер `ProjectInfo.GetRolesListById` по образцу `GetGroupById`/`GetFieldById`).
-3. **Проверка доступа по `PublicMode`:** если `!config.PublicMode` и текущий пользователь не мастер — `throw new NoAccessToProjectException(projectInfo, currentUserAccessor.UserIdOrDefault?.Value);`. Проверка мастера — `projectInfo.HasMasterAccess(currentUserAccessor.UserIdentificationOrDefault)`. Публичная сетка (`PublicMode == true`) доступна и анонимам, поэтому `UserIdentificationOrDefault` может быть `null`.
+3. **Проверка доступа по `PublicMode`:** если `!config.PublicMode` и текущий пользователь не мастер — `throw new NoAccessToProjectException(projectInfo);`. Проверка мастера — `projectInfo.HasMasterAccess(currentUserAccessor.UserIdentificationOrDefault)`. Публичная сетка (`PublicMode == true`) доступна и анонимам, поэтому `UserIdentificationOrDefault` может быть `null`.
 4. Группа: `var groupId = config.CharacterGroupId ?? projectInfo.RootCharacterGroupId;`
 5. Загрузить сами `Character` (для полей/контактов) через `projectRepository.GetCharacterByGroups(projectInfo.GetChildGroupIdsIncludingThis(groupId).ToList())`, отфильтровать `IsActive`, сгруппировать по `ParentCharacterGroupIds`.
 6. **Детерминированный порядок персонажей** (см. ниже) — упорядоченный DFS по группам из снепшота, внутри каждой группы персонажи сортируются по `ChildCharactersOrdering`.

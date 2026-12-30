@@ -1,4 +1,5 @@
 using JoinRpg.Data.Interfaces;
+using JoinRpg.Interfaces;
 using JoinRpg.Portal.Infrastructure.DiscoverFilters;
 using JoinRpg.Web.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -39,9 +40,10 @@ public class CaptureNoAccessExceptionFilter : IAsyncExceptionFilter
         viewResult.ViewData[Constants.ProjectIdName] = exception.ProjectId.Value;
         var projectMetadataRepository = httpContext.RequestServices.GetRequiredService<IProjectMetadataRepository>();
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(exception.ProjectId);
+        var currentUserAccessor = httpContext.RequestServices.GetRequiredService<ICurrentUserAccessor>();
         viewResult.ViewData.Model = NoAccessToProjectViewModelBuilder.Build(
             projectInfo,
-            exception.UserId is int userId ? new UserIdentification(userId) : null,
+            currentUserAccessor.UserIdentificationOrDefault,
             exception.Permission);
         return viewResult;
     }

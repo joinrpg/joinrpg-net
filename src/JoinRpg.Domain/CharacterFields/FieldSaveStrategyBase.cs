@@ -9,7 +9,6 @@ namespace JoinRpg.Domain.CharacterFields;
 /// <param name="defaultValueContext">Что известно генератору значений по умолчанию.</param>
 internal abstract class FieldSaveStrategyBase(
     CharacterIdentification characterId,
-    UserIdentification currentUserId,
     IFieldDefaultValueGenerator generator,
     FieldDefaultValueContext defaultValueContext,
     ProjectInfo projectInfo,
@@ -64,7 +63,7 @@ internal abstract class FieldSaveStrategyBase(
         var editAccess = field.Field.HasEditAccess(AccessArguments);
         if (!editAccess)
         {
-            throw new NoAccessToProjectException(ProjectInfo, currentUserId);
+            throw new NoAccessToProjectException(ProjectInfo);
         }
     }
 

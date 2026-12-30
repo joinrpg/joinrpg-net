@@ -69,7 +69,7 @@ public class AccommodationInviteControllerTest
         var mock = new MockedProject();
 
         _ = await Should.ThrowAsync<NoAccessToProjectException>(
-            () => Invoke(Create(new NoAccessToProjectException(mock.ProjectInfo, userId: 1)), action));
+            () => Invoke(Create(new NoAccessToProjectException(mock.ProjectInfo)), action));
     }
 
     [Fact]
