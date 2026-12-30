@@ -4,7 +4,8 @@ using JoinRpg.Helpers;
 namespace JoinRpg.DomainTypes.Characters;
 
 /// <summary>
-/// Значение поля. Неизменяемо: новое значение — новый объект, см. <see cref="WithValue"/>.
+/// Значение поля. Неизменяемо: новое значение — новый объект. Присланное значение ставит <see cref="AssignValue"/>,
+/// он его проверяет; <see cref="WithValue"/> берёт значение как есть.
 /// </summary>
 public sealed class FieldWithValue
 {
@@ -77,7 +78,7 @@ public sealed class FieldWithValue
     /// </summary>
     /// <remarks>
     /// Читает терпимо: мусор в уже сохранённом значении не должен ронять показ страницы.
-    /// Строгая проверка — при сохранении, в <see cref="NormalizeValueBeforeAssign"/>.
+    /// Строгая проверка — при сохранении, в <see cref="AssignValue"/>.
     /// </remarks>
     public IReadOnlyList<UserIdentification> UserIds
         => Field.Type.IsUserLink() ? ParseUserIds(Value, strict: false) : [];
@@ -102,17 +103,35 @@ public sealed class FieldWithValue
     public const string CheckboxValueOn = "on";
 
     /// <summary>
-    /// Нормализует значение перед присваиванием полю. Для полей с вариантами проверяет корректность идентификаторов вариантов.
-    /// Одни пробелы, как и список без единого варианта, — это пустое значение (<c>null</c>): в JSON такие значения
-    /// не попадают, и обязательное поле стиралось бы в обход проверки.
+    /// Поле с новым значением: проверенным и приведённым к виду, в котором оно хранится. Для полей с вариантами
+    /// проверяет корректность идентификаторов вариантов.
     /// </summary>
-    /// <param name="toAssign">Присваиваемое значение.</param>
+    /// <remarks>
+    /// Право менять само поле (<see cref="ProjectFieldInfo.HasEditAccess"/>) здесь не проверяется: значение по умолчанию
+    /// при сохранении игроком пишется и в поля, которые правит только мастер.
+    /// </remarks>
+    /// <param name="value">Присваиваемое значение.</param>
     /// <param name="accessArguments">Права того, кто присваивает: варианты, закрытые для игроков, ставит только мастер.</param>
     /// <param name="allowInactiveVariants">
     /// Разрешить неактивные варианты, даже если их нет в текущем значении (восстановление, DRP, #5529) —
     /// см. <see cref="ProjectFieldInfo.ValidateVariantList"/>.
     /// </param>
-    public string? NormalizeValueBeforeAssign(string? toAssign, AccessArguments accessArguments, bool allowInactiveVariants = false)
+    /// <exception cref="FieldCannotHaveValueException">У поля не бывает значения.</exception>
+    public FieldWithValue AssignValue(string? value, AccessArguments accessArguments, bool allowInactiveVariants = false)
+    {
+        if (!Field.CanHaveValue)
+        {
+            throw new FieldCannotHaveValueException(Field.Name);
+        }
+
+        return WithValue(NormalizeValueBeforeAssign(value, accessArguments, allowInactiveVariants));
+    }
+
+    /// <remarks>
+    /// Одни пробелы, как и список без единого варианта, — это пустое значение (<c>null</c>): в JSON такие значения
+    /// не попадают, и обязательное поле стиралось бы в обход проверки.
+    /// </remarks>
+    private string? NormalizeValueBeforeAssign(string? toAssign, AccessArguments accessArguments, bool allowInactiveVariants)
     {
         var normalized = Field.Type switch
         {

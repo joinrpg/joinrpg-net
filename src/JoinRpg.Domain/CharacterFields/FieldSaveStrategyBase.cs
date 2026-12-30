@@ -107,9 +107,7 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         {
             var newValue = generator.CreateDefaultValue(field.Field, context);
 
-            var normalizedValue = field.NormalizeValueBeforeAssign(newValue, AccessArguments);
-
-            _ = AssignFieldValue(fields, field, normalizedValue);
+            _ = AssignFieldValue(fields, field, field.AssignValue(newValue, AccessArguments).Value);
         }
     }
 
@@ -119,20 +117,16 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         {
             var field = fields[fieldId.ProjectFieldId];
 
-            if (!field.Field.CanHaveValue)
-            {
-                throw new FieldCannotHaveValueException(field.Field.Name);
-            }
-
+            // Раньше присваивания: в его ошибках есть название поля, а закрытое поле игроку раскрывать нельзя.
             EnsureEditAccess(field);
 
             // Восстановление возвращает выбранный когда-то вариант, даже если его с тех пор выключили.
-            var normalizedValue = field.NormalizeValueBeforeAssign(
+            var assigned = field.AssignValue(
                 valueToSet.Value,
                 AccessArguments,
                 allowInactiveVariants: Mode == FieldSaveMode.Restore);
 
-            _ = AssignFieldValue(fields, field, normalizedValue);
+            _ = AssignFieldValue(fields, field, assigned.Value);
         }
     }
 
