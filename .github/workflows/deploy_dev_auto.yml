@@ -43,7 +43,7 @@ jobs:
       # Намеренно выкатить старую версию можно через deploy_dev.yml.
       - name: Skip if newer commit is already built
         id: order
-        uses: joinrpg/deploy-actions/check-newer-build@v1
+        uses: joinrpg/deploy-actions/check-newer-build@v1.2.1
 
   deploy:
     needs: version
