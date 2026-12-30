@@ -29,6 +29,7 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore" />
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
         <PackageReference Include="OpenIddict.Client.AspNetCore" />
+        <PackageReference Include="OpenIddict.Client.DataProtection" />
         <PackageReference Include="OpenIddict.Client.SystemNetHttp" />
         <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     </ItemGroup>

@@ -15,6 +15,8 @@ public static class AuthRegistration
     /// вызывающая сторона должна вызвать <c>modelBuilder.UseOpenIddict()</c> в <c>OnModelCreating</c> этого контекста.
     /// Реализацию <see cref="IJoinUserLoginHandler"/> для приложение-специфичной части логина
     /// нужно зарегистрировать отдельно.
+    /// Параметр <c>state</c> защищён ключами Data Protection: для нескольких реплик их хранилище должно быть общим
+    /// (<see cref="DataProtectionRegistration"/>).
     /// </summary>
     public static void AddJoinRpgAuthentication<TContext>(this IServiceCollection services, IConfiguration configuration)
         where TContext : DbContext
@@ -56,8 +58,12 @@ public static class AuthRegistration
             {
                 options.AllowAuthorizationCodeFlow();
 
-                options.AddDevelopmentEncryptionCertificate()
-                    .AddDevelopmentSigningCertificate();
+                // state должен читаться любой репликой и после перезапуска, поэтому его защищает Data Protection.
+                options.UseDataProtection();
+
+                // Без ключей OpenIddict не стартует, но state ими уже не защищается — хватает временных, в памяти.
+                options.AddEphemeralEncryptionKey()
+                    .AddEphemeralSigningKey();
 
                 options.UseAspNetCore()
                     .EnableRedirectionEndpointPassthrough();
