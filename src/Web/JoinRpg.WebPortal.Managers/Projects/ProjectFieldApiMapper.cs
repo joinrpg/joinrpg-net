@@ -29,4 +29,12 @@ public static class ProjectFieldApiMapper
         ProjectFieldVisibility.Public => FieldVisibilityApi.Public,
         _ => throw new ArgumentException($"Unknown ProjectFieldVisibility value: {visibility}", nameof(visibility)),
     };
+
+    public static FieldEditAccessApi MapEditAccess(ProjectFieldEditAccess editAccess) => editAccess switch
+    {
+        ProjectFieldEditAccess.MasterOnly => FieldEditAccessApi.MasterOnly,
+        ProjectFieldEditAccess.PlayerAfterApproval => FieldEditAccessApi.PlayerAfterApproval,
+        ProjectFieldEditAccess.Player => FieldEditAccessApi.Player,
+        _ => throw new ArgumentException($"Unknown ProjectFieldEditAccess value: {editAccess}", nameof(editAccess)),
+    };
 }

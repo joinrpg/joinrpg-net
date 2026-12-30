@@ -65,6 +65,12 @@ public class ProjectMcpToolsTests
         variants[0].CharacterGroupId.ShouldBe(new CharacterGroupIdentification(1, 22));
     }
 
+    /// <summary>Описание инструмента называет значения словами, поэтому и в ответе они строкой.</summary>
+    [Fact]
+    public async Task Fields_EditAccessIsString()
+        => JsonSerializer.SerializeToElement(await Tools.GetProjectFields([new(1, 2)]), McpToolRegistration.SerializerOptions)[0]
+            .GetProperty("editAccess").GetString().ShouldBe("PlayerAfterApproval");
+
     /// <summary>В значениях персонажа остаются id удалённых полей, а в обзоре этих полей нет.</summary>
     [Fact]
     public async Task Fields_DeletedFieldIsReturnedById()
@@ -163,6 +169,7 @@ public class ProjectMcpToolsTests
                     IsActive = true,
                     ValidForNpc = true,
                     SpecialGroupId = 20,
+                    EditAccess = FieldEditAccessApi.PlayerAfterApproval,
                     ShowForGroupIds = [21, 99],
                     ValueList =
                     [
