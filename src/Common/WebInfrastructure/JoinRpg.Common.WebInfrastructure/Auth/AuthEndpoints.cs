@@ -2,6 +2,8 @@ using System.Security.Claims;
 using JoinRpg.Common.PrimitiveTypes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using OpenIddict.Client.AspNetCore;
@@ -16,15 +18,18 @@ public static class AuthEndpoints
 {
     /// <summary>
     /// Регистрирует <c>/login</c>, <c>/signin-joinrpg</c> и <c>/logout</c>. При ошибке OIDC или
-    /// нечитаемом claim <c>sub</c> callback отвечает 401 (Problem), после входа редиректит на <c>/</c>.
+    /// нечитаемом claim <c>sub</c> callback отвечает 401 (Problem). После входа редиректит на
+    /// <c>returnUrl</c> из запроса <c>/login</c>, а если его нет или он не локальный — на <c>/</c>.
     /// </summary>
     public static void MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/login", (HttpContext context) =>
+        endpoints.MapGet("/login", (string? returnUrl) =>
         {
             var properties = new AuthenticationProperties
             {
-                RedirectUri = "/signin-joinrpg",
+                // Едет внутри защищённого state и возвращается в result.Properties в callback.
+                // Адрес callback'а сюда не относится, он задан в регистрации клиента.
+                RedirectUri = GetLocalReturnUrl(returnUrl),
             };
             return Results.Challenge(properties, [OpenIddictClientAspNetCoreDefaults.AuthenticationScheme]);
         });
@@ -71,7 +76,7 @@ public static class AuthEndpoints
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity));
 
-            return Results.Redirect("/");
+            return Results.Redirect(result.Properties.RedirectUri ?? "/");
         });
 
         endpoints.MapGet("/logout", async (HttpContext context) =>
@@ -80,4 +85,11 @@ public static class AuthEndpoints
             return Results.Redirect("/");
         });
     }
+
+    // Чужие адреса отбрасываем, иначе получится open redirect.
+    // Не-ASCII кодируем (готовые %XX не меняются): на нём в заголовке Location Kestrel бросает исключение.
+    private static string GetLocalReturnUrl(string? returnUrl)
+        => RedirectHttpResult.IsLocalUrl(returnUrl)
+            ? UriHelper.Encode(new Uri(returnUrl, UriKind.Relative))
+            : "/";
 }

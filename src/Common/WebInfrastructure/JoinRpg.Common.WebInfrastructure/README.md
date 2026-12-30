@@ -86,6 +86,8 @@ internal class MyUserLoginHandler(MyDbContext dbContext) : IJoinUserLoginHandler
 app.MapAuthEndpoints();
 ```
 
+`/login` принимает `returnUrl` — локальный путь, на который пользователь попадёт после входа. Cookie-схема при заходе на закрытую страницу подставляет его сама. В ссылке «Войти» его нужно указать явно: `/login?returnUrl=%2Fgames%2F42`. Без `returnUrl` или с адресом другого сайта после входа откроется `/`.
+
 Конфигурация (секция `JoinRpgOidc`). `Issuer` по умолчанию — `https://id.joinrpg.ru/`, указывать нужно только для отличного от прода окружения (dev/staging):
 
 ```json
