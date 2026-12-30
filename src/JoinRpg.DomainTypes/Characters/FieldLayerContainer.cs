@@ -11,7 +11,18 @@ namespace JoinRpg.DomainTypes.Characters;
 public class FieldLayerContainer
 {
     public ProjectInfo ProjectInfo { get; }
+
+    /// <summary>
+    /// Поля слоя по идентификатору — для расчётов и поиска. Порядок словарь не обещает: для показа — <see cref="SortedFields"/>.
+    /// </summary>
     public IReadOnlyDictionary<ProjectFieldIdentification, FieldWithValue> LayerData { get; }
+
+    /// <summary>
+    /// Поля слоя в порядке полей проекта. В отличие от <see cref="ProjectInfo.SortedFields"/> — со значениями
+    /// и только те, которые есть в слое.
+    /// </summary>
+    public IReadOnlyCollection<FieldWithValue> SortedFields
+        => field ??= [.. ProjectInfo.SortedFields.Select(f => LayerData.GetValueOrDefault(f.Id)).WhereNotNull()];
 
     /// <summary>
     /// Слой из «сырых» значений полей: из JSON, из формы или из API. Значение нулябельно —

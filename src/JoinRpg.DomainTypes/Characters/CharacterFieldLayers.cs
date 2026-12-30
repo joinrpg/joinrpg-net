@@ -38,11 +38,8 @@ public record class CharacterFieldLayers(FieldLayerContainer? ClaimLayer, FieldL
         };
     }
 
-    /// <summary>Значения <see cref="GetMergedLayer"/> в порядке полей проекта.</summary>
-    public IReadOnlyCollection<FieldWithValue> GetAllFieldsForEdit() => [.. GetMergedLayer().LayerData.Values];
-
     /// <summary>
-    /// Слой с полным набором полей для сохранения: значение каждого поля, разрешённое по слоям
+    /// Слой с полным набором полей: значение каждого поля, разрешённое по слоям
     /// (claim перекрывает character для character-bound), без фильтрации по доступу на просмотр.
     /// В отличие от <see cref="GetSortedFieldsForView"/> в нём есть запись для КАЖДОГО поля (в т.ч. пустая).
     /// </summary>
@@ -53,7 +50,7 @@ public record class CharacterFieldLayers(FieldLayerContainer? ClaimLayer, FieldL
     /// </remarks>
     public FieldLayerContainer GetMergedLayer()
     {
-        var result = new Dictionary<ProjectFieldIdentification, FieldWithValue>();
+        var result = new Dictionary<ProjectFieldIdentification, FieldWithValue>(CharacterLayer.ProjectInfo.SortedFields.Count);
         foreach (var field in CharacterLayer.ProjectInfo.SortedFields)
         {
             var resolved = field.BoundTo switch

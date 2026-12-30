@@ -320,7 +320,7 @@ public interface ICharacterInfoRepository
 | `CharacterListItemViewModel` | то же + `ResponsibleMasterId`, `ParentGroupsToTop` | `User` → `UserInfoHeader` bulk |
 | `BrokenCharactersFilter` | `ParentGroupsToTop` (те же `CharacterGroupInfo`) | нет |
 | `FieldNotSetFilter` / `InActiveVariantsFilter` | `CharacterTypeInfo.CharacterType` + `ParentGroupIdsToTop`: `CharacterInfo` **сам является** готовым `CharacterItem`, обёртка и `CharacterBulkLoader` станут не нужны | нет |
-| `ProblemValidator.GetFields` | `GetFieldLayers(access).GetAllFieldsForEdit()` + `Where(BoundTo == Character \|\| ApprovedClaimId is not null)` | нет |
+| `ProblemValidator.GetFields` | `GetFieldLayers(access).GetMergedLayer().SortedFields` + `Where(BoundTo == Character \|\| ApprovedClaimId is not null)` | нет |
 | `ValidateIfCanAddClaim` | `ProjectInfo.ProjectStatus`, `ApprovedClaimId`, `IsActive`, `CharacterTypeInfo`, `Claims.Any(c => c.PlayerId == u && c.IsActive)` | Сделано: правила живут в `ClaimValidator`, см. «Статус». `OnlyOneCharacter` и контакты приходят в `UserInfo` (сознательно) |
 | `CharacterHeader` / XGameApi | `Id`, `UpdatedAt`, `IsActive` | нет |
 

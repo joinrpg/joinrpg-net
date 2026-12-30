@@ -25,7 +25,7 @@ public static class CustomFieldsExtensions
 
     /// <remarks>
     /// Порядок слоёв важен: побеждает последний, то есть слой утверждённой заявки. Так же считает
-    /// агрегат (<c>CharacterFieldLayers.GetAllFieldsForEdit</c>), а значит и путь записи — раньше
+    /// агрегат (<c>CharacterFieldLayers.GetMergedLayer</c>), а значит и путь записи — раньше
     /// показ и запись расходились бы, если бы одно и то же character-bound поле было записано
     /// в обоих слоях.
     /// </remarks>

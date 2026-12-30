@@ -97,7 +97,7 @@ public static class FieldUserLinksLoader
         this IUserRepository userRepository,
         CharacterInfo character,
         Dictionary<int, string?>? overrideValues = null)
-        => userRepository.LoadFieldUserLinks(character.GetAllFields(), overrideValues);
+        => userRepository.LoadFieldUserLinks(character.GetAllFields().LayerData.Values, overrideValues);
 
     /// <remarks>
     /// Один и тот же пользователь встречается и в разных полях, и у разных персонажей пачки. Схлопывает
@@ -107,7 +107,7 @@ public static class FieldUserLinksLoader
     public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,
         IEnumerable<CharacterInfo> characters)
-        => userRepository.LoadFieldUserLinks(characters.SelectMany(c => c.GetAllFields()));
+        => userRepository.LoadFieldUserLinks(characters.SelectMany(c => c.GetAllFields().LayerData.Values));
 
     public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,

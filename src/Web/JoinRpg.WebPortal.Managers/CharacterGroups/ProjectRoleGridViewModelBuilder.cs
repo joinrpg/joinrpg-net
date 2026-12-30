@@ -226,7 +226,7 @@ internal static class ProjectRoleGridViewModelBuilder
             ? BuildGroupsCell(character, config.GroupsColumn)
             : null;
 
-        var fieldsDict = character.GetAllFieldsDict();
+        var fieldsDict = character.GetAllFields().LayerData;
         var fieldValues = firstCopy
             ? fields.Select(f => RenderFieldValue(fieldsDict[f.Id], fieldUsers)).ToList()
             : [];

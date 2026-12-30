@@ -50,9 +50,9 @@ public record class ClaimInCharacter
     /// Какие поля персонажа видит заявка — см. <see cref="GetFieldLayers"/>: платить за скрытые от
     /// него поля персонажа игрок неутверждённой заявки не должен.
     /// </remarks>
-    public IReadOnlyCollection<FieldWithValue> GetAllFields()
-        // AccessArguments.None здесь безвреден: GetAllFieldsForEdit прав не смотрит.
-        => GetFieldLayers(AccessArguments.None).GetAllFieldsForEdit();
+    public FieldLayerContainer GetAllFields()
+        // AccessArguments.None здесь безвреден: GetMergedLayer прав не смотрит.
+        => GetFieldLayers(AccessArguments.None).GetMergedLayer();
 
     /// <exception cref="KeyNotFoundException">У персонажа нет такой заявки.</exception>
     public ClaimInCharacter(CharacterInfo character, ClaimIdentification claimId)

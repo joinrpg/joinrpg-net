@@ -833,98 +833,31 @@ public class FieldLayerContainerTest
         => layers.GetMergedLayer().LayerData.Values.Select(f => (f.Field.Id.ProjectFieldId, f.Value));
 
     [Fact]
-    public void GetAllFieldsForEditShouldReturnEntryForEveryField()
-    {
-        var projectInfo = MakeProject(MakeField(1), MakeField(2), MakeField(3));
-        var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "a" } });
-        var layers = new CharacterFieldLayers(null, characterLayer, AccessArgumentsNone);
-
-        var result = layers.GetAllFieldsForEdit().ToList();
-
-        result.Count.ShouldBe(3);
-        result.Single(f => f.Field.Id.ProjectFieldId == 1).Value.ShouldBe("a");
-        result.Single(f => f.Field.Id.ProjectFieldId == 2).Value.ShouldBeNull();
-        result.Single(f => f.Field.Id.ProjectFieldId == 3).Value.ShouldBeNull();
-    }
-
-    [Fact]
-    public void GetAllFieldsForEditShouldIncludeHeaderFields()
+    public void GetMergedLayer_IncludesHeaderFields()
     {
         var projectInfo = MakeProject(MakeField(1, ProjectFieldType.Header));
-        var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?>());
-        var layers = new CharacterFieldLayers(null, characterLayer, AccessArgumentsNone);
+        var layers = new CharacterFieldLayers(null, FieldLayerContainer.Empty(projectInfo), AccessArgumentsNone);
 
-        var result = layers.GetAllFieldsForEdit().ToList();
-
-        result.ShouldHaveSingleItem();
-        result[0].Field.Type.ShouldBe(ProjectFieldType.Header);
+        layers.GetMergedLayer().LayerData.Values.ShouldHaveSingleItem().Field.Type.ShouldBe(ProjectFieldType.Header);
     }
 
     [Fact]
-    public void GetAllFieldsForEditShouldPreferClaimLayerForCharacterBoundField()
-    {
-        var projectInfo = MakeProject(MakeField(1));
-        var claimLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "from-claim" } });
-        var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "from-character" } });
-        var layers = new CharacterFieldLayers(claimLayer, characterLayer, AccessArgumentsNone);
-
-        var result = layers.GetAllFieldsForEdit().ToList();
-
-        result.ShouldHaveSingleItem();
-        result[0].Value.ShouldBe("from-claim");
-    }
-
-    [Fact]
-    public void GetAllFieldsForEditShouldFallBackToCharacterLayerForCharacterBoundField()
-    {
-        var projectInfo = MakeProject(MakeField(1));
-        var claimLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?>());
-        var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "from-character" } });
-        var layers = new CharacterFieldLayers(claimLayer, characterLayer, AccessArgumentsNone);
-
-        var result = layers.GetAllFieldsForEdit().ToList();
-
-        result.ShouldHaveSingleItem();
-        result[0].Value.ShouldBe("from-character");
-    }
-
-    [Fact]
-    public void GetAllFieldsForEditShouldReadClaimBoundFieldOnlyFromClaimLayer()
-    {
-        var projectInfo = MakeProject(MakeField(1, boundTo: FieldBoundTo.Claim));
-        var claimLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "claim-val" } });
-        var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?>());
-        var layers = new CharacterFieldLayers(claimLayer, characterLayer, AccessArgumentsNone);
-
-        var result = layers.GetAllFieldsForEdit().ToList();
-
-        result.ShouldHaveSingleItem();
-        result[0].Value.ShouldBe("claim-val");
-    }
-
-    [Fact]
-    public void GetAllFieldsForEditShouldReturnEmptyValueForClaimBoundFieldWhenNoClaimLayer()
-    {
-        var projectInfo = MakeProject(MakeField(1, boundTo: FieldBoundTo.Claim));
-        var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?>());
-        var layers = new CharacterFieldLayers(null, characterLayer, AccessArgumentsNone);
-
-        var result = layers.GetAllFieldsForEdit().ToList();
-
-        result.ShouldHaveSingleItem();
-        result[0].Value.ShouldBeNull();
-    }
-
-    [Fact]
-    public void GetAllFieldsForEditShouldNotFilterByViewAccess()
+    public void GetMergedLayer_DoesNotFilterByViewAccess()
     {
         var projectInfo = MakeProject(MakeField(1, visibility: ProjectFieldVisibility.MasterOnly));
         var characterLayer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "secret" } });
         var layers = new CharacterFieldLayers(null, characterLayer, AccessArgumentsPlayer);
 
-        var result = layers.GetAllFieldsForEdit().ToList();
+        layers.GetMergedLayer().LayerData.Values.ShouldHaveSingleItem().Value.ShouldBe("secret");
+    }
 
-        result.ShouldHaveSingleItem();
-        result[0].Value.ShouldBe("secret");
+    /// <summary>Порядок полей проекта отличается и от порядка id, и от порядка в слое; поля 4 в слое нет.</summary>
+    [Fact]
+    public void SortedFields_HasOnlyLayerFieldsInProjectOrder()
+    {
+        var projectInfo = MakeProject("3,4,1,2", MakeField(1), MakeField(2), MakeField(3), MakeField(4));
+        var layer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 2, "b" }, { 1, null }, { 3, "c" } });
+
+        layer.SortedFields.Select(f => (f.Field.Id.ProjectFieldId, f.Value)).ShouldBe([(3, "c"), (1, null), (2, "b")]);
     }
 }

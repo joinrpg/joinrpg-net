@@ -44,7 +44,7 @@ public class BadgePrintService(
             .OrderBy(c => c.CharacterName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        var values = characters.Select(c => c.GetAllFieldsDict(c.ApprovedClaim?.ClaimId)).ToList();
+        var values = characters.Select(c => c.GetAllFields(c.ApprovedClaim?.ClaimId).LayerData).ToList();
         var users = await userRepository.LoadFieldUserLinks(values.SelectMany(v => v.Values));
 
         var badges = values

@@ -125,7 +125,7 @@ public class CharacterListItemViewModel : ILinkable
         Name = character.CharacterName;
         CharacterId = character.Id.CharacterId;
         ProjectId = character.Id.ProjectId.Value;
-        Fields = character.GetAllFields();
+        Fields = character.GetAllFields().SortedFields;
         Problems = problemValidator.Validate(character).Select(p => new ProblemViewModel(p)).ToList();
 
         Groups = new CharacterParentGroupsViewModel(character, projectInfo.HasMasterAccess(currentUserId));

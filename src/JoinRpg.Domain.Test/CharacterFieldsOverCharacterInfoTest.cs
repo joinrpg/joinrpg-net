@@ -95,11 +95,11 @@ public class CharacterFieldsOverCharacterInfoTest
         => mock.Character.GetFields(mock.ProjectInfo).Single(f => f.Field.Id == field.Id).Value;
 
     private string? AggregateValue(ProjectFieldInfo field)
-        => mock.GetCharacterInfo(mock.Character).GetAllFields().Single(f => f.Field.Id == field.Id).Value;
+        => mock.GetCharacterInfo(mock.Character).GetAllFields().LayerData[field.Id].Value;
 
     private void ShouldMatchEntityPath()
     {
-        var fromAggregate = mock.GetCharacterInfo(mock.Character).GetAllFields()
+        var fromAggregate = mock.GetCharacterInfo(mock.Character).GetAllFields().LayerData.Values
             .ToDictionary(f => f.Field.Id, f => f.Value);
         var fromEntity = mock.Character.GetFields(mock.ProjectInfo)
             .ToDictionary(f => f.Field.Id, f => f.Value);

@@ -23,7 +23,7 @@ public static class ClaimBalanceExtensions
 
         var operationDate = date ?? DateTime.UtcNow;
         var finance = claim.Claim.Finance;
-        var pricedFields = claim.GetAllFields().Where(field => field.Field.HasPrice).ToList();
+        var pricedFields = claim.GetAllFields().LayerData.Values.Where(field => field.Field.HasPrice).ToList();
 
         return new ClaimFeeBreakdown(
             finance.GetBaseFee(claim.ProjectInfo, operationDate),
