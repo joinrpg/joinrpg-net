@@ -58,7 +58,7 @@ jobs:
 
     - name: Calculate version  # Fills env.CALCULATED_VERSION and env.CALCULATED_VERSION_IS_RELEASE
       id: version
-      uses: joinrpg/deploy-actions/calculate-version@v1
+      uses: joinrpg/deploy-actions/calculate-version@v1.2.1
       with:
         ref-name: ${{ github.ref_name }}
         ref-type: ${{ github.ref_type }}
@@ -173,7 +173,7 @@ jobs:
     - *checkout-full
     - name: Calculate version  # Fills env.CALCULATED_VERSION and env.CALCULATED_VERSION_IS_RELEASE
       id: version
-      uses: joinrpg/deploy-actions/calculate-version@v1
+      uses: joinrpg/deploy-actions/calculate-version@v1.2.1
       with:
         ref-name: ${{ github.ref_name }}
         ref-type: ${{ github.ref_type }}
@@ -205,15 +205,19 @@ jobs:
       group: ${{ github.ref == 'refs/heads/master' && 'publish-master' || format('publish-{0}', github.run_id) }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
+    # К этому environment привязан сервисный аккаунт в Yandex Cloud: имя входит в subject токена, не менять.
+    # Доступен только из master и тегов v*, как и сам джоб.
+    environment: yc-registry
     permissions:
       contents: read
+      id-token: write  # вход в Yandex Cloud через GitHub OIDC, без ключа
 
     steps:
     - *checkout-full
 
     - name: Calculate version  # Fills env.CALCULATED_VERSION and env.CALCULATED_VERSION_IS_RELEASE
       id: version
-      uses: joinrpg/deploy-actions/calculate-version@v1
+      uses: joinrpg/deploy-actions/calculate-version@v1.2.1
       with:
         ref-name: ${{ github.ref_name }}
         ref-type: ${{ github.ref_type }}
@@ -223,7 +227,7 @@ jobs:
 
     - name: Log in to Selectel Container Registry
       id: login-cr-selectel
-      uses: joinrpg/deploy-actions/selectel-cr-login@v1
+      uses: joinrpg/deploy-actions/selectel-cr-login@v1.2.1
       with:
         # TODO: перенести username из secrets в vars (конвенция deploy-actions)
         username: ${{ secrets.SELECTEL_CR_USERNAME }}
@@ -232,7 +236,7 @@ jobs:
     # SDK собирает образы в локальный docker, а пушит docker push: при прямом пуше из SDK
     # Selectel возвращает в Location внутренний адрес (*.craas-service.svc) и загрузка слоёв падает.
     - name: Build and push images to Selectel
-      uses: joinrpg/deploy-actions/publish-dotnet-containers@v1
+      uses: joinrpg/deploy-actions/publish-dotnet-containers@v1.2.1
       with:
         version: ${{ env.CALCULATED_VERSION }}
         extra-publish-args: --no-restore
@@ -257,24 +261,17 @@ jobs:
     # TODO: на время переезда в Yandex Cloud пишем в оба облака (#6939).
     # Вход и пуш в Yandex — последними: их сбой не должен мешать публикации в Selectel, откуда идёт деплой.
     # Прогон при этом красный, и deploy_dev_auto не запустится: так отставшее зеркало сразу заметно.
-    - name: Log in to Yandex Container Registry
-      id: login-cr
-      uses: yc-actions/yc-cr-login@v3
+    - name: Mirror images to Yandex
+      uses: joinrpg/deploy-actions/yandex-mirror@v1.2.1
       with:
-        yc-sa-json-credentials: ${{ secrets.YANDEX_CR_SA_KEY_JSON }}
-
-    - name: Push images to Yandex
-      env:
-        TARGET_PREFIX: cr.yandex/crp3fr717nr1rn78qeij
-        IMAGE_NAMES: joinrpg-portal joinrpg-dal-migrate joinrpg-idportal joinrpg-componentbook
-      run: |
-        set -euo pipefail
-        for name in ${IMAGE_NAMES}; do
-          for tag in latest ${{ env.CALCULATED_VERSION }}; do
-            docker tag joinrpg/${name}:${tag} ${TARGET_PREFIX}/${name}:${tag}
-            docker push --quiet ${TARGET_PREFIX}/${name}:${tag}
-          done
-        done
+        yc-sa-id: ajel4lr42aqnr553sueg  # joinrpg-ci-uploader
+        registry: cr.yandex/crp3fr717nr1rn78qeij
+        version: ${{ env.CALCULATED_VERSION }}
+        images: |
+          joinrpg/joinrpg-portal=joinrpg-portal
+          joinrpg/joinrpg-dal-migrate=joinrpg-dal-migrate
+          joinrpg/joinrpg-idportal=joinrpg-idportal
+          joinrpg/joinrpg-componentbook=joinrpg-componentbook
 
   # Обязательная проверка в branch protection называется "Build and publish" — это имя этого джоба.
   # Он собирает результаты остальных; skipped (verify-publish на master, publish на PR) не считается ошибкой.

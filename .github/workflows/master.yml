@@ -13,5 +13,11 @@ on:
 jobs:
   build:
     name: Master
+    # Джобы вызванного workflow не могут получить больше прав, чем выдано здесь, а id-token по умолчанию
+    # не выдаётся: без этого блока сборка master не запустится.
+    permissions:
+      contents: read
+      actions: read  # отчёт о тестах читает артефакт (джоб report)
+      id-token: write  # вход в Yandex Cloud в джобе publish
     uses: ./.github/workflows/build_and_publish.yml
     secrets: inherit
