@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using JoinRpg.Common.Telegram;
+using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Markdown;
 
 namespace JoinRpg.Services.Advertisement.Sending;
@@ -11,7 +12,7 @@ internal class TelegramSingleHotRoleSender(
     ITelegramHtmlPreparer htmlPreparer,
     KogdaIgraOptions kogdaIgraOptions) : ISingleHotRoleSender
 {
-    public async Task<SendingResult> Send(ProjectInfo project, DomainTypes.ProjectMetadata.ProjectDetails details, Character character, Uri addClaimUri)
+    public async Task<SendingResult> Send(ProjectInfo project, DomainTypes.ProjectMetadata.ProjectDetails details, CharacterInfo character, Uri addClaimUri)
     {
         var nearestFutureCard = details.NearestFutureOkKogdaIgraCard
             ?? throw new InvalidOperationException($"У проекта {project.ProjectId} нет карточки КогдаИгры в будущем со статусом Ок");
