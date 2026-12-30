@@ -269,10 +269,8 @@ public class FieldSaveAvailabilityTest
 
     private sealed class DefaultValueFor(ProjectFieldIdentification fieldId) : IFieldDefaultValueGenerator
     {
-        public string? CreateDefaultValue(Claim? claim, FieldWithValue field) => null;
-
-        public string? CreateDefaultValue(Character? character, FieldWithValue field)
-            => field.Field.Id == fieldId ? Lightning : null;
+        public string? CreateDefaultValue(ProjectFieldInfo field, FieldDefaultValueContext context)
+            => field.Id == fieldId ? Lightning : null;
     }
 
     /// <summary>Персонаж уже в спецгруппе варианта, а в самой заявке этого варианта нет.</summary>

@@ -1,9 +1,10 @@
-using JoinRpg.DomainTypes.Characters;
-
 namespace JoinRpg.Domain.CharacterFields;
 
+/// <summary>
+/// Придумывает значение полю, которое осталось пустым после сохранения.
+/// </summary>
 public interface IFieldDefaultValueGenerator
 {
-    string? CreateDefaultValue(Claim? claim, FieldWithValue field);
-    string? CreateDefaultValue(Character? character, FieldWithValue field);
+    /// <returns>Значение для записи в поле; <c>null</c> — оставить поле пустым.</returns>
+    string? CreateDefaultValue(ProjectFieldInfo field, FieldDefaultValueContext context);
 }

@@ -19,11 +19,8 @@ public class FieldSaveHelperRestoreModeTest(ITestOutputHelper testOutputHelper)
     /// <summary>Генерирует значение по умолчанию только для одного поля — остальные не трогает.</summary>
     private class SingleFieldDefaultValueGenerator(ProjectFieldIdentification fieldId) : IFieldDefaultValueGenerator
     {
-        public string? CreateDefaultValue(Claim? claim, FieldWithValue field) => Generate(field);
-
-        public string? CreateDefaultValue(Character? character, FieldWithValue field) => Generate(field);
-
-        private string? Generate(FieldWithValue field) => field.Field.Id == fieldId ? DefaultValue : null;
+        public string? CreateDefaultValue(ProjectFieldInfo field, FieldDefaultValueContext context)
+            => field.Id == fieldId ? DefaultValue : null;
     }
 
     private FieldSaveHelper CreateHelper(IFieldDefaultValueGenerator? generator = null)

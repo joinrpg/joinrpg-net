@@ -1,8 +1,4 @@
-using JoinRpg.DataModel;
-using JoinRpg.Domain.CharacterFields;
-using JoinRpg.DomainTypes.Characters;
-
-namespace JoinRpg.Services.Impl;
+namespace JoinRpg.Domain.CharacterFields;
 
 /// <remarks>
 /// Новый генерируемый тип поля добавить и в <c>FieldSetupServiceImpl.HasGeneratedValues</c>: сгенерированные
@@ -10,33 +6,29 @@ namespace JoinRpg.Services.Impl;
 /// </remarks>
 internal class FieldDefaultValueGenerator : IFieldDefaultValueGenerator
 {
-    public string? CreateDefaultValue(Claim? claim, FieldWithValue field)
+    public string? CreateDefaultValue(ProjectFieldInfo field, FieldDefaultValueContext context)
     {
-        if (field.Field.IsScheduleAuthor && claim is { IsApproved: true })
-        {
-            return claim.PlayerUserId.ToString();
-        }
-        return null;
-    }
-
-    public string? CreateDefaultValue(Character? character, FieldWithValue field)
-    {
-        if (field.Field.IsScheduleAuthor && character?.ApprovedClaim is { } approvedClaim)
+        if (field.IsScheduleAuthor)
         {
             // Пустой ведущий и так показывается как игрок утверждённой заявки, а записанное
             // значение мастеру видно и его можно поправить
-            return approvedClaim.PlayerUserId.ToString();
+            return context.ApprovedPlayerId?.Value.ToString();
         }
 
-
-        if (field.Field.IsName && character != null)
+        if (field.BoundTo == FieldBoundTo.Claim)
         {
-            return character.CharacterName;
+            // Остальные значения генерируются только полям персонажа
+            return null;
+        }
+
+        if (field.IsName && context.CharacterName is not null)
+        {
+            return context.CharacterName;
             // It helps battle akward situations where names was re-bound to some new field
             // and empty values start overwriting names
         }
 
-        if (field.Field.Type == ProjectFieldType.PinCode)
+        if (field.Type == ProjectFieldType.PinCode)
         {
             return Random.Shared.Next(9999).ToString("D4");
         }
