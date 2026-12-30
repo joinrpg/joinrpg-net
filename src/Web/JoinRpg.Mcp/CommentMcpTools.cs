@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using JoinRpg.Common.PrimitiveTypes;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Comments;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.WebPortal.Managers.Comments;
 using ModelContextProtocol;

@@ -1,5 +1,6 @@
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.Comments;
 using JoinRpg.DomainTypes.SiteBanners;
 using JoinRpg.Web.AdminTools;
 using JoinRpg.Web.AdminTools.Advertisement;

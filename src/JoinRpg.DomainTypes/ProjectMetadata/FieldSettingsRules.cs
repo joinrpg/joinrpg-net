@@ -1,4 +1,4 @@
-namespace JoinRpg.Domain;
+namespace JoinRpg.DomainTypes.ProjectMetadata;
 
 /// <summary>
 /// Нарушение перекрёстных правил настроек поля проекта (см. <see cref="FieldSettingsRules"/>).

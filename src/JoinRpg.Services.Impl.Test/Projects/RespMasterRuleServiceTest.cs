@@ -1,4 +1,3 @@
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Services.Impl.Projects.Metadata;
 

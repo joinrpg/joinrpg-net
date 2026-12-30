@@ -1,5 +1,3 @@
-using JoinRpg.Domain;
-
 namespace JoinRpg.Services.Impl;
 
 /// <summary>
@@ -27,7 +25,7 @@ internal static class OperationDateValidation
         if (operationDate > now.AddDays(1)
         ) //TODO[UTC]: if everyone properly uses UTC, we don't have to do +1
         {
-            throw new CannotPerformOperationInFuture();
+            throw new CannotPerformOperationInFutureException();
         }
     }
 }

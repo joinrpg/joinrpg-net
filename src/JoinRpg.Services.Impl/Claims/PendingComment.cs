@@ -1,5 +1,4 @@
 using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters.Claims;
 
 namespace JoinRpg.Services.Impl.Claims;
@@ -98,7 +97,8 @@ internal sealed class PendingComment(Comment comment, ClaimSimpleChangedNotifica
     {
         if (claimOperationType != ClaimOperationType.MasterSecretChange && !parentComment.IsVisibleToPlayer)
         {
-            throw new EntityWrongStatusException(parentComment);
+            throw new EntityWrongStatusException(
+                new ProjectCommentIdentification(new ProjectIdentification(parentComment.ProjectId), parentComment.CommentId));
         }
 
         Comment.Parent = parentComment;

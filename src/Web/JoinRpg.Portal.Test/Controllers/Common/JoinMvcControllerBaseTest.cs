@@ -1,6 +1,7 @@
+using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Portal.Controllers.Common;
@@ -28,7 +29,7 @@ public class JoinMvcControllerBaseTest
             },
         };
 
-        controller.CallAddModelException(new JoinRpgSlotLimitedException(mock.Character));
+        controller.CallAddModelException(new JoinRpgSlotLimitedException(mock.Character.GetId()));
 
         controller.ModelState.IsValid.ShouldBeFalse();
         var error = controller.ModelState[""]!.Errors.ShouldHaveSingleItem();

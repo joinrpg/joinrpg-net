@@ -24,7 +24,7 @@ internal class FieldSetupServiceImpl(
                 if (ctx.Request.FieldType.IsScheduleField()
                     && ctx.Project.GetScheduleFieldOrDefault(ctx.Request.FieldType) is not null)
                 {
-                    throw new JoinFieldScheduleShouldBeUniqueException(ctx.Project);
+                    throw new JoinFieldScheduleShouldBeUniqueException(ctx.Request.ProjectId);
                 }
 
                 CreateDraftFieldInfo(ctx, ctx.Request).EnsureSettingsValid();
@@ -159,7 +159,7 @@ internal class FieldSetupServiceImpl(
 
                 if (field.IsName())
                 {
-                    throw new JoinRpgNameFieldDeleteException(field);
+                    throw new JoinRpgNameFieldDeleteException(field.GetId());
                 }
 
                 if (field.IsDescription())
@@ -641,7 +641,7 @@ internal class FieldSetupServiceImpl(
     {
         if (!field.HasValueList())
         {
-            throw new FieldHasNoValueListException(field);
+            throw new FieldHasNoValueListException(field.GetId(), field.FieldName);
         }
 
         var fieldVariant = new ProjectFieldDropdownValue()

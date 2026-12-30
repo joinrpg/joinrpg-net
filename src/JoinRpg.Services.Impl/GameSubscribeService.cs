@@ -68,7 +68,7 @@ internal class GameSubscribeService : DbServiceImplBase, IGameSubscribeService
             ?? throw new JoinRpgEntityNotFoundException(request.CharacterGroupId.CharacterGroupId, nameof(CharacterGroup));
         if (!characterGroup.IsActive)
         {
-            throw new ProjectEntityDeactivatedException(characterGroup);
+            throw new ProjectEntityDeactivatedException(request.CharacterGroupId);
         }
 
         if (CurrentUserId != request.MasterId)

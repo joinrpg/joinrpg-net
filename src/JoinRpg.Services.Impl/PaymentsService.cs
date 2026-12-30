@@ -122,7 +122,7 @@ internal class PaymentsService(
         // Checking access rights
         if (fo.Claim.PlayerUserId != CurrentUserId)
         {
-            throw new NoAccessToProjectException(fo.Project, CurrentUserId);
+            throw NoAccessToProjectExceptionFactory.Create(fo.Project, CurrentUserId);
         }
 
         var api = GetApi(projectId, claimId);
@@ -134,7 +134,7 @@ internal class PaymentsService(
         if (pi.Status != PaymentInfoQueryStatus.Success)
         {
             logger.LogError("Failed to get payment {financeOperationId} for claim {claimId} to project {projectId} because {bankError}", fo.CommentId, claimId, projectId, pi.ErrorDescription);
-            throw new PaymentException(fo.Project, $"Failed to initiate Fast Payments System mobile payment");
+            throw new PaymentException(new ProjectIdentification(fo.ProjectId), $"Failed to initiate Fast Payments System mobile payment");
         }
 
         switch (pi.Payment?.Status)
@@ -159,7 +159,7 @@ internal class PaymentsService(
                 // Непонятный статус, как мы здесь оказались?
                 logger.LogError("Attempt to continue payment {financeOperationId} for claim {claimId} to project {projectId} whereas payment state is {bankPaymentState}", fo.CommentId, claimId, projectId, pi.Payment?.Status);
                 await UpdateFinanceOperationAsync(fo, pi);
-                throw new PaymentException(fo.Project, "Unable to continue payment that doesn't awaits payment");
+                throw new PaymentException(new ProjectIdentification(fo.ProjectId), "Unable to continue payment that doesn't awaits payment");
 
         }
 
@@ -171,7 +171,7 @@ internal class PaymentsService(
             if (fo.BankDetails?.QrCodeMeta is null || fo.BankDetails?.QrCodeLink is null)
             {
                 logger.LogError("Attempt to continue payment {financeOperationId} for claim {claimId} to project {projectId} that is not continuable", fo.CommentId, claimId, projectId);
-                throw new PaymentException(fo.Project, "Unable to continue payment that doesn't awaits payment");
+                throw new PaymentException(new ProjectIdentification(fo.ProjectId), "Unable to continue payment that doesn't awaits payment");
             }
 
             if (platform != FpsPlatform.Desktop)
@@ -207,7 +207,7 @@ internal class PaymentsService(
         // Checking access rights
         if (claim.PlayerUserId != CurrentUserId)
         {
-            throw new NoAccessToProjectException(claim.Project, CurrentUserId);
+            throw NoAccessToProjectExceptionFactory.Create(claim.Project, CurrentUserId);
         }
 
         var onlinePaymentType = request.Recurrent
@@ -216,17 +216,17 @@ internal class PaymentsService(
 
         if (onlinePaymentType is null)
         {
-            throw new OnlinePaymentsNotAvailableException(claim.Project);
+            throw new OnlinePaymentsNotAvailableException(claim.GetId().ProjectId, new ProjectName(claim.Project.ProjectName));
         }
 
         if (request.Recurrent && request.Method != PaymentMethod.FastPaymentsSystem)
         {
-            throw new PaymentMethodNotAllowedForRecurrentPaymentsException(claim.Project, request.Method);
+            throw new PaymentMethodNotAllowedForRecurrentPaymentsException(claim.GetId().ProjectId, new ProjectName(claim.Project.ProjectName), request.Method);
         }
 
         if (request.Money <= 0)
         {
-            throw new PaymentException(claim.Project, $"Money amount must be positive integer");
+            throw new PaymentException(claim.GetId().ProjectId, $"Money amount must be positive integer");
         }
 
         User user = await GetCurrentUser();
@@ -288,7 +288,7 @@ internal class PaymentsService(
         if (invoice.Status != PaymentInfoQueryStatus.Success)
         {
             logger.LogError("Failed to initiate payment {financeOperationId} for claim {claimId} to project {projectId} because {bankError}", message.OrderId, request.ClaimId, request.ProjectId, invoice.ErrorDescription);
-            throw new PaymentException(claim.Project, $"Failed to initiate Fast Payments System mobile payment");
+            throw new PaymentException(claim.GetId().ProjectId, $"Failed to initiate Fast Payments System mobile payment");
         }
 
         var comment = await commentTask;
@@ -332,13 +332,13 @@ internal class PaymentsService(
 
         if (request.Method == PaymentMethod.FastPaymentsSystem)
         {
-            throw new PaymentException(claim.Project, $"The {request.Method} is currently not available");
+            throw new PaymentException(claim.GetId().ProjectId, $"The {request.Method} is currently not available");
         }
 
         // Checking access rights
         if (claim.PlayerUserId != CurrentUserId)
         {
-            throw new NoAccessToProjectException(claim.Project, CurrentUserId);
+            throw NoAccessToProjectExceptionFactory.Create(claim.Project, CurrentUserId);
         }
 
         var onlinePaymentType = request.Recurrent
@@ -347,17 +347,17 @@ internal class PaymentsService(
 
         if (onlinePaymentType is null)
         {
-            throw new OnlinePaymentsNotAvailableException(claim.Project);
+            throw new OnlinePaymentsNotAvailableException(claim.GetId().ProjectId, new ProjectName(claim.Project.ProjectName));
         }
 
         if (request.Recurrent && request.Method != PaymentMethod.FastPaymentsSystem)
         {
-            throw new PaymentMethodNotAllowedForRecurrentPaymentsException(claim.Project, request.Method);
+            throw new PaymentMethodNotAllowedForRecurrentPaymentsException(claim.GetId().ProjectId, new ProjectName(claim.Project.ProjectName), request.Method);
         }
 
         if (request.Money <= 0)
         {
-            throw new PaymentException(claim.Project, $"Money amount must be positive integer");
+            throw new PaymentException(claim.GetId().ProjectId, $"Money amount must be positive integer");
         }
 
         User user = await GetCurrentUser();
@@ -511,7 +511,7 @@ internal class PaymentsService(
 
         if (fo.PaymentType?.TypeKind.IsOnline() != true || fo.OperationType is not (FinanceOperationType.Online or FinanceOperationType.Refund))
         {
-            throw new PaymentException(fo.Project, "Finance operation is not online payment");
+            throw new PaymentException(new ProjectIdentification(fo.ProjectId), "Finance operation is not online payment");
         }
 
         return fo;
@@ -1061,13 +1061,13 @@ internal class PaymentsService(
         if (sourceFo.OperationType != FinanceOperationType.Online)
         {
             logger.LogError("Finance operation {financeOperationId} is not online operation and can not be refunded", operationId);
-            throw new PaymentException(sourceFo.Project, $"Finance operation {operationId} was not made online");
+            throw new PaymentException(new ProjectIdentification(sourceFo.ProjectId), $"Finance operation {operationId} was not made online");
         }
 
         if (sourceFo.State != FinanceOperationState.Approved)
         {
             logger.LogError("Finance operation {financeOperationId} can not be refunded because it was not approved", operationId);
-            throw new PaymentException(sourceFo.Project, $"Finance operation {operationId} was not approved");
+            throw new PaymentException(new ProjectIdentification(sourceFo.ProjectId), $"Finance operation {operationId} was not approved");
         }
 
         if (partial)
@@ -1083,7 +1083,7 @@ internal class PaymentsService(
         if (refundedSum != 0)
         {
             logger.LogError("Finance operation {financeOperationId} can not be refunded because is already refunded", operationId);
-            throw new PaymentException(sourceFo.Project, $"Finance operation {operationId} is already refunded");
+            throw new PaymentException(new ProjectIdentification(sourceFo.ProjectId), $"Finance operation {operationId} is already refunded");
         }
 
         var comment = await AddPaymentCommentAsync(

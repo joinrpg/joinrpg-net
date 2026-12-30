@@ -1,3 +1,4 @@
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Helpers;
 
@@ -25,6 +26,49 @@ public class ProjectNotFoundException(ProjectIdentification projectId)
     : JoinRpgEntityNotFoundException(projectId.Value, "project")
 {
     public ProjectIdentification ProjectId { get; } = projectId;
+}
+
+/// <summary>
+/// У пользователя нет доступа к проекту или нужного права в нём.
+/// </summary>
+public class NoAccessToProjectException(
+    ProjectIdentification projectId,
+    ProjectName projectName,
+    int? userId,
+    Permission permission = Permission.None)
+    : JoinRpgProjectException(projectId, $"No access to project {projectName.Value} for user {userId}. Required access: {permission}")
+{
+    public NoAccessToProjectException(ProjectInfo project, int? userId, Permission permission = Permission.None)
+        : this(project.ProjectId, project.ProjectName, userId, permission)
+    {
+    }
+
+    public Permission Permission { get; } = permission;
+    public int? UserId { get; } = userId;
+}
+
+/// <summary>
+/// Проект настроен так, что операция невозможна.
+/// </summary>
+public class JoinRpgProjectMisconfiguredException(ProjectIdentification projectId, string message)
+    : JoinRpgProjectException(projectId, message);
+
+/// <summary>
+/// Операция недопустима над удалённой (неактивной) сущностью проекта.
+/// </summary>
+public class ProjectEntityDeactivatedException(IProjectEntityId entityId)
+    : JoinRpgProjectException(entityId.ProjectId, $"This operation can't be performed on deactivated entity {entityId}")
+{
+    public IProjectEntityId EntityId { get; } = entityId;
+}
+
+/// <summary>
+/// Операция недопустима над сущностью проекта в её текущем статусе.
+/// </summary>
+public class EntityWrongStatusException(IProjectEntityId entityId)
+    : JoinRpgProjectException(entityId.ProjectId, $"This operation can not be performed on entity {entityId} with this status")
+{
+    public IProjectEntityId EntityId { get; } = entityId;
 }
 
 public class MasterHasResponsibleException(ProjectIdentification projectId, UserIdentification userId)
@@ -66,6 +110,45 @@ public class PublicGroupWithoutPublicPathException(
 
 public class PaymentTypeInfoDeactivatedException(PaymentTypeIdentification paymentTypeIdentification)
     : JoinRpgProjectException(paymentTypeIdentification.ProjectId, $"{paymentTypeIdentification} деактивирован");
+
+/// <summary>
+/// Поле нельзя удалить: к нему привязано имя персонажа.
+/// </summary>
+public class JoinRpgNameFieldDeleteException(ProjectFieldIdentification fieldId)
+    : JoinRpgProjectException(fieldId.ProjectId, $"Can't delete field {fieldId}, because character name bound to it")
+{
+    public ProjectFieldIdentification FieldId { get; } = fieldId;
+}
+
+/// <summary>
+/// Настройки поля нарушают перекрёстные правила (<see cref="FieldSettingsRules"/>): например,
+/// поле, которое игрок может менять, скрыто от него, или поле заявки доступно NPC.
+/// </summary>
+/// <remarks>
+/// Идентификатора поля здесь нет намеренно: при создании поля проверяется черновик, у которого
+/// ещё нет настоящего идентификатора, — ссылаться на поле нечем.
+/// </remarks>
+public class JoinRpgFieldSettingsViolationException(ProjectFieldInfo field, IReadOnlyList<FieldSettingsViolation> violations)
+    : JoinRpgProjectException(field.Id.ProjectId, $"Inconsistent settings of field \"{field.Name}\": {string.Join(", ", violations)}")
+{
+    /// <summary>Все нарушения, не пустой список.</summary>
+    public IReadOnlyList<FieldSettingsViolation> Violations { get; } = violations;
+}
+
+/// <summary>
+/// Попытка добавить вариант значения полю, у которого списка вариантов не бывает (например, текстовому).
+/// </summary>
+public class FieldHasNoValueListException(ProjectFieldIdentification fieldId, string fieldName)
+    : JoinRpgProjectException(fieldId.ProjectId, $"У поля «{fieldName}» не может быть вариантов значений") // TODO[Localize]
+{
+    public ProjectFieldIdentification FieldId { get; } = fieldId;
+}
+
+/// <summary>
+/// Специальных полей расписания в проекте не больше одного каждого типа.
+/// </summary>
+public class JoinFieldScheduleShouldBeUniqueException(ProjectIdentification projectId)
+    : JoinRpgProjectException(projectId, "Schedule fields should be unique");
 
 /// <summary>
 /// Вариант не принадлежит полю либо не был выбран раньше и при этом неактивен или закрыт для игроков, а выбирает

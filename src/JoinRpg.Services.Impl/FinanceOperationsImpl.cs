@@ -126,7 +126,7 @@ internal class FinanceOperationsImpl(
             ?? throw new JoinRpgEntityNotFoundException(request.ClaimId, nameof(Claim));
         if (claimFromSnapshot.Claim.Finance.FeePaid < request.Money)
         {
-            throw new PaymentException(claimFrom.Project, $"Not enough money at claim {claimFrom.Character.CharacterName} to perform transfer");
+            throw new PaymentException(projectInfo.ProjectId, $"Not enough money at claim {claimFrom.Character.CharacterName} to perform transfer");
         }
 
         // Comment to source claim
@@ -305,7 +305,7 @@ internal class FinanceOperationsImpl(
         {
             case MoneyTransferState.Approved:
             case MoneyTransferState.Declined:
-                throw new EntityWrongStatusException(moneyTransfer);
+                throw new EntityWrongStatusException(new MoneyTransferIdentification(projectInfo.ProjectId, moneyTransfer.Id));
 
             case MoneyTransferState.PendingForReceiver when CurrentUserId == moneyTransfer.ReceiverId:
             case MoneyTransferState.PendingForSender when CurrentUserId == moneyTransfer.SenderId:

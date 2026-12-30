@@ -1,6 +1,5 @@
 using System.Data;
 using JoinRpg.Common.PrimitiveTypes;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Portal.Controllers.WebApi;
@@ -18,8 +17,8 @@ public class FinanceSettingsControllerTest
 
     public static TheoryData<Exception, string> Refusals => new()
     {
-        { new CannotPerformOperationInPast(), "задним числом" },
-        { new PreferentialFeeNotEnabled(), "Льготный взнос в проекте выключен" },
+        { new CannotPerformOperationInPastException(), "задним числом" },
+        { new PreferentialFeeNotEnabledException(), "Льготный взнос в проекте выключен" },
         { new JoinRpgEntityNotFoundException(7, "ProjectFeeSetting"), "Взнос не найден" },
     };
 

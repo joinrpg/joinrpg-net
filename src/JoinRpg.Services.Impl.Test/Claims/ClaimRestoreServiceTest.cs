@@ -658,7 +658,7 @@ public class ClaimRestoreServiceTest : ClaimServiceTestBase
         var charactersCount = mock.Project.Characters.Count;
         var request = LostClaim() with { CreatedAt = DateTimeOffset.UtcNow.AddDays(10) };
 
-        _ = await Should.ThrowAsync<CannotPerformOperationInFuture>(() => CreateService().RestoreLostClaim(request));
+        _ = await Should.ThrowAsync<CannotPerformOperationInFutureException>(() => CreateService().RestoreLostClaim(request));
 
         mock.Project.Characters.Count.ShouldBe(charactersCount);
     }
@@ -1223,7 +1223,7 @@ public class ClaimRestoreServiceTest : ClaimServiceTestBase
         var comments = Correspondence(otherMaster);
         comments.Add(RestoredComment(502, mock.Player, byPlayer: true, visible: true, DateTimeOffset.UtcNow.AddDays(10), "Из будущего"));
 
-        _ = await Should.ThrowAsync<CannotPerformOperationInFuture>(
+        _ = await Should.ThrowAsync<CannotPerformOperationInFutureException>(
             () => CreateService().RestoreClaimComments(claim.GetId(), comments));
 
         claim.CommentDiscussion.Comments.ShouldBeEmpty();
@@ -1797,7 +1797,7 @@ public class ClaimRestoreServiceTest : ClaimServiceTestBase
             "нулевая сумма" => (valid with { OperationId = 601, Money = 0 }, typeof(ArgumentException)),
             "неподтверждённый возврат" => (valid with { OperationId = 601, Type = FinanceOperationType.Refund, Money = -100, State = FinanceOperationState.Proposed }, typeof(ArgumentException)),
             "изменена раньше создания" => (valid with { OperationId = 601, ChangedAt = MasterAcceptedAt.AddDays(-1) }, typeof(ArgumentException)),
-            "из будущего" => (valid with { OperationId = 601, CreatedAt = DateTimeOffset.UtcNow.AddDays(10), ChangedAt = DateTimeOffset.UtcNow.AddDays(10) }, typeof(CannotPerformOperationInFuture)),
+            "из будущего" => (valid with { OperationId = 601, CreatedAt = DateTimeOffset.UtcNow.AddDays(10), ChangedAt = DateTimeOffset.UtcNow.AddDays(10) }, typeof(CannotPerformOperationInFutureException)),
             "перевод" => (valid with { OperationId = 601, Type = FinanceOperationType.TransferFrom }, typeof(ArgumentException)),
             "дубль id" => (valid, typeof(ArgumentException)),
             "неизвестный автор" => (valid with { OperationId = 601, Author = new UserIdentification(100500) }, typeof(JoinRpgEntityNotFoundException)),
@@ -1859,7 +1859,7 @@ public class ClaimRestoreServiceTest : ClaimServiceTestBase
         ];
         var (moderation, expected) = kind switch
         {
-            "без родителя из будущего" => (Moderation(601, otherMaster, true, DateTimeOffset.UtcNow.AddDays(10)), typeof(CannotPerformOperationInFuture)),
+            "без родителя из будущего" => (Moderation(601, otherMaster, true, DateTimeOffset.UtcNow.AddDays(10)), typeof(CannotPerformOperationInFutureException)),
             "оба родителя" => (Moderation(601, otherMaster, true, ModeratedAt, parentOperationId: 600, parentRestoredIndex: 1), typeof(ArgumentException)),
             "индекс вне списка" => (Moderation(601, otherMaster, true, ModeratedAt, parentRestoredIndex: 2), typeof(ArgumentException)),
             "индекс операции с id" => (Moderation(601, otherMaster, true, ModeratedAt, parentRestoredIndex: 0), typeof(ArgumentException)),

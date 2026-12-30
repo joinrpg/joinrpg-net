@@ -1,5 +1,5 @@
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.DomainTypes.Users;
 using JoinRpg.Services.Interfaces;
 

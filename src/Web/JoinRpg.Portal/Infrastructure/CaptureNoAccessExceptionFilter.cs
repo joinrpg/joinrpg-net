@@ -1,5 +1,4 @@
 using JoinRpg.Data.Interfaces;
-using JoinRpg.Domain;
 using JoinRpg.Portal.Infrastructure.DiscoverFilters;
 using JoinRpg.Web.Models;
 using Microsoft.AspNetCore.Mvc;

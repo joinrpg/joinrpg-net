@@ -61,3 +61,9 @@ public class JoinRpgEntityNotFoundException : JoinRpgBaseException
     {
     }
 }
+
+public class CannotPerformOperationInFutureException() : JoinRpgBaseException("Cannot perform operation in future");
+
+public class CannotPerformOperationInPastException() : JoinRpgBaseException("Cannot perform operation in past");
+
+public class ValueAlreadySetException(string message) : JoinRpgBaseException(message);

@@ -7,6 +7,7 @@ using JoinRpg.Domain.Problems;
 using JoinRpg.DomainTypes.Accommodation;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.Comments;
 using JoinRpg.Services.Impl.Accommodation;
 using JoinRpg.Services.Impl.Characters;
 using JoinRpg.Services.Impl.Comments;
@@ -476,7 +477,7 @@ internal class ClaimServiceImpl(
             // Персонаж уже занят другой принятой заявкой. «Занят» проверяется при подаче, но
             // две заявки, поданные на свободного персонажа, иначе принимались обе, и вторая
             // молча перезаписывала ApprovedClaimId (#5645).
-            throw new ClaimTargetIsNotAcceptingClaims();
+            throw new ClaimTargetIsNotAcceptingClaimsException();
         }
 
         ctx.ChangeStatus(ctx.Claim, ClaimStatus.Approved);
@@ -1008,7 +1009,7 @@ internal class ClaimServiceImpl(
                 if (character.ApprovedClaim is not null)
                 {
                     // Персонаж, куда мы пытаемся восстановить заявку, уже занят.
-                    throw new ClaimTargetIsNotAcceptingClaims();
+                    throw new ClaimTargetIsNotAcceptingClaimsException();
                 }
 
                 ctx.Claim.Character = character;
