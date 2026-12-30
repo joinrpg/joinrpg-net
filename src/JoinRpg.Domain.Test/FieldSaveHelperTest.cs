@@ -251,6 +251,30 @@ public class FieldSaveHelperTest
         claim.JsonData.ShouldContain("player-value");
     }
 
+    /// <summary>
+    /// Поля заявки читаются только из её слоя, поэтому такое же значение, оказавшееся в данных персонажа, — не повод
+    /// считать поле унаследованным и не писать его в заявку.
+    /// </summary>
+    [Fact]
+    public void UnapprovedClaimSaveShouldKeepClaimFieldEqualToValueInCharacter()
+    {
+        var mock = new MockedProject();
+        var claimField = mock.AddField(f =>
+        {
+            f.FieldName = "Поле заявки";
+            f.FieldBoundTo = FieldBoundTo.Claim;
+            f.IsPublic = true;
+            f.CanPlayerView = true;
+        });
+        var claim = mock.CreateClaim(mock.Character, mock.Player);
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(claimField, "same"));
+        mock.AssignFieldValues(claim, new FieldWithValue(claimField, "same"));
+
+        _ = InitFieldSaveHelper().SaveCharacterFields(mock.Player.UserId, claim, new Dictionary<int, string?>(), mock.ProjectInfo);
+
+        claim.JsonData.ShouldBe($$"""{"{{claimField.Id.ProjectFieldId}}":"same"}""");
+    }
+
     [Fact]
     public void MovedClaimApprovalShouldNotLeakOldCharacterFieldValueIntoNewCharacter()
     {

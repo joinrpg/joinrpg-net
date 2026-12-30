@@ -40,6 +40,25 @@ public class FieldLayerContainer
     /// </summary>
     public string? GetValue(ProjectFieldInfo field) => LayerData.GetValueOrDefault(field.Id)?.Value;
 
+    /// <summary>
+    /// Имя персонажа из поля-имени. <c>null</c>, если такое поле в проекте не настроено или не заполнено.
+    /// </summary>
+    public string? GetCharacterName()
+        => ProjectInfo.CharacterNameField is { } field && GetValue(field) is { } name && !string.IsNullOrWhiteSpace(name)
+            ? name
+            : null;
+
+    /// <summary>
+    /// Описание персонажа из поля-описания. <c>null</c>, только если такое поле в проекте не настроено; пустое
+    /// описание — это <see cref="MarkdownString"/> с пустой строкой.
+    /// </summary>
+    public MarkdownString? GetCharacterDescription()
+        => ProjectInfo.CharacterDescriptionField is { } field ? new MarkdownString(GetValue(field) ?? "") : null;
+
+    /// <summary>Спецгруппы, которые дают выбранные в слое варианты.</summary>
+    public IEnumerable<CharacterGroupIdentification> GetSpecialGroupsToApply()
+        => LayerData.Values.SelectMany(field => field.GetSpecialGroupsToApply());
+
     /// <summary>Пустой слой — «полей нет» / «ничего не меняем».</summary>
     public static FieldLayerContainer Empty(ProjectInfo projectInfo)
         => new(projectInfo, new Dictionary<ProjectFieldIdentification, FieldWithValue>());
@@ -132,6 +151,19 @@ public class FieldLayerContainer
 
         return new FieldLayerContainer(ProjectInfo, result);
     }
+
+    /// <summary>Слой только с полями персонажа или только с полями заявки.</summary>
+    public FieldLayerContainer BoundTo(FieldBoundTo boundTo) => FilterByPredicate(field => field.Field.BoundTo == boundTo);
+
+    /// <summary>Слой только с теми полями, значение которых отличается от значения в <paramref name="other"/>.</summary>
+    /// <remarks>
+    /// Сравниваются значения, а не наличие поля: <c>null</c> и отсутствующее поле — одно и то же, а пустая строка
+    /// (снятый чекбокс) от них отличается. Поля, которые есть только в <paramref name="other"/>, в результат
+    /// не попадают, поэтому все изменения видны, лишь если этот слой полный
+    /// (<see cref="CharacterFieldLayers.GetMergedLayer"/>).
+    /// </remarks>
+    public FieldLayerContainer Except(FieldLayerContainer other)
+        => FilterByPredicate(field => field.Value != other.GetValue(field.Field));
 
     /// <summary>JSON слоя для хранения в базе; незаполненные поля не пишутся.</summary>
     public string SerializeFieldLayer()

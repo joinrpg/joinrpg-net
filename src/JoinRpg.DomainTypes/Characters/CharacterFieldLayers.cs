@@ -38,19 +38,22 @@ public record class CharacterFieldLayers(FieldLayerContainer? ClaimLayer, FieldL
         };
     }
 
+    /// <summary>Значения <see cref="GetMergedLayer"/> в порядке полей проекта.</summary>
+    public IReadOnlyCollection<FieldWithValue> GetAllFieldsForEdit() => [.. GetMergedLayer().LayerData.Values];
+
     /// <summary>
-    /// Полный набор полей для сохранения: значение каждого поля, разрешённое по слоям
+    /// Слой с полным набором полей для сохранения: значение каждого поля, разрешённое по слоям
     /// (claim перекрывает character для character-bound), без фильтрации по доступу на просмотр.
-    /// В отличие от <see cref="GetSortedFieldsForView"/> возвращает запись для КАЖДОГО поля (в т.ч. пустую).
+    /// В отличие от <see cref="GetSortedFieldsForView"/> в нём есть запись для КАЖДОГО поля (в т.ч. пустая).
     /// </summary>
     /// <remarks>
     /// Объекты слоёв отдаются как есть: <see cref="FieldWithValue"/> неизменяем, и правка
     /// вызывающего (стратегии сохранения, вьюмодели формы заявки) — это новый объект, а не
     /// присваивание в слой.
     /// </remarks>
-    public IReadOnlyCollection<FieldWithValue> GetAllFieldsForEdit()
+    public FieldLayerContainer GetMergedLayer()
     {
-        var result = new List<FieldWithValue>();
+        var result = new Dictionary<ProjectFieldIdentification, FieldWithValue>();
         foreach (var field in CharacterLayer.ProjectInfo.SortedFields)
         {
             var resolved = field.BoundTo switch
@@ -61,9 +64,9 @@ public record class CharacterFieldLayers(FieldLayerContainer? ClaimLayer, FieldL
                     ?? CharacterLayer.LayerData.GetValueOrDefault(field.Id),
                 _ => throw new InvalidOperationException(),
             };
-            result.Add(resolved ?? new FieldWithValue(field, null));
+            result.Add(field.Id, resolved ?? new FieldWithValue(field, null));
         }
-        return result;
+        return new FieldLayerContainer(CharacterLayer.ProjectInfo, result);
     }
 
     public IEnumerable<FieldWithValue> GetSortedFieldsForView()
