@@ -4,6 +4,7 @@ using JoinRpg.DomainTypes.Plots;
 using JoinRpg.Web.Plots.Elements;
 using JoinRpg.Web.Plots.Folders;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -63,12 +64,13 @@ public class PlotFolderEditButtonTest : BunitContext
         client.Requests[0].SetResult(Form("Интриги"));
         cut.WaitForAssertion(() => Title(cut).ShouldBe("Интриги"));
 
-        cut.FindAll("dialog form button").Single(b => b.TextContent.Trim() == "Отменить").Click();
+        // Рендерер ещё может быть занят загруженной формой: синхронный Click() вернулся бы раньше обработчика (#6946)
+        await cut.FindAll("dialog form button").Single(b => b.TextContent.Trim() == "Отменить").ClickAsync(new MouseEventArgs());
         _ = module.VerifyInvoke("closeModal");
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
 
         Open(cut);
-        client.Requests.Count.ShouldBe(2);
+        cut.WaitForAssertion(() => client.Requests.Count.ShouldBe(2));
         client.Requests[1].SetResult(Form("Новые интриги"));
         cut.WaitForAssertion(() => Title(cut).ShouldBe("Новые интриги"));
     }
