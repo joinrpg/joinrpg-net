@@ -51,7 +51,7 @@
 - `JoinRpg.Data.Write.Interfaces` — `IUnitOfWork` для записи. Использовать только из сервисного слоя
 - `JoinRpg.Dal.Impl` — реализация репозиториев (EF + MS SQL). Не ссылаться снаружи
 - `JoinRpg.Dal.Notifications` — DbContext и репозиторий для хранения уведомлений
-- `JoinRpg.Dal.JobService` — DbContext для отслеживания выполнения ежедневных задач (`JobRepository : IJobRepository`, журнал `DailyJobRuns`)
+- `JoinRpg.Dal.JobService` — DbContext для отслеживания выполнения ежедневных задач (`JobRepository : IJobRepository`, журнал `DailyJobRuns`); подключают Portal и IdPortal
 - `Joinrpg.Dal.Migrate` — инструмент миграций БД (точка входа)
 
 ### Core
@@ -104,6 +104,7 @@
 ### IdPortal (портал аккаунтов)
 - `JoinRpg.IdPortal` — отдельное ASP.NET Core приложение для управления аккаунтами
 - `JoinRpg.IdPortal.Client` — Blazor WebAssembly клиент IdPortal
+- `JoinRpg.IdPortal.OAuthServer` — сервер авторизации на OpenIddict: клиенты, согласия, `IdPortalDbContext`, ежедневная очистка токенов
 
 ### WebComponentBook (каталог компонентов)
 - `JoinRpg.Common.WebComponentBook.Portal` — ASP.NET Core приложение, хостит клиент как статические файлы (аналог Storybook)
