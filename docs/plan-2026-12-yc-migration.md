@@ -80,6 +80,8 @@
 - [ ] Бакеты Yandex Object Storage: `joinrpg-prod-avatars`, `joinrpg-dev-avatars`,
       `joinrpg-s3`, `rpg-s3`; website-эндпоинты — проверить, что содержимое актуально (docs-сайты уже в YC).
 - [ ] Yandex Container Registry, проверить зеркалирование образов.
+      Публикация в YC: [kogda-igra#165](https://github.com/joinrpg/kogda-igra/pull/165),
+      [kogda-igra-net#126](https://github.com/joinrpg/kogda-igra-net/pull/126).
 - [ ] Интеграция кластера с registry во все namespace.
 - [ ] Namespace'ы и deploy-токены CI (`github-deployer`, шаблон как в Selectel):
       `joinrpg-prod`, `joinrpg-dev`, `kogda-prod`, `kogda-dev`, `kogda-igra-net`, `twilight`,
@@ -221,3 +223,10 @@ Yandex Postbox, ПСКБ (`paygates.ru`), Telegram Bot API, VK, reCAPTCHA — в
 Coroot + fluent-bit разворачиваются в YC в день 1 заново (история не переносится, метрики
 начнут копиться с нуля). Логи Selectel (Cloud Logging) за rollback-окно читаемо выгрузить
 локально до фазы 5 — ретенция ограничена.
+
+## PR
+
+| PR | Что делает |
+|---|---|
+| [kogda-igra#165](https://github.com/joinrpg/kogda-igra/pull/165) | CI публикует образ `kogda-igra` ещё и в Yandex Container Registry |
+| [kogda-igra-net#126](https://github.com/joinrpg/kogda-igra-net/pull/126) | CI публикует образ `kogda-igra-portal` ещё и в Yandex Container Registry |
