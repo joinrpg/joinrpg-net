@@ -37,7 +37,6 @@ public static class Services
         yield return typeof(FinanceOperationsImpl);
         yield return typeof(ForumServiceImpl);
         yield return typeof(FieldSetupServiceImpl);
-        yield return typeof(FieldDefaultValueGenerator);
         yield return typeof(AccommodationInviteServiceImpl);
         yield return typeof(AccommodationServiceImpl);
         yield return typeof(CharacterServiceImpl);

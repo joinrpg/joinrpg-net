@@ -1,5 +1,5 @@
 using JoinRpg.Domain.CharacterFields;
-using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.ProjectMetadata;
 
 namespace JoinRpg.DataModel.Mocks;
 
@@ -9,7 +9,5 @@ namespace JoinRpg.DataModel.Mocks;
 /// </summary>
 public class MockedFieldDefaultValueGenerator : IFieldDefaultValueGenerator
 {
-    public string? CreateDefaultValue(Claim? claim, FieldWithValue field) => null;
-
-    public string? CreateDefaultValue(Character? character, FieldWithValue field) => null;
+    public string? CreateDefaultValue(ProjectFieldInfo field, FieldDefaultValueContext context) => null;
 }

@@ -91,24 +91,21 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         return true;
     }
 
-    private string? GenerateDefaultValue(FieldWithValue field)
-    {
-        return field.Field.BoundTo switch
-        {
-            FieldBoundTo.Character => generator.CreateDefaultValue(Character, field),
-            FieldBoundTo.Claim => generator.CreateDefaultValue(Claim, field),
-            _ => throw new ArgumentOutOfRangeException(),
-        };
-    }
+    private FieldDefaultValueContext CreateDefaultValueContext()
+        => new(
+            Character?.CharacterName,
+            Claim is { IsApproved: true } ? new UserIdentification(Claim.PlayerUserId) : null);
 
     private void GenerateDefaultValues(Dictionary<int, FieldWithValue> fields, IFieldAvailabilityTarget? target)
     {
+        var context = CreateDefaultValueContext();
+
         // Снимок: присваивание заменяет элементы словаря, перебирать его самого при этом нельзя
         foreach (var field in fields.Values.Where(
             f => !f.HasEditableValue && f.Field.CanHaveValue &&
                  f.Field.IsAvailableForTarget(target)).ToList())
         {
-            var newValue = GenerateDefaultValue(field);
+            var newValue = generator.CreateDefaultValue(field.Field, context);
 
             var normalizedValue = field.NormalizeValueBeforeAssign(newValue, AccessArguments);
 

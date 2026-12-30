@@ -12,6 +12,8 @@ public class JoinRpgDomainModule : Module
 
         _ = builder.RegisterType<FieldSaveHelper>().AsSelf().InstancePerLifetimeScope();
 
+        _ = builder.RegisterType<FieldDefaultValueGenerator>().As<IFieldDefaultValueGenerator>().SingleInstance();
+
         _ = builder.RegisterType<CharacterProblemValidator>().AsImplementedInterfaces();
 
         _ = builder.RegisterType<ClaimProblemValidator>().AsImplementedInterfaces();
