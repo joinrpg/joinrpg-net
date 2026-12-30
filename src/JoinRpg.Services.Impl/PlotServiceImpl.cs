@@ -8,7 +8,7 @@ using JoinRpg.Services.Interfaces.Notification;
 
 namespace JoinRpg.Services.Impl;
 
-public class PlotServiceImpl(IUnitOfWork unitOfWork,
+internal class PlotServiceImpl(IUnitOfWork unitOfWork,
     IMassProjectEmailService massProjectEmailService,
     ICurrentUserAccessor currentUserAccessor,
     IProjectMetadataRepository projectMetadataRepository) : DbServiceImplBase(unitOfWork, currentUserAccessor), IPlotService
