@@ -43,43 +43,56 @@ internal class AdvertisementJob(
                 continue;
             }
 
-            switch (schedule.Method)
+            try
             {
-                case AdvertisementMethod.SingleHotRole:
-                    var sender = advSenderFactory.Create(schedule.Channel);
-                    if (sender is null)
-                    {
-                        logger.LogWarning(
-                            "Расписание {schedule}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
-                            DescribeSchedule(schedule), schedule.Channel.ChannelId);
-                        break;
-                    }
-
-                    if (schedule.Channel.BoundProjectId is not null)
-                    {
-                        await ProcessProjectBoundScheduleSingleHotRole(schedule, sender);
-                    }
-                    else
-                    {
-                        await ProcessCommonSingleHotRole(schedule, sender);
-                    }
-                    break;
-                case AdvertisementMethod.NewlyOpenedProjectsDigest:
-                    var digestSender = advSenderFactory.CreateNewlyOpenedProjectsDigestSender(schedule.Channel);
-                    if (digestSender is null)
-                    {
-                        logger.LogWarning(
-                            "Расписание {schedule}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
-                            DescribeSchedule(schedule), schedule.Channel.ChannelId);
-                        break;
-                    }
-
-                    await ProcessNewlyOpenedProjectsDigest(schedule, digestSender);
-                    break;
-                default:
-                    logger.LogWarning("Расписание {schedule}: метод не реализован, пропускаем", DescribeSchedule(schedule));
-                    break;
+                await ProcessSchedule(schedule);
             }
+            catch (Exception ex) when (ex is not (OperationCanceledException or AdvertisementLogWriteException))
+            {
+                // Реклама не отправлена: упавшее расписание отработает в следующий свой день рассылки.
+                logger.LogError(ex, "Расписание {schedule}: ошибка обработки, переходим к следующему", DescribeSchedule(schedule));
+            }
+        }
+    }
+
+    private async Task ProcessSchedule(AdvertisementScheduleInfo schedule)
+    {
+        switch (schedule.Method)
+        {
+            case AdvertisementMethod.SingleHotRole:
+                var sender = advSenderFactory.Create(schedule.Channel);
+                if (sender is null)
+                {
+                    logger.LogWarning(
+                        "Расписание {schedule}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
+                        DescribeSchedule(schedule), schedule.Channel.ChannelId);
+                    break;
+                }
+
+                if (schedule.Channel.BoundProjectId is not null)
+                {
+                    await ProcessProjectBoundScheduleSingleHotRole(schedule, sender);
+                }
+                else
+                {
+                    await ProcessCommonSingleHotRole(schedule, sender);
+                }
+                break;
+            case AdvertisementMethod.NewlyOpenedProjectsDigest:
+                var digestSender = advSenderFactory.CreateNewlyOpenedProjectsDigestSender(schedule.Channel);
+                if (digestSender is null)
+                {
+                    logger.LogWarning(
+                        "Расписание {schedule}: канал {channelId} не поддерживается (неизвестный вид или некорректные настройки), пропускаем",
+                        DescribeSchedule(schedule), schedule.Channel.ChannelId);
+                    break;
+                }
+
+                await ProcessNewlyOpenedProjectsDigest(schedule, digestSender);
+                break;
+            default:
+                logger.LogWarning("Расписание {schedule}: метод не реализован, пропускаем", DescribeSchedule(schedule));
+                break;
         }
     }
 
@@ -230,9 +243,9 @@ internal class AdvertisementJob(
         var result = await sender.Send(digest);
         var status = result.Succeeded ? AdvertisementLogStatus.Sent : AdvertisementLogStatus.Failed;
 
-        await logRepository.RecordAdvertisementBatch(
+        await WriteLog(schedule, () => logRepository.RecordAdvertisementBatch(
             schedule.ScheduleId, schedule.Method, status, DateTimeOffset.UtcNow,
-            [.. digest.Select(d => d.Project.ProjectId)]);
+            [.. digest.Select(d => d.Project.ProjectId)]));
     }
 
     private async Task<CharacterIdentification?> TrySelectSingleHotRoleForProject(ProjectIdentification projectId, AdvertisementScheduleInfo schedule)
@@ -258,7 +271,26 @@ internal class AdvertisementJob(
             "Расписание {schedule}: отправка роли {characterId} — {status}",
             DescribeSchedule(schedule), characterId, status);
 
-        await logRepository.RecordAdvertisement(new AdvertisementLogEntryInfo(
-            schedule.ScheduleId, schedule.Method, characterId.ProjectId, characterId, status, DateTimeOffset.UtcNow));
+        await WriteLog(schedule, () => logRepository.RecordAdvertisement(new AdvertisementLogEntryInfo(
+            schedule.ScheduleId, schedule.Method, characterId.ProjectId, characterId, status, DateTimeOffset.UtcNow)));
     }
+
+    private static async Task WriteLog(AdvertisementScheduleInfo schedule, Func<Task> write)
+    {
+        try
+        {
+            await write();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new AdvertisementLogWriteException(DescribeSchedule(schedule), ex);
+        }
+    }
+
+    /// <summary>
+    /// Реклама уже отправлена, а в журнал не попала. Останавливает джобу целиком: от повторов защищает
+    /// только журнал, и без него остальные расписания слали бы одно и то же.
+    /// </summary>
+    internal class AdvertisementLogWriteException(string schedule, Exception innerException)
+        : Exception($"Расписание {schedule}: не удалось записать отправку в журнал рекламы", innerException);
 }
