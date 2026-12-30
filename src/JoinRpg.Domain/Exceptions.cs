@@ -172,10 +172,6 @@ public class NoAccessToProjectException : JoinRpgProjectException
         UserId = userId;
         Permission = permission;
     }
-
-    [Obsolete("Use ctor that accepts ProjectInfo")]
-    public NoAccessToProjectException(IProjectEntity entity, int? userId)
-  : base(new ProjectIdentification(entity.ProjectId), $"No access to entity of {entity.Project.ProjectName} for user {userId}") => UserId = userId;
 }
 
 public class CharacterFieldRequiredException(string fieldName, ProjectFieldIdentification fieldId, CharacterIdentification characterId)

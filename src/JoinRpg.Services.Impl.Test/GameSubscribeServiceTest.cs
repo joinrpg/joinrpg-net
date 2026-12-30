@@ -35,4 +35,35 @@ public class GameSubscribeServiceTest
                 MasterId = mock.Player.UserId,
             }));
     }
+
+    /// <summary>Подписка на заявку — только для мастеров: игроку не положена даже на свою.</summary>
+    [Fact]
+    public async Task SubscribeClaimToUser_AsClaimPlayer_ThrowsNoAccess()
+    {
+        var claimId = CreatePlayerClaim();
+
+        await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(mock.Player.UserId).SubscribeClaimToUser(claimId));
+    }
+
+    [Fact]
+    public async Task UnsubscribeClaimToUser_AsClaimPlayer_ThrowsNoAccess()
+    {
+        var claimId = CreatePlayerClaim();
+
+        await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(mock.Player.UserId).UnsubscribeClaimToUser(claimId));
+    }
+
+    [Fact]
+    public async Task SubscribeClaimToUser_UnknownClaim_ThrowsNotFound()
+        => await Should.ThrowAsync<JoinRpgEntityNotFoundException>(
+            () => CreateService(mock.Master.UserId).SubscribeClaimToUser(new(mock.ProjectInfo.ProjectId, 100500)));
+
+    private ClaimIdentification CreatePlayerClaim()
+    {
+        var claim = mock.CreateClaim(mock.CreateCharacter("Вася"), mock.Player);
+        mock.ReInitProjectInfo();
+        return claim.GetId();
+    }
 }
