@@ -56,7 +56,7 @@ else
         }
 
         <p>Приложение получит:</p>
-        <OAuthScopeList Scopes="requestedScopes" Email="@email" />
+        <OAuthScopeList Scopes="requestedScopes" Email="@email" IsLongTerm="isLongTerm" />
 
         @* Antiforgery-токен статическая форма выводит сама. Валидировать нечего, поэтому OnSubmit. *@
         <JoinEditForm Static Model="projects" FormName="@FormName" id="@FormName" OnSubmit="SubmitAsync">
@@ -106,6 +106,7 @@ else
     /// <summary>Адрес, который получит приложение. Заполнен, только если запрошен scope email.</summary>
     private string? email;
     private bool requestsRead;
+    private bool isLongTerm;
     private string[] requestedScopes = [];
     private readonly List<ProjectChoice> projects = [];
 
@@ -155,6 +156,7 @@ else
         requestedScopes = [.. await McpScopeLimiter.LimitToPermittedAsync(
             ApplicationManager, application, [.. scopeValue.Split(' ', StringSplitOptions.RemoveEmptyEntries)])];
         requestsRead = requestedScopes.Contains(JoinRpgScopes.Read);
+        isLongTerm = await McpRefreshTokenIssuer.IsRefreshTokenIssuedAsync(ApplicationManager, application, requestedScopes);
 
         if (requestedScopes.Contains(OpenIddictConstants.Scopes.Email))
         {

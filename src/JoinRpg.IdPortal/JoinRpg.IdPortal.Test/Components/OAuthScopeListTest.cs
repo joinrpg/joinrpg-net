@@ -35,6 +35,6 @@ public class OAuthScopeListTest : BunitContext
         => RenderItems([scope], email: null).Any(item => item.Contains("Правка сюжетов")).ShouldBe(listed);
 
     private List<string> RenderItems(string[] scopes, string? email)
-        => [.. Render<OAuthScopeList>(p => p.Add(c => c.Scopes, scopes).Add(c => c.Email, email))
+        => [.. Render<OAuthScopeList>(p => p.Add(c => c.Scopes, scopes).Add(c => c.Email, email).Add(c => c.IsLongTerm, false))
             .FindAll("li").Select(li => li.TextContent.Trim())];
 }

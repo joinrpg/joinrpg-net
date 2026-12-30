@@ -20,7 +20,10 @@ public interface IOAuthClientService
     /// but as defense in depth any OIDC scope is silently dropped whenever a <c>joinrpg.*</c> scope
     /// is present.
     /// </param>
-    /// <param name="allowRefreshToken">Whether the client may use the refresh token grant (<c>offline_access</c>).</param>
+    /// <param name="allowRefreshToken">
+    /// Whether the client may use the refresh token grant. A client with <c>joinrpg.*</c> scopes then gets a refresh
+    /// token even without requesting <c>offline_access</c> — see <see cref="McpRefreshTokenIssuer"/>.
+    /// </param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The generated client secret for confidential clients, or <c>null</c> for public clients. Shown only once — it is stored hashed and cannot be retrieved later.</returns>
     Task<string?> CreateClientAsync(
@@ -42,7 +45,7 @@ public interface IOAuthClientService
     /// <param name="redirectUris">Allowed redirect URIs.</param>
     /// <param name="clientType">Whether the client can hold a secret securely.</param>
     /// <param name="scopes">Scopes the client is allowed to request — see <see cref="CreateClientAsync"/>.</param>
-    /// <param name="allowRefreshToken">Whether the client may use the refresh token grant (<c>offline_access</c>).</param>
+    /// <param name="allowRefreshToken">Whether the client may use the refresh token grant — see <see cref="CreateClientAsync"/>.</param>
     /// <param name="ct">Cancellation token.</param>
     Task CreateOrUpdateClientAsync(
         string clientId,
@@ -87,7 +90,7 @@ public interface IOAuthClientService
     /// <param name="redirectUris">Allowed redirect URIs for the authorization code flow. Must contain at least one entry.</param>
     /// <param name="clientType">Whether the client can hold a secret securely.</param>
     /// <param name="scopes">Scopes the client is allowed to request — see <see cref="CreateClientAsync"/>.</param>
-    /// <param name="allowRefreshToken">Whether the client may use the refresh token grant (<c>offline_access</c>).</param>
+    /// <param name="allowRefreshToken">Whether the client may use the refresh token grant — see <see cref="CreateClientAsync"/>.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The newly generated secret when the client is confidential and did not previously have one

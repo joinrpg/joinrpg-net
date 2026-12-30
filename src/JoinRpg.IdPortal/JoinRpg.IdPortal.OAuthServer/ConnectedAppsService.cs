@@ -10,12 +10,14 @@ namespace JoinRpg.IdPortal.OAuthServer;
 /// <param name="ApplicationId">Внутренний id приложения в OpenIddict, не <c>client_id</c>.</param>
 /// <param name="DisplayName">Название, которое приложение задало себе само.</param>
 /// <param name="CimdHost">Домен CIMD-документа; <c>null</c> — клиента завёл администратор.</param>
+/// <param name="IsLongTerm">Получает ли приложение refresh-токен, то есть доступ до отзыва.</param>
 /// <param name="GrantedAt">Когда выдано последнее согласие; <c>null</c> — раньше дата не сохранялась.</param>
 public sealed record ConnectedApp(
     string ApplicationId,
     string DisplayName,
     string? CimdHost,
     IReadOnlyCollection<string> Scopes,
+    bool IsLongTerm,
     IReadOnlyCollection<ProjectIdentification> ProjectIds,
     DateTimeOffset? GrantedAt);
 
@@ -95,11 +97,14 @@ internal class ConnectedAppsService(
                 ? cimdClientId.Host
                 : null;
 
+        string[] scopes = [.. consents.SelectMany(c => c.Scopes).Distinct()];
+
         return new ConnectedApp(
             applicationId,
             await applicationManager.GetDisplayNameAsync(application, ct) ?? clientId ?? applicationId,
             cimdHost,
-            [.. consents.SelectMany(c => c.Scopes).Distinct()],
+            scopes,
+            await McpRefreshTokenIssuer.IsRefreshTokenIssuedAsync(applicationManager, application, scopes, ct),
             [.. consents.SelectMany(c => c.ProjectIds).Distinct().Select(id => new ProjectIdentification(id))],
             consents.Max(c => c.GrantedAt));
     }

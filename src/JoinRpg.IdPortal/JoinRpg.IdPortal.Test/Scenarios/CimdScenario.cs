@@ -398,21 +398,85 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         const string basicInfo = "Основные сведения об аккаунте";
         const string projectsRead = "Чтение данных ваших проектов";
         const string charactersWrite = "Создание и правка персонажей";
-        const string offlineAccess = "Доступ к этим данным, даже если вы офлайн";
         var client = await LoginAsync();
 
         var basic = await GetConsentPageTextAsync(client, "openid");
         basic.ShouldContain(basicInfo);
         basic.ShouldNotContain(projectsRead);
         basic.ShouldNotContain(charactersWrite);
-        basic.ShouldNotContain(offlineAccess);
+        basic.ShouldNotContain(LongTermAccess);
 
         var full = await GetConsentPageTextAsync(
             client, $"offline_access {JoinRpgScopes.Read} {JoinRpgScopes.CharactersWrite}");
         full.ShouldContain(basicInfo);
         full.ShouldContain(projectsRead);
         full.ShouldContain(charactersWrite);
-        full.ShouldContain(offlineAccess);
+        full.ShouldContain(LongTermAccess);
+    }
+
+    private const string LongTermAccess = "Доступ сохранится, пока вы его не отзовёте";
+
+    /// <summary>
+    /// Perplexity просит только joinrpg.* — без offline_access. Refresh-токен всё равно нужен, иначе
+    /// подключение отваливается через час; о долгом доступе пользователя предупреждает экран согласия.
+    /// </summary>
+    [Fact]
+    public async Task Token_OfflineAccessNotRequested_IsStillRefreshable()
+    {
+        const string scope = $"{JoinRpgScopes.Read} {JoinRpgScopes.PlotsWrite}";
+        var clientId = PublishDocument();
+        var client = await LoginAsync();
+
+        (await GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(clientId, scope: scope))).ShouldContain(LongTermAccess);
+
+        var issued = await ExchangeCodeAsync(client, clientId, scope);
+        // Второй раз — чтобы убедиться, что и обновление возвращает новый refresh-токен.
+        var refreshed = await RefreshAsync(issued);
+        var refreshedAgain = await RefreshAsync(refreshed);
+
+        // Прав сверх запрошенных клиент не получает.
+        foreach (var response in new[] { issued, refreshed, refreshedAgain })
+        {
+            (await ValidateTokenAsync(response.GetProperty("access_token").GetString()!))
+                .GetScopes().ShouldBe(scope.Split(' '), ignoreOrder: true);
+        }
+
+        Task<JsonElement> RefreshAsync(JsonElement previous) => PostTokenRequestAsync(client,
+        [
+            new("grant_type", "refresh_token"),
+            new("refresh_token", previous.GetProperty("refresh_token").GetString()),
+            new("client_id", clientId),
+        ]);
+    }
+
+    [Fact]
+    public async Task Token_WithoutJoinRpgScopes_NoRefreshTokenUnlessRequested()
+    {
+        var issued = await ExchangeCodeAsync(await LoginAsync(), PublishDocument(), "openid");
+
+        issued.TryGetProperty("refresh_token", out _).ShouldBeFalse();
+    }
+
+    /// <summary>Галочка «Refresh token» в админке остаётся главной.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AdminRegisteredMcpClient_RefreshTokenOnlyWhenAllowed(bool allowRefreshToken)
+    {
+        var clientId = $"admin-refresh-{Guid.NewGuid():N}";
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IOAuthClientService>()
+                .CreateClientAsync(
+                    clientId, "Клиент администратора", [new Uri(RedirectUri)], OAuthClientType.Public,
+                    [JoinRpgScopes.Read], allowRefreshToken);
+        }
+        var client = await LoginAsync();
+
+        (await GetConsentPageTextByUrlAsync(client, BuildAuthorizeUrl(clientId)))
+            .Contains(LongTermAccess).ShouldBe(allowRefreshToken);
+        (await ExchangeCodeAsync(client, clientId, JoinRpgScopes.Read))
+            .TryGetProperty("refresh_token", out _).ShouldBe(allowRefreshToken);
     }
 
     [Theory]

@@ -44,7 +44,7 @@ else
                 <p>Доступ выдан: <JoinEventTime Model="app.GrantedAt" /></p>
             }
             <p>Приложение получает:</p>
-            <OAuthScopeList Scopes="app.Scopes" />
+            <OAuthScopeList Scopes="app.Scopes" IsLongTerm="app.IsLongTerm" />
             @if (app.Scopes.Any(JoinRpgScopes.IsJoinRpgScope))
             {
                 @if (app.ProjectIds.Count == 0)
