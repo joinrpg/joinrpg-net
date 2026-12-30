@@ -47,8 +47,8 @@ internal abstract record CharacterOperationContext(
     /// не меняет. Спецгруппы сюда не передаются: их пересчитывает само сохранение по значениям полей.
     /// </param>
     /// <param name="mode">Режим сохранения; задают его только восстановление (DRP, #5529) и копирование проекта.</param>
-    /// <returns>Изменившиеся поля.</returns>
-    protected IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFieldsCore(
+    /// <returns>Изменившиеся поля и значения до сохранения.</returns>
+    protected FieldChanges SaveFieldsCore(
         Character character,
         FieldLayerContainer fieldsToSet,
         IReadOnlyCollection<CharacterGroupIdentification>? regularGroupIds = null,
@@ -66,8 +66,8 @@ internal abstract record CharacterOperationContext(
     /// заявка→персонаж и пересчёта спецгрупп.
     /// </param>
     /// <param name="mode">Режим сохранения; задаёт его только восстановление (DRP, #5529).</param>
-    /// <returns>Изменившиеся поля.</returns>
-    protected IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFieldsCore(
+    /// <returns>Изменившиеся поля и значения до сохранения.</returns>
+    protected FieldChanges SaveFieldsCore(
         Claim claim,
         FieldLayerContainer fieldsToSet,
         FieldSaveMode mode = FieldSaveMode.Normal)
@@ -98,7 +98,7 @@ internal abstract record CharacterMutationContext(
     public void RemoveEntity(object entity) => Scope.Remove(entity);
 
     /// <inheritdoc cref="CharacterOperationContext.SaveFieldsCore(Character, FieldLayerContainer, IReadOnlyCollection{CharacterGroupIdentification}, FieldSaveMode)" path="/summary|/param[@name!='mode']|/returns"/>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFields(
+    public FieldChanges SaveFields(
         FieldLayerContainer fieldsToSet,
         IReadOnlyCollection<CharacterGroupIdentification>? regularGroupIds = null)
         => SaveFieldsCore(Character, fieldsToSet, regularGroupIds);
@@ -109,7 +109,7 @@ internal abstract record CharacterMutationContext(
     /// проверка значений остаются.
     /// </summary>
     /// <inheritdoc cref="CharacterOperationContext.SaveFieldsCore(Character, FieldLayerContainer, IReadOnlyCollection{CharacterGroupIdentification}, FieldSaveMode)" path="/param[@name='fieldsToSet']|/param[@name='regularGroupIds']|/returns"/>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveRestoredFields(
+    public FieldChanges SaveRestoredFields(
         FieldLayerContainer fieldsToSet,
         IReadOnlyCollection<CharacterGroupIdentification>? regularGroupIds = null)
         => SaveFieldsCore(Character, fieldsToSet, regularGroupIds, FieldSaveMode.Restore);
@@ -142,7 +142,7 @@ internal abstract record CharacterCreationContext(
     : CharacterOperationContext(ProjectInfo, Now, CurrentUser, FieldSaveHelper)
 {
     /// <inheritdoc cref="CharacterOperationContext.SaveFieldsCore(Character, FieldLayerContainer, IReadOnlyCollection{CharacterGroupIdentification}, FieldSaveMode)"/>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFields(
+    public FieldChanges SaveFields(
         Character character,
         FieldLayerContainer fieldsToSet,
         IReadOnlyCollection<CharacterGroupIdentification>? regularGroupIds = null,

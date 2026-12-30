@@ -12,7 +12,7 @@ internal static class EmailHelpers
         Claim claim,
         Func<UserSubscription, bool> subscribePredicate,
         User initiator,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields)
+        FieldChanges updatedFields)
     {
         ArgumentNullException.ThrowIfNull(claim);
 
@@ -31,7 +31,7 @@ internal static class EmailHelpers
         Claim claim,
         Func<UserSubscription, bool> subscribePredicate,
         User initiator,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields,
+        FieldChanges updatedFields,
         string extraDataName,
         PreviousAndNewValue extraDataValue)
     {
@@ -59,7 +59,7 @@ internal static class EmailHelpers
         Character character,
         Func<UserSubscription, bool> subscribePredicate,
         User initiator,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields)
+        FieldChanges updatedFields)
     {
         ArgumentNullException.ThrowIfNull(character);
 

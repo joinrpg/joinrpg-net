@@ -96,7 +96,7 @@ diff-сценариев `ProjectPropsService` располагает снимк�
 и ПОСЛЕ (`handle.Refresh()`); при необходимости перегрузку можно расширить, вернув пару
 (before, after), из которой вызывающий строит `NotificationEvent`
 (`INotificationService.QueueNotification`, см. ADR про нотификации) — аналогично claim-флоу с
-`FieldWithPreviousAndNewValue`.
+`FieldChanges`.
 
 ## Последствия
 

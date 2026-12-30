@@ -23,11 +23,11 @@ public class FieldSaveHelperTest
         // Тестам удобно задавать поля словарём — в проде его превращает в слой граница
         // (форма портала, XGameApi). Перегрузки держат тесты неизменными, чтобы они остались
         // честным оракулом поведения при переходе на FieldLayerContainer.
-        public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveCharacterFields(
+        public FieldChanges SaveCharacterFields(
             int currentUserId, Claim claim, Dictionary<int, string?> fields, ProjectInfo projectInfo)
             => SaveCharacterFields(currentUserId, claim, new FieldLayerContainer(projectInfo, fields), projectInfo);
 
-        public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveCharacterFields(
+        public FieldChanges SaveCharacterFields(
             int currentUserId, Character character, Dictionary<int, string?> fields, ProjectInfo projectInfo)
             => SaveCharacterFields(currentUserId, character, new FieldLayerContainer(projectInfo, fields), projectInfo);
     }
@@ -116,9 +116,12 @@ public class FieldSaveHelperTest
             },
             mock.ProjectInfo);
 
-        var field = changed.Single(f => f.Field.Id == mock.CharacterFieldInfo.Id);
-        field.PreviousValue.ShouldBe("OldValue");
-        field.New.Value.ShouldBe("NewValue");
+        changed.OriginalMerged.GetValue(mock.CharacterFieldInfo).ShouldBe("OldValue");
+        changed.Changes.GetValue(mock.CharacterFieldInfo).ShouldBe("NewValue");
+
+        // Прежний слой полный, изменения — нет.
+        changed.OriginalMerged.LayerData.Keys.ShouldBe(mock.ProjectInfo.SortedFields.Select(f => f.Id), ignoreOrder: true);
+        changed.Changes.LayerData.Count.ShouldBeLessThan(changed.OriginalMerged.LayerData.Count);
     }
 
     /// <summary>
@@ -128,18 +131,19 @@ public class FieldSaveHelperTest
     [Fact]
     public void ClearedFieldWithDefault_ShouldKeepOriginalPreviousValue()
     {
-        var field = ClearFieldWithDefault("1234", defaultValue: "5678").ShouldHaveSingleItem();
+        var changed = ClearFieldWithDefault("1234", defaultValue: "5678");
 
-        field.PreviousValue.ShouldBe("1234");
-        field.New.Value.ShouldBe("5678");
+        var field = changed.Changes.LayerData.Values.ShouldHaveSingleItem();
+        field.Value.ShouldBe("5678");
+        changed.OriginalMerged.GetValue(field.Field).ShouldBe("1234");
     }
 
     /// <summary>Значение по умолчанию вернуло то, что было (поле-имя), — поле не изменилось.</summary>
     [Fact]
     public void ClearedFieldWithSameDefault_ShouldNotBeReportedAsChanged()
-        => ClearFieldWithDefault("Вася", defaultValue: "Вася").ShouldBeEmpty();
+        => ClearFieldWithDefault("Вася", defaultValue: "Вася").Changes.LayerData.ShouldBeEmpty();
 
-    private IReadOnlyCollection<FieldWithPreviousAndNewValue> ClearFieldWithDefault(string oldValue, string defaultValue)
+    private FieldChanges ClearFieldWithDefault(string oldValue, string defaultValue)
     {
         var mock = new MockedProject();
         var field = mock.CreateField("С умолчанием");

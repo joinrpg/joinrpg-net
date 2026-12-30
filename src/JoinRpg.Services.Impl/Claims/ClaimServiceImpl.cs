@@ -1119,9 +1119,9 @@ internal class ClaimServiceImpl(
             fieldsToSet,
             ctx =>
             {
-                var updatedFields = ctx.SaveFields(ctx.Request);
+                var changedFields = ctx.SaveFields(ctx.Request).Changes;
 
-                if (updatedFields.Any(f => f.Field.BoundTo == FieldBoundTo.Character) && ctx.Claim.Character != null)
+                if (changedFields.BoundTo(FieldBoundTo.Character).LayerData.Count > 0 && ctx.Claim.Character != null)
                 {
                     ctx.MarkChanged(ctx.Claim.Character);
                 }

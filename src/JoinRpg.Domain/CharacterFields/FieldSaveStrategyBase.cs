@@ -92,16 +92,6 @@ internal abstract class FieldSaveStrategyBase(
     }
 
     /// <summary>
-    /// Поля, значение которых по итогам сохранения изменилось. Сравниваются начало и конец: поле, которое очистили
-    /// и тут же заполнили значением по умолчанию, хранит исходное значение, а не пустое.
-    /// </summary>
-    private static IReadOnlyCollection<FieldWithPreviousAndNewValue> GetUpdatedFields(
-        FieldLayerContainer original,
-        FieldLayerContainer working)
-        => [.. working.Except(original).LayerData.Values
-            .Select(field => new FieldWithPreviousAndNewValue(original[field.Field.Id], field.Value))];
-
-    /// <summary>
     /// Проверяет присвоенное: обязательное поле не очищено, недоступное — не заполнено. Идёт после присваивания
     /// всех полей: выбранный вариант меняет спецгруппы персонажа, а с ними — доступность других полей.
     /// </summary>
@@ -166,6 +156,6 @@ internal abstract class FieldSaveStrategyBase(
         }
 
         var (character, claimFields) = BuildResult(working);
-        return new FieldSaveResult(GetUpdatedFields(original, working), character, claimFields);
+        return new FieldSaveResult(new FieldChanges(original, working.Except(original)), character, claimFields);
     }
 }
