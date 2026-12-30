@@ -27,6 +27,9 @@ internal sealed class FakeCharacterAggregateWriteRepository(MockedProject mock) 
             new Handle(mock, character));
     }
 
+    public Task<IReadOnlyCollection<Character>> LoadCharactersForLinks(IReadOnlyCollection<CharacterIdentification> characterIds)
+        => Task.FromResult<IReadOnlyCollection<Character>>([.. mock.Project.Characters.Where(c => characterIds.Contains(c.GetId()))]);
+
     public Task<int> RevokeSensitiveDataConsents(ProjectIdentification projectId)
     {
         var consented = mock.Project.Claims

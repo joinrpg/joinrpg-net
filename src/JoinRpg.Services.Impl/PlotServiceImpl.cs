@@ -570,13 +570,14 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
 
     public async Task<IReadOnlyList<PlotElementIdentification>> ReorderPlotByChar(CharacterIdentification characterId, PlotElementIdentification targetId, PlotElementIdentification? afterId)
     {
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(characterId.ProjectId);
+        // Не через ICharacterPropsService: он ставит UpdatedAt/UpdatedBy, а перестановка вводных
+        // персонажа изменённым не помечает.
+        var handle = await UnitOfWork.GetCharacterAggregateWriteRepository().LoadCharacterForUpdate(characterId);
+        var character = handle.Character;
 
-        var character = await CharactersRepository.GetCharacterAsync(characterId);
+        _ = handle.ProjectInfo.RequestMasterAccess(currentUserAccessor, Permission.CanManagePlots).EnsureProjectActive();
 
-        _ = projectInfo.RequestMasterAccess(currentUserAccessor, Permission.CanManagePlots).EnsureProjectActive();
-
-        var plotTarget = ToTarget(character, projectInfo);
+        var plotTarget = new TargetsInfo(handle.CharacterInfo);
 
         // Персональный порядок вводных охватывает и вводные-сетки (ADR029), иначе move-контрол
         // вводной-сетки на странице персонажа терял бы её из упорядочиваемого списка.
@@ -589,13 +590,5 @@ public class PlotServiceImpl(IUnitOfWork unitOfWork,
         await UnitOfWork.SaveChangesAsync();
 
         return [.. elementIds.OrderByStoredOrder(id => id.Id, character.PlotElementOrderData, preserveOrder: true)];
-    }
-
-
-    private static TargetsInfo ToTarget(Character character, ProjectInfo projectInfo)
-    {
-        return new TargetsInfo(
-        [new(new(character.ProjectId, character.CharacterId), character.CharacterName)],
-            [.. character.GetParentGroupsToTop(projectInfo).Select(x => new GroupTarget(x.Id, x.Name))]);
     }
 }

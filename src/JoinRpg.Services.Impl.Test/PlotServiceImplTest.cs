@@ -1,3 +1,4 @@
+using JoinRpg.Data.Interfaces;
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
@@ -20,12 +21,13 @@ public class PlotServiceImplTest
     private readonly MockedProject mock = new();
     private readonly List<PlotFolder> folders = [];
     private readonly List<ProjectItemTag> tags = [];
+    private readonly FakePlotRepository plots = new();
     private readonly FakeUnitOfWork unitOfWork;
     private readonly PlotServiceImpl service;
 
     public PlotServiceImplTest()
     {
-        unitOfWork = new FakeUnitOfWork(mock);
+        unitOfWork = new FakeUnitOfWork(mock) { Plots = plots };
         unitOfWork.UseDbSet(mock.PlotElements);
         unitOfWork.UseDbSet(folders);
         unitOfWork.UseDbSet(tags);
@@ -377,6 +379,60 @@ public class PlotServiceImplTest
         await service.UpdatePlotFolder(id, new PlotFolderChanges { Summary = "", Todo = "" });
         folder.ModifiedDateTime.ShouldBe(OldDate);
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    /// <summary>Перестановка вводных персонажа изменённым не помечает.</summary>
+    [Fact]
+    public async Task ReorderPlotByChar_SavesOrder_WithoutTouchingUpdatedAt()
+    {
+        var character = CreateCharacterWithPlots();
+
+        var result = await service.ReorderPlotByChar(character.GetId(), ElementId(1), afterId: ElementId(3));
+
+        result.ShouldBe([ElementId(2), ElementId(3), ElementId(1)]);
+        character.PlotElementOrderData.ShouldBe("2,3,1");
+        character.UpdatedAt.ShouldBe(OldDate);
+        unitOfWork.SaveChangesCallCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ReorderPlotByChar_WithoutPermissionOrUnknownCharacter_Refused()
+    {
+        var character = CreateCharacterWithPlots();
+        var unknown = new CharacterIdentification(character.ProjectId, 777);
+
+        _ = await Should.ThrowAsync<JoinRpgEntityNotFoundException>(
+            () => service.ReorderPlotByChar(unknown, ElementId(1), afterId: ElementId(3)));
+        _ = await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateServiceWithoutPlotPermission().ReorderPlotByChar(character.GetId(), ElementId(1), afterId: ElementId(3)));
+
+        character.PlotElementOrderData.ShouldBeNull();
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
+    }
+
+    private PlotElementIdentification ElementId(int id) => new(mock.Project.ProjectId, 1, id);
+
+    /// <summary>Персонаж с тремя опубликованными вводными: 1, 2, 3.</summary>
+    private Character CreateCharacterWithPlots()
+    {
+        var character = mock.Character;
+        character.UpdatedAt = OldDate;
+        plots.Texts.AddRange(Enumerable.Range(1, 3).Select(id => new PlotTextDto
+        {
+            Id = new PlotVersionIdentification(ElementId(id), 0),
+            Content = new MarkdownDbValue(OldText),
+            TodoField = "",
+            Latest = true,
+            Published = true,
+            HasPublished = true,
+            PublishedVersion = 0,
+            Completed = true,
+            IsActive = true,
+            Target = new TargetsInfo([new CharacterTarget(character.GetId(), character.CharacterName)], []),
+            ElementType = PlotElementType.RegularPlot,
+            RolesListId = null,
+        }));
+        return character;
     }
 
     private static void ShouldBe(PlotFolder folder, string title, string? summary, string todo, params string[] tagNames)

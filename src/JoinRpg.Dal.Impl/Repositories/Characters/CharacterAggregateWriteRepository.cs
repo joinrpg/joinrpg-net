@@ -4,6 +4,7 @@ using JoinRpg.DomainTypes.Accommodation;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Characters.Claims.Accommodation;
+using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 
 namespace JoinRpg.Dal.Impl.Repositories.Characters;
@@ -29,6 +30,16 @@ internal class CharacterAggregateWriteRepository(MyDbContext ctx) : ICharacterAg
 
         return new CharacterAggregateUpdateHandle(
             ctx, loader, project, projectInfo, character, characterInfo);
+    }
+
+    public async Task<IReadOnlyCollection<Character>> LoadCharactersForLinks(IReadOnlyCollection<CharacterIdentification> characterIds)
+    {
+        var characterIntIds = characterIds.EnsureSameProject().Select(c => c.CharacterId).ToList();
+        var projectId = characterIds.First().ProjectId;
+        return
+            await ctx.Set<Character>()
+            .Include(x => x.ApprovedClaim)
+            .Where(cg => cg.ProjectId == projectId && characterIntIds.Contains(cg.CharacterId)).ToListAsync();
     }
 
     public async Task<IClaimUpdateHandle> LoadClaimForUpdate(ClaimIdentification claimId)

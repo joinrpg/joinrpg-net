@@ -35,9 +35,6 @@ public class DbServiceImplBase
     private readonly Lazy<IPlotRepository> _plotRepository;
     protected IPlotRepository PlotRepository => _plotRepository.Value;
 
-    private readonly Lazy<ICharacterRepository> _charactersRepository;
-    protected ICharacterRepository CharactersRepository => _charactersRepository.Value;
-
     /// <summary>
     /// Returns current user database Id
     /// </summary>
@@ -63,8 +60,6 @@ public class DbServiceImplBase
         _plotRepository = new Lazy<IPlotRepository>(unitOfWork.GetPlotRepository);
         _forumRepository = new Lazy<IForumRepository>(unitOfWork.GetForumRepository);
         _accomodationRepository = new Lazy<IAccommodationRepository>(UnitOfWork.GetAccomodationRepository);
-        _charactersRepository =
-            new Lazy<ICharacterRepository>(unitOfWork.GetCharactersRepository);
 
         Now = DateTime.UtcNow;
     }
@@ -122,7 +117,7 @@ public class DbServiceImplBase
             throw new ArgumentException("Нельзя смешивать разные проекты в запросе!", nameof(characterIds));
         }
         var characters =
-            await CharactersRepository.GetCharacters(characterIds);
+            await UnitOfWork.GetCharacterAggregateWriteRepository().LoadCharactersForLinks(characterIds);
 
         if (characters.Count != characterIds.Distinct().Count())
         {

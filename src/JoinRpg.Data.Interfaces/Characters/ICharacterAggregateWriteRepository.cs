@@ -35,6 +35,14 @@ public interface ICharacterAggregateWriteRepository
     Task<ICharacterAggregateUpdateHandle> LoadCharacterForUpdate(CharacterIdentification characterId);
 
     /// <summary>
+    /// Загружает трекаемых персонажей без доменных снимков — только чтобы привязать их к другой сущности
+    /// (например, к вводной). Для изменения самих персонажей — <see cref="LoadCharacterForUpdate"/>.
+    /// </summary>
+    /// <param name="characterIds">Непустой набор персонажей одного проекта.</param>
+    /// <returns>Найденные персонажи; каких нет, те в результат не попадают — это проверяет вызывающий.</returns>
+    Task<IReadOnlyCollection<Character>> LoadCharactersForLinks(IReadOnlyCollection<CharacterIdentification> characterIds);
+
+    /// <summary>
     /// Загружает агрегат персонажа, которому принадлежит заявка, и саму заявку.
     /// </summary>
     /// <param name="claimId">Заявка, которая будет изменена.</param>

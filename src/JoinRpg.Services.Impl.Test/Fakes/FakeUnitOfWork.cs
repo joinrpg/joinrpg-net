@@ -74,9 +74,11 @@ internal sealed class FakeUnitOfWork(MockedProject mock) : IUnitOfWork
     public ISiteBannerWriteRepository GetSiteBannerWriteRepository() => SiteBanners ?? throw new NotSupportedException();
     public IProjectRepository GetProjectRepository() => throw new NotSupportedException();
     public IClaimsRepository GetClaimsRepository() => new FakeClaimsRepository(mock);
-    public IPlotRepository GetPlotRepository() => throw new NotSupportedException();
+
+    /// <summary>Сюжеты; чтобы сервис их увидел, тест создаёт репозиторий сам.</summary>
+    public IPlotRepository? Plots { get; init; }
+    public IPlotRepository GetPlotRepository() => Plots ?? throw new NotSupportedException();
     public IForumRepository GetForumRepository() => throw new NotSupportedException();
-    public ICharacterRepository GetCharactersRepository() => throw new NotSupportedException();
     public IAccommodationRepository GetAccomodationRepository() => throw new NotSupportedException();
     public IKogdaIgraRepository GetKogdaIgraRepository() => throw new NotSupportedException();
     public IFinanceOperationsRepository GetFinanceOperationsRepositoryRepository() => throw new NotSupportedException();
