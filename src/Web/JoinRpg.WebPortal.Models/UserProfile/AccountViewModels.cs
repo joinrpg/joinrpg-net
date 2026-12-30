@@ -32,6 +32,9 @@ public class LoginPageViewModel
 {
     public LoginViewModel Login { get; set; }
     public ExternalLoginListViewModel External { get; set; }
+
+    /// <summary>Вернулись сюда после сбоя входа через соцсеть (не отмены).</summary>
+    public bool ExternalLoginFailed { get; set; }
 }
 
 public class LoginViewModel

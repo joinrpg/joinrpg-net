@@ -69,6 +69,8 @@ public class ReturnUrlValidatorTest
     [InlineData("https://joinrpg.ru/game/1")]
     [InlineData("https://evil.example/game/1")]
     [InlineData("//evil.example/")]
+    [InlineData("https://id.joinrpg.ru:8443//evil.example/")]
+    [InlineData("https://id.joinrpg.ru:8443/\\evil.example/")]
     public void GetIdPortalLocalReturnUrl_MainHostOrForeign_ReturnsNull(string? returnUrl)
         => ReturnUrlValidator.GetIdPortalLocalReturnUrl(returnUrl, HostNames).ShouldBeNull();
 

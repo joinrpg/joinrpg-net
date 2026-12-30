@@ -1,5 +1,6 @@
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Migrations;
+using AspNet.Security.OAuth.Vkontakte;
 using JoinRpg.Dal.Impl;
 using JoinRpg.Dal.Impl.Migrations;
 using JoinRpg.Data.Write.Interfaces.Notifications;
@@ -39,6 +40,9 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
 
     /// <summary>Документы CIMD для тестов — настоящая загрузка по сети отсюда невозможна.</summary>
     public FakeCimdMetadataLoader Cimd { get; } = new();
+
+    /// <summary>Лог входа через соцсеть.</summary>
+    public CapturingLogger<ExternalLoginFlowService> ExternalLoginLog { get; } = new();
 
     public const string TestClientId = "integration-test-client";
     public const string TestClientSecret = "integration-test-secret";
@@ -178,6 +182,10 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("JoinRpgHostNames:KogdaIgraHost", "localhost");
         builder.UseSetting("JoinRpgHostNames:RatingHost", "localhost");
 
+        // Включает вход через ВК; вместо самого ВК отвечает FakeVkBackchannel
+        builder.UseSetting("Authentication:Vkontakte:ClientId", "test-vk-client");
+        builder.UseSetting("Authentication:Vkontakte:ClientSecret", "test-vk-secret");
+
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IHostedService>();
@@ -195,6 +203,10 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
 
             services.RemoveAll<ICimdMetadataLoader>();
             services.AddSingleton<ICimdMetadataLoader>(Cimd);
+
+            services.Configure<VkontakteAuthenticationOptions>(VkontakteAuthenticationDefaults.AuthenticationScheme,
+                options => options.BackchannelHttpHandler = new FakeVkBackchannel());
+            services.AddSingleton<ILogger<ExternalLoginFlowService>>(ExternalLoginLog);
 
             services.Configure<OpenIddictServerAspNetCoreOptions>(options =>
                 options.DisableTransportSecurityRequirement = true);

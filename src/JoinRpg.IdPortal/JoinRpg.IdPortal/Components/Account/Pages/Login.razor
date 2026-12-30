@@ -20,6 +20,10 @@
         <section>
             @* Сообщения из cookie после редиректа (например, ошибка входа через соцсеть) *@
             <StatusMessage />
+            @if (externalLoginFailed)
+            {
+                <JoinAlert Variation="VariationStyleEnum.Danger">Не удалось войти через соцсеть. Попробуйте ещё раз.</JoinAlert>
+            }
             @if (errorMessage is not null)
             {
                 <JoinAlert Variation="VariationStyleEnum.Danger">@errorMessage</JoinAlert>
@@ -37,15 +41,15 @@
                 </JoinFormRowFor>
                 <JoinFormRow>
                     <JoinButton Submit="true" Preset="ButtonPreset.Login" />
-                    | <a href="Account/ForgotPassword">Забыли пароль?</a>
+                    | <a href="@ForgotPasswordLink">Забыли пароль?</a>
                     | <a href="@RegisterLink">Регистрация</a>
-                    | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
+                    | <a href="@ResendLink">Не пришло письмо подтверждения?</a>
                 </JoinFormRow>
             </JoinEditForm>
         </section>
     </ChildContent>
     <Aside>
-        <ExternalLoginPicker Providers="providers" ReturnUrl="@ReturnUrl" />
+        <ExternalLoginPicker Providers="providers" ReturnUrl="@LocalReturnUrl" />
     </Aside>
 </AccountColumns>
 
@@ -65,9 +69,21 @@
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
-    private string RegisterLink => ReturnUrlValidator.Validate(ReturnUrl, Options.Value) is { } returnUrl
-        ? $"Account/Register?returnUrl={Uri.EscapeDataString(returnUrl)}"
-        : "Account/Register";
+    [SupplyParameterFromQuery(Name = ExternalLoginRemoteFailure.FailedParameter)]
+    private string? ExternalLoginFailed { get; set; }
+
+    private bool externalLoginFailed;
+
+    private string? LocalReturnUrl => RedirectManager.GetLocalReturnUrl(ReturnUrl);
+
+    private string RegisterLink => AddReturnUrl("Account/Register");
+
+    private string ForgotPasswordLink => AddReturnUrl("Account/ForgotPassword");
+
+    private string ResendLink => AddReturnUrl("Account/ResendEmailConfirmation");
+
+    // returnUrl на MainHost после входа здесь не сработает, но другим страницам нужен: они отправят на вход в Portal
+    private string AddReturnUrl(string page) => ReturnUrlValidator.AddReturnUrl(page, LocalReturnUrl ?? ReturnUrl, Options.Value);
 
     protected override async Task OnInitializedAsync()
     {
@@ -75,6 +91,9 @@
         {
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+
+            // Форма отправляется на тот же адрес, поэтому при POST старое сообщение не повторяем
+            externalLoginFailed = ExternalLoginFailed is not null;
         }
 
         var schemes = await SignInManager.GetExternalAuthenticationSchemesAsync();
@@ -92,7 +111,7 @@
         if (result.Succeeded)
         {
             Logger.LogInformation("User logged in.");
-            RedirectManager.RedirectTo(ReturnUrl);
+            RedirectManager.RedirectToReturnUrl(ReturnUrl);
         }
         else if (result.RequiresTwoFactor)
         {

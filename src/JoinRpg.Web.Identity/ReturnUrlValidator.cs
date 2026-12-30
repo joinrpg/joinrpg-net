@@ -63,8 +63,18 @@ public static class ReturnUrlValidator
         }
 
         var uri = TryGetJoinRpgUri(validated, hostNames);
-        return uri is not null && IsSameAuthority(uri, hostNames.IdHost) ? uri.PathAndQuery : null;
+        // Путь проверяем ещё раз: у https://{IdHost}//evil.example он равен //evil.example, а это уже чужой сайт
+        return uri is not null && IsSameAuthority(uri, hostNames.IdHost) && IsLocalPath(uri.PathAndQuery) ? uri.PathAndQuery : null;
     }
+
+    /// <summary>
+    /// Относительная ссылка на страницу IdPortal с сохранением returnUrl. Небезопасный returnUrl не передаётся.
+    /// Для входа со страниц из писем нужен <see cref="BuildLoginLink"/>.
+    /// </summary>
+    public static string AddReturnUrl(string page, string? returnUrl, JoinRpgHostNamesOptions hostNames)
+        => Validate(returnUrl, hostNames) is { } validated
+            ? $"{page}?returnUrl={Uri.EscapeDataString(validated)}"
+            : page;
 
     /// <summary>
     /// Ссылка «Войти» со страниц IdPortal с сохранением returnUrl.

@@ -14,23 +14,27 @@ public static class IdPortalLinks
     /// <see cref="JoinRpgHostNamesOptions.MainHost"/> и становится абсолютным; небезопасный returnUrl не передаётся.
     /// </summary>
     public static string BuildRegisterLinkFromMainHost(string? returnUrl, JoinRpgHostNamesOptions hostNames)
+        => BuildLinkFromMainHost("/Account/Register", returnUrl, hostNames);
+
+    /// <summary>
+    /// Ссылка на повторную отправку письма подтверждения email со страниц Portal.
+    /// returnUrl обрабатывается так же, как в <see cref="BuildRegisterLinkFromMainHost"/>.
+    /// </summary>
+    public static string BuildResendEmailConfirmationLinkFromMainHost(string? returnUrl, JoinRpgHostNamesOptions hostNames)
+        => BuildLinkFromMainHost("/Account/ResendEmailConfirmation", returnUrl, hostNames);
+
+    private static string BuildLinkFromMainHost(string path, string? returnUrl, JoinRpgHostNamesOptions hostNames)
     {
-        var registerUrl = $"https://{hostNames.IdHost}/Account/Register";
+        var url = $"https://{hostNames.IdHost}{path}";
 
         if (ReturnUrlValidator.Validate(returnUrl, hostNames) is not { } validated)
         {
-            return registerUrl;
+            return url;
         }
 
         var absoluteReturnUrl = validated.StartsWith('/') ? $"https://{hostNames.MainHost}{validated}" : validated;
-        return QueryHelpers.AddQueryString(registerUrl, "returnUrl", absoluteReturnUrl);
+        return QueryHelpers.AddQueryString(url, "returnUrl", absoluteReturnUrl);
     }
-
-    /// <summary>
-    /// Ссылка на повторную отправку письма подтверждения email.
-    /// </summary>
-    public static string BuildResendEmailConfirmationLink(JoinRpgHostNamesOptions hostNames)
-        => $"https://{hostNames.IdHost}/Account/ResendEmailConfirmation";
 
     /// <summary>
     /// Ссылка на подтверждение email в IdPortal. Код должен быть выпущен самим IdPortal: чужой он не расшифрует

@@ -103,6 +103,8 @@ public static class IdentityConfigurator
             options.SignInScheme = IdentityConstants.ExternalScheme;
 
             (options.ClientId, options.ClientSecret) = config;
+
+            ExternalLoginRemoteFailure.Configure(options);
         }
     }
 }

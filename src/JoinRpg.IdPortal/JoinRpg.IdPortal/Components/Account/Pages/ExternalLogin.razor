@@ -1,12 +1,15 @@
 @page "/Account/ExternalLogin"
 
 @using System.ComponentModel.DataAnnotations
+@using JoinRpg.Common.WebInfrastructure
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
 
 @inject ExternalLoginFlowService ExternalLoginFlowService
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<ExternalLogin> Logger
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
 
 <PageTitle>@Title</PageTitle>
 
@@ -78,14 +81,21 @@ else if (state == PageState.Confirmation)
     [SupplyParameterFromForm]
     private InputModel? Input { get; set; }
 
-    [SupplyParameterFromQuery]
-    private string? RemoteError { get; set; }
+    [SupplyParameterFromQuery(Name = ExternalLoginRemoteFailure.FailedParameter)]
+    private string? ExternalLoginFailed { get; set; }
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
     [SupplyParameterFromQuery]
     private string? Action { get; set; }
+
+    // Сюда возвращаем при любой ошибке, чтобы пользователь мог войти другим способом и попасть, куда шёл
+    private string LoginLink
+        => ReturnUrlValidator.AddReturnUrl("Account/Login", RedirectManager.GetLocalReturnUrl(ReturnUrl), HostNames.Value);
+
+    // Не RedirectToWithStatus: его cookie — SameSite=Strict, и в цепочке редиректов с сайта соцсети браузер её не отдаст
+    private string LoginFailedLink => ExternalLoginRemoteFailure.AddFailedFlag(LoginLink);
 
     protected override void OnInitialized()
     {
@@ -100,18 +110,13 @@ else if (state == PageState.Confirmation)
 
     protected override async Task OnInitializedAsync()
     {
-        if (RemoteError is not null)
-        {
-            RedirectManager.RedirectToWithStatus("Account/Login", $"Ошибка от соцсети: {RemoteError}", HttpContext);
-        }
-
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
             var auth = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
             if (auth.None)
             {
                 Logger.LogInformation("Неудачная попытка войти через соцсеть, дополнительная информация {authFailure}", auth.Failure);
-                RedirectManager.RedirectTo("Account/Login");
+                RedirectManager.RedirectTo(ExternalLoginFailed is null ? LoginLink : LoginFailedLink);
             }
 
             if (Action == LoginCallbackAction)
@@ -122,12 +127,12 @@ else if (state == PageState.Confirmation)
 
             // We should only reach this page via the login callback, so redirect back to
             // the login page if we get here some other way.
-            RedirectManager.RedirectTo("Account/Login");
+            RedirectManager.RedirectTo(LoginLink);
         }
         else if (state != PageState.Confirmation)
         {
             // Crafted POST без формы подтверждения: состояние страницы не восстановлено — показывать нечего.
-            RedirectManager.RedirectTo("Account/Login");
+            RedirectManager.RedirectTo(LoginLink);
         }
     }
 
@@ -137,13 +142,13 @@ else if (state == PageState.Confirmation)
         switch (result)
         {
             case ExternalLoginFlowResult.SignedIn:
-                RedirectManager.RedirectTo(ReturnUrl);
+                RedirectManager.RedirectToReturnUrl(ReturnUrl);
                 break;
             case ExternalLoginFlowResult.LockedOut or ExternalLoginFlowResult.UnexpectedError:
                 RedirectManager.RedirectTo("Account/Lockout");
                 break;
             case ExternalLoginFlowResult.Failed:
-                RedirectManager.RedirectToWithStatus("Account/Login", "Ошибка: вход через соцсеть не удался, попробуйте ещё раз", HttpContext);
+                RedirectManager.RedirectTo(LoginFailedLink);
                 break;
             case ExternalLoginFlowResult.AccountConflict conflict:
                 conflictProvider = conflict.LoginProviderDisplayName;
@@ -171,10 +176,10 @@ else if (state == PageState.Confirmation)
         switch (result)
         {
             case ExternalLoginConfirmationResult.SignedIn:
-                RedirectManager.RedirectTo(ReturnUrl);
+                RedirectManager.RedirectToReturnUrl(ReturnUrl);
                 break;
             case ExternalLoginConfirmationResult.ExternalLoginMissing:
-                RedirectManager.RedirectToWithStatus("Account/Login", "Ошибка: сессия входа истекла, попробуйте войти ещё раз", HttpContext);
+                RedirectManager.RedirectToWithStatus(LoginLink, "Ошибка: сессия входа истекла, попробуйте войти ещё раз", HttpContext);
                 break;
             case ExternalLoginConfirmationResult.EmailMissing:
                 formError = "Невозможно создать аккаунт, если в соцсети не указан ваш email. Создайте аккаунт обычным способом, а потом привяжите к нему соцсеть";

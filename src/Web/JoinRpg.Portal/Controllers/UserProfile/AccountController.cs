@@ -25,7 +25,14 @@ public class AccountController(
     ) : Common.JoinMvcControllerBase
 {
     [AllowAnonymous]
-    public async Task<ActionResult> Login(string returnUrl) => View(await CreateLoginPageViewModelAsync(returnUrl));
+    public async Task<ActionResult> Login(
+        string returnUrl,
+        [FromQuery(Name = ExternalLoginRemoteFailure.FailedParameter)] string? externalLoginFailed)
+    {
+        var viewModel = await CreateLoginPageViewModelAsync(returnUrl);
+        viewModel.ExternalLoginFailed = externalLoginFailed is not null;
+        return View(viewModel);
+    }
 
     private async Task<LoginPageViewModel> CreateLoginPageViewModelAsync(string returnUrl)
     {
@@ -75,7 +82,7 @@ public class AccountController(
                 // Письмо отсюда не шлём: код проверяет только то приложение, которое его выпустило,
                 // а подтверждение email живёт в IdPortal
                 logger.LogInformation("Пользователь {user} все еще не подтвердил почту, отправляем его в IdPortal за новым письмом", user.UserName);
-                return View("EmailUnconfirmed");
+                return View("EmailUnconfirmed", model: returnUrl);
             }
         }
 
@@ -226,20 +233,22 @@ public class AccountController(
     public ActionResult ResetPasswordConfirmation() => View();
 
     [AllowAnonymous]
-    public async Task<ActionResult> ExternalLoginCallback(string returnUrl)
+    public async Task<ActionResult> ExternalLoginCallback(
+        string returnUrl,
+        [FromQuery(Name = ExternalLoginRemoteFailure.FailedParameter)] string? externalLoginFailed)
     {
         var auth = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
 
         if (auth.None)
         {
             logger.LogInformation("Неудачная попытка войти через ВК, дополнительная информация {authFailure}", auth.Failure);
-            return RedirectToAction("Login");
+            return RedirectToAction("Login", new { returnUrl, externalLoginFailed });
         }
 
         var result = await externalLoginFlowService.HandleExternalLoginCallbackAsync(returnUrl, HttpContext.RequestAborted);
         return result switch
         {
-            ExternalLoginFlowResult.Failed => RedirectToAction("Login"),
+            ExternalLoginFlowResult.Failed => RedirectToAction("Login", new { returnUrl, externalLoginFailed = true }),
             ExternalLoginFlowResult.UnexpectedError or ExternalLoginFlowResult.LockedOut => View("Lockout"),
             ExternalLoginFlowResult.AccountConflict conflict => View("AccountConflict", new AccountConflictViewModel
             {
