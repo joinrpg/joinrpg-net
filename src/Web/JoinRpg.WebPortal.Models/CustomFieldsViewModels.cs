@@ -34,7 +34,6 @@ public class FieldPossibleValueViewModel(ProjectFieldVariant value, bool hasPric
     public bool Selected { get; } = selected;
 }
 
-//Actually most of this logic should be moved to Domain
 public class FieldValueViewModel
 {
     public int ProjectFieldId { get; }
@@ -92,10 +91,14 @@ public class FieldValueViewModel
     /// </summary>
     public IReadOnlyList<UserLinkViewModel> UserLinks { get; }
 
+    /// <param name="model">Форма, в которую входит поле.</param>
+    /// <param name="saved">Поле с сохранённым значением: по нему решается, видно ли поле и можно ли его править.</param>
+    /// <param name="ch">Поле с показываемым значением — сохранённым или присланным.</param>
+    /// <param name="users">Пользователи, на которых ссылаются поля.</param>
     public FieldValueViewModel(
         CustomFieldsViewModel model,
+        FieldWithValue saved,
         FieldWithValue ch,
-        bool isAvailable,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
     {
         ArgumentNullException.ThrowIfNull(ch);
@@ -122,14 +125,8 @@ public class FieldValueViewModel
         HasValue = ch.HasViewableValue;
         IsCheckboxSet = ch.IsCheckboxOn;
 
-        CanView = ch.HasViewableValue
-                  && ch.Field.HasViewAccess(model.AccessArguments)
-                  && isAvailable;
-
-        CanEdit = model.AccessArguments.EditAllowed
-                  && ch.Field.HasEditAccess(model.AccessArguments)
-                  && isAvailable;
-
+        CanView = saved.CanView(model.AccessArguments, model.Target);
+        CanEdit = saved.CanEdit(model.AccessArguments, model.Target);
 
         // Detecting if field (or its values) has a price or not
         HasPrice = ch.Field.HasPrice;
@@ -156,9 +153,7 @@ public class FieldValueViewModel
         ProjectFieldId = ch.Field.Id.ProjectFieldId;
 
         FieldBound = (FieldBoundToViewModel)ch.Field.BoundTo;
-        MandatoryStatus = IsDeleted
-            ? MandatoryStatusViewType.Optional
-            : (MandatoryStatusViewType)ch.Field.MandatoryStatus;
+        MandatoryStatus = (MandatoryStatusViewType)ch.Field.EffectiveMandatoryStatus;
 
         ProjectId = ch.Field.Id.ProjectId;
 
@@ -361,9 +356,7 @@ public class CustomFieldsViewModel
         Dictionary<int, string?>? overrideValues,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
     {
-        // Доступность — по сохранённому значению, а не по присланному: иначе запрос с id скрытого поля показал бы его.
-        var isAvailable = fv.HasEditableValue || fv.Field.IsAvailableForTarget(Target);
-        var result = new FieldValueViewModel(this, TryOverrideValue(fv), isAvailable, users);
+        var result = new FieldValueViewModel(this, saved: fv, TryOverrideValue(fv), users);
         // Here is the point to calculate total fee
         if (result.HasPrice)
         {

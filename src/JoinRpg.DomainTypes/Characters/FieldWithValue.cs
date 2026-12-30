@@ -94,6 +94,26 @@ public sealed class FieldWithValue
 
     public bool HasViewableValue => !string.IsNullOrWhiteSpace(Value) || !Field.CanHaveValue;
 
+    /// <summary>Показывать ли поле: есть что показать, хватает прав и поле не скрыто от персонажа.</summary>
+    /// <inheritdoc cref="IsAvailableOrFilled" path="/remarks"/>
+    public bool CanView(AccessArguments accessArguments, IFieldAvailabilityTarget? target)
+        => HasViewableValue && Field.HasViewAccess(accessArguments) && IsAvailableOrFilled(target);
+
+    /// <summary>Давать ли править поле: правка разрешена, хватает прав и поле не скрыто от персонажа.</summary>
+    /// <inheritdoc cref="IsAvailableOrFilled" path="/remarks"/>
+    public bool CanEdit(AccessArguments accessArguments, IFieldAvailabilityTarget? target)
+        => accessArguments.EditAllowed && Field.HasEditAccess(accessArguments) && IsAvailableOrFilled(target);
+
+    /// <summary>
+    /// Доступно ли поле персонажу или уже заполнено: значение недоступного поля не прячем, его можно менять и очищать.
+    /// </summary>
+    /// <remarks>
+    /// Спрашивать надо у поля с сохранённым значением, а не с присланным (<see cref="WithPostedValue"/>): иначе запрос
+    /// с id скрытого поля показал бы его.
+    /// </remarks>
+    private bool IsAvailableOrFilled(IFieldAvailabilityTarget? target)
+        => HasEditableValue || Field.IsAvailableForTarget(target);
+
     public IEnumerable<ProjectFieldVariant> GetPossibleValues(AccessArguments modelAccessArguments)
         => Field.GetPossibleVariants(modelAccessArguments, SelectedIds);
 
