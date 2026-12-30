@@ -1,0 +1,2 @@
+### Исправлено
+- `AddJoinRpgAuthentication()`: вход через id.joinrpg.ru больше не падает, если ответ пришёл на другую реплику или после перезапуска приложения. Параметр `state` защищён ключами Data Protection вместо сертификата разработки, для нескольких реплик нужно их общее хранилище (`AddJoinDataProtection`). Новая зависимость пакета — `OpenIddict.Client.DataProtection`. ([#6974](https://github.com/joinrpg/joinrpg-net/issues/6974))

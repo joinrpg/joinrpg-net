@@ -69,6 +69,7 @@
         <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
         <PackageVersion Include="OpenIddict.AspNetCore" Version="$(OpenIddictPackagesVersion)" />
         <PackageVersion Include="OpenIddict.Client.AspNetCore" Version="$(OpenIddictPackagesVersion)" />
+        <PackageVersion Include="OpenIddict.Client.DataProtection" Version="$(OpenIddictPackagesVersion)" />
         <PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="$(OpenIddictPackagesVersion)" />
         <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="$(OpenIddictPackagesVersion)" />
         <PackageVersion Include="OpenIddict.Validation.AspNetCore" Version="$(OpenIddictPackagesVersion)" />
