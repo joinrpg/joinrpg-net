@@ -147,7 +147,7 @@ public IReadOnlyList<UserIdentification> UserIds =>
 // JoinRpg.WebPortal.Models/FieldUserLinksLoader.cs
 public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
     this IUserRepository userRepository,
-    IEnumerable<FieldWithValue> fields,
+    FieldLayerContainer layer,
     Dictionary<int, string?>? overrideValues = null);
 ```
 

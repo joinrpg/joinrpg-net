@@ -153,7 +153,7 @@ internal class ProjectRoleGridViewService(
 
         // Пользователи из полей-ссылок (ADR017) — тоже одним запросом, и только по полям, выбранным в сетку.
         var fieldUsers = await userRepository.LoadFieldUserLinks(
-            shownCharacters.SelectMany(c => c.GetAllFields()).Where(f => config.Fields.Contains(f.Field.Id)));
+            shownCharacters.Select(c => c.GetAllFields().FilterByPredicate(f => config.Fields.Contains(f.Field.Id))));
 
         var groupFullInfos =
             config.GroupsViewMode != RolesGridGroupsViewMode.None

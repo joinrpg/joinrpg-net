@@ -335,6 +335,16 @@ public class CharacterInfoTest
     }
 
     [Fact]
+    public void GetFieldById_UnknownField_ReturnsNull()
+    {
+        var projectInfo = MakeProject(MakeField(1));
+        var character = MakeCharacter(projectInfo);
+
+        character.GetFieldById(new ProjectFieldIdentification(ProjectId, 1)).ShouldNotBeNull();
+        character.GetFieldById(new ProjectFieldIdentification(ProjectId, 999)).ShouldBeNull();
+    }
+
+    [Fact]
     public void MasterOnlyFieldShouldBeHiddenFromPlayer()
     {
         var projectInfo = MakeProject(

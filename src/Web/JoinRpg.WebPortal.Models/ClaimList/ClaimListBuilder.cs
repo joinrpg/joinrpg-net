@@ -84,7 +84,7 @@ public static class ClaimListBuilder
             sensitiveData.PassportData,
             sensitiveData.RegistrationAddress,
             sensitiveData.BirthDate,
-            claimInfo.ClaimInCharacter.GetAllFields(),
+            claimInfo.ClaimInCharacter.GetAllFields().SortedFields,
             playerInfo
             );
     }

@@ -258,9 +258,8 @@ public class CustomFieldsViewModel
         Dictionary<int, string?>? overrideValues = null)
         => new(accessArguments,
             character,
-            CharacterFieldLayers.ForUnapprovedClaim(claimLayer: null, character.CharacterFields, accessArguments).GetAllFieldsForEdit(),
+            CharacterFieldLayers.ForUnapprovedClaim(claimLayer: null, character.CharacterFields, accessArguments).GetMergedLayer(),
             overrideValues,
-            character.ProjectInfo,
             users);
 
     /// <summary>
@@ -273,9 +272,8 @@ public class CustomFieldsViewModel
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
         => new(accessArguments,
             character,
-            character.GetAllFields().Where(f => f.Field.BoundTo == FieldBoundTo.Character && f.Field.IncludeInPrint),
+            character.GetAllFields().BoundTo(FieldBoundTo.Character).FilterByPredicate(f => f.Field.IncludeInPrint),
             overrideValues: null,
-            character.ProjectInfo,
             users);
 
     /// <summary>
@@ -288,9 +286,8 @@ public class CustomFieldsViewModel
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
         => new(accessArguments,
             character,
-            character.GetAllFields().Where(f => f.Field.BoundTo == FieldBoundTo.Character),
+            character.GetAllFields().BoundTo(FieldBoundTo.Character),
             overrideValues: null,
-            character.ProjectInfo,
             users);
 
     /// <summary>
@@ -309,9 +306,8 @@ public class CustomFieldsViewModel
         : this(
               accessArguments,
               AvailabilityTarget(character, projectInfo),
-              character.GetFields(projectInfo).Where(f => f.Field.BoundTo == FieldBoundTo.Character),
+              character.GetFields(projectInfo).BoundTo(FieldBoundTo.Character),
               overrideValues: null,
-              projectInfo,
               users)
     {
     }
@@ -329,7 +325,6 @@ public class CustomFieldsViewModel
             AvailabilityTarget(claim.Character, projectInfo),
             claim.GetFields(projectInfo),
             overrideValues: null,
-            projectInfo,
             users)
     {
     }
@@ -343,9 +338,8 @@ public class CustomFieldsViewModel
     private CustomFieldsViewModel(
         AccessArguments accessArguments,
         IFieldAvailabilityTarget target,
-        IEnumerable<FieldWithValue> fields,
+        FieldLayerContainer fields,
         Dictionary<int, string?>? overrideValues,
-        ProjectInfo projectInfo,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users
         )
     {
@@ -356,8 +350,8 @@ public class CustomFieldsViewModel
         }
         AccessArguments = accessArguments;
         Target = target;
-        ProjectInfo = projectInfo;
-        Fields = fields.Select(ch => CreateFieldValueView(ch, overrideValues, users)).ToList();
+        ProjectInfo = fields.ProjectInfo;
+        Fields = fields.SortedFields.Select(ch => CreateFieldValueView(ch, overrideValues, users)).ToList();
     }
 
     /// <summary>

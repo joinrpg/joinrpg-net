@@ -321,10 +321,9 @@ internal class CloneProjectHelper(
         var oldCharacterId = new CharacterIdentification(original.ProjectId, originalChar.CharacterId);
         try
         {
-            var fieldValues = originalChar.GetFields(original);
+            var fieldValues = originalChar.GetFields(original).BoundTo(FieldBoundTo.Character); // Только поля персонажей
             var setFieldsRequest = new Dictionary<int, string?>();
-            foreach (var originalFieldValue in fieldValues
-                .Where(fv => fv.Field.BoundTo == FieldBoundTo.Character) // Только поля персонажей
+            foreach (var originalFieldValue in fieldValues.SortedFields
                 .Where(fv => fv.HasEditableValue) // Только те поля, у которых есть какое-то значение
                 )
             {

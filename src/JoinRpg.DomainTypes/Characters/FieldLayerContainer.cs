@@ -11,7 +11,19 @@ namespace JoinRpg.DomainTypes.Characters;
 public class FieldLayerContainer
 {
     public ProjectInfo ProjectInfo { get; }
+
+    /// <summary>
+    /// Поля слоя по идентификатору — для перебора в расчётах. Порядок словарь не обещает: для показа — <see cref="SortedFields"/>.
+    /// Одно поле — <see cref="GetFieldById"/> или индексатор слоя.
+    /// </summary>
     public IReadOnlyDictionary<ProjectFieldIdentification, FieldWithValue> LayerData { get; }
+
+    /// <summary>
+    /// Поля слоя в порядке полей проекта. В отличие от <see cref="ProjectInfo.SortedFields"/> — со значениями
+    /// и только те, которые есть в слое.
+    /// </summary>
+    public IReadOnlyCollection<FieldWithValue> SortedFields
+        => field ??= [.. ProjectInfo.SortedFields.Select(f => GetFieldById(f.Id)).WhereNotNull()];
 
     /// <summary>
     /// Слой из «сырых» значений полей: из JSON, из формы или из API. Значение нулябельно —
@@ -35,10 +47,20 @@ public class FieldLayerContainer
     {
     }
 
+    /// <summary>Поле слоя; <c>null</c> — такого поля в слое нет.</summary>
+    public FieldWithValue? GetFieldById(ProjectFieldIdentification fieldId) => LayerData.GetValueOrDefault(fieldId);
+
+    /// <summary>
+    /// Поле слоя, которое в нём точно есть: например, любое поле проекта в полном слое
+    /// (<see cref="CharacterFieldLayers.GetMergedLayer"/>).
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">Такого поля в слое нет.</exception>
+    public FieldWithValue this[ProjectFieldIdentification fieldId] => LayerData[fieldId];
+
     /// <summary>
     /// Значение поля в этом слое. <c>null</c>, если поля в слое нет или оно не заполнено.
     /// </summary>
-    public string? GetValue(ProjectFieldInfo field) => LayerData.GetValueOrDefault(field.Id)?.Value;
+    public string? GetValue(ProjectFieldInfo field) => GetFieldById(field.Id)?.Value;
 
     /// <summary>
     /// Имя персонажа из поля-имени. <c>null</c>, если такое поле в проекте не настроено или не заполнено.
@@ -201,7 +223,7 @@ public class FieldLayerContainer
             return null;
         }
 
-        return LayerData.GetValueOrDefault(fieldId) ?? (!field.CanHaveValue ? new FieldWithValue(field, null) : null);
+        return GetFieldById(fieldId) ?? (!field.CanHaveValue ? new FieldWithValue(field, null) : null);
     }
 
     /// <summary>

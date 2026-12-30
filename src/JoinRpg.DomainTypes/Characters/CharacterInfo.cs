@@ -317,20 +317,13 @@ public record class CharacterInfo : IFieldAvailabilityTarget, IClaimTarget
     /// <see cref="GetFieldLayers(AccessArguments, ClaimIdentification?)"/> с правами конкретного зрителя.
     /// </summary>
     /// <param name="claimId">См. <see cref="GetFieldLayers(AccessArguments, ClaimIdentification?)"/>.</param>
-    public IReadOnlyCollection<FieldWithValue> GetAllFields(ClaimIdentification? claimId = null)
-        // AccessArguments.None здесь безвреден: GetAllFieldsForEdit прав не смотрит.
-        => GetFieldLayers(AccessArguments.None, claimId).GetAllFieldsForEdit();
-
-    /// <summary>
-    /// То же, что <see cref="GetAllFields"/>, но по идентификатору поля — когда нужны значения конкретных
-    /// полей, а не обход всех по порядку. Порядок полей словарь не хранит: для показа по порядку — <see cref="GetAllFields"/>.
-    /// </summary>
-    public IReadOnlyDictionary<ProjectFieldIdentification, FieldWithValue> GetAllFieldsDict(ClaimIdentification? claimId = null)
-        => GetAllFields(claimId).ToDictionary(field => field.Field.Id);
+    public FieldLayerContainer GetAllFields(ClaimIdentification? claimId = null)
+        // AccessArguments.None здесь безвреден: GetMergedLayer прав не смотрит.
+        => GetFieldLayers(AccessArguments.None, claimId).GetMergedLayer();
 
     /// <summary>Значение одного поля; <c>null</c> — такого поля в проекте нет.</summary>
     public FieldWithValue? GetFieldById(ProjectFieldIdentification fieldId, ClaimIdentification? claimId = null)
-        => GetAllFields(claimId).SingleOrDefault(field => field.Field.Id == fieldId);
+        => GetAllFields(claimId).GetFieldById(fieldId);
 
     /// <summary>
     /// Поля, которые на этом уровне есть кому заполнять — вход расчёта проблемы «поле не заполнено».
@@ -353,6 +346,8 @@ public record class CharacterInfo : IFieldAvailabilityTarget, IClaimTarget
             ? ApprovedClaimId is not null
             : GetClaimById(claimId).IsApproved;
 
-        return [.. GetAllFields(claimId).Where(field => layersJoined || field.Field.BoundTo == ownLayer)];
+        var fields = GetAllFields(claimId);
+
+        return (layersJoined ? fields : fields.BoundTo(ownLayer)).SortedFields;
     }
 }

@@ -79,8 +79,8 @@ internal abstract class FieldSaveStrategyBase(
     /// <summary>Слой <paramref name="original"/> с присвоенными значениями из <paramref name="fieldsToSet"/>.</summary>
     private FieldLayerContainer AssignValues(FieldLayerContainer original, FieldLayerContainer fieldsToSet)
     {
-        return original.WithValues(fieldsToSet.LayerData.Select(
-            pair => AssignValue(original.LayerData[pair.Key], pair.Value.Value)));
+        return original.WithValues(fieldsToSet.LayerData.Values.Select(
+            field => AssignValue(original[field.Field.Id], field.Value)));
     }
 
     private FieldWithValue AssignValue(FieldWithValue field, string? valueToSet)
@@ -100,7 +100,7 @@ internal abstract class FieldSaveStrategyBase(
         FieldLayerContainer original,
         FieldLayerContainer working)
         => [.. working.Except(original).LayerData.Values
-            .Select(field => new FieldWithPreviousAndNewValue(original.LayerData[field.Field.Id], field.Value))];
+            .Select(field => new FieldWithPreviousAndNewValue(original[field.Field.Id], field.Value))];
 
     /// <summary>
     /// Проверяет присвоенное: обязательное поле не очищено, недоступное — не заполнено. Идёт после присваивания
@@ -115,7 +115,7 @@ internal abstract class FieldSaveStrategyBase(
     {
         foreach (var fieldId in fieldsToSet.LayerData.Keys)
         {
-            var field = assigned.LayerData[fieldId];
+            var field = assigned[fieldId];
 
             // Пустое обязательное поле заявки не мешает, пока нет принятой заявки: заполнить его негде.
             if (field.Value is null && FieldWillBeSaved(field) && field.Field.IsMandatoryForTarget(target))
@@ -125,7 +125,7 @@ internal abstract class FieldSaveStrategyBase(
 
             // Уже заполненное недоступное поле можно менять и очищать, как в форме на сайте.
             if (Mode != FieldSaveMode.AllowUnavailable
-                && !original.LayerData[fieldId].HasEditableValue
+                && !original[fieldId].HasEditableValue
                 && field.HasEditableValue)
             {
                 // Раньше проверки заявки: удалённое поле не станет доступно, даже если заявку принять.

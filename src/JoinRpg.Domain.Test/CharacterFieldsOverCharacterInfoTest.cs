@@ -92,16 +92,16 @@ public class CharacterFieldsOverCharacterInfoTest
         ];
 
     private string? EntityValue(ProjectFieldInfo field)
-        => mock.Character.GetFields(mock.ProjectInfo).Single(f => f.Field.Id == field.Id).Value;
+        => mock.Character.GetFields(mock.ProjectInfo)[field.Id].Value;
 
     private string? AggregateValue(ProjectFieldInfo field)
-        => mock.GetCharacterInfo(mock.Character).GetAllFields().Single(f => f.Field.Id == field.Id).Value;
+        => mock.GetCharacterInfo(mock.Character).GetAllFields()[field.Id].Value;
 
     private void ShouldMatchEntityPath()
     {
-        var fromAggregate = mock.GetCharacterInfo(mock.Character).GetAllFields()
+        var fromAggregate = mock.GetCharacterInfo(mock.Character).GetAllFields().LayerData.Values
             .ToDictionary(f => f.Field.Id, f => f.Value);
-        var fromEntity = mock.Character.GetFields(mock.ProjectInfo)
+        var fromEntity = mock.Character.GetFields(mock.ProjectInfo).LayerData.Values
             .ToDictionary(f => f.Field.Id, f => f.Value);
 
         fromAggregate.ShouldBe(fromEntity, ignoreOrder: true);
