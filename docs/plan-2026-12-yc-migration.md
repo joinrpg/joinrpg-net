@@ -65,6 +65,36 @@
       GitHub Actions: vars `SELECTEL_K8S_SERVER`, секреты
       `SELECTEL_DEPLOY_SA_SECRET` и `KUBESECRET_*`).
 
+**Образы в Yandex Container Registry** — CI пишет в оба облака, в Selectel ничего не меняется
+([подробнее](#registry)).
+
+- [ ] Решить, остаёмся на Container Registry или сразу берём Yandex Cloud Registry: от этого зависят
+      адрес образов и способ входа из CI. До решения секрет ниже не заводить и PR с ним не вливать.
+      Если Cloud Registry — создать реестр и перевести на его адрес всех, кто пушит в `cr.yandex`: `joinrpg-net`,
+      `twilight`, kogda-igra#165 и kogda-igra-net#126.
+- [ ] Доступ CI к registry: секрет `YANDEX_CR_SA_KEY_JSON` в `kogda-igra` и `kogda-igra-net` (или на
+      уровне организации). В `joinrpg-net` он есть. Для `bastilia-rating` нужен свой:
+      репозиторий в другой организации GitHub.
+- [x] (2026-12-30) Общий action `mirror-images` — пуш собранного образа во второй registry без
+      пересборки: [deploy-actions#7](https://github.com/joinrpg/deploy-actions/pull/7), релиз `v1.1`.
+- [x] (2026-12-30) Починить compat-тесты `kogda-igra`, без них образы не публиковались:
+      [kogda-igra#166](https://github.com/joinrpg/kogda-igra/pull/166).
+- [ ] Публикация `kogda-igra` ([kogda-igra#165](https://github.com/joinrpg/kogda-igra/pull/165)) и
+      `kogda-igra-net` ([kogda-igra-net#126](https://github.com/joinrpg/kogda-igra-net/pull/126)) — ждут решения
+      о registry и секрета.
+- [ ] `joinrpg-net` и `twilight` уже публикуют образы в YC своими шагами — перевести на `mirror-images`.
+      До этого шаги не удалять, хотя в них стоит `TODO: убрать, когда деплой переедет на Selectel`.
+- [ ] `bastilia-rating` — образ в YC не публикуется, добавить.
+- [ ] Проверить, что у всех образов в YC есть свежая версия и дайджест совпадает с Selectel.
+
+**Общие actions деплоя** (`joinrpg/deploy-actions`)
+
+- [ ] Неподвижные версии вместо ползущего тега `v1`, чтобы во время переезда деплой не менялся молча:
+      [deploy-actions#8](https://github.com/joinrpg/deploy-actions/pull/8).
+- [ ] Перевести на `@v1.1` все ссылки: `kogda-igra` и `kogda-igra-net` — в тех же PR, что публикация образов;
+      `joinrpg-net` и `bastilia-rating` — отдельными PR. В каждом репозитории разом: пока остаётся хоть одна `@v1`, Dependabot, судя по его исходникам, не
+      предложит следующую версию.
+
 ### Фаза 1. Инфраструктура в Yandex Cloud (день 1, даунтайм 0)
 
 - [ ] Каталог, VPC, сервисные аккаунты, квоты; billing-алерт.
@@ -79,10 +109,8 @@
       дня**; внешний доступ — только с разрешённых IP, по типу `joindb.tsarevs.ru`.
 - [ ] Бакеты Yandex Object Storage: `joinrpg-prod-avatars`, `joinrpg-dev-avatars`,
       `joinrpg-s3`, `rpg-s3`; website-эндпоинты — проверить, что содержимое актуально (docs-сайты уже в YC).
-- [ ] Yandex Container Registry, проверить зеркалирование образов.
-      Публикация в YC: [kogda-igra#165](https://github.com/joinrpg/kogda-igra/pull/165),
-      [kogda-igra-net#126](https://github.com/joinrpg/kogda-igra-net/pull/126).
-- [ ] Интеграция кластера с registry во все namespace.
+- [ ] Интеграция кластера с registry во все namespace. Реестров несколько (`joinrpg`, `twilight-web`,
+      `bastilia-rating`): права на pull нужны на каждый.
 - [ ] Namespace'ы и deploy-токены CI (`github-deployer`, шаблон как в Selectel):
       `joinrpg-prod`, `joinrpg-dev`, `kogda-prod`, `kogda-dev`, `kogda-igra-net`, `twilight`,
       `bastilia-rating-prod`; для `larp-dictionary` — только namespace и токен.
@@ -171,7 +199,7 @@ environment'ах GitHub, что сейчас. Rollback CI = вернуть зн�
 ### Registry
 
 Зеркалировать с сохранением дайджестов, на время
-миграции CI пишет в оба registry либо только в новый. В манифестах — хост нового registry;
+миграции CI пишет в оба registry. В манифестах — хост нового registry;
 `cr.selcloud.ru` остаётся живым до конца rollback-окна, чтобы откат не упёрся в pull образов.
 
 ### Restore → деплой
@@ -226,7 +254,10 @@ Coroot + fluent-bit разворачиваются в YC в день 1 зано�
 
 ## PR
 
-| PR | Что делает |
-|---|---|
-| [kogda-igra#165](https://github.com/joinrpg/kogda-igra/pull/165) | CI публикует образ `kogda-igra` ещё и в Yandex Container Registry |
-| [kogda-igra-net#126](https://github.com/joinrpg/kogda-igra-net/pull/126) | CI публикует образ `kogda-igra-portal` ещё и в Yandex Container Registry |
+| PR | Что делает | Статус |
+|---|---|---|
+| [deploy-actions#7](https://github.com/joinrpg/deploy-actions/pull/7) | Action `mirror-images`: пуш собранных образов во второй registry | влит 2026-12-30, `v1.1` |
+| [deploy-actions#8](https://github.com/joinrpg/deploy-actions/pull/8) | Неподвижные версии вместо ползущего тега `v1` | открыт |
+| [kogda-igra#166](https://github.com/joinrpg/kogda-igra/pull/166) | Починка compat-тестов, блокировавших публикацию образов | влит 2026-12-30 |
+| [kogda-igra#165](https://github.com/joinrpg/kogda-igra/pull/165) | CI публикует образ `kogda-igra` ещё и в Yandex Container Registry | черновик, ждёт решения о registry и секрета |
+| [kogda-igra-net#126](https://github.com/joinrpg/kogda-igra-net/pull/126) | CI публикует образ `kogda-igra-portal` ещё и в Yandex Container Registry | черновик, ждёт решения о registry и секрета |
