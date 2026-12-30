@@ -96,8 +96,9 @@
 
 - [ ] `joinrpg-net`: деплой в оба облака, оверлеи для YC, режим репетиции — [#6944](https://github.com/joinrpg/joinrpg-net/issues/6944). Правок в C#-коде
       не требуется.
-- [ ] `kogda-igra`, `kogda-igra-net`, `twilight`, `bastilia-rating`: то же самое, подробно — в
-      [заметке](#остальные-приложения). Правок в C# и PHP не требуется.
+- [ ] `kogda-igra`, `kogda-igra-net`, `twilight`, `bastilia-rating`: то же самое — [kogda-igra#167](https://github.com/joinrpg/kogda-igra/issues/167), [kogda-igra-net#127](https://github.com/joinrpg/kogda-igra-net/issues/127),
+      [TwilightRandom#205](https://github.com/leotsarev/TwilightRandom/issues/205), [bastilia-rating#393](https://github.com/bastilia-ru/bastilia-rating/issues/393);
+      главное — в [заметке](#остальные-приложения). Правок в C# и PHP не требуется.
 - [ ] Снять локаль нынешних баз PG (`SELECT datname, datcollate, datctype FROM pg_database`) и версию сервера:
       нужны при создании баз в YC.
 - [ ] Выяснить, где лежит бакет `static.rating.bastilia.ru` (логотипы `bastilia-rating`), и добавить в периметр.
