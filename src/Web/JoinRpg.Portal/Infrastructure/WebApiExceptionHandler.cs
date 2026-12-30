@@ -68,7 +68,6 @@ internal class WebApiExceptionHandler(IProblemDetailsService problemDetailsServi
         PostingChannelActionRefusedException refused => (StatusCodes.Status400BadRequest, refused.Message),
         SiteBannerNotCurrentException => (StatusCodes.Status409Conflict, "Этот баннер уже не показывается: его сняли или заменили новым. Обновите страницу"),
         VisibleReplyToHiddenCommentException => (StatusCodes.Status409Conflict, "Ответ на комментарий, скрытый от игрока, тоже должен быть скрыт от игрока"),
-        JoinRpgNameFieldShouldBePublicException => (StatusCodes.Status409Conflict, "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта"),
         JoinRpgNameFieldDeleteException => (StatusCodes.Status409Conflict, "Невозможно удалить поле, потому что оно привязано к имени персонажа"),
         JoinRpgFieldSettingsViolationException violation => (StatusCodes.Status409Conflict, FieldSettingsViolationTexts.GetText(violation)),
         // Форма создания поля — остров: текст тот же, что показывала прежняя MVC-форма

@@ -230,7 +230,7 @@ internal class CloneProjectHelper(
     /// <summary>
     /// Настройки копии поля. Флаги исходного поля могли сохраниться до того, как сервис стал проверять
     /// перекрёстные правила (<see cref="FieldSettingsRules"/>), и с ними копирование упало бы. Поэтому
-    /// копию сразу заводим исправленной — так же, как поле-имя.
+    /// копию сразу заводим исправленной.
     /// </summary>
     /// <returns>
     /// Исходное поле с исправленными настройками — из него собирается запрос на создание копии.
@@ -238,15 +238,12 @@ internal class CloneProjectHelper(
     /// </returns>
     internal static ProjectFieldInfo GetValidSettingsForCopy(ProjectFieldInfo field)
     {
-        // Поле-имя обязано быть публичным (#965): старые проекты с
-        // непубличным полем-именем клонируем уже исправленными.
-        var copy = field.IsName ? field with { ProjectFieldVisibility = ProjectFieldVisibility.Public } : field;
         // Копируются только активные значения, и копия будет влиять на взнос, только если платное есть среди них.
         // Их цены копия получит позже, при создании значений, а правило о взносе проверит уже
         // UpdateFieldParams из FixupConditionalFields — тоже по одним активным.
         var copyHasPrice = field.HasPrice
             && (field.SupportsPricingOnField || field.Variants.Any(v => v.IsActive && v.Price != 0));
-        return FieldSettingsRules.MakeValid(copy, copyHasPrice);
+        return FieldSettingsRules.MakeValid(field, copyHasPrice);
     }
 
     private async Task FixupConditionalFields()

@@ -15,6 +15,7 @@ internal static class FieldSettingsViolationTexts
         FieldSettingsViolation.ClaimFieldValidForNpc => "Невозможно разрешить NPC поля, связанные с заявкой.",
         FieldSettingsViolation.PriceNotSupportedByFieldType => "Поле этого типа не поддерживает ввод цены.",
         FieldSettingsViolation.HeaderCannotBeMandatory => "Заголовок не может быть обязательным.",
+        FieldSettingsViolation.NameFieldNotPublic => "Поле, привязанное к имени персонажа, должно быть публичным (видно всем): имена персонажей показываются всем посетителям сайта.",
         _ => throw new ArgumentOutOfRangeException(nameof(violation), violation, null),
     };
 

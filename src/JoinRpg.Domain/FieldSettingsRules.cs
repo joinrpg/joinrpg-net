@@ -17,6 +17,8 @@ public enum FieldSettingsViolation
     PriceNotSupportedByFieldType,
     /// <summary>Заголовок помечен обязательным — заполнять в нём нечего.</summary>
     HeaderCannotBeMandatory,
+    /// <summary>Поле-имя не публичное, а имя персонажа показывается всем посетителям (#965).</summary>
+    NameFieldNotPublic,
 }
 
 /// <summary>
@@ -31,11 +33,13 @@ public enum FieldSettingsViolation
 /// <see cref="ProjectFieldVisibility"/>, где такое сочетание невыразимо.
 /// </para>
 /// <para>
+/// Старые непубличные поля-имена остались в архивных проектах. Правило действует и на них: пока такое поле не
+/// сделают публичным, сохранить его и настройки полей проекта нельзя.
+/// </para>
+/// <para>
 /// «Поле влияет на взнос» — это <see cref="ProjectFieldInfo.HasPrice"/>, по которому считается взнос.
 /// Значения в нём учитываются все, включая неактивные: значение можно снова включить.
 /// </para>
-/// Правило «поле-имя должно быть публичным» сюда не входит: сервис намеренно запрещает только
-/// снятие публичности с поля-имени, а старые непубличные поля-имена остаются редактируемыми (#965).
 /// </remarks>
 public static class FieldSettingsRules
 {
@@ -69,7 +73,23 @@ public static class FieldSettingsRules
         {
             violations.Add(FieldSettingsViolation.HeaderCannotBeMandatory);
         }
+        if (field.IsName && !field.IsPublic)
+        {
+            violations.Add(FieldSettingsViolation.NameFieldNotPublic);
+        }
         return violations;
+    }
+
+    /// <summary>
+    /// Проверяет поле, которое выбирают полем-именем: само оно об этом ещё не знает
+    /// (<see cref="ProjectFieldInfo.IsName"/>), поэтому <see cref="GetViolations"/> нарушения не увидит.
+    /// </summary>
+    public static void EnsureCanBeNameField(this ProjectFieldInfo field)
+    {
+        if (!field.IsPublic)
+        {
+            throw new JoinRpgFieldSettingsViolationException(field, [FieldSettingsViolation.NameFieldNotPublic]);
+        }
     }
 
     /// <summary>
@@ -96,8 +116,10 @@ public static class FieldSettingsRules
     /// (<see cref="ProjectFieldInfo.SortedVariants"/>) посчитаны в инициализаторе и остались бы старыми.
     /// </param>
     /// <remarks>
-    /// Что игрок и так видит (поле, которое он может менять, поле, влияющее на взнос), делаем видимым
-    /// игроку: скрытое от него поле становится <see cref="ProjectFieldVisibility.PlayerAndMaster"/>. Что ему не было видно, не раскрываем: скрытое поле убираем из распечаток.
+    /// Поле-имя становится публичным: само имя и так видно всем. Что игрок и так видит (поле, которое он
+    /// может менять, поле, влияющее на взнос), делаем видимым игроку: скрытое от него поле становится
+    /// <see cref="ProjectFieldVisibility.PlayerAndMaster"/>. Что ему не было видно, не раскрываем: скрытое
+    /// поле убираем из распечаток.
     /// Недопустимое для типа или привязки (NPC у поля заявки, цена на поле со значениями,
     /// обязательность заголовка) сбрасываем. Меняются только настройки, от которых не зависят
     /// вычисляемые в инициализаторах свойства <see cref="ProjectFieldInfo"/>, — поэтому <c>with</c> здесь безопасен.
@@ -107,9 +129,15 @@ public static class FieldSettingsRules
         // Цена на самом поле в HasPrice учитывается, только если тип её поддерживает, — поэтому
         // сброс цены ниже на взнос не влияет и HasPrice можно взять до него.
         var affectsFee = hasPrice ?? field.HasPrice;
-        var visibility = !field.CanPlayerView && (field.EditAccess.CanPlayerEdit() || affectsFee)
-            ? ProjectFieldVisibility.PlayerAndMaster
-            : field.ProjectFieldVisibility;
+        var visibility = field.ProjectFieldVisibility;
+        if (field.IsName)
+        {
+            visibility = ProjectFieldVisibility.Public;
+        }
+        else if (!field.CanPlayerView && (field.EditAccess.CanPlayerEdit() || affectsFee))
+        {
+            visibility = ProjectFieldVisibility.PlayerAndMaster;
+        }
         return field with
         {
             Price = field.SupportsPricingOnField ? field.Price : 0,

@@ -143,9 +143,6 @@ public class ProjectFieldFormViewModel : IValidatableObject
 
     private IEnumerable<ValidationResult> ValidateEditing()
     {
-        // Сервер разрешает править старое непубличное поле-имя, если публичность не меняется,
-        // но из интерфейса намеренно требуем сразу сделать его публичным — так данные лечатся,
-        // а мастер видит требование, а не молчаливое расхождение настроек (#965).
         if (IsNameField && !IsPublic)
         {
             yield return new ValidationResult(

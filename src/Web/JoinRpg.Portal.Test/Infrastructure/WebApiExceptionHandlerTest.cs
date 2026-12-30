@@ -210,7 +210,8 @@ public class WebApiExceptionHandlerTest
     public async Task NameFieldShouldBePublic_InWebApi_ReturnsConflictWithReason()
     {
         var httpContext = CreateHttpContext("/webapi/1611/project/SaveFieldSettings");
-        var exception = new JoinRpgNameFieldShouldBePublicException(new ProjectField { ProjectId = ProjectId.Value, FieldName = "Имя персонажа" });
+        var exception = Should.Throw<JoinRpgFieldSettingsViolationException>(
+            new MockedProject().AddField(f => f.IsPublic = false).EnsureCanBeNameField);
 
         var (handled, problem) = await Handle(httpContext, exception);
 
