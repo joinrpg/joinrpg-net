@@ -229,13 +229,6 @@ jobs:
         username: ${{ secrets.SELECTEL_CR_USERNAME }}
         password: ${{ secrets.SELECTEL_CR_PASSWORD }}
 
-    # TODO: убрать, когда деплой переедет на Selectel
-    - name: Log in to Yandex Container Registry
-      id: login-cr
-      uses: yc-actions/yc-cr-login@v3
-      with:
-        yc-sa-json-credentials: ${{ secrets.YANDEX_CR_SA_KEY_JSON }}
-
     # SDK собирает образы в локальный docker, а пушит docker push: при прямом пуше из SDK
     # Selectel возвращает в Location внутренний адрес (*.craas-service.svc) и загрузка слоёв падает.
     - name: Build and push images to Selectel
@@ -261,7 +254,15 @@ jobs:
         # Артефакты общие для всех попыток прогона: без overwrite повторный запуск publish упадёт с 409.
         overwrite: true
 
-    # TODO: убрать, когда деплой переедет на Selectel
+    # TODO: на время переезда в Yandex Cloud пишем в оба облака (#6939).
+    # Вход и пуш в Yandex — последними: их сбой не должен мешать публикации в Selectel, откуда идёт деплой.
+    # Прогон при этом красный, и deploy_dev_auto не запустится: так отставшее зеркало сразу заметно.
+    - name: Log in to Yandex Container Registry
+      id: login-cr
+      uses: yc-actions/yc-cr-login@v3
+      with:
+        yc-sa-json-credentials: ${{ secrets.YANDEX_CR_SA_KEY_JSON }}
+
     - name: Push images to Yandex
       env:
         TARGET_PREFIX: cr.yandex/crp3fr717nr1rn78qeij
