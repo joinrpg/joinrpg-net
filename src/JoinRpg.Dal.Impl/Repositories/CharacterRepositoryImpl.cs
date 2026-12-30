@@ -1,5 +1,3 @@
-using JoinRpg.DomainTypes.Interfaces;
-
 namespace JoinRpg.Dal.Impl.Repositories;
 
 internal class CharacterRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase(ctx), ICharacterRepository
@@ -16,16 +14,6 @@ internal class CharacterRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase
               CharacterId = c.CharacterId,
               UpdatedAt = c.UpdatedAt,
           }).ToListAsync();
-    }
-
-    public async Task<IReadOnlyCollection<Character>> GetCharacters(IReadOnlyCollection<CharacterIdentification> characterIds)
-    {
-        var characterIntIds = characterIds.EnsureSameProject().Select(c => c.CharacterId).ToList();
-        var projectId = characterIds.First().ProjectId;
-        return
-            await Ctx.Set<Character>()
-            .Include(x => x.ApprovedClaim)
-            .Where(cg => cg.ProjectId == projectId && characterIntIds.Contains(cg.CharacterId)).ToListAsync();
     }
 
     public async Task<Character> GetCharacterWithGroups(int projectId, int characterId)

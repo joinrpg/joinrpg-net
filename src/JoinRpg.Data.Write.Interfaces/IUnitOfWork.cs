@@ -57,7 +57,6 @@ public interface IUnitOfWork : IDisposable
     IClaimsRepository GetClaimsRepository();
     IPlotRepository GetPlotRepository();
     IForumRepository GetForumRepository();
-    ICharacterRepository GetCharactersRepository();
     IAccommodationRepository GetAccomodationRepository();
 
     IKogdaIgraRepository GetKogdaIgraRepository();

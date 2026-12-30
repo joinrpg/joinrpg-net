@@ -148,7 +148,6 @@ public class CharacterApiViewServiceTests
             Task.FromResult<IReadOnlyCollection<JoinRpg.Data.Interfaces.CharacterHeader>>(
                 [.. mock.Project.Characters.Select(c => new JoinRpg.Data.Interfaces.CharacterHeader { CharacterId = c.CharacterId, UpdatedAt = DateTime.UtcNow, IsActive = c.IsActive })]);
 
-        public Task<IReadOnlyCollection<Character>> GetCharacters(IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotImplementedException();
         public Task<Character> GetCharacterAsync(CharacterIdentification characterId) => throw new NotImplementedException();
         public Task<Character> GetCharacterWithGroups(int projectId, int characterId) => throw new NotImplementedException();
         public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotImplementedException();
