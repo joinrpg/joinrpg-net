@@ -158,6 +158,22 @@ public record class ProjectFieldInfo(
         return HasViewAccess(claimPlayer) || HasEditAccess(claimPlayer);
     }
 
+    /// <summary>
+    /// Доступно ли поле персонажу. <paramref name="target"/> == <c>null</c> означает «персонажа нет»:
+    /// тогда доступны только поля без ограничения по группам.
+    /// </summary>
+    public bool IsAvailableForTarget(IFieldAvailabilityTarget? target)
+        => IsActive
+            && (BoundTo == FieldBoundTo.Claim || ValidForNpc || target?.CharacterType != CharacterType.NonPlayer)
+            && (GroupsAvailableForIds.Count == 0
+                || (target?.ParentGroupIdsToTop.Intersect(GroupsAvailableForIds).Any() ?? false));
+
+    /// <summary>
+    /// Обязательно ли поле для персонажа: помечено обязательным и доступно ему (см. <see cref="IsAvailableForTarget"/>).
+    /// </summary>
+    public bool IsMandatoryForTarget(IFieldAvailabilityTarget? target)
+        => MandatoryStatus == MandatoryStatus.Required && IsAvailableForTarget(target);
+
     public bool IsPublic => ProjectFieldVisibility == ProjectFieldVisibility.Public;
 
     public bool CanPlayerView => ProjectFieldVisibility != ProjectFieldVisibility.MasterOnly;
