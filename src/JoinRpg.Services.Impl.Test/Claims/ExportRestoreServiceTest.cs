@@ -105,7 +105,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
         var restored = AddCharacterField("Восстановленное");
         var mandatory = AddCharacterField("Обязательное", MandatoryStatus.Required);
         var untouched = AddCharacterField("Не из выгрузки");
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(untouched, "осталось"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(untouched, "осталось"));
         BlockProject();
 
         await CreateService().ApplyRestoredCharacter(
@@ -166,7 +166,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
     public async Task Character_SameState_SavesNothing()
     {
         var field = AddCharacterField("Поле");
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, "значение"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, "значение"));
         var groups = mock.Character.ParentCharacterGroupIds
             .Select(id => new CharacterGroupIdentification(ProjectId, id)).ToList();
         BlockProject();
@@ -327,7 +327,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
     {
         var field = AddCharacterField("Непубличное поле персонажа");
         var character = mock.CreateCharacter("Вася");
-        MockedProject.AssignFieldValues(character, new FieldWithValue(field, "секрет"));
+        mock.AssignFieldValues(character, new FieldWithValue(field, "секрет"));
         var claim = mock.CreateClaim(character, mock.Player);
         BlockProject();
 
@@ -343,7 +343,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
     {
         var field = AddCharacterField("Поле персонажа");
         var character = mock.CreateCharacter("Вася");
-        MockedProject.AssignFieldValues(character, new FieldWithValue(field, "у персонажа"));
+        mock.AssignFieldValues(character, new FieldWithValue(field, "у персонажа"));
         var characterUpdatedAt = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
         character.UpdatedAt = characterUpdatedAt;
         var claim = mock.CreateClaim(character, mock.Player);
@@ -367,7 +367,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
     {
         var field = AddCharacterField("Публичное поле персонажа", isPublic: true);
         var character = mock.CreateCharacter("Вася");
-        MockedProject.AssignFieldValues(character, new FieldWithValue(field, "публичное"));
+        mock.AssignFieldValues(character, new FieldWithValue(field, "публичное"));
         var claim = mock.CreateClaim(character, mock.Player);
         var claimJson = claim.JsonData;
         var characterJson = character.JsonData;
@@ -402,7 +402,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
         var field = AddCharacterField("Поле заявки", boundTo: FieldBoundTo.Claim);
         var mandatory = AddCharacterField("Обязательное", MandatoryStatus.Required, boundTo: FieldBoundTo.Claim);
         var claim = mock.CreateClaim(mock.Character, mock.Player);
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(mandatory, "было"));
+        mock.AssignFieldValues(claim, new FieldWithValue(mandatory, "было"));
         claim.LastUpdateDateTime = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
         BlockProject();
         var before = DateTime.UtcNow;
@@ -429,7 +429,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
     {
         var field = AddCharacterField("Поле заявки", boundTo: FieldBoundTo.Claim);
         var claim = mock.CreateClaim(mock.Character, mock.Player);
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(field, "значение"));
+        mock.AssignFieldValues(claim, new FieldWithValue(field, "значение"));
         BlockProject();
 
         await CreateService().ApplyRestoredClaimFields(claim.GetId(), Fields((field, "значение")));

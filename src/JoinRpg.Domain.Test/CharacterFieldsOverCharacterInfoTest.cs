@@ -77,10 +77,10 @@ public class CharacterFieldsOverCharacterInfoTest
     }
 
     private void SetCharacterFields(string? characterBound = null, string? claimBound = null)
-        => MockedProject.AssignFieldValues(mock.Character, Fields(characterBound, claimBound));
+        => mock.AssignFieldValues(mock.Character, Fields(characterBound, claimBound));
 
     private void SetApprovedClaimFields(string? characterBound = null, string? claimBound = null)
-        => MockedProject.AssignFieldValues(
+        => mock.AssignFieldValues(
             mock.CreateApprovedClaim(mock.Character, mock.Player),
             Fields(characterBound, claimBound));
 

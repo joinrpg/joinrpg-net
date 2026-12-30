@@ -69,7 +69,7 @@ public class FieldSavePlayerSelectableTest(ITestOutputHelper testOutputHelper)
     {
         var field = AddMultiSelect(FieldBoundTo.Claim);
         var claim = CreateClaim(approved: false);
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(field, $"{MasterVariantId}"));
+        mock.AssignFieldValues(claim, new FieldWithValue(field, $"{MasterVariantId}"));
 
         Save(mock.Player, claim, field, newValue);
 
@@ -88,7 +88,7 @@ public class FieldSavePlayerSelectableTest(ITestOutputHelper testOutputHelper)
     {
         var field = AddMultiSelect(FieldBoundTo.Character, isPublic);
         var claim = CreateClaim(approved);
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, $"{MasterVariantId}"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, $"{MasterVariantId}"));
 
         void SaveBoth() => Save(mock.Player, claim, field, $"{OpenVariantId},{MasterVariantId}");
 

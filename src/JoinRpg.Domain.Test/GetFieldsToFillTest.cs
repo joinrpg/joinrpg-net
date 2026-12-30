@@ -77,7 +77,7 @@ public class GetFieldsToFillTest
     [Fact]
     public void FieldsToFill_AreSubsetOfAllFieldsWithSameValues()
     {
-        MockedProject.AssignFieldValues(
+        mock.AssignFieldValues(
             mock.Character,
             [new FieldWithValue(CharacterField, "персонаж"), new FieldWithValue(ClaimField, null)]);
 

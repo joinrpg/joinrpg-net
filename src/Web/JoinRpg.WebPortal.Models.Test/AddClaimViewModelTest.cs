@@ -1,6 +1,5 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.DomainTypes.Users;
@@ -161,8 +160,7 @@ public class AddClaimViewModelTest
     public void PublicFieldsShouldBeShownOnCharacters()
     {
         //var field = Mock.CreateField(new ProjectField() { IsPublic = true, CanPlayerEdit = false });
-        var value = new FieldWithValue(Mock.PublicFieldInfo, "xxx");
-        Mock.Character.JsonData = new[] { value }.SerializeFields();
+        Mock.AssignFieldValues(Mock.Character, new FieldWithValue(Mock.PublicFieldInfo, "xxx"));
 
         var vm = CreateViewModel(Mock.Character);
         var fieldView = vm.Fields.ShouldNotBeNull().Field(Mock.PublicFieldInfo);
@@ -181,11 +179,10 @@ public class AddClaimViewModelTest
     {
         var available = Mock.CharacterFieldInfo;
         var unavailable = CreateFieldOfForeignGroup();
-        Mock.Character.JsonData = new[]
-        {
+        Mock.AssignFieldValues(
+            Mock.Character,
             new FieldWithValue(available, "xxx"),
-            new FieldWithValue(unavailable, "yyy"),
-        }.SerializeFields();
+            new FieldWithValue(unavailable, "yyy"));
 
         var fields = CreateViewModel(Mock.Character).Fields.ShouldNotBeNull();
 

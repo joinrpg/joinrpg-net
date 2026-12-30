@@ -303,11 +303,11 @@ public class ClaimApiViewServiceTests
     public async Task GetClaimOrDefault_FieldsAreThoseOfTheClaim(ClaimStatus status, bool seesHiddenCharacterFields)
     {
         var claim = CreateClaim(status);
-        MockedProject.AssignFieldValues(claim.Character,
+        mock.AssignFieldValues(claim.Character,
             new FieldWithValue(mock.PublicFieldInfo, "публичное"),
             new FieldWithValue(mock.CharacterFieldInfo, "из персонажа"),
             new FieldWithValue(mock.MasterOnlyFieldInfo, "мастерское"));
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "из заявки"));
+        mock.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "из заявки"));
 
         var result = (await CreateService().GetClaimOrDefault(claim.GetId())).ShouldNotBeNull();
 

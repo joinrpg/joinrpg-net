@@ -65,7 +65,7 @@ public class CharacterServiceImplTest : Claims.ClaimServiceTestBase
             f.AvailableForCharacterGroupIds = [specialGroup.CharacterGroupId];
         });
 
-        MockedProject.AssignFieldValues(
+        mock.AssignFieldValues(
             character,
             new FieldWithValue(partyField, partyVariant.Id.ProjectFieldVariantId.ToString()));
 

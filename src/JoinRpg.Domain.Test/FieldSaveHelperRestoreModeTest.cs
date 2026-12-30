@@ -36,7 +36,7 @@ public class FieldSaveHelperRestoreModeTest(ITestOutputHelper testOutputHelper)
     {
         var mock = new MockedProject();
         var mandatory = mock.CreateField("Обязательное", mandatoryStatus: MandatoryStatus.Required);
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(mandatory, "было"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(mandatory, "было"));
 
         IReadOnlyCollection<FieldWithPreviousAndNewValue> Save() => CreateHelper().SaveCharacterFields(
             mock.Master.UserId, mock.Character, Layer(mock, mandatory, null), mock.ProjectInfo, mode: mode);

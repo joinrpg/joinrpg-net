@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Helpers;
 
@@ -7,20 +6,6 @@ namespace JoinRpg.Domain;
 
 public static class CustomFieldsExtensions
 {
-    public static string SerializeFields(this IEnumerable<FieldWithValue> fieldWithValues)
-    {
-        if (fieldWithValues == null)
-        {
-            throw new ArgumentNullException(nameof(fieldWithValues));
-        }
-
-        return
-          JsonSerializer.Serialize(
-            fieldWithValues
-              .Where(v => v.HasEditableValue)
-              .ToDictionary(pair => pair.Field.Id.ProjectFieldId, pair => pair.Value));
-    }
-
     private static FieldLayerContainer DeserializeFieldValues(this IFieldContainter containter, ProjectInfo projectInfo)
     {
         return FieldLayerContainer.DeserializeFieldLayer(projectInfo, containter.JsonData);

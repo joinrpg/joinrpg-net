@@ -127,7 +127,7 @@ public class UserFieldPrivacyTest
     private static ProjectFieldInfo MentionField(MockedProject mock, UserIdentification userId)
     {
         var field = mock.CreateField("Ответственный мастер", fieldType: ProjectFieldType.UserLink);
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, userId.Value.ToString()));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, userId.Value.ToString()));
         return field;
     }
 }
