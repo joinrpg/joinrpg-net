@@ -7,7 +7,7 @@ namespace JoinRpg.Domain;
 [Obsolete("Используй конструктор NoAccessToProjectException, принимающий ProjectInfo")]
 public static class NoAccessToProjectExceptionFactory
 {
-    public static NoAccessToProjectException Create(Project project, int? userId, Permission permission = Permission.None)
+    public static NoAccessToProjectException Create(Project project, Permission permission = Permission.None)
         // Конструктор, а не приведение из строки: оно проверяет длину, а старые названия бывают любыми.
-        => new(new ProjectIdentification(project.ProjectId), new ProjectName(project.ProjectName), userId, permission);
+        => new(new ProjectIdentification(project.ProjectId), new ProjectName(project.ProjectName), permission);
 }

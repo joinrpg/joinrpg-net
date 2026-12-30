@@ -106,7 +106,7 @@ public class ForumController(
         }
         if (!access.HasAccess)
         {
-            throw new NoAccessToProjectException(access.ProjectInfo, currentUserAccessor.UserIdentification);
+            throw new NoAccessToProjectException(access.ProjectInfo);
         }
 
         var charGroupFullInfo = await charGroupRepository.GetCharacterGroupFullInfo(thread.CharacterGroupId);
@@ -143,7 +143,7 @@ public class ForumController(
 
         if (!access.HasAccess)
         {
-            throw new NoAccessToProjectException(access.ProjectInfo, currentUserAccessor.UserIdentification);
+            throw new NoAccessToProjectException(access.ProjectInfo);
         }
 
         try

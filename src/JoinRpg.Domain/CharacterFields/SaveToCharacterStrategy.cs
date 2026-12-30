@@ -16,7 +16,6 @@ internal class SaveToCharacterStrategy(
     IReadOnlyCollection<CharacterGroupIdentification> regularGroupIds)
     : FieldSaveStrategyBase(
         character.GetId(),
-        currentUserId,
         generator,
         new FieldDefaultValueContext(
             character.CharacterName,

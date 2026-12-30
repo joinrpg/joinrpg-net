@@ -1,4 +1,3 @@
-using JoinRpg.Interfaces;
 using JoinRpg.Portal.Controllers.Comments;
 using JoinRpg.Portal.Controllers.Common;
 using JoinRpg.WebPortal.Managers.Comments;
@@ -9,8 +8,7 @@ namespace JoinRpg.Portal.Controllers;
 
 [Route("{ProjectId}/goto/")]
 public class DiscussionRedirectController(
-    CommentDiscussionOwnerLoader ownerLoader,
-    ICurrentUserAccessor currentUserAccessor
+    CommentDiscussionOwnerLoader ownerLoader
     ) : JoinControllerGameBase
 {
     [HttpGet("discussion/{CommentDiscussionId}")]
@@ -55,7 +53,7 @@ public class DiscussionRedirectController(
 
         if (!access.HasAccess)
         {
-            return NoAccesToProjectView(access.ProjectInfo, currentUserAccessor);
+            return NoAccesToProjectView(access.ProjectInfo);
         }
 
         return CommentRedirectHelper.RedirectToDiscussion(Url, access.Owner, commentId);

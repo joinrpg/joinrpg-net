@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using JoinRpg.DataModel;
-using JoinRpg.Interfaces;
 using JoinRpg.Portal.Infrastructure;
 using JoinRpg.Portal.Infrastructure.DiscoverFilters;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +17,6 @@ public abstract class JoinControllerGameBase : JoinMvcControllerBase
     protected ActionResult RedirectToIndex(int projectId, int characterGroupId, string action = "Index") => RedirectToAction(action, "GameGroups", new { projectId, characterGroupId, area = "" });
 
     [DoesNotReturn]
-    protected ActionResult NoAccesToProjectView(ProjectInfo project, ICurrentUserAccessor currentUserAccessor)
-        => throw new NoAccessToProjectException(project, currentUserAccessor.UserIdOrDefault);
+    protected ActionResult NoAccesToProjectView(ProjectInfo project)
+        => throw new NoAccessToProjectException(project);
 }

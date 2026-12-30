@@ -376,7 +376,7 @@ public class ClaimController(
         if (claim.PlayerUserId != currentUserAccessor.UserId)
         {
             var projectInfo = await projectMetadataRepository.GetProjectMetadata(claim.GetId().ProjectId);
-            return NoAccesToProjectView(projectInfo, currentUserAccessor);
+            return NoAccesToProjectView(projectInfo);
         }
 
         try
@@ -574,7 +574,7 @@ public class ClaimController(
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(claim.GetId().ProjectId);
         if (!AccessArgumentsFactory.Create(claim, currentUserAccessor.UserId, projectInfo).AnyAccessToClaim)
         {
-            return NoAccesToProjectView(projectInfo, currentUserAccessor);
+            return NoAccesToProjectView(projectInfo);
         }
 
         return null;

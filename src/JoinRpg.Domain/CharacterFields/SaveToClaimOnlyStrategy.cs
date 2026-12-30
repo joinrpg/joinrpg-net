@@ -13,7 +13,6 @@ internal class SaveToClaimOnlyStrategy(
     ProjectInfo projectInfo)
     : FieldSaveStrategyBase(
         new CharacterIdentification(projectInfo.ProjectId, claim.CharacterId),
-        currentUserId,
         generator,
         new FieldDefaultValueContext(CharacterName: null, ApprovedPlayerId: null),
         projectInfo,

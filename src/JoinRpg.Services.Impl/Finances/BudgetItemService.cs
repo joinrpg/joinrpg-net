@@ -305,8 +305,8 @@ internal class BudgetItemService(
     private bool HasMoneyAccess(ProjectInfo projectInfo)
         => projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManageMoney);
 
-    private NoAccessToProjectException NoMoneyAccess(ProjectInfo projectInfo)
-        => new(projectInfo, currentUserAccessor.UserIdentificationOrDefault?.Value, Permission.CanManageMoney);
+    private static NoAccessToProjectException NoMoneyAccess(ProjectInfo projectInfo)
+        => new(projectInfo, Permission.CanManageMoney);
 
     private async Task ChangeExpenseState(BudgetItemIdentification expenseId, BudgetItemState state, MarkdownString? comment)
     {

@@ -77,7 +77,7 @@ public class UpdatePlotMcpToolTests
         { new JoinRpgEntityNotFoundException(5, "PlotFolder"), "сюжета PlotFolderId(1-5) нет, или он удалён" },
         // Нет самого проекта — частный случай «не найдено», а искать сюжет тогда бесполезно.
         { new ProjectNotFoundException(new(1)), "проект Project(1) не найден" },
-        { new NoAccessToProjectException(new MockedProject().ProjectInfo, userId: 1), "нет права редактировать сюжеты" },
+        { new NoAccessToProjectException(new MockedProject().ProjectInfo), "нет права редактировать сюжеты" },
         // Заблокированный проект — частный случай неактивного, а объяснение у него своё.
         { new ProjectBlockedException(new(1)), "заблокирован" },
         { new ProjectDeactivatedException(new(1)), "в архиве" },

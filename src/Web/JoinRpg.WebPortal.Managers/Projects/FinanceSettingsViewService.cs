@@ -162,7 +162,7 @@ internal class FinanceSettingsViewService(
     {
         // Токен личный: ссылка выгружает деньги проекта без входа на сайт, поэтому отдаём только свой
         var token = await projectRepository.GetMasterExportToken(projectId, currentUserAccessor.UserIdentification)
-            ?? throw new NoAccessToProjectException(await projectMetadataRepository.GetProjectMetadata(projectId), currentUserAccessor.UserId);
+            ?? throw new NoAccessToProjectException(await projectMetadataRepository.GetProjectMetadata(projectId));
         return new FinanceGoogleDocsExportViewModel(uriLocator.GetMasterSummaryExportUri(projectId, token.ToHexString()));
     }
 }

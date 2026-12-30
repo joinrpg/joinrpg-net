@@ -79,7 +79,7 @@ internal class ClaimServiceImpl(
                     }
                     if (!ctx.ProjectInfo.HasMasterAccess(ctx.CurrentUser.UserIdentification, Permission.CanManageClaims))
                     {
-                        throw new NoAccessToProjectException(ctx.ProjectInfo, ctx.CurrentUser.UserId, Permission.CanManageClaims);
+                        throw new NoAccessToProjectException(ctx.ProjectInfo, Permission.CanManageClaims);
                     }
                     if (!validator.CanCheckInWithOverride(confirmedOverride))
                     {
@@ -355,7 +355,7 @@ internal class ClaimServiceImpl(
 
                 if (!ctx.ProjectInfo.CanModerateFinanceOperation(finance.GetPaymentTypeId(), ctx.CurrentUser.UserIdentification))
                 {
-                    throw new NoAccessToProjectException(ctx.ProjectInfo, ctx.CurrentUser.UserId);
+                    throw new NoAccessToProjectException(ctx.ProjectInfo);
                 }
 
                 finance.Changed = ctx.Now;

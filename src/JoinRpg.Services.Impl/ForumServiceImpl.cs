@@ -134,7 +134,7 @@ internal class ForumServiceImpl(IUnitOfWork unitOfWork,
 
         if (!isMaster && !isPlayer)
         {
-            throw new NoAccessToProjectException(projectInfo, CurrentUserId);
+            throw new NoAccessToProjectException(projectInfo);
         }
         return (forumThread, projectInfo);
     }

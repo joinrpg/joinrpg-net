@@ -31,20 +31,22 @@ public class ProjectNotFoundException(ProjectIdentification projectId)
 /// <summary>
 /// У пользователя нет доступа к проекту или нужного права в нём.
 /// </summary>
+/// <remarks>
+/// Пользователя здесь нет намеренно: проверяют не всегда текущего (например, получателя перевода), а страница
+/// отказа зависит от того, кто её смотрит, — его берёт тот, кто показывает отказ.
+/// </remarks>
 public class NoAccessToProjectException(
     ProjectIdentification projectId,
     ProjectName projectName,
-    int? userId,
     Permission permission = Permission.None)
-    : JoinRpgProjectException(projectId, $"No access to project {projectName.Value} for user {userId}. Required access: {permission}")
+    : JoinRpgProjectException(projectId, $"No access to project {projectName.Value}. Required access: {permission}")
 {
-    public NoAccessToProjectException(ProjectInfo project, int? userId, Permission permission = Permission.None)
-        : this(project.ProjectId, project.ProjectName, userId, permission)
+    public NoAccessToProjectException(ProjectInfo project, Permission permission = Permission.None)
+        : this(project.ProjectId, project.ProjectName, permission)
     {
     }
 
     public Permission Permission { get; } = permission;
-    public int? UserId { get; } = userId;
 }
 
 /// <summary>
