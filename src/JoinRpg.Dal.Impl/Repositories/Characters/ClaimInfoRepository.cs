@@ -14,9 +14,20 @@ namespace JoinRpg.Dal.Impl.Repositories.Characters;
 /// списки заявок в N+1.
 /// </remarks>
 internal class ClaimInfoRepository(
+    MyDbContext ctx,
     ICharacterInfoRepository characterInfoRepository,
     IUserRepository userRepository) : IClaimInfoRepository
 {
+    public async Task<ClaimIdentification?> GetClaimIdOrDefault(int claimId)
+    {
+        var projectId = await ctx.Set<Claim>()
+            .Where(claim => claim.ClaimId == claimId)
+            .Select(claim => (int?)claim.ProjectId)
+            .SingleOrDefaultAsync();
+
+        return projectId is null ? null : new ClaimIdentification(new ProjectIdentification(projectId.Value), claimId);
+    }
+
     public async Task<ClaimInfo?> GetClaimInfoOrDefault(ClaimIdentification claimId)
         => await GetClaimInCharacterOrDefault(claimId) is { } claim
             ? new ClaimInfo(claim, await userRepository.GetRequiredUserInfoExtended(claim.Claim.PlayerId))

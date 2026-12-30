@@ -102,6 +102,47 @@ public class GlobalSearchScenario(JoinApplicationFactory factory) : IClassFixtur
         count.ShouldBe(0, $"Глобальный поиск дал {count} ленивых загрузок на {resultsCount} находок, см. #4991");
     }
 
+    /// <summary>
+    /// Поиск заявки по номеру не должен догружать её персонажа (#4965).
+    /// </summary>
+    [Fact]
+    public async Task SearchClaimById_DoesNotLazyLoadCharacter()
+    {
+        var (masterId, _) = await CreateMasterAsync();
+        var (playerId, _) = await CreateMasterAsync();
+        var projectId = await SeedProjectWithMatchesAsync(masterId, "Проект для поиска заявки по номеру");
+
+        var characterId = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(projectId);
+            await sp.GetRequiredService<IProjectService>().SetClaimSettings(
+                projectId,
+                projectInfo.ClaimSettings with { AutoAcceptClaims = false, IsAcceptingClaims = true });
+
+            var characters = await sp.GetRequiredService<ISearchApiViewService>().SearchCharacters(projectId, CharacterName);
+            return new CharacterIdentification(projectId, characters.Single(c => c.CharacterName == CharacterName).CharacterId);
+        });
+
+        var claimId = await factory.Services.RunAsAsync(playerId, async sp =>
+        {
+            var projectInfo = await sp.GetRequiredService<IProjectMetadataRepository>().GetProjectMetadata(projectId);
+            return await sp.GetRequiredService<IClaimService>().AddClaimFromUser(
+                characterId, "Хочу эту роль", FieldLayerContainer.Empty(projectInfo), sensitiveDataAllowed: false);
+        });
+
+        var (count, results) = await factory.Services.RunAsAsync(masterId, async sp =>
+        {
+            var searchService = sp.GetRequiredService<ISearchService>();
+
+            using var lazyLoads = LazyLoadCounter.BeginScope();
+            var results = await searchService.SearchAsync(masterId.Value, $"заявка{claimId.ClaimId}");
+            return (lazyLoads.Count, results);
+        });
+
+        results.ShouldHaveSingleItem().Name.ShouldBe(CharacterName);
+        count.ShouldBe(0, $"Поиск заявки по номеру дал {count} ленивых загрузок, см. #4965");
+    }
+
     private async Task<(UserIdentification MasterId, string Email)> CreateMasterAsync()
     {
         using var scope = factory.Services.CreateScope();

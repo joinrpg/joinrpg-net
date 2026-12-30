@@ -1,12 +1,11 @@
-using System.Data.Entity;
-using JoinRpg.Data.Write.Interfaces;
-using JoinRpg.DataModel;
-using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Services.Interfaces.Search;
 
 namespace JoinRpg.Services.Impl.Search.Providers;
 
-internal class ClaimsByIdProvider(IUnitOfWork unitOfWork, IProjectMetadataRepository projectMetadataRepository) : IProjectScopedSearchProvider
+internal class ClaimsByIdProvider(
+    IProjectMetadataRepository projectMetadataRepository,
+    IClaimInfoRepository claimInfoRepository) : IProjectScopedSearchProvider
 {
     //keep longer strings first to please Regexp
     private static readonly string[] keysForPerfectMath = ["%заявка", "заявка",];
@@ -23,37 +22,40 @@ internal class ClaimsByIdProvider(IUnitOfWork unitOfWork, IProjectMetadataReposi
             return [];
         }
 
-        var query =
-            unitOfWork.GetDbSet<Claim>()
-              .Where(claim => claim.ClaimId == idToFind);
+        // Проект передан — в базу за ним не ходим; чужую заявку отсеет загрузка ниже.
+        var claimId = projectId is null
+            ? await claimInfoRepository.GetClaimIdOrDefault(idToFind.Value)
+            : new ClaimIdentification(projectId, idToFind.Value);
 
-        query = query.FilterByProject(projectId, claim => claim.ProjectId);
-
-        var results = await query.ToListAsync();
-
-        var userId = UserIdentification.FromOptional(currentUserId);
-        var searchResults = new List<SearchResult>();
-        foreach (var claim in results)
+        if (claimId is null)
         {
-            var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(claim.ProjectId));
-            if (!projectInfo.HasMasterAccess(userId))
-            {
-                continue;
-            }
-
-            searchResults.Add(new SearchResult
-            {
-                LinkType = LinkType.Claim,
-                Name = claim.Character.CharacterName,
-                Description = SearchUtils.GetFoundByIdDescription(claim.ClaimId),
-                Identification = claim.ClaimId.ToString(),
-                ProjectId = claim.ProjectId,
-                IsPublic = false,
-                IsActive = claim.ClaimStatus.IsActive(),
-                IsPerfectMatch = claim.ClaimId == idToFind && matchByIdIsPerfect,
-            });
+            return [];
         }
 
-        return searchResults;
+        var projectInfo = await projectMetadataRepository.GetProjectMetadata(claimId.ProjectId);
+        if (!projectInfo.HasMasterAccess(UserIdentification.FromOptional(currentUserId)))
+        {
+            return [];
+        }
+
+        if (await claimInfoRepository.GetClaimInCharacterOrDefault(claimId) is not { } claimInfo)
+        {
+            return [];
+        }
+
+        return
+        [
+            new SearchResult
+            {
+                LinkType = LinkType.Claim,
+                Name = claimInfo.Character.CharacterName,
+                Description = SearchUtils.GetFoundByIdDescription(claimId.ClaimId),
+                Identification = claimId.ClaimId.ToString(),
+                ProjectId = claimId.ProjectId,
+                IsPublic = false,
+                IsActive = claimInfo.Claim.IsActive,
+                IsPerfectMatch = matchByIdIsPerfect,
+            },
+        ];
     }
 }

@@ -132,7 +132,9 @@ burndown-метрикой) и удаляются, когда у них не ос
 
 `ClaimProblemContextLoader` превращается в репозиторий `IClaimInfoRepository`
 (`Data.Interfaces/Characters/`, реализация в `Dal.Impl`). Он собран из `ICharacterInfoRepository`
-и `IUserRepository`, своего SQL у него нет.
+и `IUserRepository`, своего SQL для загрузки у него нет.
+Единственный собственный запрос — `GetClaimIdOrDefault(int)`: полный `ClaimIdentification` по голому
+номеру заявки для глобального поиска, где проект неизвестен.
 
 Это именно отдельный интерфейс, а не методы-расширения над парой репозиториев. Так вызывающему
 нужна одна зависимость, а не две, и в юнит-тестах загрузку можно подделать одним фейком.

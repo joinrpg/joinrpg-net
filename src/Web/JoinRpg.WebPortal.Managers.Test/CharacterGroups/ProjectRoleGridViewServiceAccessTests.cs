@@ -221,6 +221,7 @@ public class ProjectRoleGridViewServiceAccessTests
         public Task<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>> GetApprovedClaimInfos(IReadOnlyCollection<CharacterInfo> characters)
             => Task.FromResult<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>>(new Dictionary<CharacterIdentification, ClaimInfo>());
 
+        public Task<ClaimIdentification?> GetClaimIdOrDefault(int claimId) => throw new NotSupportedException();
         public Task<ClaimInfo?> GetClaimInfoOrDefault(ClaimIdentification claimId) => throw new NotSupportedException();
         public Task<ClaimInCharacter?> GetClaimInCharacterOrDefault(ClaimIdentification claimId) => throw new NotSupportedException();
         public Task<IReadOnlyDictionary<ClaimIdentification, ClaimInfo>> GetClaimInfos(IReadOnlyCollection<ClaimIdentification> claimIds) => throw new NotSupportedException();
