@@ -1,4 +1,5 @@
 using JoinRpg.Common.WebInfrastructure.Job;
+using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.Web.ProjectCommon;
 using Microsoft.Extensions.Logging;
 
@@ -10,7 +11,7 @@ internal class AdvertisementJob(
     IAdvertisementLogRepository logRepository,
     IProjectRepository projectRepository,
     IProjectMetadataRepository projectMetadataRepository,
-    ICharacterRepository characterRepository,
+    ICharacterInfoRepository characterInfoRepository,
     IAdvSenderFactory advSenderFactory,
     ICharacterUriLocator characterUriLocator,
     ILogger<AdvertisementJob> logger) : IJob
@@ -249,7 +250,7 @@ internal class AdvertisementJob(
     private async Task SendSingleHotRole(
         CharacterIdentification characterId, ProjectInfo projectInfo, DomainTypes.ProjectMetadata.ProjectDetails details, ISingleHotRoleSender sender, AdvertisementScheduleInfo schedule)
     {
-        var character = await characterRepository.GetCharacterAsync(characterId);
+        var character = await characterInfoRepository.GetCharacterInfo(characterId);
         var result = await sender.Send(projectInfo, details, character, characterUriLocator.GetAddClaimUri(characterId));
         var status = result.Succeeded ? AdvertisementLogStatus.Sent : AdvertisementLogStatus.Failed;
 
