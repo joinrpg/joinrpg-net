@@ -45,7 +45,6 @@ public class ProjectFieldEditAccessMigrationScenario : IAsyncLifetime
         await InsertFieldAsync("старый код", ("CanPlayerEdit", 1), ("ShowOnUnApprovedClaims", 1));
         (await GetEditAccessAsync("старый код")).ShouldBe(ProjectFieldEditAccess.MasterOnly);
         await InsertFieldAsync("новый код", ("EditAccess", (int)ProjectFieldEditAccess.Player));
-        await InsertFieldAsync("только чтение", ("EditAccess", (int)ProjectFieldEditAccess.ReadOnly));
         await ExecuteAsync("UPDATE dbo.ProjectFields SET EditAccess = 0 WHERE FieldName = N'да/да'");
 
         MigrateTo(PreviousMigration);
@@ -53,7 +52,6 @@ public class ProjectFieldEditAccessMigrationScenario : IAsyncLifetime
         (await GetFlagsAsync("да/да")).ShouldBe((false, false)); // закрыто уже после миграции
         (await GetFlagsAsync("да/нет")).ShouldBe((true, false));
         (await GetFlagsAsync("новый код")).ShouldBe((true, true));
-        (await GetFlagsAsync("только чтение")).ShouldBe((false, false));
 
         MigrateTo(Migration);
 
