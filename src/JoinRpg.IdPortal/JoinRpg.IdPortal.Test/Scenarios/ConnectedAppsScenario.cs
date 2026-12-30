@@ -22,7 +22,8 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
     private const string RedirectUri = "http://localhost/connected-apps-callback";
     private const string McpResource = "https://localhost/mcp";
     private const string ClientName = "Тестовый ассистент";
-    private const string Scope = $"{OpenIddictConstants.Scopes.OfflineAccess} {JoinRpgScopes.Read}";
+    /// <summary>Без offline_access: refresh-токен MCP-клиент получает и так.</summary>
+    private const string Scope = JoinRpgScopes.Read;
 
     [Fact]
     public async Task Page_ShowsAppWithDomainAndProject()
@@ -39,6 +40,10 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
         text.ShouldContain($"Домен приложения: {host}");
         text.ShouldContain(IdPortalApplicationFactory.TestProjectName);
         text.ShouldContain("Доступ выдан:");
+
+        // Не по тексту страницы: на ней видны и приложения других тестов.
+        (await GetAppsAsync(await GetUserIdAsync(IdPortalApplicationFactory.TestUserEmail)))
+            .Single(a => a.CimdHost == host).IsLongTerm.ShouldBeTrue();
     }
 
     [Fact]
@@ -61,8 +66,7 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
 
         var app = (await GetAppsAsync(user)).Where(a => a.CimdHost == host).ShouldHaveSingleItem();
 
-        app.Scopes.ShouldBe(
-            [OpenIddictConstants.Scopes.OfflineAccess, JoinRpgScopes.Read, OpenIddictConstants.Scopes.Email], ignoreOrder: true);
+        app.Scopes.ShouldBe([JoinRpgScopes.Read, OpenIddictConstants.Scopes.Email], ignoreOrder: true);
         app.ProjectIds.ShouldBe(
             [new ProjectIdentification(factory.TestProjectId), new ProjectIdentification(999999)], ignoreOrder: true);
     }

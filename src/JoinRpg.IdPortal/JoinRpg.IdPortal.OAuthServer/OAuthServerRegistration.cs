@@ -112,6 +112,7 @@ public static class OAuthServerRegistration
                 options.RegisterResources(JoinRpgResources.Mcp(hostNames));
 
                 options.AddMcpScopeLimiter();
+                options.AddMcpRefreshTokenIssuer();
 
                 // §5 драфта: клиент обязан узнать о поддержке CIMD из метаданных, иначе он
                 // не станет и пробовать. Декларативного способа добавить своё поле в discovery

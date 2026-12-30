@@ -76,6 +76,17 @@ public class ConnectedAppsPageTest : BunitContext
     public void NoApps_ShowsEmptyText()
         => Render<ConnectedAppsPage>().Markup.ShouldContain("Вы не давали доступ ни одному приложению.");
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LongTermAccess_IsMentionedOnlyWhenGranted(bool isLongTerm)
+    {
+        service.Apps = [App("first", "Первый") with { IsLongTerm = isLongTerm }];
+
+        RowTexts(Render<ConnectedAppsPage>()).ShouldHaveSingleItem()
+            .Contains("Доступ сохранится, пока вы его не отзовёте").ShouldBe(isLongTerm);
+    }
+
     /// <summary>Проекты, к которым доступа уже нет, не должны молча пропадать из списка.</summary>
     [Fact]
     public void UnavailableProjects_AreExplained()
@@ -109,7 +120,7 @@ public class ConnectedAppsPageTest : BunitContext
     }
 
     private static ConnectedApp App(string id, string name, params int[] projectIds)
-        => new(id, name, CimdHost: null, [JoinRpgScopes.Read], [.. projectIds.Select(p => new ProjectIdentification(p))], GrantedAt: null);
+        => new(id, name, CimdHost: null, [JoinRpgScopes.Read], IsLongTerm: true, [.. projectIds.Select(p => new ProjectIdentification(p))], GrantedAt: null);
 
     private static ProjectPersonalizedInfo Project(int id, string name, ProjectLifecycleStatus status, bool isMaster)
         => new(new ProjectIdentification(id), status, PublishPlot: false, new ProjectName(name), ActiveClaimsCount: 0,

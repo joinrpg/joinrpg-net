@@ -41,14 +41,20 @@
     {
         <li>Правка сюжетов в выбранных проектах: название, теги, краткое содержание и TODO</li>
     }
-    @if (Scopes.Contains(OpenIddictConstants.Scopes.OfflineAccess))
+    @if (IsLongTerm)
     {
-        <li>Доступ к этим данным, даже если вы офлайн</li>
+        <li>Доступ сохранится, пока вы его не отзовёте</li>
     }
 </ul>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyCollection<string> Scopes { get; set; } = null!;
+
+    /// <summary>
+    /// Получит ли приложение refresh-токен (<see cref="McpRefreshTokenIssuer.IsRefreshTokenIssuedAsync"/>).
+    /// По одним scope этого не понять: MCP-клиенту он выдаётся и без offline_access.
+    /// </summary>
+    [Parameter, EditorRequired] public bool IsLongTerm { get; set; }
 
     /// <summary>Адрес, который получит приложение. Показывается, только если среди scope есть email.</summary>
     [Parameter] public string? Email { get; set; }
