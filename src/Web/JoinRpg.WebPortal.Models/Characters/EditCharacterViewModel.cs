@@ -1,7 +1,6 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
-using JoinRpg.DataModel;
+using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
-using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Web.ProjectCommon;
 
 namespace JoinRpg.Web.Models.Characters;
@@ -26,27 +25,25 @@ public class EditCharacterViewModel : CharacterViewModelBase
     public bool IsDefaultTemplate { get; private set; }
 
     public EditCharacterViewModel Fill(
-        Character field,
-        CharacterInfo characterInfo,
+        CharacterInfo character,
         UserIdentification currentUserId,
-        ProjectInfo projectInfo,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> fieldUsers,
         CreateUpdateMarksInfo marks)
     {
-        Navigation = CharacterNavigationViewModel.FromCharacter(characterInfo,
+        Navigation = CharacterNavigationViewModel.FromCharacter(character,
             CharacterNavigationPage.Editing,
             currentUserId);
-        FillFields(field, currentUserId, projectInfo, fieldUsers);
+        FillFields(CustomFieldsViewModel.ForCharacter(character, AccessArgumentsFactory.Create(character, currentUserId), fieldUsers));
 
-        ActiveClaimsCount = field.Claims.Count(claim => claim.ClaimStatus.IsActive());
-        IsActive = field.IsActive;
-        HasApprovedClaim = field.ApprovedClaim is not null;
+        ActiveClaimsCount = character.ActiveClaimsCount;
+        IsActive = character.IsActive;
+        HasApprovedClaim = character.ApprovedClaim is not null;
 
-        CharacterTypeInfo = field.ToCharacterTypeInfo();
+        CharacterTypeInfo = character.CharacterTypeInfo;
 
         Marks = marks.ToViewModel();
 
-        IsDefaultTemplate = projectInfo.ClaimSettings.DefaultTemplate?.CharacterId == field.CharacterId;
+        IsDefaultTemplate = character.ProjectInfo.ClaimSettings.DefaultTemplate == character.Id;
 
         return this;
     }

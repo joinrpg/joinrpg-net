@@ -21,7 +21,6 @@ namespace JoinRpg.Portal.Controllers;
 [Route("{projectId}/character/{characterid}/[action]")]
 public class CharacterController(
     IProjectRepository projectRepository,
-    ICharacterRepository characterRepository,
     ICharacterInfoRepository characterInfoRepository,
     ICharacterService characterService,
     IProjectMetadataRepository projectMetadataRepository,
@@ -85,41 +84,38 @@ public class CharacterController(
             users[character.UpdatedById]);
     }
 
-    private async Task<EditCharacterViewModel> FillEditModel(
-        EditCharacterViewModel viewModel,
-        Character field,
-        CharacterInfo characterInfo,
-        ProjectInfo projectInfo)
+    private async Task<EditCharacterViewModel> FillEditModel(EditCharacterViewModel viewModel, CharacterInfo character)
         => viewModel.Fill(
-            field,
-            characterInfo,
+            character,
             currentUser.UserIdentification,
-            projectInfo,
-            await userRepository.LoadFieldUserLinks(characterInfo),
-            await LoadMarks(characterInfo));
+            await userRepository.LoadFieldUserLinks(character),
+            await LoadMarks(character));
 
     [HttpGet, MasterAuthorize(Permission.CanEditRoles)]
-    public async Task<ActionResult> Edit(ProjectIdentification projectId, int characterId)
+    public async Task<ActionResult> Edit(CharacterIdentification? characterId)
     {
-        var field = await characterRepository.GetCharacterWithDetails(projectId, characterId);
-        var characterInfo = await characterInfoRepository.GetCharacterInfo(new CharacterIdentification(projectId, characterId));
-        var projectInfo = await projectMetadataRepository.GetProjectMetadata(projectId);
+        // null — в адресе не номер персонажа, это тоже 404.
+        if (characterId is null)
+        {
+            return NotFound();
+        }
+
+        var character = await characterInfoRepository.GetCharacterInfo(characterId);
         return View(await FillEditModel(new EditCharacterViewModel()
         {
-            ProjectId = field.ProjectId,
-            CharacterId = field.CharacterId,
-            ProjectName = projectInfo.ProjectName,
-            CharacterTypeInfo = characterInfo.CharacterTypeInfo,
-            Name = field.CharacterName,
-            ParentCharacterGroupIds = [.. field.GetDirectNonSpecialGroupIds(projectInfo)],
-        }, field, characterInfo, projectInfo));
+            ProjectId = character.Id.ProjectId,
+            CharacterId = character.Id.CharacterId,
+            ProjectName = character.ProjectInfo.ProjectName,
+            CharacterTypeInfo = character.CharacterTypeInfo,
+            Name = character.CharacterName,
+            ParentCharacterGroupIds = [.. character.DirectGroups.Where(g => !g.IsSpecial).Select(g => g.Id)],
+        }, character));
     }
 
     [HttpPost, MasterAuthorize(Permission.CanEditRoles), ValidateAntiForgeryToken]
     public async Task<ActionResult> Edit(EditCharacterViewModel viewModel)
     {
-        var field =
-             await characterRepository.GetCharacterAsync(new CharacterIdentification(viewModel.ProjectId, viewModel.CharacterId));
+        var characterId = new CharacterIdentification(viewModel.ProjectId, viewModel.CharacterId);
 
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(viewModel.ProjectId));
 
@@ -132,12 +128,12 @@ public class CharacterController(
         {
             if (!ModelState.IsValid || viewModel.CharacterTypeInfo is null)
             {
-                return View(await FillEditModel(viewModel, field, await characterInfoRepository.GetCharacterInfo(field.GetId()), projectInfo));
+                return View(await FillEditModel(viewModel, await characterInfoRepository.GetCharacterInfo(characterId)));
             }
 
             await characterService.EditCharacter(
                 new EditCharacterRequest(
-                    new CharacterIdentification(viewModel.ProjectId, viewModel.CharacterId),
+                    characterId,
                     ParentCharacterGroupIds: [.. viewModel.ParentCharacterGroupIds],
                     CharacterTypeInfo: viewModel.CharacterTypeInfo,
                     FieldValues: Request.GetFieldsToSetFromPost(projectInfo, FieldValueViewModel.HtmlIdPrefix))
@@ -149,7 +145,7 @@ public class CharacterController(
         catch (Exception exception)
         {
             AddModelException(exception);
-            return View(await FillEditModel(viewModel, field, await characterInfoRepository.GetCharacterInfo(field.GetId()), projectInfo));
+            return View(await FillEditModel(viewModel, await characterInfoRepository.GetCharacterInfo(characterId)));
         }
     }
 

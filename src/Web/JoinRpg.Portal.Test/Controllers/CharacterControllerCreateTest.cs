@@ -141,7 +141,6 @@ public class CharacterControllerCreateTest
         // Остальные зависимости на пути POST Create не используются.
         => new(
             projectRepository: new FakeProjectRepository(mock),
-            characterRepository: null!,
             characterInfoRepository: null!,
             characterService: characterService,
             projectMetadataRepository: new FakeProjectMetadataRepository(mock),

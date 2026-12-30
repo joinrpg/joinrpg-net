@@ -294,9 +294,7 @@ public class CustomFieldsViewModel
             users);
 
     /// <summary>
-    ///  Called from
-    /// - character list item
-    /// - Edit character
+    /// Поля ещё не созданного персонажа — форма создания (<see cref="Characters.AddCharacterViewModel"/>).
     /// </summary>
     /// <param name="character">Character to show</param>
     /// <param name="projectInfo"></param>

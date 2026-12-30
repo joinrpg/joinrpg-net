@@ -1,5 +1,4 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
-using JoinRpg.DataModel;
 
 namespace JoinRpg.Data.Interfaces;
 
@@ -12,9 +11,6 @@ public class CharacterHeader
 public interface ICharacterRepository : IDisposable
 {
     Task<IReadOnlyCollection<CharacterHeader>> GetCharacterHeaders(int projectId, DateTime? modifiedSince);
-
-    Task<Character> GetCharacterAsync(CharacterIdentification characterId);
-    Task<Character> GetCharacterWithDetails(int projectId, int characterId);
 }
 
 public class ClaimWithPlayer
