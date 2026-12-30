@@ -483,6 +483,23 @@ public class FieldSaveHelperTest
                 mock.ProjectInfo));
     }
 
+    /// <summary>Право проверяется раньше: название закрытого для игрока поля в отказ не попадает.</summary>
+    [Fact]
+    public void PlayerSettingHeaderField_IsRefusedByAccess()
+    {
+        var mock = new MockedProject();
+        var headerField = mock.CreateField(
+            "Заголовок", editAccess: ProjectFieldEditAccess.MasterOnly, fieldType: ProjectFieldType.Header);
+        var claim = mock.CreateClaim(mock.Character, mock.Player);
+
+        _ = Should.Throw<NoAccessToProjectException>(() =>
+            InitFieldSaveHelper().SaveCharacterFields(
+                mock.Player.UserId,
+                claim,
+                new Dictionary<int, string?> { { headerField.Id.ProjectFieldId, "значение" } },
+                mock.ProjectInfo));
+    }
+
     [Fact]
     public void TryToSetInvalidDropdownValue()
     {

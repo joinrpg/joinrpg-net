@@ -41,12 +41,12 @@ public class UserLinkFieldTest
     [Fact]
     public void GarbageIsRejectedOnAssign()
         => Should.Throw<FieldUserValueInvalidException>(
-            () => UserLinkField(null).NormalizeValueBeforeAssign("abc", AccessArguments.None));
+            () => UserLinkField(null).AssignValue("abc", AccessArguments.None));
 
     [Fact]
     public void NegativeIdIsRejectedOnAssign()
         => Should.Throw<FieldUserValueInvalidException>(
-            () => UserLinkField(null).NormalizeValueBeforeAssign("-5", AccessArguments.None));
+            () => UserLinkField(null).AssignValue("-5", AccessArguments.None));
 
     /// <summary>
     /// Мультивыбор — отдельный тип поля (#4511), у одиночного больше одного значения быть не может.
@@ -54,15 +54,15 @@ public class UserLinkFieldTest
     [Fact]
     public void SecondUserIsRejectedOnAssign()
         => Should.Throw<FieldUserValueInvalidException>(
-            () => UserLinkField(null).NormalizeValueBeforeAssign("123,456", AccessArguments.None));
+            () => UserLinkField(null).AssignValue("123,456", AccessArguments.None));
 
     [Fact]
     public void AssignNormalizesSpaces()
-        => UserLinkField(null).NormalizeValueBeforeAssign(" 123 ", AccessArguments.None).ShouldBe("123");
+        => UserLinkField(null).AssignValue(" 123 ", AccessArguments.None).Value.ShouldBe("123");
 
     [Fact]
     public void EmptyAssignGivesNull()
-        => UserLinkField("123").NormalizeValueBeforeAssign("", AccessArguments.None).ShouldBeNull();
+        => UserLinkField("123").AssignValue("", AccessArguments.None).Value.ShouldBeNull();
 
     [Fact]
     public void UserLinkFieldHasNoPriceAndNoVariants()
@@ -92,21 +92,21 @@ public class UserLinkFieldTest
 
     [Fact]
     public void MultiSeveralUsersAreAcceptedOnAssign()
-        => MultiUserLinkField(null).NormalizeValueBeforeAssign("123,456", AccessArguments.None).ShouldBe("123,456");
+        => MultiUserLinkField(null).AssignValue("123,456", AccessArguments.None).Value.ShouldBe("123,456");
 
     /// <summary>Порядок, в котором мастер перечислил пользователей, — значимый.</summary>
     [Fact]
     public void MultiAssignKeepsOrder()
-        => MultiUserLinkField(null).NormalizeValueBeforeAssign("456,123", AccessArguments.None).ShouldBe("456,123");
+        => MultiUserLinkField(null).AssignValue("456,123", AccessArguments.None).Value.ShouldBe("456,123");
 
     [Fact]
     public void MultiAssignNormalizesSpacesAndEmptyParts()
-        => MultiUserLinkField(null).NormalizeValueBeforeAssign(" 123 , 456 ,", AccessArguments.None).ShouldBe("123,456");
+        => MultiUserLinkField(null).AssignValue(" 123 , 456 ,", AccessArguments.None).Value.ShouldBe("123,456");
 
     /// <summary>Дубликаты схлопываются, остаётся первое вхождение.</summary>
     [Fact]
     public void MultiAssignDeduplicates()
-        => MultiUserLinkField(null).NormalizeValueBeforeAssign("123,456,123", AccessArguments.None).ShouldBe("123,456");
+        => MultiUserLinkField(null).AssignValue("123,456,123", AccessArguments.None).Value.ShouldBe("123,456");
 
     [Theory]
     [InlineData("123,abc")]
@@ -115,7 +115,7 @@ public class UserLinkFieldTest
     [InlineData("abc,123")]
     public void MultiGarbageAmongValidIdsIsRejectedOnAssign(string value)
         => Should.Throw<FieldUserValueInvalidException>(
-            () => MultiUserLinkField(null).NormalizeValueBeforeAssign(value, AccessArguments.None));
+            () => MultiUserLinkField(null).AssignValue(value, AccessArguments.None));
 
     /// <summary>Мусор в уже сохранённом значении не роняет показ и у мультивыбора.</summary>
     [Fact]
@@ -125,7 +125,7 @@ public class UserLinkFieldTest
 
     [Fact]
     public void MultiEmptyAssignGivesNull()
-        => MultiUserLinkField("123,456").NormalizeValueBeforeAssign("", AccessArguments.None).ShouldBeNull();
+        => MultiUserLinkField("123,456").AssignValue("", AccessArguments.None).Value.ShouldBeNull();
 
     [Fact]
     public void MultiUserLinkFieldHasNoPriceAndNoVariants()
