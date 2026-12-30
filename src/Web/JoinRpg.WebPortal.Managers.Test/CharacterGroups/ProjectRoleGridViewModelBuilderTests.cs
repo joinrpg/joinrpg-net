@@ -380,7 +380,7 @@ public class ProjectRoleGridViewModelBuilderTests
         // Сетка раньше показывала именно его — в ячейке была только цифра.
         var field = _mock.CreateField("Кураторы", fieldType: ProjectFieldType.MultiUserLink);
         var character = _mock.CreateCharacter("Вася");
-        MockedProject.AssignFieldValues(character, new FieldWithValue(field, "7,8"));
+        _mock.AssignFieldValues(character, new FieldWithValue(field, "7,8"));
         var curator = new UserInfoHeader(new UserIdentification(7), new UserDisplayName("Куратор", null), Avatar: null);
 
         var result = BuildGrid(

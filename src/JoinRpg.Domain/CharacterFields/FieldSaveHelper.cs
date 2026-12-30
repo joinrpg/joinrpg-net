@@ -107,7 +107,7 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
     {
         if (result.Character is CharacterUpdate update)
         {
-            character.JsonData = Serialize(update.Fields);
+            character.JsonData = update.Fields.SerializeFieldLayer();
 
             if (update.Description is MarkdownString description)
             {
@@ -122,11 +122,9 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
         if (result.ClaimFields is FieldLayerContainer claimFields)
         {
             // ClaimFields не бывает без заявки: его отдают только стратегии, которые в неё пишут.
-            claim!.JsonData = Serialize(claimFields);
+            claim!.JsonData = claimFields.SerializeFieldLayer();
         }
     }
-
-    private static string Serialize(FieldLayerContainer layer) => layer.LayerData.Values.SerializeFields();
 
     private FieldSaveStrategyBase CreateStrategy(
         UserIdentification currentUserId,

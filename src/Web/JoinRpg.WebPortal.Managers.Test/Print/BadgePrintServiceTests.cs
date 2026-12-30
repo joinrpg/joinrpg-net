@@ -35,7 +35,7 @@ public class BadgePrintServiceTests
     private CharacterIdentification CreateCharacter(string name, string quote)
     {
         var character = mock.CreateCharacter(name);
-        MockedProject.AssignFieldValues(character, new FieldWithValue(mock.CharacterFieldInfo, quote));
+        mock.AssignFieldValues(character, new FieldWithValue(mock.CharacterFieldInfo, quote));
         return mock.GetCharacterInfo(character).Id;
     }
 
@@ -114,7 +114,7 @@ public class BadgePrintServiceTests
         });
         // У поля осталось значение — агрегат его отдаёт, но печатать его нельзя.
         var characterEntity = mock.CreateCharacter("Первый");
-        MockedProject.AssignFieldValues(characterEntity, new FieldWithValue(deleted, "Старый позывной"));
+        mock.AssignFieldValues(characterEntity, new FieldWithValue(deleted, "Старый позывной"));
         var character = mock.GetCharacterInfo(characterEntity).Id;
         var templateId = AddTemplate(lines: [FieldLine(deleted)]);
 

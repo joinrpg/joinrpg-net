@@ -65,7 +65,7 @@ public class MasterExportRoundTripTest
                 f.FieldBoundTo = name == "Пустое поле" ? FieldBoundTo.Claim : FieldBoundTo.Character;
             });
         }
-        MockedProject.AssignFieldValues(approvedCharacter, new FieldWithValue(Field("Биография"), "первая строка\nвторая строка"));
+        mock.AssignFieldValues(approvedCharacter, new FieldWithValue(Field("Биография"), "первая строка\nвторая строка"));
     }
 
     private ProjectFieldInfo Field(string name) => mock.ProjectInfo.SortedFields.Single(f => f.Name == name);

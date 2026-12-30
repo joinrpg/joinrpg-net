@@ -86,7 +86,7 @@ public class CharacterProblemValidatorTest
             f.ValidForNpc = true;
             f.AvailableForCharacterGroupIds = [otherGroup.CharacterGroupId];
         });
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, "значение"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, "значение"));
 
         var problems = FieldProblems(mock.Character);
 
@@ -99,7 +99,7 @@ public class CharacterProblemValidatorTest
     public void InActiveVariantIsWarning()
     {
         var (field, inactiveVariantId) = AddDropdownFieldWithInactiveVariant();
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, inactiveVariantId.ToString()));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, inactiveVariantId.ToString()));
 
         var problems = FieldProblems(mock.Character);
 
@@ -112,7 +112,7 @@ public class CharacterProblemValidatorTest
     public void ActiveVariantIsNotAProblem()
     {
         var (field, _) = AddDropdownFieldWithInactiveVariant();
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, "1"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, "1"));
 
         FieldProblems(mock.Character).ShouldBeEmpty();
     }

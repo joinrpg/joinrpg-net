@@ -100,7 +100,7 @@ public class FieldSaveAvailabilityTest
     public void FilledUnavailableField_CanBeChangedAndCleared(string value)
     {
         var field = AddField(ForeignGroup());
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, Fireball));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, Fireball));
 
         Save((field, value));
 

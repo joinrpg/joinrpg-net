@@ -748,7 +748,9 @@ public class MockedProject
         return CreateField("", editAccess: ProjectFieldEditAccess.Player, availForIds: [new(ProjectInfo.ProjectId, Group.CharacterGroupId)]);
     }
 
-    public static void AssignFieldValues(IFieldContainter mockCharacter, params FieldWithValue[] fieldWithValues) => mockCharacter.JsonData = fieldWithValues.SerializeFields();
+    /// <summary>Записывает значения полей персонажу или заявке так же, как это делает сохранение. Прежние значения стираются.</summary>
+    public void AssignFieldValues(IFieldContainter target, params FieldWithValue[] values)
+        => target.JsonData = FieldLayerContainer.Empty(ProjectInfo).WithValues(values).SerializeFieldLayer();
 
     public static void AddCharToGroup(DataModel.Character character, DataModel.CharacterGroup group) => character.ParentCharacterGroupIds = [.. character.ParentCharacterGroupIds.Union([group.CharacterGroupId])];
 }

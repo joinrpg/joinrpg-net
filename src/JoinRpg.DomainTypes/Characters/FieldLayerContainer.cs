@@ -118,6 +118,29 @@ public class FieldLayerContainer
         return new FieldLayerContainer(ProjectInfo, filtered);
     }
 
+    /// <summary>
+    /// Копия слоя, где значения полей из <paramref name="values"/> заменены или добавлены; остальные — как были.
+    /// </summary>
+    public FieldLayerContainer WithValues(IEnumerable<FieldWithValue> values)
+    {
+        var result = new Dictionary<ProjectFieldIdentification, FieldWithValue>(LayerData);
+
+        foreach (var value in values)
+        {
+            result[value.Field.Id] = value;
+        }
+
+        return new FieldLayerContainer(ProjectInfo, result);
+    }
+
+    /// <summary>JSON слоя для хранения в базе; незаполненные поля не пишутся.</summary>
+    public string SerializeFieldLayer()
+        => JsonSerializer.Serialize(
+            LayerData.Values
+                .Where(field => field.HasEditableValue)
+                .ToDictionary(field => field.Field.Id.ProjectFieldId, field => field.Value));
+
+    /// <summary>Слой из JSON, записанного <see cref="SerializeFieldLayer"/>.</summary>
     public static FieldLayerContainer DeserializeFieldLayer(ProjectInfo projectInfo, string? jsonData)
     {
         // System.Text.Json бросает на пустой/null строке, поэтому отдаём пустой словарь явно

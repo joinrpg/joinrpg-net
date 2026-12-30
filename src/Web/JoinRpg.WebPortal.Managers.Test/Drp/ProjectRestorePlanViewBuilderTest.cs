@@ -172,11 +172,11 @@ public class ProjectRestorePlanViewBuilderTest
     [Fact]
     public void BuildSource_TakesCharacterLayerRegularGroupsAndDates()
     {
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(mock.CharacterFieldInfo, "значение"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(mock.CharacterFieldInfo, "значение"));
         mock.Character.UpdatedAt = new DateTime(2026, 9, 1, 12, 0, 0, DateTimeKind.Unspecified);
         var claim = mock.CreateClaim(mock.Character, mock.Player);
         claim.LastUpdateDateTime = new DateTime(2026, 9, 2, 12, 0, 0, DateTimeKind.Unspecified);
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "предложение игрока"));
+        mock.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "предложение игрока"));
 
         var changedByHandAt = new DateTimeOffset(2026, 9, 3, 12, 0, 0, TimeSpan.Zero);
         var source = ClaimRestorePlanBuilder.BuildSource(

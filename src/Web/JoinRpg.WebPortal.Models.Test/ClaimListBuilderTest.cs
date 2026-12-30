@@ -139,7 +139,7 @@ public class ClaimListBuilderTest
     [InlineData(true)]
     public void ExportFieldsMatchLegacyCalculation(bool approved)
     {
-        MockedProject.AssignFieldValues(Mock.Character,
+        Mock.AssignFieldValues(Mock.Character,
             new FieldWithValue(Mock.CharacterFieldInfo, "секрет персонажа"),
             new FieldWithValue(Mock.PublicFieldInfo, "публичное"));
         var claim = approved

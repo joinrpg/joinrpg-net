@@ -80,7 +80,7 @@ public class FieldSaveHelperTest
             f.ValuesOrdering = "";
         });
 
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, "ValueFromTemplate"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, "ValueFromTemplate"));
 
         var claim = mock.CreateClaim(mock.Character, mock.Player);
 
@@ -104,7 +104,7 @@ public class FieldSaveHelperTest
     public void SaveResultShouldKeepPreviousValue()
     {
         var mock = new MockedProject();
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(mock.CharacterFieldInfo, "OldValue"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(mock.CharacterFieldInfo, "OldValue"));
 
         var changed = InitFieldSaveHelper().SaveCharacterFields(
             mock.Master.UserId,
@@ -146,7 +146,7 @@ public class FieldSaveHelperTest
 
         var publicField = new FieldWithValue(mock.PublicFieldInfo, "Public");
 
-        MockedProject.AssignFieldValues(claim, publicField);
+        mock.AssignFieldValues(claim, publicField);
 
         _ = InitFieldSaveHelper().SaveCharacterFields(
             mock.Player.UserId,
@@ -157,7 +157,8 @@ public class FieldSaveHelperTest
                 {mock.CharacterFieldInfo.Id.ProjectFieldId, null},
             }, mock.ProjectInfo);
 
-        mock.Character.FieldValuesShouldBe(new FieldWithValue(mock.HideForUnApprovedClaimInfo, "test"), publicField);
+        mock.Character.JsonData.ShouldBe(
+            $$"""{"{{mock.HideForUnApprovedClaimInfo.Id.ProjectFieldId}}":"test","{{mock.PublicFieldInfo.Id.ProjectFieldId}}":"Public"}""");
         ShouldBeTestExtensions.ShouldBe(claim.JsonData, "{}");
     }
 
@@ -167,7 +168,7 @@ public class FieldSaveHelperTest
         _original = new MockedProject();
         var mock = new MockedProject();
         var publicField = new FieldWithValue(mock.PublicFieldInfo, "Public");
-        MockedProject.AssignFieldValues(mock.Character, publicField);
+        mock.AssignFieldValues(mock.Character, publicField);
         _ = InitFieldSaveHelper().SaveCharacterFields(
             mock.Master.UserId,
             mock.Character,
@@ -178,7 +179,8 @@ public class FieldSaveHelperTest
             },
             mock.ProjectInfo);
 
-        mock.Character.FieldValuesShouldBe(new FieldWithValue(mock.HideForUnApprovedClaimInfo, "test"), publicField);
+        mock.Character.JsonData.ShouldBe(
+            $$"""{"{{mock.HideForUnApprovedClaimInfo.Id.ProjectFieldId}}":"test","{{mock.PublicFieldInfo.Id.ProjectFieldId}}":"Public"}""");
     }
 
     [Fact]
@@ -196,7 +198,7 @@ public class FieldSaveHelperTest
                 {mock.CharacterFieldInfo.Id.ProjectFieldId, "test"},
             }, mock.ProjectInfo);
 
-        mock.Character.FieldValuesShouldBe(new FieldWithValue(mock.CharacterFieldInfo, "test"));
+        mock.Character.JsonData.ShouldBe($$"""{"{{mock.CharacterFieldInfo.Id.ProjectFieldId}}":"test"}""");
 
         ShouldBeTestExtensions.ShouldBe(claim.JsonData, "{}");
     }
@@ -209,7 +211,7 @@ public class FieldSaveHelperTest
         var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
 
         // На персонаже уже стоит значение master-only поля, недоступного игроку на просмотр
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(mock.MasterOnlyFieldInfo, "master-secret"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(mock.MasterOnlyFieldInfo, "master-secret"));
 
         // Игрок редактирует своё поле в подтверждённой заявке
         _ = InitFieldSaveHelper().SaveCharacterFields(
@@ -232,7 +234,7 @@ public class FieldSaveHelperTest
         var mock = new MockedProject();
 
         // На персонаже стоит значение master-only поля
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(mock.MasterOnlyFieldInfo, "master-secret"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(mock.MasterOnlyFieldInfo, "master-secret"));
 
         var claim = mock.CreateClaim(mock.Character, mock.Player);
 
@@ -261,7 +263,7 @@ public class FieldSaveHelperTest
 
         // Поле должно быть публичным (как обычно настроены "специальные" поля имени/описания персонажа),
         // иначе PublicOnly()-фильтр CharacterLayer в SaveToClaimOnlyStrategy отсечёт его ещё до бага.
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(mock.PublicFieldInfo, "OldCharacterValue"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(mock.PublicFieldInfo, "OldCharacterValue"));
 
         var claim = mock.CreateClaim(mock.Character, mock.Player);
 
@@ -650,7 +652,7 @@ public class FieldSaveHelperTest
         });
 
         // Предварительно устанавливаем неактивный вариант на персонаже
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(dropdownField, inactiveVariantId.ToString()));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(dropdownField, inactiveVariantId.ToString()));
 
         // Сохранение того же неактивного варианта должно работать (он уже был установлен)
         Should.NotThrow(() =>

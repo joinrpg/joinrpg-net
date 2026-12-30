@@ -20,7 +20,7 @@ public class CustomFieldsViewModelTest
         var mock = new MockedProject();
         var markdownField = mock.CreateField("Знакомства", editAccess: ProjectFieldEditAccess.Player, fieldType: ProjectFieldType.Text);
         var target = mock.CreateCharacter("Элендил");
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(markdownField, $"%персонаж{target.CharacterId}"));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(markdownField, $"%персонаж{target.CharacterId}"));
 
         var vm = new CustomFieldsViewModel(
             mock.Character,
@@ -88,7 +88,7 @@ public class CustomFieldsViewModelTest
     [Fact]
     public void ShowPublicFieldToAnon()
     {
-        MockedProject.AssignFieldValues(Mock.Character,
+        Mock.AssignFieldValues(Mock.Character,
             new FieldWithValue(Mock.PublicFieldInfo, "1"));
 
         var vm = new CustomFieldsViewModel(character: Mock.Character, projectInfo: Mock.ProjectInfo,
@@ -105,7 +105,7 @@ public class CustomFieldsViewModelTest
     [Fact]
     public void ShowPublicFieldToAnonEvenIfEditDisabled()
     {
-        MockedProject.AssignFieldValues(Mock.Character, new FieldWithValue(Mock.PublicFieldInfo, "1"));
+        Mock.AssignFieldValues(Mock.Character, new FieldWithValue(Mock.PublicFieldInfo, "1"));
 
         var vm = new CustomFieldsViewModel(
             character: Mock.Character,
@@ -136,7 +136,7 @@ public class CustomFieldsViewModelTest
     {
         var mock = new MockedProject();
         var claim = mock.CreateClaim(mock.Character, mock.Player);
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "test"));
+        mock.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "test"));
 
         var vm = new CustomFieldsViewModel(mock.Player.UserId, claim, mock.ProjectInfo, FieldUserLinksLoader.None);
 
@@ -332,7 +332,7 @@ public class CustomFieldsViewModelTest
     {
         var mock = new MockedProject();
         var field = mock.CreateField("Ответственный мастер", fieldType: fieldType);
-        MockedProject.AssignFieldValues(mock.Character, new FieldWithValue(field, value));
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, value));
 
         // В словаре только седьмой: всё остальное на экране считается удалённым пользователем.
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users = new Dictionary<UserIdentification, UserInfoHeader>

@@ -1,6 +1,5 @@
 using JoinRpg.Data.Interfaces.Characters;
 using JoinRpg.DataModel;
-using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
@@ -498,7 +497,7 @@ public class ClaimRestoreServiceTest : ClaimServiceTestBase
         var nameField = AddCharacterNameField();
         var slot = mock.CreateSlot("Слот");
         var claim = CreateClaimOnSlot(slot);
-        MockedProject.AssignFieldValues(claim, new FieldWithValue(nameField, "Имя из заявки"));
+        mock.AssignFieldValues(claim, new FieldWithValue(nameField, "Имя из заявки"));
         BlockProject();
 
         await CreateService().ApplyRestoredState(claim.GetId(), Target(status: ClaimStatus.Approved, statusChangedAt: StatusChangedAt));

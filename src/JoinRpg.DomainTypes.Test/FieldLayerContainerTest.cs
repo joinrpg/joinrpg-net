@@ -276,6 +276,19 @@ public class FieldLayerContainerTest
     }
 
     [Fact]
+    public void WithValues_ReplacesAndAddsFields_WithoutChangingOriginal()
+    {
+        ProjectFieldInfo kept = MakeField(1), replaced = MakeField(2), added = MakeField(3);
+        var projectInfo = MakeProject(kept, replaced, added);
+        var original = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "x" }, { 2, "y" } });
+
+        var result = original.WithValues([new FieldWithValue(replaced, "new"), new FieldWithValue(added, "z")]);
+
+        result.LayerData.Values.Select(f => f.Value).ShouldBe(["x", "new", "z"]);
+        original.LayerData.Values.Select(f => f.Value).ShouldBe(["x", "y"]);
+    }
+
+    [Fact]
     public void ShouldKeepSameProjectInfo()
     {
         var projectInfo = MakeProject(MakeField(1, visibility: ProjectFieldVisibility.Public));
@@ -285,6 +298,29 @@ public class FieldLayerContainerTest
 
         result.ProjectInfo.ShouldBeSameAs(projectInfo);
     }
+
+    /// <summary>
+    /// В этом формате значения лежат в базе, поэтому JSON записан буквально: проверка «записали и прочитали» не заметит,
+    /// если запись и чтение изменятся одинаково.
+    /// </summary>
+    [Fact]
+    public void ShouldSerializeToStoredFormat()
+    {
+        var projectInfo = MakeProject(MakeField(1), MakeField(2), MakeField(3), MakeField(4), MakeField(5));
+        var container = new FieldLayerContainer(
+            projectInfo,
+            new Dictionary<int, string?> { { 1, "alpha" }, { 2, null }, { 3, "" }, { 4, " " }, { 5, "Да" } });
+
+        container.SerializeFieldLayer().ShouldBe("""{"1":"alpha","5":"\u0414\u0430"}""");
+    }
+
+    /// <summary>Пара к <see cref="ShouldSerializeToStoredFormat"/>: в старых записях кириллица бывает и без экранирования.</summary>
+    [Theory]
+    [InlineData("""{"1":"\u0414\u0430"}""")]
+    [InlineData("""{"1":"Да"}""")]
+    public void ShouldDeserializeCyrillic(string json)
+        => FieldLayerContainer.DeserializeFieldLayer(MakeProject(MakeField(1)), json)
+            .LayerData.Values.ShouldHaveSingleItem().Value.ShouldBe("Да");
 
     [Fact]
     public void ShouldDeserializeValidJson()

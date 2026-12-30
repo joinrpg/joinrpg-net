@@ -1,4 +1,3 @@
-using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.ProjectMetadata;
 
@@ -99,7 +98,7 @@ public class UserFieldValidatorTest : Claims.ClaimServiceTestBase
     public async Task EmptyValue_IsAllowed()
     {
         var field = CreateUserField();
-        MockedProject.AssignFieldValues(
+        mock.AssignFieldValues(
             mock.Character,
             new FieldWithValue(field, mock.Master.UserId.ToString()));
 

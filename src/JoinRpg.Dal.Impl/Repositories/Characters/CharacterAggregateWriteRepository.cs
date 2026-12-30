@@ -590,7 +590,7 @@ internal class CharacterAggregateWriteRepository(MyDbContext ctx) : ICharacterAg
         return new RestoredFinanceOperationInsert((RestoredCommentInsertResult)row.Result, row.OperationId);
     }
 
-    /// <summary>Пустой набор полей — так его сериализует сохранение полей (<c>SerializeFields</c>).</summary>
+    /// <summary>Пустой набор полей — так его сериализует сохранение полей (<see cref="FieldLayerContainer.SerializeFieldLayer"/>).</summary>
     private const string EmptyFieldsJson = "{}";
 
     private async Task<(Project, ProjectInfo)> LoadProject(ProjectIdentification projectId)
