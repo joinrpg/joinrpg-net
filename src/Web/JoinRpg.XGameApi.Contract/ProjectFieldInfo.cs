@@ -72,13 +72,20 @@ public class ProjectFieldInfo
     public FieldVisibilityApi Visibility { get; set; }
 
     /// <summary>
-    /// Может ли игрок сам менять значение поля
+    /// Кто может менять значение поля. <see cref="CanPlayerEdit"/> и <see cref="ShowOnUnApprovedClaims"/>
+    /// вычисляются из этой настройки и оставлены для совместимости.
+    /// </summary>
+    public FieldEditAccessApi EditAccess { get; set; }
+
+    /// <summary>
+    /// Может ли игрок сам менять значение поля хотя бы после принятия заявки: <see cref="EditAccess"/> —
+    /// <see cref="FieldEditAccessApi.PlayerAfterApproval"/> или <see cref="FieldEditAccessApi.Player"/>
     /// </summary>
     public bool CanPlayerEdit { get; set; }
 
     /// <summary>
-    /// Может ли игрок видеть и заполнять поле до принятия заявки.
-    /// Без <see cref="CanPlayerEdit"/> всегда false; поле заявки, видимое игроку
+    /// Может ли игрок видеть и заполнять поле до принятия заявки: <see cref="EditAccess"/> —
+    /// <see cref="FieldEditAccessApi.Player"/>. Поле заявки, видимое игроку
     /// (<see cref="Visibility"/>), автор заявки видит независимо от этого флага.
     /// </summary>
     public bool ShowOnUnApprovedClaims { get; set; }

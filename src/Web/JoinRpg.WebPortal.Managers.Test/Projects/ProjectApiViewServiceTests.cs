@@ -178,6 +178,30 @@ public class ProjectApiViewServiceTests
         group.ShowForGroupIds.ShouldBe([Mock.Group.CharacterGroupId]);
     }
 
+    /// <summary>
+    /// Прежние флаги остались в контракте и вычисляются из новой настройки (ADR037 §5).
+    /// </summary>
+    [Theory]
+    [InlineData(ProjectFieldEditAccess.MasterOnly, FieldEditAccessApi.MasterOnly, false, false)]
+    [InlineData(ProjectFieldEditAccess.PlayerAfterApproval, FieldEditAccessApi.PlayerAfterApproval, true, false)]
+    [InlineData(ProjectFieldEditAccess.Player, FieldEditAccessApi.Player, true, true)]
+    public async Task GetFieldsMetadata_TransfersEditAccessAndOldFlags(
+        ProjectFieldEditAccess editAccess, FieldEditAccessApi expected, bool canPlayerEdit, bool showOnUnApprovedClaims)
+    {
+        var field = Mock.AddField(f =>
+        {
+            f.CanPlayerView = true;
+            f.EditAccess = editAccess;
+        });
+
+        var result = (await CreateService(Mock.Master.UserId).GetFieldsMetadata(Mock.ProjectInfo.ProjectId)).Fields
+            .Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
+
+        result.EditAccess.ShouldBe(expected);
+        result.CanPlayerEdit.ShouldBe(canPlayerEdit);
+        result.ShowOnUnApprovedClaims.ShouldBe(showOnUnApprovedClaims);
+    }
+
     private ProjectField FindEntity(DomainTypes.ProjectMetadata.ProjectFieldInfo field)
         => Mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
 

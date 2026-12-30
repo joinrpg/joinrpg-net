@@ -89,6 +89,7 @@ internal class ProjectApiViewService(
                 BoundTo = ProjectFieldApiMapper.MapBoundTo(field.BoundTo),
                 MandatoryStatus = ProjectFieldApiMapper.MapMandatoryStatus(field.MandatoryStatus),
                 Visibility = ProjectFieldApiMapper.MapVisibility(field.ProjectFieldVisibility),
+                EditAccess = ProjectFieldApiMapper.MapEditAccess(field.EditAccess),
                 CanPlayerEdit = field.CanPlayerEdit,
                 ShowOnUnApprovedClaims = field.ShowOnUnApprovedClaims,
                 ValidForNpc = field.ValidForNpc,

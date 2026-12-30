@@ -150,6 +150,8 @@ public sealed class McpProjectField
 
     public required FieldVisibilityApi Visibility { get; init; }
 
+    public required FieldEditAccessApi EditAccess { get; init; }
+
     public required bool CanPlayerEdit { get; init; }
 
     public required bool ShowOnUnApprovedClaims { get; init; }
@@ -179,6 +181,7 @@ public sealed class McpProjectField
             BoundTo = field.BoundTo,
             MandatoryStatus = field.MandatoryStatus,
             Visibility = field.Visibility,
+            EditAccess = field.EditAccess,
             CanPlayerEdit = field.CanPlayerEdit,
             ShowOnUnApprovedClaims = field.ShowOnUnApprovedClaims,
             ValidForNpc = field.ValidForNpc,
