@@ -36,13 +36,14 @@ internal static class ProjectInfoFixture
         string? mastersOrdering = null,
         ProjectFieldIdentification? nameField = null,
         CharacterIdentification? defaultTemplate = null,
-        ProjectCloneSettings cloneSettings = ProjectCloneSettings.CloneDisabled)
+        ProjectCloneSettings cloneSettings = ProjectCloneSettings.CloneDisabled,
+        ProjectFieldIdentification? descriptionField = null)
         => new(
             ProjectId,
             new ProjectName("Test"),
             ordering,
             fields ?? [],
-            new ProjectFieldSettings(nameField, null),
+            new ProjectFieldSettings(nameField, descriptionField),
             new ProjectFinanceSettings(
                 PreferentialFeeEnabled: false,
                 WarnOnOverPayment: true,

@@ -40,39 +40,11 @@ internal abstract class CharacterExistsStrategyBase(
     /// Спецгруппы проставляются по значениям полей, обычные — те, что пришли в сохранение.
     /// </summary>
     private IReadOnlyCollection<CharacterGroupIdentification> ComputeParentGroupIds(FieldLayerContainer working)
-    {
-        var specialGroupIds = working.LayerData.Values.SelectMany(v => v.GetSpecialGroupsToApply());
+        => [.. regularGroupIds.Union(working.GetSpecialGroupsToApply())];
 
-        return [.. regularGroupIds.Union(specialGroupIds)];
-    }
-
-    /// <summary>
-    /// Имя и описание персонажа берутся из «специальных» полей проекта, если те настроены.
-    /// </summary>
-    private (string Name, MarkdownString? Description) ComputeNameAndDescription(FieldLayerContainer working)
-    {
-        // Пустое описание — это MarkdownString(""), а не null: null здесь означает
-        // «поле описания в проекте не настроено, не трогать».
-        var description = ProjectInfo.CharacterDescriptionField is ProjectFieldInfo descField
-            ? new MarkdownString(working.GetValue(descField) ?? "")
-            : null;
-
-        string name;
-        if (ProjectInfo.CharacterNameField is not ProjectFieldInfo nameField)
-        {
-            name = CharacterNameFromPlayer();
-        }
-        else
-        {
-            var fromField = working.GetValue(nameField);
-
-            name = string.IsNullOrWhiteSpace(fromField)
-                ? NameWhenNameFieldEmpty()
-                : fromField;
-        }
-
-        return (name, description);
-    }
+    private string ComputeName(FieldLayerContainer working)
+        => working.GetCharacterName()
+            ?? (ProjectInfo.CharacterNameField is null ? CharacterNameFromPlayer() : NameWhenNameFieldEmpty());
 
     /// <summary>
     /// Имя персонажа, когда поле-имя в проекте есть, но не заполнено.
@@ -93,12 +65,10 @@ internal abstract class CharacterExistsStrategyBase(
     protected override (CharacterUpdate? Character, FieldLayerContainer? ClaimFields) BuildResult(
         FieldLayerContainer working)
     {
-        var (name, description) = ComputeNameAndDescription(working);
-
         var characterUpdate = new CharacterUpdate(
-            Layer(working.LayerData.Values.Where(v => v.Field.BoundTo == FieldBoundTo.Character)),
-            name,
-            description,
+            working.BoundTo(FieldBoundTo.Character),
+            ComputeName(working),
+            working.GetCharacterDescription(),
             ComputeParentGroupIds(working));
 
         return (characterUpdate, BuildClaimFields(working));

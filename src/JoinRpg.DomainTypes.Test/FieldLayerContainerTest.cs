@@ -289,6 +289,124 @@ public class FieldLayerContainerTest
     }
 
     [Fact]
+    public void Except_KeepsFieldsWithDifferentValue()
+    {
+        var projectInfo = MakeProject(
+            MakeField(1), MakeField(2), MakeField(3), MakeField(4), MakeField(5), MakeField(6), MakeField(7));
+        var layer = new FieldLayerContainer(
+            projectInfo,
+            new Dictionary<int, string?> { { 1, "same" }, { 2, "new" }, { 3, null }, { 4, "added" }, { 5, null }, { 7, "" } });
+        var other = new FieldLayerContainer(
+            projectInfo,
+            new Dictionary<int, string?> { { 1, "same" }, { 2, "old" }, { 3, "cleared" }, { 6, "only in other" } });
+
+        var result = layer.Except(other);
+
+        result.LayerData.Values.Select(f => (f.Field.Id.ProjectFieldId, f.Value))
+            .ShouldBe([(2, "new"), (3, null), (4, "added"), (7, "")]);
+    }
+
+    [Theory]
+    [InlineData(FieldBoundTo.Character, 1)]
+    [InlineData(FieldBoundTo.Claim, 2)]
+    public void BoundTo_KeepsOnlyFieldsOfThatKind(FieldBoundTo boundTo, int expectedFieldId)
+    {
+        var projectInfo = MakeProject(
+            MakeField(1, boundTo: FieldBoundTo.Character),
+            MakeField(2, boundTo: FieldBoundTo.Claim));
+        var layer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "a" }, { 2, "b" } });
+
+        layer.BoundTo(boundTo).LayerData.Keys.ShouldBe([new ProjectFieldIdentification(ProjectId, expectedFieldId)]);
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("  ", null)]
+    [InlineData("Мерлин", "Мерлин")]
+    public void GetCharacterName_ReturnsFilledNameField(string? value, string? expected)
+    {
+        var nameField = MakeField(1);
+        var projectInfo = Build(fields: [nameField, MakeField(2)], nameField: nameField.Id);
+        var layer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, value }, { 2, "не имя" } });
+
+        layer.GetCharacterName().ShouldBe(expected);
+    }
+
+    [Fact]
+    public void GetCharacterName_NameFieldNotInLayer_ReturnsNull()
+    {
+        var nameField = MakeField(1);
+        var projectInfo = Build(fields: [nameField], nameField: nameField.Id);
+
+        FieldLayerContainer.Empty(projectInfo).GetCharacterName().ShouldBeNull();
+    }
+
+    [Fact]
+    public void GetCharacterName_NameFieldNotConfigured_ReturnsNull()
+        => new FieldLayerContainer(MakeProject(MakeField(1)), new Dictionary<int, string?> { { 1, "не имя" } })
+            .GetCharacterName().ShouldBeNull();
+
+    /// <summary>Пустое описание — не <c>null</c>: иначе очищенное поле не стёрло бы описание персонажа.</summary>
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", "")]
+    [InlineData("**Маг**", "**Маг**")]
+    public void GetCharacterDescription_ReturnsDescriptionField(string? value, string expected)
+    {
+        var descriptionField = MakeField(1, ProjectFieldType.Text);
+        var projectInfo = Build(fields: [descriptionField, MakeField(2)], descriptionField: descriptionField.Id);
+        var layer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, value }, { 2, "не описание" } });
+
+        layer.GetCharacterDescription().ShouldNotBeNull().Value.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void GetCharacterDescription_DescriptionFieldNotInLayer_ReturnsEmptyString()
+    {
+        var descriptionField = MakeField(1, ProjectFieldType.Text);
+        var projectInfo = Build(fields: [descriptionField], descriptionField: descriptionField.Id);
+
+        FieldLayerContainer.Empty(projectInfo).GetCharacterDescription().ShouldNotBeNull().Value.ShouldBe("");
+    }
+
+    [Fact]
+    public void GetCharacterDescription_DescriptionFieldNotConfigured_ReturnsNull()
+        => new FieldLayerContainer(MakeProject(MakeField(1)), new Dictionary<int, string?> { { 1, "не описание" } })
+            .GetCharacterDescription().ShouldBeNull();
+
+    /// <summary>Группы вариантов: 11 → 101, 12 → 102, 13 — без группы; у мультивыбора 21 → 201, 22 → 202, 23 → 203.</summary>
+    [Theory]
+    [InlineData(null, null, new int[0])]
+    [InlineData("11", null, new[] { 101 })]
+    [InlineData("13", null, new int[0])]
+    [InlineData(null, "21,23", new[] { 201, 203 })]
+    [InlineData("12", "22", new[] { 102, 202 })]
+    public void GetSpecialGroupsToApply_ReturnsGroupsOfSelectedVariants(string? dropdown, string? multiSelect, int[] expectedGroupIds)
+    {
+        var projectInfo = MakeProject(
+            MakeField(1, ProjectFieldType.Dropdown, variants: [MakeVariant(1, 11, 101), MakeVariant(1, 12, 102), MakeVariant(1, 13, groupId: null)]),
+            MakeField(2, ProjectFieldType.MultiSelect, variants: [MakeVariant(2, 21, 201), MakeVariant(2, 22, 202), MakeVariant(2, 23, 203)]));
+        var layer = new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, dropdown }, { 2, multiSelect } });
+
+        layer.GetSpecialGroupsToApply().ShouldBe(expectedGroupIds.Select(GroupId), ignoreOrder: true);
+    }
+
+    private static ProjectFieldVariant MakeVariant(int fieldId, int variantId, int? groupId)
+        => new(
+            new ProjectFieldVariantIdentification(ProjectId, fieldId, variantId),
+            $"Variant{variantId}",
+            Price: 0,
+            IsPlayerSelectable: true,
+            IsActive: true,
+            groupId is int id ? GroupId(id) : null,
+            Description: null,
+            MasterDescription: null,
+            ProgrammaticValue: null,
+            WasEverUsed: false,
+            $"Field{fieldId}");
+
+    [Fact]
     public void ShouldKeepSameProjectInfo()
     {
         var projectInfo = MakeProject(MakeField(1, visibility: ProjectFieldVisibility.Public));
@@ -679,6 +797,40 @@ public class FieldLayerContainerTest
 
         result.ShouldBeNull();
     }
+
+    /// <summary>
+    /// Поля 1–4 — персонажа, 5 и 6 — заявки. Порядок полей проекта обратный: слой, собранный в порядке id или в порядке
+    /// исходных слоёв, проверку не пройдёт.
+    /// </summary>
+    [Fact]
+    public void GetMergedLayer_HasEveryFieldInProjectOrder_ClaimOverridesCharacter()
+    {
+        var layers = MakeLayersToMerge(new Dictionary<int, string?> { { 1, "claim" }, { 3, "claim" }, { 5, "claim" } });
+
+        MergedValues(layers).ShouldBe([(6, null), (5, "claim"), (4, null), (3, "claim"), (2, "character"), (1, "claim")]);
+    }
+
+    [Fact]
+    public void GetMergedLayer_WithoutClaim_LeavesClaimFieldsEmpty()
+        => MergedValues(MakeLayersToMerge(claimData: null))
+            .ShouldBe([(6, null), (5, null), (4, null), (3, null), (2, "character"), (1, "character")]);
+
+    /// <summary>В слое персонажа есть и значение поля заявки (6) — в результат оно попадать не должно.</summary>
+    private static CharacterFieldLayers MakeLayersToMerge(Dictionary<int, string?>? claimData)
+    {
+        var projectInfo = MakeProject(
+            "6,5,4,3,2,1",
+            MakeField(1), MakeField(2), MakeField(3), MakeField(4),
+            MakeField(5, boundTo: FieldBoundTo.Claim), MakeField(6, boundTo: FieldBoundTo.Claim));
+
+        return new CharacterFieldLayers(
+            claimData is null ? null : new FieldLayerContainer(projectInfo, claimData),
+            new FieldLayerContainer(projectInfo, new Dictionary<int, string?> { { 1, "character" }, { 2, "character" }, { 6, "character" } }),
+            AccessArgumentsNone);
+    }
+
+    private static IEnumerable<(int FieldId, string? Value)> MergedValues(CharacterFieldLayers layers)
+        => layers.GetMergedLayer().LayerData.Values.Select(f => (f.Field.Id.ProjectFieldId, f.Value));
 
     [Fact]
     public void GetAllFieldsForEditShouldReturnEntryForEveryField()
