@@ -1,18 +1,20 @@
-using System.Diagnostics.CodeAnalysis;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Domain.CharacterFields;
 
-internal abstract class FieldSaveStrategyBase(Claim? claim,
-    Character? character,
+/// <param name="characterId">
+/// Персонаж, чьи поля сохраняются, или тот, на кого подана заявка. Нужен только для текста ошибок: у нового
+/// персонажа настоящего id ещё нет.
+/// </param>
+/// <param name="defaultValueContext">Что известно генератору значений по умолчанию.</param>
+internal abstract class FieldSaveStrategyBase(
+    CharacterIdentification characterId,
     UserIdentification currentUserId,
     IFieldDefaultValueGenerator generator,
+    FieldDefaultValueContext defaultValueContext,
     ProjectInfo projectInfo,
     CharacterFieldLayers characterFieldLayers)
 {
-    protected Claim? Claim { get; } = claim;
-    protected Character? Character { get; } = character;
-
     protected ProjectInfo ProjectInfo { get; } = projectInfo;
 
     protected CharacterFieldLayers CharacterFieldLayers { get; } = characterFieldLayers;
@@ -46,8 +48,6 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
     /// <inheritdoc cref="GetAvailabilityTarget" path="/param"/>
     protected virtual IFieldAvailabilityTarget? GetEditTarget(FieldLayerContainer assigned) => GetAvailabilityTarget(assigned);
 
-    private Dictionary<ProjectFieldIdentification, FieldWithPreviousAndNewValue> UpdatedFields { get; } = [];
-
     /// <summary>
     /// Считает, что надо записать. Присваивать сущностям здесь ничего нельзя — это делает
     /// <see cref="FieldSaveHelper"/> по возвращённому результату.
@@ -59,10 +59,6 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
     protected abstract (CharacterUpdate? Character, FieldLayerContainer? ClaimFields) BuildResult(
         FieldLayerContainer working);
 
-    /// <summary>Собирает слой из готовых значений полей.</summary>
-    protected FieldLayerContainer Layer(IEnumerable<FieldWithValue> values)
-        => new(ProjectInfo, values.ToDictionary(v => v.Field.Id));
-
     private void EnsureEditAccess(FieldWithValue field)
     {
         var editAccess = field.Field.HasEditAccess(AccessArguments);
@@ -72,63 +68,39 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         }
     }
 
+    /// <summary>Слой, где пустые доступные поля заполнены значениями по умолчанию.</summary>
+    private FieldLayerContainer GenerateDefaultValues(FieldLayerContainer assigned, IFieldAvailabilityTarget? target)
+    {
+        return assigned.WithValues(assigned.LayerData.Values
+            .Where(f => !f.HasEditableValue && f.Field.CanHaveValue && f.Field.IsAvailableForTarget(target))
+            .Select(f => f.AssignValue(generator.CreateDefaultValue(f.Field, defaultValueContext), AccessArguments)));
+    }
+
+    /// <summary>Слой <paramref name="original"/> с присвоенными значениями из <paramref name="fieldsToSet"/>.</summary>
+    private FieldLayerContainer AssignValues(FieldLayerContainer original, FieldLayerContainer fieldsToSet)
+    {
+        return original.WithValues(fieldsToSet.LayerData.Select(
+            pair => AssignValue(original.LayerData[pair.Key], pair.Value.Value)));
+    }
+
+    private FieldWithValue AssignValue(FieldWithValue field, string? valueToSet)
+    {
+        // Раньше присваивания: в его ошибках есть название поля, а закрытое поле игроку раскрывать нельзя.
+        EnsureEditAccess(field);
+
+        // Восстановление возвращает выбранный когда-то вариант, даже если его с тех пор выключили.
+        return field.AssignValue(valueToSet, AccessArguments, allowInactiveVariants: Mode == FieldSaveMode.Restore);
+    }
+
     /// <summary>
-    /// Returns true is the value has changed
+    /// Поля, значение которых по итогам сохранения изменилось. Сравниваются начало и конец: поле, которое очистили
+    /// и тут же заполнили значением по умолчанию, хранит исходное значение, а не пустое.
     /// </summary>
-    private bool AssignFieldValue(Dictionary<int, FieldWithValue> fields, FieldWithValue field, string? newValue)
-    {
-        if (field.Value == newValue)
-        {
-            return false;
-        }
-
-        var updated = new FieldWithPreviousAndNewValue(field, newValue);
-
-        UpdatedFields[field.Field.Id] = updated;
-
-        fields[field.Field.Id.ProjectFieldId] = updated.New;
-
-        return true;
-    }
-
-    private FieldDefaultValueContext CreateDefaultValueContext()
-        => new(
-            Character?.CharacterName,
-            Claim is { IsApproved: true } ? new UserIdentification(Claim.PlayerUserId) : null);
-
-    private void GenerateDefaultValues(Dictionary<int, FieldWithValue> fields, IFieldAvailabilityTarget? target)
-    {
-        var context = CreateDefaultValueContext();
-
-        // Снимок: присваивание заменяет элементы словаря, перебирать его самого при этом нельзя
-        foreach (var field in fields.Values.Where(
-            f => !f.HasEditableValue && f.Field.CanHaveValue &&
-                 f.Field.IsAvailableForTarget(target)).ToList())
-        {
-            var newValue = generator.CreateDefaultValue(field.Field, context);
-
-            _ = AssignFieldValue(fields, field, field.AssignValue(newValue, AccessArguments).Value);
-        }
-    }
-
-    private void AssignValues(FieldLayerContainer fieldsToSet, Dictionary<int, FieldWithValue> fields)
-    {
-        foreach (var (fieldId, valueToSet) in fieldsToSet.LayerData)
-        {
-            var field = fields[fieldId.ProjectFieldId];
-
-            // Раньше присваивания: в его ошибках есть название поля, а закрытое поле игроку раскрывать нельзя.
-            EnsureEditAccess(field);
-
-            // Восстановление возвращает выбранный когда-то вариант, даже если его с тех пор выключили.
-            var assigned = field.AssignValue(
-                valueToSet.Value,
-                AccessArguments,
-                allowInactiveVariants: Mode == FieldSaveMode.Restore);
-
-            _ = AssignFieldValue(fields, field, assigned.Value);
-        }
-    }
+    private static IReadOnlyCollection<FieldWithPreviousAndNewValue> GetUpdatedFields(
+        FieldLayerContainer original,
+        FieldLayerContainer working)
+        => [.. working.Except(original).LayerData.Values
+            .Select(field => new FieldWithPreviousAndNewValue(original.LayerData[field.Field.Id], field.Value))];
 
     /// <summary>
     /// Проверяет присвоенное: обязательное поле не очищено, недоступное — не заполнено. Идёт после присваивания
@@ -136,25 +108,25 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
     /// </summary>
     private void EnsureAssignedValuesAllowed(
         FieldLayerContainer fieldsToSet,
-        Dictionary<int, FieldWithValue> fields,
+        FieldLayerContainer original,
+        FieldLayerContainer assigned,
         IFieldAvailabilityTarget? target,
         IFieldAvailabilityTarget? editTarget)
     {
         foreach (var fieldId in fieldsToSet.LayerData.Keys)
         {
-            var field = fields[fieldId.ProjectFieldId];
+            var field = assigned.LayerData[fieldId];
 
             // Пустое обязательное поле заявки не мешает, пока нет принятой заявки: заполнить его негде.
             if (field.Value is null && FieldWillBeSaved(field) && field.Field.IsMandatoryForTarget(target))
             {
-                ThrowRequiredField(field);
+                throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, characterId);
             }
 
             // Уже заполненное недоступное поле можно менять и очищать, как в форме на сайте.
             if (Mode != FieldSaveMode.AllowUnavailable
-                && UpdatedFields.TryGetValue(fieldId, out var updated)
-                && !updated.Previous.HasEditableValue
-                && updated.New.HasEditableValue)
+                && !original.LayerData[fieldId].HasEditableValue
+                && field.HasEditableValue)
             {
                 // Раньше проверки заявки: удалённое поле не станет доступно, даже если заявку принять.
                 if (!field.Field.IsAvailableForTarget(editTarget))
@@ -174,9 +146,6 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
     /// <summary><c>false</c> — писать значение некуда: это поле заявки, а принятой заявки у персонажа нет.</summary>
     protected virtual bool FieldWillBeSaved(FieldWithValue field) => true;
 
-    [DoesNotReturn]
-    protected abstract void ThrowRequiredField(FieldWithValue field);
-
     /// <param name="fieldsToSet">
     /// Поля, которые надо изменить. Это дельта, а не полный слой: поля, которых в нём нет,
     /// сохраняют текущее значение. Пустой слой — не менять ничего (тогда сохранение сводится
@@ -184,21 +153,20 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
     /// </param>
     public FieldSaveResult PerformSave(FieldLayerContainer fieldsToSet)
     {
-        var fields = CharacterFieldLayers.GetAllFieldsForEdit().ToDictionary(f => f.Field.Id.ProjectFieldId);
+        var original = CharacterFieldLayers.GetMergedLayer();
 
-        AssignValues(fieldsToSet, fields);
+        var working = AssignValues(original, fieldsToSet);
 
         // Восстановление пишет значения как были: пустое обязательное или заполненное недоступное поле там не
         // ошибка, а значений по умолчанию у восстановленных данных не было — не придумываем их.
         if (Mode != FieldSaveMode.Restore)
         {
-            var assigned = Layer(fields.Values);
-            var target = GetAvailabilityTarget(assigned);
-            EnsureAssignedValuesAllowed(fieldsToSet, fields, target, GetEditTarget(assigned));
-            GenerateDefaultValues(fields, target);
+            var target = GetAvailabilityTarget(working);
+            EnsureAssignedValuesAllowed(fieldsToSet, original, working, target, GetEditTarget(working));
+            working = GenerateDefaultValues(working, target);
         }
 
-        var (character, claimFields) = BuildResult(Layer(fields.Values));
-        return new FieldSaveResult(UpdatedFields.Values, character, claimFields);
+        var (character, claimFields) = BuildResult(working);
+        return new FieldSaveResult(GetUpdatedFields(original, working), character, claimFields);
     }
 }

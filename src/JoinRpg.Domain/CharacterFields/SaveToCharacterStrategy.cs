@@ -1,24 +1,32 @@
-using System.Diagnostics.CodeAnalysis;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Domain.CharacterFields;
 
-internal abstract class CharacterExistsStrategyBase(
-    Claim? claim,
+/// <summary>
+/// Сохраняет поля персонажа, а если у него есть принятая заявка — и её поля.
+/// </summary>
+/// <param name="approvedClaim">Принятая заявка; <c>null</c>, если её нет, — тогда поля заявки писать некуда.</param>
+internal class SaveToCharacterStrategy(
+    Claim? approvedClaim,
     Character character,
     UserIdentification currentUserId,
     IFieldDefaultValueGenerator generator,
     ProjectInfo projectInfo,
     IReadOnlyCollection<CharacterGroupIdentification> regularGroupIds)
-    : FieldSaveStrategyBase(claim, character, currentUserId, generator, projectInfo,
+    : FieldSaveStrategyBase(
+        character.GetId(),
+        currentUserId,
+        generator,
+        new FieldDefaultValueContext(
+            character.CharacterName,
+            approvedClaim is null ? null : new UserIdentification(approvedClaim.PlayerUserId)),
+        projectInfo,
         new CharacterFieldLayers(
-            ClaimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim?.JsonData),
+            ClaimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, approvedClaim?.JsonData),
             CharacterLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, character.JsonData),
             AccessArgumentsFactory.Create(character, currentUserId, projectInfo)))
 {
-    protected new Character Character => base.Character!; //Character should always exists
-
     /// <summary>
     /// Доступность полей считается по группам, которые персонаж получит по итогам операции.
     /// </summary>
@@ -33,7 +41,7 @@ internal abstract class CharacterExistsStrategyBase(
     /// </remarks>
     protected override IFieldAvailabilityTarget GetAvailabilityTarget(FieldLayerContainer assigned)
         => new CharacterItem(
-            Character,
+            character,
             [.. ProjectInfo.GroupTree.GetParentGroupIdsIncludingThis(ComputeParentGroupIds(assigned))]);
 
     /// <summary>
@@ -43,24 +51,30 @@ internal abstract class CharacterExistsStrategyBase(
         => [.. regularGroupIds.Union(working.GetSpecialGroupsToApply())];
 
     private string ComputeName(FieldLayerContainer working)
-        => working.GetCharacterName()
-            ?? (ProjectInfo.CharacterNameField is null ? CharacterNameFromPlayer() : NameWhenNameFieldEmpty());
+    {
+        var name = ProjectInfo.CharacterNameField is null
+            ? approvedClaim?.Player.GetDisplayName()
+            : working.GetCharacterName();
 
-    /// <summary>
-    /// Имя персонажа, когда поле-имя в проекте есть, но не заполнено.
-    /// </summary>
-    /// <remarks>
-    /// Прежнее имя сохраняется: у персонажа из шаблона это имя шаблона, а у существующего заглушка
-    /// не меняется от сохранения к сохранению. Заглушка не строится из CharacterId: сохранение полей
-    /// идёт до SaveChanges, и у нового персонажа id ещё -1 или 0 — получалось «CHAR-1» (#5673).
-    /// </remarks>
-    private string NameWhenNameFieldEmpty()
-        => string.IsNullOrWhiteSpace(Character.CharacterName)
-            ? "CHAR" + Random.Shared.Next(100_000, 1_000_000)
-            : Character.CharacterName;
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            return name;
+        }
 
-    /// <summary>Имя персонажа, когда в проекте не настроено поле-имя.</summary>
-    protected abstract string CharacterNameFromPlayer();
+        // У персонажа из шаблона прежнее имя — это имя шаблона, а у существующего заглушка не меняется от
+        // сохранения к сохранению.
+        if (!string.IsNullOrWhiteSpace(character.CharacterName))
+        {
+            return character.CharacterName;
+        }
+
+        // Заглушка не строится из CharacterId: сохранение полей идёт до SaveChanges, и у нового персонажа id
+        // ещё -1 или 0 — получалось «CHAR-1» (#5673).
+        return "CHAR" + Random.Shared.Next(100_000, 1_000_000);
+    }
+
+    protected override bool FieldWillBeSaved(FieldWithValue field)
+        => approvedClaim is not null || field.Field.BoundTo == FieldBoundTo.Character;
 
     protected override (CharacterUpdate? Character, FieldLayerContainer? ClaimFields) BuildResult(
         FieldLayerContainer working)
@@ -71,12 +85,6 @@ internal abstract class CharacterExistsStrategyBase(
             working.GetCharacterDescription(),
             ComputeParentGroupIds(working));
 
-        return (characterUpdate, BuildClaimFields(working));
+        return (characterUpdate, approvedClaim is null ? null : working.BoundTo(FieldBoundTo.Claim));
     }
-
-    /// <summary>Слой полей заявки; <c>null</c>, если заявки нет.</summary>
-    protected abstract FieldLayerContainer? BuildClaimFields(FieldLayerContainer working);
-
-    [DoesNotReturn]
-    protected override void ThrowRequiredField(FieldWithValue field) => throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, Character.GetId());
 }

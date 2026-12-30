@@ -1,24 +1,27 @@
-using System.Diagnostics.CodeAnalysis;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Domain.CharacterFields;
 
-internal class SaveToClaimOnlyStrategy(Claim claim,
+/// <summary>
+/// Сохраняет поля ещё не принятой заявки. Персонаж не меняется.
+/// </summary>
+internal class SaveToClaimOnlyStrategy(
+    Claim claim,
     UserIdentification currentUserId,
     IFieldDefaultValueGenerator generator,
-    ProjectInfo projectInfo) : FieldSaveStrategyBase(claim,
-    character: null,
-    currentUserId,
-    generator,
-    projectInfo,
-    CharacterFieldLayers.ForUnapprovedClaim(
-        claimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim.JsonData),
-        characterLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim.Character.JsonData),
-        AccessArgumentsFactory.Create(claim, currentUserId, projectInfo)))
+    ProjectInfo projectInfo)
+    : FieldSaveStrategyBase(
+        new CharacterIdentification(projectInfo.ProjectId, claim.CharacterId),
+        currentUserId,
+        generator,
+        new FieldDefaultValueContext(CharacterName: null, ApprovedPlayerId: null),
+        projectInfo,
+        CharacterFieldLayers.ForUnapprovedClaim(
+            claimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim.JsonData),
+            characterLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim.Character.JsonData),
+            AccessArgumentsFactory.Create(claim, currentUserId, projectInfo)))
 {
-    protected new Claim Claim => base.Claim!; //Claim should always exists
-
     /// <summary>
     /// Персонажа в расчёте доступности нет: заявка не утверждена, поля пишутся только в неё.
     /// Значит поля, ограниченные группами, здесь обязательными не считаются.
@@ -33,7 +36,7 @@ internal class SaveToClaimOnlyStrategy(Claim claim,
     /// вариант, узнал бы о полях, которые тот открывает, а их существование может быть секретом.
     /// </remarks>
     protected override IFieldAvailabilityTarget GetEditTarget(FieldLayerContainer assigned)
-        => new CharacterItem(Claim.Character, [.. Claim.Character.GetParentGroupIdsToTop(ProjectInfo)]);
+        => new CharacterItem(claim.Character, [.. claim.Character.GetParentGroupIdsToTop(ProjectInfo)]);
 
     /// <summary>
     /// Персонаж здесь не меняется: игрок правит ещё не утверждённую заявку.
@@ -49,7 +52,4 @@ internal class SaveToClaimOnlyStrategy(Claim claim,
 
         return (null, working.Except(inherited));
     }
-
-    [DoesNotReturn]
-    protected override void ThrowRequiredField(FieldWithValue field) => throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, new(ProjectInfo.ProjectId, Claim.CharacterId));
 }
