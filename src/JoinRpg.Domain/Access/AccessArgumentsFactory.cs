@@ -21,8 +21,6 @@ public static class AccessArgumentsFactory
         return currentUserId != null && character.ApprovedClaim?.PlayerUserId == currentUserId;
     }
 
-    public static AccessArguments Create(Character character, ICurrentUserAccessor user, ProjectInfo projectInfo) => Create(character, user.UserIdentificationOrDefault, projectInfo);
-
     public static AccessArguments Create(Character character, UserIdentification? user, ProjectInfo projectInfo)
     {
         ArgumentNullException.ThrowIfNull(character);

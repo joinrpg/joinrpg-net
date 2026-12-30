@@ -16,15 +16,6 @@ internal class CharacterRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase
           }).ToListAsync();
     }
 
-    public async Task<Character> GetCharacterWithGroups(int projectId, int characterId)
-    {
-        await LoadProjectGroups(projectId);
-        await LoadProjectFields(projectId);
-
-        return
-          await Ctx.Set<Character>().Include(ch => ch.ApprovedClaim!.Player)
-            .SingleOrDefaultAsync(e => e.CharacterId == characterId && e.ProjectId == projectId);
-    }
     public async Task<Character> GetCharacterWithDetails(int projectId, int characterId)
     {
         await LoadProjectGroups(projectId);

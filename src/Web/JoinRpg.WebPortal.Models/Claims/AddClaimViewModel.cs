@@ -94,7 +94,7 @@ public class AddClaimViewModel : IProjectIdAware
         var accessArguments = AccessArgumentsFactory.CreateForAdd(claimSource, userInfo.UserId);
         HasMasterAccess = accessArguments.MasterAccess;
 
-        Fields = new CustomFieldsViewModel(claimSource, accessArguments.WithoutMasterAccess(), fieldUsers, overrideValues);
+        Fields = CustomFieldsViewModel.ForAddClaim(claimSource, accessArguments.WithoutMasterAccess(), fieldUsers, overrideValues);
         RequestedSensitiveData = RequestedSensitiveDataView.From(projectInfo.ProfileRequirementSettings);
         return this;
     }

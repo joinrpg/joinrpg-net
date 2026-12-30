@@ -19,11 +19,9 @@ public class CharacterDetailsViewModelTest
     private CharacterDetailsViewModel CreateViewModel(Character character)
         => new(
             new FakeCurrentUserAccessor(new UserIdentification(Mock.Master.UserId)),
-            character,
             Mock.GetCharacterInfo(character),
             plots: [],
             DoNothingLinkRenderer.Instance,
-            Mock.ProjectInfo,
             FieldUserLinksLoader.None,
             marks: null);
 
