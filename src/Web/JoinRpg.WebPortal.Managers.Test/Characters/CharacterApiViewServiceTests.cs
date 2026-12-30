@@ -186,6 +186,7 @@ public class CharacterApiViewServiceTests
     /// <summary>Проверяемые сценарии до заявок и игроков не доходят.</summary>
     private sealed class ThrowingClaimInfoRepository : IClaimInfoRepository
     {
+        public Task<ClaimIdentification?> GetClaimIdOrDefault(int claimId) => throw new NotImplementedException();
         public Task<ClaimInfo?> GetClaimInfoOrDefault(ClaimIdentification claimId) => throw new NotImplementedException();
         public Task<ClaimInCharacter?> GetClaimInCharacterOrDefault(ClaimIdentification claimId) => throw new NotImplementedException();
         public Task<IReadOnlyDictionary<ClaimIdentification, ClaimInfo>> GetClaimInfos(IReadOnlyCollection<ClaimIdentification> claimIds) => throw new NotImplementedException();

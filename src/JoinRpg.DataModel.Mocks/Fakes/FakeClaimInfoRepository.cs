@@ -1,4 +1,5 @@
 using JoinRpg.Data.Interfaces.Characters;
+using JoinRpg.DataModel.Extensions;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
@@ -14,6 +15,9 @@ namespace JoinRpg.DataModel.Mocks.Fakes;
 /// </remarks>
 public sealed class FakeClaimInfoRepository(MockedProject mock) : IClaimInfoRepository
 {
+    public Task<ClaimIdentification?> GetClaimIdOrDefault(int claimId)
+        => Task.FromResult(mock.Project.Claims.SingleOrDefault(claim => claim.ClaimId == claimId)?.GetId());
+
     public async Task<ClaimInCharacter?> GetClaimInCharacterOrDefault(ClaimIdentification claimId)
         => await ((ICharacterInfoRepository)new FakeCharacterInfoRepository(mock)).GetCharacterInfoByClaimOrDefault(claimId) is { } character
             ? new ClaimInCharacter(character, claimId)

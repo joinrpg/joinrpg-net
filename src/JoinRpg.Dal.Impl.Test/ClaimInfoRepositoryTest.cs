@@ -18,7 +18,8 @@ public class ClaimInfoRepositoryTest
     private readonly MockedProject mock = new();
 
     private ClaimInfoRepository CreateRepository()
-        => new(new FakeCharacterInfoRepository(mock), new FakeUserRepository(mock.TryGetUserInfo));
+        // Контекст нужен только GetClaimIdOrDefault, его проверяет GlobalSearchScenario на настоящей базе.
+        => new(ctx: null!, new FakeCharacterInfoRepository(mock), new FakeUserRepository(mock.TryGetUserInfo));
 
     [Fact]
     public async Task GetClaimInfos_LoadsAllRequestedClaims()

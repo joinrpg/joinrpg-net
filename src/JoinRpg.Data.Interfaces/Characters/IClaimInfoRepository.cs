@@ -7,12 +7,21 @@ namespace JoinRpg.Data.Interfaces.Characters;
 /// Загрузка <see cref="ClaimInfo"/> — заявки вместе с её персонажем и профилем игрока (ADR021).
 /// </summary>
 /// <remarks>
-/// Своего SQL здесь нет: персонажи берутся из <see cref="ICharacterInfoRepository"/>, профили —
+/// Своего SQL для загрузки здесь нет: персонажи берутся из <see cref="ICharacterInfoRepository"/>, профили —
 /// из <see cref="IUserRepository"/>. Отдельный интерфейс, а не расширения над этой парой, затем,
 /// чтобы вызывающему хватало одной зависимости, а в тестах загрузку подделывал один фейк.
 /// </remarks>
 public interface IClaimInfoRepository
 {
+    /// <summary>
+    /// Полный идентификатор заявки по одному её номеру. <c>null</c>, если такой заявки нет.
+    /// </summary>
+    /// <remarks>
+    /// Для тех, кто получил от пользователя голый номер и проекта не знает (глобальный поиск).
+    /// Прав не проверяет — это делает вызывающий, прежде чем грузить саму заявку.
+    /// </remarks>
+    Task<ClaimIdentification?> GetClaimIdOrDefault(int claimId);
+
     /// <summary>Заявка вместе с персонажем и игроком. <c>null</c>, если такой заявки нет.</summary>
     Task<ClaimInfo?> GetClaimInfoOrDefault(ClaimIdentification claimId);
 
