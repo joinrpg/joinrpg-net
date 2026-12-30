@@ -22,13 +22,9 @@
                    Param-IsPublic="item.IsPublic"
                    Param-CanPlayerView="item.CanPlayerView" />
         <br />
-        @if (item.EditAccess.CanPlayerEdit())
-        {
-            <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldEditAccessBadge)"
-                       render-mode="Static"
-                       Param-EditAccess="item.EditAccess" />
-            <br />
-        }
+        <component type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldEditAccessBadge)"
+                   render-mode="Static"
+                   Param-EditAccess="item.EditAccess" />
         <component
           type="typeof(JoinRpg.Web.ProjectMasterTools.Fields.FieldConditionBadge)"
           Param-GroupNames="item.GroupNames"

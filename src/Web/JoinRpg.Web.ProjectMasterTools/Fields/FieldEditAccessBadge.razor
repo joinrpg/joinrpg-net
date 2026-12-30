@@ -1,11 +1,13 @@
-@* Бейдж: может ли игрок менять поле. Если не может — ничего не выводит. *@
+@* Бейдж: может ли игрок менять поле. Если не может — ничего не выводит, даже перевода строки. *@
 @if (EditAccess == ProjectFieldEditAccess.Player)
 {
     <JoinBadge Variation="VariationStyleEnum.Warning" Label="Меняет игрок" Title="Игрок может менять, в том числе до принятия заявки" />
+    <br />
 }
 else if (EditAccess == ProjectFieldEditAccess.PlayerAfterApproval)
 {
     <JoinBadge Variation="VariationStyleEnum.Warning" Label="Меняет принятый игрок" Title="Игрок может менять только после принятия заявки" />
+    <br />
 }
 
 @code {
