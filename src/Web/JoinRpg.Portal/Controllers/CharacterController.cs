@@ -95,7 +95,7 @@ public class CharacterController(
             characterInfo,
             currentUser.UserIdentification,
             projectInfo,
-            await userRepository.LoadFieldUserLinks(field, projectInfo),
+            await userRepository.LoadFieldUserLinks(characterInfo),
             await LoadMarks(characterInfo));
 
     [HttpGet, MasterAuthorize(Permission.CanEditRoles)]

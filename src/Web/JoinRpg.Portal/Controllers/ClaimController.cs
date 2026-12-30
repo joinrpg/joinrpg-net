@@ -191,7 +191,7 @@ public class ClaimController(
             claimFee,
             accommodationModel,
             await linkRendererFactory.Load(new ProjectIdentification(claim.ProjectId), plots),
-            await UserRepository.LoadFieldUserLinks(claim, projectInfo),
+            await UserRepository.LoadFieldUserLinks(claimInfo),
             cardBuilder);
 
         return View("Edit", claimViewModel);

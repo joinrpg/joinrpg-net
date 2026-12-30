@@ -1,9 +1,8 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
-using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Characters.Claims;
 
 namespace JoinRpg.Web.Models;
 
@@ -89,12 +88,6 @@ public static class FieldUserLinksLoader
 
     public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,
-        Character character,
-        ProjectInfo projectInfo)
-        => userRepository.LoadFieldUserLinks(character.GetFields(projectInfo));
-
-    public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
-        this IUserRepository userRepository,
         CharacterInfo character,
         Dictionary<int, string?>? overrideValues = null)
         => userRepository.LoadFieldUserLinks(character.GetAllFields(), overrideValues);
@@ -111,7 +104,6 @@ public static class FieldUserLinksLoader
 
     public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,
-        Claim claim,
-        ProjectInfo projectInfo)
-        => userRepository.LoadFieldUserLinks(claim.GetFields(projectInfo));
+        ClaimInfo claim)
+        => userRepository.LoadFieldUserLinks(claim.ClaimInCharacter.GetAllFields());
 }
