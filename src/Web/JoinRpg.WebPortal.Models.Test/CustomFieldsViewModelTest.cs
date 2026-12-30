@@ -71,6 +71,39 @@ public class CustomFieldsViewModelTest
         };
     }
 
+    /// <summary>
+    /// Снятый чекбокс форма присылает как «false» (скрытый инпут), отмеченный — как «on,false». После ошибки
+    /// форма должна показать то, что выбрал игрок, и не брать взнос за снятый чекбокс.
+    /// </summary>
+    [Theory]
+    [InlineData("false", false, 0)]
+    [InlineData("on,false", true, 250)]
+    public void PostedCheckboxIsShownAsPosted(string posted, bool expectedSet, int expectedFee)
+    {
+        var mock = new MockedProject();
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.Checkbox;
+            f.FieldName = "Платный чекбокс";
+            f.Price = 250;
+            f.FieldBoundTo = FieldBoundTo.Claim;
+            f.CanPlayerView = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
+        });
+        var characterInfo = mock.GetCharacterInfo(mock.Character);
+
+        var vm = CustomFieldsViewModel.ForAddClaim(
+            characterInfo,
+            AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
+            FieldUserLinksLoader.None,
+            overrideValues: new Dictionary<int, string?> { [field.Id.ProjectFieldId] = posted });
+
+        var shown = vm.Field(field).ShouldNotBeNull();
+        shown.IsCheckboxSet.ShouldBe(expectedSet);
+        shown.Fee.ShouldBe(expectedFee);
+        vm.FieldsTotalFee.ShouldBe(expectedFee);
+    }
+
     [Fact]
     public void HideMasterOnlyFieldOnAddClaimTest()
     {
