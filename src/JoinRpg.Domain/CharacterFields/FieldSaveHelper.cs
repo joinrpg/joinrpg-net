@@ -12,12 +12,12 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
     /// <summary>
     /// Saves character fields
     /// </summary>
-    /// <returns>Fields that have changed.</returns>
+    /// <returns>Изменившиеся поля и значения до сохранения.</returns>
     /// <param name="fieldsToSet">
     /// Поля, которые надо изменить, — дельта, а не полный слой. Пустой слой — не менять ничего.
     /// </param>
     /// <param name="mode">Режим сохранения; обычные операции его не задают.</param>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveCharacterFields(
+    public FieldChanges SaveCharacterFields(
         int currentUserId,
         Claim claim,
         FieldLayerContainer fieldsToSet,
@@ -41,7 +41,7 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
     /// <summary>
     /// Saves fields of a character
     /// </summary>
-    /// <returns>The list of updated fields</returns>
+    /// <returns>Изменившиеся поля и значения до сохранения.</returns>
     /// <param name="fieldsToSet">
     /// Поля, которые надо изменить, — дельта, а не полный слой. Пустой слой — не менять ничего.
     /// </param>
@@ -52,7 +52,7 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
     /// по значениям полей.
     /// </param>
     /// <param name="mode">Режим сохранения; обычные операции его не задают.</param>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveCharacterFields(
+    public FieldChanges SaveCharacterFields(
         int currentUserId,
         Character character,
         FieldLayerContainer fieldsToSet,
@@ -73,7 +73,7 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
             mode);
     }
 
-    private IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveCharacterFieldsImpl(
+    private FieldChanges SaveCharacterFieldsImpl(
         UserIdentification currentUserId,
         Character character,
         Claim? claim,
@@ -96,7 +96,7 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
 
         Apply(result, character, claim);
 
-        return result.UpdatedFields;
+        return result.FieldChanges;
     }
 
     /// <summary>

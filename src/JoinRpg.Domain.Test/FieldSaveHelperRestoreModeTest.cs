@@ -38,7 +38,7 @@ public class FieldSaveHelperRestoreModeTest(ITestOutputHelper testOutputHelper)
         var mandatory = mock.CreateField("Обязательное", mandatoryStatus: MandatoryStatus.Required);
         mock.AssignFieldValues(mock.Character, new FieldWithValue(mandatory, "было"));
 
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> Save() => CreateHelper().SaveCharacterFields(
+        FieldChanges Save() => CreateHelper().SaveCharacterFields(
             mock.Master.UserId, mock.Character, Layer(mock, mandatory, null), mock.ProjectInfo, mode: mode);
 
         if (shouldThrow)
@@ -48,7 +48,7 @@ public class FieldSaveHelperRestoreModeTest(ITestOutputHelper testOutputHelper)
         }
 
         var changed = Save();
-        changed.ShouldHaveSingleItem().Field.Id.ShouldBe(mandatory.Id);
+        changed.Changes.LayerData.Keys.ShouldHaveSingleItem().ShouldBe(mandatory.Id);
         mock.Character.JsonData.ShouldBe("{}");
     }
 

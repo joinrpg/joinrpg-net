@@ -11,7 +11,7 @@ public class FieldsChangedEmail : IEmailWithUpdatedFieldsInfo
     public MarkdownDbValue Text { get; }
     public ICollection<User> Recipients { get; }
 
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> UpdatedFields { get; }
+    public FieldChanges UpdatedFields { get; }
 
     public IFieldContainter FieldsContainer { get; }
     public ILinkable Linkable { get; }
@@ -35,7 +35,7 @@ public class FieldsChangedEmail : IEmailWithUpdatedFieldsInfo
         Claim claim,
         User initiator,
         ICollection<User> recipients,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields)
+        FieldChanges updatedFields)
         : this(null, claim, initiator, recipients, updatedFields, null)
     {
     }
@@ -45,7 +45,7 @@ public class FieldsChangedEmail : IEmailWithUpdatedFieldsInfo
         Claim claim,
         User initiator,
         ICollection<User> recipients,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields,
+        FieldChanges updatedFields,
         IReadOnlyDictionary<string, PreviousAndNewValue> otherChangedAttributes)
     : this(null, claim, initiator, recipients, updatedFields, otherChangedAttributes)
     {
@@ -55,7 +55,7 @@ public class FieldsChangedEmail : IEmailWithUpdatedFieldsInfo
         Character character,
         User initiator,
         ICollection<User> recipients,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields)
+        FieldChanges updatedFields)
         : this(character, null, initiator, recipients, updatedFields, null)
     {
     }
@@ -65,7 +65,7 @@ public class FieldsChangedEmail : IEmailWithUpdatedFieldsInfo
         Claim? claim,
         User initiator,
         ICollection<User> recipients,
-        IReadOnlyCollection<FieldWithPreviousAndNewValue> updatedFields,
+        FieldChanges updatedFields,
         IReadOnlyDictionary<string, PreviousAndNewValue>? otherChangedAttributes)
     {
         if (character != null && claim != null)

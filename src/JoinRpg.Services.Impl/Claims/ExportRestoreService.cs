@@ -324,7 +324,7 @@ internal class ExportRestoreService(
                 var claimJsonBefore = claim.JsonData;
                 var characterBefore = CharacterSnapshot.Take(character);
 
-                var updatedFields = ctx.SaveRestoredFields(toSave);
+                var changedFields = ctx.SaveRestoredFields(toSave).Changes;
 
                 if (SameFields(claimJsonBefore, claim.JsonData, ctx.ProjectInfo) && characterBefore.SameAs(character, ctx.ProjectInfo))
                 {
@@ -335,7 +335,7 @@ internal class ExportRestoreService(
                 }
 
                 // Персонаж меняется, только если заявка принята: у непринятой поля пишутся в саму заявку.
-                if (claim.IsApproved && updatedFields.Any(f => f.Field.BoundTo == FieldBoundTo.Character))
+                if (claim.IsApproved && changedFields.BoundTo(FieldBoundTo.Character).LayerData.Count > 0)
                 {
                     ctx.MarkChanged(character);
                 }
@@ -344,7 +344,7 @@ internal class ExportRestoreService(
                 // TODO[Localize]
                 _ = ctx.AddHistoryRecordWithoutNotification(
                     "Восстановлено из выгрузки после потери данных: "
-                        + string.Join(", ", updatedFields.Select(f => $"«{f.Field.Name}»"))
+                        + string.Join(", ", changedFields.SortedFields.Select(f => $"«{f.Field.Name}»"))
                         + ".",
                     CommentExtraAction.RestoredFromExport);
             });

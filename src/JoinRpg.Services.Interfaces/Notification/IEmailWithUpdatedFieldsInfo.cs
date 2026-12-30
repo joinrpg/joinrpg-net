@@ -11,7 +11,7 @@ public interface IEmailWithUpdatedFieldsInfo
     /// <summary>
     /// Project fields that changed
     /// </summary>
-    IReadOnlyCollection<FieldWithPreviousAndNewValue> UpdatedFields { get; }
+    FieldChanges UpdatedFields { get; }
     /// <summary>
     /// Entity the updated fields belong to
     /// </summary>

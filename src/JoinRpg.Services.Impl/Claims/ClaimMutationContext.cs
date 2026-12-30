@@ -126,7 +126,7 @@ internal abstract record ClaimMutationContext(
     /// заявки — при утверждении заявки на слот она к этому моменту уже переехала на только что
     /// созданного персонажа, которого в хэндле нет.
     /// </summary>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveFields(FieldLayerContainer fieldsToSet)
+    public FieldChanges SaveFields(FieldLayerContainer fieldsToSet)
         => SaveFieldsCore(Claim, fieldsToSet);
 
     /// <summary>
@@ -134,7 +134,7 @@ internal abstract record ClaimMutationContext(
     /// (<see cref="FieldSaveMode.Restore"/>, DRP, #5529): значения записываются как были — без проверки
     /// обязательности и без значений по умолчанию. Права на поле и проверка значений остаются.
     /// </summary>
-    public IReadOnlyCollection<FieldWithPreviousAndNewValue> SaveRestoredFields(FieldLayerContainer fieldsToSet)
+    public FieldChanges SaveRestoredFields(FieldLayerContainer fieldsToSet)
         => SaveFieldsCore(Claim, fieldsToSet, FieldSaveMode.Restore);
 
     /// <summary>
