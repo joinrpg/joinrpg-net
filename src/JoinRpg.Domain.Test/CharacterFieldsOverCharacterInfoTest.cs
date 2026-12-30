@@ -62,7 +62,7 @@ public class CharacterFieldsOverCharacterInfoTest
     /// то есть показ расходился с записью.
     ///
     /// Данных с таким перекрытием нет: при принятии заявки поля пересохраняются
-    /// (<c>SaveToCharacterAndClaimStrategy</c>), и в заявке остаются только claim-bound значения;
+    /// (<c>SaveToCharacterStrategy</c>), и в заявке остаются только claim-bound значения;
     /// проверено запросом по боевой базе — ни одного случая. Тест сторожит правило, а не данные.
     /// </remarks>
     [Fact]

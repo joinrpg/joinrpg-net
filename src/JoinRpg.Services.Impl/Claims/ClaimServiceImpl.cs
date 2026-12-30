@@ -510,7 +510,7 @@ internal class ClaimServiceImpl(
         ctx.MarkCharacterChangedIfApproved();
         ctx.Claim.Character.ApprovedClaimId = ctx.Claim.ClaimId;
         // Порядок критичен: ApprovedClaim обязан быть проставлен ДО SaveFields — от него
-        // зависит выбор стратегии в FieldSaveHelper (IsApproved => SaveToCharacterAndClaim).
+        // зависит выбор стратегии в FieldSaveHelper (IsApproved => SaveToCharacterStrategy).
         ctx.Claim.Character.ApprovedClaim = ctx.Claim;
         ctx.Claim.Character.IsHot = false;
 

@@ -322,7 +322,7 @@ public class FieldSaveHelperTest
     {
         // Регрессия: подали заявку на персонажа A (у него уже стоит значение поля) -> переместили
         // заявку на персонажа B -> приняли заявку. До фикса значение поля персонажа A (в т.ч.
-        // "специальных" полей имени/описания, см. CharacterExistsStrategyBase.SetCharacterDescription)
+        // "специальных" полей имени/описания, см. FieldLayerContainer.GetCharacterDescription)
         // утекало в Claim.JsonData при подаче заявки и затем перезаписывало персонажа B при принятии.
         _original = new MockedProject();
         var mock = new MockedProject();

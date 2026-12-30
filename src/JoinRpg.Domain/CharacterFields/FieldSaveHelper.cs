@@ -136,8 +136,7 @@ public class FieldSaveHelper(IFieldDefaultValueGenerator generator, ILogger<Fiel
     {
         return claim switch
         {
-            null => new SaveToCharacterOnlyStrategy(character, currentUserId, generator, projectInfo, regularGroupIds) { Mode = mode },
-            { IsApproved: true } => new SaveToCharacterAndClaimStrategy(claim, character, currentUserId, generator, projectInfo, regularGroupIds) { Mode = mode },
+            null or { IsApproved: true } => new SaveToCharacterStrategy(claim, character, currentUserId, generator, projectInfo, regularGroupIds) { Mode = mode },
             { IsApproved: false } => new SaveToClaimOnlyStrategy(claim, currentUserId, generator, projectInfo) { Mode = mode },
         };
     }

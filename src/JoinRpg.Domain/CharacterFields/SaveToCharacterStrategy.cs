@@ -4,16 +4,20 @@ using JoinRpg.DomainTypes.Characters;
 
 namespace JoinRpg.Domain.CharacterFields;
 
-internal abstract class CharacterExistsStrategyBase(
-    Claim? claim,
+/// <summary>
+/// Сохраняет поля персонажа, а если у него есть принятая заявка — и её поля.
+/// </summary>
+/// <param name="approvedClaim">Принятая заявка; <c>null</c>, если её нет, — тогда поля заявки писать некуда.</param>
+internal class SaveToCharacterStrategy(
+    Claim? approvedClaim,
     Character character,
     UserIdentification currentUserId,
     IFieldDefaultValueGenerator generator,
     ProjectInfo projectInfo,
     IReadOnlyCollection<CharacterGroupIdentification> regularGroupIds)
-    : FieldSaveStrategyBase(claim, character, currentUserId, generator, projectInfo,
+    : FieldSaveStrategyBase(approvedClaim, character, currentUserId, generator, projectInfo,
         new CharacterFieldLayers(
-            ClaimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, claim?.JsonData),
+            ClaimLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, approvedClaim?.JsonData),
             CharacterLayer: FieldLayerContainer.DeserializeFieldLayer(projectInfo, character.JsonData),
             AccessArgumentsFactory.Create(character, currentUserId, projectInfo)))
 {
@@ -60,7 +64,13 @@ internal abstract class CharacterExistsStrategyBase(
             : Character.CharacterName;
 
     /// <summary>Имя персонажа, когда в проекте не настроено поле-имя.</summary>
-    protected abstract string CharacterNameFromPlayer();
+    private string CharacterNameFromPlayer()
+        //TODO: we don't have player yet, but have to set player name from it.
+        //M.b. Disallow create characters in this scenarios?
+        => Claim?.Player.GetDisplayName() ?? Character.CharacterName ?? "PLAYER_NAME";
+
+    protected override bool FieldWillBeSaved(FieldWithValue field)
+        => Claim is not null || field.Field.BoundTo == FieldBoundTo.Character;
 
     protected override (CharacterUpdate? Character, FieldLayerContainer? ClaimFields) BuildResult(
         FieldLayerContainer working)
@@ -71,11 +81,8 @@ internal abstract class CharacterExistsStrategyBase(
             working.GetCharacterDescription(),
             ComputeParentGroupIds(working));
 
-        return (characterUpdate, BuildClaimFields(working));
+        return (characterUpdate, Claim is null ? null : working.BoundTo(FieldBoundTo.Claim));
     }
-
-    /// <summary>Слой полей заявки; <c>null</c>, если заявки нет.</summary>
-    protected abstract FieldLayerContainer? BuildClaimFields(FieldLayerContainer working);
 
     [DoesNotReturn]
     protected override void ThrowRequiredField(FieldWithValue field) => throw new CharacterFieldRequiredException(field.Field.Name, field.Field.Id, Character.GetId());
