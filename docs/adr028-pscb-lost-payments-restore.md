@@ -122,7 +122,7 @@ ADR025 для пользователей и проектов, и его же к�
 **Тип оплаты — намеренно не то условие, что в боевом пути.** Боевой путь берёт
 `ActivePaymentTypes.SingleOrDefault(pt => pt.TypeKind == PaymentTypeKind.Online)`
 (`PaymentsService.cs:352`, `ActivePaymentTypes` — это `PaymentTypes` с `IsActive`, `Project.cs:55`)
-и без активного типа платить не даёт (`OnlinePaymentsNotAvailableException`, `Exceptions.cs:99`,
+и без активного типа платить не даёт (`OnlinePaymentsNotAvailableException`,
 бросается на `PaymentsService.cs:356`). Восстановлению активный тип не обязателен — решение
 заказчика: платёж случился, когда онлайн-оплата в проекте работала, и тип могли с тех пор выключить,
 а тип оплаты не удаляется физически никогда, только мягко, флагом `IsActive`

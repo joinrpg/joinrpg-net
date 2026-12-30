@@ -6,6 +6,7 @@ using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Characters.Claims.Accommodation;
 using JoinRpg.DomainTypes.Characters.Claims.Finances;
+using JoinRpg.DomainTypes.Comments;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Services.Impl.Accommodation;
 using JoinRpg.Services.Impl.Claims;
@@ -387,7 +388,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         _ = mock.CreateApprovedClaim(target, mock.Master);
         mock.ReInitProjectInfo();
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaimsException>(
             () => CreateService().RestoreByMaster(claim.GetId(), "вернём", target.GetId()));
 
         SaveChangesCallCount.ShouldBe(0);
@@ -509,7 +510,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         claim.ClaimStatus = ClaimStatus.AddedByUser;
         mock.ReInitProjectInfo();
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaimsException>(
             () => CreateService().ApproveByMaster(claim.GetId(), "принято"));
 
         claim.ClaimStatus.ShouldBe(ClaimStatus.AddedByUser);
@@ -824,7 +825,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         mock.Project.IsAcceptingClaims = false;
         var (character, fields) = CreateTarget();
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaimsException>(
             () => CreateService(mock.Player.UserId)
                 .AddClaimFromUser(character.GetId(), "хочу играть", fields, sensitiveDataAllowed: false));
 
@@ -873,7 +874,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         mock.ReInitProjectInfo();
         var fields = FieldLayerContainer.Empty(mock.ProjectInfo);
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaimsException>(
             () => CreateService()
                 .AddClaimFromMaster(character.GetId(), mock.Player.GetId(), "приглашаю", fields));
 
@@ -1864,7 +1865,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         _ = mock.CreateApprovedClaim(target, mock.Master);
         mock.ReInitProjectInfo();
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaimsException>(
             () => CreateService().MoveByMaster(claim.GetId(), "переносим", target.GetId()));
 
         claim.Character.ShouldNotBe(target);
@@ -2466,7 +2467,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
         }
         mock.ReInitProjectInfo();
 
-        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaims>(
+        _ = await Should.ThrowAsync<ClaimTargetIsNotAcceptingClaimsException>(
             () => CreateService().MoveToSecondRole(oldClaim.GetId(), target.GetId(), "вторая роль"));
 
         target.ApprovedClaim.ShouldBe(targetClaim);

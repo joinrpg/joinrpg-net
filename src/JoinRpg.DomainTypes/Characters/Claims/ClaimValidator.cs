@@ -304,7 +304,7 @@ public static class ClaimValidator
             AddClaimForbideReason.ProjectClaimsClosed or AddClaimForbideReason.SlotsExhausted
                 or AddClaimForbideReason.Busy or AddClaimForbideReason.Npc or AddClaimForbideReason.CharacterInactive
                 or AddClaimForbideReason.ByInvitationOnly
-                    => new ClaimTargetIsNotAcceptingClaims(),
+                    => new ClaimTargetIsNotAcceptingClaimsException(),
 
             AddClaimForbideReason.AlreadySent => new ClaimAlreadyPresentException(),
             AddClaimForbideReason.OnlyOneCharacter => new OnlyOneApprovedClaimException(),

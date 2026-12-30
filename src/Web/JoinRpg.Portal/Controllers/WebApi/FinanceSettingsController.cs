@@ -1,5 +1,4 @@
 using System.Data;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.Web.ProjectMasterTools.Finance;
@@ -130,11 +129,11 @@ public class FinanceSettingsController(IFinanceSettingsClient client) : Controll
             await action();
             return Ok();
         }
-        catch (CannotPerformOperationInPast)
+        catch (CannotPerformOperationInPastException)
         {
             return BadRequest("Нельзя менять взнос, который уже вступил в силу, или вводить его задним числом");
         }
-        catch (PreferentialFeeNotEnabled)
+        catch (PreferentialFeeNotEnabledException)
         {
             return BadRequest("Льготный взнос в проекте выключен — включите его в общих настройках");
         }

@@ -40,14 +40,14 @@ internal static class SlotCharacterFactory
             default:
                 if (!allowExhaustedLimit)
                 {
-                    throw new JoinRpgSlotLimitedException(slot);
+                    throw new JoinRpgSlotLimitedException(slot.GetId());
                 }
                 break;
         }
 
         if (slot.CharacterType != CharacterType.Slot)
         {
-            throw new EntityWrongStatusException(slot);
+            throw new EntityWrongStatusException(slot.GetId());
         }
 
         // Сюжеты грузятся до создания персонажа: прямые привязки берутся из этой выборки, а не из

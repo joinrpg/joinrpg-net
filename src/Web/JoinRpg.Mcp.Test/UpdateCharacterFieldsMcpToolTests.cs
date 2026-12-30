@@ -1,10 +1,11 @@
 using System.Text.Json;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.WebPortal.Managers.Characters;
 using JoinRpg.XGameApi.Contract;
 using ModelContextProtocol;
+using CharacterInfo = JoinRpg.XGameApi.Contract.CharacterInfo;
 
 namespace JoinRpg.Mcp.Test;
 

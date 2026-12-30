@@ -15,12 +15,21 @@ public class OnlyOneApprovedClaimException : JoinRpgBaseException
     public OnlyOneApprovedClaimException() : base("Approved claim already present for this player, and project allows only one character.") { }
 }
 
-public class ClaimTargetIsNotAcceptingClaims : JoinRpgBaseException
+public class ClaimTargetIsNotAcceptingClaimsException : JoinRpgBaseException
 {
-    public ClaimTargetIsNotAcceptingClaims() : base("This character or group does not accept claims.") { }
+    public ClaimTargetIsNotAcceptingClaimsException() : base("This character or group does not accept claims.") { }
 }
 
 public class InsufficientContactsException() : JoinRpgBaseException("Для отправки заявки необходимы контакты");
+
+/// <summary>
+/// Операция доступна только игроку, подавшему заявку.
+/// </summary>
+public class PlayerOnlyException(ClaimIdentification claimId, int? currentUserId)
+    : JoinRpgProjectException(claimId.ProjectId, $"Нет доступа к заявке {claimId}, потому что ее отправил не UserId={currentUserId}")
+{
+    public ClaimIdentification ClaimId { get; } = claimId;
+}
 
 public class ClaimWrongStatusException : JoinRpgProjectException
 {

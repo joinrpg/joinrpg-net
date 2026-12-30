@@ -6,7 +6,6 @@ using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.Data.Write.Interfaces.Notifications;
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks.Fakes;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Claims;

@@ -1,5 +1,3 @@
-using JoinRpg.Domain;
-
 namespace JoinRpg.Portal.Infrastructure;
 
 /// <summary>

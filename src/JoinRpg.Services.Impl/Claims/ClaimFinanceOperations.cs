@@ -107,7 +107,7 @@ internal static class ClaimFinanceOperations
             {
                 > 0 => FinanceOperationType.Submit,
                 < 0 => FinanceOperationType.Refund,
-                _ => throw new PaymentException(ctx.Claim.Project, "Submit or Refund sum could not be 0"),
+                _ => throw new PaymentException(ctx.Claim.GetId().ProjectId, "Submit or Refund sum could not be 0"),
             },
         };
 

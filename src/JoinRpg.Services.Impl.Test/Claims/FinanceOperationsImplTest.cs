@@ -1,5 +1,4 @@
 using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.DomainTypes.ProjectMetadata;
@@ -109,7 +108,7 @@ public class FinanceOperationsImplTest : ClaimServiceTestBase
         var request = Request(claim, paymentType, 1000);
         request.OperationDate = DateTime.UtcNow.AddDays(10);
 
-        _ = await Should.ThrowAsync<CannotPerformOperationInFuture>(
+        _ = await Should.ThrowAsync<CannotPerformOperationInFutureException>(
             () => CreateService().FeeAcceptedOperation(request));
 
         SaveChangesCallCount.ShouldBe(0);

@@ -1,5 +1,4 @@
 using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 using JoinRpg.Services.Impl.Projects.Metadata;
@@ -121,7 +120,7 @@ public class ProjectFinanceSettingsServiceTest : ProjectMetadataServiceTestBase
 
     [Fact]
     public async Task CantCreateFeeSettingInPast()
-        => _ = await Should.ThrowAsync<CannotPerformOperationInPast>(
+        => _ = await Should.ThrowAsync<CannotPerformOperationInPastException>(
             () => CreateService().CreateFeeSetting(new CreateFeeSettingRequest
             {
                 ProjectId = ProjectId,
@@ -132,7 +131,7 @@ public class ProjectFinanceSettingsServiceTest : ProjectMetadataServiceTestBase
 
     [Fact]
     public async Task CantSetPreferentialFeeWhenItIsDisabled()
-        => _ = await Should.ThrowAsync<PreferentialFeeNotEnabled>(
+        => _ = await Should.ThrowAsync<PreferentialFeeNotEnabledException>(
             () => CreateService().CreateFeeSetting(new CreateFeeSettingRequest
             {
                 ProjectId = ProjectId,
@@ -173,7 +172,7 @@ public class ProjectFinanceSettingsServiceTest : ProjectMetadataServiceTestBase
     {
         var feeSetting = AddFeeSetting(DateTime.UtcNow.Date.AddDays(-10));
 
-        _ = await Should.ThrowAsync<CannotPerformOperationInPast>(
+        _ = await Should.ThrowAsync<CannotPerformOperationInPastException>(
             () => CreateService().DeleteFeeSetting(ProjectId, feeSetting.ProjectFeeSettingId));
     }
 

@@ -248,12 +248,12 @@ internal class ProjectFinanceSettingsService(
             {
                 if (ctx.Request.StartDate < ctx.Now.UtcDateTime.Date.AddDays(-1))
                 {
-                    throw new CannotPerformOperationInPast();
+                    throw new CannotPerformOperationInPastException();
                 }
 
                 if (!ctx.ProjectInfo.ProjectFinanceSettings.PreferentialFeeEnabled && ctx.Request.PreferentialFee != null)
                 {
-                    throw new PreferentialFeeNotEnabled();
+                    throw new PreferentialFeeNotEnabledException();
                 }
 
                 ctx.Project.ProjectFeeSettings.Add(new ProjectFeeSetting()
@@ -292,7 +292,7 @@ internal class ProjectFinanceSettingsService(
 
                 if (feeSetting.StartDate < ctx.Now.UtcDateTime)
                 {
-                    throw new CannotPerformOperationInPast();
+                    throw new CannotPerformOperationInPastException();
                 }
 
                 ctx.RemovePermanently(feeSetting);

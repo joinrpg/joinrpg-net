@@ -1,7 +1,7 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Finances;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Services.Impl.Finances;
 using JoinRpg.Services.Interfaces;
 using Microsoft.Extensions.Logging.Abstractions;

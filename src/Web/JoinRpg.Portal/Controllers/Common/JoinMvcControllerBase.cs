@@ -1,5 +1,4 @@
 using System.Data.Entity.Validation;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using Microsoft.AspNetCore.Mvc;
@@ -77,7 +76,7 @@ public abstract class JoinMvcControllerBase : Controller
             case ClaimWrongStatusException _:
             case ProjectDeactivatedException _:
             case ClaimAlreadyPresentException _:
-            case ClaimTargetIsNotAcceptingClaims _:
+            case ClaimTargetIsNotAcceptingClaimsException _:
             case InsufficientContactsException _:
             // Сообщение собирается в самом исключении: оно перечисляет конкретные группы.
             case PublicGroupWithoutPublicPathException _:

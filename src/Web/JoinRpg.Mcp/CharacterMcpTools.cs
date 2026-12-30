@@ -1,6 +1,6 @@
 using System.ComponentModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
+using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Interfaces;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Web.ProjectCommon;
@@ -9,6 +9,7 @@ using JoinRpg.WebPortal.Managers.Projects;
 using JoinRpg.XGameApi.Contract;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
+using CharacterInfo = JoinRpg.XGameApi.Contract.CharacterInfo;
 using ProjectFieldInfo = JoinRpg.XGameApi.Contract.ProjectFieldInfo;
 
 namespace JoinRpg.Mcp;

@@ -184,7 +184,7 @@ public class MockedProject
         // (ProjectFieldVisibilityExtensions.FromFlags; «публичное, но скрыто от игрока» в нём невыразимо).
         // Из сочетаний видимости и права менять
         // невозможно только одно: «игрок может менять поле, которого он не видит» —
-        // её запрещают правила настроек поля (FieldSettingsRules в JoinRpg.Domain, их проверяет сервис;
+        // её запрещают правила настроек поля (FieldSettingsRules, их проверяет сервис;
         // в форме поля — ProjectFieldFormViewModel.Validate). А вот
         // «публичное + игрок может менять» настраивается свободно, и мок обязан её поддерживать.
         if (editAccess.CanPlayerEdit() && projectFieldVisibility == ProjectFieldVisibility.MasterOnly)

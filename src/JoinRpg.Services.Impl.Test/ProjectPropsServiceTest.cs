@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Services.Impl.Projects;
 using Microsoft.Extensions.Logging.Abstractions;

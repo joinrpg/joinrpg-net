@@ -1,9 +1,10 @@
 using System.Text.Json;
-using JoinRpg.Domain;
+using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Portal.Infrastructure.Authorization;
 using JoinRpg.WebPortal.Managers.Characters;
 using JoinRpg.XGameApi.Contract;
 using Microsoft.AspNetCore.Mvc;
+using CharacterInfo = JoinRpg.XGameApi.Contract.CharacterInfo;
 
 namespace JoinRpg.Portal.Controllers.XGameApi;
 

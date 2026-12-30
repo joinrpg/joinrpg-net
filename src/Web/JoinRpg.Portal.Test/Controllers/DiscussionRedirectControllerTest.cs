@@ -1,10 +1,10 @@
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Comments;
 using JoinRpg.DomainTypes.Forums;
+using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.WebPortal.Managers.Comments;
 using Microsoft.AspNetCore.Mvc;

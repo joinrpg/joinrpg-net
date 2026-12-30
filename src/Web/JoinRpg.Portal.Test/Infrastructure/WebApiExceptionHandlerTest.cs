@@ -1,9 +1,9 @@
 using System.Text.Json;
-using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Characters.Claims;
+using JoinRpg.DomainTypes.Comments;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.DomainTypes.SiteBanners;
 using JoinRpg.Portal.Infrastructure;
@@ -195,7 +195,7 @@ public class WebApiExceptionHandlerTest
     public async Task ScheduleFieldShouldBeUnique_InWebApi_ReturnsConflictWithReason()
     {
         var httpContext = CreateHttpContext("/webapi/project-field-operations/CreateField");
-        var exception = new JoinFieldScheduleShouldBeUniqueException(new Project { ProjectId = ProjectId.Value });
+        var exception = new JoinFieldScheduleShouldBeUniqueException(ProjectId);
 
         var (handled, problem) = await Handle(httpContext, exception);
 
@@ -226,7 +226,7 @@ public class WebApiExceptionHandlerTest
     public async Task NameFieldDelete_InWebApi_ReturnsConflictWithReason()
     {
         var httpContext = CreateHttpContext("/webapi/project-field-operations/Delete");
-        var exception = new JoinRpgNameFieldDeleteException(new ProjectField { ProjectId = ProjectId.Value, FieldName = "Имя персонажа" });
+        var exception = new JoinRpgNameFieldDeleteException(new ProjectFieldIdentification(ProjectId, 5));
 
         var (handled, problem) = await Handle(httpContext, exception);
 
