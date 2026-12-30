@@ -65,7 +65,14 @@ public sealed class FieldWithValue
             ? (IsCheckboxOn ? CheckboxExportOn : CheckboxExportOff)
             : DisplayString;
 
-    private bool IsCheckboxOn => Value?.StartsWith(CheckboxValueOn) == true;
+    /// <summary>
+    /// Отмечен ли чекбокс. У полей других типов всегда <c>false</c>.
+    /// </summary>
+    /// <remarks>
+    /// Непустое значение ещё не значит «отмечен»: снятый чекбокс форма присылает как «false»
+    /// (см. <see cref="WithPostedValue"/>).
+    /// </remarks>
+    public bool IsCheckboxOn => Field.Type == ProjectFieldType.Checkbox && Value?.StartsWith(CheckboxValueOn) == true;
 
     // TODO[Localize]
     public const string CheckboxExportOn = "да";
@@ -214,7 +221,7 @@ public sealed class FieldWithValue
         return Field.Type
         switch
         {
-            ProjectFieldType.Checkbox => HasEditableValue ? Field.Price : 0,
+            ProjectFieldType.Checkbox => IsCheckboxOn ? Field.Price : 0,
             ProjectFieldType.Number => TryConvertToInt() * Field.Price,
             ProjectFieldType.Dropdown => GetDropdownValues().Sum(v => v.Price),
             ProjectFieldType.MultiSelect => GetDropdownValues().Sum(v => v.Price),

@@ -120,6 +120,7 @@ public class FieldValueViewModel
         IsDeleted = !ch.Field.IsActive;
 
         HasValue = ch.HasViewableValue;
+        IsCheckboxSet = ch.IsCheckboxOn;
 
         CanView = ch.HasViewableValue
                   && ch.Field.HasViewAccess(model.AccessArguments)
@@ -195,9 +196,9 @@ public class FieldValueViewModel
     public const string HtmlIdPrefix = "field_";
 
     /// <summary>
-    /// Value for checkbox filelds only
+    /// Отмечен ли чекбокс. У полей других типов всегда <c>false</c>.
     /// </summary>
-    public bool IsCheckboxSet() => !string.IsNullOrWhiteSpace(Value);
+    public bool IsCheckboxSet { get; }
 }
 
 public class CustomFieldsViewModel
