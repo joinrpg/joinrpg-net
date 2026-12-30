@@ -1,6 +1,7 @@
 using JoinRpg.DataModel;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain.CharacterFields;
+using JoinRpg.DomainTypes;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using Xunit.Abstractions;
@@ -118,6 +119,47 @@ public class FieldSaveHelperTest
         var field = changed.Single(f => f.Field.Id == mock.CharacterFieldInfo.Id);
         field.PreviousValue.ShouldBe("OldValue");
         field.New.Value.ShouldBe("NewValue");
+    }
+
+    /// <summary>
+    /// Поле очистили, и в том же сохранении сработало значение по умолчанию (пин-код): в результате должно остаться
+    /// исходное значение, а не промежуточное пустое.
+    /// </summary>
+    [Fact]
+    public void ClearedFieldWithDefault_ShouldKeepOriginalPreviousValue()
+    {
+        var field = ClearFieldWithDefault("1234", defaultValue: "5678").ShouldHaveSingleItem();
+
+        field.PreviousValue.ShouldBe("1234");
+        field.New.Value.ShouldBe("5678");
+    }
+
+    /// <summary>Значение по умолчанию вернуло то, что было (поле-имя), — поле не изменилось.</summary>
+    [Fact]
+    public void ClearedFieldWithSameDefault_ShouldNotBeReportedAsChanged()
+        => ClearFieldWithDefault("Вася", defaultValue: "Вася").ShouldBeEmpty();
+
+    private IReadOnlyCollection<FieldWithPreviousAndNewValue> ClearFieldWithDefault(string oldValue, string defaultValue)
+    {
+        var mock = new MockedProject();
+        var field = mock.CreateField("С умолчанием");
+        mock.AssignFieldValues(mock.Character, new FieldWithValue(field, oldValue));
+
+        var helper = new FieldSaveHelper(
+            new SingleFieldDefaultValueGenerator(field.Id, defaultValue),
+            new XUnitLogger<FieldSaveHelper>(testOutputHelper));
+
+        return helper.SaveCharacterFields(
+            mock.Master.UserId,
+            mock.Character,
+            new FieldLayerContainer(mock.ProjectInfo, new Dictionary<int, string?> { { field.Id.ProjectFieldId, null } }),
+            mock.ProjectInfo);
+    }
+
+    private class SingleFieldDefaultValueGenerator(ProjectFieldIdentification fieldId, string defaultValue) : IFieldDefaultValueGenerator
+    {
+        public string? CreateDefaultValue(ProjectFieldInfo field, FieldDefaultValueContext context)
+            => field.Id == fieldId ? defaultValue : null;
     }
 
     [Fact]
