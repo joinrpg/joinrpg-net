@@ -48,48 +48,19 @@ internal class CharacterRepositoryImpl(MyDbContext ctx) : GameRepositoryImplBase
             .SingleOrDefaultAsync(e => e.CharacterId == characterId && e.ProjectId == projectId);
     }
 
-
-
-
-    public async Task<IEnumerable<Character>> GetAllCharacters(int projectId)
+    public async Task<Character> GetCharacterAsync(CharacterIdentification characterId)
     {
-        return await Ctx.Set<Character>()
-          .Where(c => c.ProjectId == projectId)
-          .OrderBy(c => c.CharacterName)
-          .ToListAsync();
-    }
+        int projectIntId = characterId.ProjectId;
+        var characterIntId = characterId.CharacterId;
 
-
-    public async Task<Character> GetCharacterAsync(int projectId, int characterId)
-    {
-        await LoadProjectFields(projectId);
-        await LoadProjectGroups(projectId);
+        await LoadProjectFields(projectIntId);
+        await LoadProjectGroups(projectIntId);
 
         return
           await Ctx.Set<Character>()
             .Include(c => c.Project)
             .Include(c => c.Claims)
             .Include(c => c.ApprovedClaim)
-            .SingleOrDefaultAsync(e => e.CharacterId == characterId && e.ProjectId == projectId);
-    }
-
-    public Task<Character> GetCharacterAsync(CharacterIdentification characterId) => GetCharacterAsync(characterId.ProjectId, characterId.CharacterId);
-
-    private async Task<IReadOnlyCollection<Character>> LoadCharactersWithGroupsImpl(ProjectIdentification projectId, Expression<Func<Character, bool>> predicate)
-    {
-        await LoadProjectGroups(projectId);
-        await LoadProjectClaimsAndComments(projectId);
-        await LoadMasters(projectId);
-        await LoadProjectFields(projectId);
-
-        return
-          await Ctx.Set<Character>()
-            .Where(predicate)
-            .Where(e => e.ProjectId == projectId).ToListAsync();
-    }
-
-    public async Task<IReadOnlyCollection<Character>> LoadCharactersWithGroups(ProjectIdentification projectId)
-    {
-        return await LoadCharactersWithGroupsImpl(projectId, e => true);
+            .SingleOrDefaultAsync(e => e.CharacterId == characterIntId && e.ProjectId == projectIntId);
     }
 }

@@ -22,19 +22,6 @@ internal abstract class GameRepositoryImplBase(MyDbContext ctx) : IDisposable
         return Ctx.ProjectsSet.Include(p => p.Claims.Select(c => c.Player)).Where(p => p.ProjectId == projectId).LoadAsync();
     }
 
-    protected Task LoadProjectClaimsAndComments(int projectId)
-    {
-        Debug.WriteLine($"{nameof(LoadProjectClaimsAndComments)} started");
-        return Ctx
-          .ProjectsSet
-          .Include(p => p.Claims.Select(c => c.CommentDiscussion.Comments.Select(cm => cm.Finance)))
-          .Include(p => p.Claims.Select(c => c.CommentDiscussion.Watermarks))
-          .Include(p => p.Claims.Select(c => c.Player.Extra))
-          .Include(p => p.Claims.Select(c => c.FinanceOperations))
-          .Where(c => c.ProjectId == projectId).LoadAsync();
-    }
-
-
     protected Task LoadProjectFields(int projectId)
     {
         Debug.WriteLine($"{nameof(LoadProjectFields)} started");

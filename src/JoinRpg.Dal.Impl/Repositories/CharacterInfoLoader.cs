@@ -17,7 +17,7 @@ namespace JoinRpg.Dal.Impl.Repositories;
 /// </para>
 /// <para>
 /// Сознательно НЕ наследуется от <c>GameRepositoryImplBase</c>: тот прогревает контекст всем
-/// проектом целиком (<c>LoadProjectFields</c>, <c>LoadProjectClaimsAndComments</c>,
+/// проектом целиком (<c>LoadProjectFields</c>, <c>LoadProjectCharactersAndGroups</c>,
 /// <c>LoadMasters</c>) — главная причина медленной сетки ролей из ADR011. Здесь каждая загрузка
 /// делает ровно один запрос с явной проекцией, без <c>Include</c> и без lazy load.
 /// </para>

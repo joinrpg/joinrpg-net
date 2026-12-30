@@ -150,17 +150,9 @@ public class CharacterApiViewServiceTests
                 [.. mock.Project.Characters.Select(c => new JoinRpg.Data.Interfaces.CharacterHeader { CharacterId = c.CharacterId, UpdatedAt = DateTime.UtcNow, IsActive = c.IsActive })]);
 
         public Task<IReadOnlyCollection<Character>> GetCharacters(IReadOnlyCollection<CharacterIdentification> characterIds) => throw new NotImplementedException();
-        [Obsolete]
-        public Task<Character> GetCharacterAsync(int projectId, int characterId) => throw new NotImplementedException();
         public Task<Character> GetCharacterAsync(CharacterIdentification characterId) => throw new NotImplementedException();
         public Task<Character> GetCharacterWithGroups(int projectId, int characterId) => throw new NotImplementedException();
         public Task<Character> GetCharacterWithDetails(int projectId, int characterId) => throw new NotImplementedException();
-        public Task<IEnumerable<Character>> GetAvailableCharacters(ProjectIdentification projectId) => throw new NotImplementedException();
-        public Task<IEnumerable<Character>> GetAvailableNonSlotCharacters(ProjectIdentification projectId) => throw new NotImplementedException();
-        public Task<IEnumerable<Character>> GetAvailableTemplateCharacters(ProjectIdentification projectId) => throw new NotImplementedException();
-        public Task<IEnumerable<Character>> GetAllCharacters(int projectId) => throw new NotImplementedException();
-        public Task<IEnumerable<Character>> GetActiveTemplateCharacters(int projectId) => throw new NotImplementedException();
-        public Task<IReadOnlyCollection<Character>> LoadCharactersWithGroups(ProjectIdentification projectId) => throw new NotImplementedException();
         public void Dispose() { }
     }
 
