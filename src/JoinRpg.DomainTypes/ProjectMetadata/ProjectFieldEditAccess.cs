@@ -13,9 +13,6 @@ public enum ProjectFieldEditAccess
 
     /// <summary>Мастер и игрок, в том числе до принятия заявки.</summary>
     Player = 2,
-
-    /// <summary>Никто, даже мастер: поле только для чтения.</summary>
-    ReadOnly = 3,
 }
 
 /// <summary>
@@ -25,8 +22,7 @@ public enum ProjectFieldEditAccess
 public static class ProjectFieldEditAccessExtensions
 {
     /// <summary>
-    /// Настройка по флагам. Второй флаг без первого ни на что не влияет. <see cref="ProjectFieldEditAccess.ReadOnly"/>
-    /// флагами невыразимо.
+    /// Настройка по флагам. Второй флаг без первого ни на что не влияет.
     /// </summary>
     public static ProjectFieldEditAccess FromFlags(bool canPlayerEdit, bool showOnUnApprovedClaims)
         => (canPlayerEdit, showOnUnApprovedClaims) switch

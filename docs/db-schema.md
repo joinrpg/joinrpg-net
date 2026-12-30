@@ -303,7 +303,7 @@ erDiagram
         string MasterDescription_Contents "markdown, для мастера"
         bool IsPublic
         bool CanPlayerView
-        enum EditAccess "кто меняет значение: MasterOnly, PlayerAfterApproval, Player, ReadOnly"
+        enum EditAccess "кто меняет значение: MasterOnly, PlayerAfterApproval, Player"
         bool CanPlayerEdit "legacy, заменена на EditAccess"
         bool IsActive "soft-delete"
         bool WasEverUsed "если true, физически удалить нельзя"

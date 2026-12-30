@@ -4,8 +4,7 @@ namespace JoinRpg.Web.ProjectMasterTools.Fields;
 
 /// <summary>
 /// Кто может менять значение поля — <see cref="ProjectFieldEditAccess"/> с подписями для формы. Значения те же,
-/// переводятся приведением. <see cref="ProjectFieldEditAccess.ReadOnly"/> здесь намеренно нет: выбрать его пока
-/// нельзя (ADR037, PR 5), и форма отклоняет его как любое число вне перечисления.
+/// переводятся приведением.
 /// </summary>
 public enum FieldEditAccessViewModel
 {

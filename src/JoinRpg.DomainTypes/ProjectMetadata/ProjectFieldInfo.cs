@@ -122,7 +122,6 @@ public record class ProjectFieldInfo(
             ProjectFieldEditAccess.MasterOnly => accessArguments.MasterAccess,
             ProjectFieldEditAccess.PlayerAfterApproval => accessArguments.MasterAccess || approvedPlayer,
             ProjectFieldEditAccess.Player => accessArguments.MasterAccess || approvedPlayer || accessArguments.PlayerAccesToClaim,
-            ProjectFieldEditAccess.ReadOnly => false,
             _ => throw new ArgumentOutOfRangeException(EditAccess.ToString()),
         };
     }

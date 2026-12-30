@@ -82,10 +82,8 @@ public class ProjectFieldFormViewModelTest
         Validate(FromJson(json)).ShouldBe([EditAccessError]);
     }
 
-    /// <summary>3 — <c>ProjectFieldEditAccess.ReadOnly</c>: выбрать его пока нельзя (ADR037, PR 5).</summary>
     [Theory]
     [InlineData(3)]
-    [InlineData(4)]
     [InlineData(-1)]
     public void JsonWithUnsupportedEditAccess_IsRejected(int editAccess)
     {
