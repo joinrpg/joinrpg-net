@@ -31,8 +31,7 @@ public class ClaimServiceImplTest : ClaimServiceTestBase
             NullLogger<CharacterServiceImpl>.Instance,
             CreatePropsService(currentUserId),
             impersonateAccessor,
-            CreateUserFieldValidator(),
-            CreateFieldSetupService(currentUserId),
+            CreateFieldSavePreparer(currentUserId),
             new FakeClaimInfoRepository(mock));
     }
 

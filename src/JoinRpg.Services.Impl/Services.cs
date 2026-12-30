@@ -100,6 +100,7 @@ public static class Services
             .AddTransient<SubscribeCalculator>()
             .AddTransient<IAdminNotificationService, AdminNotificationServiceImpl>()
             .AddTransient<UserFieldValidator>()
+            .AddTransient<FieldSavePreparer>()
             .AddTransient<IUserMergeService, UserMergeService>()
             .AddTransient<UserMergeNotifier>()
             .AddTransient<IChannelControlServiceFactory, ChannelControlServiceFactory>()

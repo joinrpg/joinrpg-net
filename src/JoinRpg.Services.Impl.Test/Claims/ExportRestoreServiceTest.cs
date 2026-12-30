@@ -25,7 +25,7 @@ public class ExportRestoreServiceTest : ClaimServiceTestBase
             unitOfWork,
             metadataRepository,
             CreateCurrentUser(currentUserId),
-            CreateFieldSetupService(currentUserId),
+            CreateFieldSavePreparer(currentUserId),
             CreateUserFieldValidator(),
             NullLogger<ExportRestoreService>.Instance);
 
