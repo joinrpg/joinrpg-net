@@ -266,6 +266,9 @@ public class Startup(WebApplicationBuilder builder)
             c.RoutePrefix = "swagger";
         });
         _ = app.MapGet("/swagger/ui/index", () => Results.Redirect("/swagger/")); // Cтарая ссылка на сваггер
+        // Файл из дистрибутива Swagger UI, странице он не нужен, но ссылается на демонстрационный petstore.
+        // ИИ-агенты без JS ищут адрес схемы именно в нём и принимают petstore за наш API.
+        _ = app.MapGet("/swagger/swagger-initializer.js", () => Results.Redirect("/swagger/index.js"));
 
         app.MapJoinHealthChecks();
 

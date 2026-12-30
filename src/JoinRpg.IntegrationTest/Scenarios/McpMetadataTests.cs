@@ -96,6 +96,19 @@ public class McpMetadataTests : IAsyncLifetime
         tools.ShouldAllBe(name => html.Contains($"<code>{name}</code>"));
     }
 
+    /// <summary>Агент, который нашёл API раньше MCP-сервера, узнаёт о сервере из описания API.</summary>
+    [Fact]
+    public async Task OpenApi_PointsAgentsToMcp()
+    {
+        var hostNames = factory.Services.GetRequiredService<IOptions<JoinRpgHostNamesOptions>>().Value;
+
+        var document = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+
+        var description = document.GetProperty("info").GetProperty("description").GetString().ShouldNotBeNull();
+        description.ShouldContain($"https://{hostNames.MainHost}/mcp`");
+        description.ShouldContain("https://docs.joinrpg.ru/ai_assistants/connect.html");
+    }
+
     [Fact]
     public void Robots_HideEndpoint_ButNotToolsPage()
     {

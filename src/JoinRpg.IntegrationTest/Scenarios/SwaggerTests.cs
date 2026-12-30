@@ -22,6 +22,21 @@ public class SwaggerTests(JoinApplicationFactory factory) : IClassFixture<JoinAp
     }
 
     /// <summary>
+    /// ИИ-агент читает страницу без JS: адрес схемы должен быть и в HTML, и в swagger-initializer.js,
+    /// где в дистрибутиве Swagger UI стоит демонстрационный petstore.
+    /// </summary>
+    [Theory]
+    [InlineData("/swagger/index.html")]
+    [InlineData("/swagger/swagger-initializer.js")]
+    public async Task SwaggerUi_WithoutJs_PointsToOurSchema(string path)
+    {
+        var content = await factory.CreateClient().GetStringAsync(path);
+
+        content.ShouldContain("/openapi/v1.json");
+        content.ShouldNotContain("petstore");
+    }
+
+    /// <summary>
     /// Теги без единой операции Swagger UI показывает пустыми разделами — так в документ
     /// просачивались контроллеры внутреннего API сайта (<c>/webapi</c>).
     /// </summary>
