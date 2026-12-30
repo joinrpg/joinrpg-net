@@ -17,6 +17,11 @@ public class XApiLoginController(JoinUserManager userManager, IOptions<JwtBearer
     private readonly JwtSecretOptions secret = secret.Value;
     private readonly JwtBearerOptions jwt = jwt.Value;
 
+    /// <summary>Получить токен по логину и паролю</summary>
+    /// <remarks>
+    /// Для интеграций, которые настраивает сам пользователь. ИИ-ассистентам не следует просить у пользователя
+    /// пароль: без него подключаются к MCP-серверу, https://docs.joinrpg.ru/ai_assistants/connect.html
+    /// </remarks>
     [HttpPost("/x-api/token")]
     [IgnoreAntiforgeryToken]
     [ProducesResponseType(400)]
