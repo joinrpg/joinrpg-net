@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Helpers;
 
@@ -11,16 +10,15 @@ public static class CustomFieldsExtensions
         return FieldLayerContainer.DeserializeFieldLayer(projectInfo, containter.JsonData);
     }
 
-    private static ReadOnlyCollection<FieldWithValue> GetFieldsForContainers(ProjectInfo project, params FieldLayerContainer?[] containers)
+    /// <summary>Слой со всеми полями проекта: незаполненные — с пустым значением.</summary>
+    private static FieldLayerContainer GetFieldsForContainers(ProjectInfo project, params FieldLayerContainer?[] containers)
     {
         // Побеждает последний слой, где поле есть
-        return project.SortedFields
+        return FieldLayerContainer.Empty(project).WithValues(project.SortedFields
             .Select(field => containers.WhereNotNull()
-                .Select(container => container.LayerData.GetValueOrDefault(field.Id))
+                .Select(container => container.GetFieldById(field.Id))
                 .LastOrDefault(layerField => layerField is not null)
-                ?? new FieldWithValue(field, value: null))
-            .ToList()
-            .AsReadOnly();
+                ?? new FieldWithValue(field, value: null)));
     }
 
     /// <remarks>
@@ -29,12 +27,12 @@ public static class CustomFieldsExtensions
     /// показ и запись расходились бы, если бы одно и то же character-bound поле было записано
     /// в обоих слоях.
     /// </remarks>
-    public static IReadOnlyCollection<FieldWithValue> GetFields(this Character character, ProjectInfo projectInfo)
+    public static FieldLayerContainer GetFields(this Character character, ProjectInfo projectInfo)
         => GetFieldsForContainers(projectInfo,
             character.DeserializeFieldValues(projectInfo),
             character.ApprovedClaim is { } claim ? claim.DeserializeFieldValues(projectInfo) : null);
 
-    public static IReadOnlyCollection<FieldWithValue> GetFields(this Claim claim, ProjectInfo projectInfo)
+    public static FieldLayerContainer GetFields(this Claim claim, ProjectInfo projectInfo)
     {
         if (claim.IsApproved)
         {
@@ -47,7 +45,7 @@ public static class CustomFieldsExtensions
 
     public static FieldWithValue? GetSingleField(this Claim claim, ProjectInfo projectInfo, ProjectFieldIdentification id)
     {
-        return claim.GetFields(projectInfo).SingleOrDefault(f => f.Field.Id == id);
+        return claim.GetFields(projectInfo).GetFieldById(id);
     }
 
 }

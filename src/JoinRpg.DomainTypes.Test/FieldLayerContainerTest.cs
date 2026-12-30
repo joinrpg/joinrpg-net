@@ -256,6 +256,20 @@ public class FieldLayerContainerTest
     }
 
     [Fact]
+    public void FieldLookup_DistinguishesEmptyAndMissingField()
+    {
+        ProjectFieldInfo filled = MakeField(1), empty = MakeField(2), missing = MakeField(3);
+        var layer = new FieldLayerContainer(MakeProject(filled, empty, missing), new Dictionary<int, string?> { { 1, "x" }, { 2, null } });
+
+        layer.GetFieldById(filled.Id).ShouldNotBeNull().Value.ShouldBe("x");
+        layer.GetFieldById(empty.Id).ShouldNotBeNull().Value.ShouldBeNull();
+        layer.GetFieldById(missing.Id).ShouldBeNull();
+
+        layer[filled.Id].Value.ShouldBe("x");
+        _ = Should.Throw<KeyNotFoundException>(() => layer[missing.Id]);
+    }
+
+    [Fact]
     public void FilterByPredicate_KeepsOnlyMatchingFields()
     {
         var projectInfo = MakeProject(MakeField(1), MakeField(2));

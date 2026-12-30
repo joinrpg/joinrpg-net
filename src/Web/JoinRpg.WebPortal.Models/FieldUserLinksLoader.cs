@@ -23,17 +23,26 @@ public static class FieldUserLinksLoader
     public static IReadOnlyDictionary<UserIdentification, UserInfoHeader> None { get; }
         = new Dictionary<UserIdentification, UserInfoHeader>();
 
+    /// <summary>
+    /// Один запрос на все слои: пользователь может встретиться и в разных полях, и у разных персонажей пачки.
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
+        this IUserRepository userRepository,
+        IEnumerable<FieldLayerContainer> layers)
+        => await userRepository.LoadUserLinks(
+            [.. layers.SelectMany(layer => layer.LayerData.Values).SelectMany(field => field.UserIds).Distinct()]);
+
     /// <param name="overrideValues">
     /// Значения из формы, которые перебьют сохранённые (перерисовка формы после ошибки) —
     /// пользователей надо грузить по ним, иначе только что введённая ссылка покажется удалённой.
     /// </param>
     public static async Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,
-        IEnumerable<FieldWithValue> fields,
+        FieldLayerContainer layer,
         Dictionary<int, string?>? overrideValues = null)
     {
         IReadOnlyCollection<UserIdentification> userIds =
-            [.. fields.SelectMany(f => UserIdsWithOverride(f, overrideValues)).Distinct()];
+            [.. layer.LayerData.Values.SelectMany(f => UserIdsWithOverride(f, overrideValues)).Distinct()];
 
         return await userRepository.LoadUserLinks(userIds);
     }
@@ -97,17 +106,12 @@ public static class FieldUserLinksLoader
         this IUserRepository userRepository,
         CharacterInfo character,
         Dictionary<int, string?>? overrideValues = null)
-        => userRepository.LoadFieldUserLinks(character.GetAllFields().LayerData.Values, overrideValues);
+        => userRepository.LoadFieldUserLinks(character.GetAllFields(), overrideValues);
 
-    /// <remarks>
-    /// Один и тот же пользователь встречается и в разных полях, и у разных персонажей пачки. Схлопывает
-    /// это общая перегрузка по полям: <c>Distinct</c> там стоит на уровне id пользователей, уже после
-    /// разбора значений, так что в репозиторий уходит один запрос с уникальным набором id.
-    /// </remarks>
     public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,
         IEnumerable<CharacterInfo> characters)
-        => userRepository.LoadFieldUserLinks(characters.SelectMany(c => c.GetAllFields().LayerData.Values));
+        => userRepository.LoadFieldUserLinks(characters.Select(c => c.GetAllFields()));
 
     public static Task<IReadOnlyDictionary<UserIdentification, UserInfoHeader>> LoadFieldUserLinks(
         this IUserRepository userRepository,

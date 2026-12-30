@@ -306,7 +306,7 @@ public class CustomFieldsViewModel
         : this(
               accessArguments,
               AvailabilityTarget(character, projectInfo),
-              ToLayer(projectInfo, character.GetFields(projectInfo)).BoundTo(FieldBoundTo.Character),
+              character.GetFields(projectInfo).BoundTo(FieldBoundTo.Character),
               overrideValues: null,
               users)
     {
@@ -323,7 +323,7 @@ public class CustomFieldsViewModel
       : this(
             AccessArgumentsFactory.Create(claim, currentUserId, projectInfo),
             AvailabilityTarget(claim.Character, projectInfo),
-            ToLayer(projectInfo, claim.GetFields(projectInfo)),
+            claim.GetFields(projectInfo),
             overrideValues: null,
             users)
     {
@@ -331,9 +331,6 @@ public class CustomFieldsViewModel
 
     private static CharacterItem AvailabilityTarget(Character character, ProjectInfo projectInfo)
         => new(character, [.. character.GetParentGroupIdsToTop(projectInfo)]);
-
-    private static FieldLayerContainer ToLayer(ProjectInfo projectInfo, IReadOnlyCollection<FieldWithValue> fields)
-        => FieldLayerContainer.Empty(projectInfo).WithValues(fields);
 
     /// <summary>
     /// Common constructor

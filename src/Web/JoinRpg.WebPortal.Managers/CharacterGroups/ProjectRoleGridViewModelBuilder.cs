@@ -226,9 +226,9 @@ internal static class ProjectRoleGridViewModelBuilder
             ? BuildGroupsCell(character, config.GroupsColumn)
             : null;
 
-        var fieldsDict = character.GetAllFields().LayerData;
+        var characterFields = character.GetAllFields();
         var fieldValues = firstCopy
-            ? fields.Select(f => RenderFieldValue(fieldsDict[f.Id], fieldUsers)).ToList()
+            ? fields.Select(f => RenderFieldValue(characterFields[f.Id], fieldUsers)).ToList()
             : [];
 
         // Количество активных заявок видно всем, как в классической сетке ролей.

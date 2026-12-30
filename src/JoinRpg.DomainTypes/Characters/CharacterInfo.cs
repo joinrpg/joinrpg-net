@@ -323,7 +323,7 @@ public record class CharacterInfo : IFieldAvailabilityTarget, IClaimTarget
 
     /// <summary>Значение одного поля; <c>null</c> — такого поля в проекте нет.</summary>
     public FieldWithValue? GetFieldById(ProjectFieldIdentification fieldId, ClaimIdentification? claimId = null)
-        => GetAllFields(claimId).LayerData.GetValueOrDefault(fieldId);
+        => GetAllFields(claimId).GetFieldById(fieldId);
 
     /// <summary>
     /// Поля, которые на этом уровне есть кому заполнять — вход расчёта проблемы «поле не заполнено».
@@ -346,6 +346,8 @@ public record class CharacterInfo : IFieldAvailabilityTarget, IClaimTarget
             ? ApprovedClaimId is not null
             : GetClaimById(claimId).IsApproved;
 
-        return [.. GetAllFields(claimId).SortedFields.Where(field => layersJoined || field.Field.BoundTo == ownLayer)];
+        var fields = GetAllFields(claimId);
+
+        return (layersJoined ? fields : fields.BoundTo(ownLayer)).SortedFields;
     }
 }

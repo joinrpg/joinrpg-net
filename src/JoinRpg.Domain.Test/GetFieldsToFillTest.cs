@@ -82,12 +82,11 @@ public class GetFieldsToFillTest
             [new FieldWithValue(CharacterField, "персонаж"), new FieldWithValue(ClaimField, null)]);
 
         var character = mock.GetCharacterInfo(mock.Character);
-        var all = character.GetAllFields().LayerData;
+        var all = character.GetAllFields();
 
         foreach (var field in character.GetFieldsToFill())
         {
-            all.ShouldContainKey(field.Field.Id);
-            field.Value.ShouldBe(all[field.Field.Id].Value);
+            all.GetFieldById(field.Field.Id).ShouldNotBeNull().Value.ShouldBe(field.Value);
         }
     }
 

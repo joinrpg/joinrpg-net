@@ -86,7 +86,7 @@ public class ScheduleBuilder
             {
                 lastModifiedAt = programItem.LastModifiedAt;
             }
-            var fields = character.GetAllFields().LayerData;
+            var fields = character.GetAllFields();
             ProjectFieldVariant[] selectedTimeSlots = [.. fields[TimeSlotField.Id].GetDropdownValues()];
             ProjectFieldVariant[] selectedRooms = [.. fields[RoomField.Id].GetDropdownValues()];
 

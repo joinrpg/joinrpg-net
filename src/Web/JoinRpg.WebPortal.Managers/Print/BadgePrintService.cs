@@ -44,8 +44,8 @@ public class BadgePrintService(
             .OrderBy(c => c.CharacterName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        var values = characters.Select(c => c.GetAllFields(c.ApprovedClaim?.ClaimId).LayerData).ToList();
-        var users = await userRepository.LoadFieldUserLinks(values.SelectMany(v => v.Values));
+        var values = characters.Select(c => c.GetAllFields(c.ApprovedClaim?.ClaimId)).ToList();
+        var users = await userRepository.LoadFieldUserLinks(values);
 
         var badges = values
             .Select(characterValues => (IReadOnlyList<PrintableBadgeLine>)[.. template.Layout.Lines.Select(line =>
@@ -70,7 +70,7 @@ public class BadgePrintService(
     private static string LineText(
         BadgeLine line,
         ProjectIdentification templateProjectId,
-        IReadOnlyDictionary<ProjectFieldIdentification, FieldWithValue> characterValues,
+        FieldLayerContainer characterValues,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
     {
         if (line.ProjectFieldId is not int fieldId)
@@ -80,7 +80,7 @@ public class BadgePrintService(
 
         // Агрегат отдаёт и значения удалённых полей, но печатать их нельзя: страница предупреждает,
         // что строка будет пустой, — так мастер увидит проблему в шаблоне, а не старое значение.
-        if (characterValues.GetValueOrDefault(new ProjectFieldIdentification(templateProjectId, fieldId)) is not { Field.IsActive: true } value)
+        if (characterValues.GetFieldById(new ProjectFieldIdentification(templateProjectId, fieldId)) is not { Field.IsActive: true } value)
         {
             return "";
         }

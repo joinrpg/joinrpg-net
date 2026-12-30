@@ -99,7 +99,7 @@ public class CustomFieldsExtensionsTest
     {
         var accessPredicate = AccessArgumentsFactory.Create(claim, viewerUser.UserId, projectInfo);
 
-        var userVisibleFields = claim.GetFields(projectInfo).Where(f => f.Field.HasViewAccess(accessPredicate)).ToList();
+        var userVisibleFields = claim.GetFields(projectInfo).VisibleFor(accessPredicate);
 
         AssertCorrectFieldsArePresent(userVisibleFields, expectedFields);
     }
@@ -108,11 +108,10 @@ public class CustomFieldsExtensionsTest
     {
         var accessPredicate = AccessArgumentsFactory.Create(projectMock.Character, viewerUser.GetId(), projectMock.ProjectInfo);
 
-        IList<FieldWithValue> userVisibleFields = projectMock.Character.GetFields(projectMock.ProjectInfo)
-            .Where(f => f.Field.HasViewAccess(accessPredicate)).ToList();
+        var userVisibleFields = projectMock.Character.GetFields(projectMock.ProjectInfo).VisibleFor(accessPredicate);
 
         AssertCorrectFieldsArePresent(userVisibleFields, expectedFields);
     }
 
-    private void AssertCorrectFieldsArePresent(IList<FieldWithValue> actualFields, params ProjectFieldInfo[] expectedFields) => actualFields.Select(actual => actual.Field).ShouldBe(expectedFields, ignoreOrder: true);
+    private void AssertCorrectFieldsArePresent(FieldLayerContainer actualFields, params ProjectFieldInfo[] expectedFields) => actualFields.LayerData.Values.Select(actual => actual.Field).ShouldBe(expectedFields, ignoreOrder: true);
 }

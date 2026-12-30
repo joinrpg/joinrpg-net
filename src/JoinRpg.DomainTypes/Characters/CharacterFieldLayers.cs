@@ -55,10 +55,10 @@ public record class CharacterFieldLayers(FieldLayerContainer? ClaimLayer, FieldL
         {
             var resolved = field.BoundTo switch
             {
-                FieldBoundTo.Claim => ClaimLayer?.LayerData.GetValueOrDefault(field.Id),
+                FieldBoundTo.Claim => ClaimLayer?.GetFieldById(field.Id),
                 FieldBoundTo.Character =>
-                    ClaimLayer?.LayerData.GetValueOrDefault(field.Id)
-                    ?? CharacterLayer.LayerData.GetValueOrDefault(field.Id),
+                    ClaimLayer?.GetFieldById(field.Id)
+                    ?? CharacterLayer.GetFieldById(field.Id),
                 _ => throw new InvalidOperationException(),
             };
             result.Add(field.Id, resolved ?? new FieldWithValue(field, null));

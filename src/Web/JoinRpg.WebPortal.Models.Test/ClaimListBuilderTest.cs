@@ -156,7 +156,7 @@ public class ClaimListBuilderTest
 
         // FieldWithValue — ссылочный тип без значимого равенства, поэтому сравниваем контракт
         // выгрузки: поле → его экспортная строка.
-        var legacy = claim.GetFields(Mock.ProjectInfo).ToDictionary(x => x.Field.Id, x => x.ExportString);
+        var legacy = claim.GetFields(Mock.ProjectInfo).LayerData.Values.ToDictionary(x => x.Field.Id, x => x.ExportString);
         result.FieldValues.ToDictionary(x => x.Field.Id, x => x.ExportString).ShouldBe(legacy);
         result.FieldValues.Single(x => x.Field.Id == Mock.CharacterFieldInfo.Id).ExportString.ShouldBe(approved ? "секрет персонажа" : "");
 
