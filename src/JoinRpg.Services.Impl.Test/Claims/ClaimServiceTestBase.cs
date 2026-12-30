@@ -77,6 +77,9 @@ public abstract class ClaimServiceTestBase
     /// </summary>
     private protected UserFieldValidator CreateUserFieldValidator() => new(new FakeUserRepository(mock));
 
+    private protected FieldSavePreparer CreateFieldSavePreparer(int? currentUserId = null)
+        => new(CreateUserFieldValidator(), CreateFieldSetupService(currentUserId));
+
     private protected static FieldSaveHelper CreateFieldSaveHelper()
         => new(new MockedFieldDefaultValueGenerator(), NullLogger<FieldSaveHelper>.Instance);
 

@@ -29,8 +29,7 @@ internal class ClaimServiceImpl(
     ILogger<CharacterServiceImpl> logger,
     ICharacterPropsService characterPropsService,
     IImpersonateAccessor impersonateAccessor,
-    UserFieldValidator userFieldValidator,
-    IFieldSetupService fieldSetupService,
+    FieldSavePreparer fieldSavePreparer,
     IClaimInfoRepository claimInfoRepository
     ) : IClaimService, IClaimCommentOperation
 {
@@ -233,10 +232,7 @@ internal class ClaimServiceImpl(
 
         logger.LogDebug("About to add claim to character {characterId}", characterId);
 
-        // Существование упомянутых пользователей проверяется до сохранения: FieldSaveHelper
-        // синхронный и репозиториев не видит (ADR017 §7).
-        await userFieldValidator.ValidateUserFields(fields);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fields);
+        await fieldSavePreparer.PrepareToSave(fields);
 
         var claim = await characterPropsService.CreateClaim(
             characterId,
@@ -1113,8 +1109,7 @@ internal class ClaimServiceImpl(
         ClaimIdentification claimId,
         FieldLayerContainer fieldsToSet)
     {
-        await userFieldValidator.ValidateUserFields(fieldsToSet);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fieldsToSet);
+        await fieldSavePreparer.PrepareToSave(fieldsToSet);
 
         await characterPropsService.ChangeClaim(
             claimId,
@@ -1269,8 +1264,7 @@ internal class ClaimServiceImpl(
 
         logger.LogDebug("About to add claim from master to character {characterId} for user {userId}", characterId, userId);
 
-        await userFieldValidator.ValidateUserFields(fields);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fields);
+        await fieldSavePreparer.PrepareToSave(fields);
 
         // Правила подачи проверяет сам props-сервис: ClaimOperation.AddByMaster пропускает причины
         // с MasterCanOverride — закрытый приём заявок и незаполненные контакты игрока мастера не

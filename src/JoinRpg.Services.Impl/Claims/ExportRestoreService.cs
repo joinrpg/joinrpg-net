@@ -41,7 +41,7 @@ internal class ExportRestoreService(
     IUnitOfWork unitOfWork,
     IProjectMetadataRepository projectMetadataRepository,
     ICurrentUserAccessor currentUserAccessor,
-    IFieldSetupService fieldSetupService,
+    FieldSavePreparer fieldSavePreparer,
     UserFieldValidator userFieldValidator,
     ILogger<ExportRestoreService> logger) : IExportRestoreService
 {
@@ -198,8 +198,7 @@ internal class ExportRestoreService(
 
         var fields = ToCharacterLayer(projectInfo, target.Fields, nameof(target));
 
-        await userFieldValidator.ValidateUserFields(fields);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(fields);
+        await fieldSavePreparer.PrepareToSave(fields);
 
         await characterPropsService.ChangeCharacter(
             characterId,
@@ -307,8 +306,7 @@ internal class ExportRestoreService(
         _ = projectInfo.RequestMasterAccess(currentUserAccessor, Permission.CanManageClaims);
 
         var layer = new FieldLayerContainer(projectInfo, fields);
-        await userFieldValidator.ValidateUserFields(layer);
-        await fieldSetupService.MarkFieldsUsedIfNotUsedYet(layer);
+        await fieldSavePreparer.PrepareToSave(layer);
 
         await characterPropsService.ChangeClaim(
             claimId,

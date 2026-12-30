@@ -11,7 +11,7 @@ namespace JoinRpg.Services.Impl.Test.Characters;
 public class UserFieldValidatorTest : Claims.ClaimServiceTestBase
 {
     private CharacterServiceImpl CreateService()
-        => new(CreatePropsService(), CreateUserFieldValidator(), CreateFieldSetupService());
+        => new(CreatePropsService(), CreateFieldSavePreparer());
 
     /// <remarks>
     /// Поле сразу отмечено использованным: иначе первое заполнение добавит отдельное сохранение
