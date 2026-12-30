@@ -8,9 +8,8 @@ namespace JoinRpg.Services.Impl.Claims;
 /// </summary>
 /// <remarks>
 /// Проверка идёт по доменным снимкам — <see cref="ProjectInfo"/> и
-/// <see cref="CharacterClaimInfo"/>, — а не по EF-графу, как legacy <c>Claim.RequestAccess</c>,
-/// который читал <c>claim.Project.ProjectAcls</c> через <c>[Obsolete]</c>-перегрузку. Данные те же,
-/// правила перенесены один в один.
+/// <see cref="CharacterClaimInfo"/>, — а не по EF-графу заявки, как было до ADR014. Правила
+/// перенесены один в один.
 /// </remarks>
 internal static class ClaimAccess
 {

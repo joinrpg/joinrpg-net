@@ -81,8 +81,8 @@ internal class PaymentsService(
     /// Платежи в заблокированном проекте запрещены целиком (ADR023): и новые, и обновление статуса
     /// уже начатых — их сверяют с платёжным провайдером при восстановлении. Архив здесь не проверялся и раньше.
     /// </summary>
-    private async Task EnsureProjectNotBlocked(int projectId)
-        => _ = (await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(projectId))).EnsureNotBlocked();
+    private async Task<ProjectInfo> EnsureProjectNotBlocked(int projectId)
+        => (await projectMetadataRepository.GetProjectMetadata(new ProjectIdentification(projectId))).EnsureNotBlocked();
 
     private async Task<Claim> GetClaimAsync(int projectId, int claimId)
     {
@@ -941,11 +941,11 @@ internal class PaymentsService(
     private async Task<FinanceOperation?> InternalPerformRecurrentPaymentAsync(RecurrentPayment recurrentPayment, int? amount, bool internalCall = false)
     {
         logger.LogInformation("Trying to perform recurrent payment {recurrentPaymentId} for claim {claimId} to project {projectId}", recurrentPayment.RecurrentPaymentId, recurrentPayment.ClaimId, recurrentPayment.ProjectId);
-        await EnsureProjectNotBlocked(recurrentPayment.ProjectId);
+        var projectInfo = await EnsureProjectNotBlocked(recurrentPayment.ProjectId);
 
         if (!internalCall)
         {
-            if (!recurrentPayment.Claim.HasAccess(CurrentUserId, Permission.CanManageMoney))
+            if (!projectInfo.HasMasterAccess(currentUserAccessor, Permission.CanManageMoney))
             {
                 throw new JoinRpgInvalidUserException();
             }

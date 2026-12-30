@@ -121,9 +121,7 @@ public class CharacterNavigationViewModel
     }
 
     /// <summary>
-    /// Эквивалент <c>ClaimAcccessExtensions.HasAccess(claim, userId, Permission.None,
-    /// ExtraAccessReason.Player)</c> для агрегата: свою заявку игрок видит всегда, чужую — только
-    /// с мастерским доступом.
+    /// Свою заявку игрок видит всегда, чужую — только с мастерским доступом.
     /// </summary>
     private static bool HasAccessToClaim(CharacterClaimInfo claim, CharacterInfo character, UserIdentification currentUserId)
         => claim.PlayerId == currentUserId || character.ProjectInfo.HasMasterAccess(currentUserId);

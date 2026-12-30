@@ -19,8 +19,8 @@ namespace JoinRpg.Services.Impl.Characters;
 /// </para>
 /// <para>
 /// Admin-bypass здесь <b>отсутствует</b>, в отличие от <see cref="IProjectPropsService"/>. Так
-/// устроены claim- и character-пути сегодня (<c>Claim.RequestAccess</c> сводится к чистой проверке
-/// ACL), и перенос прав идёт один в один. Добавить bypass означало бы выдать администраторам доступ
+/// claim- и character-пути были устроены и до ADR014 (чистая проверка ACL), и права перенесены
+/// один в один. Добавить bypass означало бы выдать администраторам доступ
 /// ко всем заявкам всех проектов.
 /// </para>
 /// </remarks>

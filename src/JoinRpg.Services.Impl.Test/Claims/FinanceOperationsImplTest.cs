@@ -207,4 +207,24 @@ public class FinanceOperationsImplTest : ClaimServiceTestBase
     }
 
     #endregion
+
+    [Fact]
+    public async Task TransferPayment_WithoutManageMoney_Throws()
+    {
+        var claimFrom = CreateClaim();
+        var claimTo = CreateClaim();
+        var poorMaster = CreateMasterWithoutMoneyRights();
+
+        _ = await Should.ThrowAsync<NoAccessToProjectException>(
+            () => CreateService(poorMaster.UserId).TransferPaymentAsync(new ClaimPaymentTransferRequest
+            {
+                ProjectId = claimFrom.ProjectId,
+                ClaimId = claimFrom.ClaimId,
+                ToClaimId = claimTo.ClaimId,
+                Money = 100,
+                OperationDate = new DateTime(2026, 09, 01),
+            }));
+
+        SaveChangesCallCount.ShouldBe(0);
+    }
 }

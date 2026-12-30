@@ -196,8 +196,7 @@ internal class FinanceOperationsImpl(
     }
 
     /// <summary>
-    /// Последний остаток легаси-загрузки заявки: он же — последний потребитель
-    /// <see cref="ClaimAcccessExtensions.RequestAccess"/> в этом сервисе. Приехал сюда из удалённого
+    /// Последний остаток легаси-загрузки заявки. Приехал сюда из удалённого
     /// <c>ClaimImplBase</c> и жив ровно до тех пор, пока не мигрирован
     /// <see cref="TransferPaymentAsync"/>. Помечен <c>[Obsolete]</c> намеренно: предупреждение —
     /// burndown-метрика миграции (ADR014), гасить его надо переводом метода, а не pragma.
@@ -207,10 +206,13 @@ internal class FinanceOperationsImpl(
         ClaimIdentification claimId,
         Permission permission = Permission.None)
     {
-        var claim = await ClaimsRepository.GetClaim(claimId);
         var projectInfo = await projectMetadataRepository.GetProjectMetadata(claimId.ProjectId);
+        _ = projectInfo.RequestMasterAccess(currentUserAccessor, permission);
 
-        return (claim.RequestAccess(CurrentUserId, permission), projectInfo);
+        var claim = await ClaimsRepository.GetClaim(claimId)
+            ?? throw new JoinRpgEntityNotFoundException(claimId.ClaimId, nameof(Claim));
+
+        return (claim, projectInfo);
     }
 
     #endregion

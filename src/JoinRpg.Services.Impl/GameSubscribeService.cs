@@ -35,9 +35,10 @@ internal class GameSubscribeService : DbServiceImplBase, IGameSubscribeService
 
     public async Task SubscribeClaimToUser(ClaimIdentification claimId)
     {
-        await EnsureProjectNotBlocked(claimId.ProjectId);
+        var projectInfo = await EnsureProjectNotBlocked(claimId.ProjectId);
+        _ = projectInfo.RequestMasterAccess(currentUserAccessor);
+        _ = await ClaimsRepository.GetClaim(claimId) ?? throw new JoinRpgEntityNotFoundException(claimId.ClaimId, nameof(Claim));
         var user = await UserRepository.GetWithSubscribe(CurrentUserId);
-        _ = (await ClaimsRepository.GetClaim(claimId)).RequestAccess(CurrentUserId);
         _ = user.Subscriptions.Add(
             new UserSubscription() { ClaimId = claimId.ClaimId, ProjectId = claimId.ProjectId }.AssignFrom(
                 SubscriptionOptions.CreateAllSet()));
@@ -46,9 +47,9 @@ internal class GameSubscribeService : DbServiceImplBase, IGameSubscribeService
 
     public async Task UnsubscribeClaimToUser(ClaimIdentification claimId)
     {
-        await EnsureProjectNotBlocked(claimId.ProjectId);
+        var projectInfo = await EnsureProjectNotBlocked(claimId.ProjectId);
+        _ = projectInfo.RequestMasterAccess(currentUserAccessor);
         var user = await UserRepository.GetWithSubscribe(CurrentUserId);
-        _ = (await ClaimsRepository.GetClaim(claimId)).RequestAccess(CurrentUserId);
         var subscription = user.Subscriptions.FirstOrDefault(s =>
             s.ProjectId == claimId.ProjectId && s.UserId == CurrentUserId && s.ClaimId == claimId.ClaimId);
         if (subscription != null)
