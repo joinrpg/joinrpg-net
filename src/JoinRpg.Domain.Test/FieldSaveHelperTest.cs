@@ -831,7 +831,46 @@ public class FieldSaveHelperTest
             new Dictionary<int, string?> { { nameField.Id.ProjectFieldId, "" } },
             mock.ProjectInfo);
 
-        var name = mock.Character.CharacterName;
+        ShouldBePlaceholder(mock.Character.CharacterName);
+    }
+
+    [Fact]
+    public void WithoutNameField_ApprovedClaimGivesPlayerName()
+    {
+        var mock = new MockedProject();
+        var claim = mock.CreateApprovedClaim(mock.Character, mock.Player);
+        mock.Character.CharacterName = "Прежнее имя";
+
+        _ = InitFieldSaveHelper().SaveCharacterFields(
+            mock.Master.UserId, claim, new Dictionary<int, string?>(), mock.ProjectInfo);
+
+        mock.Character.CharacterName.ShouldBe(mock.Player.GetDisplayName());
+    }
+
+    [Fact]
+    public void WithoutNameFieldAndClaim_KeepsPreviousName()
+        => SaveWithoutNameFieldAndClaim("Прежнее имя").ShouldBe("Прежнее имя");
+
+    /// <summary><c>null</c> — персонаж только создаётся.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void WithoutNameFieldClaimAndPreviousName_GivesPlaceholder(string? previousName)
+        => ShouldBePlaceholder(SaveWithoutNameFieldAndClaim(previousName));
+
+    private string SaveWithoutNameFieldAndClaim(string? previousName)
+    {
+        var mock = new MockedProject();
+        mock.Character.CharacterName = previousName!;
+
+        _ = InitFieldSaveHelper().SaveCharacterFields(
+            mock.Master.UserId, mock.Character, new Dictionary<int, string?>(), mock.ProjectInfo);
+
+        return mock.Character.CharacterName;
+    }
+
+    private static void ShouldBePlaceholder(string name)
+    {
         name.ShouldStartWith("CHAR");
         name.Length.ShouldBe("CHAR".Length + 6);
         name["CHAR".Length..].ShouldAllBe(c => char.IsDigit(c));

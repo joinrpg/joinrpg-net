@@ -51,27 +51,27 @@ internal class SaveToCharacterStrategy(
         => [.. regularGroupIds.Union(working.GetSpecialGroupsToApply())];
 
     private string ComputeName(FieldLayerContainer working)
-        => working.GetCharacterName()
-            ?? (ProjectInfo.CharacterNameField is null ? CharacterNameFromPlayer() : NameWhenNameFieldEmpty());
+    {
+        var name = ProjectInfo.CharacterNameField is null
+            ? approvedClaim?.Player.GetDisplayName()
+            : working.GetCharacterName();
 
-    /// <summary>
-    /// Имя персонажа, когда поле-имя в проекте есть, но не заполнено.
-    /// </summary>
-    /// <remarks>
-    /// Прежнее имя сохраняется: у персонажа из шаблона это имя шаблона, а у существующего заглушка
-    /// не меняется от сохранения к сохранению. Заглушка не строится из CharacterId: сохранение полей
-    /// идёт до SaveChanges, и у нового персонажа id ещё -1 или 0 — получалось «CHAR-1» (#5673).
-    /// </remarks>
-    private string NameWhenNameFieldEmpty()
-        => string.IsNullOrWhiteSpace(character.CharacterName)
-            ? "CHAR" + Random.Shared.Next(100_000, 1_000_000)
-            : character.CharacterName;
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            return name;
+        }
 
-    /// <summary>Имя персонажа, когда в проекте не настроено поле-имя.</summary>
-    private string CharacterNameFromPlayer()
-        //TODO: we don't have player yet, but have to set player name from it.
-        //M.b. Disallow create characters in this scenarios?
-        => approvedClaim?.Player.GetDisplayName() ?? character.CharacterName ?? "PLAYER_NAME";
+        // У персонажа из шаблона прежнее имя — это имя шаблона, а у существующего заглушка не меняется от
+        // сохранения к сохранению.
+        if (!string.IsNullOrWhiteSpace(character.CharacterName))
+        {
+            return character.CharacterName;
+        }
+
+        // Заглушка не строится из CharacterId: сохранение полей идёт до SaveChanges, и у нового персонажа id
+        // ещё -1 или 0 — получалось «CHAR-1» (#5673).
+        return "CHAR" + Random.Shared.Next(100_000, 1_000_000);
+    }
 
     protected override bool FieldWillBeSaved(FieldWithValue field)
         => approvedClaim is not null || field.Field.BoundTo == FieldBoundTo.Character;
