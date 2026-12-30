@@ -25,7 +25,7 @@
 | `kogda-prod`, `kogda-dev` (kogda-igra)                                                                                                                                                   | переносим                                                                                                                                                                                              |
 | `kogda-igra-net` (новый)                                                                                                                                   | переносим                                                                                                                                                                                              |
 | `twilight`, `bastilia-rating-prod`                                                                                                                                                       | переносим                                                                                                                                                                                              |
-| `larp-dictionary`                                                                                                                                                                        | **не переносим**: в новом кластере создаём только namespace, deploy-токен и DNS/роутинг. MongoDB с данными (PVC 10GiB) остаётся в Selectel; деплой приложения и его данные — отдельное решение команды |
+| `larp-dictionary` (`larp-handbook.ru`)                                                                                                                                                                        | **не переносим**: в новом кластере создаём только namespace, deploy-токен и роутинг, A-записи остаются на Selectel. MongoDB с данными (PVC 10GiB) остаётся в Selectel; деплой приложения и его данные — отдельное решение команды |
 | MSSQL Express (ВМ `mssql-prod`)                                                                                                                                                          | переносим на ВМ в Yandex Cloud по тем же регламенту бэкапов, что после DRP                                                                                                                             |
 | Managed PostgreSQL Selectel (один инстанс, все PG-базы: `kogda_prod`, `kogda_dev`, `KogdaIgra`, `TwilightDb`, `BastiliaRating`, `DataProtection`, `DailyJob`, `Notifications`, IdPortal) | переносим целиком в Yandex Managed PostgreSQL                                                                                                                                                          |
 | S3 Selectel (`joinrpg-prod-avatars`, `joinrpg-dev-avatars`, `joinrpg-s3`, `rpg-s3`)                                                                                                      | зеркалируется в оба S3, ключи объектов сохраняем                                                                                                                                                       |
@@ -127,9 +127,13 @@
       `joinrpg-prod`, `joinrpg-dev`, `kogda-prod`, `kogda-dev`, `kogda-igra-net`, `twilight`,
       `bastilia-rating-prod`; для `larp-dictionary` — только namespace и токен.
 - [ ] Первая копия баз MSSQL и PG в YC, чтобы приложениям было на чём запуститься.
+- [ ] Маршруты сайтов без своего приложения: `docs.joinrpg.ru`, `docs.dev.joinrpg.ru`, `leotsarev.ru` и `www` (прокси
+      на бакеты; в YC файлы уже публикует CI этих сайтов), `rpg.ru` (заглушка), `www.rpg.ru` (сделать редирект на `rpg.ru`,
+      сейчас 404). В манифестах `joinrpg-net` их нет: снять с кластера Selectel и положить в репозиторий.
 - [ ] Доступ к YC до переключения DNS: имена ведут на Selectel, поэтому проверять через `hosts` / `curl --resolve`
       или отдельные временные имена. HTTP-01 до переключения сертификат не выпустит — решить, как получить
-      сертификаты заранее (DNS-01 или перенос действующих).
+      сертификаты заранее (DNS-01 или перенос действующих). Для `docs.joinrpg.ru` и `docs.dev.joinrpg.ru` DNS-01 в
+      cert-manager не сработает: их `_acme-challenge` — CNAME на Yandex Certificate Manager.
 - [ ] Deploy-джобы из GitHub Actions в новый кластер: приложения стартуют **на копиях баз** в YC, с
       выключенными рассылками и джобами. К живым базам Selectel не подключать: мигратор может изменить
       схему прода, а джобы и рассылки отработают по-настоящему.
@@ -145,7 +149,7 @@
 - [ ] Полный прогон MSSQL: бэкап с `mssql-prod` → restore на ВМ YC. **Замерить время.**
 - [ ] Полный прогон PG: `pg_dump` каждой базы Selectel DBaaS → `pg_restore` в YC Managed PG
       (все базы из [периметра](#периметр), включая dev и `KogdaIgra`). **Замерить время.**
-- [ ] Для `larp-dictionary` — только namespace/токен/DNS, без данных.
+- [ ] Для `larp-dictionary` — только namespace/токен/роутинг, без данных; A-записи не переключать.
 - [ ] Приложения в YC подключить к свежим копиям баз (строки подключения — в environment'ах YC),
       прогнать чек-лист приёмки тем же способом доступа, что в фазе 1.
       Это репетиция дня 3 без флипа DNS.
@@ -157,8 +161,8 @@
 - [ ] Внести TTL 300 в terraform: там остались старые значения, и `apply` слоя DNS их вернёт. До этого слой
       не применять. Заодно описать `kogda-igra-net.tsarevs.ru`: в terraform её нет.
       Задача: [joinrpg-infrastructure#9](https://github.com/joinrpg/joinrpg-infrastructure/issues/9).
-- [ ] Решить, переезжают ли `rpg.ru`, `www.rpg.ru` и `leotsarev.ru`: они ведут на балансировщик, но в плане
-      не названы. У `rpg.ru` и `www.rpg.ru` TTL ещё 3600.
+- [ ] Снизить до 300 TTL `rpg.ru` и `www.rpg.ru`: они тоже переезжают, а TTL у них ещё 3600. Сделать не позже чем
+      за сутки до переключения, в панели и в terraform.
 
 **Гейт фазы:** репетиция прошла, окно замерено, развёрнутые на проде образы защищены от политики удаления
 (тег `prod-<версия>`, раздел 6 в [#6939](https://github.com/joinrpg/joinrpg-net/issues/6939)), go/no-go назначен.
@@ -173,7 +177,8 @@ DRP. Порядок по именам — в [заметке](#порядок-п
 - [ ] Остановить автодеплой в Selectel (`bastilia-rating` prod; `kogda-igra` и `joinrpg-net` dev). Раньше заглушки:
       деплой заново применяет маршруты и может её снять, а мигратор изменит замороженные базы.
 - [ ] 🚧 Заглушка на боевых доменах (переключение их роутов на maintenance-страницу).
-- [ ] 🚧 Остановить приложения в Selectel, prod и dev: ноль реплик. Заглушка поды не останавливает, а рассылки,
+- [ ] 🚧 Остановить приложения в Selectel, prod и dev: ноль реплик. **Кроме** `larp-dictionary`: он остаётся
+      работать. Прокси сайтов из шага 7 не трогать, пока они не переключены. Заглушка поды не останавливает, а рассылки,
       джобы и бот `bastilia-rating` продолжат писать в базы, и очередь писем уйдёт дважды.
 - [ ] Контрольные запросы в Selectel (количества ключевых сущностей) — после остановки записи.
 - [ ] Финальные дампы, снятые **после** остановки записи: MSSQL (дифференциальный от последнего полного), PG (новый
@@ -200,6 +205,11 @@ DRP. Порядок по именам — в [заметке](#порядок-п
 ### Фаза 5. Ликвидация (не раньше 2 недель стабильности)
 
 - [ ] Перенос DNS-зон к Yandex Cloud (или к регистратору), снятие A-записей Selectel.
+- [ ] До `destroy` решить судьбу `larp-dictionary` (`larp-handbook.ru`): приложение и его MongoDB живут в старом
+      кластере и пропадут вместе с ним. Пока решения нет, кластер, балансировщик и A-записи этих имён не трогать.
+- [ ] Закрыть внешний доступ к старым базам и удалить `joindb.tsarevs.ru`, не дожидаясь `destroy`; удалить запись
+      `tsarevs.ru`.
+- [ ] Убрать публикацию документации в Selectel (`deploy-selectel` в `joinrpg-docs`), иначе после `destroy` она начнёт падать.
 - [ ] Terraform: сверить и зафиксировать новые зоны; только после успешного полёта —
       `destroy` Selectel-контура.
 - [ ] Финальные бэкапы Selectel (БД, бакеты) — в холодный архив. Удаление ресурсов — после
@@ -285,8 +295,11 @@ environment для YC забыть переопределить строку п�
 | 4. Отдельные приложения | `rating.bastilia.ru`, `twilight.tsarevs.ru` (единственный боевой домен) |
 | 5. JoinRpg | `joinrpg.ru`, `www`, `components`, `avatars` |
 | 6. Dev | `dev.joinrpg.ru`, `devid`, `dev-components`, `avatars.dev`, `dev.kogda-igra.ru` |
-| Решить отдельно | `docs.joinrpg.ru`, `docs.dev.joinrpg.ru`, `coroot.joinrpg.ru`, `larp-handbook.ru`, `tsarevs.ru`, `joindb.tsarevs.ru` (доступ к MSSQL), `rpg.ru`, `www.rpg.ru`, `leotsarev.ru` |
-| Не переключать | `larp-dictionary.tsarevs.ru`: приложение и его MongoDB остаются в Selectel |
+| 7. Сайты без приложения | `docs.joinrpg.ru`, `docs.dev.joinrpg.ru`, `leotsarev.ru` (`www` — CNAME на него), `rpg.ru`, `www.rpg.ru`. Баз нет, заглушка не нужна. Можно в любой день, когда в YC готовы маршрут и сертификат, а TTL снижен не меньше суток назад |
+| 8. Мониторинг | `coroot.joinrpg.ru`, когда coroot в YC работает |
+| Не переключать | `larp-dictionary.tsarevs.ru` и `larp-handbook.ru` — одно приложение, остаётся в Selectel вместе с MongoDB |
+| Не переключать | `joindb.tsarevs.ru`: админский доступ к старым базам (MSSQL, PostgreSQL, SSH), нужен до конца rollback-окна. Для YC завести отдельное имя |
+| Удалить в фазе 5 | `tsarevs.ru`: сайта нет, отвечает 404. Поддомены это не затронет |
 
 Пока `id.joinrpg.ru` под заглушкой, войти нельзя ни в одно приложение.
 
@@ -297,9 +310,12 @@ environment для YC забыть переопределить строку п�
 
 ### larp-dictionary
 
-Namespace, deploy-токен, DNS — инфраструктурная часть. Приложение деплоится командой
+Namespace, deploy-токен, роутинг — инфраструктурная часть; A-записи не переключаем. Приложение деплоится командой
 разработки когда решат; его MongoDB (PVC 10GiB) в Selectel не переносится: либо старт с
 чистой базы, либо отдельная задача на mongodump/mongorestore.
+
+`larp-handbook.ru` — то же приложение под своим доменом. Пока оно в Selectel, старый кластер нельзя удалить целиком
+(см. [фазу 5](#фаза-5-ликвидация-не-раньше-2-недель-стабильности)).
 
 ### Аватарки и S3
 
