@@ -62,6 +62,15 @@ public static class Startup
         // Журнал ежедневных джоб, общий с Portal: по нему джобу за сутки запускает только одна реплика
         builder.Services.AddJobsDal(builder.Configuration, builder.Environment);
 
+        if (builder.Environment.IsDevelopment())
+        {
+            // На localhost cookie не различают порты: с одинаковыми именами Portal и IdPortal разлогинивали бы друг друга.
+            // В остальных окружениях хосты разные, а смена имени разлогинила бы всех.
+            _ = builder.Services
+                .ConfigureApplicationCookie(options => options.Cookie.Name = "IdPortal.Identity.Application")
+                .ConfigureExternalCookie(options => options.Cookie.Name = "IdPortal.Identity.External");
+        }
+
         builder.AddJoinOAuthServer();
 
         return builder;

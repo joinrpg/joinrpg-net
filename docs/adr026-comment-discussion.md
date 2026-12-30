@@ -130,8 +130,8 @@ id (`ClaimCommentIdentification`, `ForumCommentIdentification`), которым�
   - **Аватарка у шапки есть всегда** — решение принято в ревью #5905, дыры закрывают шаги 2d и 2e.
     - *Текущий пользователь.* Claim `joinrpg.AvatarId` собирает `ClaimInfoBuilder`, и через
       `GetClaimsAsync` он уже попадает в cookie Portal и IdPortal и в JWT `XApiLoginController`.
-      Cookie Portal пересобирается из БД за секунды (`SecurityStampValidator`, `ValidationInterval`
-      3 с), а после выбора аватарки `AvatarController` делает `RefreshSignInAsync`. Дыры две:
+      Обе cookie пересобираются из БД за секунды (`SecurityStampValidator`, `ValidationInterval`
+      3 с в общем `AddJoinIdentity`), а после выбора аватарки `AvatarController` делает `RefreshSignInAsync`. Дыры две:
       - access-токены MCP (`OAuthServerRegistration.AuthorizeMethod`, ADR012) несут только `sub`,
         scopes и `projects` — нет ни аватарки, ни `joinrpg.DisplayName`, так что
         `ICurrentUserAccessor.DisplayName`, а с ним и `ToUserInfoHeader()`, под MCP падает (на момент
