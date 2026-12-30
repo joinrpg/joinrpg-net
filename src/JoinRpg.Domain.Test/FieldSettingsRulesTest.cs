@@ -14,6 +14,9 @@ public class FieldSettingsRulesTest
     /// посчитанные в инициализаторах <see cref="ProjectFieldInfo"/>.
     /// </remarks>
     private static ProjectFieldInfo Valid(ProjectFieldType type = ProjectFieldType.Number, params ProjectFieldVariant[] variants)
+        => Valid(type, isName: false, variants);
+
+    private static ProjectFieldInfo Valid(ProjectFieldType type, bool isName, ProjectFieldVariant[] variants)
         => new(
             FieldId,
             "Поле",
@@ -30,7 +33,7 @@ public class FieldSettingsRulesTest
             Description: null,
             MasterDescription: null,
             IncludeInPrint: true,
-            new ProjectFieldSettings(null, null),
+            new ProjectFieldSettings(isName ? FieldId : null, null),
             ProgrammaticValue: null,
             ProjectFieldVisibility.Public,
             SpecialGroupId: null,
@@ -49,6 +52,37 @@ public class FieldSettingsRulesTest
             IncludeInPrint = false,
             Price = 0,
         };
+
+    private static ProjectFieldInfo NameField(ProjectFieldVisibility visibility)
+        => Valid(ProjectFieldType.String, isName: true, []) with { ProjectFieldVisibility = visibility };
+
+    /// <summary>Поле-имя обязано быть публичным, остальные — нет (#965).</summary>
+    [Theory]
+    [InlineData(ProjectFieldVisibility.Public)]
+    [InlineData(ProjectFieldVisibility.PlayerAndMaster)]
+    public void NameField_MustBePublic(ProjectFieldVisibility visibility)
+    {
+        var isPublic = visibility == ProjectFieldVisibility.Public;
+        IReadOnlyList<FieldSettingsViolation> expected = isPublic ? [] : [FieldSettingsViolation.NameFieldNotPublic];
+        var ordinary = Valid(ProjectFieldType.String) with { ProjectFieldVisibility = visibility };
+
+        FieldSettingsRules.GetViolations(NameField(visibility)).ShouldBe(expected);
+        FieldSettingsRules.GetViolations(ordinary).ShouldBeEmpty();
+        // Выбрать полем-именем можно только публичное
+        if (isPublic)
+        {
+            Should.NotThrow(ordinary.EnsureCanBeNameField);
+        }
+        else
+        {
+            Should.Throw<JoinRpgFieldSettingsViolationException>(ordinary.EnsureCanBeNameField).Violations.ShouldBe(expected);
+        }
+    }
+
+    [Fact]
+    public void MakeValid_NameField_BecomesPublic()
+        => FieldSettingsRules.MakeValid(NameField(ProjectFieldVisibility.MasterOnly)).ProjectFieldVisibility
+            .ShouldBe(ProjectFieldVisibility.Public);
 
     private static ProjectFieldVariant Variant(int price, bool isActive = true)
         => new(

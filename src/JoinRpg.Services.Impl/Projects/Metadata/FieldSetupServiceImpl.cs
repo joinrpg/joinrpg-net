@@ -112,13 +112,6 @@ internal class FieldSetupServiceImpl(
             {
                 var field = GetField(ctx.Project, ctx.Request.ProjectFieldId.ProjectFieldId);
 
-                if (field.IsName() && field.IsPublic && ctx.Request.Visibility != ProjectFieldVisibility.Public)
-                {
-                    // Снять публичность с поля-имени нельзя (#965). Проверка только на снятие:
-                    // непубличные поля-имена из старых проектов должны остаться редактируемыми.
-                    throw new JoinRpgNameFieldShouldBePublicException(field);
-                }
-
                 // Проверяем поле таким, каким оно станет, — до изменения сущности. Значения поля в запросе
                 // не меняются, поэтому правило о взносе видит цены уже заведённых значений.
                 var request = ctx.Request;
@@ -484,24 +477,14 @@ internal class FieldSetupServiceImpl(
             ctx =>
             {
                 var nameField = ctx.Project.ProjectFields.SingleOrDefault(e => e.ProjectFieldId == ctx.Request.NameField?.ProjectFieldId);
-                if (nameField is not null
-                    && !nameField.IsPublic
-                    && !ReferenceEquals(ctx.Project.Details.CharacterNameField, nameField))
-                {
-                    // Имя персонажа показывается всем посетителям (поиск, сетки ролей, расписание),
-                    // поэтому поле-имя обязано быть публичным (#965). Отказ только при смене привязки:
-                    // сохранение настроек в старом проекте с непубличным полем-именем не должно
-                    // падать, пока мастер его не трогает.
-                    throw new JoinRpgNameFieldShouldBePublicException(nameField);
-                }
-
-                ctx.Project.Details.CharacterNameField = nameField;
                 if (nameField is not null)
                 {
+                    ctx.ProjectInfo.GetFieldById(nameField.GetId()).EnsureCanBeNameField();
                     // Значение поля имени генерирует само сохранение (из CharacterName), мимо
                     // MarkFieldsUsedIfNotUsedYet, — поэтому поле использовано с момента выбора.
                     nameField.WasEverUsed = true;
                 }
+                ctx.Project.Details.CharacterNameField = nameField;
                 ctx.Project.Details.CharacterDescription = ctx.Project.ProjectFields.SingleOrDefault(e => e.ProjectFieldId == ctx.Request.DescriptionField?.ProjectFieldId);
             });
     }

@@ -175,34 +175,41 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         });
         var service = CreateService(mock.Master.UserId);
 
-        await Should.ThrowAsync<JoinRpgNameFieldShouldBePublicException>(
-            () => service.SetFieldSettingsAsync(new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id }));
+        (await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.SetFieldSettingsAsync(new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id })))
+            .Violations.ShouldBe([FieldSettingsViolation.NameFieldNotPublic]);
 
         unitOfWork.SaveChangesCallCount.ShouldBe(0);
         mock.Project.Details.CharacterNameField.ShouldBeNull();
     }
 
     /// <summary>
-    /// Сохранение настроек в старом проекте с непубличным полем-именем не падает, пока мастер
-    /// привязку не меняет: форма постит текущее значение обратно при любом сохранении настроек.
+    /// Старое непубличное поле-имя: ни настройки полей, ни само поле не сохранить, пока его не сделают публичным.
     /// </summary>
     [Fact]
-    public async Task SetFieldSettings_KeepsLegacyNotPublicNameField_Allowed()
+    public async Task LegacyNotPublicNameField_SavedOnlyAsPublic()
     {
         var field = mock.AddField(f =>
         {
             f.FieldType = ProjectFieldType.String;
             f.IsPublic = false;
         });
-        mock.Project.Details.CharacterNameField = mock.Project.ProjectFields
-            .Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
+        var entity = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
+        mock.Project.Details.CharacterNameField = entity;
         mock.ReInitProjectInfo();
         var service = CreateService(mock.Master.UserId);
+        var settings = new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id };
 
-        await service.SetFieldSettingsAsync(new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id });
+        await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(() => service.SetFieldSettingsAsync(settings));
+        await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
+            () => service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, visibility: ProjectFieldVisibility.PlayerAndMaster)));
+        unitOfWork.SaveChangesCallCount.ShouldBe(0);
 
-        mock.Project.Details.CharacterNameField.ShouldBeSameAs(
-            mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId));
+        await service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, visibility: ProjectFieldVisibility.Public));
+        await service.SetFieldSettingsAsync(settings);
+
+        entity.IsPublic.ShouldBeTrue();
+        mock.Project.Details.CharacterNameField.ShouldBeSameAs(entity);
     }
 
     /// <summary>
@@ -220,35 +227,11 @@ public class FieldSetupServiceTest : ProjectMetadataServiceTestBase
         var service = CreateService(mock.Master.UserId);
         await service.SetFieldSettingsAsync(new FieldSettingsRequest { ProjectId = ProjectId, NameField = field.Id });
 
-        await Should.ThrowAsync<JoinRpgNameFieldShouldBePublicException>(
+        await Should.ThrowAsync<JoinRpgFieldSettingsViolationException>(
             () => service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, visibility: ProjectFieldVisibility.PlayerAndMaster)));
 
         unitOfWork.SaveChangesCallCount.ShouldBe(1); // только привязка имени, обновление не сохранилось
         mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId).IsPublic.ShouldBeTrue();
-    }
-
-    /// <summary>
-    /// Непубличные поля-имена остались в старых проектах: править их, не трогая публичность,
-    /// можно — запрет только на снятие публичности.
-    /// </summary>
-    [Fact]
-    public async Task UpdateFieldParams_LegacyNotPublicNameField_KeepsNotPublic()
-    {
-        var field = mock.AddField(f =>
-        {
-            f.FieldType = ProjectFieldType.String;
-            f.IsPublic = false;
-        });
-        mock.Project.Details.CharacterNameField = mock.Project.ProjectFields
-            .Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
-        mock.ReInitProjectInfo();
-        var service = CreateService(mock.Master.UserId);
-
-        await service.UpdateFieldParams(CreateUpdateFieldRequest(field.Id, name: "Переименованное поле", visibility: ProjectFieldVisibility.PlayerAndMaster));
-
-        var updated = mock.Project.ProjectFields.Single(f => f.ProjectFieldId == field.Id.ProjectFieldId);
-        updated.FieldName.ShouldBe("Переименованное поле");
-        updated.IsPublic.ShouldBeFalse();
     }
 
     /// <summary>
