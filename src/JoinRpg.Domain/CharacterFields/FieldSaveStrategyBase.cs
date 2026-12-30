@@ -150,7 +150,8 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
         {
             var field = fields[fieldId.ProjectFieldId];
 
-            if (field.Value is null && FieldIsMandatory(field, target))
+            // Пустое обязательное поле заявки не мешает, пока нет принятой заявки: заполнить его негде.
+            if (field.Value is null && FieldWillBeSaved(field) && field.Field.IsMandatoryForTarget(target))
             {
                 ThrowRequiredField(field);
             }
@@ -175,9 +176,6 @@ internal abstract class FieldSaveStrategyBase(Claim? claim,
             }
         }
     }
-
-    protected virtual bool FieldIsMandatory(FieldWithValue field, IFieldAvailabilityTarget? target)
-        => field.Field.MandatoryStatus == MandatoryStatus.Required && field.Field.IsAvailableForTarget(target);
 
     /// <summary><c>false</c> — писать значение некуда: это поле заявки, а принятой заявки у персонажа нет.</summary>
     protected virtual bool FieldWillBeSaved(FieldWithValue field) => true;

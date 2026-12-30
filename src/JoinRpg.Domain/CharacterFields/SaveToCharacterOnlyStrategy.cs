@@ -25,8 +25,4 @@ internal class SaveToCharacterOnlyStrategy(
     protected override FieldLayerContainer? BuildClaimFields(FieldLayerContainer working) => null;
 
     protected override bool FieldWillBeSaved(FieldWithValue field) => field.Field.BoundTo == FieldBoundTo.Character;
-
-    // Игнорируем пустые поля заявок в данном случае
-    protected override bool FieldIsMandatory(FieldWithValue field, IFieldAvailabilityTarget? target)
-        => FieldWillBeSaved(field) && base.FieldIsMandatory(field, target);
 }
