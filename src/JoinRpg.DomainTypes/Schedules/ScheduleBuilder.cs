@@ -87,8 +87,8 @@ public class ScheduleBuilder
                 lastModifiedAt = programItem.LastModifiedAt;
             }
             var fields = character.GetAllFields();
-            ProjectFieldVariant[] selectedTimeSlots = [.. fields[TimeSlotField.Id].GetDropdownValues()];
-            ProjectFieldVariant[] selectedRooms = [.. fields[RoomField.Id].GetDropdownValues()];
+            ProjectFieldVariant[] selectedTimeSlots = [.. fields[TimeSlotField.Id].GetSelectedVariants()];
+            ProjectFieldVariant[] selectedRooms = [.. fields[RoomField.Id].GetSelectedVariants()];
 
             var slots = SelectSlots(selectedTimeSlots, selectedRooms);
 

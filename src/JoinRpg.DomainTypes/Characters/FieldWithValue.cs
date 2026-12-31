@@ -114,16 +114,13 @@ public sealed class FieldWithValue
     private bool IsAvailableOrFilled(IFieldAvailabilityTarget? target)
         => HasEditableValue || Field.IsAvailableForTarget(target);
 
-    public IEnumerable<ProjectFieldVariant> GetPossibleValues(AccessArguments modelAccessArguments)
-        => Field.GetPossibleVariants(modelAccessArguments, SelectedIds);
-
     public IEnumerable<(ProjectFieldVariant variant, bool selected)> GetPossibleVariantsWithSelection(AccessArguments modelAccessArguments)
         => Field.GetPossibleVariants(modelAccessArguments, SelectedIds)
         .Select(variant => (variant, SelectedIds.Contains(variant.Id.ProjectFieldVariantId)));
 
-    public IEnumerable<ProjectFieldVariant> GetDropdownValues() => Field.SortedVariants.Where(v => SelectedIds.Contains(v.Id.ProjectFieldVariantId));
+    public IEnumerable<ProjectFieldVariant> GetSelectedVariants() => Field.SortedVariants.Where(v => SelectedIds.Contains(v.Id.ProjectFieldVariantId));
 
-    public IEnumerable<CharacterGroupIdentification> GetSpecialGroupsToApply() => Field.HasSpecialGroup ? GetDropdownValues().Select(c => c.CharacterGroupId).WhereNotNull() : [];
+    public IEnumerable<CharacterGroupIdentification> GetSpecialGroupsToApply() => Field.HasSpecialGroup ? GetSelectedVariants().Select(c => c.CharacterGroupId).WhereNotNull() : [];
 
     public override string ToString() => $"{Field.Name}={Value}";
 
@@ -243,8 +240,8 @@ public sealed class FieldWithValue
         {
             ProjectFieldType.Checkbox => IsCheckboxOn ? Field.Price : 0,
             ProjectFieldType.Number => TryConvertToInt() * Field.Price,
-            ProjectFieldType.Dropdown => GetDropdownValues().Sum(v => v.Price),
-            ProjectFieldType.MultiSelect => GetDropdownValues().Sum(v => v.Price),
+            ProjectFieldType.Dropdown => GetSelectedVariants().Sum(v => v.Price),
+            ProjectFieldType.MultiSelect => GetSelectedVariants().Sum(v => v.Price),
 
             _ => throw new NotSupportedException("Can't calculate pricing"),
         };
