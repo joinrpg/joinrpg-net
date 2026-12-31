@@ -35,7 +35,6 @@ app.UseAntiforgery();
 // Мимо аутентификации: перевыпуск cookie читает пользователя из БД и ставит файлу no-store
 app.MapStaticAssets().ShortCircuit();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(JoinRpg.IdPortal.Client._Imports).Assembly);
 

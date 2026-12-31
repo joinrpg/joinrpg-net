@@ -85,9 +85,10 @@ Yandex Cloud AI Studio MCP Hub подключает внешние MCP-серв�
 
 ### 3. Регистрация клиентов: сегодня admin UI, целевое решение — CIMD, DCR не реализуем
 
-**Текущее состояние.** Регистрация клиентов сделана через admin-панель IdPortal:
-`Components/Pages/Admin/OAuthClientCreate.razor` / `OAuthClientEdit.razor` /
-`OAuthClients.razor`, поверх `IOAuthClientService` и `IOpenIddictApplicationManager`.
+**Текущее состояние.** Регистрация клиентов сделана через admin-панель IdPortal: страницы
+`Components/Pages/Admin`, острова `OAuthAdmin` в `JoinRpg.IdPortal.Client` и API
+`/webapi/admin/oauth-clients` (`OAuthClientsViewService`) поверх `IOAuthClientService` и
+`IOpenIddictApplicationManager`.
 Администратор вручную заводит `client_id`, `client_name` (`DisplayName`, он же уходит
 на экран согласия), `redirect_uris`, тип клиента (Public/Confidential) и явный список
 разрешённых scope (`joinrpg.*` и OIDC-scope взаимоисключающи в форме создания). Записи
@@ -258,6 +259,10 @@ callback'а: `https://www.cursor.com/agents/mcp/oauth/callback` и
 покрывает, и при запросе `joinrpg.comments.write` экран согласия показывается снова. Проекты
 выбираются на нём же, поэтому запрашивать этот scope нужно вместе с `joinrpg.read`: без него
 выбора проектов на экране нет, и доступа к проектам такое согласие не даёт.
+
+**Где добавить новый scope в интерфейсе.** Имена scope знает только сервер: `OAuthScopeMapper` переводит их в
+`OAuthScopeSet`, с которым работают админка, экран согласия и «Подключённые приложения». Пропуск в нём ловит
+`OAuthScopeMapperTest`, а подпись в `OAuthScopeList` и галочку в `OAuthClientFields` нужно добавить самому.
 
 **Порядок выкатки нового scope.** Сначала IdPortal начинает его выдавать, и только потом Portal
 объявляет его в Protected Resource Metadata. Клиент запрашивает всё, что там объявлено, а если

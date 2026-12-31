@@ -1,4 +1,5 @@
 using JoinRpg.IdPortal.Client.OAuth;
+using JoinRpg.IdPortal.Client.OAuthAdmin;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -23,7 +24,9 @@ internal static class WebApiRegistration
         });
 
         // Острова пререндерятся, поэтому их клиенты нужны и на сервере.
-        return services.AddScoped<IConnectedAppsClient, ConnectedAppsViewService>();
+        return services
+            .AddScoped<IConnectedAppsClient, ConnectedAppsViewService>()
+            .AddScoped<IOAuthClientsClient, OAuthClientsViewService>();
     }
 
     public static void MapIdPortalWebApi(this IEndpointRouteBuilder endpoints)
@@ -34,6 +37,8 @@ internal static class WebApiRegistration
 
         api.MapGet("connected-apps", async (IConnectedAppsClient client) => TypedResults.Ok(await client.GetAppsAsync()));
         api.MapPost("connected-apps/revoke", RevokeConnectedAppAsync);
+
+        api.MapOAuthClients();
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RevokeConnectedAppAsync(

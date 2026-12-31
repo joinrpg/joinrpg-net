@@ -1,0 +1,82 @@
+@inject IOAuthClientsClient Client
+@inject ILogger<OAuthClientsPanel> Logger
+
+@if (error is not null)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+}
+
+@if (clients is null)
+{
+    @if (error is null)
+    {
+        <JoinLoadingMessage />
+    }
+}
+else if (clients.Count == 0)
+{
+    <JoinAlert Variation="VariationStyleEnum.Info">Нет зарегистрированных клиентов.</JoinAlert>
+}
+else
+{
+    <JoinItemsTable Items="clients" Context="client" Bordered="true" Hover="true">
+        <TableHeader>
+            <th>Идентификатор</th>
+            <th>Название</th>
+            <th>Тип</th>
+            <th>Разрешения</th>
+            <th>Redirect URIs</th>
+            <th>Действия</th>
+        </TableHeader>
+        <ItemTemplate>
+            @* @key — удалённый клиент пропадает из списка, строки сдвигаются: кнопка «Удалить»
+               (её прогресс) не должна переходить к следующему клиенту *@
+            <tr @key="client.ClientId">
+                <td>@client.ClientId</td>
+                <td>@(client.DisplayName ?? "—")</td>
+                <td>@(client.ClientType ?? "—")</td>
+                <td>@string.Join(", ", client.Permissions)</td>
+                <td>
+                    <ul>
+                        @foreach (var redirectUri in client.RedirectUris)
+                        {
+                            <li><a href="@redirectUri">@redirectUri</a></li>
+                        }
+                    </ul>
+                </td>
+                <td>
+                    <JoinButton Href="@($"/admin/oauthclients/{client.ClientId}/edit")" Preset="ButtonPreset.Edit" />
+                    <JoinButton Preset="ButtonPreset.Delete"
+                                AutoConfirm="true"
+                                AutoConfirmMessage="@($"Вы уверены, что хотите удалить OAuth-клиента «{client.DisplayName ?? client.ClientId}»?")"
+                                OnClick="() => DeleteAsync(client)" />
+                </td>
+            </tr>
+        </ItemTemplate>
+    </JoinItemsTable>
+}
+
+@code {
+    private List<OAuthClientListItem>? clients;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // При пререндере только сообщение о загрузке: иначе данные грузились бы дважды.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        error = await Logger.TryLoadAsync(async () => clients = [.. await Client.GetClientsAsync()]);
+    }
+
+    private async Task DeleteAsync(OAuthClientListItem client)
+    {
+        error = await Logger.TrySubmitAsync(() => Client.DeleteAsync(client.ClientId));
+        if (error is null)
+        {
+            _ = clients!.Remove(client);
+        }
+    }
+}

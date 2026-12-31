@@ -1,0 +1,265 @@
+using System.Net;
+using JoinRpg.IdPortal.Client.OAuth;
+using JoinRpg.IdPortal.Client.OAuthAdmin;
+using JoinRpg.IdPortal.OAuthServer.Cimd;
+using Microsoft.AspNetCore.Mvc.Testing;
+using OpenIddict.Abstractions;
+
+namespace JoinRpg.IdPortal.Test.Scenarios;
+
+/// <summary>API админки OAuth-клиентов: кому доступен, что отклоняет, как отдаёт секреты.</summary>
+[Collection("IdPortal")]
+public class OAuthClientsAdminApiScenario(IdPortalApplicationFactory factory)
+{
+    private const string ListPage = "/admin/oauthclients";
+    private const string Api = "/webapi/admin/oauth-clients";
+
+    private readonly string clientId = $"test-admin-api-{Guid.NewGuid():N}";
+
+    /// <summary>Эндпоинты берутся из маршрутов: новый попадёт в проверку сам.</summary>
+    [Fact]
+    public async Task EveryWebApiEndpoint_RefusesAnonymousWithoutRedirect()
+    {
+        var client = CreateClient();
+
+        foreach (var (method, uri) in GetEndpoints("/webapi/"))
+        {
+            (await SendAsync(client, method, uri)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized, $"{method} {uri}");
+        }
+    }
+
+    [Fact]
+    public async Task EveryAdminEndpoint_RefusesNonAdmin()
+    {
+        var client = await LoginAsync(IdPortalApplicationFactory.TestPlayerEmail, IdPortalApplicationFactory.TestPlayerPassword);
+
+        foreach (var (method, uri) in GetEndpoints("/webapi/admin/"))
+        {
+            (await SendAsync(client, method, uri)).StatusCode.ShouldBe(HttpStatusCode.Forbidden, $"{method} {uri}");
+        }
+    }
+
+    [Fact]
+    public async Task EveryPost_RefusesRequestWithoutAntiforgeryToken()
+    {
+        var client = await LoginAdminAsync();
+
+        foreach (var (method, uri) in GetEndpoints("/webapi/").Where(e => e.Method != HttpMethod.Get))
+        {
+            var response = await SendAsync(client, method, uri);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest, $"{method} {uri}");
+            (await GetProblemTitleAsync(response)).ShouldStartWith("Страница устарела", customMessage: $"{method} {uri}");
+        }
+    }
+
+    [Fact]
+    public async Task Client_CreatedEditedRotatedAndDeleted()
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+
+        var created = await client.PostWebApiAsync($"{Api}/create", NewClient(), token);
+        created.Headers.CacheControl.ShouldNotBeNull().NoStore.ShouldBeTrue();
+        var firstSecret = await GetSecretAsync(created);
+        (await IsSecretValidAsync(firstSecret.ShouldNotBeNull())).ShouldBeTrue();
+
+        var details = await GetDetailsAsync(client);
+        details.IsCimd.ShouldBeFalse();
+        details.Client.Scopes.ShouldBe(new OAuthScopeSet { OpenId = true });
+        details.Client.DisplayName = "Новое название";
+        // Конфиденциальный клиент сохраняет прежний секрет.
+        (await GetSecretAsync(await client.PostWebApiAsync($"{Api}/update", details.Client, token))).ShouldBeNull();
+        (await GetDetailsAsync(client)).Client.DisplayName.ShouldBe("Новое название");
+        (await IsSecretValidAsync(firstSecret)).ShouldBeTrue();
+
+        var newSecret = await GetSecretAsync(
+            await client.PostWebApiAsync($"{Api}/regenerate-secret", new OAuthClientRequest(clientId), token));
+        (await IsSecretValidAsync(firstSecret)).ShouldBeFalse();
+        (await IsSecretValidAsync(newSecret.ShouldNotBeNull())).ShouldBeTrue();
+
+        (await GetListAsync(client)).ShouldContain(c => c.ClientId == clientId);
+        (await client.PostWebApiAsync($"{Api}/delete", new OAuthClientRequest(clientId), token))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await GetListAsync(client)).ShouldNotContain(c => c.ClientId == clientId);
+    }
+
+    [Fact]
+    public async Task ResourceServer_CreatedWithSecret()
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+
+        var secret = await GetSecretAsync(await client.PostWebApiAsync(
+            $"{Api}/create-resource-server", new OAuthResourceServerModel { ClientId = clientId }, token));
+
+        (await IsSecretValidAsync(secret.ShouldNotBeNull())).ShouldBeTrue();
+    }
+
+    public static TheoryData<OAuthClientModel, string> InvalidClients() => new()
+    {
+        { NewClient(m => m.ClientId = ""), "Укажите Client ID" },
+        { NewClient(m => m.ClientId = new string('x', 101)), "не должен превышать 100 символов" },
+        { NewClient(m => m.DisplayName = new string('x', 201)), "не должно превышать 200 символов" },
+        { NewClient(m => m.RedirectUris = ""), "Укажите хотя бы один Redirect URI" },
+        { NewClient(m => m.RedirectUris = "https://example.com/callback\nне адрес"), "Некорректный URI: не адрес" },
+        { NewClient(m => m.Scopes = new()), "Выберите хотя бы один scope." },
+        { NewClient(m => m.Scopes.JoinRpgRead = true), "Нельзя одновременно выдавать scope" },
+    };
+
+    /// <summary>Форму можно обойти, поэтому сервер проверяет всё сам.</summary>
+    [Theory]
+    [MemberData(nameof(InvalidClients))]
+    public async Task InvalidClient_IsRefusedWithReason(OAuthClientModel model, string reason)
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+
+        var response = await client.PostWebApiAsync($"{Api}/create", model, token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await GetProblemTitleAsync(response)).ShouldContain(reason);
+    }
+
+    [Fact]
+    public async Task MissingClient_Returns404()
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+        var request = new OAuthClientRequest(clientId);
+
+        (await client.GetAsync($"{Api}/details?clientId={clientId}")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await client.PostWebApiAsync($"{Api}/update", NewClient(), token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await client.PostWebApiAsync($"{Api}/delete", request, token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await client.PostWebApiAsync($"{Api}/regenerate-secret", request, token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task PublicClient_HasNoSecretToRegenerate()
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+        var model = NewClient();
+        model.ClientType = OAuthClientTypeChoice.Public;
+        (await GetSecretAsync(await client.PostWebApiAsync($"{Api}/create", model, token))).ShouldBeNull();
+
+        (await client.PostWebApiAsync($"{Api}/regenerate-secret", new OAuthClientRequest(clientId), token))
+            .StatusCode.ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    /// <summary>Правка стёрла бы метку CIMD, и клиент стал бы входить без согласия.</summary>
+    [Fact]
+    public async Task CimdClient_CannotBeEdited()
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+        _ = await GetSecretAsync(await client.PostWebApiAsync($"{Api}/create", NewClient(), token));
+        await MarkAsCimdAsync();
+
+        (await GetDetailsAsync(client)).IsCimd.ShouldBeTrue();
+        (await client.PostWebApiAsync($"{Api}/update", NewClient(), token)).StatusCode.ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    [Theory]
+    [InlineData("/admin/oauthclients")]
+    [InlineData("/admin/oauthclients/create")]
+    [InlineData("/admin/oauthclients/create-resource-server")]
+    [InlineData("/admin/oauthclients/some-client/edit")]
+    public async Task Page_IsOnlyForAdmin(string page)
+    {
+        var anonymous = await CreateClient().GetAsync(page);
+        anonymous.StatusCode.ShouldBe(HttpStatusCode.Found);
+        anonymous.Headers.Location!.ToString().ShouldContain("/Account/Login");
+
+        var player = await LoginAsync(IdPortalApplicationFactory.TestPlayerEmail, IdPortalApplicationFactory.TestPlayerPassword);
+        (await player.GetStringAsync(page)).ShouldNotContain("\"type\":\"webassembly\"");
+
+        (await (await LoginAdminAsync()).GetStringAsync(page)).ShouldContain("\"type\":\"webassembly\"");
+    }
+
+    private OAuthClientModel NewClient() => NewClient(m => m.ClientId = clientId);
+
+    private static OAuthClientModel NewClient(Action<OAuthClientModel> change)
+    {
+        var model = new OAuthClientModel
+        {
+            ClientId = "test-admin-api-invalid",
+            DisplayName = "Клиент",
+            RedirectUris = "https://example.com/callback",
+            Scopes = new OAuthScopeSet { OpenId = true },
+        };
+        change(model);
+        return model;
+    }
+
+    private List<(HttpMethod Method, string Uri)> GetEndpoints(string prefix)
+    {
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Select(e => (e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods, Uri: "/" + e.RoutePattern.RawText!.TrimStart('/')))
+            .Where(e => e.HttpMethods is not null && e.Uri.StartsWith(prefix, StringComparison.Ordinal))
+            .SelectMany(e => e.HttpMethods!.Select(method => (new HttpMethod(method), e.Uri)))
+            .ToList();
+        endpoints.ShouldNotBeEmpty();
+        return endpoints;
+    }
+
+    private static Task<HttpResponseMessage> SendAsync(HttpClient client, HttpMethod method, string uri)
+        => client.SendAsync(new HttpRequestMessage(method, uri)
+        {
+            Content = method == HttpMethod.Get ? null : JsonContent.Create(new { }),
+        });
+
+    private static async Task<string?> GetSecretAsync(HttpResponseMessage response)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return (await response.Content.ReadFromJsonAsync<OAuthClientSecretResponse>()).ShouldNotBeNull().Secret;
+    }
+
+    private static async Task<string> GetProblemTitleAsync(HttpResponseMessage response)
+    {
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        return (await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>())?.Title ?? "";
+    }
+
+    private async Task<OAuthClientDetails> GetDetailsAsync(HttpClient client)
+        => (await client.GetFromJsonAsync<OAuthClientDetails>($"{Api}/details?clientId={clientId}")).ShouldNotBeNull();
+
+    private static async Task<List<OAuthClientListItem>> GetListAsync(HttpClient client)
+        => (await client.GetFromJsonAsync<List<OAuthClientListItem>>(Api)).ShouldNotBeNull();
+
+    private async Task<bool> IsSecretValidAsync(string secret)
+    {
+        using var scope = factory.Services.CreateScope();
+        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        return await manager.ValidateClientSecretAsync((await manager.FindByClientIdAsync(clientId)).ShouldNotBeNull(), secret);
+    }
+
+    private async Task MarkAsCimdAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        var application = (await manager.FindByClientIdAsync(clientId)).ShouldNotBeNull();
+        var descriptor = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(descriptor, application);
+        descriptor.Properties[CimdApplicationManager.OriginPropertyName] = System.Text.Json.JsonSerializer.SerializeToElement(true);
+        await manager.UpdateAsync(application, descriptor);
+    }
+
+    private HttpClient CreateClient()
+        => factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    private Task<HttpClient> LoginAdminAsync()
+        => LoginAsync(IdPortalApplicationFactory.TestAdminEmail, IdPortalApplicationFactory.TestAdminPassword);
+
+    private async Task<HttpClient> LoginAsync(string email, string password)
+    {
+        var client = CreateClient();
+        var doc = await (await client.GetAsync("/Account/Login")).AsHtmlDocument();
+        var fields = doc.GetFormFields();
+        fields.Fill("Input.Email", email);
+        fields.Fill("Input.Password", password);
+        _ = await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
+        return client;
+    }
+}

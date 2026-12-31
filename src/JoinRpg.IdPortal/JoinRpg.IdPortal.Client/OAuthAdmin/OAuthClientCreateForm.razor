@@ -1,0 +1,50 @@
+@inject IOAuthClientsClient Client
+@inject ILogger<OAuthClientCreateForm> Logger
+
+@if (created)
+{
+    @if (secret is not null)
+    {
+        <NewSecret ClientId="@model.ClientId" Secret="@secret" />
+    }
+    else
+    {
+        <JoinAlert Variation="VariationStyleEnum.Info">
+            Клиент «@model.ClientId» создан как публичный (без секрета) — авторизация защищена
+            обязательным PKCE.
+        </JoinAlert>
+    }
+    <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
+}
+else
+{
+    <JoinEditForm FormName="OAuthClientCreate" Model="model" OnValidSubmit="CreateAsync">
+        <DataAnnotationsValidator />
+
+        @if (error is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+        }
+
+        <JoinFormRowFor For="() => model.ClientId">
+            <JoinTextInput @bind-Value="model.ClientId" />
+        </JoinFormRowFor>
+        <OAuthClientFields Model="model" />
+
+        <JoinButton Submit="true" Preset="ButtonPreset.Create" />
+        <JoinButton Href="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
+    </JoinEditForm>
+}
+
+@code {
+    private readonly OAuthClientModel model = new();
+    private bool created;
+    private string? secret;
+    private string? error;
+
+    private async Task CreateAsync()
+    {
+        error = await Logger.TrySubmitAsync(async () => secret = await Client.CreateAsync(model));
+        created = error is null;
+    }
+}

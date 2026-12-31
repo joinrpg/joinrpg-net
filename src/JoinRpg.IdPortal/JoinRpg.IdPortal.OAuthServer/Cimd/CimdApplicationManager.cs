@@ -32,7 +32,7 @@ public class CimdApplicationManager(
     /// Метка в <c>Properties</c>: строку завёл CIMD, а не администратор. Ключ с namespace —
     /// Properties общие для всех, кто трогает приложение.
     /// </summary>
-    private const string OriginPropertyName = "ru.joinrpg.cimd.origin";
+    internal const string OriginPropertyName = "ru.joinrpg.cimd.origin";
 
     /// <summary>
     /// Сверка <c>redirect_uri</c>. Поверх точного совпадения разрешаем расхождение **только в

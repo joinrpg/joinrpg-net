@@ -20,6 +20,16 @@ public class OAuthScopeMapperTest
         flags.Distinct().Count().ShouldBe(known.Length);
     }
 
+    /// <summary>Иначе сохранение клиента в админке молча отняло бы у него права.</summary>
+    [Fact]
+    public void EveryScope_SurvivesRoundTrip()
+    {
+        string[] known = [.. JoinRpgScopes.All, .. OidcScopes];
+        var permissions = known.Select(scope => Permissions.Prefixes.Scope + scope).Append(Permissions.Endpoints.Token);
+
+        OAuthScopeMapper.ToScopes(OAuthScopeMapper.PermissionsToScopeSet(permissions)).ShouldBe(known, ignoreOrder: true);
+    }
+
     [Fact]
     public void OnlyJoinRpgScopes_AreProjectAccess()
     {
