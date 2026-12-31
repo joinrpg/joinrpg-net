@@ -81,6 +81,8 @@ public class JoinApplicationFactory : WebApplicationFactory<Startup>, IAsyncLife
         builder.UseSetting("ConnectionStrings:DataProtection", "");
         builder.UseSetting("ConnectionStrings:DailyJob", "");
         builder.UseSetting("ConnectionStrings:Notifications", "");
+        // Тесты идут в Development и читают user-secrets: включённый там вход через IdPortal (#6380) сломал бы вход по форме
+        builder.UseSetting("JoinRpgOidc:ClientId", "");
 
         builder.ConfigureTestServices(services =>
         {

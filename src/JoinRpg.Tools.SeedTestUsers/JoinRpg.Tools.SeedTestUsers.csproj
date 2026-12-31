@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Web\JoinRpg.Portal\JoinRpg.Portal.csproj" />
+    <ProjectReference Include="..\JoinRpg.IdPortal\JoinRpg.IdPortal.OAuthServer\JoinRpg.IdPortal.OAuthServer.csproj" />
   </ItemGroup>
 </Project>

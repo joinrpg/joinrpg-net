@@ -15,7 +15,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace JoinRpg.Tools.SeedTestUsers;
 
 /// <summary>
-/// Локальный dev-инструмент: создаёт тестовых пользователей и тестовый проект в локальной БД.
+/// Локальный dev-инструмент: создаёт в локальных БД тестовых пользователей, тестовый проект и клиента IdPortal,
+/// через которого Portal входит на localhost.
 /// Не является частью JoinRpg.Portal и не разворачивается вместе с ним — запускается вручную:
 /// dotnet run --project src/JoinRpg.Tools.SeedTestUsers
 /// Подробности — docs/local-dev-test-users.md.
@@ -30,32 +31,45 @@ internal static class Program
 
     private static async Task<int> Main()
     {
-        Console.WriteLine("JoinRpg.Tools.SeedTestUsers: создание тестовых пользователей для локальной разработки.");
+        Console.WriteLine("JoinRpg.Tools.SeedTestUsers: создание тестовых данных для локальной разработки.");
 
         await using var factory = new WebApplicationFactory<Startup>()
             .WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("Development");
-                builder.UseContentRoot(GetPortalContentRoot());
+                builder.UseContentRoot(GetSourcePath("Web", "JoinRpg.Portal"));
                 builder.ConfigureTestServices(services => services.RemoveAll<IHostedService>());
             });
 
         using var scope = factory.Services.CreateScope();
         var sp = scope.ServiceProvider;
 
-        if (!LooksLikeLocalDatabase(sp, out var connectionString))
+        await using var idPortal = IdPortalClientSeeder.BuildHost(GetSourcePath("JoinRpg.IdPortal", "JoinRpg.IdPortal"));
+
+        // Проверяем до первой записи и все базы: в DataProtection, например, могли бы записаться ключи
+        if (!LocalDatabaseGuard.AreAllLocal(sp.GetRequiredService<IConfiguration>(), "DefaultConnection")
+            || !LocalDatabaseGuard.AreAllLocal(idPortal.Configuration, "IdPortal"))
         {
-            Console.Error.WriteLine(
-                $"Строка подключения не похожа на локальную БД (нет localhost/127.0.0.1): {connectionString}");
-            Console.Error.WriteLine("Прерываю, чтобы случайно не создать тестовых пользователей на чужой БД.");
+            Console.Error.WriteLine("Прерываю, чтобы случайно не записать тестовые данные в чужую БД.");
             return 1;
         }
 
+        await CreateUsersAndProjectAsync(sp);
+
+        // Клиент нужен и тем, у кого тестовые пользователи уже есть
+        await IdPortalClientSeeder.CreatePortalClientAsync(idPortal.Services);
+
+        Console.WriteLine("Подробности — docs/local-dev-test-users.md");
+        return 0;
+    }
+
+    private static async Task CreateUsersAndProjectAsync(IServiceProvider sp)
+    {
         var userManager = sp.GetRequiredService<JoinUserManager>();
         if (await userManager.FindByNameAsync(MasterEmail) is not null)
         {
-            Console.WriteLine($"Пользователь {MasterEmail} уже существует — тестовые данные уже засеяны, ничего не делаю.");
-            return 0;
+            Console.WriteLine($"Пользователь {MasterEmail} уже существует — тестовые пользователи и проект уже созданы.");
+            return;
         }
 
         // Порядок важен: первый созданный в пустой БД пользователь автоматически становится
@@ -73,25 +87,14 @@ internal static class Program
         Console.WriteLine($"  {AdminEmail} — администратор сайта");
         Console.WriteLine($"  {MasterEmail} — владелец тестового проекта «{TestProjectName}» (#{projectId.Value})");
         Console.WriteLine($"  {PlayerEmail} — обычный пользователь без прав на проект");
-        Console.WriteLine("Подробности — docs/local-dev-test-users.md");
-
-        return 0;
     }
 
-    private static string GetPortalContentRoot([CallerFilePath] string sourceFilePath = "")
+    private static string GetSourcePath(string group, string project, [CallerFilePath] string sourceFilePath = "")
     {
-        // WebApplicationFactory не умеет находить content root Portal при UseArtifactsOutput —
+        // WebApplicationFactory не умеет находить content root приложения при UseArtifactsOutput —
         // берём его напрямую из расположения этого файла в дереве исходников.
         var srcDir = Path.GetDirectoryName(Path.GetDirectoryName(sourceFilePath))!;
-        return Path.Combine(srcDir, "Web", "JoinRpg.Portal");
-    }
-
-    private static bool LooksLikeLocalDatabase(IServiceProvider sp, out string connectionString)
-    {
-        var configuration = sp.GetRequiredService<IConfiguration>();
-        connectionString = configuration.GetConnectionString("DefaultConnection") ?? "";
-        return connectionString.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase)
-            || connectionString.Contains("localhost", StringComparison.OrdinalIgnoreCase);
+        return Path.Combine(srcDir, group, project);
     }
 
     private static async Task<UserIdentification> CreateUserAsync(JoinUserManager userManager, string email)
