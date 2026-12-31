@@ -14,6 +14,10 @@
                 }
                 <div class="profile-details">
                     <JoinUserLink Model="Model.User" />
+                    @if (Model.IsBastiliaMember)
+                    {
+                        <JoinBadge Label="⌗Бастилец" Variation="VariationStyleEnum.Success" Title="Этот пользователь является членом МТГ «⌗Бастилия»" />
+                    }
                     @if (!string.IsNullOrWhiteSpace(Model.FullName))
                     {
                         <br /> @Model.FullName

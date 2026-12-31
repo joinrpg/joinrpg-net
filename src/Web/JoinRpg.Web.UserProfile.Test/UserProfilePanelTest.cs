@@ -93,6 +93,19 @@ public class UserProfilePanelTest : IDisposable
         cut.Find($"#{panelId}[popover]").TextContent.ShouldContain("player@example.com");
     }
 
+    [Fact]
+    public void BastiliaMember_HasExplainedBadge_EvenForStranger()
+    {
+        var cut = Render(new UserProfileDetailsViewModel(Player() with { IsBastiliaMember = true }, currentUser: null));
+
+        cut.Find(".join-badge").TextContent.Trim().ShouldBe("⌗Бастилец");
+        cut.Markup.ShouldContain("Этот пользователь является членом МТГ «⌗Бастилия»");
+    }
+
+    [Fact]
+    public void NotBastiliaMember_HasNoBadge()
+        => Render(new UserProfileDetailsViewModel(Player(), Player())).FindAll(".join-badge").ShouldBeEmpty();
+
     private static UserInfoExtended Player() => new(
         new UserIdentification(42),
         new UserSocialNetworks(null, null, null, null, ContactsAccessType.OnlyForMasters),
