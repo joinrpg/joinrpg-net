@@ -89,12 +89,14 @@ public class FieldValueViewModel
     /// </summary>
     public IReadOnlyList<UserLinkViewModel> UserLinks { get; }
 
-    /// <param name="model">Форма, в которую входит поле.</param>
+    /// <param name="accessArguments">Права того, кто смотрит форму.</param>
+    /// <param name="target">Персонаж, по которому считается доступность поля.</param>
     /// <param name="saved">Поле с сохранённым значением: по нему решается, видно ли поле и можно ли его править.</param>
     /// <param name="ch">Поле с показываемым значением — сохранённым или присланным.</param>
     /// <param name="users">Пользователи, на которых ссылаются поля.</param>
     public FieldValueViewModel(
-        CustomFieldsViewModel model,
+        AccessArguments accessArguments,
+        IFieldAvailabilityTarget target,
         FieldWithValue saved,
         FieldWithValue ch,
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
@@ -112,7 +114,7 @@ public class FieldValueViewModel
         FieldViewType = (ProjectFieldViewType)ch.Field.Type;
         FieldName = ch.Field.Name;
 
-        HasMasterAccess = model.AccessArguments.MasterAccess;
+        HasMasterAccess = accessArguments.MasterAccess;
         Description = ch.Field.Description.ToHtmlString();
 
         MasterDescription = HasMasterAccess ? ch.Field.MasterDescription.ToHtmlString() : new MarkupString();
@@ -123,8 +125,8 @@ public class FieldValueViewModel
         HasValue = ch.HasViewableValue;
         IsCheckboxSet = ch.IsCheckboxOn;
 
-        CanView = saved.CanView(model.AccessArguments, model.Target);
-        CanEdit = saved.CanEdit(model.AccessArguments, model.Target);
+        CanView = saved.CanView(accessArguments, target);
+        CanEdit = saved.CanEdit(accessArguments, target);
 
         // Detecting if field (or its values) has a price or not
         HasPrice = ch.Field.HasPrice;
@@ -132,7 +134,7 @@ public class FieldValueViewModel
         //if not "HasValues" types, will be empty
         ValueList = ch.GetDropdownValues()
             .Select(v => new FieldPossibleValueViewModel(v, HasPrice, true)).ToList();
-        PossibleValueList = ch.GetPossibleVariantsWithSelection(model.AccessArguments)
+        PossibleValueList = ch.GetPossibleVariantsWithSelection(accessArguments)
             .Select(pair => new FieldPossibleValueViewModel(pair.variant, HasPrice, pair.selected))
             .ToArray();
 
@@ -146,7 +148,7 @@ public class FieldValueViewModel
             Fee = ch.GetCurrentFee();
         }
 
-        ShowPrice = HasPrice && model.AccessArguments.AnyAccessToClaim;
+        ShowPrice = HasPrice && accessArguments.AnyAccessToClaim;
 
         ProjectFieldId = ch.Field.Id.ProjectFieldId;
 
@@ -196,19 +198,6 @@ public class FieldValueViewModel
 
 public class CustomFieldsViewModel
 {
-    public AccessArguments AccessArguments { get; }
-
-    /// <summary>
-    /// Персонаж, по которому считается доступность полей: существующий (<see cref="CharacterInfo"/>, ADR013)
-    /// или ещё не созданный (<see cref="NewCharacterTarget"/>).
-    /// </summary>
-    [Editable(false)]
-    public IFieldAvailabilityTarget Target { get; }
-
-    /// <summary>Метаданные проекта, которому принадлежат поля.</summary>
-    [Editable(false)]
-    public ProjectInfo ProjectInfo { get; }
-
     [Editable(false)]
     public IReadOnlyCollection<FieldValueViewModel> Fields { get; }
 
@@ -303,14 +292,10 @@ public class CustomFieldsViewModel
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users
         )
     {
-        AccessArguments = accessArguments;
-        Target = target;
-        ProjectInfo = fields.ProjectInfo;
-
         // Показываем и считаем присланные значения, а права решает сохранённое.
         var shown = overrideValues is null ? fields : WithPostedValues(overrideValues);
         Fields = fields.SortedFields
-            .Select(saved => new FieldValueViewModel(this, saved, shown[saved.Field.Id], users))
+            .Select(saved => new FieldValueViewModel(accessArguments, target, saved, shown[saved.Field.Id], users))
             .ToList();
 
         var feeSubtotal = shown.GetFeeSubtotal();
