@@ -47,7 +47,7 @@ https://github.com/joinrpg/joinrpg-net/blob/e86cd11cb594969613309f99901b7e845bcd
 ---
 IdPortal устроен так же (#6732). Blazor Server в нём отключён: circuit живёт в памяти одного пода и не даёт развернуть вторую реплику; возврат ловит `RenderModeScenario`. Отличия от Portal:
  - Страница (`@page`, `[Authorize]`, заголовок) статическая и лежит в `JoinRpg.IdPortal`, остров — в `JoinRpg.IdPortal.Client`.
- - Остров пререндерится, но данные грузит только в браузере (`RendererInfo.IsInteractive`), до этого показывает `JoinLoadingMessage`.
+ - Остров пререндерится вместе с данными: `[PersistentState]` передаёт их в браузер, и при открытии страницы они видны до загрузки WASM и второй раз не запрашиваются. При переходе внутри сайта, когда WASM уже запущен, остров запрашивает свежие данные сам. Кнопки и форма неактивны, пока не загрузится WASM. На сервере остров получает данные мимо `/webapi`, поэтому права обязана проверить страница: `[Authorize]`, а в админке ещё и `JoinAdminAuthorizeView`.
  - Antiforgery-токен Blazor Web App передаёт в WASM сам (`AntiforgeryStateProvider`), отдельной cookie нет. Клиент шлёт его в заголовке `RequestVerificationToken` через `PostWithAntiforgeryAsync`.
  - API — minimal API в группе `/webapi` (`WebApiRegistration`). Вход и токен проверяет вся группа, поэтому новые эндпоинты добавлять в неё, а админские — в подгруппу с проверкой роли (`OAuthClientsEndpoints`). `UseAntiforgery()` запросы с JSON не отклоняет.
 

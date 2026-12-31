@@ -300,6 +300,32 @@ public class OAuthClientsAdminApiScenario(IdPortalApplicationFactory factory)
         (await (await LoginAdminAsync()).GetStringAsync(page)).ShouldContain("\"type\":\"webassembly\"");
     }
 
+    /// <summary>
+    /// Данные приходят вместе со страницей, а не после загрузки WASM. Пререндер берёт их мимо API с его проверкой роли,
+    /// поэтому не администратору они не должны попасть и в HTML.
+    /// </summary>
+    [Theory]
+    [InlineData("/admin/oauthclients")]
+    [InlineData("/admin/oauthclients/edit?clientId=")]
+    public async Task Page_IsPrerenderedWithDataOnlyForAdmin(string page)
+    {
+        const string redirectUri = "https://prerender.example.com/callback";
+        var admin = await LoginAdminAsync();
+        var token = await admin.GetIslandAntiforgeryTokenAsync("/admin/oauthclients/create");
+        _ = await GetSecretAsync(await admin.PostWebApiAsync(
+            $"{Api}/create", NewClient(m => (m.ClientId, m.RedirectUris) = (clientId, redirectUri)), token));
+        var url = page.EndsWith('=') ? page + clientId : page;
+
+        var adminPage = await admin.GetStringAsync(url);
+        adminPage.ShouldContain(redirectUri);
+        WebApiHelpers.IslandStateContains(adminPage, redirectUri).ShouldBeTrue();
+
+        var player = await LoginAsync(IdPortalApplicationFactory.TestPlayerEmail, IdPortalApplicationFactory.TestPlayerPassword);
+        var playerPage = await player.GetStringAsync(url);
+        playerPage.ShouldNotContain(redirectUri);
+        WebApiHelpers.IslandStateContains(playerPage, redirectUri).ShouldBeFalse();
+    }
+
     private OAuthClientModel NewClient() => NewClient(m => m.ClientId = clientId);
 
     private static OAuthClientModel NewClient(Action<OAuthClientModel> change)

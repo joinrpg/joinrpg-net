@@ -96,6 +96,23 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
         response.Headers.Location!.ToString().ShouldContain("/Account/Login");
     }
 
+    /// <summary>Список приходит вместе со страницей, а не после загрузки WASM.</summary>
+    [Fact]
+    public async Task Page_IsPrerenderedWithOwnAppsOnly()
+    {
+        var (clientId, host) = PublishDocument();
+        var owner = await LoginAsync();
+        _ = await ConnectAsync(owner, clientId);
+        var stranger = await LoginAsync(IdPortalApplicationFactory.TestPlayerEmail, IdPortalApplicationFactory.TestPlayerPassword);
+
+        var ownerPage = await owner.GetStringAsync(PageUrl);
+        ownerPage.ShouldContain(host);
+        WebApiHelpers.IslandStateContains(ownerPage, host).ShouldBeTrue();
+        var strangerPage = await stranger.GetStringAsync(PageUrl);
+        strangerPage.ShouldNotContain(host);
+        WebApiHelpers.IslandStateContains(strangerPage, host).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task List_SeveralConsentsOfOneApp_AreMerged()
     {

@@ -85,18 +85,6 @@ public class ConnectedAppsPanelTest : BunitContext
         cut.Markup.ShouldNotContain("Вы не давали доступ ни одному приложению.");
     }
 
-    /// <summary>Иначе данные грузились бы дважды: на сервере и в браузере.</summary>
-    [Fact]
-    public void Prerender_DoesNotLoadApps()
-    {
-        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
-
-        var cut = Render<ConnectedAppsPanel>();
-
-        client.LoadCount.ShouldBe(0);
-        _ = cut.FindComponent<JoinLoadingMessage>();
-    }
-
     [Fact]
     public void NoApps_ShowsEmptyText()
         => Render<ConnectedAppsPanel>().Markup.ShouldContain("Вы не давали доступ ни одному приложению.");
@@ -153,12 +141,10 @@ public class ConnectedAppsPanelTest : BunitContext
         public IReadOnlyList<ConnectedAppViewModel> Apps { get; set; } = [];
         public Exception? LoadFailure { get; set; }
         public Exception? RevokeFailure { get; set; }
-        public int LoadCount { get; private set; }
         public List<string> Revoked { get; } = [];
 
         public Task<IReadOnlyList<ConnectedAppViewModel>> GetAppsAsync()
         {
-            LoadCount++;
             return LoadFailure is null
                 ? Task.FromResult(Apps)
                 : Task.FromException<IReadOnlyList<ConnectedAppViewModel>>(LoadFailure);

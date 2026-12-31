@@ -8,7 +8,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace JoinRpg.IdPortal.WebApi;
 
-/// <summary>Админка OAuth-клиентов. Права не проверяет: это делает группа эндпоинтов.</summary>
+/// <summary>Админка OAuth-клиентов. Права не проверяет: это делают группа эндпоинтов и страницы (<c>JoinAdminAuthorizeView</c>).</summary>
 internal class OAuthClientsViewService(
     IOAuthClientService clientService,
     IOpenIddictApplicationManager manager) : IOAuthClientsClient

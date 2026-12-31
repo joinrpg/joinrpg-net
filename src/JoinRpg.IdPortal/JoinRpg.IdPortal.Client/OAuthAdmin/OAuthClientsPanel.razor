@@ -57,18 +57,15 @@ else
 }
 
 @code {
-    private List<OAuthClientListItem>? clients;
+    /// <summary>При открытии страницы приходят вместе с ней из пререндера, поэтому видны до загрузки WASM.</summary>
+    [PersistentState]
+    public List<OAuthClientListItem>? clients { get; set; }
+
     private string? error;
 
     protected override async Task OnInitializedAsync()
     {
-        // При пререндере только сообщение о загрузке: иначе данные грузились бы дважды.
-        if (!RendererInfo.IsInteractive)
-        {
-            return;
-        }
-
-        error = await Logger.TryLoadAsync(async () => clients = [.. await Client.GetClientsAsync()]);
+        error = await Logger.TryLoadAsync(async () => clients ??= [.. await Client.GetClientsAsync()]);
     }
 
     private async Task DeleteAsync(OAuthClientListItem client)
