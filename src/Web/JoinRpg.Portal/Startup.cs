@@ -35,7 +35,6 @@ using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Services.Interfaces.Projects;
 using JoinRpg.Services.Notifications;
 using JoinRpg.Services.Notifications.Senders;
-using JoinRpg.Web.Identity;
 using JoinRpg.Web.Identity.SiteBanners;
 using JoinRpg.Web.Identity.Telegram;
 using JoinRpg.Web.UriLocators;
@@ -58,7 +57,7 @@ public class Startup(WebApplicationBuilder builder)
 
     public void ConfigureServices(IJoinServiceCollection services)
     {
-        _ = services.AddJoinRecaptcha(Configuration)
+        _ = services
             .Configure<S3StorageOptions>(Configuration.GetSection("S3BlobStorage"))
             .Configure<JwtSecretOptions>(Configuration.GetSection("Jwt"))
             .Configure<JwtBearerOptions>(Configuration.GetSection("Jwt"))

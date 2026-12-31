@@ -19,7 +19,9 @@ internal static class AuthenticationConfigurator
     {
 
         _ = services.AddJoinIdentity()
-            .AddJoinAccountRegistration<PortalEmailConfirmationLinkBuilder>();
+            // Временно, только для AccountController.ConfirmEmail — удалить вместе с ним.
+            // Слать письма подтверждения из Portal нельзя: ссылка ведёт на IdPortal, а он чужой код не примет
+            .AddJoinAccountRegistration();
 
         _ = services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
