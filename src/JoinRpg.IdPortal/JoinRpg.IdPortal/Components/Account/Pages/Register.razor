@@ -65,7 +65,7 @@
         </section>
     </ChildContent>
     <Aside>
-        <ExternalLoginPicker Providers="providers" ReturnUrl="@IdPortalReturnUrl" />
+        <ExternalLoginPicker Providers="providers" ReturnUrl="@RedirectManager.GetSafeReturnUrl(ReturnUrl)" />
     </Aside>
 </AccountColumns>
 
@@ -93,9 +93,6 @@
     private string ForgotPasswordLink => ReturnUrlValidator.AddReturnUrl("Account/ForgotPassword", ReturnUrl, HostNames.Value);
 
     private string ResendLink => ReturnUrlValidator.AddReturnUrl("Account/ResendEmailConfirmation", ReturnUrl, HostNames.Value);
-
-    // Внешний вход возвращает на IdPortal — абсолютный URL на MainHost ему не годится
-    private string? IdPortalReturnUrl => ReturnUrlValidator.GetIdPortalLocalReturnUrl(ReturnUrl, HostNames.Value);
 
     protected override void OnInitialized()
     {

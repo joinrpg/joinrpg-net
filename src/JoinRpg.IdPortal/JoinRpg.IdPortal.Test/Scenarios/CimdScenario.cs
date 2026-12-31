@@ -497,7 +497,7 @@ public class CimdScenario(IdPortalApplicationFactory factory)
         // Разбираем сам токен, а не ответ интроспекции: без аудитории она не показывает claims,
         // даже если они в токене есть.
         var principal = await ValidateTokenAsync(token);
-        principal.GetAudiences().ShouldBe(hasMcpClaims ? ["https://localhost/mcp"] : []);
+        principal.GetAudiences().ShouldBe(hasMcpClaims ? [$"https://{IdPortalApplicationFactory.MainHost}/mcp"] : []);
         principal.HasClaim(JoinClaimTypes.DisplayName).ShouldBe(hasMcpClaims);
         principal.HasClaim(OAuthConsent.ProjectsClaimType).ShouldBe(hasMcpClaims);
     }

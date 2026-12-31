@@ -12,8 +12,7 @@ public class RegisterScenario(IdPortalApplicationFactory factory)
 {
     private const string Password = "RegisterPassword123";
 
-    // В тестовой фабрике MainHost и IdHost — оба localhost
-    private const string MainHostReturnUrl = "https://localhost/game/1";
+    private const string MainHostReturnUrl = $"https://{IdPortalApplicationFactory.MainHost}/game/1";
 
     [Theory]
     [InlineData("/Account/Register")]
@@ -146,7 +145,7 @@ public class RegisterScenario(IdPortalApplicationFactory factory)
         var confirmPage = await client.GetAsync(confirmUrl.PathAndQuery);
         var loginLink = GetLoginLink(await confirmPage.AsHtmlDocument());
 
-        loginLink.ShouldBe("https://localhost/Account/Login?returnUrl=%2Fgame%2F1");
+        loginLink.ShouldBe($"https://{IdPortalApplicationFactory.MainHost}/Account/Login?returnUrl=%2Fgame%2F1");
     }
 
     [Fact]

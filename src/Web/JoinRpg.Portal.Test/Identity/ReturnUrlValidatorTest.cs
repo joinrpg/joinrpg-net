@@ -53,10 +53,10 @@ public class ReturnUrlValidatorTest
     [InlineData("/game/1")]
     [InlineData("https://id.joinrpg.ru:8443/Account/Manage")]
     [InlineData("https://evil.example/game/1")]
+    [InlineData("https://joinrpg.ru//evil.example/")]
+    [InlineData("https://joinrpg.ru/\\evil.example/")]
     public void GetMainHostPathAndQuery_NotMainHost_ReturnsNull(string? returnUrl)
         => ReturnUrlValidator.GetMainHostPathAndQuery(returnUrl, HostNames).ShouldBeNull();
-
-    // MainHost и IdHost здесь разные — как на проде. В интеграционных тестах оба localhost, и путаница хостов не видна.
 
     [Theory]
     [InlineData("/game/1?x=1", "/game/1?x=1")]
@@ -78,7 +78,10 @@ public class ReturnUrlValidatorTest
     [InlineData("https://joinrpg.ru/game/1?x=1", "https://joinrpg.ru/Account/Login?returnUrl=%2Fgame%2F1%3Fx%3D1")]
     [InlineData("/game/1", "Account/Login?returnUrl=%2Fgame%2F1")]
     [InlineData("https://id.joinrpg.ru:8443/Account/Manage", "Account/Login?returnUrl=%2FAccount%2FManage")]
+    [InlineData("http://joinrpg.ru/game/1", "https://joinrpg.ru/Account/Login?returnUrl=%2Fgame%2F1")]
     [InlineData("https://evil.example/game/1", "Account/Login")]
+    [InlineData("https://joinrpg.ru.evil.example/game/1", "Account/Login")]
+    [InlineData("https://joinrpg.ru//evil.example/", "Account/Login")]
     [InlineData(null, "Account/Login")]
     public void BuildLoginLink_ReturnsExpectedLink(string? returnUrl, string expected)
         => ReturnUrlValidator.BuildLoginLink(returnUrl, HostNames).ShouldBe(expected);

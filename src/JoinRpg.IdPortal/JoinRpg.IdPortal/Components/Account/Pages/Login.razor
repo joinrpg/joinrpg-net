@@ -49,7 +49,7 @@
         </section>
     </ChildContent>
     <Aside>
-        <ExternalLoginPicker Providers="providers" ReturnUrl="@LocalReturnUrl" />
+        <ExternalLoginPicker Providers="providers" ReturnUrl="@SafeReturnUrl" />
     </Aside>
 </AccountColumns>
 
@@ -74,7 +74,7 @@
 
     private bool externalLoginFailed;
 
-    private string? LocalReturnUrl => RedirectManager.GetLocalReturnUrl(ReturnUrl);
+    private string? SafeReturnUrl => RedirectManager.GetSafeReturnUrl(ReturnUrl);
 
     private string RegisterLink => AddReturnUrl("Account/Register");
 
@@ -82,8 +82,7 @@
 
     private string ResendLink => AddReturnUrl("Account/ResendEmailConfirmation");
 
-    // returnUrl на MainHost после входа здесь не сработает, но другим страницам нужен: они отправят на вход в Portal
-    private string AddReturnUrl(string page) => ReturnUrlValidator.AddReturnUrl(page, LocalReturnUrl ?? ReturnUrl, Options.Value);
+    private string AddReturnUrl(string page) => ReturnUrlValidator.AddReturnUrl(page, SafeReturnUrl, Options.Value);
 
     protected override async Task OnInitializedAsync()
     {

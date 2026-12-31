@@ -44,6 +44,9 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
     /// <summary>Лог входа через соцсеть.</summary>
     public CapturingLogger<ExternalLoginFlowService> ExternalLoginLog { get; } = new();
 
+    /// <summary>Хост Portal. Не совпадает с IdHost, как и на проде: иначе путаница хостов в тестах не видна.</summary>
+    public const string MainHost = "portal.example";
+
     public const string TestClientId = "integration-test-client";
     public const string TestClientSecret = "integration-test-secret";
     public const string TestRedirectUri = "http://localhost/callback";
@@ -188,7 +191,7 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("ConnectionStrings:DefaultConnection", _sqlConnectionString
             ?? throw new InvalidOperationException("Тестовая база SQL Server ещё не создана"));
         builder.UseSetting("JoinRpgHostNames:IdHost", "localhost");
-        builder.UseSetting("JoinRpgHostNames:MainHost", "localhost");
+        builder.UseSetting("JoinRpgHostNames:MainHost", MainHost);
         builder.UseSetting("JoinRpgHostNames:KogdaIgraHost", "localhost");
         builder.UseSetting("JoinRpgHostNames:RatingHost", "localhost");
 

@@ -19,7 +19,7 @@ namespace JoinRpg.IdPortal.Test.Scenarios;
 public class PruneOAuthTokensScenario(IdPortalApplicationFactory factory)
 {
     private const string RedirectUri = "http://localhost/prune-callback";
-    private const string McpResource = "https://localhost/mcp";
+    private const string McpResource = $"https://{IdPortalApplicationFactory.MainHost}/mcp";
 
     private static readonly TimeSpan Old = PruneOAuthTokensJob.MinimumAge + TimeSpan.FromDays(1);
     private static readonly TimeSpan Fresh = PruneOAuthTokensJob.MinimumAge - TimeSpan.FromDays(1);

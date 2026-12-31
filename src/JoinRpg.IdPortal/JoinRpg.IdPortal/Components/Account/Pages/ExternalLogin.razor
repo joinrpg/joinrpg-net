@@ -92,7 +92,7 @@ else if (state == PageState.Confirmation)
 
     // Сюда возвращаем при любой ошибке, чтобы пользователь мог войти другим способом и попасть, куда шёл
     private string LoginLink
-        => ReturnUrlValidator.AddReturnUrl("Account/Login", RedirectManager.GetLocalReturnUrl(ReturnUrl), HostNames.Value);
+        => ReturnUrlValidator.AddReturnUrl("Account/Login", RedirectManager.GetSafeReturnUrl(ReturnUrl), HostNames.Value);
 
     // Не RedirectToWithStatus: его cookie — SameSite=Strict, и в цепочке редиректов с сайта соцсети браузер её не отдаст
     private string LoginFailedLink => ExternalLoginRemoteFailure.AddFailedFlag(LoginLink);
