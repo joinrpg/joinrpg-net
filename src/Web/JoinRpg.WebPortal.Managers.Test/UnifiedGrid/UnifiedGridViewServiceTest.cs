@@ -1,3 +1,4 @@
+using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Claims;
 using JoinRpg.DataModel;
@@ -391,6 +392,23 @@ public class UnifiedGridViewServiceTest
         (await GetItems(UgStatusFilterView.Active, userId: Mock.Player.UserId))
             .Select(item => item.Character.Name.Name)
             .ShouldContain(hidden.CharacterName);
+    }
+
+    /// <summary>
+    /// Скрытый игрок не делает скрытым самого персонажа: пометка «скрыт от игроков» — только непубличным.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, ViewMode.Show)]
+    [InlineData(false, false, ViewMode.ShowAsPrivate)]
+    public async Task OnlyPrivateCharacterIsMarkedAsHidden(bool isPublic, bool hidePlayer, ViewMode expected)
+    {
+        var character = Mock.CreateCharacter("character");
+        character.IsPublic = isPublic;
+        character.HidePlayerForCharacter = hidePlayer;
+
+        (await GetItems(UgStatusFilterView.Active, UgScopeView.Master))
+            .Single(item => item.Character.Name.Name == character.CharacterName)
+            .Character.Name.ViewMode.ShouldBe(expected);
     }
 
     /// <summary>

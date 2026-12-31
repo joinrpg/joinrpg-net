@@ -238,8 +238,6 @@ public record class CharacterInfo : IFieldAvailabilityTarget, IClaimTarget
             originalCharacterSlotId, directGroupIds, characterFields, plotElementOrderData: null,
             claims: [], approvedClaimId: null, createdAt, createdById, createdAt, createdById);
 
-    public bool IsPublic => CharacterTypeInfo.IsPublic;
-
     public CharacterType CharacterType => CharacterTypeInfo.CharacterType;
 
     /// <summary>Утверждённая заявка, если она есть.</summary>

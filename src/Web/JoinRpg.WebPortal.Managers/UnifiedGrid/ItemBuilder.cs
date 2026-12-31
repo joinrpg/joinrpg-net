@@ -56,7 +56,7 @@ public static class ItemBuilder
 
         var characterViewModel = new UgCharacterViewModel(
            new CharacterLinkSlimViewModel(
-               character.Id, character.CharacterName, character.IsActive, ViewModeSelector.Create(character.IsPublic, accessArguments.CanViewCharacterName)),
+               character.Id, character.CharacterName, character.IsActive, ViewModeSelector.Create(character.CharacterTypeInfo.IsNamePublic, accessArguments.CanViewCharacterName)),
            new CharacterApplyViewModel(
                character.Id,
                character.GetBusyStatus(),

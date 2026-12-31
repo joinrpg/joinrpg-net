@@ -455,7 +455,7 @@ public class CharacterInfoTest
             new CharacterTypeInfo(CharacterType.NonPlayer, IsHot: false, SlotLimit: null, SlotName: null, CharacterVisibility.Private));
 
         updated.CharacterType.ShouldBe(CharacterType.NonPlayer);
-        updated.IsPublic.ShouldBeFalse();
+        updated.CharacterTypeInfo.CharacterVisibility.ShouldBe(CharacterVisibility.Private);
         updated.CharacterName.ShouldBe(character.CharacterName);
     }
 
