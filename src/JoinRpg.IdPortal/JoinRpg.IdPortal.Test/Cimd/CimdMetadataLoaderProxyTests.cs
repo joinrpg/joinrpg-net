@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net;
 using System.Text;
 using JoinRpg.IdPortal.OAuthServer.Cimd;
@@ -69,28 +68,21 @@ public class CimdMetadataLoaderProxyTests
         (await Load(Proxy, directTimeout: TimeSpan.FromMilliseconds(50))).ShouldNotBeNull();
     }
 
+    /// <summary>
+    /// Лимит времени у попыток общий. Прямая тратит его весь, и прокси получает уже отменённый запрос; со своим
+    /// лимитом он вернул бы документ. Длительность не измеряем: на загруженном раннере CI такой тест случайно падал.
+    /// </summary>
     [Fact]
-    public async Task BothHang_ProxyGetsOnlyRemainderOfTotalBudget()
+    public async Task DirectSpendsTotalBudget_ProxyGetsNoExtraTime()
     {
-        var proxyTime = TimeSpan.MaxValue;
         direct.Respond = Hang;
-        viaProxy.Respond = async ct =>
+        viaProxy.Respond = ct =>
         {
-            var watch = Stopwatch.StartNew();
-            try
-            {
-                return await Hang(ct);
-            }
-            finally
-            {
-                proxyTime = watch.Elapsed;
-            }
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(Document());
         };
 
-        (await Load(Proxy, TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(2))).ShouldBeNull();
-
-        // Прокси достаётся остаток, ~0,5 с. Без общего бюджета он получил бы все 2 с.
-        proxyTime.ShouldBeLessThan(TimeSpan.FromSeconds(1.25));
+        (await Load(Proxy, totalTimeout: TimeSpan.FromMilliseconds(50))).ShouldBeNull();
     }
 
     [Theory]
