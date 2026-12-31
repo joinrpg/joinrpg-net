@@ -7,6 +7,7 @@ using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Claim = System.Security.Claims.Claim;
@@ -150,15 +151,66 @@ public class ExternalLoginFlowServiceTest
         userService.SetName.ShouldNotBeNull();
     }
 
-    private static (ExternalLoginFlowService Service, FakeJoinSignInManager SignInManager, FakeJoinUserManager UserManager, FakeUserService UserService, FakeLoginStore Store) Create()
+    [Fact]
+    public async Task Confirm_LoginBelongsToAnotherAccount_LogsReasonWithoutEmail()
+    {
+        var logger = new CapturingLogger();
+        var (service, signInManager, userManager, _, store) = Create(logger);
+        const string email = "new-player@example.com";
+        signInManager.ExternalLoginInfo = CreateLoginInfo(UserExternalLogin.VkProvider, key: "777", email: email, withVkId: true);
+        store.Logins.Add(new UserLoginInfo(UserExternalLogin.VkProvider, "777", UserExternalLogin.VkProvider));
+        userManager.AddLoginResult = IdentityResult.Failed(new IdentityErrorDescriber().LoginAlreadyAssociated());
+
+        var result = await service.ConfirmExternalLoginAsync(returnUrl: null, CancellationToken.None);
+
+        _ = result.ShouldBeOfType<ExternalLoginConfirmationResult.IdentityFailed>();
+        var (level, message) = logger.Messages.ShouldHaveSingleItem();
+        level.ShouldBe(LogLevel.Error);
+        message.ShouldContain("LoginAlreadyAssociated");
+        message.ShouldContain($"привязан к аккаунту {store.User.Id}");
+        message.ShouldNotContain(email);
+    }
+
+    [Fact]
+    public async Task LinkedAccountCannotSignIn_LogsOwnerBeforeOfferingRegistration()
+    {
+        var logger = new CapturingLogger();
+        var (service, signInManager, _, _, store) = Create(logger);
+        signInManager.ExternalLoginInfo = CreateLoginInfo(UserExternalLogin.VkProvider, key: "777", email: "new-player@example.com", withVkId: true);
+        signInManager.ExternalLoginSignInResults.Clear();
+        signInManager.ExternalLoginSignInResults.Add(SignInResult.NotAllowed);
+        store.Logins.Add(new UserLoginInfo(UserExternalLogin.VkProvider, "777", UserExternalLogin.VkProvider));
+
+        var result = await service.HandleExternalLoginCallbackAsync(returnUrl: null, CancellationToken.None);
+
+        _ = result.ShouldBeOfType<ExternalLoginFlowResult.ConfirmationRequired>();
+        var (level, message) = logger.Messages.ShouldHaveSingleItem();
+        level.ShouldBe(LogLevel.Warning);
+        message.ShouldContain($"привязан к аккаунту {store.User.Id}");
+        message.ShouldContain("NotAllowed");
+    }
+
+    private static (ExternalLoginFlowService Service, FakeJoinSignInManager SignInManager, FakeJoinUserManager UserManager, FakeUserService UserService, FakeLoginStore Store) Create(ILogger<ExternalLoginFlowService>? logger = null)
     {
         var store = new FakeLoginStore();
         var userManager = new FakeJoinUserManager(store, new StubServiceProvider(), Options.Create(CreateIdentityOptions()));
         var signInManager = new FakeJoinSignInManager(userManager, Options.Create(new IdentityOptions()), Options.Create(new AuthenticationOptions()));
         var userService = new FakeUserService();
         var extractor = new ExternalLoginProfileExtractor(userService, userManager, NullLogger<ExternalLoginProfileExtractor>.Instance);
-        var service = new ExternalLoginFlowService(signInManager, userManager, extractor, NullLogger<ExternalLoginFlowService>.Instance);
+        var service = new ExternalLoginFlowService(signInManager, userManager, extractor, logger ?? NullLogger<ExternalLoginFlowService>.Instance);
         return (service, signInManager, userManager, userService, store);
+    }
+
+    private sealed class CapturingLogger : ILogger<ExternalLoginFlowService>
+    {
+        public List<(LogLevel Level, string Message)> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => Messages.Add((logLevel, formatter(state, exception)));
     }
 
     private static IdentityOptions CreateIdentityOptions()

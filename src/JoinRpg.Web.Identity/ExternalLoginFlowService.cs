@@ -117,6 +117,14 @@ public class ExternalLoginFlowService(
             throw new NotSupportedException();
         }
 
+        // Привязка есть, а войти нельзя (например, email не подтверждён): регистрация, скорее всего, закончится ошибкой привязки (#7000)
+        var loginOwner = await userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey);
+        if (loginOwner is not null)
+        {
+            logger.LogWarning("Предлагаем регистрацию через {loginProvider} / {loginProviderKey}, хотя этот внешний логин уже привязан к аккаунту {existingOwnerId} (email подтверждён: {existingOwnerEmailConfirmed}). Результат входа: {loginResult}",
+                loginInfo.LoginProvider, loginInfo.ProviderKey, loginOwner.Id, loginOwner.EmaiLConfirmed, result);
+        }
+
         // If the user does not have an account, then prompt the user to create an account
         return new ExternalLoginFlowResult.ConfirmationRequired(loginInfo.LoginProvider, returnUrl);
     }
@@ -146,23 +154,38 @@ public class ExternalLoginFlowService(
 
         var user = new JoinIdentityUser() { UserName = email };
         var result = await userManager.CreateAsync(user);
-        if (result.Succeeded)
+        if (!result.Succeeded)
         {
-            result = await userManager.AddLoginAsync(user, loginInfo);
-            if (result.Succeeded)
-            {
-                var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-                _ = await userManager.ConfirmEmailAsync(user, token);
-
-                await signInManager.SignInAsync(user, isPersistent: true);
-
-                await profileExtractor.TryExtractProfile(user, loginInfo, ct);
-                return new ExternalLoginConfirmationResult.SignedIn(user);
-            }
+            // Только коды: в описаниях ошибок Identity есть email
+            logger.LogWarning("Не удалось создать аккаунт при регистрации через {loginProvider} / {loginProviderKey}: {identityErrorCodes}",
+                loginInfo.LoginProvider, loginInfo.ProviderKey, GetErrorCodes(result));
+            return new ExternalLoginConfirmationResult.IdentityFailed(result);
         }
 
-        return new ExternalLoginConfirmationResult.IdentityFailed(result);
+        result = await userManager.AddLoginAsync(user, loginInfo);
+        if (!result.Succeeded)
+        {
+            var existingOwner = await userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey);
+            logger.LogError("Аккаунт {userId} создан, но привязать к нему {loginProvider} / {loginProviderKey} не удалось: {identityErrorCodes}. Аккаунт остался без привязки (#7000). Этот внешний логин привязан к аккаунту {existingOwnerId}",
+                user.Id, loginInfo.LoginProvider, loginInfo.ProviderKey, GetErrorCodes(result), existingOwner?.Id);
+            return new ExternalLoginConfirmationResult.IdentityFailed(result);
+        }
+
+        var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+        var confirmResult = await userManager.ConfirmEmailAsync(user, token);
+        if (!confirmResult.Succeeded)
+        {
+            logger.LogError("Не удалось подтвердить email нового аккаунта {userId} при регистрации через {loginProvider} / {loginProviderKey}: {identityErrorCodes}",
+                user.Id, loginInfo.LoginProvider, loginInfo.ProviderKey, GetErrorCodes(confirmResult));
+        }
+
+        await signInManager.SignInAsync(user, isPersistent: true);
+
+        await profileExtractor.TryExtractProfile(user, loginInfo, ct);
+        return new ExternalLoginConfirmationResult.SignedIn(user);
     }
+
+    private static string GetErrorCodes(IdentityResult result) => string.Join(", ", result.Errors.Select(e => e.Code));
 
     /// <summary>
     /// Аккаунт по внешнему логину создаётся с email от провайдера как есть (#4936).
