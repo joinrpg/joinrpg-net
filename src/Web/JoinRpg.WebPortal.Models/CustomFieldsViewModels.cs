@@ -218,30 +218,14 @@ public class CustomFieldsViewModel
     public IReadOnlyCollection<FieldValueViewModel> Fields { get; }
 
     /// <summary>
-    /// Sum of fields fees
-    /// </summary>
-    public readonly Dictionary<FieldBoundToViewModel, int> FieldsFee = [];
-
-    /// <summary>
-    /// Total number of fields with fee
-    /// </summary>
-    public readonly Dictionary<FieldBoundToViewModel, int> FieldWithFeeCount = [];
-
-    /// <summary>
-    /// Returns true if there is at least one field with fee
-    /// </summary>
-    public bool HasFieldsWithFee { get; private set; }
-
-    /// <summary>
     /// Returns true if fields subtotal row should be shown
     /// </summary>
-    public bool ShowFieldsSubtotal
-        => HasFieldsWithFee && AccessArguments.AnyAccessToCharacter;
+    public bool ShowFieldsSubtotal { get; }
 
     /// <summary>
     /// Returns sum of fees of all fields
     /// </summary>
-    public int FieldsTotalFee => FieldsFee.Sum(kv => kv.Value);
+    public int FieldsTotalFee { get; }
 
     /// <summary>
     /// Поля персонажа поверх доменного агрегата (ADR013) — страница подачи заявки. Непубличные значения
@@ -337,39 +321,25 @@ public class CustomFieldsViewModel
         IReadOnlyDictionary<UserIdentification, UserInfoHeader> users
         )
     {
-        foreach (var key in Enum.GetValues<FieldBoundToViewModel>())
-        {
-            FieldsFee[key] = 0;
-            FieldWithFeeCount[key] = 0;
-        }
         AccessArguments = accessArguments;
         Target = target;
         ProjectInfo = fields.ProjectInfo;
-        Fields = fields.SortedFields.Select(ch => CreateFieldValueView(ch, overrideValues, users)).ToList();
-    }
 
-    /// <summary>
-    /// Creates field value view object
-    /// </summary>
-    private FieldValueViewModel CreateFieldValueView(
-        FieldWithValue fv,
-        Dictionary<int, string?>? overrideValues,
-        IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
-    {
-        var result = new FieldValueViewModel(this, saved: fv, TryOverrideValue(fv), users);
-        // Here is the point to calculate total fee
-        if (result.HasPrice)
-        {
-            FieldsFee[result.FieldBound] += result.Fee;
-            FieldWithFeeCount[result.FieldBound]++;
-            HasFieldsWithFee = true;
-        }
-        return result;
+        // Показываем и считаем присланные значения, а права решает сохранённое.
+        var shown = overrideValues is null ? fields : WithPostedValues(overrideValues);
+        Fields = fields.SortedFields
+            .Select(saved => new FieldValueViewModel(this, saved, shown[saved.Field.Id], users))
+            .ToList();
 
-        FieldWithValue TryOverrideValue(FieldWithValue ch)
-            => overrideValues?.GetValueOrDefault(ch.Field.Id.ProjectFieldId) is string overrideValue
-                ? ch.WithPostedValue(overrideValue, AccessArguments)
-                : ch;
+        var feeSubtotal = shown.GetFeeSubtotal();
+        FieldsTotalFee = feeSubtotal.Fee;
+        ShowFieldsSubtotal = feeSubtotal.FieldsWithFeeCount > 0 && accessArguments.AnyAccessToCharacter;
+
+        FieldLayerContainer WithPostedValues(Dictionary<int, string?> postedValues)
+            => fields.WithValues(fields.LayerData.Values.Select(saved =>
+                postedValues.GetValueOrDefault(saved.Field.Id.ProjectFieldId) is string posted
+                    ? saved.WithPostedValue(posted, accessArguments)
+                    : saved));
     }
 
     public bool AnythingAccessible => Fields.Any(f => f.CanEdit || f.CanView);

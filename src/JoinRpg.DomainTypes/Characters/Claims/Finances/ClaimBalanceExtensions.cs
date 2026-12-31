@@ -23,7 +23,7 @@ public static class ClaimBalanceExtensions
 
         var operationDate = date ?? DateTime.UtcNow;
         var finance = claim.Claim.Finance;
-        var pricedFields = claim.GetAllFields().FilterByPredicate(field => field.Field.HasPrice);
+        var fields = claim.GetAllFields();
 
         return new ClaimFeeBreakdown(
             finance.GetBaseFee(claim.ProjectInfo, operationDate),
@@ -31,15 +31,9 @@ public static class ClaimBalanceExtensions
             BaseFeeSetting: finance.FixedFee is null
                 ? claim.ProjectInfo.ProjectFinanceSettings.GetFeeSettingForDate(operationDate)
                 : null,
-            Subtotal(FieldBoundTo.Character),
-            Subtotal(FieldBoundTo.Claim),
+            fields.BoundTo(FieldBoundTo.Character).GetFeeSubtotal(),
+            fields.BoundTo(FieldBoundTo.Claim).GetFeeSubtotal(),
             finance.AccommodationFee);
-
-        FieldsFeeSubtotal Subtotal(FieldBoundTo boundTo)
-        {
-            var fields = pricedFields.BoundTo(boundTo).LayerData;
-            return new FieldsFeeSubtotal(fields.Values.Sum(field => field.GetCurrentFee()), fields.Count);
-        }
     }
 
     /// <summary>
