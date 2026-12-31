@@ -32,31 +32,12 @@ public record class ProjectFieldInfo(
     CreateUpdateMarksInfo Marks)
     : IProjectEntityWithId
 {
-    private const string CheckboxValueOn = "on";
-
     private readonly Lazy<VirtualOrderContainer<ProjectFieldVariant>> container
         = VirtualOrderContainerFacade.CreateLazy(Variants, Ordering);
 
     public IReadOnlyList<ProjectFieldVariant> SortedVariants => container.Value.OrderedItems;
 
     public ProjectFieldVariant? LastVariant => SortedVariants.LastOrDefault(x => x.IsActive);
-
-    public string GetDisplayValue(string? value, IReadOnlyList<int>? selectedIDs)
-    {
-        if (Type == ProjectFieldType.Checkbox)
-        {
-            return value?.StartsWith(CheckboxValueOn) == true ? "☑️" : "☐";
-        }
-
-        if (HasValueList)
-        {
-            return Variants.Where(dv => selectedIDs!.Contains(dv.Id.ProjectFieldVariantId))
-                    .Select(dv => dv.Label)
-                    .JoinStrings(", ");
-        }
-
-        return value ?? "";
-    }
 
     public bool HasValueList => Type.HasValuesList();
     public bool SupportsMassAdding => Type.SupportsMassAdding();
@@ -173,6 +154,12 @@ public record class ProjectFieldInfo(
     /// </summary>
     public bool IsMandatoryForTarget(IFieldAvailabilityTarget? target)
         => MandatoryStatus == MandatoryStatus.Required && IsAvailableForTarget(target);
+
+    /// <summary>
+    /// Обязательность с учётом удаления: удалённое поле заполнять не требуется, что бы ни было в его настройке
+    /// <see cref="MandatoryStatus"/>.
+    /// </summary>
+    public MandatoryStatus EffectiveMandatoryStatus => IsActive ? MandatoryStatus : MandatoryStatus.Optional;
 
     public bool IsPublic => ProjectFieldVisibility == ProjectFieldVisibility.Public;
 

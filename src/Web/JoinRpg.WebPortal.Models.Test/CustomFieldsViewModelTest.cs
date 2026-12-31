@@ -104,6 +104,61 @@ public class CustomFieldsViewModelTest
         vm.FieldsTotalFee.ShouldBe(expectedFee);
     }
 
+    /// <summary>
+    /// Доступность решает сохранённое значение, а не присланное: иначе запрос с id скрытого поля показал бы его.
+    /// </summary>
+    [Fact]
+    public void PostedValueDoesNotRevealUnavailableField()
+    {
+        var mock = new MockedProject();
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.String;
+            f.FieldName = "Удалённое поле";
+            f.FieldBoundTo = FieldBoundTo.Claim;
+            f.CanPlayerView = true;
+            f.EditAccess = ProjectFieldEditAccess.Player;
+            f.IsActive = false;
+        });
+        var characterInfo = mock.GetCharacterInfo(mock.Character);
+
+        var vm = CustomFieldsViewModel.ForAddClaim(
+            characterInfo,
+            AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
+            FieldUserLinksLoader.None,
+            overrideValues: new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "значение" });
+
+        var shown = vm.Field(field).ShouldNotBeNull();
+        shown.CanView.ShouldBeFalse();
+        shown.CanEdit.ShouldBeFalse();
+    }
+
+    /// <summary>Пустое поле, которое игрок может только смотреть, не показывается с присланным им самим текстом.</summary>
+    [Fact]
+    public void PostedValueIsNotShownInReadonlyField()
+    {
+        var mock = new MockedProject();
+        var field = mock.AddField(f =>
+        {
+            f.FieldType = ProjectFieldType.String;
+            f.FieldName = "Поле мастера";
+            f.FieldBoundTo = FieldBoundTo.Claim;
+            f.CanPlayerView = true;
+            f.EditAccess = ProjectFieldEditAccess.MasterOnly;
+        });
+        var characterInfo = mock.GetCharacterInfo(mock.Character);
+
+        var vm = CustomFieldsViewModel.ForAddClaim(
+            characterInfo,
+            AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
+            FieldUserLinksLoader.None,
+            overrideValues: new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "значение" });
+
+        var shown = vm.Field(field).ShouldNotBeNull();
+        shown.CanView.ShouldBeFalse();
+        shown.CanEdit.ShouldBeFalse();
+    }
+
     [Fact]
     public void HideMasterOnlyFieldOnAddClaimTest()
     {

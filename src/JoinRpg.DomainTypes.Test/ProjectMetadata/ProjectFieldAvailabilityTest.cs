@@ -121,6 +121,13 @@ public class ProjectFieldAvailabilityTest
         field.IsMandatoryForTarget(target: null).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(true, MandatoryStatus.Required)]
+    [InlineData(false, MandatoryStatus.Optional)]
+    public void DeletedField_IsNeverMandatory(bool isActive, MandatoryStatus expected)
+        => (MakeField(1, isActive: isActive) with { MandatoryStatus = MandatoryStatus.Required })
+            .EffectiveMandatoryStatus.ShouldBe(expected);
+
     private static CharacterInfo Character(CharacterType type, params CharacterGroupIdentification[] groups)
         => MakeCharacter(
             Project,
