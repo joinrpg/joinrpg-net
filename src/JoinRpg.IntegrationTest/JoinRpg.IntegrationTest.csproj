@@ -1,12 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- У Portal и IdPortal свои WASM-клиенты с одинаковыми путями в _framework, в одну сборку их статика не помещается.
+         Тестам она и не нужна: каждое приложение берёт свою по собственному манифесту. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="HtmlAgilityPack" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio">
@@ -22,6 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Web\JoinRpg.Portal\JoinRpg.Portal.csproj" />
+    <ProjectReference Include="..\JoinRpg.IdPortal\JoinRpg.IdPortal\JoinRpg.IdPortal.csproj" />
     <ProjectReference Include="..\JoinRpg.TestHelpers\JoinRpg.TestHelpers.csproj" />
     <ProjectReference Include="..\JoinRpg.TestHelpers.SqlServer\JoinRpg.TestHelpers.SqlServer.csproj" />
     <ProjectReference Include="..\JoinRpg.Dal.Impl\JoinRpg.Dal.Impl.csproj" />

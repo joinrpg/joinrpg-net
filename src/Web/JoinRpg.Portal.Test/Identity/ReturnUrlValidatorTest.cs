@@ -44,6 +44,17 @@ public class ReturnUrlValidatorTest
     public void Validate_Forbidden_ReturnsNull(string? returnUrl)
         => ReturnUrlValidator.Validate(returnUrl, HostNames).ShouldBeNull();
 
+    [Theory]
+    [InlineData("/game/1?x=1", "/game/1?x=1")]
+    [InlineData("https://joinrpg.ru/game/1", null)]
+    [InlineData("//evil.example/", null)]
+    [InlineData("/\t/evil.example/", null)]
+    [InlineData("~/game/1", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void GetLocalPath_ReturnsOnlyLocalPath(string? returnUrl, string? expected)
+        => ReturnUrlValidator.GetLocalPath(returnUrl).ShouldBe(expected);
+
     [Fact]
     public void GetMainHostPathAndQuery_MainHost_ReturnsPathAndQuery()
         => ReturnUrlValidator.GetMainHostPathAndQuery("https://joinrpg.ru/game/1?x=1", HostNames).ShouldBe("/game/1?x=1");

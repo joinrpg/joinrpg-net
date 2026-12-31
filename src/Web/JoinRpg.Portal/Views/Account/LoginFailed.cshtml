@@ -1,0 +1,49 @@
+@using JoinRpg.Common.WebInfrastructure
+@using JoinRpg.Portal.Infrastructure.Authentication
+@using JoinRpg.Web.Identity
+@using Microsoft.Extensions.Options
+@model LoginFailedViewModel
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
+@{
+    ViewBag.Title = "Не удалось войти";
+}
+
+<h2>@ViewBag.Title</h2>
+
+@switch (Model.Reason)
+{
+    case LoginFailureReason.IdPortalUnavailable:
+        <p>
+            Сервис входа @HostNames.Value.IdHost сейчас недоступен. Подождите несколько минут и попробуйте ещё раз.
+        </p>
+        break;
+    case LoginFailureReason.AccountNotAllowed:
+        <p>
+            С этим аккаунтом войти на сайт нельзя: он не найден или его email не подтверждён.
+        </p>
+        <p>
+            Если вы не подтвердили email, <a href="@IdPortalLinks.BuildResendEmailConfirmationLinkFromMainHost(Model.ReturnUrl, HostNames.Value)">запросите письмо ещё раз</a>.
+            Чтобы войти с другим аккаунтом, сначала выйдите из этого.
+        </p>
+        <form asp-controller="Account" asp-action="LogOff" method="post">
+            <component type="typeof(JoinButton)"
+                       render-mode="Static"
+                       param-Submit="true"
+                       param-Label="@("Выйти из аккаунта")" />
+        </form>
+        break;
+    default:
+        <p>
+            Попробуйте ещё раз. Если ошибка повторяется, проверьте, что в браузере разрешены cookie,
+            или <a href="mailto:support@joinrpg.ru">обратитесь в техподдержку</a>.
+        </p>
+        break;
+}
+
+<p>
+    <component type="typeof(JoinButton)"
+               render-mode="Static"
+               param-Href="@Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl })"
+               param-Variation="VariationStyleEnum.Primary"
+               param-Label="@("Попробовать ещё раз")" />
+</p>

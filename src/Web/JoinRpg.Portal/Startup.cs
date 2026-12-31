@@ -148,10 +148,12 @@ public class Startup(WebApplicationBuilder builder)
             Configuration.GetSection("Authentication"))
             .AddJoinXApiSwagger();
 
-        services.AddJoinMcp(
-            Configuration.GetSection("Mcp").Get<McpResourceOptions>(),
-            Configuration.GetSection("JoinRpgHostNames").Get<JoinRpgHostNamesOptions>()
-                ?? throw new InvalidOperationException("JoinRpgHostNames section is required"));
+        var hostNames = Configuration.GetSection("JoinRpgHostNames").Get<JoinRpgHostNamesOptions>()
+            ?? throw new InvalidOperationException("JoinRpgHostNames section is required");
+
+        services.AddIdPortalLogin(Configuration.GetSection(IdPortalLoginOptions.SectionName), hostNames);
+
+        services.AddJoinMcp(Configuration.GetSection("Mcp").Get<McpResourceOptions>(), hostNames);
 
         var healthChecks = services.AddHealthChecks()
             .AddSqlServer(
@@ -291,7 +293,14 @@ public class Startup(WebApplicationBuilder builder)
         _ = app.MapRazorComponents<Components.App>().AddInteractiveWebAssemblyRenderMode();
 
         _ = app.MapControllers().WithStaticAssets();
-        app.MapJoinExternalLoginEndpoints("/Account/ExternalLoginCallback");
+        if (app.Services.GetRequiredService<IOptions<IdPortalLoginOptions>>().Value.IsEnabled)
+        {
+            app.MapIdPortalLoginForExternalLoginForm();
+        }
+        else
+        {
+            app.MapJoinExternalLoginEndpoints("/Account/ExternalLoginCallback");
+        }
         app.MapJoinSiteBanner();
         app.MapJoinMcp();
         _ = app.MapAreaControllerRoute("Admin_default", "Admin", "Admin/{controller}/{action=Index}/{id?}");

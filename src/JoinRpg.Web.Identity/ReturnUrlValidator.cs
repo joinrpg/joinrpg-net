@@ -31,6 +31,12 @@ public static class ReturnUrlValidator
     }
 
     /// <summary>
+    /// Возвращает returnUrl, если это локальный путь, иначе null — в том числе для абсолютного адреса на свой хост.
+    /// </summary>
+    public static string? GetLocalPath(string? returnUrl)
+        => !string.IsNullOrWhiteSpace(returnUrl) && !returnUrl.Any(char.IsControl) && IsLocalPath(returnUrl) ? returnUrl : null;
+
+    /// <summary>
     /// Если returnUrl — абсолютный http(s) URL на <see cref="JoinRpgHostNamesOptions.MainHost"/>, возвращает его путь с query.
     /// Иначе null.
     /// </summary>

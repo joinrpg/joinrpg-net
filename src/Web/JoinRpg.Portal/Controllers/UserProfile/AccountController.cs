@@ -1,10 +1,12 @@
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Interfaces;
+using JoinRpg.Portal.Infrastructure.Authentication;
 using JoinRpg.Services.Interfaces.Notification;
 using JoinRpg.Web.Helpers;
 using JoinRpg.Web.Identity;
 using JoinRpg.Web.Models;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -21,18 +23,38 @@ public class AccountController(
     ExternalLoginFlowService externalLoginFlowService,
     AccountRegistrationService registrationService,
     IOptions<JoinRpgHostNamesOptions> hostNames,
+    IOptions<IdPortalLoginOptions> idPortalLogin,
     ILogger<AccountController> logger
     ) : Common.JoinMvcControllerBase
 {
+    /// <summary>Вход через IdPortal (#6380). Тогда старая форма и вход через соцсеть в Portal закрыты.</summary>
+    private bool IsIdPortalLoginEnabled => idPortalLogin.Value.IsEnabled;
+
     [AllowAnonymous]
     public async Task<ActionResult> Login(
         string returnUrl,
         [FromQuery(Name = ExternalLoginRemoteFailure.FailedParameter)] string? externalLoginFailed)
     {
+        if (IsIdPortalLoginEnabled)
+        {
+            return await LoginThroughIdPortalAsync(returnUrl);
+        }
+
         var viewModel = await CreateLoginPageViewModelAsync(returnUrl);
         viewModel.ExternalLoginFailed = externalLoginFailed is not null;
         return View(viewModel);
     }
+
+    private async Task<ActionResult> LoginThroughIdPortalAsync(string? returnUrl)
+    {
+        await HttpContext.ChallengeIdPortalAsync(returnUrl);
+        return new EmptyResult();
+    }
+
+    //
+    // GET: /Account/LoginFailed — сюда приводит неудачный вход через IdPortal
+    [AllowAnonymous]
+    public ActionResult LoginFailed(LoginFailureReason reason, string? returnUrl) => View(new LoginFailedViewModel(reason, returnUrl));
 
     private async Task<LoginPageViewModel> CreateLoginPageViewModelAsync(string returnUrl)
     {
@@ -62,6 +84,12 @@ public class AccountController(
 
     public async Task<ActionResult> Login(LoginViewModel model, string returnUrl)
     {
+        if (IsIdPortalLoginEnabled)
+        {
+            // Форму отправили из давно открытой вкладки
+            return await LoginThroughIdPortalAsync(returnUrl);
+        }
+
         if (!ModelState.IsValid)
         {
             var vm1 = await CreateLoginPageViewModelAsync(returnUrl);
@@ -237,6 +265,12 @@ public class AccountController(
         string returnUrl,
         [FromQuery(Name = ExternalLoginRemoteFailure.FailedParameter)] string? externalLoginFailed)
     {
+        if (IsIdPortalLoginEnabled)
+        {
+            // Иначе сюда можно было бы прийти с cookie, которую оставила привязка ВК в профиле, и войти мимо IdPortal
+            return await LoginThroughIdPortalAsync(returnUrl);
+        }
+
         var auth = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
 
         if (auth.None)
@@ -277,6 +311,11 @@ public class AccountController(
 
     public async Task<ActionResult> ExternalLoginConfirmation(ExternalLoginConfirmationViewModel model)
     {
+        if (IsIdPortalLoginEnabled)
+        {
+            return await LoginThroughIdPortalAsync(model.ReturnUrl);
+        }
+
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Index", "Manage");
@@ -303,10 +342,35 @@ public class AccountController(
         return View(model);
     }
 
+    // Доступ и antiforgery-токен проверяем сами: «Выйти» должно работать и после того, как сессия Portal истекла.
+    // Токен в форме привязан к пользователю, и глобальный фильтр такой запрос отклонил бы, а сессия IdPortal осталась бы жива.
     [HttpPost]
-
-    public async Task<ActionResult> LogOff(string returnUrl)
+    [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
+    public async Task<ActionResult> LogOff(string? returnUrl, [FromServices] IAntiforgery antiforgery)
     {
+        var isTokenValid = await antiforgery.IsRequestValidAsync(HttpContext);
+
+        if (IsIdPortalLoginEnabled)
+        {
+            // Чужая форма никого не разлогинит: без верного токена только показываем страницу выхода
+            if (isTokenValid)
+            {
+                await signInManager.SignOutAsync();
+            }
+            await HttpContext.SignOutIdPortalAsync(returnUrl);
+            return new EmptyResult();
+        }
+
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return Challenge();
+        }
+        if (!isTokenValid)
+        {
+            return new AntiforgeryValidationFailedResult();
+        }
+
         await signInManager.SignOutAsync();
         return RedirectToLocal(returnUrl);
     }
@@ -317,7 +381,7 @@ public class AccountController(
     public ActionResult ExternalLoginFailure() => View();
 
     #region Helpers
-    private ActionResult RedirectToLocal(string returnUrl)
+    private ActionResult RedirectToLocal(string? returnUrl)
     {
         if (Url.IsLocalUrl(returnUrl))
         {
