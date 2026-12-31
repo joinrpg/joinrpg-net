@@ -17,14 +17,11 @@ public record CharacterTypeInfo
     /// <summary>Шаблон персонажа (слот): из него создаются персонажи по заявкам, сам он не играется и не печатается.</summary>
     public bool IsSlot => CharacterType == CharacterType.Slot;
 
-    public bool IsPublic => CharacterVisibility == CharacterVisibility.Public;
-
     /// <summary>
     /// Имя персонажа видно всем — то есть выставлена колонка <c>Character.IsPublic</c>.
     /// </summary>
     /// <remarks>
-    /// Отличается от <see cref="IsPublic"/>: у публичного персонажа со скрытым игроком видимость
-    /// равна <see cref="CharacterVisibility.PlayerHidden"/>, и сам он при этом публичен —
+    /// Верно и для <see cref="CharacterVisibility.PlayerHidden"/>: сам персонаж при этом публичен,
     /// не показывается только игрок. Публичные списки ролей фильтруются именно по этому признаку.
     /// </remarks>
     public bool IsNamePublic => CharacterVisibility != CharacterVisibility.Private;

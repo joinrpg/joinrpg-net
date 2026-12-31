@@ -188,8 +188,6 @@ public record class CharacterClaimInfo(
 ### 3. Производные свойства и инварианты
 
 ```csharp
-public bool IsPublic => CharacterTypeInfo.IsPublic;
-
 public CharacterClaimInfo? ApprovedClaim { get; }        // резолвится в конструкторе
 public IEnumerable<CharacterClaimInfo> ActiveClaims => Claims.Where(c => c.IsActive);
 public int ActiveClaimsCount { get; }                    // Lazy
@@ -311,11 +309,11 @@ public interface ICharacterInfoRepository
 |---|---|---|
 | `UgDto` | `CharacterTypeInfo`, `CharacterName`, `ApprovedClaim?.PlayerId`, `IsActive`, `HasActiveClaims`, `Id`, `Claims` | нет |
 | `UgClaim(Claim, FeePaid)` | `CharacterClaimInfo` целиком | нет |
-| `AccessArgumentsFactory.Create(UgDto, …)` | `ApprovedClaim?.PlayerId`, `IsPublic` | нет |
+| `AccessArgumentsFactory.Create(UgDto, …)` | `ApprovedClaim?.PlayerId`, `CharacterTypeInfo.IsNamePublic` | нет |
 | `BusyStatusExtensions.GetBusyStatus` ×3 | `CharacterTypeInfo`, `ApprovedClaimId is not null`, `HasActiveClaims` | нет |
 | `UnifiedGrid/ItemBuilder` | `PlayerId`, `Status` / `DenialStatus`, `CreateDate`, `CheckInDate`, `ResponsibleMasterId`, финансы, `Last*CommentAt` ×3, `Player` | нет |
 | `FinanceExtensions.CalculateClaimBalance` | `Finance` (`ClaimFinanceInfo`), `Fields`, `ProjectInfo.ProjectFinanceSettings` | **была дырка**: расписание взносов в `ProjectFinanceSettings` отсутствовало, добавлено (см. «Статус»). Попутно уходит мутирующий кеш `Claim.FieldsFee` |
-| `CharacterView` | `Id`, `UpdatedAt`, `IsActive`, `IsPublic`, `InGame`, `CharacterTypeInfo`, `ApprovedClaim`, `Claims`, `DirectGroups`, `CharacterFields`, `CharacterName`, `Description` | `GroupHeader.ParentGroupIds` — уже в `ProjectInfo.Groups` |
+| `CharacterView` | `Id`, `UpdatedAt`, `IsActive`, `InGame`, `CharacterTypeInfo` (в том числе `IsNamePublic`), `ApprovedClaim`, `Claims`, `DirectGroups`, `CharacterFields`, `CharacterName`, `Description` | `GroupHeader.ParentGroupIds` — уже в `ProjectInfo.Groups` |
 | `ProjectRoleGridViewModelBuilder` | всё выше + `HidePlayerForCharacter`, `ActiveClaimsCount`, `IntrestingGroupsForDisplay`, `GetFieldLayers` | контакты игрока — bulk (это улучшает ADR011) |
 | `CharacterListItemViewModel` | то же + `ResponsibleMasterId`, `ParentGroupsToTop` | `User` → `UserInfoHeader` bulk |
 | `BrokenCharactersFilter` | `ParentGroupsToTop` (те же `CharacterGroupInfo`) | нет |
