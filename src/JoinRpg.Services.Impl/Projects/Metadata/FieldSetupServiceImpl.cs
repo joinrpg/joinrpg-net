@@ -273,14 +273,14 @@ internal class FieldSetupServiceImpl(
     {
         var filled = fields.LayerData.Values.Where(f => f.HasEditableValue).ToList();
 
-        if (filled.All(f => f.Field.WasEverUsed && f.GetDropdownValues().All(v => v.WasEverUsed)))
+        if (filled.All(f => f.Field.WasEverUsed && f.GetSelectedVariants().All(v => v.WasEverUsed)))
         {
             return;
         }
 
         var usage = new FieldsUsage(
             [.. filled.Select(f => f.Field.Id)],
-            [.. filled.SelectMany(f => f.GetDropdownValues()).Select(v => v.Id)]);
+            [.. filled.SelectMany(f => f.GetSelectedVariants()).Select(v => v.Id)]);
 
         await projectPropsService.ChangeProjectProperties(
             fields.ProjectInfo.ProjectId,

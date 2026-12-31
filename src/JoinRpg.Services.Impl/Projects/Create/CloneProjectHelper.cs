@@ -381,7 +381,7 @@ internal class CloneProjectHelper(
 
         // Нам нужно смеппить старые значения на новые
         List<ProjectFieldVariantIdentification> values = [];
-        foreach (var originalValue in originalFieldValue.GetDropdownValues())
+        foreach (var originalValue in originalFieldValue.GetSelectedVariants())
         {
             var newFieldValue = VariantMapping.GetValueOrDefault(originalValue.Id);
             if (newFieldValue is not null) // Если не нашли, значит этот вариант удалили, следовательно мы его не переносим

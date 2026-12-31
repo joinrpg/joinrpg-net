@@ -9,20 +9,20 @@ using Microsoft.AspNetCore.Components;
 
 namespace JoinRpg.Web.Models;
 
-public class FieldPossibleValueViewModel(ProjectFieldVariant value, bool hasPrice, bool selected = false)
+public class FieldVariantViewModel(ProjectFieldVariant variant, bool hasPrice, bool selected = false)
 {
-    public int? SpecialGroupId { get; } = value.CharacterGroupId?.CharacterGroupId;
+    public int? SpecialGroupId { get; } = variant.CharacterGroupId?.CharacterGroupId;
 
-    public int ProjectFieldDropdownValueId { get; } = value.Id.ProjectFieldVariantId;
+    public int ProjectFieldVariantId { get; } = variant.Id.ProjectFieldVariantId;
 
-    public string Label { get; } = value.Label;
-    public JoinHtmlString DescriptionHtml { get; } = value.Description.ToHtmlString();
-    public JoinHtmlString MasterDescriptionHtml { get; } = value.MasterDescription.ToHtmlString();
+    public string Label { get; } = variant.Label;
+    public JoinHtmlString DescriptionHtml { get; } = variant.Description.ToHtmlString();
+    public JoinHtmlString MasterDescriptionHtml { get; } = variant.MasterDescription.ToHtmlString();
 
     /// <summary>
-    /// Value's price as specified in value's definition
+    /// Variant's price as specified in variant's definition
     /// </summary>
-    public int Price { get; } = value.Price;
+    public int Price { get; } = variant.Price;
 
     /// <summary>
     /// True if owner has a price
@@ -80,8 +80,8 @@ public class FieldValueViewModel
     public int Fee { get; }
 
     public string FieldClientId => $"{HtmlIdPrefix}{ProjectFieldId}";
-    public IReadOnlyList<FieldPossibleValueViewModel> ValueList { get; }
-    public IReadOnlyList<FieldPossibleValueViewModel> PossibleValueList { get; }
+    public IReadOnlyList<FieldVariantViewModel> SelectedVariants { get; }
+    public IReadOnlyList<FieldVariantViewModel> PossibleVariants { get; }
 
     /// <summary>
     /// Ссылки на пользователей для полей типа <see cref="ProjectFieldViewType.UserLink"/> (ADR017).
@@ -132,10 +132,10 @@ public class FieldValueViewModel
         HasPrice = ch.Field.HasPrice;
 
         //if not "HasValues" types, will be empty
-        ValueList = ch.GetDropdownValues()
-            .Select(v => new FieldPossibleValueViewModel(v, HasPrice, true)).ToList();
-        PossibleValueList = ch.GetPossibleVariantsWithSelection(accessArguments)
-            .Select(pair => new FieldPossibleValueViewModel(pair.variant, HasPrice, pair.selected))
+        SelectedVariants = ch.GetSelectedVariants()
+            .Select(v => new FieldVariantViewModel(v, HasPrice, true)).ToList();
+        PossibleVariants = ch.GetPossibleVariantsWithSelection(accessArguments)
+            .Select(pair => new FieldVariantViewModel(pair.variant, HasPrice, pair.selected))
             .ToArray();
 
         if (HasPrice)

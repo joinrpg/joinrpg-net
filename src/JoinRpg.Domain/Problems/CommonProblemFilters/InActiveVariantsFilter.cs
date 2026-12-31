@@ -7,7 +7,7 @@ internal class InActiveVariantsFilter : IFieldRelatedProblemFilter<CharacterInfo
 {
     public IEnumerable<FieldRelatedProblem> CheckField(IFieldAvailabilityTarget target, FieldWithValue fieldWithValue)
     {
-        foreach (var variant in fieldWithValue.GetDropdownValues())
+        foreach (var variant in fieldWithValue.GetSelectedVariants())
         {
             if (!variant.IsActive)
             {

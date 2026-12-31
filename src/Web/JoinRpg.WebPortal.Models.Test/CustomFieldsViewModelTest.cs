@@ -58,8 +58,8 @@ public class CustomFieldsViewModelTest
             FieldUserLinksLoader.None,
             overrideValues: new Dictionary<int, string?> { [field.Id.ProjectFieldId] = "100,101" });
 
-        var shown = vm.Field(field)!.PossibleValueList.ShouldHaveSingleItem();
-        shown.ProjectFieldDropdownValueId.ShouldBe(100);
+        var shown = vm.Field(field)!.PossibleVariants.ShouldHaveSingleItem();
+        shown.ProjectFieldVariantId.ShouldBe(100);
         shown.Selected.ShouldBeTrue();
 
         static DataModel.ProjectFieldDropdownValue CreateVariant(int id, bool playerSelectable) => new()

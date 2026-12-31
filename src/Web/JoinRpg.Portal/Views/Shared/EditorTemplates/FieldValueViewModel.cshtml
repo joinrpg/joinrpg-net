@@ -98,7 +98,7 @@
             {
               <partial name="EditorTemplates/_SelectOptionDefPartial" for=@Model />
             }
-            @foreach (var val in Model.PossibleValueList)
+            @foreach (var val in Model.PossibleVariants)
             {
               <partial name="EditorTemplates/_SelectOptionPartial" for=@val />
             }
@@ -176,7 +176,7 @@
             {
               <partial name="EditorTemplates/_SelectOptionDefPartial" for=@Model />
             }
-            @foreach (var val in Model.PossibleValueList)
+            @foreach (var val in Model.PossibleVariants)
             {
               <partial name="EditorTemplates/_SelectOptionPartial" for=@val />
             }
@@ -208,7 +208,7 @@
       @if (Model.HasMasterAccess)
       {
         var sep = "";
-        foreach (var value in Model.ValueList.Where(v => v.SpecialGroupId != null))
+        foreach (var value in Model.SelectedVariants.Where(v => v.SpecialGroupId != null))
         {
           @sep
           <a asp-controller="GameGroups" asp-action="Details" asp-route-ProjectId="@Model.ProjectId" asp-route-CharacterGroupId="@value.SpecialGroupId">@value.Label</a>

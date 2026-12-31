@@ -89,7 +89,7 @@
                             if (fieldValueViewModel.Field.HasValueList)
                             {
                                 var sep = "";
-                                foreach (var variant in fieldValueViewModel.GetDropdownValues())
+                                foreach (var variant in fieldValueViewModel.GetSelectedVariants())
                                 {
                                     @sep
                                     if (variant.CharacterGroupId is CharacterGroupIdentification characterGroupId)

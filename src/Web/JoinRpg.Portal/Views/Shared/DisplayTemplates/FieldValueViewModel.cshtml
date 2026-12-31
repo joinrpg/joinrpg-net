@@ -42,7 +42,7 @@
                         <div class="form-control-4-4 price-table"></div>
                     </div>
                 }
-                foreach (var value in Model.ValueList)
+                foreach (var value in Model.SelectedVariants)
                 {
                     <div class="form-control-complex">
                     <div class="form-control-1-4">@if (Model.HasMasterAccess && value.SpecialGroupId != null)
