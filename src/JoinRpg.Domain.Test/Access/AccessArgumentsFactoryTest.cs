@@ -98,6 +98,30 @@ public class AccessArgumentsFactoryTest
             CanManageClaim: false));
     }
 
+    [Theory]
+    [InlineData(CharacterVisibility.Public, true)]
+    // Скрыт только игрок, сам персонаж виден всем
+    [InlineData(CharacterVisibility.PlayerHidden, true)]
+    [InlineData(CharacterVisibility.Private, false)]
+    public void CharacterInfo_Stranger_CanViewUnlessPrivate(CharacterVisibility visibility, bool canView)
+    {
+        var character = MakeCharacterInfo(visibility);
+
+        AccessArguments[] strangerAccess =
+        [
+            AccessArgumentsFactory.Create(character, (UserIdentification?)null),
+            AccessArgumentsFactory.Create(character, PlayerUser),
+            AccessArgumentsFactory.Create(character, claim: null, PlayerUser),
+            AccessArgumentsFactory.CreateForAdd(character, PlayerUser),
+        ];
+
+        foreach (var args in strangerAccess)
+        {
+            args.CanViewCharacterAtAll.ShouldBe(canView);
+            args.CanViewCharacterName.ShouldBe(canView);
+        }
+    }
+
     #region Права при сохранении полей: (CharacterInfo, CharacterClaimInfo?)
 
     [Fact]
@@ -234,13 +258,13 @@ public class AccessArgumentsFactoryTest
 
     #endregion
 
-    private CharacterInfo MakeCharacterInfo()
+    private CharacterInfo MakeCharacterInfo(CharacterVisibility visibility = CharacterVisibility.Public)
         => CharacterInfo.ForNewCharacter(
             new CharacterIdentification(Mock.ProjectInfo.ProjectId, Mock.Character.CharacterId),
             Mock.ProjectInfo,
             Mock.Character.CharacterName,
-            CharacterTypeInfo.Default(),
-            hidePlayerForCharacter: false,
+            new CharacterTypeInfo(CharacterType.Player, IsHot: false, SlotLimit: null, SlotName: null, visibility),
+            hidePlayerForCharacter: visibility == CharacterVisibility.PlayerHidden,
             [Mock.ProjectInfo.GroupTree.RootGroupId],
             FieldLayerContainer.Empty(Mock.ProjectInfo),
             new UserIdentification(Mock.Master.UserId),

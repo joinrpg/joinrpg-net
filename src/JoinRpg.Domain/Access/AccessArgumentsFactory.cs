@@ -54,7 +54,7 @@ public static class AccessArgumentsFactory
             PlayerAccesToClaim: playerIsApprovedClaim,
             EditAllowed: character.ProjectInfo.IsActive,
             GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
-            CharacterPublic: character.IsPublic,
+            CharacterPublic: character.CharacterTypeInfo.IsNamePublic,
             IsCapitan: false,
             CanManageClaim: false);
     }
@@ -93,7 +93,7 @@ public static class AccessArgumentsFactory
               PlayerAccesToClaim: character.ApprovedClaim is not null && (playerIsApprovedClaim || masterAccess),
               EditAllowed: projectInfo.IsActive,
               GamePlotPublishedToAll: projectInfo.PublishPlot,
-              CharacterPublic: character.IsPublic,
+              CharacterPublic: character.CharacterTypeInfo.IsNamePublic,
               IsCapitan: false,
               CanManageClaim: false);
     }
@@ -125,7 +125,7 @@ public static class AccessArgumentsFactory
             PlayerAccesToClaim: claim is null ? playerOfApprovedClaim : SamePlayerId(user, claim.PlayerId),
             EditAllowed: character.ProjectInfo.IsActive,
             GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
-            CharacterPublic: character.IsPublic,
+            CharacterPublic: character.CharacterTypeInfo.IsNamePublic,
             IsCapitan: false,
             CanManageClaim: claim is not null && CanManageClaim(character.ProjectInfo, user, claim.ResponsibleMasterId));
     }
@@ -161,7 +161,7 @@ public static class AccessArgumentsFactory
           PlayerAccesToClaim: true,
           EditAllowed: true,
           GamePlotPublishedToAll: false,
-          CharacterPublic: character.IsPublic, IsCapitan: false,
+          CharacterPublic: character.CharacterTypeInfo.IsNamePublic, IsCapitan: false,
           CanManageClaim: false);
     }
 
