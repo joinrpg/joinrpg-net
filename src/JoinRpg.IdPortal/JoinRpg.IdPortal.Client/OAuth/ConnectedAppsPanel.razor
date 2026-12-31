@@ -64,20 +64,17 @@ else if (error is null)
 }
 
 @code {
-    private List<ConnectedAppViewModel>? apps;
+    /// <summary>При открытии страницы приходят вместе с ней из пререндера, поэтому видны до загрузки WASM.</summary>
+    [PersistentState]
+    public List<ConnectedAppViewModel>? apps { get; set; }
+
     private JoinMessageDialog confirmDialog = null!;
     private ConnectedAppViewModel? appToRevoke;
     private string? error;
 
     protected override async Task OnInitializedAsync()
     {
-        // При пререндере только сообщение о загрузке: иначе данные грузились бы дважды.
-        if (!RendererInfo.IsInteractive)
-        {
-            return;
-        }
-
-        error = await Logger.TryLoadAsync(async () => apps = [.. await Client.GetAppsAsync()]);
+        error = await Logger.TryLoadAsync(async () => apps ??= [.. await Client.GetAppsAsync()]);
     }
 
     private async Task RevokeAsync(ConnectedAppViewModel app)

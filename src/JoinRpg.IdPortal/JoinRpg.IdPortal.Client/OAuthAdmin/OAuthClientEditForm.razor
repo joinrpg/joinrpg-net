@@ -77,7 +77,10 @@ else
     [Parameter, EditorRequired]
     public string ClientId { get; set; } = null!;
 
-    private OAuthClientDetails? details;
+    /// <summary>При открытии страницы приходят вместе с ней из пререндера, поэтому видны до загрузки WASM.</summary>
+    [PersistentState]
+    public OAuthClientDetails? details { get; set; }
+
     private bool wasConfidentialBefore;
     private bool updated;
     private string? newSecret;
@@ -87,13 +90,14 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // При пререндере только сообщение о загрузке: иначе данные грузились бы дважды.
-        if (!RendererInfo.IsInteractive)
+        loadError = await Logger.TryLoadAsync(async () =>
         {
-            return;
-        }
-
-        loadError = await Logger.TryLoadAsync(async () => details = await Client.GetClientAsync(ClientId));
+            // Ключ состояния не зависит от ClientId: данные другого клиента, открытого до запуска WASM, брать нельзя.
+            if (details?.Client.ClientId != ClientId)
+            {
+                details = await Client.GetClientAsync(ClientId);
+            }
+        });
         wasConfidentialBefore = details?.Client.ClientType == OAuthClientTypeChoice.Confidential;
     }
 
