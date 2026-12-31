@@ -2,6 +2,7 @@ using JoinRpg.BlobStorage;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Common.WebInfrastructure.S3;
 using JoinRpg.Dal.Impl;
+using JoinRpg.Dal.JobService;
 using JoinRpg.Dal.Notifications;
 using JoinRpg.IdPortal.Components.Account;
 using JoinRpg.IdPortal.OAuthServer;
@@ -57,6 +58,9 @@ public static class Startup
             .AddJoinNotificationLayerServices()
             .AddNotificationsDal(builder.Configuration, builder.Environment)
             ;
+
+        // Журнал ежедневных джоб, общий с Portal: по нему джобу за сутки запускает только одна реплика
+        builder.Services.AddJobsDal(builder.Configuration, builder.Environment);
 
         builder.AddJoinOAuthServer();
 

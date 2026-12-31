@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using JoinRpg.Common.EntityFrameworkCore;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebInfrastructure;
+using JoinRpg.Common.WebInfrastructure.Job;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.IdPortal.OAuthServer.Cimd;
 using JoinRpg.Interfaces;
@@ -33,6 +34,9 @@ namespace JoinRpg.IdPortal.OAuthServer;
 public static class OAuthServerRegistration
 {
     private const string OpenIddictPolicy = "OpenIddictPolicy";
+
+    /// <summary>Срок жизни refresh-токена. От него же считается, сколько хранить погашенные: <see cref="PruneOAuthTokensJob"/>.</summary>
+    internal static readonly TimeSpan RefreshTokenLifetime = TimeSpan.FromDays(90);
 
     public static WebApplicationBuilder AddJoinOAuthServer(this WebApplicationBuilder builder)
     {
@@ -100,7 +104,7 @@ public static class OAuthServerRegistration
                     serverOptions.CodeChallengeMethods.Remove(OpenIddictConstants.CodeChallengeMethods.Plain));
 
                 options.AllowRefreshTokenFlow();
-                options.SetRefreshTokenLifetime(TimeSpan.FromDays(90));
+                options.SetRefreshTokenLifetime(RefreshTokenLifetime);
 
                 options.RegisterScopes(Scopes.OpenId, Scopes.Email, Scopes.Phone, Scopes.Profile, Scopes.OfflineAccess,
                     JoinRpgScopes.Read, JoinRpgScopes.CharactersWrite, JoinRpgScopes.CommentsWrite, JoinRpgScopes.PlotsWrite);
@@ -171,6 +175,7 @@ public static class OAuthServerRegistration
         builder.Services.AddScoped<IOAuthClientService, OAuthClientService>();
         builder.Services.AddScoped<IOAuthConsentService, OAuthConsentService>();
         builder.Services.AddScoped<IConnectedAppsService, ConnectedAppsService>();
+        builder.Services.AddJob<PruneOAuthTokensJob>();
 
         builder.Services.AddAuthorization(options =>
         {

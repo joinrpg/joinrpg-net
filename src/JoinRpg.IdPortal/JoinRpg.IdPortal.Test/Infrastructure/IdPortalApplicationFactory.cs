@@ -169,6 +169,7 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
 
         builder.UseSetting("ConnectionStrings:IdPortal", _postgresContainer.GetConnectionString());
         builder.UseSetting("ConnectionStrings:DataProtection", "");
+        builder.UseSetting("ConnectionStrings:DailyJob", "");
         builder.UseSetting("ConnectionStrings:Notifications", "");
         builder.UseSetting("ConnectionStrings:DefaultConnection", _sqlConnectionString
             ?? throw new InvalidOperationException("Тестовая база SQL Server ещё не создана"));
