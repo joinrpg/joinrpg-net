@@ -114,6 +114,7 @@ public static class Registration
         .AddScoped<ISearchApiViewService, SearchApiViewService>()
         .AddScoped<Finances.FinanceReportViewService>()
         .AddScoped<Budget.BudgetWidgetManager>()
+        .AddScoped<About.AboutTeamManager>()
 
         ;
     }
