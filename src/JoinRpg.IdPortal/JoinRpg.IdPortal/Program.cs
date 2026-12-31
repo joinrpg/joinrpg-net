@@ -4,6 +4,7 @@ using JoinRpg.IdPortal.Components;
 using JoinRpg.IdPortal.Components.Account;
 using JoinRpg.IdPortal.Components.Account.Pages;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.IdPortal.WebApi;
 using JoinRpg.Web.Identity.SiteBanners;
 using Microsoft.Extensions.Options;
 
@@ -15,8 +16,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
 }
 
-// OAuth-клиентам нужен ответ протокола (JSON, WWW-Authenticate), а не HTML-страница.
-app.UseWhen(context => !OAuthServerRegistration.IsProtocolPath(context.Request.Path),
+// OAuth-клиентам нужен ответ протокола (JSON, WWW-Authenticate), а островам — код ответа, а не HTML-страница.
+app.UseWhen(context => !OAuthServerRegistration.IsProtocolPath(context.Request.Path)
+        && !WebApiRegistration.IsWebApiPath(context.Request.Path),
     branch => branch.UseStatusCodePagesWithReExecute("/Error/{0}", createScopeForStatusCodePages: true));
 
 app.UseErrorPageReExecuteAsGet();
@@ -45,6 +47,8 @@ app.MapJoinExternalLoginEndpoints("/Account/ExternalLogin", callbackAction: Exte
 app.Map("/user/{userId:int}", (int userId, IOptions<JoinRpgHostNamesOptions> options) => TypedResults.Redirect("https://" + options.Value.MainHost + "/user/" + userId));
 
 app.MapJoinSiteBanner();
+
+app.MapIdPortalWebApi();
 
 app.MapJoinOAuthServer();
 

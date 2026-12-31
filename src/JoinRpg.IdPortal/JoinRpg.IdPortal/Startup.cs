@@ -6,6 +6,7 @@ using JoinRpg.Dal.JobService;
 using JoinRpg.Dal.Notifications;
 using JoinRpg.IdPortal.Components.Account;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.IdPortal.WebApi;
 using JoinRpg.Interfaces;
 using JoinRpg.Services.Impl;
 using JoinRpg.Services.Notifications;
@@ -51,6 +52,7 @@ public static class Startup
 
         builder.Services
             .AddJoinIdentity()
+            .AddIdPortalWebApi()
             .AddJoinSiteBanner()
             .AddJoinRecaptcha(builder.Configuration)
             .AddJoinAccountRegistration()

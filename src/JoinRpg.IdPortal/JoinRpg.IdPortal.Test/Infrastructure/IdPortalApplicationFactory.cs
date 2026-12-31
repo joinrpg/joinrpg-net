@@ -52,6 +52,9 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
     public const string TestResetUserEmail = "reset@joinrpg.ru";
     public const string TestResetUserPassword = "ResetPassword123!";
     public const string TestUnconfirmedUserEmail = "unconfirmed@joinrpg.ru";
+    /// <summary>Обычный пользователь: не администратор, пароль ему никто не меняет.</summary>
+    public const string TestPlayerEmail = "player@joinrpg.ru";
+    public const string TestPlayerPassword = "PlayerPassword123!";
 
     /// <summary>Проект, в котором тестовый пользователь — мастер: без него на экране согласия не из чего выбирать.</summary>
     public const string TestProjectName = "Проект тестового мастера";
@@ -99,6 +102,13 @@ public class IdPortalApplicationFactory : WebApplicationFactory<Program>, IAsync
             ?? throw new InvalidOperationException("Reset test user not found after creation");
         token = await userManager.GenerateEmailConfirmationTokenAsync(resetUser);
         await userManager.ConfirmEmailAsync(resetUser, token);
+
+        var player = new JoinIdentityUser { UserName = TestPlayerEmail };
+        await userManager.CreateAsync(player, TestPlayerPassword);
+        player = await userManager.FindByNameAsync(TestPlayerEmail)
+            ?? throw new InvalidOperationException("Player test user not found after creation");
+        token = await userManager.GenerateEmailConfirmationTokenAsync(player);
+        await userManager.ConfirmEmailAsync(player, token);
 
         var unconfirmedUser = new JoinIdentityUser { UserName = TestUnconfirmedUserEmail };
         await userManager.CreateAsync(unconfirmedUser, TestUserPassword);

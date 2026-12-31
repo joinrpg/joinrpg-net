@@ -1,6 +1,7 @@
 using Bunit;
-using JoinRpg.IdPortal.Components;
+using JoinRpg.IdPortal.Client.OAuth;
 using JoinRpg.IdPortal.OAuthServer;
+using JoinRpg.IdPortal.WebApi;
 using OpenIddict.Abstractions;
 
 namespace JoinRpg.IdPortal.Test.Components;
@@ -35,6 +36,6 @@ public class OAuthScopeListTest : BunitContext
         => RenderItems([scope], email: null).Any(item => item.Contains("Правка сюжетов")).ShouldBe(listed);
 
     private List<string> RenderItems(string[] scopes, string? email)
-        => [.. Render<OAuthScopeList>(p => p.Add(c => c.Scopes, scopes).Add(c => c.Email, email).Add(c => c.IsLongTerm, false))
+        => [.. Render<OAuthScopeList>(p => p.Add(c => c.Scopes, OAuthScopeMapper.ToScopeSet(scopes)).Add(c => c.Email, email).Add(c => c.IsLongTerm, false))
             .FindAll("li").Select(li => li.TextContent.Trim())];
 }

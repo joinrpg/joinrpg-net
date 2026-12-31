@@ -43,6 +43,14 @@ https://github.com/joinrpg/joinrpg-net/blob/2794a2be029740970ec199ae30af7b313fe8
 Чтобы предовратить CSRF, ему в специальной куке присылается стандартный ASP.NET antiforgery token (https://github.com/joinrpg/joinrpg-net/blob/2794a2be029740970ec199ae30af7b313fe849aa/src/JoinRpg.Blazor.Client/ApiClients/GameSubscribeClient.cs 
 https://github.com/joinrpg/joinrpg-net/blob/e86cd11cb594969613309f99901b7e845bcd8d5f/src/JoinRpg.Portal/Infrastructure/CsrfTokenCookieMiddleware.cs 
 
+Острова в IdPortal
+---
+IdPortal переходит на такие же острова (#6732): circuit Blazor Server живёт в памяти одного пода и не даёт развернуть вторую реплику. Отличия от Portal:
+ - Страница (`@page`, `[Authorize]`, заголовок) статическая и лежит в `JoinRpg.IdPortal`, остров — в `JoinRpg.IdPortal.Client`.
+ - Остров пререндерится, но данные грузит только в браузере (`RendererInfo.IsInteractive`), до этого показывает `JoinLoadingMessage`.
+ - Antiforgery-токен Blazor Web App передаёт в WASM сам (`AntiforgeryStateProvider`), отдельной cookie нет. Клиент шлёт его в заголовке `RequestVerificationToken` через `PostWithAntiforgeryAsync`.
+ - API — minimal API в группе `/webapi` (`WebApiRegistration`). Вход и токен проверяет вся группа, поэтому новые эндпоинты добавлять в неё. `UseAntiforgery()` запросы с JSON не отклоняет.
+
 Организация по проектам
 ---
  - Есть проект Joinrpg.Blazor.Client — собирает весь код в одно место, также содержит реализации ApiClient

@@ -1,12 +1,9 @@
-@using JoinRpg.IdPortal.OAuthServer
-@using OpenIddict.Abstractions
-
 @* Что получает приложение — одними словами на экране согласия и в «Подключённых приложениях».
    Список должен совпадать с тем, что отдаёт connect/user_info
    (OAuthServerRegistration.GetUserInfoMethod). Первый пункт он отдаёт при любых scope. *@
 <ul>
     <li>Основные сведения об аккаунте: ваш id, отображаемое имя и ссылка на профиль</li>
-    @if (Scopes.Contains(OpenIddictConstants.Scopes.Email))
+    @if (Scopes.Email)
     {
         @if (Email is null)
         {
@@ -17,27 +14,27 @@
             <li>Адрес электронной почты: <strong>@Email</strong></li>
         }
     }
-    @if (Scopes.Contains(OpenIddictConstants.Scopes.Phone))
+    @if (Scopes.Phone)
     {
         <li>Номер телефона</li>
     }
-    @if (Scopes.Contains(OpenIddictConstants.Scopes.Profile))
+    @if (Scopes.Profile)
     {
         <li>Данные профиля: фамилия, имя и отчество, дата рождения, аватарка, Telegram</li>
     }
-    @if (Scopes.Contains(JoinRpgScopes.Read))
+    @if (Scopes.JoinRpgRead)
     {
         <li>Чтение данных ваших проектов (список проектов, мастера и их права, персонажи, группы, поля, заявки, комментарии к заявкам и на форуме, сюжеты и вводные, включая мастерские тексты)</li>
     }
-    @if (Scopes.Contains(JoinRpgScopes.CharactersWrite))
+    @if (Scopes.JoinRpgCharactersWrite)
     {
         <li>Создание и правка персонажей в выбранных проектах</li>
     }
-    @if (Scopes.Contains(JoinRpgScopes.CommentsWrite))
+    @if (Scopes.JoinRpgCommentsWrite)
     {
         <li>Отправка комментариев от вашего имени в обсуждениях выбранных проектов</li>
     }
-    @if (Scopes.Contains(JoinRpgScopes.PlotsWrite))
+    @if (Scopes.JoinRpgPlotsWrite)
     {
         <li>Правка сюжетов в выбранных проектах: название, теги, краткое содержание и TODO</li>
     }
@@ -48,10 +45,10 @@
 </ul>
 
 @code {
-    [Parameter, EditorRequired] public IReadOnlyCollection<string> Scopes { get; set; } = null!;
+    [Parameter, EditorRequired] public OAuthScopeSet Scopes { get; set; } = null!;
 
     /// <summary>
-    /// Получит ли приложение refresh-токен (<see cref="McpRefreshTokenIssuer.IsRefreshTokenIssuedAsync"/>).
+    /// Получит ли приложение refresh-токен (<c>McpRefreshTokenIssuer.IsRefreshTokenIssuedAsync</c>).
     /// По одним scope этого не понять: MCP-клиенту он выдаётся и без offline_access.
     /// </summary>
     [Parameter, EditorRequired] public bool IsLongTerm { get; set; }
