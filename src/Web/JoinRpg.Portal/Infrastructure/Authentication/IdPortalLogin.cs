@@ -116,7 +116,7 @@ public static class IdPortalLogin
     /// </summary>
     public static async Task SignOutIdPortalAsync(this HttpContext context, string? returnUrl)
     {
-        if (!await IsIdPortalAvailableAsync(context))
+        if (!await IsIdPortalAvailableAsync(context, metadata => metadata.EndSessionEndpoint))
         {
             context.Response.Redirect(HomePath);
             return;
@@ -134,7 +134,7 @@ public static class IdPortalLogin
             properties.Items[RetryKey] = bool.TrueString;
         }
 
-        if (!await IsIdPortalAvailableAsync(context))
+        if (!await IsIdPortalAvailableAsync(context, metadata => metadata.AuthorizationEndpoint))
         {
             RedirectToLoginFailed(context, LoginFailureReason.IdPortalUnavailable, properties.RedirectUri);
             return;
@@ -144,13 +144,14 @@ public static class IdPortalLogin
     }
 
     /// <summary>
-    /// Есть ли метаданные IdPortal: без них обработчик не знает, куда отправить браузер. Если есть, он возьмёт их из того же кеша.
+    /// Есть ли в метаданных IdPortal нужный адрес: без него обработчик не знает, куда отправить браузер, и падает.
+    /// Сам он возьмёт метаданные из того же кеша.
     /// </summary>
     /// <remarks>
     /// Пока кеш пуст, запросы идут за метаданными по одному. Без общего предела их ожидания складывались бы,
     /// и при зависшем IdPortal анонимные запросы заняли бы весь лимит (<see cref="AnonymousRateLimiterExtensions"/>).
     /// </remarks>
-    private static async Task<bool> IsIdPortalAvailableAsync(HttpContext context)
+    private static async Task<bool> IsIdPortalAvailableAsync(HttpContext context, Func<OpenIdConnectConfiguration, string?> getEndpoint)
     {
         var services = context.RequestServices;
         var timeout = services.GetRequiredService<IOptions<IdPortalLoginOptions>>().Value.MetadataTimeout;
@@ -162,7 +163,12 @@ public static class IdPortalLogin
         try
         {
             // Токен отменяет только ожидание очереди: саму загрузку, общую для всех, менеджер не прерывает. Поэтому ещё и WaitAsync
-            _ = await configurationManager.GetConfigurationAsync(cancellation.Token).WaitAsync(cancellation.Token);
+            var metadata = await configurationManager.GetConfigurationAsync(cancellation.Token).WaitAsync(cancellation.Token);
+            if (string.IsNullOrEmpty(getEndpoint(metadata)))
+            {
+                GetLogger(context).LogError("В метаданных IdPortal нет адреса входа или выхода, запрос {requestPath}", context.Request.Path);
+                return false;
+            }
             return true;
         }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)

@@ -142,6 +142,17 @@ public class IdPortalLoginTest
         (await GetLocationAsync(app, "/logout")).PathAndQuery.ShouldBe("/");
     }
 
+    /// <summary>Например, IdPortal откатили на версию, где страницы выхода ещё нет.</summary>
+    [Fact]
+    public async Task MetadataWithoutEndpoints_LoginAndLogoutDoNotFail()
+    {
+        await using var app = await StartAppAsync(metadata: new OpenIdConnectConfiguration());
+
+        ShouldBeLoginFailed(
+            await GetLocationAsync(app, "/login?returnUrl=%2Fgame%2F1"), LoginFailureReason.IdPortalUnavailable, "/game/1");
+        (await GetLocationAsync(app, "/logout")).PathAndQuery.ShouldBe("/");
+    }
+
     /// <summary>Метаданные загружаются по одному, но ждать своей очереди дольше предела никто не должен.</summary>
     [Fact]
     public async Task IdPortalHangs_SimultaneousRequestsDoNotWaitForEachOther()
@@ -212,7 +223,8 @@ public class IdPortalLoginTest
 
     private static async Task<WebApplication> StartAppAsync(
         string clientId = "joinrpg-portal", string clientSecret = "secret",
-        HttpMessageHandler? backchannel = null, TimeSpan? metadataTimeout = null, ILoggerProvider? logs = null)
+        HttpMessageHandler? backchannel = null, TimeSpan? metadataTimeout = null, ILoggerProvider? logs = null,
+        OpenIdConnectConfiguration? metadata = null)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -241,7 +253,7 @@ public class IdPortalLoginTest
         {
             if (backchannel is null)
             {
-                options.Configuration = new OpenIdConnectConfiguration
+                options.Configuration = metadata ?? new OpenIdConnectConfiguration
                 {
                     AuthorizationEndpoint = AuthorizeUrl,
                     EndSessionEndpoint = EndSessionUrl,

@@ -109,6 +109,8 @@ public sealed class PortalSsoFixture : IAsyncLifetime
             UseTestHostNames(builder);
             builder.UseSetting("JoinRpgOidc:ClientId", ClientId);
             builder.UseSetting("JoinRpgOidc:ClientSecret", ClientSecret);
+            // Первый запрос к холодному IdPortal на загруженной машине CI может не уложиться в обычный предел
+            builder.UseSetting("JoinRpgOidc:MetadataTimeout", "00:01:00");
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<IDataProtectionProvider>(sharedKeys);
