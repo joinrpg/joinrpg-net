@@ -369,7 +369,12 @@ public class AccountController(
 
         if (IsIdPortalLoginEnabled)
         {
-            // Чужая форма никого не разлогинит: без верного токена только показываем страницу выхода
+            // Чужая форма никого не разлогинит. Но и на страницу выхода IdPortal с живой сессией не отправляем:
+            // там написано «Вы вышли с сайта». Скорее всего, это устаревшая вкладка, поэтому просим нажать ещё раз.
+            if (!isTokenValid && User.Identity?.IsAuthenticated == true)
+            {
+                return View("ConfirmLogOff", returnUrl);
+            }
             if (isTokenValid)
             {
                 await signInManager.SignOutAsync();

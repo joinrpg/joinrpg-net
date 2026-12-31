@@ -164,7 +164,7 @@ public class PortalSsoScenario(PortalSsoFixture fixture) : IClassFixture<PortalS
 
     /// <summary>Глобальный фильтр antiforgery здесь включён, как на проде: тесты идут в окружении Development.</summary>
     [Fact]
-    public async Task LogOff_WithForgedToken_KeepsPortalSessionButShowsLogoutPage()
+    public async Task LogOff_WithForgedToken_KeepsPortalSessionAndAsksToConfirm()
     {
         var browser = fixture.CreateBrowser();
         _ = await LoginAsync(browser, await CreateUserAsync(), ProtectedPage);
@@ -172,8 +172,13 @@ public class PortalSsoScenario(PortalSsoFixture fixture) : IClassFixture<PortalS
         var page = await browser.PostAsync(
             Portal + "/account/logoff", new() { [AntiforgeryPostHelpers.FormFieldName] = "forged" });
 
-        ShouldBeLogoutPage(page);
+        ShouldBeAt(page, Portal + "/account/logoff");
+        GetText(await page.AsHtmlDocument()).ShouldContain("Вы ещё не вышли с сайта");
         (await HasPortalSessionAsync(browser)).ShouldBeTrue();
+
+        // Форма на странице подтверждения уже с верным токеном
+        ShouldBeLogoutPage(await browser.SubmitAsync(page, "//form[@id='confirmLogoutForm']"));
+        (await HasPortalSessionAsync(browser)).ShouldBeFalse();
     }
 
     [Theory]
