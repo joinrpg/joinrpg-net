@@ -238,8 +238,9 @@ Task<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>> GetApprovedClaimIn
    - `ClaimViewModel` и `SecondRoleViewModel` перестают читать через EF-`Claim` то, что знает
      агрегат: имя персонажа, `IsActive`, утверждённую заявку, ответственного мастера, проект.
      `Claim.HasAccess` получает доменную перегрузку на `ClaimInCharacter`.
-   - EF-`Claim` в этих вьюмоделях остаётся ради комментариев, финансовых операций и
-     `ClaimAccommodationViewModel`. В `CharacterClaimInfo` их нет, и этот ADR их туда не добавляет.
+   - ~~EF-`Claim` в этих вьюмоделях остаётся ради комментариев, финансовых операций и
+     `ClaimAccommodationViewModel`.~~ Уже не остаётся, см. ниже. В `CharacterClaimInfo` комментариев и
+     операций нет, и этот ADR их туда не добавляет.
 
    Сделано в шаге 6 (страница заявки и «вторая роль»). `ClaimViewModel` принимает `ClaimInfo`
    вместо отдельных `CharacterInfo`, `UserInfo` и `ProjectInfo`, контроллер грузит его одним
@@ -251,12 +252,10 @@ Task<IReadOnlyDictionary<CharacterIdentification, ClaimInfo>> GetApprovedClaimIn
    ответственный мастер берётся из `ProjectInfo.GetMasterById` — снять мастера, за которым числятся
    заявки, нельзя, так что он всегда среди действующих.
 
-   На EF в `ClaimViewModel` осталось:
-   - комментарии, финансовые операции и подписки (`ClaimFeeViewModel`; разбивку взноса он с #5397
-     считает по снимку — `ClaimInCharacter.CalculateFeeBreakdown`), типы оплаты, поля (`CustomFieldsViewModel`),
-     проживание (`CanChangeAccommodation`) и `Claim.HasAccess` — по причинам выше;
-   - число других заявок игрока: это заявки на других персонажей, в агрегате их нет, а
-     `UserInfo.ActiveClaims` не включает заявки «на паузе», которые здесь считаются.
+   Позже `ClaimViewModel` освободился от EF-`Claim` целиком: последними переехали поля —
+   `CustomFieldsViewModel.ForClaim` строит их по `ClaimInCharacter`. EF-заявку на странице ещё грузит
+   `ClaimController`: для проверки доступа (`WithClaim`) и для `ClaimFeeViewModel` — финансовых
+   операций и подписок; разбивку взноса он с #5397 считает по снимку (`ClaimInCharacter.CalculateFeeBreakdown`).
 
 Что сознательно НЕ делаем:
 ==

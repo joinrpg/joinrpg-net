@@ -181,7 +181,6 @@ public class ClaimController(
                 projectInfo.ProjectId, ClaimStatusSpec.Active, claimInfo.Claim.PlayerId);
 
         var claimViewModel = new ClaimViewModel(currentUserAccessor,
-            claim,
             claimInfo,
             playerInfo,
             otherClaimsHeaders,

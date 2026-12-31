@@ -1,7 +1,6 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.Data.Interfaces;
-using JoinRpg.DataModel;
 using JoinRpg.Domain;
 using JoinRpg.Domain.Access;
 using JoinRpg.Domain.Problems;
@@ -104,11 +103,6 @@ public class ClaimViewModel
     public RequestedSensitiveDataView RequestedSensitiveData { get; }
     public ClaimSensitiveData SensitiveData { get; }
 
-    /// <param name="claim">
-    /// EF-сущность той же заявки. Пока нужна тому, чего нет в агрегате (ADR021, шаг 6):
-    /// комментариям, финансовым операциям, полям, ответственному мастеру как <see cref="User"/>,
-    /// проживанию.
-    /// </param>
     /// <param name="claimInfo">Заявка вместе с персонажем и профилем игрока (ADR021).</param>
     /// <param name="playerInfo">
     /// Полный профиль игрока со связями: предупреждениям о других заявках и карточке нужны его
@@ -122,7 +116,6 @@ public class ClaimViewModel
     /// предупреждений, перечисляющих другие заявки игрока (#6089).
     /// </param>
     public ClaimViewModel(ICurrentUserAccessor currentUser,
-        Claim claim,
       ClaimInfo claimInfo,
       UserInfoExtended playerInfo,
       IReadOnlyCollection<ClaimWithPlayer> otherClaimsHeaders,
@@ -135,15 +128,9 @@ public class ClaimViewModel
       IReadOnlyDictionary<UserIdentification, UserInfoHeader> fieldUsers,
       UserProfileDetailsBuilder cardBuilder)
     {
-        ArgumentNullException.ThrowIfNull(claim);
         ArgumentNullException.ThrowIfNull(claimInfo);
         ArgumentNullException.ThrowIfNull(playerInfo);
         ArgumentNullException.ThrowIfNull(discussion);
-        if (claim.GetId() != claimInfo.ClaimId)
-        {
-            throw new ArgumentException(
-                $"Claim entity {claim.GetId()} does not match claim info {claimInfo.ClaimId}", nameof(claimInfo));
-        }
         if (playerInfo.UserId != claimInfo.Claim.PlayerId)
         {
             throw new ArgumentException(
@@ -190,7 +177,7 @@ public class ClaimViewModel
 
         ResponsibleMasterId = claimData.ResponsibleMasterId;
         ResponsibleMaster = new UserLinkViewModel(projectInfo.GetMasterById(claimData.ResponsibleMasterId).UserInfo);
-        Fields = new CustomFieldsViewModel(currentUser.UserId, claim, projectInfo, fieldUsers);
+        Fields = CustomFieldsViewModel.ForClaim(claimInfo.ClaimInCharacter, accessArguments, fieldUsers);
         Navigation =
             CharacterNavigationViewModel.FromClaim(characterInfo,
                 claimInfo.ClaimId,

@@ -1,7 +1,9 @@
 using JoinRpg.Common.PrimitiveTypes.Users;
+using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.DomainTypes.ProjectMetadata;
 
 namespace JoinRpg.WebPortal.Models.Test;
@@ -226,7 +228,7 @@ public class CustomFieldsViewModelTest
         var claim = mock.CreateClaim(mock.Character, mock.Player);
         mock.AssignFieldValues(claim, new FieldWithValue(mock.CharacterFieldInfo, "test"));
 
-        var vm = new CustomFieldsViewModel(mock.Player.UserId, claim, mock.ProjectInfo, FieldUserLinksLoader.None);
+        var vm = CreateForClaim(mock, claim);
 
         var characterField = vm.Field(mock.CharacterFieldInfo);
 
@@ -243,7 +245,7 @@ public class CustomFieldsViewModelTest
         var mock = new MockedProject();
         var claim = mock.CreateClaim(mock.Character, mock.Player);
 
-        var vm = new CustomFieldsViewModel(mock.Player.UserId, claim, mock.ProjectInfo, FieldUserLinksLoader.None);
+        var vm = CreateForClaim(mock, claim);
 
         var characterField = vm.Field(mock.CharacterFieldInfo);
 
@@ -252,6 +254,30 @@ public class CustomFieldsViewModelTest
         characterField.ShouldNotHaveValue();
 
         characterField.ShouldBeEditable();
+    }
+
+    /// <summary>
+    /// Игрок неутверждённой заявки видит только публичные значения персонажа. Непубличное не должно попасть
+    /// даже в <see cref="FieldValueViewModel.Value"/>: поле доступно для правки, и форма показала бы его.
+    /// </summary>
+    [Fact]
+    public void UnapprovedClaimShowsOnlyPublicCharacterValues()
+    {
+        var mock = new MockedProject();
+        mock.AssignFieldValues(mock.Character,
+            new FieldWithValue(mock.CharacterFieldInfo, "секрет персонажа"),
+            new FieldWithValue(mock.PublicFieldInfo, "публичное"));
+        var claim = mock.CreateClaim(mock.Character, mock.Player);
+
+        var vm = CreateForClaim(mock, claim);
+
+        var secretField = vm.Field(mock.CharacterFieldInfo).ShouldNotBeNull();
+        secretField.ShouldBeHidden();
+        secretField.ShouldNotHaveValue();
+
+        var publicField = vm.Field(mock.PublicFieldInfo).ShouldNotBeNull();
+        publicField.ShouldBeVisible();
+        publicField.Value.ShouldBe("публичное");
     }
 
     [Fact]
@@ -291,7 +317,7 @@ public class CustomFieldsViewModelTest
         var conditionalHeader = Mock.CreateConditionalHeader(Mock.Group);
         var claim = Mock.CreateApprovedClaim(Mock.CreateCharacter("another"), Mock.Player);
 
-        var vm = new CustomFieldsViewModel(Mock.Player.UserId, claim, Mock.ProjectInfo, FieldUserLinksLoader.None);
+        var vm = CreateForClaim(Mock, claim);
         var characterField = vm.Field(conditionalHeader);
 
         _ = characterField.ShouldNotBeNull();
@@ -309,7 +335,7 @@ public class CustomFieldsViewModelTest
 
         var claim = Mock.CreateApprovedClaim(Mock.Character, Mock.Player);
 
-        var vm = new CustomFieldsViewModel(Mock.Player.UserId, claim, Mock.ProjectInfo, FieldUserLinksLoader.None);
+        var vm = CreateForClaim(Mock, claim);
         var characterField = vm.Field(conditionalHeader);
 
         _ = characterField.ShouldNotBeNull();
@@ -409,6 +435,19 @@ public class CustomFieldsViewModelTest
         return CustomFieldsViewModel.ForAddClaim(
             characterInfo,
             AccessArgumentsFactory.CreateForAdd(characterInfo, new UserIdentification(mock.Player.UserId)).WithoutMasterAccess(),
+            FieldUserLinksLoader.None);
+    }
+
+    /// <summary>
+    /// Поля так, как их видит игрок на странице своей заявки. Агрегат — снимок, поэтому мок к этому моменту
+    /// должен быть уже настроен.
+    /// </summary>
+    private static CustomFieldsViewModel CreateForClaim(MockedProject mock, DataModel.Claim claim)
+    {
+        var claimInCharacter = new ClaimInCharacter(mock.GetCharacterInfo(claim.Character), claim.GetId());
+        return CustomFieldsViewModel.ForClaim(
+            claimInCharacter,
+            AccessArgumentsFactory.Create(claimInCharacter.Character, claimInCharacter.Claim, new UserIdentification(mock.Player.UserId)),
             FieldUserLinksLoader.None);
     }
 

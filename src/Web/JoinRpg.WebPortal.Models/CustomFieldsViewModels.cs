@@ -3,8 +3,8 @@ using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebComponents;
 using JoinRpg.DataModel;
 using JoinRpg.Domain;
-using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
+using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Markdown;
 using JoinRpg.Web.ProjectMasterTools.Fields;
 using Microsoft.AspNetCore.Components;
@@ -243,6 +243,20 @@ public class CustomFieldsViewModel
             users);
 
     /// <summary>
+    /// Поля существующей заявки поверх доменного агрегата (ADR021) — страница заявки. У утверждённой заявки
+    /// видны все поля персонажа, у неутверждённой — только публичные: её игрок к персонажу доступа не имеет.
+    /// </summary>
+    public static CustomFieldsViewModel ForClaim(
+        ClaimInCharacter claim,
+        AccessArguments accessArguments,
+        IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
+        => new(accessArguments,
+            claim.Character,
+            claim.GetAllFields(),
+            overrideValues: null,
+            users);
+
+    /// <summary>
     /// Поля персонажа для печати поверх доменного агрегата (ADR013): только character-bound и только
     /// те, что помечены «включать в распечатку».
     /// </summary>
@@ -287,23 +301,6 @@ public class CustomFieldsViewModel
               character.GetFields(projectInfo).BoundTo(FieldBoundTo.Character),
               overrideValues: null,
               users)
-    {
-    }
-
-    /// <summary>
-    /// Called from Claim and Claim list
-    /// </summary>
-    public CustomFieldsViewModel(
-        int? currentUserId,
-        Claim claim,
-        ProjectInfo projectInfo,
-        IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
-      : this(
-            AccessArgumentsFactory.Create(claim, currentUserId, projectInfo),
-            AvailabilityTarget(claim.Character, projectInfo),
-            claim.GetFields(projectInfo),
-            overrideValues: null,
-            users)
     {
     }
 
