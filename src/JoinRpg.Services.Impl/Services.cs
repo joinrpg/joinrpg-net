@@ -59,6 +59,7 @@ public static class Services
             .AddJob<BudgetExpensesAlertJob>()
             .AddJob<BudgetMonthlyReportJob>()
             .AddJob<BastiliaGamesSyncDailyJob>()
+            .AddJob<BastiliaMembersSyncDailyJob>()
             .AddJob<DefaultAvatarsBackfillJob>()
 #pragma warning disable CS0618 // Разовые починки данных, возвращены для восстановления майского бекапа
             .AddJob<UnhotNpcJob>()

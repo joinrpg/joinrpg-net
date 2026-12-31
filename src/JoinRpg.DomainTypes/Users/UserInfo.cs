@@ -20,7 +20,8 @@ public record class UserInfo(
     bool HasPassword,
     DateOnly? BirthDate = null,
     string? PassportData = null,
-    string? RegistrationAddress = null)
+    string? RegistrationAddress = null,
+    bool IsBastiliaMember = false)
 {
     public UserDisplayName DisplayName { get; } = new UserDisplayName(UserFullName, Email);
 

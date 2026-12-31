@@ -36,7 +36,8 @@ internal static class UserInfoTestExtensions
             user.PasswordHash != null,
             user.Extra?.BirthDate is DateTime birthDate ? DateOnly.FromDateTime(birthDate) : null,
             user.Extra?.PassportData,
-            user.Extra?.RegistrationAddress
+            user.Extra?.RegistrationAddress,
+            user.IsBastiliaMember
             );
     }
 }

@@ -45,7 +45,7 @@ public class UserServiceImpl(
             user.Extra.PassportData = passportData;
             user.Extra.RegistrationAddress = registrationAddress;
         }
-        user.PrefferedName = userFullName.PrefferedName?.Value;
+        user.SetPrefferedName(userFullName.PrefferedName?.Value);
 
 
         user.Extra.Gender = gender;
@@ -131,7 +131,10 @@ public class UserServiceImpl(
             return;
         }
 
-        user.PrefferedName ??= userFullName.PrefferedName?.Value;
+        if (user.PrefferedName is null)
+        {
+            user.SetPrefferedName(userFullName.PrefferedName?.Value);
+        }
         user.SurName ??= userFullName.SurName?.Value;
         user.BornName ??= userFullName.BornName?.Value;
         user.FatherName ??= userFullName.FatherName?.Value;

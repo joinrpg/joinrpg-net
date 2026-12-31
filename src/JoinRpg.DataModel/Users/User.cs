@@ -33,6 +33,10 @@ public class User
     [DisplayName("Подтвержденный профиль")]
     public bool VerifiedProfileFlag { get; set; }
 
+    /// <summary>
+    /// Действующий член клуба «Бастилия». Источник — сайт рейтинга, раз в сутки переносит <c>BastiliaMembersSyncDailyJob</c>.
+    /// </summary>
+    public bool IsBastiliaMember { get; set; }
 
     public virtual UserAuthDetails Auth { get; set; }
 
