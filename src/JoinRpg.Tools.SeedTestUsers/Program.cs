@@ -46,9 +46,9 @@ internal static class Program
 
         await using var idPortal = IdPortalClientSeeder.BuildHost(GetSourcePath("JoinRpg.IdPortal", "JoinRpg.IdPortal"));
 
-        // Обе базы проверяем до первой записи
-        if (!LocalDatabaseGuard.IsLocal(sp.GetRequiredService<IConfiguration>(), "DefaultConnection")
-            || !LocalDatabaseGuard.IsLocal(idPortal.Configuration, "IdPortal"))
+        // Проверяем до первой записи и все базы: в DataProtection, например, могли бы записаться ключи
+        if (!LocalDatabaseGuard.AreAllLocal(sp.GetRequiredService<IConfiguration>(), "DefaultConnection")
+            || !LocalDatabaseGuard.AreAllLocal(idPortal.Configuration, "IdPortal"))
         {
             Console.Error.WriteLine("Прерываю, чтобы случайно не записать тестовые данные в чужую БД.");
             return 1;

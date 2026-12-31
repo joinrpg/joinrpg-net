@@ -220,10 +220,13 @@ public class PortalSsoScenario(PortalSsoFixture fixture) : IClassFixture<PortalS
     }
 
     [Theory]
-    [InlineData("/account/login?returnUrl=%2Fgame%2Fcreate")]
-    [InlineData("/Account/PerformExternalLogin")]
-    [InlineData("/account/externalloginconfirmation")]
-    public async Task OldLoginForms_StartLoginThroughIdPortal(string path)
+    [InlineData("/account/login?returnUrl=%2Fgame%2Fcreate", true)]
+    [InlineData("/account/login?returnUrl=%2Fgame%2Fcreate", false)]
+    [InlineData("/Account/PerformExternalLogin", true)]
+    [InlineData("/Account/PerformExternalLogin", false)]
+    [InlineData("/account/externalloginconfirmation", true)]
+    [InlineData("/account/externalloginconfirmation", false)]
+    public async Task OldLoginForms_StartLoginThroughIdPortal(string path, bool isTokenValid)
     {
         await using var oldPortal = fixture.CreatePortalWithOldLogin();
         var browser = fixture.CreateBrowser();
@@ -235,7 +238,7 @@ public class PortalSsoScenario(PortalSsoFixture fixture) : IClassFixture<PortalS
 
         var page = await browser.PostAsync(Portal + path, new()
         {
-            [AntiforgeryPostHelpers.FormFieldName] = token,
+            [AntiforgeryPostHelpers.FormFieldName] = isTokenValid ? token : "expired",
             ["Email"] = email,
             ["Password"] = PortalSsoFixture.Password,
             ["provider"] = "Vkontakte",
@@ -245,6 +248,44 @@ public class PortalSsoScenario(PortalSsoFixture fixture) : IClassFixture<PortalS
         ShouldBeAt(page, IdPortal + "/Account/Login");
         browser.GetCookies(Portal).ShouldNotContain(cookie => cookie.Name == PortalSessionCookie);
         ShouldBeAt(await SubmitLoginFormAsync(browser, page, email), Portal + "/game/create");
+    }
+
+    /// <summary>Пока вход через IdPortal выключен, формы без верного токена отклоняются, хотя проверка переехала в сами методы.</summary>
+    [Theory]
+    [InlineData("/account/login")]
+    [InlineData("/account/externalloginconfirmation")]
+    public async Task OldLoginForms_WithOldLogin_RequireAntiforgeryToken(string path)
+    {
+        await using var oldPortal = fixture.CreatePortalWithOldLogin();
+        var browser = fixture.CreateBrowser();
+        browser.Route(PortalSsoFixture.MainHost, oldPortal.Server);
+
+        var page = await browser.PostAsync(Portal + path, new()
+        {
+            [AntiforgeryPostHelpers.FormFieldName] = "expired",
+            ["Email"] = await CreateUserAsync(),
+            ["Password"] = PortalSsoFixture.Password,
+        });
+
+        ShouldBeAt(page, Portal + "/error/antiforgery");
+        browser.GetCookies(Portal).ShouldNotContain(cookie => cookie.Name == PortalSessionCookie);
+    }
+
+    /// <summary>Так заканчивается привязка соцсети в профиле, если её state не прочитался.</summary>
+    [Fact]
+    public async Task ExternalLoginFailed_ShowsErrorInsteadOfLogin()
+    {
+        var browser = fixture.CreateBrowser();
+
+        var page = await browser.OpenAsync(ExternalLoginRemoteFailure.AddFailedFlag(Portal + "/Account/Login"));
+
+        ShouldBeAt(page, Portal + "/Account/Login");
+        var html = await page.AsHtmlDocument();
+        GetText(html).ShouldContain("начните привязку заново");
+        var profileLink = html.DocumentNode.SelectNodes("//a[@href]").ShouldNotBeNull().Select(link => link.GetAttributeValue("href", ""))
+            .First(href => href.EndsWith("/setupprofile", StringComparison.OrdinalIgnoreCase));
+        // Страница существует, но требует входа
+        ShouldBeAt(await browser.OpenAsync(Portal + profileLink), IdPortal + "/Account/Login");
     }
 
     [Fact]

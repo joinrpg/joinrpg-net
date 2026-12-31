@@ -10,8 +10,16 @@ internal static class LocalDatabaseGuard
 
     private static readonly string[] LocalHosts = ["localhost", "127.0.0.1"];
 
+    /// <summary>Локальны ли все заданные строки подключения. <paramref name="requiredName"/> должна быть задана.</summary>
+    public static bool AreAllLocal(IConfiguration configuration, string requiredName)
+        => configuration.GetSection("ConnectionStrings").GetChildren()
+            .Where(connection => !string.IsNullOrWhiteSpace(connection.Value))
+            .Select(connection => connection.Key)
+            .Union([requiredName], StringComparer.OrdinalIgnoreCase)
+            .All(name => IsLocal(configuration, name));
+
     /// <summary>Если база не локальная, пишет об этом в консоль. Саму строку не показывает: в ней пароль.</summary>
-    public static bool IsLocal(IConfiguration configuration, string connectionStringName)
+    private static bool IsLocal(IConfiguration configuration, string connectionStringName)
     {
         var hosts = GetHosts(configuration.GetConnectionString(connectionStringName));
         if (hosts.Length > 0 && hosts.All(host => LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase)))

@@ -3,6 +3,7 @@ using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace JoinRpg.Portal.Infrastructure.Authentication;
@@ -63,7 +64,7 @@ public static class IdPortalLogin
                 // Выход GET-запросом извне: разлогинить могла бы чужая ссылка
                 options.RemoteSignOutPath = PathString.Empty;
 
-                // По умолчанию минута: столько ждал бы каждый входящий, если IdPortal завис
+                // По умолчанию минута. Начало входа и выход ждут ещё меньше, см. IsIdPortalAvailableAsync
                 options.BackchannelTimeout = TimeSpan.FromSeconds(10);
 
                 options.Events = new OpenIdConnectEvents
@@ -115,16 +116,14 @@ public static class IdPortalLogin
     /// </summary>
     public static async Task SignOutIdPortalAsync(this HttpContext context, string? returnUrl)
     {
-        try
+        if (!await IsIdPortalAvailableAsync(context))
         {
-            await context.SignOutAsync(
-                AuthenticationScheme, new AuthenticationProperties { RedirectUri = GetSafeReturnUrl(returnUrl) });
-        }
-        catch (InvalidOperationException exception)
-        {
-            GetLogger(context).LogError(exception, "Не удалось отправить на страницу выхода IdPortal");
             context.Response.Redirect(HomePath);
+            return;
         }
+
+        await context.SignOutAsync(
+            AuthenticationScheme, new AuthenticationProperties { RedirectUri = GetSafeReturnUrl(returnUrl) });
     }
 
     private static async Task ChallengeAsync(HttpContext context, string? returnUrl, bool isRetry)
@@ -135,15 +134,46 @@ public static class IdPortalLogin
             properties.Items[RetryKey] = bool.TrueString;
         }
 
+        if (!await IsIdPortalAvailableAsync(context))
+        {
+            RedirectToLoginFailed(context, LoginFailureReason.IdPortalUnavailable, properties.RedirectUri);
+            return;
+        }
+
+        await context.ChallengeAsync(AuthenticationScheme, properties);
+    }
+
+    /// <summary>
+    /// Есть ли метаданные IdPortal: без них обработчик не знает, куда отправить браузер. Если есть, он возьмёт их из того же кеша.
+    /// </summary>
+    /// <remarks>
+    /// Пока кеш пуст, запросы идут за метаданными по одному. Без общего предела их ожидания складывались бы,
+    /// и при зависшем IdPortal анонимные запросы заняли бы весь лимит (<see cref="AnonymousRateLimiterExtensions"/>).
+    /// </remarks>
+    private static async Task<bool> IsIdPortalAvailableAsync(HttpContext context)
+    {
+        var services = context.RequestServices;
+        var timeout = services.GetRequiredService<IOptions<IdPortalLoginOptions>>().Value.MetadataTimeout;
+        var configurationManager = services.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
+            .Get(AuthenticationScheme).ConfigurationManager!;
+
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+        cancellation.CancelAfter(timeout);
         try
         {
-            await context.ChallengeAsync(AuthenticationScheme, properties);
+            // Токен отменяет только ожидание очереди: саму загрузку, общую для всех, менеджер не прерывает. Поэтому ещё и WaitAsync
+            _ = await configurationManager.GetConfigurationAsync(cancellation.Token).WaitAsync(cancellation.Token);
+            return true;
         }
-        catch (InvalidOperationException exception)
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
-            // Метаданные IdPortal получить не удалось. OnRemoteFailure тут не вызывается: до возврата дело не дошло
-            GetLogger(context).LogError(exception, "Не удалось отправить на вход в IdPortal");
-            RedirectToLoginFailed(context, LoginFailureReason.IdPortalUnavailable, properties.RedirectUri);
+            // Браузер закрыл соединение, ответ никто не увидит
+            return false;
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or OperationCanceledException)
+        {
+            GetLogger(context).LogError(exception, "Не удалось получить метаданные IdPortal, предел ожидания {timeout}", timeout);
+            return false;
         }
     }
 

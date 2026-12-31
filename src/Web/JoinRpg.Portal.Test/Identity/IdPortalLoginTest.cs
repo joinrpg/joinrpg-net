@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using JoinRpg.Common.WebInfrastructure;
 using JoinRpg.Portal.Infrastructure.Authentication;
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace JoinRpg.Portal.Test.Identity;
@@ -132,11 +135,54 @@ public class IdPortalLoginTest
     [Fact]
     public async Task IdPortalUnavailable_LoginAndLogoutDoNotFail()
     {
-        await using var app = await StartAppAsync(isIdPortalAvailable: false);
+        await using var app = await StartAppAsync(backchannel: new UnavailableHandler());
 
         ShouldBeLoginFailed(
             await GetLocationAsync(app, "/login?returnUrl=%2Fgame%2F1"), LoginFailureReason.IdPortalUnavailable, "/game/1");
         (await GetLocationAsync(app, "/logout")).PathAndQuery.ShouldBe("/");
+    }
+
+    /// <summary>Метаданные загружаются по одному, но ждать своей очереди дольше предела никто не должен.</summary>
+    [Fact]
+    public async Task IdPortalHangs_SimultaneousRequestsDoNotWaitForEachOther()
+    {
+        await using var app = await StartAppAsync(backchannel: new HangingHandler(), metadataTimeout: TimeSpan.FromSeconds(1));
+        var stopwatch = Stopwatch.StartNew();
+
+        var logins = Enumerable.Range(0, 8).Select(_ => GetLocationAsync(app, "/login?returnUrl=%2Fgame%2F1")).ToList();
+        var logouts = Enumerable.Range(0, 8).Select(_ => GetLocationAsync(app, "/logout")).ToList();
+
+        foreach (var location in await Task.WhenAll(logins))
+        {
+            ShouldBeLoginFailed(location, LoginFailureReason.IdPortalUnavailable, "/game/1");
+        }
+        (await Task.WhenAll(logouts)).ShouldAllBe(location => location.PathAndQuery == "/");
+        // По очереди вышло бы не меньше 16 секунд
+        stopwatch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(8));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task IdPortalHangs_ErrorIsLoggedOnlyIfUserIsStillWaiting(bool isConnectionClosed)
+    {
+        var logs = new RecordingLoggerProvider();
+        await using var app = await StartAppAsync(
+            backchannel: new HangingHandler(),
+            metadataTimeout: isConnectionClosed ? TimeSpan.FromMinutes(1) : TimeSpan.FromMilliseconds(100),
+            logs: logs);
+        using var scope = app.Services.CreateScope();
+        using var connection = new CancellationTokenSource();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider, RequestAborted = connection.Token };
+
+        var login = context.ChallengeIdPortalAsync("/game/1");
+        if (isConnectionClosed)
+        {
+            await connection.CancelAsync();
+        }
+        await login;
+
+        logs.Levels.Contains(LogLevel.Error).ShouldBe(!isConnectionClosed);
     }
 
     [Fact]
@@ -165,14 +211,20 @@ public class IdPortalLoginTest
             .Message.ShouldContain("ClientSecret");
 
     private static async Task<WebApplication> StartAppAsync(
-        string clientId = "joinrpg-portal", string clientSecret = "secret", bool isIdPortalAvailable = true)
+        string clientId = "joinrpg-portal", string clientSecret = "secret",
+        HttpMessageHandler? backchannel = null, TimeSpan? metadataTimeout = null, ILoggerProvider? logs = null)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        if (logs is not null)
+        {
+            _ = builder.Logging.AddProvider(logs);
+        }
         _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["JoinRpgOidc:ClientId"] = clientId,
             ["JoinRpgOidc:ClientSecret"] = clientSecret,
+            ["JoinRpgOidc:MetadataTimeout"] = (metadataTimeout ?? TimeSpan.FromSeconds(5)).ToString(),
         });
         builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
@@ -187,7 +239,7 @@ public class IdPortalLoginTest
             });
         _ = builder.Services.Configure<OpenIdConnectOptions>(IdPortalLogin.AuthenticationScheme, options =>
         {
-            if (isIdPortalAvailable)
+            if (backchannel is null)
             {
                 options.Configuration = new OpenIdConnectConfiguration
                 {
@@ -197,7 +249,7 @@ public class IdPortalLoginTest
             }
             else
             {
-                options.BackchannelHttpHandler = new UnavailableHandler();
+                options.BackchannelHttpHandler = backchannel;
             }
         });
 
@@ -254,5 +306,32 @@ public class IdPortalLoginTest
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             => throw new HttpRequestException("IdPortal недоступен");
+    }
+
+    private sealed class RecordingLoggerProvider : ILoggerProvider, ILogger
+    {
+        private readonly ConcurrentQueue<LogLevel> levels = new();
+
+        public IReadOnlyCollection<LogLevel> Levels => levels;
+
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => levels.Enqueue(logLevel);
+
+        public void Dispose() { }
+    }
+
+    private sealed class HangingHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new UnreachableException();
+        }
     }
 }

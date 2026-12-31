@@ -37,7 +37,10 @@ public class AccountController(
     {
         if (IsIdPortalLoginEnabled)
         {
-            return await LoginThroughIdPortalAsync(returnUrl);
+            // С признаком сбоя сюда попадает только привязка соцсети в профиле, если её state не прочитался
+            return externalLoginFailed is null
+                ? await LoginThroughIdPortalAsync(returnUrl)
+                : View("LoginFailed", new LoginFailedViewModel(LoginFailureReason.ExternalLoginFailed, returnUrl));
         }
 
         var viewModel = await CreateLoginPageViewModelAsync(returnUrl);
@@ -79,15 +82,21 @@ public class AccountController(
 
     //
     // POST: /Account/Login
+    // Antiforgery-токен проверяем сами: при входе через IdPortal форма из старой вкладки только начинает вход
     [HttpPost]
     [AllowAnonymous]
-
-    public async Task<ActionResult> Login(LoginViewModel model, string returnUrl)
+    [IgnoreAntiforgeryToken]
+    public async Task<ActionResult> Login(LoginViewModel model, string returnUrl, [FromServices] IAntiforgery antiforgery)
     {
         if (IsIdPortalLoginEnabled)
         {
             // Форму отправили из давно открытой вкладки
             return await LoginThroughIdPortalAsync(returnUrl);
+        }
+
+        if (!await antiforgery.IsRequestValidAsync(HttpContext))
+        {
+            return new AntiforgeryValidationFailedResult();
         }
 
         if (!ModelState.IsValid)
@@ -306,14 +315,21 @@ public class AccountController(
 
     //
     // POST: /Account/ExternalLoginConfirmation
+    // Antiforgery-токен проверяем сами, как в Login
     [HttpPost]
     [AllowAnonymous]
-
-    public async Task<ActionResult> ExternalLoginConfirmation(ExternalLoginConfirmationViewModel model)
+    [IgnoreAntiforgeryToken]
+    public async Task<ActionResult> ExternalLoginConfirmation(
+        ExternalLoginConfirmationViewModel model, [FromServices] IAntiforgery antiforgery)
     {
         if (IsIdPortalLoginEnabled)
         {
             return await LoginThroughIdPortalAsync(model.ReturnUrl);
+        }
+
+        if (!await antiforgery.IsRequestValidAsync(HttpContext))
+        {
+            return new AntiforgeryValidationFailedResult();
         }
 
         if (User.Identity?.IsAuthenticated == true)

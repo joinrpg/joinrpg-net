@@ -5,7 +5,7 @@
 @model LoginFailedViewModel
 @inject IOptions<JoinRpgHostNamesOptions> HostNames
 @{
-    ViewBag.Title = "Не удалось войти";
+    ViewBag.Title = Model.Reason == LoginFailureReason.ExternalLoginFailed ? "Соцсеть не привязана" : "Не удалось войти";
 }
 
 <h2>@ViewBag.Title</h2>
@@ -32,6 +32,12 @@
                        param-Label="@("Выйти из аккаунта")" />
         </form>
         break;
+    case LoginFailureReason.ExternalLoginFailed:
+        <p>
+            Соцсеть вернула ответ, который не удалось прочитать. Чтобы попробовать ещё раз,
+            <a href="@Url.Action("SetupProfile", "Manage")">откройте свой профиль</a> и начните привязку заново.
+        </p>
+        break;
     default:
         <p>
             Попробуйте ещё раз. Если ошибка повторяется, проверьте, что в браузере разрешены cookie,
@@ -40,10 +46,13 @@
         break;
 }
 
-<p>
-    <component type="typeof(JoinButton)"
-               render-mode="Static"
-               param-Href="@Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl })"
-               param-Variation="VariationStyleEnum.Primary"
-               param-Label="@("Попробовать ещё раз")" />
-</p>
+@if (Model.Reason != LoginFailureReason.ExternalLoginFailed)
+{
+    <p>
+        <component type="typeof(JoinButton)"
+                   render-mode="Static"
+                   param-Href="@Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl })"
+                   param-Variation="VariationStyleEnum.Primary"
+                   param-Label="@("Попробовать ещё раз")" />
+    </p>
+}

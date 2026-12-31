@@ -13,5 +13,8 @@ public class IdPortalLoginOptions
 
     public string? ClientSecret { get; set; }
 
+    /// <summary>Сколько запрос ждёт метаданные IdPortal, пока их нет в кеше. Потом считаем, что IdPortal недоступен.</summary>
+    public TimeSpan MetadataTimeout { get; set; } = TimeSpan.FromSeconds(5);
+
     public bool IsEnabled => !string.IsNullOrWhiteSpace(ClientId);
 }
