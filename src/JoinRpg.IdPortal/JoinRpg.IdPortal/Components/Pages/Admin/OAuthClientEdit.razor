@@ -1,4 +1,4 @@
-@page "/admin/oauthclients/{ClientId}/edit"
+@page "/admin/oauthclients/edit"
 @attribute [Authorize]
 @using JoinRpg.IdPortal.Client.OAuthAdmin
 
@@ -7,10 +7,11 @@
 <JoinAdminAuthorizeView Roles="@Security.AdminRoleName">
     <h3>Редактировать OAuth-клиент «@ClientId»</h3>
 
-    <OAuthClientEditForm ClientId="@ClientId" @rendermode="InteractiveWebAssembly" />
+    <OAuthClientEditForm ClientId="@(ClientId ?? "")" @rendermode="InteractiveWebAssembly" />
 </JoinAdminAuthorizeView>
 
 @code {
-    [Parameter]
-    public string ClientId { get; set; } = "";
+    /// <summary>В query, а не в пути: у CIMD-клиента это URL со слэшами.</summary>
+    [SupplyParameterFromQuery]
+    private string? ClientId { get; set; }
 }

@@ -45,7 +45,7 @@ else
                     </ul>
                 </td>
                 <td>
-                    <JoinButton Href="@($"/admin/oauthclients/{client.ClientId}/edit")" Preset="ButtonPreset.Edit" />
+                    <JoinButton Href="@($"/admin/oauthclients/edit?clientId={Uri.EscapeDataString(client.ClientId)}")" Preset="ButtonPreset.Edit" />
                     <JoinButton Preset="ButtonPreset.Delete"
                                 AutoConfirm="true"
                                 AutoConfirmMessage="@($"Вы уверены, что хотите удалить OAuth-клиента «{client.DisplayName ?? client.ClientId}»?")"
