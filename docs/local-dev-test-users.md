@@ -20,10 +20,10 @@
 dotnet run --project src/JoinRpg.Tools.SeedTestUsers
 ```
 
-Перед созданием скрипт проверяет, что строка подключения (`ConnectionStrings:DefaultConnection`
-из `appsettings.Development.json`) указывает на `localhost`/`127.0.0.1` — если нет, он
-отказывается что-либо создавать. Скрипт идемпотентен: если `master@example.com` уже существует,
-он ничего не делает и просто сообщает об этом.
+Перед созданием скрипт проверяет, что все заданные строки подключения Portal и IdPortal указывают
+на `localhost`/`127.0.0.1`. Если нет, он отказывается что-либо создавать. Скрипт
+можно запускать повторно: если `master@example.com` уже существует, пользователей и проект он не трогает,
+а клиенту IdPortal возвращает известные секрет и адреса.
 
 **Если тебе как агенту нужны тестовые пользователи или проект, а их нет в локальной БД —
 просто запусти эту команду.**
@@ -47,6 +47,39 @@ Email у всех троих подтверждён (`EmailConfirmed = true`), �
 через `ICreateProjectService` (тот же путь, что и обычное создание проекта через UI),
 поэтому у него корректно настроены `RootGroup`, `ProjectDetails` и `ProjectAcl` с полными
 правами владельца для `master@example.com`.
+
+## Вход через IdPortal
+
+Portal умеет входить и выходить через IdPortal ([#6380](https://github.com/joinrpg/joinrpg-net/issues/6380)).
+Локально это выключено, и работает обычная форма входа. Скрипт создаёт в IdPortal нужного клиента:
+
+| Настройка | Значение |
+|---|---|
+| Client ID | `joinrpg-portal` |
+| Секрет | `local-dev-secret` |
+| Адрес возврата после входа | `https://localhost:5001/signin-joinrpg` |
+| Адрес возврата после выхода | `https://localhost:5001/signout-callback-joinrpg` |
+
+Чтобы включить вход через IdPortal:
+
+1. Запустить скрипт — он создаст клиента, даже если тестовые пользователи уже есть.
+2. Записать клиента в user-secrets Portal:
+
+    ```bash
+    dotnet user-secrets --project src/Web/JoinRpg.Portal set "JoinRpgOidc:ClientId" "joinrpg-portal"
+    dotnet user-secrets --project src/Web/JoinRpg.Portal set "JoinRpgOidc:ClientSecret" "local-dev-secret"
+    ```
+
+3. Запустить оба приложения, IdPortal — по https:
+
+    ```bash
+    dotnet run --project src/JoinRpg.IdPortal/JoinRpg.IdPortal --launch-profile https
+    dotnet run --project src/Web/JoinRpg.Portal
+    ```
+
+Portal обращается к IdPortal по https, поэтому dev-сертификат должен быть доверенным: `dotnet dev-certs https --trust`.
+
+Чтобы выключить — `dotnet user-secrets --project src/Web/JoinRpg.Portal remove "JoinRpgOidc:ClientId"`.
 
 ## Почему отдельный скрипт, а не код внутри Portal
 

@@ -1,0 +1,17 @@
+@model string?
+@{
+    ViewBag.Title = "Подтвердите выход";
+}
+
+<h2>@ViewBag.Title</h2>
+
+<p>
+    Вы ещё не вышли с сайта: страница, на которой вы нажали «Выйти», устарела. Нажмите кнопку, чтобы выйти.
+</p>
+<form asp-controller="Account" asp-action="LogOff" asp-route-returnUrl="@Model" method="post" id="confirmLogoutForm">
+    <component type="typeof(JoinButton)"
+               render-mode="Static"
+               param-Submit="true"
+               param-Variation="VariationStyleEnum.Primary"
+               param-Label="@("Выйти с сайта")" />
+</form>
