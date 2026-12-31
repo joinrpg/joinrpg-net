@@ -396,9 +396,9 @@ public static class OAuthServerRegistration
     /// Устаревают до повторной авторизации клиента: refresh переиспользует этот principal, а
     /// refresh-токены rolling со sliding expiration, так что активный клиент может не
     /// переавторизовываться вовсе. По той же причине токены, выданные до появления этих claims,
-    /// их так и не получат. Cookie IdPortal пересобирается раз в интервал SecurityStampValidator
-    /// (по умолчанию 30 минут) — на фоне сказанного это не важно. Email из cookie сюда не
-    /// копируется — шапке он не нужен, а клиенту отдаётся только по scope email через user_info.
+    /// их так и не получат. Сама cookie IdPortal пересобирается из БД за секунды (SecurityStampValidator),
+    /// так что в момент авторизации данные свежие. Email из cookie сюда не копируется — шапке он
+    /// не нужен, а клиенту отдаётся только по scope email через user_info.
     /// </remarks>
     public static void AddUserHeaderClaims(ClaimsIdentity identity, ClaimsPrincipal source)
     {

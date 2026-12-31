@@ -30,7 +30,8 @@ app.UseAuthentication().UseAuthorization();
 
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+// Мимо аутентификации: перевыпуск cookie читает пользователя из БД и ставит файлу no-store
+app.MapStaticAssets().ShortCircuit();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()

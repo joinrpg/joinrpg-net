@@ -27,6 +27,10 @@ public static class IdentityConfigurator
             .AddUserStore<MyUserStore>()
             .AddRoleStore<MyUserStore>();
 
+        // Раз в 3 секунды cookie сверяется с БД: новые роли действуют сразу, а смена или сброс пароля завершает
+        // остальные сессии пользователя. По умолчанию — 30 минут, столько работала бы и чужая сессия.
+        _ = services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromSeconds(3));
+
         services.AddOptions<JoinRpgHostNamesOptions>();
 
         return services
