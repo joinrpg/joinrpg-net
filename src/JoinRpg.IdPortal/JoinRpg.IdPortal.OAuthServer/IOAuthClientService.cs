@@ -110,7 +110,7 @@ public interface IOAuthClientService
     /// <param name="allowRefreshToken">Whether the client may use the refresh token grant — see <see cref="CreateClientAsync"/>.</param>
     /// <param name="postLogoutRedirectUris">
     /// Адреса возврата после выхода — см. <see cref="CreateClientAsync"/>. <c>null</c> — не менять ни адреса, ни право
-    /// на <c>connect/endsession</c>: так сохраняет форма, которая об этой настройке не знает. Пустой список — убрать и то и другое.
+    /// на <c>connect/endsession</c>: так приходит запрос из вкладки, открытой до появления этого поля. Пустой список — убрать и то и другое.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>

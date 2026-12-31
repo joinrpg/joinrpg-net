@@ -37,7 +37,8 @@ else
 }
 
 @code {
-    private readonly OAuthClientModel model = new();
+    // Не null: он значил бы, что форма о поле не знает (см. OAuthClientModel).
+    private readonly OAuthClientModel model = new() { PostLogoutRedirectUris = "" };
     private bool created;
     private string? secret;
     private string? error;

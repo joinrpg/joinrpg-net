@@ -57,7 +57,7 @@ public class OAuthClientEditScenario(IdPortalApplicationFactory factory)
 
     /// <summary>
     /// Адреса возврата после выхода (#6380): новый список заменяет прежний, а пустой убирает и адреса, и право.
-    /// Что сохраняет форма, которая их не передаёт, проверяет OAuthClientFormsTest.
+    /// Что <c>null</c> оставляет прежние, проверяет OAuthClientsAdminApiScenario.
     /// </summary>
     [Theory]
     [InlineData("https://example.com/signout-v2")]

@@ -40,6 +40,7 @@ internal class OAuthClientsViewService(
                 ClientId = clientId,
                 DisplayName = await manager.GetDisplayNameAsync(application) ?? "",
                 RedirectUris = string.Join('\n', await manager.GetRedirectUrisAsync(application)),
+                PostLogoutRedirectUris = string.Join('\n', await manager.GetPostLogoutRedirectUrisAsync(application)),
                 ClientType = await IsPublicAsync(application) ? OAuthClientTypeChoice.Public : OAuthClientTypeChoice.Confidential,
                 Scopes = OAuthScopeMapper.PermissionsToScopeSet(permissions),
                 AllowRefreshToken = permissions.Contains(Permissions.GrantTypes.RefreshToken),
@@ -50,11 +51,12 @@ internal class OAuthClientsViewService(
     {
         Validate(client);
         var redirectUris = ParseRedirectUris(client.RedirectUris);
+        var postLogoutRedirectUris = ParsePostLogoutRedirectUris(client.PostLogoutRedirectUris);
         var scopes = GetScopes(client.Scopes);
         await EnsureClientIdIsFreeAsync(client.ClientId);
         return await clientService.CreateClientAsync(
             client.ClientId, NullIfBlank(client.DisplayName), redirectUris,
-            ToClientType(client.ClientType), scopes, client.AllowRefreshToken);
+            ToClientType(client.ClientType), scopes, client.AllowRefreshToken, postLogoutRedirectUris);
     }
 
     public async Task<string?> UpdateAsync(OAuthClientModel client)
@@ -68,7 +70,8 @@ internal class OAuthClientsViewService(
         }
         return await clientService.UpdateClientAsync(
             client.ClientId, NullIfBlank(client.DisplayName), ParseRedirectUris(client.RedirectUris),
-            ToClientType(client.ClientType), GetScopes(client.Scopes), client.AllowRefreshToken);
+            ToClientType(client.ClientType), GetScopes(client.Scopes), client.AllowRefreshToken,
+            ParsePostLogoutRedirectUris(client.PostLogoutRedirectUris));
     }
 
     public async Task DeleteAsync(string clientId)
@@ -126,12 +129,37 @@ internal class OAuthClientsViewService(
     private static List<Uri> ParseRedirectUris(string redirectUris)
     {
         var uris = new List<Uri>();
-        foreach (var line in redirectUris.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var line in SplitLines(redirectUris))
         {
             uris.Add(Uri.TryCreate(line, UriKind.Absolute, out var uri) ? uri : throw Refuse($"Некорректный URI: {line}"));
         }
         return uris.Count > 0 ? uris : throw Refuse("Необходимо указать хотя бы один Redirect URI.");
     }
+
+    /// <returns><c>null</c>, если поля в запросе не было: тогда прежние адреса остаются (#6380).</returns>
+    private static List<Uri>? ParsePostLogoutRedirectUris(string? postLogoutRedirectUris)
+    {
+        if (postLogoutRedirectUris is null)
+        {
+            return null;
+        }
+
+        var uris = new List<Uri>();
+        foreach (var line in SplitLines(postLogoutRedirectUris))
+        {
+            // Адрес с фрагментом OpenIddict не сохранит, а бросит исключение.
+            var isValid = Uri.TryCreate(line, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                && uri.Fragment.Length == 0;
+            uris.Add(isValid
+                ? uri!
+                : throw Refuse($"Некорректный адрес возврата после выхода: {line}. Нужен полный адрес http:// или https:// без «#»."));
+        }
+        return uris;
+    }
+
+    private static string[] SplitLines(string text)
+        => text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private static string[] GetScopes(OAuthScopeSet set)
     {
