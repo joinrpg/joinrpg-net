@@ -33,6 +33,11 @@ public class UserProfileDetailsViewModel
     public bool IsVerifiedUser { get; }
 
     /// <summary>
+    /// Действующий член клуба «Бастилия». Виден и без доступа к профилю: это же показывает ⌗ в имени.
+    /// </summary>
+    public bool IsBastiliaMember { get; }
+
+    /// <summary>
     /// «Совершеннолетний» или точный возраст — саму дату рождения эта ViewModel никогда не несёт.
     /// </summary>
     public string? AgeMarker { get; }
@@ -59,6 +64,7 @@ public class UserProfileDetailsViewModel
     {
         User = new UserLinkViewModel(user.ToUserInfoHeader());
         Reason = (AccessReasonView)accessReason;
+        IsBastiliaMember = user.IsBastiliaMember;
 
         if (Reason != AccessReasonView.NoAccess)
         {
