@@ -24,10 +24,10 @@ public class CustomFieldsViewModelTest
         var target = mock.CreateCharacter("Элендил");
         mock.AssignFieldValues(mock.Character, new FieldWithValue(markdownField, $"%персонаж{target.CharacterId}"));
 
-        var vm = new CustomFieldsViewModel(
-            mock.Character,
-            mock.ProjectInfo,
-            AccessArgumentsFactory.Create(mock.Character, new UserIdentification(mock.Player.UserId), mock.ProjectInfo),
+        var character = mock.GetCharacterInfo(mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.Create(character, new UserIdentification(mock.Player.UserId)),
             FieldUserLinksLoader.None);
 
         vm.Field(markdownField)!.DisplayString.ToHtmlString().ShouldBe($"<p>%персонаж{target.CharacterId}</p>");
@@ -181,10 +181,11 @@ public class CustomFieldsViewModelTest
         Mock.AssignFieldValues(Mock.Character,
             new FieldWithValue(Mock.PublicFieldInfo, "1"));
 
-        var vm = new CustomFieldsViewModel(character: Mock.Character, projectInfo: Mock.ProjectInfo,
-            AccessArgumentsFactory.Create(Mock.Character, new UserIdentification(Mock.Player.UserId), Mock.ProjectInfo),
-            FieldUserLinksLoader.None
-            );
+        var character = Mock.GetCharacterInfo(Mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.Create(character, new UserIdentification(Mock.Player.UserId)),
+            FieldUserLinksLoader.None);
 
         var publicField = vm.Field(Mock.PublicFieldInfo);
         _ = publicField.ShouldNotBeNull();
@@ -197,11 +198,11 @@ public class CustomFieldsViewModelTest
     {
         Mock.AssignFieldValues(Mock.Character, new FieldWithValue(Mock.PublicFieldInfo, "1"));
 
-        var vm = new CustomFieldsViewModel(
-            character: Mock.Character,
-            projectInfo: Mock.ProjectInfo,
-            accessArguments: AccessArgumentsFactory.Create(Mock.Character, new UserIdentification(Mock.Player.UserId), Mock.ProjectInfo) with { EditAllowed = false },
-            users: FieldUserLinksLoader.None);
+        var character = Mock.GetCharacterInfo(Mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.Create(character, new UserIdentification(Mock.Player.UserId)) with { EditAllowed = false },
+            FieldUserLinksLoader.None);
         var publicField = vm.Field(Mock.PublicFieldInfo);
         _ = publicField.ShouldNotBeNull();
         publicField.CanView.ShouldBeTrue();
@@ -301,7 +302,11 @@ public class CustomFieldsViewModelTest
     [Fact]
     public void AllowCharactersFieldOnAddClaimForCharacterTest()
     {
-        var vm = new CustomFieldsViewModel(Mock.Character, Mock.ProjectInfo, AccessArgumentsFactory.CreateForAdd(Mock.GetCharacterInfo(Mock.Character), new(Mock.Player.UserId)), FieldUserLinksLoader.None);
+        var character = Mock.GetCharacterInfo(Mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.CreateForAdd(character, new(Mock.Player.UserId)),
+            FieldUserLinksLoader.None);
         var characterField = vm.Field(Mock.CharacterFieldInfo);
         _ = characterField.ShouldNotBeNull();
 
@@ -348,7 +353,11 @@ public class CustomFieldsViewModelTest
     [Fact]
     public void AllowCharactersFieldOnAddClaimForGroupTest()
     {
-        var vm = new CustomFieldsViewModel(Mock.Character, Mock.ProjectInfo, AccessArgumentsFactory.CreateForAdd(Mock.GetCharacterInfo(Mock.Character), new(Mock.Player.UserId)), FieldUserLinksLoader.None);
+        var character = Mock.GetCharacterInfo(Mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.CreateForAdd(character, new(Mock.Player.UserId)),
+            FieldUserLinksLoader.None);
         var characterField = vm.Field(Mock.CharacterFieldInfo);
         _ = characterField.ShouldNotBeNull();
         characterField.ShouldBeHidden();
@@ -467,10 +476,10 @@ public class CustomFieldsViewModelTest
             [new UserIdentification(7)] = new(new UserIdentification(7), new UserDisplayName("Седьмой", null), Avatar: null),
         };
 
-        var vm = new CustomFieldsViewModel(
-            mock.Character,
-            mock.ProjectInfo,
-            AccessArgumentsFactory.Create(mock.Character, new UserIdentification(mock.Master.UserId), mock.ProjectInfo),
+        var character = mock.GetCharacterInfo(mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.Create(character, new UserIdentification(mock.Master.UserId)),
             users);
         return (vm, field);
     }

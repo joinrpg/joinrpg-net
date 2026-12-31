@@ -75,6 +75,29 @@ public class AccessArgumentsFactoryTest
         args.CanViewCharacterAtAll.ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(1, false)]
+    public void NewCharacter_OnlyMasterHasAccess(int userId, bool expectedMasterAccess)
+    {
+        Mock.Project.Details.PublishPlot = true;
+        Mock.ReInitProjectInfo();
+
+        var character = new NewCharacterTarget(Mock.ProjectInfo, CharacterType.Player, [Mock.ProjectInfo.GroupTree.RootGroupId]);
+
+        var args = AccessArgumentsFactory.CreateForNewCharacter(character, new UserIdentification(userId));
+
+        args.ShouldBe(new AccessArguments(
+            MasterAccess: expectedMasterAccess,
+            PlayerAccessToCharacter: false,
+            PlayerAccesToClaim: false,
+            EditAllowed: true,
+            GamePlotPublishedToAll: true,
+            CharacterPublic: false,
+            IsCapitan: false,
+            CanManageClaim: false));
+    }
+
     #region Права при сохранении полей: (CharacterInfo, CharacterClaimInfo?)
 
     [Fact]

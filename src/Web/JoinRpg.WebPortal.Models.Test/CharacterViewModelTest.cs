@@ -1,3 +1,5 @@
+using JoinRpg.DataModel;
+using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.Web.Models.Characters;
 
@@ -11,7 +13,7 @@ public class CharacterViewModelTest
     public void AddCharacterViewModelHaveSimpleFields()
     {
         var field = _mock.CreateField("Char1");
-        var vm = new AddCharacterViewModel().Fill(_mock.Group, _mock.Master.UserId, _mock.ProjectInfo);
+        var vm = CreateViewModel(_mock.Group);
         var fieldView = vm.Fields.ShouldNotBeNull().Field(field);
 
         _ = fieldView.ShouldNotBeNull();
@@ -25,7 +27,7 @@ public class CharacterViewModelTest
     public void AddCharacterViewModelWithConditionalField()
     {
         var field = _mock.CreateConditionalField(_mock.Group);
-        var vm = new AddCharacterViewModel().Fill(_mock.Group, _mock.Master.UserId, _mock.ProjectInfo);
+        var vm = CreateViewModel(_mock.Group);
         var fieldView = vm.Fields.ShouldNotBeNull().Field(field);
 
         _ = fieldView.ShouldNotBeNull();
@@ -36,12 +38,27 @@ public class CharacterViewModelTest
     }
 
     [Fact]
-    public void AddCharacterViewModelWithoutConditionalField()
+    public void AddCharacterViewModelWithConditionalFieldForChildGroup()
     {
+        var childGroup = _mock.CreateCharacterGroup();
+        childGroup.ParentCharacterGroupIds = [_mock.Group.CharacterGroupId];
+        _mock.ReInitProjectInfo();
         var field = _mock.CreateConditionalField(_mock.Group);
 
+        var vm = CreateViewModel(childGroup);
+
+        vm.Fields.ShouldNotBeNull().Field(field).ShouldNotBeNull().ShouldBeEditable();
+    }
+
+    [Fact]
+    public void AddCharacterViewModelWithoutConditionalField()
+    {
+        // Метаданные пересобираем до создания поля: иначе новой группы не будет в дереве групп.
         var groupForClaim = _mock.CreateCharacterGroup();
-        var vm = new AddCharacterViewModel().Fill(groupForClaim, _mock.Master.UserId, _mock.ProjectInfo);
+        _mock.ReInitProjectInfo();
+        var field = _mock.CreateConditionalField(_mock.Group);
+
+        var vm = CreateViewModel(groupForClaim);
         var fieldView = vm.Fields.ShouldNotBeNull().Field(field);
 
         _ = fieldView.ShouldNotBeNull();
@@ -51,4 +68,6 @@ public class CharacterViewModelTest
 
     }
 
+    private AddCharacterViewModel CreateViewModel(CharacterGroup group)
+        => new AddCharacterViewModel().Fill(_mock.ProjectInfo, group.GetId(), new UserIdentification(_mock.Master.UserId));
 }

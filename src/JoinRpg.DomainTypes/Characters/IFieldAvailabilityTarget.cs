@@ -8,8 +8,8 @@ namespace JoinRpg.DomainTypes.Characters;
 /// </summary>
 /// <remarks>
 /// Существует ради того, чтобы правило доступности поля было записано ровно один раз и работало
-/// и над доменным агрегатом <see cref="CharacterInfo"/> (ADR013), и над EF-сущностью, пока та ещё
-/// не мигрирована.
+/// и над доменным агрегатом <see cref="CharacterInfo"/> (ADR013), и над ещё не созданным персонажем
+/// (<see cref="NewCharacterTarget"/>), и над EF-сущностью, пока та ещё не мигрирована.
 /// </remarks>
 public interface IFieldAvailabilityTarget
 {
