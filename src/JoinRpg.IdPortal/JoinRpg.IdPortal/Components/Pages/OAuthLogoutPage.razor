@@ -1,0 +1,94 @@
+@attribute [Route(EndSession.PagePath)]
+@using JoinRpg.IdPortal.OAuthServer
+@using OpenIddict.Abstractions
+@inject IOpenIddictApplicationManager ApplicationManager
+@inject NavigationManager NavigationManager
+
+@* Сюда ведёт connect/endsession, когда пользователь вышел с сайта, а сессия в IdPortal ещё жива (#6380).
+   Страница статическая: обе кнопки отправляют обычную форму обратно на connect/endsession, а возвращает на сайт
+   только он. Сама страница по адресу из query не редиректит, иначе получился бы open redirect. *@
+
+<PageTitle>Выход из аккаунта — id.joinrpg.ru</PageTitle>
+
+<JoinPanel>
+    @if (!isAuthenticated)
+    {
+        <h1>Вы вышли из аккаунта JoinRpg</h1>
+        <p>На сайтах, где вы уже вошли, нужно выйти отдельно.</p>
+    }
+    else
+    {
+        @if (siteName is not null)
+        {
+            <h1>Вы вышли с сайта @siteName</h1>
+            <p>Вы всё ещё вошли в аккаунт JoinRpg. На этом устройстве можно снова войти на сайт без пароля.</p>
+        }
+        else
+        {
+            <h1>Выход из аккаунта JoinRpg</h1>
+            <p>Вы вошли в аккаунт JoinRpg. На этом устройстве можно входить на сайты без пароля.</p>
+        }
+
+        <form id="@FormId" method="post" action="@EndSession.EndpointPath">
+            <AntiforgeryToken />
+            @foreach (var (name, value) in parameters)
+            {
+                <input type="hidden" name="@name" value="@value" />
+            }
+            <p>
+                <JoinButton Submit="true" name="@EndSession.DecisionField" value="@EndSession.Logout"
+                            Label="Выйти из аккаунта" Variation="VariationStyleEnum.Primary" />
+                <JoinButton Submit="true" name="@EndSession.DecisionField" value="@EndSession.Stay"
+                            Label="Остаться в аккаунте" />
+            </p>
+        </form>
+
+        <p>Если это чужой компьютер, выйдите из аккаунта. На других сайтах, где вы уже вошли, нужно выйти отдельно.</p>
+    }
+</JoinPanel>
+
+@code {
+    public const string FormId = "oauth-logout";
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = null!;
+
+    [SupplyParameterFromQuery(Name = OpenIddictConstants.Parameters.ClientId)]
+    private string? ClientId { get; set; }
+
+    [SupplyParameterFromQuery(Name = OpenIddictConstants.Parameters.PostLogoutRedirectUri)]
+    private string? PostLogoutRedirectUri { get; set; }
+
+    [SupplyParameterFromQuery(Name = OpenIddictConstants.Parameters.State)]
+    private string? State { get; set; }
+
+    private bool isAuthenticated;
+
+    /// <summary>Сайт, на который вернут кнопки; <c>null</c>, если адрес возврата не передан или не прошёл проверку.</summary>
+    private string? siteName;
+
+    private IEnumerable<KeyValuePair<string, string?>> parameters = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        isAuthenticated = HttpContext.User.Identity?.IsAuthenticated == true;
+        var requestParameters = EndSession.GetParameters(ClientId, PostLogoutRedirectUri, State);
+
+        if (!isAuthenticated)
+        {
+            // Сессия закончилась, пока страница была открыта: решать нечего, вернёт на сайт connect/endsession.
+            if (!string.IsNullOrEmpty(PostLogoutRedirectUri))
+            {
+                NavigationManager.NavigateTo(EndSession.EndpointPath + QueryString.Create(requestParameters));
+            }
+            return;
+        }
+
+        siteName = await EndSession.FindSiteNameAsync(
+            ApplicationManager, ClientId, PostLogoutRedirectUri, HttpContext.RequestAborted);
+        if (siteName is not null)
+        {
+            parameters = requestParameters;
+        }
+    }
+}

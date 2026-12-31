@@ -48,6 +48,24 @@ public class OAuthClientFormsTest : BunitContext
         (await GetScopesAsync()).ShouldBe(JoinRpgScopes.All, ignoreOrder: true);
     }
 
+    /// <summary>Форма об адресах возврата после выхода не знает и не должна их стирать (#6380).</summary>
+    [Fact]
+    public async Task Edit_FormUnawareOfPostLogout_KeepsUrisAndPermission()
+    {
+        const string postLogoutUri = "https://example.com/signout-callback";
+        _ = await clientService.CreateClientAsync(
+            clientId, "Клиент", [new Uri(RedirectUri)], OAuthClientType.Confidential, [OpenIddictConstants.Scopes.OpenId],
+            allowRefreshToken: false, postLogoutRedirectUris: [new Uri(postLogoutUri)]);
+
+        var cut = Render<OAuthClientEdit>(p => p.Add(c => c.ClientId, clientId));
+        await cut.Find("form").SubmitAsync();
+
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("обновлён"));
+        var application = (await manager.FindByClientIdAsync(clientId)).ShouldNotBeNull();
+        (await manager.GetPostLogoutRedirectUrisAsync(application)).ShouldBe([postLogoutUri]);
+        (await manager.HasPermissionAsync(application, OpenIddictConstants.Permissions.Endpoints.EndSession)).ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData(JoinRpgScopes.CommentsWrite)]
     [InlineData(JoinRpgScopes.PlotsWrite)]

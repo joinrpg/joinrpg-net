@@ -18,6 +18,7 @@ internal class OAuthClientService(
         OAuthClientType clientType,
         IReadOnlyList<string> scopes,
         bool allowRefreshToken,
+        IReadOnlyList<Uri>? postLogoutRedirectUris = null,
         CancellationToken ct = default)
     {
         string? secret = null;
@@ -28,7 +29,8 @@ internal class OAuthClientService(
             secret = Convert.ToBase64String(secretBytes);
         }
 
-        await CreateOrUpdateClientAsync(clientId, secret, displayName, redirectUris, clientType, scopes, allowRefreshToken, ct);
+        await CreateOrUpdateClientAsync(
+            clientId, secret, displayName, redirectUris, clientType, scopes, allowRefreshToken, postLogoutRedirectUris, ct);
         return secret;
     }
 
@@ -40,11 +42,13 @@ internal class OAuthClientService(
         OAuthClientType clientType,
         IReadOnlyList<string> scopes,
         bool allowRefreshToken,
+        IReadOnlyList<Uri>? postLogoutRedirectUris = null,
         CancellationToken ct = default)
     {
         var descriptor = BuildDescriptor(clientId, clientSecret, displayName, redirectUris, clientType, scopes, allowRefreshToken);
 
         var existing = await manager.FindByClientIdAsync(clientId, ct);
+        await SetPostLogoutAsync(descriptor, existing, postLogoutRedirectUris, ct);
         if (existing is null)
         {
             await manager.CreateAsync(descriptor, ct);
@@ -102,6 +106,7 @@ internal class OAuthClientService(
         OAuthClientType clientType,
         IReadOnlyList<string> scopes,
         bool allowRefreshToken,
+        IReadOnlyList<Uri>? postLogoutRedirectUris = null,
         CancellationToken ct = default)
     {
         var existing = await manager.FindByClientIdAsync(clientId, ct)
@@ -137,8 +142,37 @@ internal class OAuthClientService(
         }
 
         var descriptor = BuildDescriptor(clientId, secretForDescriptor, displayName, redirectUris, clientType, scopes, allowRefreshToken);
+        await SetPostLogoutAsync(descriptor, existing, postLogoutRedirectUris, ct);
         await manager.UpdateAsync(existing, descriptor, ct);
         return newSecret;
+    }
+
+    /// <summary>
+    /// Адреса возврата после выхода и право на <c>connect/endsession</c>. Описание клиента собирается заново, и
+    /// сохранение стёрло бы их, поэтому при <paramref name="postLogoutRedirectUris"/> = <c>null</c> переносим прежние (#6380).
+    /// </summary>
+    private async Task SetPostLogoutAsync(
+        OpenIddictApplicationDescriptor descriptor,
+        object? existing,
+        IReadOnlyList<Uri>? postLogoutRedirectUris,
+        CancellationToken ct)
+    {
+        IEnumerable<Uri> uris = postLogoutRedirectUris ?? [];
+        var isAllowed = postLogoutRedirectUris is { Count: > 0 };
+
+        if (postLogoutRedirectUris is null && existing is not null)
+        {
+            var current = new OpenIddictApplicationDescriptor();
+            await manager.PopulateAsync(current, existing, ct);
+            uris = current.PostLogoutRedirectUris;
+            isAllowed = current.Permissions.Contains(Permissions.Endpoints.EndSession);
+        }
+
+        descriptor.PostLogoutRedirectUris.UnionWith(uris);
+        if (isAllowed)
+        {
+            descriptor.Permissions.Add(Permissions.Endpoints.EndSession);
+        }
     }
 
     public async Task<string> RegenerateSecretAsync(string clientId, CancellationToken ct = default)

@@ -24,6 +24,11 @@ public interface IOAuthClientService
     /// Whether the client may use the refresh token grant. A client with <c>joinrpg.*</c> scopes then gets a refresh
     /// token even without requesting <c>offline_access</c> — see <see cref="McpRefreshTokenIssuer"/>.
     /// </param>
+    /// <param name="postLogoutRedirectUris">
+    /// Адреса, на которые <c>connect/endsession</c> возвращает пользователя после выхода с сайта клиента (#6380).
+    /// Хотя бы один адрес даёт клиенту и право на этот эндпоинт. <c>null</c> или пустой список — выхода через IdPortal нет.
+    /// Если <paramref name="clientId"/> уже занят, клиент обновляется, и <c>null</c> оставляет прежние адреса.
+    /// </param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The generated client secret for confidential clients, or <c>null</c> for public clients. Shown only once — it is stored hashed and cannot be retrieved later.</returns>
     Task<string?> CreateClientAsync(
@@ -33,6 +38,7 @@ public interface IOAuthClientService
         OAuthClientType clientType,
         IReadOnlyList<string> scopes,
         bool allowRefreshToken,
+        IReadOnlyList<Uri>? postLogoutRedirectUris = null,
         CancellationToken ct = default);
 
     /// <summary>
@@ -46,6 +52,10 @@ public interface IOAuthClientService
     /// <param name="clientType">Whether the client can hold a secret securely.</param>
     /// <param name="scopes">Scopes the client is allowed to request — see <see cref="CreateClientAsync"/>.</param>
     /// <param name="allowRefreshToken">Whether the client may use the refresh token grant — see <see cref="CreateClientAsync"/>.</param>
+    /// <param name="postLogoutRedirectUris">
+    /// Адреса возврата после выхода — см. <see cref="CreateClientAsync"/>. У существующего клиента <c>null</c> значит
+    /// «не менять», как в <see cref="UpdateClientAsync"/>.
+    /// </param>
     /// <param name="ct">Cancellation token.</param>
     Task CreateOrUpdateClientAsync(
         string clientId,
@@ -55,6 +65,7 @@ public interface IOAuthClientService
         OAuthClientType clientType,
         IReadOnlyList<string> scopes,
         bool allowRefreshToken,
+        IReadOnlyList<Uri>? postLogoutRedirectUris = null,
         CancellationToken ct = default);
 
     /// <summary>
@@ -91,6 +102,10 @@ public interface IOAuthClientService
     /// <param name="clientType">Whether the client can hold a secret securely.</param>
     /// <param name="scopes">Scopes the client is allowed to request — see <see cref="CreateClientAsync"/>.</param>
     /// <param name="allowRefreshToken">Whether the client may use the refresh token grant — see <see cref="CreateClientAsync"/>.</param>
+    /// <param name="postLogoutRedirectUris">
+    /// Адреса возврата после выхода — см. <see cref="CreateClientAsync"/>. <c>null</c> — не менять ни адреса, ни право
+    /// на <c>connect/endsession</c>: так сохраняет форма, которая об этой настройке не знает. Пустой список — убрать и то и другое.
+    /// </param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The newly generated secret when the client is confidential and did not previously have one
@@ -106,6 +121,7 @@ public interface IOAuthClientService
         OAuthClientType clientType,
         IReadOnlyList<string> scopes,
         bool allowRefreshToken,
+        IReadOnlyList<Uri>? postLogoutRedirectUris = null,
         CancellationToken ct = default);
 
     /// <summary>
