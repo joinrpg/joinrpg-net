@@ -1,6 +1,8 @@
 @using JoinRpg.Common.WebInfrastructure
 @using JoinRpg.Web.Identity
 @using Microsoft.Extensions.Options
+@* Модель — returnUrl формы входа *@
+@model string?
 @inject IOptions<JoinRpgHostNamesOptions> HostNames
 
 @{
@@ -11,4 +13,4 @@
 <p>К сожалению, вы не можете войти, пока не подтвердите email.<br/>
     Откройте письмо, которое мы прислали после регистрации, и нажмите на ссылку в нём.
     <br/>
-    Письма нет или ссылка устарела? <a href="@IdPortalLinks.BuildResendEmailConfirmationLink(HostNames.Value)">Запросите письмо ещё раз</a>.</p>
+    Письма нет или ссылка устарела? <a href="@IdPortalLinks.BuildResendEmailConfirmationLinkFromMainHost(Model, HostNames.Value)">Запросите письмо ещё раз</a>.</p>

@@ -1,9 +1,12 @@
 @page "/Account/ResendEmailConfirmation"
 
 @using System.ComponentModel.DataAnnotations
+@using JoinRpg.Common.WebInfrastructure
+@using Microsoft.Extensions.Options
 
 @inject JoinUserManager UserManager
 @inject AccountRegistrationService RegistrationService
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
 
 <PageTitle>Повторная отправка письма</PageTitle>
 
@@ -37,6 +40,9 @@
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
 
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
     protected override void OnInitialized() => Input ??= new();
 
     private async Task OnValidSubmitAsync()
@@ -44,7 +50,7 @@
         var user = await UserManager.FindByNameAsync(Input.Email.Trim());
         if (user is not null && !await UserManager.IsEmailConfirmedAsync(user))
         {
-            await RegistrationService.SendConfirmationEmailAsync(user, returnUrl: null);
+            await RegistrationService.SendConfirmationEmailAsync(user, ReturnUrlValidator.Validate(ReturnUrl, HostNames.Value));
         }
 
         sent = true;

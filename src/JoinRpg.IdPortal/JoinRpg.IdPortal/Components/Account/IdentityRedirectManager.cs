@@ -1,9 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
+using JoinRpg.Common.WebInfrastructure;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Options;
 
 namespace JoinRpg.IdPortal.Components.Account;
 
-internal sealed class IdentityRedirectManager(NavigationManager navigationManager)
+internal sealed class IdentityRedirectManager(NavigationManager navigationManager, IOptions<JoinRpgHostNamesOptions> hostNames)
 {
     public const string StatusCookieName = "Identity.StatusMessage";
 
@@ -26,6 +28,33 @@ internal sealed class IdentityRedirectManager(NavigationManager navigationManage
             uri = navigationManager.ToBaseRelativePath(uri);
         }
 
+        Navigate(uri);
+    }
+
+    /// <summary>
+    /// Редирект после успешного входа. Чужой returnUrl и адрес на MainHost отбрасываются — тогда на главную.
+    /// </summary>
+    [DoesNotReturn]
+    public void RedirectToReturnUrl(string? returnUrl) => Navigate(GetLocalReturnUrl(returnUrl) ?? "");
+
+    /// <summary>
+    /// returnUrl как локальный путь IdPortal или null, если он ведёт не сюда.
+    /// </summary>
+    public string? GetLocalReturnUrl(string? returnUrl)
+    {
+        // connect/authorize присылает абсолютный адрес того хоста, на который пришёл запрос. Это не всегда IdHost:
+        // есть ещё служебный домен (manifests/*/service-domain-ingress.yaml). Остаток пути проверит валидатор.
+        if (returnUrl?.StartsWith(navigationManager.BaseUri, StringComparison.OrdinalIgnoreCase) == true)
+        {
+            returnUrl = "/" + returnUrl[navigationManager.BaseUri.Length..];
+        }
+
+        return ReturnUrlValidator.GetIdPortalLocalReturnUrl(returnUrl, hostNames.Value);
+    }
+
+    [DoesNotReturn]
+    private void Navigate(string uri)
+    {
         // During static rendering, NavigateTo throws a NavigationException which is handled by the framework as a redirect.
         // So as long as this is called from a statically rendered Identity component, the InvalidOperationException is never thrown.
         navigationManager.NavigateTo(uri);

@@ -6,6 +6,11 @@
 
 <h2>@ViewBag.Title</h2>
 
+@if (Model.ExternalLoginFailed)
+{
+    <p class="alert alert-danger">Не удалось войти через соцсеть. Попробуйте ещё раз.</p>
+}
+
 <div class="row">
     <div class="col-md-8">
         <section id="loginForm">

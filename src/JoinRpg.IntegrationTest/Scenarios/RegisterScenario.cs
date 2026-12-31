@@ -84,19 +84,23 @@ public class RegisterScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         (await IsEmailConfirmedAsync(userId)).ShouldBeFalse();
     }
 
-    [Fact]
-    public async Task LoginOfUnconfirmedUserSendsNoLetterAndLeadsToIdPortal()
+    [Theory]
+    [InlineData("account/login", null)]
+    [InlineData("account/login?returnUrl=%2Fgame%2F1%3Fx%3D1%26y%3D2", "/game/1?x=1&y=2")]
+    public async Task LoginOfUnconfirmedUserSendsNoLetterAndLeadsToIdPortal(string loginUrl, string? expectedPath)
     {
         var (userId, email) = await CreateUnconfirmedUserAsync();
         var client = factory.CreateClient();
-        var antiforgeryToken = await client.GetAntiforgeryTokenAsync("account/login");
+        var antiforgeryToken = await client.GetAntiforgeryTokenAsync(loginUrl);
 
-        var response = await client.PostFormAsync("account/login", antiforgeryToken, ("Email", email), ("Password", Password));
+        var response = await client.PostFormAsync(loginUrl, antiforgeryToken, ("Email", email), ("Password", Password));
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var doc = await response.AsHtmlDocument();
         doc.GetTitle().ShouldNotBeNull().ShouldStartWith("Email не подтвержден");
-        GetLinks(doc).ShouldContain(ResendLink);
+        var resendLink = GetLinks(doc).Where(link => link.StartsWith(ResendLink)).ShouldHaveSingleItem();
+        QueryHelpers.ParseQuery(new Uri(resendLink).Query).GetValueOrDefault("returnUrl").FirstOrDefault()
+            .ShouldBe(expectedPath is null ? null : $"https://{HostNames.MainHost}{expectedPath}");
 
         var notifications = (FakeNotificationRepository)factory.Services.GetRequiredService<INotificationRepository>();
         notifications.InsertedNotifications.ShouldNotContain(n => n.Message.Recipient == userId);

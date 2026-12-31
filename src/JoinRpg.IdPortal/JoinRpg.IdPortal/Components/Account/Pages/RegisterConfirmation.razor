@@ -1,9 +1,21 @@
 @page "/Account/RegisterConfirmation"
 
+@using JoinRpg.Common.WebInfrastructure
+@using Microsoft.Extensions.Options
+
+@inject IOptions<JoinRpgHostNamesOptions> HostNames
+
 <PageTitle>Регистрация успешна</PageTitle>
 
 <h2>Регистрация успешна</h2>
 <p>Остался всего один клик! Проверьте свою почту, там лежит письмо от нас с просьбой подтвердить email.</p>
 <p>
-    Письмо не пришло? Проверьте папку «Спам» или <a href="Account/ResendEmailConfirmation">отправьте его ещё раз</a>.
+    Письмо не пришло? Проверьте папку «Спам» или <a href="@ResendLink">отправьте его ещё раз</a>.
 </p>
+
+@code {
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string ResendLink => ReturnUrlValidator.AddReturnUrl("Account/ResendEmailConfirmation", ReturnUrl, HostNames.Value);
+}

@@ -29,7 +29,7 @@ else
             Ссылка для подтверждения email недействительна: она уже была использована или срок её действия истёк.
             <br />
             Попробуйте <a href="@LoginLink" id="loginLink">войти</a> или
-            <a href="Account/ResendEmailConfirmation">запросите письмо ещё раз</a>.
+            <a href="@ResendLink">запросите письмо ещё раз</a>.
         </p>
     </div>
 }
@@ -54,4 +54,6 @@ else
     }
 
     private string LoginLink => ReturnUrlValidator.BuildLoginLink(ReturnUrl, HostNames.Value);
+
+    private string ResendLink => ReturnUrlValidator.AddReturnUrl("Account/ResendEmailConfirmation", ReturnUrl, HostNames.Value);
 }

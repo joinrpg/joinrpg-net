@@ -36,6 +36,18 @@ public class IdPortalLinksTest
         => IdPortalLinks.BuildRegisterLinkFromMainHost(returnUrl, HostNames)
             .ShouldBe("https://id.joinrpg.ru:8443/Account/Register");
 
+    [Theory]
+    [InlineData("/game/1?x=1&y=2", "https://joinrpg.ru/game/1?x=1&y=2")]
+    [InlineData("https://evil.example/", null)]
+    [InlineData(null, null)]
+    public void ResendEmailConfirmationLink_PassesOnlySafeReturnUrl(string? returnUrl, string? expectedReturnUrl)
+    {
+        var link = new Uri(IdPortalLinks.BuildResendEmailConfirmationLinkFromMainHost(returnUrl, HostNames));
+
+        link.GetLeftPart(UriPartial.Path).ShouldBe("https://id.joinrpg.ru:8443/Account/ResendEmailConfirmation");
+        QueryHelpers.ParseQuery(link.Query).GetValueOrDefault("returnUrl").FirstOrDefault().ShouldBe(expectedReturnUrl);
+    }
+
     [Fact]
     public void ConfirmEmailLink_KeepsCodeAfterUrlRoundTrip()
     {

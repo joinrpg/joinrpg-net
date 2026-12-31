@@ -25,8 +25,8 @@
                     Вы уже зарегистрировались. Если пароль не подходит, нажмите «Забыли пароль?»
                     <br />
                     <a href="@LoginLink">Войти</a>
-                    | <a href="Account/ForgotPassword">Забыли пароль?</a>
-                    | <a href="Account/ResendEmailConfirmation">Не пришло письмо подтверждения?</a>
+                    | <a href="@ForgotPasswordLink">Забыли пароль?</a>
+                    | <a href="@ResendLink">Не пришло письмо подтверждения?</a>
                 </JoinAlert>
             }
             <JoinEditForm Static Model="Input" OnValidSubmit="RegisterUser" FormName="register">
@@ -90,6 +90,10 @@
 
     private string LoginLink => ReturnUrlValidator.BuildLoginLink(ReturnUrl, HostNames.Value);
 
+    private string ForgotPasswordLink => ReturnUrlValidator.AddReturnUrl("Account/ForgotPassword", ReturnUrl, HostNames.Value);
+
+    private string ResendLink => ReturnUrlValidator.AddReturnUrl("Account/ResendEmailConfirmation", ReturnUrl, HostNames.Value);
+
     // Внешний вход возвращает на IdPortal — абсолютный URL на MainHost ему не годится
     private string? IdPortalReturnUrl => ReturnUrlValidator.GetIdPortalLocalReturnUrl(ReturnUrl, HostNames.Value);
 
@@ -118,7 +122,7 @@
         switch (registration)
         {
             case RegistrationResult.Created:
-                RedirectManager.RedirectTo("Account/RegisterConfirmation");
+                RedirectManager.RedirectTo(ReturnUrlValidator.AddReturnUrl("Account/RegisterConfirmation", ReturnUrl, HostNames.Value));
                 break;
             case RegistrationResult.AlreadyRegistered alreadyRegistered:
                 alreadyRegisteredEmail = alreadyRegistered.Email;
