@@ -14,6 +14,8 @@ namespace JoinRpg.IdPortal.Test.Components;
 public class OAuthClientFormsTest : BunitContext
 {
     private const string RedirectUri = "https://example.com/callback";
+    private const string PostLogoutUri = "https://example.com/signout-callback";
+    private const string PostLogoutField = "textarea[name$='.PostLogoutRedirectUris']";
 
     private readonly IServiceScope scope;
     private readonly IOAuthClientService clientService;
@@ -45,22 +47,39 @@ public class OAuthClientFormsTest : BunitContext
         (await GetScopesAsync()).ShouldBe(JoinRpgScopes.All, ignoreOrder: true);
     }
 
-    /// <summary>Форма об адресах возврата после выхода не знает и не должна их стирать (#6380).</summary>
-    [Fact]
-    public async Task Edit_FormUnawareOfPostLogout_KeepsUrisAndPermission()
+    /// <summary>Адреса возврата после выхода (#6380): <c>null</c> — поле не трогали, пустая строка — очистили.</summary>
+    [Theory]
+    [InlineData(null, new[] { PostLogoutUri })]
+    [InlineData("https://example.com/v2\nhttps://example.com/v3", new[] { "https://example.com/v2", "https://example.com/v3" })]
+    [InlineData("", new string[0])]
+    public async Task Edit_PostLogoutUris_SavedAsShown(string? newValue, string[] expectedUris)
     {
-        const string postLogoutUri = "https://example.com/signout-callback";
         _ = await clientService.CreateClientAsync(
             clientId, "Клиент", [new Uri(RedirectUri)], OAuthClientType.Confidential, [OpenIddictConstants.Scopes.OpenId],
-            allowRefreshToken: false, postLogoutRedirectUris: [new Uri(postLogoutUri)]);
+            allowRefreshToken: false, postLogoutRedirectUris: [new Uri(PostLogoutUri)]);
 
         var cut = Render<OAuthClientEditForm>(p => p.Add(c => c.ClientId, clientId));
-        await cut.WaitForElement("form", TimeSpan.FromSeconds(10)).SubmitAsync();
+        var field = cut.WaitForElement(PostLogoutField, TimeSpan.FromSeconds(10));
+        field.GetAttribute("value").ShouldBe(PostLogoutUri);
+        if (newValue is not null)
+        {
+            await field.ChangeAsync(new ChangeEventArgs { Value = newValue });
+        }
+        await cut.Find("form").SubmitAsync();
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("обновлён"));
-        var application = (await manager.FindByClientIdAsync(clientId)).ShouldNotBeNull();
-        (await manager.GetPostLogoutRedirectUrisAsync(application)).ShouldBe([postLogoutUri]);
-        (await manager.HasPermissionAsync(application, OpenIddictConstants.Permissions.Endpoints.EndSession)).ShouldBeTrue();
+        await ShouldHavePostLogoutUrisAsync(expectedUris);
+    }
+
+    [Theory]
+    [InlineData(PostLogoutUri, new[] { PostLogoutUri })]
+    [InlineData(null, new string[0])]
+    public async Task Create_PostLogoutUris_Saved(string? value, string[] expectedUris)
+    {
+        var cut = await SubmitCreateFormAsync(value, "openid");
+
+        cut.WaitForAssertion(() => cut.FindAll("form").ShouldBeEmpty());
+        await ShouldHavePostLogoutUrisAsync(expectedUris);
     }
 
     /// <summary>Незакодированный id обрезался бы на «&amp;», и открылся бы другой клиент.</summary>
@@ -82,7 +101,7 @@ public class OAuthClientFormsTest : BunitContext
     [InlineData(JoinRpgScopes.PlotsWrite)]
     public async Task Create_WriteScopeChecked_GrantsOnlyThatScope(string writeScope)
     {
-        var cut = await SubmitCreateFormAsync(writeScope);
+        var cut = await SubmitCreateFormAsync(postLogoutUris: null, writeScope);
 
         cut.WaitForAssertion(() => cut.FindAll("form").ShouldBeEmpty());
         (await GetScopesAsync()).ShouldBe([writeScope]);
@@ -92,18 +111,23 @@ public class OAuthClientFormsTest : BunitContext
     [Fact]
     public async Task Create_Refused_ShowsReasonAndKeepsForm()
     {
-        var cut = await SubmitCreateFormAsync("openid", JoinRpgScopes.Read);
+        var cut = await SubmitCreateFormAsync(postLogoutUris: null, "openid", JoinRpgScopes.Read);
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Нельзя одновременно выдавать scope"));
         cut.Find("input[name$='ClientId']").GetAttribute("value").ShouldBe(clientId);
         (await manager.FindByClientIdAsync(clientId)).ShouldBeNull();
     }
 
-    private async Task<IRenderedComponent<OAuthClientCreateForm>> SubmitCreateFormAsync(params string[] scopes)
+    private async Task<IRenderedComponent<OAuthClientCreateForm>> SubmitCreateFormAsync(
+        string? postLogoutUris, params string[] scopes)
     {
         var cut = Render<OAuthClientCreateForm>();
         await cut.Find("input[name$='ClientId']").ChangeAsync(new ChangeEventArgs { Value = clientId });
-        await cut.Find("textarea[name$='RedirectUris']").ChangeAsync(new ChangeEventArgs { Value = RedirectUri });
+        await cut.Find("textarea[name$='.RedirectUris']").ChangeAsync(new ChangeEventArgs { Value = RedirectUri });
+        if (postLogoutUris is not null)
+        {
+            await cut.Find(PostLogoutField).ChangeAsync(new ChangeEventArgs { Value = postLogoutUris });
+        }
         foreach (var scopeName in scopes)
         {
             await cut.FindAll("label").Single(l => l.TextContent.Contains(scopeName))
@@ -111,6 +135,15 @@ public class OAuthClientFormsTest : BunitContext
         }
         await cut.Find("form").SubmitAsync();
         return cut;
+    }
+
+    /// <summary>Право на <c>connect/endsession</c> есть, только когда есть куда возвращать.</summary>
+    private async Task ShouldHavePostLogoutUrisAsync(string[] expectedUris)
+    {
+        var application = (await manager.FindByClientIdAsync(clientId)).ShouldNotBeNull();
+        (await manager.GetPostLogoutRedirectUrisAsync(application)).ShouldBe(expectedUris, ignoreOrder: true);
+        (await manager.HasPermissionAsync(application, OpenIddictConstants.Permissions.Endpoints.EndSession))
+            .ShouldBe(expectedUris.Length > 0);
     }
 
     /// <summary>Scope joinrpg.* из прав клиента: offline_access добавляется отдельно, от галочки refresh token.</summary>

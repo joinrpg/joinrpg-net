@@ -84,6 +84,29 @@ public class OAuthClientsAdminApiScenario(IdPortalApplicationFactory factory)
         (await GetListAsync(client)).ShouldNotContain(c => c.ClientId == clientId);
     }
 
+    /// <summary>
+    /// Вкладка, открытая до появления поля, адреса возврата после выхода не присылает и не должна их стирать (#6380).
+    /// Тело запроса — анонимный тип: в нём поля нет вовсе, как у старого клиента.
+    /// </summary>
+    [Fact]
+    public async Task PostLogoutUris_KeptWhenMissingInRequest_RemovedWhenEmpty()
+    {
+        const string postLogoutUri = "https://example.com/signout";
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+        var model = NewClient();
+        model.PostLogoutRedirectUris = postLogoutUri;
+        _ = await GetSecretAsync(await client.PostWebApiAsync($"{Api}/create", model, token));
+
+        _ = await GetSecretAsync(await client.PostWebApiAsync(
+            $"{Api}/update", new { model.ClientId, model.RedirectUris, model.Scopes }, token));
+        (await GetDetailsAsync(client)).Client.PostLogoutRedirectUris.ShouldBe(postLogoutUri);
+
+        model.PostLogoutRedirectUris = "";
+        _ = await GetSecretAsync(await client.PostWebApiAsync($"{Api}/update", model, token));
+        (await GetDetailsAsync(client)).Client.PostLogoutRedirectUris.ShouldBe("");
+    }
+
     [Fact]
     public async Task ResourceServer_CreatedWithSecret()
     {
@@ -103,6 +126,10 @@ public class OAuthClientsAdminApiScenario(IdPortalApplicationFactory factory)
         { NewClient(m => m.DisplayName = new string('x', 201)), "не должно превышать 200 символов" },
         { NewClient(m => m.RedirectUris = ""), "Укажите хотя бы один Redirect URI" },
         { NewClient(m => m.RedirectUris = "https://example.com/callback\nне адрес"), "Некорректный URI: не адрес" },
+        { NewClient(m => m.PostLogoutRedirectUris = "https://example.com/signout\nне адрес"), "после выхода: не адрес" },
+        { NewClient(m => m.PostLogoutRedirectUris = "/signout"), "после выхода: /signout" },
+        { NewClient(m => m.PostLogoutRedirectUris = "javascript:alert(1)"), "после выхода: javascript:alert(1)" },
+        { NewClient(m => m.PostLogoutRedirectUris = "https://example.com/#signout"), "после выхода: https://example.com/#signout" },
         { NewClient(m => m.Scopes = new()), "Выберите хотя бы один scope." },
         { NewClient(m => m.Scopes.JoinRpgRead = true), "Нельзя одновременно выдавать scope" },
     };

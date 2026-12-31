@@ -5,6 +5,9 @@
 <JoinFormRowFor For="() => Model.RedirectUris">
     <JoinTextArea @bind-Value="Model.RedirectUris" Placeholder="https://example.com/callback" />
 </JoinFormRowFor>
+<JoinFormRowFor For="() => Model.PostLogoutRedirectUris">
+    <JoinTextArea @bind-Value="Model.PostLogoutRedirectUris" Placeholder="https://example.com/signout-callback" />
+</JoinFormRowFor>
 
 <JoinFormRowFor For="() => Model.ClientType">
     <JoinEnumRadioGroup @bind-Value="Model.ClientType" />

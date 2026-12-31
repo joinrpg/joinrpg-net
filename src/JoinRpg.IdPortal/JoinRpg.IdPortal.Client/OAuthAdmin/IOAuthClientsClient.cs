@@ -53,6 +53,16 @@ public class OAuthClientModel
     [Display(Name = "Redirect URIs (по одному на строку)")]
     public string RedirectUris { get; set; } = "";
 
+    /// <summary>
+    /// <c>null</c> — поля не было в запросе (вкладка открыта до его появления), и сервер оставляет прежние адреса (#6380).
+    /// Поэтому форма передаёт строку всегда, а пустая убирает и адреса, и право на выход.
+    /// </summary>
+    [Display(
+        Name = "Адреса возврата после выхода (по одному на строку)",
+        Description = "post_logout_redirect_uri: куда вернуть пользователя, который вышел на сайте клиента. "
+            + "Оставьте пустым, если клиент не использует выход через JoinRpg.")]
+    public string? PostLogoutRedirectUris { get; set; }
+
     [Display(Name = "Тип клиента")]
     public OAuthClientTypeChoice ClientType { get; set; } = OAuthClientTypeChoice.Confidential;
 

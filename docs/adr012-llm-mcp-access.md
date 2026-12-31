@@ -90,7 +90,8 @@ Yandex Cloud AI Studio MCP Hub подключает внешние MCP-серв�
 `/webapi/admin/oauth-clients` (`OAuthClientsViewService`) поверх `IOAuthClientService` и
 `IOpenIddictApplicationManager`.
 Администратор вручную заводит `client_id`, `client_name` (`DisplayName`, он же уходит
-на экран согласия), `redirect_uris`, тип клиента (Public/Confidential) и явный список
+на экран согласия), `redirect_uris`, при необходимости адреса возврата после выхода
+(`post_logout_redirect_uri`, #6380), тип клиента (Public/Confidential) и явный список
 разрешённых scope (`joinrpg.*` и OIDC-scope взаимоисключающи в форме создания). Записи
 хранятся в БД IdPortal (`IdPortalDbContext`) через стандартные таблицы OpenIddict.
 
