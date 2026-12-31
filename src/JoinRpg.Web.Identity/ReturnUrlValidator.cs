@@ -42,13 +42,14 @@ public static class ReturnUrlValidator
         }
 
         var uri = TryGetJoinRpgUri(validated, hostNames);
-        return uri is not null && IsSameAuthority(uri, hostNames.MainHost) ? uri.PathAndQuery : null;
+        // Путь проверяем ещё раз: у https://{MainHost}//evil.example он равен //evil.example, а это уже чужой сайт
+        return uri is not null && IsSameAuthority(uri, hostNames.MainHost) && IsLocalPath(uri.PathAndQuery) ? uri.PathAndQuery : null;
     }
 
     /// <summary>
-    /// returnUrl, пригодный для страниц IdPortal (вход, внешний вход): локальный путь как есть,
+    /// returnUrl, который ведёт на сам IdPortal: локальный путь как есть,
     /// абсолютный URL на <see cref="JoinRpgHostNamesOptions.IdHost"/> — его путь с query. Иначе null:
-    /// абсолютный URL на другой хост IdPortal после входа не обработает (IdentityRedirectManager примет только свой).
+    /// для адреса на <see cref="JoinRpgHostNamesOptions.MainHost"/> есть <see cref="BuildLoginLink"/>.
     /// </summary>
     public static string? GetIdPortalLocalReturnUrl(string? returnUrl, JoinRpgHostNamesOptions hostNames)
     {

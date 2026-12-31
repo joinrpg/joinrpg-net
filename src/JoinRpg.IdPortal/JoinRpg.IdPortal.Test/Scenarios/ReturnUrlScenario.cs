@@ -19,6 +19,26 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
     private const string AuthorizeUrl =
         "/connect/authorize?client_id=x&redirect_uri=https%3A%2F%2Fgame.example%2Fcb%3Fa%3D1%26b%3D2&scope=openid%20profile&state=%D0%BF%2B1";
 
+    // Адрес страницы Portal и вход Portal, на который с ним отправляет IdPortal
+    private const string PortalUrl = $"https://{IdPortalApplicationFactory.MainHost}/game/1?x=1&y=2";
+    private const string PortalLoginUrl = $"https://{IdPortalApplicationFactory.MainHost}/Account/Login?returnUrl=%2Fgame%2F1%3Fx%3D1%26y%3D2";
+
+    private const string EvilPortalUrl = $"https://{IdPortalApplicationFactory.MainHost}//evil.example/";
+
+    // Что ВК возвращает при отмене
+    private const string Cancelled = "error=access_denied";
+
+    public static TheoryData<string, string> ReturnUrls => new()
+    {
+        { AuthorizeUrl, AuthorizeUrl },
+        // Так returnUrl выглядит после connect/authorize
+        { "https://localhost" + AuthorizeUrl, AuthorizeUrl },
+        { PortalUrl, PortalLoginUrl },
+        { "https://evil.example/", "/" },
+        { $"https://{IdPortalApplicationFactory.MainHost}.evil.example/", "/" },
+        { EvilPortalUrl, "/" },
+    };
+
     // https: correlation-cookie внешнего входа помечена Secure
     private static readonly Uri BaseAddress = new("https://localhost");
 
@@ -92,8 +112,92 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
         GetLocation(login).ShouldBe(AuthorizeUrl);
     }
 
+    /// <summary>
+    /// Кнопка ВК на обеих страницах ведёт и на регистрацию, и на вход: сначала аккаунта нет, потом он уже есть.
+    /// </summary>
     [Theory]
-    [InlineData("error=access_denied", false, LogLevel.Information)] // Отмена на странице ВК
+    [MemberData(nameof(ReturnUrls))]
+    public async Task ExternalRegisterAndLogin_ReturnToStart(string returnUrl, string expected)
+    {
+        var answer = NewVkAccount();
+
+        var newUser = CreateClient();
+        var confirmationUrl = await ReturnFromVkAsync(newUser, RegisterUrl(returnUrl), answer);
+        var register = await SubmitAsync(newUser, confirmationUrl, ("Input.RulesApproved", "true"));
+        GetRedirect(register).ShouldBe(expected);
+
+        foreach (var startPage in new[] { LoginUrl(returnUrl), RegisterUrl(returnUrl) })
+        {
+            var client = CreateClient();
+            var login = await client.GetAsync(await ReturnFromVkAsync(client, startPage, answer));
+            GetRedirect(login).ShouldBe(expected);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ReturnUrls))]
+    public async Task ExternalRegisterCancelled_PasswordLoginReturnsToStart(string returnUrl, string expected)
+    {
+        var client = CreateClient();
+        var callbackUrl = await ReturnFromVkAsync(client, RegisterUrl(returnUrl), Cancelled);
+        var loginUrl = GetLocation(await client.GetAsync(callbackUrl));
+
+        var login = await SubmitAsync(client, loginUrl,
+            ("Input.Email", IdPortalApplicationFactory.TestUserEmail), ("Input.Password", IdPortalApplicationFactory.TestUserPassword));
+
+        GetRedirect(login).ShouldBe(expected);
+    }
+
+    /// <summary>После отмены можно попробовать ВК ещё раз, уже с формы входа.</summary>
+    [Fact]
+    public async Task ExternalLoginCancelled_SecondAttemptReturnsToPortal()
+    {
+        var client = CreateClient();
+        var answer = NewVkAccount();
+
+        var callbackUrl = await ReturnFromVkAsync(client, LoginUrl(PortalUrl), Cancelled);
+        var loginUrl = GetLocation(await client.GetAsync(callbackUrl));
+        var confirmationUrl = await ReturnFromVkAsync(client, loginUrl, answer);
+        var register = await SubmitAsync(client, confirmationUrl, ("Input.RulesApproved", "true"));
+
+        GetRedirect(register).ShouldBe(PortalLoginUrl);
+    }
+
+    /// <summary>Внешняя cookie истекла, пока человек читал правила.</summary>
+    [Fact]
+    public async Task ExternalRegisterWithExpiredSession_PasswordLoginReturnsToPortal()
+    {
+        var client = CreateClient();
+        var answer = NewVkAccount();
+        var confirmationUrl = await ReturnFromVkAsync(client, RegisterUrl(PortalUrl), answer);
+        var confirmation = await GetPageAsync(client, confirmationUrl);
+        var fields = confirmation.GetFormFields();
+        fields.Fill("Input.RulesApproved", "true");
+
+        // Форма входа сбрасывает внешнюю cookie
+        _ = await GetPageAsync(client, LoginUrl(PortalUrl));
+        var expired = await client.PostAsync(
+            WebUtility.HtmlDecode(confirmation.GetFormAction(confirmationUrl)), new FormUrlEncodedContent(fields!));
+        var login = await SubmitAsync(client, GetLocation(expired),
+            ("Input.Email", IdPortalApplicationFactory.TestUserEmail), ("Input.Password", IdPortalApplicationFactory.TestUserPassword));
+
+        GetRedirect(login).ShouldBe(PortalLoginUrl);
+    }
+
+    [Fact]
+    public async Task LoginPageLinks_KeepPortalReturnUrl()
+    {
+        var page = await GetPageAsync(CreateClient(), LoginUrl(PortalUrl));
+
+        foreach (var text in new[] { "Забыли пароль?", "Регистрация", "Не пришло письмо подтверждения?" })
+        {
+            var link = new Uri(BaseAddress, GetLink(page, text));
+            System.Web.HttpUtility.ParseQueryString(link.Query)["returnUrl"].ShouldBe(PortalUrl, text);
+        }
+    }
+
+    [Theory]
+    [InlineData(Cancelled, false, LogLevel.Information)] // Отмена на странице ВК
     [InlineData("error=server_error", true, LogLevel.Error)] // Сбой на странице ВК
     [InlineData("code=" + FakeVkBackchannel.TokenThrows, true, LogLevel.Error)]
     [InlineData("code=" + FakeVkBackchannel.TokenUnavailable, true, LogLevel.Error)]
@@ -103,7 +207,7 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
         var client = CreateClient();
         var (callbackPath, state) = await StartExternalLoginAsync(client);
 
-        await ReturnFromVkAsync(client, $"{callbackPath}?{providerAnswer}&state={state}", showsMessage, logLevel);
+        await ReturnFromVkWithFailureAsync(client, $"{callbackPath}?{providerAnswer}&state={state}", showsMessage, logLevel);
     }
 
     /// <summary>
@@ -115,7 +219,7 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
     {
         var (callbackPath, state) = await StartExternalLoginAsync(CreateClient());
 
-        await ReturnFromVkAsync(CreateClient(), $"{callbackPath}?code=xyz&state={state}", showsMessage: true, LogLevel.Information);
+        await ReturnFromVkWithFailureAsync(CreateClient(), $"{callbackPath}?code=xyz&state={state}", showsMessage: true, LogLevel.Information);
     }
 
     [Theory]
@@ -132,11 +236,23 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
         ShowsExternalLoginError(await GetPageAsync(client, loginUrl)).ShouldBeTrue();
     }
 
-    /// <summary>Нажимает кнопку ВК на форме входа. Возвращает адрес возврата и state, которые ушли бы в ВК.</summary>
-    private static async Task<(string CallbackPath, string State)> StartExternalLoginAsync(HttpClient client)
+    /// <summary>
+    /// Нажимает кнопку ВК на странице <paramref name="startPage"/> и возвращается с ответом ВК.
+    /// Возвращает адрес страницы, на которую после этого попадает браузер.
+    /// </summary>
+    private static async Task<string> ReturnFromVkAsync(HttpClient client, string startPage, string providerAnswer)
     {
-        var loginPage = await GetPageAsync(client, LoginUrl(AuthorizeUrl));
-        var fields = loginPage.GetFormFields("PerformExternalLogin");
+        var (callbackPath, state) = await StartExternalLoginAsync(client, startPage);
+        return GetLocation(await client.GetAsync($"{callbackPath}?{providerAnswer}&state={state}"));
+    }
+
+    /// <summary>
+    /// Нажимает кнопку ВК, по умолчанию на форме входа. Возвращает адрес возврата и state, которые ушли бы в ВК.
+    /// </summary>
+    private static async Task<(string CallbackPath, string State)> StartExternalLoginAsync(HttpClient client, string? startPage = null)
+    {
+        var page = await GetPageAsync(client, startPage ?? LoginUrl(AuthorizeUrl));
+        var fields = page.GetFormFields("PerformExternalLogin");
         fields.ShouldNotBeEmpty();
         fields["provider"] = "Vkontakte";
         var challenge = await client.PostAsync("/Account/PerformExternalLogin", new FormUrlEncodedContent(fields!));
@@ -146,8 +262,11 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
         return (new Uri(vkQuery["redirect_uri"].ShouldNotBeNull()).AbsolutePath, Uri.EscapeDataString(vkQuery["state"].ShouldNotBeNull()));
     }
 
+    /// <summary>Успешный ответ ВК для человека, которого на сайте ещё нет.</summary>
+    private static string NewVkAccount() => $"code={FakeVkBackchannel.SuccessCode(Random.Shared.NextInt64(1, 1_000_000_000))}";
+
     /// <summary>Возвращается от ВК с неудачей и проверяет, что с формы входа всё ещё можно попасть, куда шли.</summary>
-    private async Task ReturnFromVkAsync(HttpClient client, string callbackUrl, bool showsMessage, LogLevel logLevel)
+    private async Task ReturnFromVkWithFailureAsync(HttpClient client, string callbackUrl, bool showsMessage, LogLevel logLevel)
     {
         factory.ExternalLoginLog.Levels.Clear();
         var callback = await client.GetAsync(callbackUrl);
@@ -173,6 +292,7 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
     [InlineData("https://evil.example/")]
     [InlineData("//evil.example/")]
     [InlineData("https://localhost//evil.example/")]
+    [InlineData(EvilPortalUrl)]
     public async Task ForeignReturnUrl_AfterLogin_GoesToHomePage(string returnUrl)
     {
         var client = CreateClient();
@@ -201,6 +321,19 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
     }
 
     [Fact]
+    public async Task PortalReturnUrl_ExternalLoginOnServiceDomain_GoesToPortal()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new("https://service.example") });
+        var answer = NewVkAccount();
+        var (callbackPath, state) = await StartExternalLoginAsync(client, RegisterUrl(PortalUrl));
+
+        var callback = await client.GetAsync($"{callbackPath}?{answer}&state={state}");
+        var register = await SubmitAsync(client, callback.Headers.Location.ShouldNotBeNull().ToString(), ("Input.RulesApproved", "true"));
+
+        GetRedirect(register).ShouldBe(PortalLoginUrl);
+    }
+
+    [Fact]
     public async Task ForeignReturnUrl_IsNotPassedOn()
     {
         const string query = "returnUrl=https%3A%2F%2Fevil.example%2F";
@@ -226,6 +359,8 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
         => factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = BaseAddress });
 
     private static string LoginUrl(string returnUrl) => $"/Account/Login?returnUrl={Uri.EscapeDataString(returnUrl)}";
+
+    private static string RegisterUrl(string returnUrl) => $"/Account/Register?returnUrl={Uri.EscapeDataString(returnUrl)}";
 
     private async Task<string> CreateUserAsync(bool confirmed)
     {
@@ -273,6 +408,14 @@ public class ReturnUrlScenario(IdPortalApplicationFactory factory)
     {
         response.StatusCode.ShouldBe(HttpStatusCode.Found);
         return ToLocalPath(response.Headers.Location.ShouldNotBeNull());
+    }
+
+    /// <summary>Редирект после входа: путь на IdPortal или адрес целиком, если он ведёт на другой хост.</summary>
+    private static string GetRedirect(HttpResponseMessage response)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.Found);
+        var location = new Uri(BaseAddress, response.Headers.Location.ShouldNotBeNull());
+        return location.Host == BaseAddress.Host ? location.PathAndQuery : location.AbsoluteUri;
     }
 
     private static string ToLocalPath(Uri uri)

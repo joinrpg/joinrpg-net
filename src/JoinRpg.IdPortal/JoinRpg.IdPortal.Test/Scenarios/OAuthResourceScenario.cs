@@ -19,8 +19,7 @@ public class OAuthResourceScenario(IdPortalApplicationFactory factory)
 {
     private const string RedirectUri = "http://localhost/resource-callback";
 
-    /// <summary>MainHost в тестовом хосте — localhost, см. IdPortalApplicationFactory.</summary>
-    private const string McpResource = "https://localhost/mcp";
+    private const string McpResource = $"https://{IdPortalApplicationFactory.MainHost}/mcp";
 
     [Fact]
     public async Task Authorize_WithResourceParameter_IssuesCode()

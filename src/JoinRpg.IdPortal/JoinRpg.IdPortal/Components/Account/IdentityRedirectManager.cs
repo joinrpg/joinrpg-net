@@ -32,15 +32,28 @@ internal sealed class IdentityRedirectManager(NavigationManager navigationManage
     }
 
     /// <summary>
-    /// Редирект после успешного входа. Чужой returnUrl и адрес на MainHost отбрасываются — тогда на главную.
+    /// Редирект после успешного входа. С returnUrl на MainHost отправляем на вход в Portal, а он вернёт на нужную
+    /// страницу (#6380): сразу на неё нельзя, сессии Portal ещё нет. Чужой returnUrl отбрасывается — тогда на главную.
     /// </summary>
     [DoesNotReturn]
-    public void RedirectToReturnUrl(string? returnUrl) => Navigate(GetLocalReturnUrl(returnUrl) ?? "");
+    public void RedirectToReturnUrl(string? returnUrl)
+        => Navigate(GetLocalReturnUrl(returnUrl)
+            ?? (IsOnMainHost(returnUrl) ? ReturnUrlValidator.BuildLoginLink(returnUrl, hostNames.Value) : ""));
+
+    /// <summary>
+    /// returnUrl, который можно передавать дальше по страницам входа: локальный путь IdPortal или адрес на MainHost.
+    /// Чужой адрес — null.
+    /// </summary>
+    public string? GetSafeReturnUrl(string? returnUrl)
+        => GetLocalReturnUrl(returnUrl) ?? (IsOnMainHost(returnUrl) ? returnUrl : null);
+
+    private bool IsOnMainHost(string? returnUrl)
+        => ReturnUrlValidator.GetMainHostPathAndQuery(returnUrl, hostNames.Value) is not null;
 
     /// <summary>
     /// returnUrl как локальный путь IdPortal или null, если он ведёт не сюда.
     /// </summary>
-    public string? GetLocalReturnUrl(string? returnUrl)
+    private string? GetLocalReturnUrl(string? returnUrl)
     {
         // connect/authorize присылает абсолютный адрес того хоста, на который пришёл запрос. Это не всегда IdHost:
         // есть ещё служебный домен (manifests/*/service-domain-ingress.yaml). Остаток пути проверит валидатор.

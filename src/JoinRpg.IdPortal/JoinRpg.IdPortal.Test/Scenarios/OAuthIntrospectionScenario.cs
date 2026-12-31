@@ -28,8 +28,7 @@ public class OAuthIntrospectionScenario(IdPortalApplicationFactory factory)
 {
     private const string RedirectUri = "http://localhost/introspection-callback";
 
-    /// <summary>MainHost в тестовом хосте — localhost, см. IdPortalApplicationFactory.</summary>
-    private const string McpResource = "https://localhost/mcp";
+    private const string McpResource = $"https://{IdPortalApplicationFactory.MainHost}/mcp";
 
     [Fact]
     public async Task ResourceServerNamedAfterResource_SeesTokenAsActive()

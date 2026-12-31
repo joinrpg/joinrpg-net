@@ -24,7 +24,7 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
     private const string ListUrl = "/webapi/connected-apps";
     private const string RevokeUrl = "/webapi/connected-apps/revoke";
     private const string RedirectUri = "http://localhost/connected-apps-callback";
-    private const string McpResource = "https://localhost/mcp";
+    private const string McpResource = $"https://{IdPortalApplicationFactory.MainHost}/mcp";
     private const string ClientName = "Тестовый ассистент";
     /// <summary>Без offline_access: refresh-токен MCP-клиент получает и так.</summary>
     private const string Scope = JoinRpgScopes.Read;
