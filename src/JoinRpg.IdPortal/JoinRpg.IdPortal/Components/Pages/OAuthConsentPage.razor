@@ -1,8 +1,10 @@
 @page "/oauth/consent"
 @attribute [Authorize]
 @using JoinRpg.Data.Interfaces
+@using JoinRpg.IdPortal.Client.OAuth
 @using JoinRpg.IdPortal.OAuthServer
 @using JoinRpg.IdPortal.OAuthServer.Cimd
+@using JoinRpg.IdPortal.WebApi
 @using JoinRpg.Interfaces
 @using Microsoft.AspNetCore.WebUtilities
 @using OpenIddict.Abstractions
@@ -56,7 +58,7 @@ else
         }
 
         <p>Приложение получит:</p>
-        <OAuthScopeList Scopes="requestedScopes" Email="@email" IsLongTerm="isLongTerm" />
+        <OAuthScopeList Scopes="OAuthScopeMapper.ToScopeSet(requestedScopes)" Email="@email" IsLongTerm="isLongTerm" />
 
         @* Antiforgery-токен статическая форма выводит сама. Валидировать нечего, поэтому OnSubmit. *@
         <JoinEditForm Static Model="projects" FormName="@FormName" id="@FormName" OnSubmit="SubmitAsync">

@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using JoinRpg.DomainTypes;
+using JoinRpg.IdPortal.Client.OAuth;
 using JoinRpg.IdPortal.OAuthServer;
 using JoinRpg.Web.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -12,13 +13,16 @@ using OpenIddict.Abstractions;
 namespace JoinRpg.IdPortal.Test.Scenarios;
 
 /// <summary>
-/// «Подключённые приложения» (#6729): список согласий пользователя и отзыв доступа. Отзыв вызывается через
-/// сервис — кнопка страницы живёт внутри circuit, её проверяет <see cref="Components.ConnectedAppsPageTest"/>.
+/// «Подключённые приложения» (#6729): список согласий пользователя и отзыв доступа через сервис и API острова.
+/// Сам остров проверяет <see cref="Components.ConnectedAppsPanelTest"/>.
 /// Тестовый пользователь общий на всю коллекцию, поэтому тесты смотрят только на свои приложения.
 /// </summary>
 [Collection("IdPortal")]
 public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
 {
+    private const string PageUrl = "/oauth/applications";
+    private const string ListUrl = "/webapi/connected-apps";
+    private const string RevokeUrl = "/webapi/connected-apps/revoke";
     private const string RedirectUri = "http://localhost/connected-apps-callback";
     private const string McpResource = "https://localhost/mcp";
     private const string ClientName = "Тестовый ассистент";
@@ -26,30 +30,67 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
     private const string Scope = JoinRpgScopes.Read;
 
     [Fact]
-    public async Task Page_ShowsAppWithDomainAndProject()
+    public async Task Api_ReturnsAppWithDomainAndProject()
     {
         var (clientId, host) = PublishDocument();
         var client = await LoginAsync();
         _ = await ConnectAsync(client, clientId);
 
-        var page = await client.GetAsync("/oauth/applications");
+        var app = (await GetAppsFromApiAsync(client)).Where(a => a.CimdHost == host).ShouldHaveSingleItem();
 
-        page.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var text = WebUtility.HtmlDecode((await page.AsHtmlDocument()).DocumentNode.InnerText);
-        text.ShouldContain(ClientName);
-        text.ShouldContain($"Домен приложения: {host}");
-        text.ShouldContain(IdPortalApplicationFactory.TestProjectName);
-        text.ShouldContain("Доступ выдан:");
+        app.DisplayName.ShouldBe(ClientName);
+        app.Scopes.ShouldBe(new OAuthScopeSet { JoinRpgRead = true });
+        app.Projects.ShouldBe([new ConnectedAppProjectViewModel(
+            factory.TestProjectId, IdPortalApplicationFactory.TestProjectName, ConnectedAppProjectState.Active)]);
+        app.IsLongTerm.ShouldBeTrue();
+        _ = app.GrantedAt.ShouldNotBeNull();
+    }
 
-        // Не по тексту страницы: на ней видны и приложения других тестов.
-        (await GetAppsAsync(await GetUserIdAsync(IdPortalApplicationFactory.TestUserEmail)))
-            .Single(a => a.CimdHost == host).IsLongTerm.ShouldBeTrue();
+    [Fact]
+    public async Task Api_Anonymous_Gets401WithoutRedirect()
+    {
+        var client = CreateClient();
+
+        (await client.GetAsync(ListUrl)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await client.PostWebApiAsync(RevokeUrl, new RevokeConnectedAppRequest("any"), antiforgeryToken: null))
+            .StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ApiRevoke_WithoutAntiforgeryToken_IsRefusedAndRevokesNothing()
+    {
+        var (clientId, host) = PublishDocument();
+        var client = await LoginAsync();
+        var tokens = await ConnectAsync(client, clientId);
+        var app = (await GetAppsFromApiAsync(client)).Single(a => a.CimdHost == host);
+
+        var response = await client.PostWebApiAsync(
+            RevokeUrl, new RevokeConnectedAppRequest(app.ApplicationId), antiforgeryToken: null);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        (await IsActiveAsync(tokens.AccessToken)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Api_OtherUser_NeitherSeesNorRevokesForeignConsent()
+    {
+        var (clientId, host) = PublishDocument();
+        var owner = await LoginAsync();
+        var tokens = await ConnectAsync(owner, clientId);
+        var app = (await GetAppsFromApiAsync(owner)).Single(a => a.CimdHost == host);
+        var stranger = await LoginAsync(IdPortalApplicationFactory.TestPlayerEmail, IdPortalApplicationFactory.TestPlayerPassword);
+
+        (await GetAppsFromApiAsync(stranger)).ShouldNotContain(a => a.CimdHost == host);
+        await RevokeFromApiAsync(stranger, app.ApplicationId);
+
+        (await IsActiveAsync(tokens.AccessToken)).ShouldBeTrue();
     }
 
     [Fact]
     public async Task Page_Anonymous_RedirectsToLogin()
     {
-        var response = await CreateClient().GetAsync("/oauth/applications");
+        var response = await CreateClient().GetAsync(PageUrl);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Found);
         response.Headers.Location!.ToString().ShouldContain("/Account/Login");
@@ -84,7 +125,7 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
         (await IsActiveAsync(tokens.AccessToken)).ShouldBeTrue();
 
         factory.Cimd.Unpublish(clientId);
-        await RevokeAsync(IdPortalApplicationFactory.TestUserEmail, host);
+        await RevokeFromApiAsync(client, (await GetAppsFromApiAsync(client)).Single(a => a.CimdHost == host).ApplicationId);
         factory.Cimd.Publish(clientId, document);
 
         (await IsActiveAsync(tokens.AccessToken)).ShouldBeFalse();
@@ -144,6 +185,17 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
             InScopeAsync<IConnectedAppsService>(service => service.RevokeAsync(user, applicationId)));
 
         (await IsActiveAsync(tokens.AccessToken)).ShouldBeTrue();
+    }
+
+    private static async Task<List<ConnectedAppViewModel>> GetAppsFromApiAsync(HttpClient client)
+        => (await client.GetFromJsonAsync<List<ConnectedAppViewModel>>(ListUrl)).ShouldNotBeNull();
+
+    /// <summary>Отзывает доступ так же, как остров: с токеном, который отдала страница.</summary>
+    private static async Task RevokeFromApiAsync(HttpClient client, string applicationId)
+    {
+        var token = await client.GetIslandAntiforgeryTokenAsync(PageUrl);
+        var response = await client.PostWebApiAsync(RevokeUrl, new RevokeConnectedAppRequest(applicationId), token);
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
     private async Task RevokeAsync(string email, string host)
@@ -243,13 +295,15 @@ public class ConnectedAppsScenario(IdPortalApplicationFactory factory)
     private HttpClient CreateClient()
         => factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-    private async Task<HttpClient> LoginAsync()
+    private async Task<HttpClient> LoginAsync(
+        string email = IdPortalApplicationFactory.TestUserEmail,
+        string password = IdPortalApplicationFactory.TestUserPassword)
     {
         var client = CreateClient();
         var doc = await (await client.GetAsync("/Account/Login")).AsHtmlDocument();
         var fields = doc.GetFormFields();
-        fields.Fill("Input.Email", IdPortalApplicationFactory.TestUserEmail);
-        fields.Fill("Input.Password", IdPortalApplicationFactory.TestUserPassword);
+        fields.Fill("Input.Email", email);
+        fields.Fill("Input.Password", password);
         _ = await client.PostAsync(doc.GetFormAction("/Account/Login"), new FormUrlEncodedContent(fields!));
         return client;
     }

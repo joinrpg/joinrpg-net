@@ -103,7 +103,7 @@
 
 ### IdPortal (портал аккаунтов)
 - `JoinRpg.IdPortal` — отдельное ASP.NET Core приложение для управления аккаунтами. Регистрация по email/паролю и письма подтверждения email живут только здесь: Portal на `/Account/Register` редиректит в IdPortal, ссылки строит `IdPortalLinks` из `JoinRpg.Web.Identity`. Код из письма проверяет то приложение, которое его выпустило (имена приложений Data Protection разные), поэтому `/Account/ConfirmEmail` в Portal временно принимает коды из писем, отправленных до переезда
-- `JoinRpg.IdPortal.Client` — Blazor WebAssembly клиент IdPortal
+- `JoinRpg.IdPortal.Client` — острова Blazor WebAssembly для IdPortal, интерфейсы их клиентов и HTTP-реализации; серверные реализации и API — в `JoinRpg.IdPortal/WebApi` ([ADR001](adr001-blazor.md))
 - `JoinRpg.IdPortal.OAuthServer` — сервер авторизации на OpenIddict: клиенты, согласия, `IdPortalDbContext`, ежедневная очистка токенов
 
 ### WebComponentBook (каталог компонентов)

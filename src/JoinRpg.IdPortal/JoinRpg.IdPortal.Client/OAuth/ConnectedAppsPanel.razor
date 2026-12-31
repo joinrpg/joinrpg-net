@@ -1,0 +1,117 @@
+@inject IConnectedAppsClient Client
+@inject ILogger<ConnectedAppsPanel> Logger
+
+@if (error is not null)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+}
+
+@if (apps is not null)
+{
+    <JoinItemListPanel Items="apps" ItemKey="app => app.ApplicationId" HeadingLevel="1" CountLabel="Приложений:">
+        <Header>Подключённые приложения</Header>
+        <Description>
+            <p>
+                Приложения, которым вы открыли доступ к своему аккаунту и проектам. Чтобы изменить список
+                проектов, отзовите доступ и подключите приложение заново.
+            </p>
+        </Description>
+        <ItemContent Context="app">
+            <p><strong>@app.DisplayName</strong></p>
+            @if (app.CimdHost is not null)
+            {
+                @* Название приложение задаёт себе само, достоверен только домен. *@
+                <p>Домен приложения: <strong>@app.CimdHost</strong></p>
+            }
+            @if (app.GrantedAt is not null)
+            {
+                <p>Доступ выдан: <JoinEventTime Model="app.GrantedAt" /></p>
+            }
+            <p>Приложение получает:</p>
+            <OAuthScopeList Scopes="app.Scopes" IsLongTerm="app.IsLongTerm" />
+            @if (app.Scopes.HasJoinRpgScopes())
+            {
+                @if (app.Projects.Count == 0)
+                {
+                    <p>Проекты не выбраны.</p>
+                }
+                else
+                {
+                    <p>Выбранные проекты:</p>
+                    <ul>
+                        @foreach (var project in app.Projects)
+                        {
+                            <li>@DescribeProject(project)</li>
+                        }
+                    </ul>
+                }
+            }
+        </ItemContent>
+        <ItemActions Context="app">
+            <JoinButton Label="Отозвать доступ" ProgressLabel="Отзываем..." Variation="VariationStyleEnum.Danger"
+                        OnClick="() => RevokeAsync(app)" />
+        </ItemActions>
+        <EmptyContent>Вы не давали доступ ни одному приложению.</EmptyContent>
+    </JoinItemListPanel>
+
+    <JoinMessageDialog @ref="confirmDialog" Type="MessageDialogType.Confirmation" Caption="Отозвать доступ?">
+        «@appToRevoke?.DisplayName» сразу потеряет доступ к вашему аккаунту и проектам.
+    </JoinMessageDialog>
+}
+else if (error is null)
+{
+    <JoinLoadingMessage />
+}
+
+@code {
+    private List<ConnectedAppViewModel>? apps;
+    private JoinMessageDialog confirmDialog = null!;
+    private ConnectedAppViewModel? appToRevoke;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // При пререндере только сообщение о загрузке: иначе данные грузились бы дважды.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        error = await Logger.TryLoadAsync(async () => apps = [.. await Client.GetAppsAsync()]);
+    }
+
+    private async Task RevokeAsync(ConnectedAppViewModel app)
+    {
+        error = null;
+        appToRevoke = app;
+        StateHasChanged();
+
+        if (!await confirmDialog.ShowBoolModalAsync())
+        {
+            return;
+        }
+
+        try
+        {
+            await Client.RevokeAsync(app.ApplicationId);
+            _ = apps!.Remove(app);
+        }
+        catch (ServerProblemException exception)
+        {
+            error = $"Не удалось отозвать доступ «{app.DisplayName}». {exception.Message}";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Не удалось отозвать доступ приложения {ApplicationId}", app.ApplicationId);
+            error = $"Не удалось отозвать доступ «{app.DisplayName}». Попробуйте ещё раз.";
+        }
+    }
+
+    private static string DescribeProject(ConnectedAppProjectViewModel project) => project.State switch
+    {
+        ConnectedAppProjectState.Unavailable => $"Проект №{project.ProjectId}",
+        ConnectedAppProjectState.NotMaster => $"{project.Name} (вы больше не мастер)",
+        ConnectedAppProjectState.Archived => $"{project.Name} (в архиве)",
+        _ => project.Name ?? "",
+    };
+}
