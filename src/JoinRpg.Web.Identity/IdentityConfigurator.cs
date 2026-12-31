@@ -53,7 +53,7 @@ public static class IdentityConfigurator
     /// <summary>
     /// Регистрация по email/паролю (<see cref="AccountRegistrationService"/>). Ссылка из письма
     /// подтверждения ведёт на IdPortal (<c>JoinRpgHostNames:IdHost</c>), поэтому регистрировать
-    /// пользователей и слать письма может только он. Portal временно только проверяет свои старые коды.
+    /// пользователей и слать письма может только он.
     /// </summary>
     public static IServiceCollection AddJoinAccountRegistration(this IServiceCollection services)
     {

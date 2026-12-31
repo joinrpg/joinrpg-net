@@ -6,8 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace JoinRpg.Web.Identity;
 
 /// <summary>
-/// Регистрация по email/паролю и подтверждение email. Работает в IdPortal; Portal временно вызывает
-/// только <see cref="ConfirmEmailAsync"/> — для кодов, которые выпустил сам до переезда регистрации (#6378).
+/// Регистрация по email/паролю и подтверждение email. Работает только в IdPortal.
 /// Капча, валидация формы и показ результата остаются у вызывающего.
 /// </summary>
 public class AccountRegistrationService(
@@ -69,8 +68,7 @@ public class AccountRegistrationService(
     }
 
     /// <summary>
-    /// Подтверждает email по коду из письма. Код может быть в Base64Url (письма с общего сервиса)
-    /// или сырым токеном Identity (письма, отправленные Portal раньше) — принимаем оба.
+    /// Подтверждает email по коду из письма (токен Identity в Base64Url).
     /// </summary>
     public async Task<bool> ConfirmEmailAsync(UserIdentification userId, string code)
     {
@@ -81,13 +79,13 @@ public class AccountRegistrationService(
             return false;
         }
 
-        if (TryDecodeBase64Url(code) is { } decodedToken
-            && (await userManager.ConfirmEmailAsync(user, decodedToken)).Succeeded)
+        if (TryDecodeBase64Url(code) is not { } token)
         {
-            return true;
+            logger.LogWarning("Код подтверждения email пользователя {userId} — не Base64Url", userId);
+            return false;
         }
 
-        var result = await userManager.ConfirmEmailAsync(user, code);
+        var result = await userManager.ConfirmEmailAsync(user, token);
         if (result.Succeeded)
         {
             return true;

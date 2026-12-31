@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 namespace JoinRpg.Portal.Test.Identity;
 
 /// <summary>
-/// Регистрация по email/паролю, общая для Portal и IdPortal (#6378).
+/// Регистрация по email/паролю, работает в IdPortal (#6378).
 /// </summary>
 public class AccountRegistrationServiceTest
 {
@@ -77,30 +77,14 @@ public class AccountRegistrationServiceTest
     }
 
     [Fact]
-    public async Task ConfirmEmail_WithRawToken_Confirms()
+    public async Task ConfirmEmail_WithCodeNotInBase64Url_ReturnsFalse()
     {
-        // Письма, отправленные Portal до общего сервиса, содержат сырой токен без Base64Url
         var (service, store, _) = Create();
-        var token = await store.UserManager.GenerateEmailConfirmationTokenAsync(store.ExistingUser);
 
-        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(store.ExistingUser.Id), token);
+        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(store.ExistingUser.Id), "не код");
 
-        confirmed.ShouldBeTrue();
-        store.ExistingUser.EmaiLConfirmed.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task ConfirmEmail_WithRawProdLikeToken_ConfirmsViaFallback()
-    {
-        // Прод выдаёт токен DataProtectorTokenProvider — стандартный Base64 с '+', '/' и '='.
-        // Он сам успешно декодируется как Base64Url в мусор, и подтвердить должна вторая попытка — сырым кодом.
-        var (service, store, _) = Create(new FixedTokenProvider());
-        Should.NotThrow(() => WebEncoders.Base64UrlDecode(FixedTokenProvider.Token));
-
-        var confirmed = await service.ConfirmEmailAsync(new UserIdentification(store.ExistingUser.Id), FixedTokenProvider.Token);
-
-        confirmed.ShouldBeTrue();
-        store.ExistingUser.EmaiLConfirmed.ShouldBeTrue();
+        confirmed.ShouldBeFalse();
+        store.ExistingUser.EmaiLConfirmed.ShouldBeFalse();
     }
 
     [Fact]
@@ -126,9 +110,9 @@ public class AccountRegistrationServiceTest
         confirmed.ShouldBeFalse();
     }
 
-    private static (AccountRegistrationService Service, FakeUserStore Store, CaptureAccountEmailService Emails) Create(IUserTwoFactorTokenProvider<JoinIdentityUser>? tokenProvider = null)
+    private static (AccountRegistrationService Service, FakeUserStore Store, CaptureAccountEmailService Emails) Create()
     {
-        tokenProvider ??= new EmailTokenProvider<JoinIdentityUser>();
+        var tokenProvider = new EmailTokenProvider<JoinIdentityUser>();
         var store = new FakeUserStore();
         var emails = new CaptureAccountEmailService();
         var userManager = new JoinUserManager(
@@ -162,19 +146,7 @@ public class AccountRegistrationServiceTest
             => serviceType == tokenProvider.GetType() ? tokenProvider : null;
     }
 
-    /// <summary>Выдаёт и принимает один токен в формате прода (стандартный Base64).</summary>
-    private sealed class FixedTokenProvider : IUserTwoFactorTokenProvider<JoinIdentityUser>
-    {
-        public const string Token = "CfDJ8+ab/cdE0g==";
-
-        public Task<string> GenerateAsync(string purpose, UserManager<JoinIdentityUser> manager, JoinIdentityUser user) => Task.FromResult(Token);
-
-        public Task<bool> ValidateAsync(string purpose, string token, UserManager<JoinIdentityUser> manager, JoinIdentityUser user) => Task.FromResult(token == Token);
-
-        public Task<bool> CanGenerateTwoFactorTokenAsync(UserManager<JoinIdentityUser> manager, JoinIdentityUser user) => Task.FromResult(false);
-    }
-
-    /// <summary>Ссылка вида Portal; параметры собираются через <c>&amp;</c> без HTML-кодирования.</summary>
+    /// <summary>Ссылка подтверждения; параметры собираются через <c>&amp;</c> без HTML-кодирования.</summary>
     private sealed class FakeLinkBuilder : IEmailConfirmationLinkBuilder
     {
         private const string Prefix = "https://portal.test/Account/ConfirmEmail?";

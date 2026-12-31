@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using HtmlAgilityPack;
 using JoinRpg.Common.PrimitiveTypes;
 using JoinRpg.Common.WebInfrastructure;
@@ -14,8 +13,7 @@ using Microsoft.Extensions.Options;
 namespace JoinRpg.IntegrationTest.Scenarios;
 
 /// <summary>
-/// Регистрация и письма подтверждения email переехали в IdPortal (#6378). Portal редиректит на регистрацию
-/// и временно подтверждает email по кодам, которые выпустил сам.
+/// Регистрация и письма подтверждения email переехали в IdPortal (#6378). Portal только редиректит туда.
 /// </summary>
 public class RegisterScenario(JoinApplicationFactory factory) : IClassFixture<JoinApplicationFactory>
 {
@@ -56,32 +54,17 @@ public class RegisterScenario(JoinApplicationFactory factory) : IClassFixture<Jo
             .ShouldBe(expectedPath is null ? null : $"https://{HostNames.MainHost}{expectedPath}");
     }
 
-    /// <summary>
-    /// Код выпускает сам Portal, как в письмах, отправленных до выкатки: IdPortal его не расшифрует.
-    /// </summary>
-    [Fact]
-    public async Task ConfirmEmailFromOldLetterConfirmsInPortal()
+    [Theory]
+    [InlineData("Account/ConfirmEmail?userId=1&code=xyz")]
+    [InlineData("Account/ConfirmEmail")]
+    public async Task ConfirmEmailFromOldLetterLeadsToResendInIdPortal(string url)
     {
-        var (userId, _) = await CreateUnconfirmedUserAsync();
-        var code = await IssueConfirmationCodeAsync(userId);
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var response = await factory.CreateClient().GetAsync($"Account/ConfirmEmail?userId={userId.Value}&code={code}");
+        var response = await client.GetAsync(url);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await response.AsHtmlDocument()).GetTitle().ShouldNotBeNull().ShouldStartWith("Подтверждение Email");
-        (await IsEmailConfirmedAsync(userId)).ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task ConfirmEmailWithBrokenCodeLeadsToResendInIdPortal()
-    {
-        var (userId, _) = await CreateUnconfirmedUserAsync();
-
-        var response = await factory.CreateClient().GetAsync($"Account/ConfirmEmail?userId={userId.Value}&code=broken");
-
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        GetLinks(await response.AsHtmlDocument()).ShouldContain(ResendLink);
-        (await IsEmailConfirmedAsync(userId)).ShouldBeFalse();
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location.ShouldNotBeNull().ToString().ShouldBe(ResendLink);
     }
 
     [Theory]
@@ -119,21 +102,6 @@ public class RegisterScenario(JoinApplicationFactory factory) : IClassFixture<Jo
         var user = (await userManager.FindByNameAsync(email)).ShouldNotBeNull();
         (await userManager.IsEmailConfirmedAsync(user)).ShouldBeFalse();
         return (new UserIdentification(user.Id), email);
-    }
-
-    private async Task<string> IssueConfirmationCodeAsync(UserIdentification userId)
-    {
-        using var scope = factory.Services.CreateScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<JoinUserManager>();
-        var token = await userManager.GenerateEmailConfirmationTokenAsync(await userManager.FindRequiredByIdAsync(userId));
-        return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-    }
-
-    private async Task<bool> IsEmailConfirmedAsync(UserIdentification userId)
-    {
-        using var scope = factory.Services.CreateScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<JoinUserManager>();
-        return await userManager.IsEmailConfirmedAsync(await userManager.FindRequiredByIdAsync(userId));
     }
 
     private static IEnumerable<string> GetLinks(HtmlDocument doc)

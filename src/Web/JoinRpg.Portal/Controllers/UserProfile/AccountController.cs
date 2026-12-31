@@ -19,7 +19,6 @@ public class AccountController(
     JoinSignInManager signInManager,
     IAccountEmailService<JoinIdentityUser> emailService,
     ExternalLoginFlowService externalLoginFlowService,
-    AccountRegistrationService registrationService,
     IOptions<JoinRpgHostNamesOptions> hostNames,
     ILogger<AccountController> logger
     ) : Common.JoinMvcControllerBase
@@ -120,22 +119,11 @@ public class AccountController(
         => Redirect(IdPortalLinks.BuildRegisterLinkFromMainHost(returnUrl, hostNames.Value));
 
     //
-    // GET: /Account/ConfirmEmail — ссылки из писем, отправленных до переезда регистрации в IdPortal.
-    // Редиректить в IdPortal нельзя: имена приложений Data Protection разные, код из Portal он не расшифрует.
-    // Временно: удалить не раньше чем через сутки после выкатки (срок жизни кода) вместе с вью
-    // и AddJoinAccountRegistration в Portal (#6378).
+    // GET: /Account/ConfirmEmail — старые ссылки из писем. Portal коды больше не принимает,
+    // поэтому предлагаем запросить новое письмо в IdPortal
     [AllowAnonymous]
-    public async Task<ActionResult> ConfirmEmail(int? userId, string? code)
-    {
-        if (userId == null || code == null)
-        {
-            return NotFound();
-        }
-
-        return await registrationService.ConfirmEmailAsync(new UserIdentification(userId.Value), code)
-            ? View("ConfirmEmail")
-            : View("ConfirmEmailFailed");
-    }
+    public ActionResult ConfirmEmail()
+        => Redirect(IdPortalLinks.BuildResendEmailConfirmationLinkFromMainHost(returnUrl: null, hostNames.Value));
 
     //
     // GET: /Account/ForgotPassword
