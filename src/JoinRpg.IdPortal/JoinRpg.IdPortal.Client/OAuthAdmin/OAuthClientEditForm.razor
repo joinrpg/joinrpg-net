@@ -1,0 +1,112 @@
+@inject IOAuthClientsClient Client
+@inject ILogger<OAuthClientEditForm> Logger
+
+@if (loadError is not null)
+{
+    <JoinAlert Variation="VariationStyleEnum.Danger">@loadError</JoinAlert>
+    <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
+}
+else if (details is null)
+{
+    <JoinLoadingMessage />
+}
+else if (details.IsCimd)
+{
+    <JoinAlert Variation="VariationStyleEnum.Info">
+        Клиент подключился сам: его название, адреса возврата и права берутся из документа
+        по адресу «@ClientId», поэтому править их здесь нельзя.
+    </JoinAlert>
+    <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
+}
+else if (updated)
+{
+    @if (newSecret is not null)
+    {
+        <NewSecret Secret="@newSecret" />
+    }
+    else
+    {
+        <JoinAlert Variation="VariationStyleEnum.Info">Клиент «@ClientId» обновлён.</JoinAlert>
+    }
+    <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
+}
+else
+{
+    <JoinEditForm FormName="OAuthClientEdit" Model="details.Client" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+
+        @if (error is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+        }
+
+        <JoinFormRow Label="Client ID">
+            <JoinTextInput Value="@ClientId" readonly />
+        </JoinFormRow>
+        <OAuthClientFields Model="details.Client" />
+
+        @if (wasConfidentialBefore)
+        {
+            <JoinFormRow Label="Client Secret">
+                <JoinButton Label="Перегенерировать секрет"
+                            Variation="VariationStyleEnum.Warning"
+                            AutoConfirm="true"
+                            AutoConfirmMessage="Старый секрет перестанет работать. Продолжить?"
+                            OnClick="RegenerateSecretAsync" />
+            </JoinFormRow>
+            @if (regeneratedSecret is not null)
+            {
+                <NewSecret Secret="@regeneratedSecret" />
+            }
+        }
+        else if (details.Client.ClientType == OAuthClientTypeChoice.Confidential)
+        {
+            <JoinFormRow Label="Client Secret">
+                <JoinAlert Variation="VariationStyleEnum.Info">
+                    У клиента ещё нет секрета — при сохранении будет сгенерирован новый.
+                </JoinAlert>
+            </JoinFormRow>
+        }
+
+        <JoinButton Submit="true" Preset="ButtonPreset.Save" />
+        <JoinButton Href="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
+    </JoinEditForm>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string ClientId { get; set; } = null!;
+
+    private OAuthClientDetails? details;
+    private bool wasConfidentialBefore;
+    private bool updated;
+    private string? newSecret;
+    private string? regeneratedSecret;
+    private string? loadError;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // При пререндере только сообщение о загрузке: иначе данные грузились бы дважды.
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        loadError = await Logger.TryLoadAsync(async () => details = await Client.GetClientAsync(ClientId));
+        wasConfidentialBefore = details?.Client.ClientType == OAuthClientTypeChoice.Confidential;
+    }
+
+    private async Task SaveAsync()
+    {
+        error = await Logger.TrySubmitAsync(async () => newSecret = await Client.UpdateAsync(details!.Client));
+        updated = error is null;
+    }
+
+    private async Task RegenerateSecretAsync()
+    {
+        // Если ответ не дойдёт, прежний секрет мог уже перестать работать — показывать его нельзя.
+        regeneratedSecret = null;
+        error = await Logger.TrySubmitAsync(async () => regeneratedSecret = await Client.RegenerateSecretAsync(ClientId));
+    }
+}

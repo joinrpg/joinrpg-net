@@ -1,10 +1,6 @@
 @page "/admin/oauthclients"
-@using OpenIddict.Abstractions
-@using JoinRpg.IdPortal.OAuthServer
-@inject IOpenIddictApplicationManager OpenIddictApplicationManager
-@inject IOAuthClientService OAuthClientService
-
-@rendermode InteractiveServer
+@attribute [Authorize]
+@using JoinRpg.IdPortal.Client.OAuthAdmin
 
 <PageTitle>OAuth-клиенты — id.joinrpg.ru</PageTitle>
 
@@ -13,95 +9,5 @@
     <JoinButton Href="/admin/oauthclients/create" Preset="ButtonPreset.Create" />
     <JoinButton Href="/admin/oauthclients/create-resource-server" Label="Создать resource server" />
 
-    @if (clients is null)
-    {
-        <JoinLoadingMessage />
-    }
-    else if (clients.Count == 0)
-    {
-        <JoinAlert Variation="VariationStyleEnum.Info">Нет зарегистрированных клиентов.</JoinAlert>
-    }
-    else
-    {
-        <JoinItemsTable Items="clients" Context="client" Bordered="true" Hover="true">
-            <TableHeader>
-                <th>Идентификатор</th>
-                <th>Название</th>
-                <th>Тип</th>
-                <th>Разрешения</th>
-                <th>Redirect URIs</th>
-                <th>Действия</th>
-            </TableHeader>
-            <ItemTemplate>
-                @* @key — удалённый клиент пропадает из списка, строки сдвигаются: кнопка «Удалить»
-                   (её прогресс) не должна переходить к следующему клиенту *@
-                <tr @key="client.ClientId">
-                    <td>@client.ClientId</td>
-                    <td>@client.DisplayName</td>
-                    <td>@client.ClientType</td>
-                    <td>@client.Permissions</td>
-                    <td>
-                        <ul>
-                            @foreach (var redirectUri in client.RedirectUris)
-                            {
-                                <li><a href="@redirectUri">@redirectUri</a></li>
-                            }
-                        </ul>
-                    </td>
-                    <td>
-                        <JoinButton Href="@($"/admin/oauthclients/{client.ClientId}/edit")" Preset="ButtonPreset.Edit" />
-                        <JoinButton Preset="ButtonPreset.Delete"
-                                   AutoConfirm="true"
-                                   AutoConfirmMessage="@($"Вы уверены, что хотите удалить OAuth-клиента «{client.DisplayName}»?")"
-                                   OnClick="() => DeleteClient(client)" />
-                    </td>
-                </tr>
-            </ItemTemplate>
-        </JoinItemsTable>
-    }
+    <OAuthClientsPanel @rendermode="InteractiveWebAssembly" />
 </JoinAdminAuthorizeView>
-
-@code
-{
-    private List<OAuthClientInfo>? clients;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var list = new List<OAuthClientInfo>();
-
-        await foreach (var client in OpenIddictApplicationManager.ListAsync())
-        {
-            var clientId = await OpenIddictApplicationManager.GetClientIdAsync(client);
-            var displayName = await OpenIddictApplicationManager.GetDisplayNameAsync(client);
-            var clientType = await OpenIddictApplicationManager.GetClientTypeAsync(client);
-            var permissions = await OpenIddictApplicationManager.GetPermissionsAsync(client);
-            var redirectUris = await OpenIddictApplicationManager.GetRedirectUrisAsync(client);
-
-            list.Add(new OAuthClientInfo
-            {
-                ClientId = clientId ?? "—",
-                DisplayName = displayName ?? "—",
-                ClientType = clientType ?? "—",
-                Permissions = string.Join(", ", permissions),
-                RedirectUris = redirectUris,
-            });
-        }
-
-        clients = list;
-    }
-
-    private async Task DeleteClient(OAuthClientInfo client)
-    {
-        await OAuthClientService.DeleteClientAsync(client.ClientId);
-        clients?.Remove(client);
-    }
-
-    private sealed class OAuthClientInfo
-    {
-        public required string ClientId { get; init; }
-        public required string DisplayName { get; init; }
-        public required string ClientType { get; init; }
-        public required string Permissions { get; init; }
-        public required IReadOnlyList<string> RedirectUris { get; init; }
-    }
-}

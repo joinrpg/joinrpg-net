@@ -11,7 +11,6 @@ using JoinRpg.Interfaces;
 using JoinRpg.Services.Impl;
 using JoinRpg.Services.Notifications;
 using JoinRpg.Web.Identity.SiteBanners;
-using Microsoft.AspNetCore.Components.Authorization;
 
 namespace JoinRpg.IdPortal;
 
@@ -20,15 +19,13 @@ public static class Startup
     public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
     {
         // Add services to the container.
+        // Только WebAssembly: circuit Blazor Server живёт в памяти пода и не даёт держать две реплики (#6732).
         builder.Services.AddRazorComponents()
-            .AddInteractiveServerComponents()
-            .AddInteractiveWebAssemblyComponents()
-            .AddAuthenticationStateSerialization();
+            .AddInteractiveWebAssemblyComponents();
 
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddScoped<IdentityUserAccessor>();
         builder.Services.AddScoped<IdentityRedirectManager>();
-        builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
         builder.Services.AddJoinDal();
 

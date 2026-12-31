@@ -30,14 +30,12 @@ public class OAuthClientCreateScenario(IdPortalApplicationFactory factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var doc = await response.AsHtmlDocument();
-        // The page is InteractiveServer — inputs have name="OAuthClientCreate.ClientId" (JoinEditForm prefix), labels come from [Display(Name=...)]
+        // Форма — остров WebAssembly, но её разметка видна сразу благодаря пререндеру.
         doc.DocumentNode.InnerHtml.ShouldContain("Client ID", Case.Insensitive);
         doc.DocumentNode.InnerHtml.ShouldContain("Redirect URIs", Case.Insensitive);
     }
 
-    // Service-level integration tests
-    // Form submission for InteractiveServer pages goes through SignalR, not HTTP POST,
-    // so creation logic is tested directly via IOAuthClientService.
+    // Дальше — IOAuthClientService напрямую; отправку формы проверяют OAuthClientFormsTest и OAuthClientsAdminApiScenario.
 
     [Fact]
     public async Task CreateOAuthClient_WithValidData_CreatesClientAndReturnsSecret()

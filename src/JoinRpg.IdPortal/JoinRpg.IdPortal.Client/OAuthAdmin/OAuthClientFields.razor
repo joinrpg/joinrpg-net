@@ -1,0 +1,34 @@
+@* Поля, общие для создания и правки OAuth-клиента. *@
+<JoinFormRowFor For="() => Model.DisplayName">
+    <JoinTextInput @bind-Value="Model.DisplayName" />
+</JoinFormRowFor>
+<JoinFormRowFor For="() => Model.RedirectUris">
+    <JoinTextArea @bind-Value="Model.RedirectUris" Placeholder="https://example.com/callback" />
+</JoinFormRowFor>
+
+<JoinFormRowFor For="() => Model.ClientType">
+    <JoinEnumRadioGroup @bind-Value="Model.ClientType" />
+</JoinFormRowFor>
+
+<JoinFormRow Label="Scope: вход на сайт (OIDC)">
+    <label><JoinCheckbox @bind-Value="Model.Scopes.OpenId" /> openid</label><br />
+    <label><JoinCheckbox @bind-Value="Model.Scopes.Email" /> email</label><br />
+    <label><JoinCheckbox @bind-Value="Model.Scopes.Phone" /> phone</label><br />
+    <label><JoinCheckbox @bind-Value="Model.Scopes.Profile" /> profile</label>
+</JoinFormRow>
+
+<JoinFormRow Label="Scope: доступ к данным проектов (MCP)">
+    <label><JoinCheckbox @bind-Value="Model.Scopes.JoinRpgRead" /> joinrpg.read — чтение данных проектов</label><br />
+    <label><JoinCheckbox @bind-Value="Model.Scopes.JoinRpgCharactersWrite" /> joinrpg.characters.write — создание и правка персонажей</label><br />
+    <label><JoinCheckbox @bind-Value="Model.Scopes.JoinRpgCommentsWrite" /> joinrpg.comments.write — комментарии от имени мастера</label><br />
+    <label><JoinCheckbox @bind-Value="Model.Scopes.JoinRpgPlotsWrite" /> joinrpg.plots.write — правка сюжетов: название, теги, краткое содержание и TODO</label>
+</JoinFormRow>
+
+<JoinFormRow Label="Refresh token">
+    <label><JoinCheckbox @bind-Value="Model.AllowRefreshToken" /> разрешить обновление токена без повторного входа</label>
+</JoinFormRow>
+
+@code {
+    [Parameter, EditorRequired]
+    public OAuthClientModel Model { get; set; } = null!;
+}

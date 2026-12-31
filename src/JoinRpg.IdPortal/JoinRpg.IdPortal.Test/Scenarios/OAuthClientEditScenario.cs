@@ -19,9 +19,7 @@ public class OAuthClientEditScenario(IdPortalApplicationFactory factory)
         response.Headers.Location?.ToString().ShouldContain("Login");
     }
 
-    // Service-level integration tests
-    // Form submission for InteractiveServer pages goes through SignalR, not HTTP POST,
-    // so update logic is tested directly via IOAuthClientService.
+    // Дальше — IOAuthClientService напрямую; отправку формы проверяют OAuthClientFormsTest и OAuthClientsAdminApiScenario.
 
     [Fact]
     public async Task UpdateClient_ExistingConfidentialClient_KeepsOldSecretValid()

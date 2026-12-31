@@ -1,0 +1,42 @@
+@inject IOAuthClientsClient Client
+@inject ILogger<OAuthResourceServerCreateForm> Logger
+
+@if (secret is not null)
+{
+    <NewSecret ClientId="@model.ClientId" Secret="@secret" />
+    <JoinAlert Variation="VariationStyleEnum.Info">
+        Пропишите эти значения в конфиг Portal как <code>Mcp__ClientId</code> и
+        <code>Mcp__ClientSecret</code> — без них <code>/mcp</code> не регистрируется.
+    </JoinAlert>
+    <JoinButton Href="/admin/oauthclients" Label="К списку клиентов" />
+}
+else
+{
+    <JoinEditForm FormName="OAuthResourceServerCreate" Model="model" OnValidSubmit="CreateAsync">
+        <DataAnnotationsValidator />
+
+        @if (error is not null)
+        {
+            <JoinAlert Variation="VariationStyleEnum.Danger">@error</JoinAlert>
+        }
+
+        <JoinFormRowFor For="() => model.ClientId">
+            <JoinTextInput @bind-Value="model.ClientId" />
+        </JoinFormRowFor>
+        <JoinFormRowFor For="() => model.DisplayName">
+            <JoinTextInput @bind-Value="model.DisplayName" />
+        </JoinFormRowFor>
+
+        <JoinButton Submit="true" Preset="ButtonPreset.Create" />
+        <JoinButton Href="/admin/oauthclients" Preset="ButtonPreset.Cancel" />
+    </JoinEditForm>
+}
+
+@code {
+    private readonly OAuthResourceServerModel model = new();
+    private string? secret;
+    private string? error;
+
+    private async Task CreateAsync()
+        => error = await Logger.TrySubmitAsync(async () => secret = await Client.CreateResourceServerAsync(model));
+}
