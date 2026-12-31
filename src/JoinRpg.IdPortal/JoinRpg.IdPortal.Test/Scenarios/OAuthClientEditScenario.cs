@@ -57,6 +57,44 @@ public class OAuthClientEditScenario(IdPortalApplicationFactory factory)
         (await manager.ValidateClientSecretAsync(updated, originalSecret!)).ShouldBeTrue();
     }
 
+    /// <summary>
+    /// Адреса возврата после выхода (#6380): новый список заменяет прежний, а пустой убирает и адреса, и право.
+    /// Что сохраняет форма, которая их не передаёт, проверяет OAuthClientFormsTest.
+    /// </summary>
+    [Theory]
+    [InlineData("https://example.com/signout-v2")]
+    [InlineData()]
+    public async Task UpdateClient_PostLogoutUrisPassed_ReplacesUrisAndPermission(params string[] newUris)
+    {
+        var clientId = $"test-edit-postlogout-{Guid.NewGuid():N}";
+        using var scope = factory.Services.CreateScope();
+        var clientService = scope.ServiceProvider.GetRequiredService<IOAuthClientService>();
+        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+
+        await clientService.CreateClientAsync(
+            clientId,
+            null,
+            [new Uri("https://example.com/callback")],
+            OAuthClientType.Confidential,
+            [OpenIddictConstants.Scopes.OpenId],
+            allowRefreshToken: false,
+            postLogoutRedirectUris: [new Uri("https://example.com/signout-v1")]);
+
+        await clientService.UpdateClientAsync(
+            clientId,
+            null,
+            [new Uri("https://example.com/callback")],
+            OAuthClientType.Confidential,
+            [OpenIddictConstants.Scopes.OpenId],
+            allowRefreshToken: false,
+            postLogoutRedirectUris: [.. newUris.Select(uri => new Uri(uri))]);
+
+        var updated = (await manager.FindByClientIdAsync(clientId)).ShouldNotBeNull();
+        (await manager.GetPostLogoutRedirectUrisAsync(updated)).ShouldBe(newUris);
+        (await manager.HasPermissionAsync(updated, OpenIddictConstants.Permissions.Endpoints.EndSession))
+            .ShouldBe(newUris.Length > 0);
+    }
+
     [Fact]
     public async Task UpdateClient_SwitchedFromPublicToConfidential_GeneratesNewSecret()
     {

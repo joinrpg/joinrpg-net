@@ -117,6 +117,7 @@ public static class OAuthServerRegistration
 
                 options.AddMcpScopeLimiter();
                 options.AddMcpRefreshTokenIssuer();
+                options.AddEndSession();
 
                 // §5 драфта: клиент обязан узнать о поддержке CIMD из метаданных, иначе он
                 // не станет и пробовать. Декларативного способа добавить своё поле в discovery
@@ -161,7 +162,8 @@ public static class OAuthServerRegistration
                 // Register the ASP.NET Core host and configure the ASP.NET Core options.
                 options.UseAspNetCore()
                        .EnableAuthorizationEndpointPassthrough()
-                       .EnableUserInfoEndpointPassthrough();
+                       .EnableUserInfoEndpointPassthrough()
+                       .EnableEndSessionEndpointPassthrough();
             })
                 .AddValidation(options =>
                 {
@@ -203,6 +205,7 @@ public static class OAuthServerRegistration
         app.MapMethods("connect/authorize", [HttpMethods.Get, HttpMethods.Post], AuthorizeMethod);
         app.MapGet("connect/user_info", GetUserInfoMethod)
             .RequireAuthorization(OpenIddictPolicy);
+        app.MapMethods(EndSession.EndpointPath, [HttpMethods.Get, HttpMethods.Post], EndSession.EndSessionMethod);
         return app;
     }
 

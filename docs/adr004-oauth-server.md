@@ -25,6 +25,7 @@
 | `connect/authorize` | Авторизация (GET/POST passthrough) |
 | `connect/token` | Выдача токена (OpenIddict) |
 | `connect/user_info` | Профиль пользователя (GET, требует bearer token) |
+| `connect/endsession` | Выход с сайта (GET/POST passthrough): страница `/oauth/logout` спрашивает, выходить ли и из аккаунта, и возвращает на `post_logout_redirect_uri` клиента |
 
 UserInfo (`/connect/user_info`)
 ---
