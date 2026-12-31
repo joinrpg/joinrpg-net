@@ -3,7 +3,7 @@ using JoinRpg.DomainTypes.ProjectMetadata.Payments;
 namespace JoinRpg.DomainTypes.Characters.Claims.Finances;
 
 /// <summary>
-/// Взнос по платным полям одной привязки (к персонажу или к заявке).
+/// Взнос по платным полям слоя. Считается <see cref="FieldLayerContainer.GetFeeSubtotal"/>.
 /// </summary>
 /// <param name="Fee">Сумма взносов за поля.</param>
 /// <param name="FieldsWithFeeCount">Сколько полей вообще платные — даже если сейчас за них 0.</param>

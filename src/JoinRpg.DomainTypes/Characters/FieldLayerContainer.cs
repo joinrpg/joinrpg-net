@@ -1,4 +1,5 @@
 using System.Text.Json;
+using JoinRpg.DomainTypes.Characters.Claims.Finances;
 using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Helpers;
 
@@ -80,6 +81,13 @@ public class FieldLayerContainer
     /// <summary>Спецгруппы, которые дают выбранные в слое варианты.</summary>
     public IEnumerable<CharacterGroupIdentification> GetSpecialGroupsToApply()
         => LayerData.Values.SelectMany(field => field.GetSpecialGroupsToApply());
+
+    /// <summary>Взнос по платным полям слоя.</summary>
+    public FieldsFeeSubtotal GetFeeSubtotal()
+    {
+        FieldWithValue[] pricedFields = [.. LayerData.Values.Where(field => field.Field.HasPrice)];
+        return new FieldsFeeSubtotal(pricedFields.Sum(field => field.GetCurrentFee()), pricedFields.Length);
+    }
 
     /// <summary>Пустой слой — «полей нет» / «ничего не меняем».</summary>
     public static FieldLayerContainer Empty(ProjectInfo projectInfo)
