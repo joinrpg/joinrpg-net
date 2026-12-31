@@ -13,7 +13,7 @@ public class OAuthClientEditScenario(IdPortalApplicationFactory factory)
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var response = await client.GetAsync("/admin/oauthclients/some-client/edit");
+        var response = await client.GetAsync("/admin/oauthclients/edit?clientId=some-client");
 
         response.StatusCode.ShouldBe(HttpStatusCode.Found);
         response.Headers.Location?.ToString().ShouldContain("Login");

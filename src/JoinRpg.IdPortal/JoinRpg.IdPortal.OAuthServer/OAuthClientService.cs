@@ -11,6 +11,9 @@ internal class OAuthClientService(
     IOpenIddictApplicationManager manager,
     IOptions<JoinRpgHostNamesOptions> hostNames) : IOAuthClientService
 {
+    public async Task<bool> IsClientIdTakenAsync(string clientId, CancellationToken ct = default)
+        => await CimdApplicationManager.FindPersistedAsync(manager, clientId, ct) is not null;
+
     public async Task<string?> CreateClientAsync(
         string clientId,
         string? displayName,
@@ -47,7 +50,7 @@ internal class OAuthClientService(
     {
         var descriptor = BuildDescriptor(clientId, clientSecret, displayName, redirectUris, clientType, scopes, allowRefreshToken);
 
-        var existing = await manager.FindByClientIdAsync(clientId, ct);
+        var existing = await CimdApplicationManager.FindPersistedAsync(manager, clientId, ct);
         await SetPostLogoutAsync(descriptor, existing, postLogoutRedirectUris, ct);
         if (existing is null)
         {
@@ -79,7 +82,7 @@ internal class OAuthClientService(
             Permissions = { Permissions.Endpoints.Introspection },
         };
 
-        var existing = await manager.FindByClientIdAsync(clientId, ct);
+        var existing = await CimdApplicationManager.FindPersistedAsync(manager, clientId, ct);
         if (existing is null)
         {
             await manager.CreateAsync(descriptor, ct);
@@ -94,7 +97,7 @@ internal class OAuthClientService(
 
     public async Task DeleteClientAsync(string clientId, CancellationToken ct = default)
     {
-        var application = await manager.FindByClientIdAsync(clientId, ct)
+        var application = await CimdApplicationManager.FindPersistedAsync(manager, clientId, ct)
             ?? throw new InvalidOperationException($"OAuth client with ClientId={clientId} not found.");
         await manager.DeleteAsync(application, ct);
     }

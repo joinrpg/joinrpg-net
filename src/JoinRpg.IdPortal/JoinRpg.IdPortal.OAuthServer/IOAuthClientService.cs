@@ -6,6 +6,12 @@ namespace JoinRpg.IdPortal.OAuthServer;
 public interface IOAuthClientService
 {
     /// <summary>
+    /// Whether a client with this identifier already exists, including one registered via CIMD.
+    /// The Create* methods overwrite an existing client, so callers acting for a user must check this first.
+    /// </summary>
+    Task<bool> IsClientIdTakenAsync(string clientId, CancellationToken ct = default);
+
+    /// <summary>
     /// Creates a new OAuth client. For a <see cref="OAuthClientType.Confidential"/> client a secret
     /// is generated; for a <see cref="OAuthClientType.Public"/> client no secret is created (the
     /// client is expected to rely on PKCE instead).

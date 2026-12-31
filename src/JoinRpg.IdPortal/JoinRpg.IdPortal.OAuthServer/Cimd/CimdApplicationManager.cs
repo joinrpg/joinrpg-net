@@ -125,6 +125,21 @@ public class CimdApplicationManager(
     }
 
     /// <summary>
+    /// Строка из БД с таким <c>client_id</c>, кто бы её ни завёл. <see cref="FindByClientIdAsync"/> для админки
+    /// не годится: он загружает документ CIMD, поэтому не видит клиента с недоступным документом и, наоборот,
+    /// находит приложение, которое ни разу не подключалось. Для протокола OAuth этот метод не использовать:
+    /// данные CIMD-клиента в строке могут быть устаревшими.
+    /// </summary>
+    public static async Task<object?> FindPersistedAsync(
+        IOpenIddictApplicationManager manager, string identifier, CancellationToken cancellationToken = default)
+        => manager is CimdApplicationManager cimdManager
+            ? await cimdManager.FindRowAsync(identifier, cancellationToken)
+            : await manager.FindByClientIdAsync(identifier, cancellationToken);
+
+    private ValueTask<OpenIddictEntityFrameworkCoreApplication?> FindRowAsync(string identifier, CancellationToken cancellationToken)
+        => base.FindByClientIdAsync(identifier, cancellationToken);
+
+    /// <summary>
     /// Заводит (или обновляет) строку в БД для CIMD-клиента и возвращает её идентификатор.
     /// </summary>
     /// <remarks>

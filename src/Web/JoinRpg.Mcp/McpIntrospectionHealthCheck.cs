@@ -109,8 +109,9 @@ internal sealed class McpIntrospectionHealthCheck(
 
         return HealthCheckResult.Degraded(answer.Error == "invalid_client"
             ? $"MCP включён, но IdPortal не принимает клиента '{mcpOptions.ClientId}' ({error}): клиент не найден "
-                + "или секрет не подходит. /mcp отвечает 401 на любой токен. Заведите resource server в IdPortal: "
-                + $"{new Uri(issuer, "admin/oauthclients/create-resource-server")} — и пропишите его в "
+                + "или секрет не подходит. /mcp отвечает 401 на любой токен. Если клиента нет, заведите resource server "
+                + $"в IdPortal: {new Uri(issuer, "admin/oauthclients/create-resource-server")} , если есть — "
+                + $"перегенерируйте его секрет: {new Uri(issuer, "admin/oauthclients")} . Затем пропишите клиента в "
                 + "Mcp:ClientId/Mcp:ClientSecret."
             : $"MCP включён, но IdPortal отказал клиенту '{mcpOptions.ClientId}' в интроспекции ({error}). "
                 + "/mcp отвечает 401 на любой токен.");

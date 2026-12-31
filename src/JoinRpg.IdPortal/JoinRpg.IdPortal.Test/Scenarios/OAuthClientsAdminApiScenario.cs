@@ -160,11 +160,107 @@ public class OAuthClientsAdminApiScenario(IdPortalApplicationFactory factory)
         (await client.PostWebApiAsync($"{Api}/update", NewClient(), token)).StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }
 
+    [Fact]
+    public async Task TakenClientId_IsRefusedAndKeepsSecret()
+    {
+        var client = await LoginAdminAsync();
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+        var secret = await GetSecretAsync(await client.PostWebApiAsync($"{Api}/create", NewClient(), token));
+
+        await ShouldBeTakenAsync(client, token, clientId);
+
+        (await IsSecretValidAsync(secret.ShouldNotBeNull())).ShouldBeTrue();
+    }
+
+    /// <summary>Создание поверх CIMD-клиента стёрло бы его метку, даже если документ сейчас недоступен.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CimdClientId_IsTaken(bool documentAvailable)
+    {
+        var cimdId = PublishCimdDocument();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var manager = (CimdApplicationManager)scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+            (await manager.EnsurePersistedAsync(cimdId)).ShouldNotBeNull();
+        }
+        if (!documentAvailable)
+        {
+            factory.Cimd.Unpublish(cimdId);
+        }
+        var client = await LoginAdminAsync();
+
+        var token = await client.GetIslandAntiforgeryTokenAsync(ListPage);
+
+        await ShouldBeTakenAsync(client, token, cimdId);
+
+        (await IsCimdAsync(client, cimdId)).ShouldBeTrue();
+        // Иначе клиента с умершим доменом нельзя было бы убрать из списка.
+        (await client.PostWebApiAsync($"{Api}/delete", new OAuthClientRequest(cimdId), token))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await GetListAsync(client)).ShouldNotContain(c => c.ClientId == cimdId);
+    }
+
+    /// <summary>Регистрация администратора главнее документа, пока приложение ещё не подключалось (ADR012 §3).</summary>
+    [Fact]
+    public async Task CimdDocumentWithoutClient_DoesNotTakeClientId()
+    {
+        var cimdId = PublishCimdDocument();
+        var client = await LoginAdminAsync();
+
+        var response = await client.PostWebApiAsync(
+            $"{Api}/create", NewClient(m => m.ClientId = cimdId), await client.GetIslandAntiforgeryTokenAsync(ListPage));
+
+        (await GetSecretAsync(response)).ShouldNotBeNull();
+        (await IsCimdAsync(client, cimdId)).ShouldBeFalse();
+    }
+
+    private string PublishCimdDocument()
+    {
+        var cimdId = $"https://taken-{Guid.NewGuid():N}.example.com/client.json";
+        factory.Cimd.Publish(cimdId, $$"""
+            {
+              "client_id": "{{cimdId}}",
+              "client_name": "Приложение",
+              "redirect_uris": ["http://localhost/callback"],
+              "token_endpoint_auth_method": "none"
+            }
+            """);
+        return cimdId;
+    }
+
+    private static async Task<bool> IsCimdAsync(HttpClient client, string id)
+        => (await client.GetFromJsonAsync<OAuthClientDetails>($"{Api}/details?clientId={Uri.EscapeDataString(id)}"))
+            .ShouldNotBeNull().IsCimd;
+
+    private static async Task ShouldBeTakenAsync(HttpClient client, string token, string takenId)
+    {
+        HttpResponseMessage[] responses =
+        [
+            await client.PostWebApiAsync($"{Api}/create", NewClient(m => m.ClientId = takenId), token),
+            await client.PostWebApiAsync($"{Api}/create-resource-server", new OAuthResourceServerModel { ClientId = takenId }, token),
+        ];
+        foreach (var response in responses)
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+            (await GetProblemTitleAsync(response)).ShouldContain("уже занят");
+        }
+    }
+
+    [Fact]
+    public async Task EditPage_TakesUrlClientIdFromQuery()
+    {
+        var page = await (await LoginAdminAsync()).GetAsync("/admin/oauthclients/edit?clientId=https%3A%2F%2Fexample.com%2F%3Fa%3D1%26b%3D2");
+
+        WebUtility.HtmlDecode((await page.AsHtmlDocument()).DocumentNode.InnerText)
+            .ShouldContain("Редактировать OAuth-клиент «https://example.com/?a=1&b=2»");
+    }
+
     [Theory]
     [InlineData("/admin/oauthclients")]
     [InlineData("/admin/oauthclients/create")]
     [InlineData("/admin/oauthclients/create-resource-server")]
-    [InlineData("/admin/oauthclients/some-client/edit")]
+    [InlineData("/admin/oauthclients/edit?clientId=some-client")]
     public async Task Page_IsOnlyForAdmin(string page)
     {
         var anonymous = await CreateClient().GetAsync(page);

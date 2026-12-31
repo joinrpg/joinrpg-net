@@ -63,6 +63,20 @@ public class OAuthClientFormsTest : BunitContext
         (await manager.HasPermissionAsync(application, OpenIddictConstants.Permissions.Endpoints.EndSession)).ShouldBeTrue();
     }
 
+    /// <summary>Незакодированный id обрезался бы на «&amp;», и открылся бы другой клиент.</summary>
+    [Fact]
+    public async Task List_EditLink_EncodesUrlClientId()
+    {
+        var urlId = $"https://example.com/{clientId}?a=1&b=2";
+        _ = await clientService.CreateResourceServerAsync(urlId, displayName: null);
+
+        var cut = Render<OAuthClientsPanel>();
+
+        cut.WaitForElements("tbody tr", TimeSpan.FromSeconds(10)).Single(row => row.TextContent.Contains(urlId))
+            .QuerySelector("a[href^='/admin/oauthclients/edit']")!.GetAttribute("href")
+            .ShouldBe($"/admin/oauthclients/edit?clientId=https%3A%2F%2Fexample.com%2F{clientId}%3Fa%3D1%26b%3D2");
+    }
+
     [Theory]
     [InlineData(JoinRpgScopes.CommentsWrite)]
     [InlineData(JoinRpgScopes.PlotsWrite)]

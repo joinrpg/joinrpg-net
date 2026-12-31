@@ -46,12 +46,15 @@ internal class OAuthClientsViewService(
             });
     }
 
-    public Task<string?> CreateAsync(OAuthClientModel client)
+    public async Task<string?> CreateAsync(OAuthClientModel client)
     {
         Validate(client);
-        return clientService.CreateClientAsync(
-            client.ClientId, NullIfBlank(client.DisplayName), ParseRedirectUris(client.RedirectUris),
-            ToClientType(client.ClientType), GetScopes(client.Scopes), client.AllowRefreshToken);
+        var redirectUris = ParseRedirectUris(client.RedirectUris);
+        var scopes = GetScopes(client.Scopes);
+        await EnsureClientIdIsFreeAsync(client.ClientId);
+        return await clientService.CreateClientAsync(
+            client.ClientId, NullIfBlank(client.DisplayName), redirectUris,
+            ToClientType(client.ClientType), scopes, client.AllowRefreshToken);
     }
 
     public async Task<string?> UpdateAsync(OAuthClientModel client)
@@ -84,14 +87,27 @@ internal class OAuthClientsViewService(
         return await clientService.RegenerateSecretAsync(clientId);
     }
 
-    public Task<string> CreateResourceServerAsync(OAuthResourceServerModel resourceServer)
+    public async Task<string> CreateResourceServerAsync(OAuthResourceServerModel resourceServer)
     {
         Validate(resourceServer);
-        return clientService.CreateResourceServerAsync(resourceServer.ClientId, NullIfBlank(resourceServer.DisplayName));
+        await EnsureClientIdIsFreeAsync(resourceServer.ClientId);
+        return await clientService.CreateResourceServerAsync(resourceServer.ClientId, NullIfBlank(resourceServer.DisplayName));
+    }
+
+    /// <summary>
+    /// Создание перезаписало бы чужие настройки и секрет, а у CIMD-клиента стёрло бы метку: он стал бы входить без согласия.
+    /// </summary>
+    private async Task EnsureClientIdIsFreeAsync(string clientId)
+    {
+        if (await clientService.IsClientIdTakenAsync(clientId))
+        {
+            throw new OAuthClientRefusedException(StatusCodes.Status409Conflict,
+                $"Client ID «{clientId}» уже занят. Изменить клиента или сменить его секрет можно из списка клиентов.");
+        }
     }
 
     private async Task<object> FindAsync(string clientId)
-        => (string.IsNullOrEmpty(clientId) ? null : await manager.FindByClientIdAsync(clientId))
+        => (string.IsNullOrEmpty(clientId) ? null : await CimdApplicationManager.FindPersistedAsync(manager, clientId))
             ?? throw new OAuthClientRefusedException(StatusCodes.Status404NotFound, $"Клиент «{clientId}» не найден.");
 
     private async Task<bool> IsPublicAsync(object application)
