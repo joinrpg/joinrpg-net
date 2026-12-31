@@ -141,7 +141,8 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
             profile.HasPassword,
             BirthDate: profile.BirthDate,
             PassportData: profile.PassportData,
-            RegistrationAddress: profile.RegistrationAddress);
+            RegistrationAddress: profile.RegistrationAddress,
+            IsBastiliaMember: profile.IsBastiliaMember);
     }
 
     public async Task<IReadOnlyCollection<UserInfoHeader>> GetUserInfoHeaders(IReadOnlyCollection<UserIdentification> userIds)
@@ -230,6 +231,7 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
                 SelectedAvatarCachedUri = user.SelectedAvatar.CachedUri,
                 SelectedAvatarOriginalUri = user.SelectedAvatar.OriginalUri,
                 user.VerifiedProfileFlag,
+                user.IsBastiliaMember,
                 user.Extra.PhoneNumber,
                 user.Auth.EmailConfirmed,
                 HasPassword = user.PasswordHash != null,
@@ -294,7 +296,8 @@ internal class UserInfoRepository(MyDbContext ctx) : IUserRepository, IUserSubsc
             // Дальше идут опциональные параметры — передаём их по имени, чтобы случайно не сдвинуть позиционно.
             BirthDate: result.BirthDate is DateTime birthDate ? DateOnly.FromDateTime(birthDate) : null,
             PassportData: result.PassportData,
-            RegistrationAddress: result.RegistrationAddress
+            RegistrationAddress: result.RegistrationAddress,
+            IsBastiliaMember: result.IsBastiliaMember
             );
         })];
     }

@@ -176,6 +176,20 @@ public class UserProfileMergerTest
         primary.Allrpg.JsonProfile.ShouldBe("{\"a\":1}");
     }
 
+    [Fact]
+    public void BastiliaMark_FollowsPrimaryFlag()
+    {
+        var primary = CreateUser(1);
+        var secondary = CreateUser(2);
+        secondary.IsBastiliaMember = true;
+        secondary.PrefferedName = "⌗Вася";
+
+        UserProfileMerger.MergeInto(primary, secondary);
+
+        primary.IsBastiliaMember.ShouldBeFalse();
+        primary.PrefferedName.ShouldBe("Вася");
+    }
+
     private static User CreateUser(int id, string? bornName = null, string phone = "", string? telegram = null) => new()
     {
         UserId = id,

@@ -1,4 +1,5 @@
 using JoinRpg.DataModel;
+using JoinRpg.Domain;
 
 namespace JoinRpg.Services.Impl;
 
@@ -17,7 +18,8 @@ public static class UserProfileMerger
         primary.BornName = Pick(taken, "Имя", primary.BornName, secondary.BornName);
         primary.FatherName = Pick(taken, "Отчество", primary.FatherName, secondary.FatherName);
         primary.SurName = Pick(taken, "Фамилия", primary.SurName, secondary.SurName);
-        primary.PrefferedName = Pick(taken, "Отображаемое имя", primary.PrefferedName, secondary.PrefferedName);
+        // Признак бастильца не переносим: рейтинг знает поглощаемого по старому id, и джоба его всё равно сняла бы.
+        primary.SetPrefferedName(Pick(taken, "Отображаемое имя", primary.PrefferedName, secondary.PrefferedName));
 
         MergeAuth(primary.Auth, secondary.Auth);
 

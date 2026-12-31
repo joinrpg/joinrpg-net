@@ -837,6 +837,7 @@ erDiagram
         string SurName "фамилия"
         string PrefferedName "как обращаться"
         bool VerifiedProfileFlag
+        bool IsBastiliaMember "член клуба «Бастилия», из рейтинга"
         int SelectedAvatarId FK
     }
 

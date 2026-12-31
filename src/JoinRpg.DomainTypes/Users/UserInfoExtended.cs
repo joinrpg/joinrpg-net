@@ -18,8 +18,9 @@ public record class UserInfoExtended(
     bool HasPassword,
     DateOnly? BirthDate = null,
     string? PassportData = null,
-    string? RegistrationAddress = null)
-    : UserInfo(UserId, Social, IsAdmin, SelectedAvatar, Email, EmailConfirmed, UserFullName, VerifiedProfileFlag, PhoneNumber, HasPassword, BirthDate, PassportData, RegistrationAddress)
+    string? RegistrationAddress = null,
+    bool IsBastiliaMember = false)
+    : UserInfo(UserId, Social, IsAdmin, SelectedAvatar, Email, EmailConfirmed, UserFullName, VerifiedProfileFlag, PhoneNumber, HasPassword, BirthDate, PassportData, RegistrationAddress, IsBastiliaMember)
 {
     public UserProfileAccessReason GetAccess(UserInfoExtended? currentUser)
     {
