@@ -45,7 +45,11 @@ UserInfo (`/connect/user_info`)
 
 Регистрация клиентов
 ---
-`OAuthRegistrator` (hosted service) создаёт OAuth-клиентов при старте из конфигурации `OAuthServer:Clients[]`.
+Клиентов заводит администратор в `/admin/oauthclients`. ~~`OAuthRegistrator` создаёт их при старте из `OAuthServer:Clients[]`~~ — удалён, см. [ADR012](adr012-llm-mcp-access.md) §3.
+
+Вход на основной сайт
+---
+[ADR038](adr038-portal-sso.md) делает `JoinRpg.Portal` таким же клиентом IdPortal: вход, выход и порядок перехода описаны там.
 
 Вторая роль: AS для MCP-сервера
 ---

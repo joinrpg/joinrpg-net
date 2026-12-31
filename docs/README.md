@@ -66,6 +66,7 @@
 - [ADR035: Чтение и поиск сюжетов через MCP](adr035-mcp-plots-read.md)
 - [ADR036: Типизированные id в MCP](adr036-mcp-typed-ids.md)
 - [ADR037: Кто может менять поле — одна настройка вместо двух флагов](adr037-field-edit-access.md)
+- [ADR038: Сквозной вход — Portal как OIDC-клиент IdPortal](adr038-portal-sso.md)
 
 ## Быстрые ссылки
 
