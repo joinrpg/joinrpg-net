@@ -13,7 +13,7 @@ public class AddCharacterViewModel : CharacterViewModelBase
         ProjectId = projectInfo.ProjectId;
         CharacterTypeInfo = CharacterTypeInfo.Default();
         var character = new NewCharacterTarget(projectInfo, CharacterTypeInfo.CharacterType, [groupId]);
-        FillFields(CustomFieldsViewModel.ForNewCharacter(
+        FillFields(projectInfo, CustomFieldsViewModel.ForNewCharacter(
             character,
             AccessArgumentsFactory.CreateForNewCharacter(character, currentUserId)));
         return this;

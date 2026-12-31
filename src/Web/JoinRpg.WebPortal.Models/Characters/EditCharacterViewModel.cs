@@ -33,7 +33,9 @@ public class EditCharacterViewModel : CharacterViewModelBase
         Navigation = CharacterNavigationViewModel.FromCharacter(character,
             CharacterNavigationPage.Editing,
             currentUserId);
-        FillFields(CustomFieldsViewModel.ForCharacter(character, AccessArgumentsFactory.Create(character, currentUserId), fieldUsers));
+        FillFields(
+            character.ProjectInfo,
+            CustomFieldsViewModel.ForCharacter(character, AccessArgumentsFactory.Create(character, currentUserId), fieldUsers));
 
         ActiveClaimsCount = character.ActiveClaimsCount;
         IsActive = character.IsActive;

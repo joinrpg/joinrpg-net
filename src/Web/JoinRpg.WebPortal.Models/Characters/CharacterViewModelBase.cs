@@ -38,10 +38,10 @@ public abstract class CharacterViewModelBase : IProjectIdAware
     [ReadOnly(true)]
     public bool AllowToSetGroups { get; set; }
 
-    protected void FillFields(CustomFieldsViewModel fields)
+    protected void FillFields(ProjectInfo projectInfo, CustomFieldsViewModel fields)
     {
         Fields = fields;
-        CharactersHaveNameField = fields.ProjectInfo.CharacterNameField is not null;
-        AllowToSetGroups = fields.ProjectInfo.GroupTree.AllowToSetGroups;
+        CharactersHaveNameField = projectInfo.CharacterNameField is not null;
+        AllowToSetGroups = projectInfo.GroupTree.AllowToSetGroups;
     }
 }
