@@ -21,14 +21,12 @@ public class CharacterTypeInfoTest
         var typeInfo = Create(isPublic: true, hidePlayerForCharacter: false);
 
         typeInfo.CharacterVisibility.ShouldBe(CharacterVisibility.Public);
-        typeInfo.IsPublic.ShouldBeTrue();
         typeInfo.IsNamePublic.ShouldBeTrue();
     }
 
     /// <summary>
     /// Главный случай, ради которого свойство и заведено: персонаж публичен, скрыт только игрок.
-    /// По <see cref="CharacterTypeInfo.IsPublic"/> он выглядит непубличным, и публичные списки
-    /// ролей вычёркивали бы такие роли целиком.
+    /// Считай мы его непубличным, публичные списки ролей вычёркивали бы такие роли целиком.
     /// </summary>
     [Fact]
     public void CharacterWithHiddenPlayerStillHasPublicName()
@@ -36,7 +34,6 @@ public class CharacterTypeInfoTest
         var typeInfo = Create(isPublic: true, hidePlayerForCharacter: true);
 
         typeInfo.CharacterVisibility.ShouldBe(CharacterVisibility.PlayerHidden);
-        typeInfo.IsPublic.ShouldBeFalse();
         typeInfo.IsNamePublic.ShouldBeTrue();
     }
 
@@ -75,7 +72,6 @@ public class CharacterTypeInfoTest
         var typeInfo = Create(isPublic: false, hidePlayerForCharacter);
 
         typeInfo.CharacterVisibility.ShouldBe(CharacterVisibility.Private);
-        typeInfo.IsPublic.ShouldBeFalse();
         typeInfo.IsNamePublic.ShouldBeFalse();
     }
 
