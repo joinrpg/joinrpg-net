@@ -101,10 +101,10 @@ public class UserFieldPrivacyTest
                 [MentionedUser.UserId] = MentionedUser.ToUserInfoHeader(),
             };
 
-        var vm = new CustomFieldsViewModel(
-            mock.Character,
-            mock.ProjectInfo,
-            AccessArgumentsFactory.Create(mock.Character, new UserIdentification(mock.Master.UserId), mock.ProjectInfo),
+        var character = mock.GetCharacterInfo(mock.Character);
+        var vm = CustomFieldsViewModel.ForCharacter(
+            character,
+            AccessArgumentsFactory.Create(character, new UserIdentification(mock.Master.UserId)),
             users);
 
         var userLink = vm.Field(field).ShouldNotBeNull().UserLinks.ShouldHaveSingleItem();

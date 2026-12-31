@@ -1,4 +1,3 @@
-using JoinRpg.DataModel;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 
@@ -6,24 +5,17 @@ namespace JoinRpg.Web.Models.Characters;
 
 public class AddCharacterViewModel : CharacterViewModelBase
 {
-    public AddCharacterViewModel Fill(CharacterGroup characterGroup, int currentUserId, ProjectInfo projectInfo)
+    /// <param name="projectInfo">Проект, в котором создаётся персонаж.</param>
+    /// <param name="groupId">Группа, по которой считается доступность полей. Должна быть в проекте.</param>
+    /// <param name="currentUserId">Мастер, который создаёт персонажа.</param>
+    public AddCharacterViewModel Fill(ProjectInfo projectInfo, CharacterGroupIdentification groupId, UserIdentification currentUserId)
     {
-        ProjectId = characterGroup.ProjectId;
+        ProjectId = projectInfo.ProjectId;
         CharacterTypeInfo = CharacterTypeInfo.Default();
-        var character = new Character()
-        {
-            Project = characterGroup.Project,
-            ProjectId = ProjectId,
-            IsAcceptingClaims = true,
-            ParentCharacterGroupIds = new[] { characterGroup.CharacterGroupId },
-        };
-        // Персонаж только создаётся, значений полей у него нет — значит, нет и ссылок
-        // на пользователей, грузить некого.
-        FillFields(new CustomFieldsViewModel(
+        var character = new NewCharacterTarget(projectInfo, CharacterTypeInfo.CharacterType, [groupId]);
+        FillFields(CustomFieldsViewModel.ForNewCharacter(
             character,
-            projectInfo,
-            AccessArgumentsFactory.Create(character, new UserIdentification(currentUserId), projectInfo),
-            FieldUserLinksLoader.None));
+            AccessArgumentsFactory.CreateForNewCharacter(character, currentUserId)));
         return this;
     }
 

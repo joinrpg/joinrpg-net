@@ -1,8 +1,6 @@
 using System.Text.Encodings.Web;
 using JoinRpg.Common.PrimitiveTypes.Users;
 using JoinRpg.Common.WebComponents;
-using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.DomainTypes.Characters.Claims;
 using JoinRpg.Markdown;
@@ -201,16 +199,13 @@ public class CustomFieldsViewModel
     public AccessArguments AccessArguments { get; }
 
     /// <summary>
-    /// Персонаж, по которому считается доступность полей. Интерфейс, а не EF-сущность: та же
-    /// вьюмодель обслуживает и доменный агрегат <see cref="CharacterInfo"/> (ADR013).
+    /// Персонаж, по которому считается доступность полей: существующий (<see cref="CharacterInfo"/>, ADR013)
+    /// или ещё не созданный (<see cref="NewCharacterTarget"/>).
     /// </summary>
     [Editable(false)]
     public IFieldAvailabilityTarget Target { get; }
 
-    /// <summary>
-    /// Нужен, чтобы доступность поля считалась по метаданным проекта, а не обходом ленивых
-    /// EF-навигаций <see cref="Character"/>.
-    /// </summary>
+    /// <summary>Метаданные проекта, которому принадлежат поля.</summary>
     [Editable(false)]
     public ProjectInfo ProjectInfo { get; }
 
@@ -286,26 +281,16 @@ public class CustomFieldsViewModel
 
     /// <summary>
     /// Поля ещё не созданного персонажа — форма создания (<see cref="Characters.AddCharacterViewModel"/>).
+    /// Только character-bound, и все пустые: значений ещё нет, а значит, нет и ссылок на пользователей.
     /// </summary>
-    /// <param name="character">Character to show</param>
-    /// <param name="projectInfo"></param>
-    /// <param name="accessArguments"></param>
-    public CustomFieldsViewModel(
-      Character character,
-      ProjectInfo projectInfo,
-      AccessArguments accessArguments,
-      IReadOnlyDictionary<UserIdentification, UserInfoHeader> users)
-        : this(
-              accessArguments,
-              AvailabilityTarget(character, projectInfo),
-              character.GetFields(projectInfo).BoundTo(FieldBoundTo.Character),
-              overrideValues: null,
-              users)
-    {
-    }
-
-    private static CharacterItem AvailabilityTarget(Character character, ProjectInfo projectInfo)
-        => new(character, [.. character.GetParentGroupIdsToTop(projectInfo)]);
+    public static CustomFieldsViewModel ForNewCharacter(NewCharacterTarget target, AccessArguments accessArguments)
+        => new(accessArguments,
+            target,
+            new CharacterFieldLayers(ClaimLayer: null, FieldLayerContainer.Empty(target.ProjectInfo), accessArguments)
+                .GetMergedLayer()
+                .BoundTo(FieldBoundTo.Character),
+            overrideValues: null,
+            FieldUserLinksLoader.None);
 
     /// <summary>
     /// Common constructor

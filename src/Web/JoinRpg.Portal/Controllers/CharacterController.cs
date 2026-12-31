@@ -1,8 +1,6 @@
 using Joinrpg.AspNetCore.Helpers;
 using JoinRpg.Data.Interfaces;
 using JoinRpg.Data.Interfaces.Characters;
-using JoinRpg.DataModel;
-using JoinRpg.Domain;
 using JoinRpg.Domain.Access;
 using JoinRpg.DomainTypes.Characters;
 using JoinRpg.Interfaces;
@@ -20,7 +18,6 @@ namespace JoinRpg.Portal.Controllers;
 
 [Route("{projectId}/character/{characterid}/[action]")]
 public class CharacterController(
-    IProjectRepository projectRepository,
     ICharacterInfoRepository characterInfoRepository,
     ICharacterService characterService,
     IProjectMetadataRepository projectMetadataRepository,
@@ -166,22 +163,17 @@ public class CharacterController(
             targetGroupId = new CharacterGroupIdentification(ProjectId, charactergroupid.Value);
         }
 
-        CharacterGroup? characterGroup = await projectRepository.GetGroupAsync(targetGroupId);
-
-
-        if (characterGroup == null)
+        if (!projectInfo.GroupTree.Contains(targetGroupId))
         {
             return NotFound();
         }
 
         return View(new AddCharacterViewModel()
         {
-            ProjectId = ProjectId,
-            ProjectName = characterGroup.Project.ProjectName,
-            ParentCharacterGroupIds = [characterGroup.GetId()],
+            ProjectName = projectInfo.ProjectName,
+            ParentCharacterGroupIds = [targetGroupId],
             ContinueCreating = continueCreating,
-            CharacterTypeInfo = CharacterTypeInfo.Default(),
-        }.Fill(characterGroup, currentUser.UserId, projectInfo));
+        }.Fill(projectInfo, targetGroupId, currentUser.UserIdentification));
     }
 
     [HttpPost("~/{ProjectId}/character/create")]
@@ -200,7 +192,7 @@ public class CharacterController(
         // наборе групп нельзя: показываем форму с ошибкой привязки.
         if (!ModelState.IsValid || viewModel.CharacterTypeInfo is null)
         {
-            return await ShowFormAgain();
+            return ShowFormAgain();
         }
 
         try
@@ -233,18 +225,15 @@ public class CharacterController(
         catch (Exception exception)
         {
             AddModelException(exception);
-            return await ShowFormAgain();
+            return ShowFormAgain();
         }
 
-        async Task<ActionResult> ShowFormAgain()
+        ActionResult ShowFormAgain()
         {
-            var characterGroup = await projectRepository.GetGroupAsync(characterGroupId ?? projectInfo.GroupTree.RootGroupId);
-            if (characterGroup is null)
-            {
-                return NotFound();
-            }
-
-            return View(viewModel.Fill(characterGroup, currentUser.UserId, projectInfo));
+            var targetGroupId = characterGroupId ?? projectInfo.GroupTree.RootGroupId;
+            return projectInfo.GroupTree.Contains(targetGroupId)
+                ? View(viewModel.Fill(projectInfo, targetGroupId, currentUser.UserIdentification))
+                : NotFound();
         }
     }
 

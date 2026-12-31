@@ -182,6 +182,25 @@ public static class AccessArgumentsFactory
                 UserIdentification.FromOptional(claim.ResponsibleMasterUserId)));
     }
 
+    /// <summary>
+    /// Права на форме создания персонажа. Самого персонажа ещё нет: ни игрока, ни заявки у него быть не может,
+    /// и публичным он пока не считается.
+    /// </summary>
+    public static AccessArguments CreateForNewCharacter(NewCharacterTarget character, UserIdentification user)
+    {
+        ArgumentNullException.ThrowIfNull(character);
+
+        return new AccessArguments(
+            MasterAccess: character.ProjectInfo.HasMasterAccess(user),
+            PlayerAccessToCharacter: false,
+            PlayerAccesToClaim: false,
+            EditAllowed: character.ProjectInfo.IsActive,
+            GamePlotPublishedToAll: character.ProjectInfo.PublishPlot,
+            CharacterPublic: false,
+            IsCapitan: false,
+            CanManageClaim: false);
+    }
+
     public static PlotAccessArguments CreatePlot(ProjectInfo projectInfo, ICurrentUserAccessor currentUserAccessor)
     {
         var permissions = currentUserAccessor.UserIdOrDefault == null ? [] : projectInfo.GetMasterAccess(currentUserAccessor.UserIdentification);

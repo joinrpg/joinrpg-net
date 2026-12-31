@@ -113,7 +113,6 @@ public class CharacterControllerEditTest
     private static CharacterController CreateController(MockedProject mock, ICharacterService characterService)
         // Остальные зависимости на пути Edit не используются.
         => new(
-            projectRepository: null!,
             characterInfoRepository: new FakeCharacterInfoRepository(mock),
             characterService: characterService,
             projectMetadataRepository: new FakeProjectMetadataRepository(mock),

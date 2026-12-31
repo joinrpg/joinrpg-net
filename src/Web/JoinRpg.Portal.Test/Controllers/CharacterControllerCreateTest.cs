@@ -1,12 +1,7 @@
-using JoinRpg.Common.PrimitiveTypes;
-using JoinRpg.Data.Interfaces;
-using JoinRpg.DataModel;
 using JoinRpg.DataModel.Extensions;
 using JoinRpg.DataModel.Mocks;
 using JoinRpg.DomainTypes;
-using JoinRpg.DomainTypes.Advertisement;
 using JoinRpg.DomainTypes.Characters;
-using JoinRpg.DomainTypes.ProjectMetadata;
 using JoinRpg.Portal.Controllers;
 using JoinRpg.Services.Interfaces.Characters;
 using JoinRpg.Web.Models.Characters;
@@ -128,6 +123,34 @@ public class CharacterControllerCreateTest
             .Errors.ShouldContain(e => e.ErrorMessage == CharacterViewModelBase.GroupsRequiredErrorMessage);
     }
 
+    [Fact]
+    public async Task CreateForm_ForUnknownGroup_ReturnsNotFound()
+    {
+        var mock = new MockedProject();
+        var controller = CreateController(mock, new RecordingCharacterService());
+
+        var result = await controller.Create(mock.ProjectInfo.ProjectId, charactergroupid: 100500);
+
+        result.ShouldBeOfType<NotFoundResult>();
+    }
+
+    /// <summary>Удалённая группа — не 404: форма открывается и по ней.</summary>
+    [Fact]
+    public async Task CreateForm_ForInactiveGroup_IsShown()
+    {
+        var mock = new MockedProject();
+        mock.Group.IsActive = false;
+        mock.ReInitProjectInfo();
+        var controller = CreateController(mock, new RecordingCharacterService());
+
+        var result = await controller.Create(mock.ProjectInfo.ProjectId, mock.Group.CharacterGroupId);
+
+        var viewModel = result.ShouldBeOfType<ViewResult>().Model.ShouldBeOfType<AddCharacterViewModel>();
+        viewModel.ProjectId.ShouldBe(mock.Project.ProjectId);
+        viewModel.ProjectName.ShouldBe(mock.Project.ProjectName);
+        viewModel.ParentCharacterGroupIds.ShouldBe([mock.Group.GetId()]);
+    }
+
     private static AddCharacterViewModel CreateViewModel(MockedProject mock)
         => new()
         {
@@ -138,9 +161,8 @@ public class CharacterControllerCreateTest
         };
 
     private static CharacterController CreateController(MockedProject mock, ICharacterService characterService)
-        // Остальные зависимости на пути POST Create не используются.
+        // Остальные зависимости на пути Create не используются.
         => new(
-            projectRepository: new FakeProjectRepository(mock),
             characterInfoRepository: null!,
             characterService: characterService,
             projectMetadataRepository: new FakeProjectMetadataRepository(mock),
@@ -179,47 +201,5 @@ public class CharacterControllerCreateTest
         public Task SetTypeSettings(CharacterIdentification characterId, CharacterTypeInfo characterTypeInfo) => throw new NotSupportedException();
 
         public Task SetFields(CharacterIdentification characterId, FieldLayerContainer fieldsToSet) => throw new NotSupportedException();
-    }
-
-    /// <summary>Из всего репозитория проектов возврат формы использует только загрузку группы.</summary>
-    private sealed class FakeProjectRepository(MockedProject mock) : IProjectRepository
-    {
-        public Task<CharacterGroup?> GetGroupAsync(CharacterGroupIdentification characterGroupId)
-            => Task.FromResult<CharacterGroup?>(
-                mock.Project.CharacterGroups.SingleOrDefault(g => g.CharacterGroupId == characterGroupId.CharacterGroupId));
-
-        public void Dispose() { }
-
-        public Task<Project> GetProjectAsync(int project) => Task.FromResult(mock.Project);
-
-
-        public Task<CharacterGroup?> LoadGroupWithTreeAsync(int projectId, int? characterGroupId = null) => throw new NotSupportedException();
-
-        public Task<IList<CharacterGroup>> LoadGroups(IReadOnlyCollection<CharacterGroupIdentification> groupIds) => throw new NotSupportedException();
-
-        public Task<Project> GetProjectWithFinances(int projectid) => throw new NotSupportedException();
-
-        public Task<Project> GetProjectForFinanceSetup(int projectid) => throw new NotSupportedException();
-        public Task<Guid?> GetMasterExportToken(ProjectIdentification projectId, UserIdentification userId) => throw new NotSupportedException();
-        public Task<bool> IsActiveMasterExportToken(ProjectIdentification projectId, Guid token) => throw new NotSupportedException();
-
-        public Task<ICollection<Character>> GetCharacterByGroups(IReadOnlyCollection<CharacterGroupIdentification> characterGroupIds) => throw new NotSupportedException();
-
-        public Task<IReadOnlyDictionary<ProjectIdentification, DateOnly>> GetLastUpdateDates(IReadOnlyCollection<ProjectIdentification> projectIds) => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetStaleProjects(DateTime inActiveSince) => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<ProjectWithUpdateDateDto>> GetBlockedProjects() => throw new NotSupportedException();
-        public Task<IReadOnlyCollection<FormerMasterCandidate>> GetFormerMasterCandidates() => throw new NotSupportedException();
-
-        public Task<ProjectPersonalizedInfo[]> GetPersonalizedProjectsBySpecification(PersonalizedProjectListSpecification projectListSpecification) => throw new NotSupportedException();
-
-        public Task<ProjectShortInfo[]> GetProjectsBySpecification(ProjectListSpecification projectListSpecification) => throw new NotSupportedException();
-
-        public Task<bool> HasActiveProjects() => throw new NotSupportedException();
-
-        public Task<ProjectPersonalizedInfo[]> GetProjectsByIds(UserIdentification? userId, ProjectIdentification[] ids) => throw new NotSupportedException();
-
-        public Task<IReadOnlyCollection<ProjectAdvertisementCandidate>> GetPublicProjectsOpenForHotRoleAdvertisement(IReadOnlySet<Region>? regions = null) => throw new NotSupportedException();
-
-        public Task<IReadOnlyCollection<ProjectAdvertisementCandidate>> GetPublicProjectsOpenedForClaimsInLastWeek(IReadOnlySet<Region>? regions = null) => throw new NotSupportedException();
     }
 }
