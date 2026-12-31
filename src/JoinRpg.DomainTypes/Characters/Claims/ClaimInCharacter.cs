@@ -36,7 +36,7 @@ public record class ClaimInCharacter
     /// <remarks>
     /// Утверждённая заявка видит персонажа целиком. Неутверждённая — только его публичные поля
     /// (<see cref="CharacterFieldLayers.ForUnapprovedClaim"/>): её игрок к персонажу доступа не
-    /// имеет. Так же поля показывает страница заявки (<c>Claim.GetFields</c>).
+    /// имеет. По этим же слоям показывает поля страница заявки.
     /// </remarks>
     public CharacterFieldLayers GetFieldLayers(AccessArguments access)
         => Claim.IsApproved
