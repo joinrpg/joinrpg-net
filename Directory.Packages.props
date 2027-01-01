@@ -18,7 +18,7 @@
         <PackageVersion Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
         <PackageVersion Include="AspNetCore.HealthChecks.SqlServer" Version="9.0.0" />
         <PackageVersion Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
-        <PackageVersion Include="Autofac" Version="9.3.5" />
+        <PackageVersion Include="Autofac" Version="10.1.0" />
         <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="12.0.0" />
         <PackageVersion Include="AWSSDK.S3" Version="4.1.100.3" />
         <PackageVersion Include="AWSSDK.SimpleEmailV2" Version="4.1.101.1" />
