@@ -23,7 +23,7 @@
         <PackageVersion Include="AWSSDK.S3" Version="4.1.100.3" />
         <PackageVersion Include="AWSSDK.SimpleEmailV2" Version="4.1.101.1" />
         <PackageVersion Include="BitArmory.ReCaptcha" Version="5.0.1" />
-        <PackageVersion Include="bunit" Version="2.15.2" />
+        <PackageVersion Include="bunit" Version="2.16.3" />
         <PackageVersion Include="ClosedXML" Version="0.105.1" />
         <PackageVersion Include="coverlet.collector" Version="10.1.1" />
         <PackageVersion Include="EntityFramework" Version="6.5.2" />
