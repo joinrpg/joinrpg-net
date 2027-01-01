@@ -2,7 +2,13 @@
 @using JoinRpg.Web.ProjectCommon.Projects
 
 <JoinPanel>
-    <Header><JoinIcon Icon="JoinIconType.Calendar" Title="Данные с КогдаИгры" style="color:black;" /> Игра: <a href="@Model.KogdaIgraUri"> @Model.Name</a></Header>
+    <Header>
+        <JoinIcon Icon="JoinIconType.Calendar" Title="Данные с КогдаИгры" style="color:black;" /> Игра: <a href="@Model.KogdaIgraUri">@Model.Name</a>
+        @if (Model.Status.ToWarningLabel() is { } statusLabel)
+        {
+            @(" — " + statusLabel)
+        }
+    </Header>
     <ChildContent>
       <KogdaIgraDetails Model="Model" />
     </ChildContent>
